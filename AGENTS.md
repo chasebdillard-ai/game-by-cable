@@ -50,6 +50,8 @@ games/silent-oath/
 
 ## Brand
 
+- **Official Silent Oath logo** (from the owner, 2026-12-22): `games/silent-oath/brand/silent-oath-logo-official.jpg`. It's "A GAME BY CABLE ORIGINAL" over a rule, then SILENT OATH in outlined serif capitals filled with the rainy 1950s street scene, on near-black #111. Use it for the title screen, the site hero, and store art. Don't redraw it.
+
 - Logo: `brand/game-by-cable-logo.png` (carbon-fiber "GAME" with "by Cable"). It sits on light backgrounds (#f4f4f2 / white). Silent Oath's own look is dark noir (charcoal, amber, a touch of blood red).
 - Name spelling: **Game by Cable** (singular "Game"). The game title is **Silent Oath**; the city is **Porto Vero**. A trademark check on "Silent Oath" is required before any public marketing push.
 
