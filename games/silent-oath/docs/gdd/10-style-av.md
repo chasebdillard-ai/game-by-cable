@@ -1,4 +1,4 @@
-# Character Customization and Shops
+# Character Customization and Shops {.major}
 
 Renzo is a defined character, so customization is about style: clothes, hats, hair, facial hair, scars and accessories. Clothing has **light perks** that matter but never decide fights, and Notoriety rules make outfits useful (changing clothes cools police descriptions).
 

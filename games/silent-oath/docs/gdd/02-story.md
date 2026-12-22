@@ -1,4 +1,4 @@
-# Story
+# Story {.major}
 
 ## Premise
 
@@ -142,6 +142,6 @@ Three short missions (about 45 minutes, outside the 24-hour count):
 2. **Open for Business**: a tutorial on the full empire: properties, rackets, turf, the heist board.
 3. **Out-of-Towners**: the **Vesper Syndicate**, an out-of-town outfit from a fictional Midwestern city, buys a hotel on Marble Row. They are the antagonists of the first live seasons.
 
-## Main mission list
+# Main Mission List {.major}
 
 Rules for the list: every mission has a checkpoint at least every five minutes; lengths are median first-play times including in-mission travel, measured on Normal difficulty. Mission time totals exactly 24.0 hours; with retries, free-roam detours and side content, real completion of the critical path is expected at 24 to 28 hours.

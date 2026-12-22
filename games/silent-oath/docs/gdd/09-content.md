@@ -1,4 +1,4 @@
-# Side Content and Endless Play
+# Side Content and Endless Play {.major}
 
 The story is 24 hours; the city should last years. Post-story content is built from **systemic activities** (replayable with variation) plus **authored content** delivered in live seasons (section 19).
 

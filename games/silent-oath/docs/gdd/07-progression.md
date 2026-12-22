@@ -1,4 +1,4 @@
-# Progression: Skills, Honor and Respect
+# Progression: Skills, Honor and Respect {.major}
 
 ## Reputation level (XP)
 
@@ -167,7 +167,7 @@ Design target: a story-only player ends the story with about $180,000 net worth;
 | Property | District | Price | Features |
 |---|---|---|---|
 | Rooms over Forno Valli | Little Calabria | Free (story) | Save, wardrobe, bed |
-| Valli Motors | Little Calabria | Free (story) | 4-car garage, repair bay, hub (section 15.5) |
+| Valli Motors | Little Calabria | Free (story) | 4-car garage, repair bay, hub (section 15.4) |
 | Pier Row walk-up | Pier Row | $6,000 | Save, wardrobe, 1 garage |
 | Eastgate row house | Eastgate | $9,000 | Save, 2 garages |
 | Neon Row apartment | Neon Row | $18,000 | Save, wardrobe, gun locker, phone |

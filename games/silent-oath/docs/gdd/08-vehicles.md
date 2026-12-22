@@ -1,4 +1,4 @@
-# Vehicles
+# Vehicles {.major}
 
 ## Design goals
 
@@ -19,7 +19,7 @@ Cars are the soul of the game. Every vehicle is an original 1946 to 1958-style d
 
 ## Roster (launch: 32 vehicles; table shows 24)
 
-| Vehicle | Maker | Class | Top speed (mph) | 0-60 (s) | Tank (gal) | Fuel use (gal/h at cruise) | Range (real min of driving) | Body health | Seats | Price |
+| Vehicle | Maker | Class | Top speed (mph) | 0-60 (s) | Tank (gal) | Fuel use (gal per real hour at cruise) | Range (real min of driving) | Body health | Seats | Price |
 |---|---|---|---|---|---|---|---|---|---|---|
 | Vanterpool Pip | Vanterpool | Compact | 72 | 21 | 10 | 14 | 42 | 600 | 4 | $1,100 |
 | Vanterpool Hauler | Vanterpool | Pickup | 74 | 19 | 16 | 22 | 44 | 900 | 3 | $1,400 |
@@ -84,7 +84,7 @@ Cars run on gas, gas runs out, and the player stops at stations. The aim is rhyt
 | Rule | Value |
 |---|---|
 | Tank size | 2 to 50 gallons by vehicle (table above) |
-| Consumption | Per vehicle at cruise (gal per in-game hour of driving); full throttle x1.6, idle x0.1, towing or heavy cargo x1.3, cold engine x1.15, stage 3 engine x1.25, Fuel Economy skill x0.9/0.8/0.7 |
+| Consumption | Per vehicle at cruise (gallons per real hour of driving); full throttle x1.6, idle x0.1, towing or heavy cargo x1.3, cold engine x1.15, stage 3 engine x1.25, Fuel Economy skill x0.9/0.8/0.7 |
 | Typical range | 30 to 50 real minutes of mixed driving for most cars; hot rods and exotics 20 to 30 |
 | Spawned cars | Parked and traffic cars spawn with 15 to 85% fuel; stolen cars show the gauge on entry |
 | Gauge | Analog needle in cockpit and HUD; low-fuel warning at 15% (light plus a cough); reserve at 5% (sputters) |

@@ -1,4 +1,4 @@
-### Act I: Homecoming (Oct - Dec 1954)
+## Act I: Homecoming (Oct to Dec 1954)
 
 12 missions, 210 minutes (3.50 hours).
 
@@ -17,7 +17,7 @@
 | 11 | **Whose Garage?** | Gino Valli | Pull Gino out of the burning Valli Motors and run down the arsonists. | Fuel drums explode; chase through Garment Mile. | Rescue / Chase | Garage rebuild; Ferrante -20 | 22 |
 | 12 | **Kiss the Ring** | Don Aurelio Brancati | Take back the stolen garage deed from a Ferrante warehouse and present it. | Shootout among olive-oil crates; Christmas Eve Mass close. | Assault | $1,500; associate rank; rackets | 23 |
 
-### Act II: Made in Marble (1955)
+## Act II: Made in Marble (1955)
 
 13 missions, 255 minutes (4.25 hours).
 
@@ -37,7 +37,7 @@
 | 24 | **Made** | Don Aurelio Brancati | Hunt Nunzio Abbate, the man said to have killed your father. | Fight on the Lanternland coaster track. | Chase / Boss | Made Man; $5,000; property buying | 24 |
 | 25 | **Smoke on the Water** | Fausto Ricci | Defend the marina from a firebombing and chase the speedboats. | Speedboat chase under the Iron Bridge. | Boat chase | $2,000; boats | 20 |
 
-### Act III: The Lodge (1956)
+## Act III: The Lodge (1956)
 
 12 missions, 240 minutes (4.00 hours).
 
@@ -56,7 +56,7 @@
 | 36 | **Whispers** | Pearl Dumont | Question three suspects (bribe, threaten or charm) about the leak. | Evidence is planted to point at the Sabatellis. | Investigation | Leak dossier | 19 |
 | 37 | **Fork in the Road** | Teddy Silk / Ottavia | CHOICE 2: carry out Teddy's hit at a Sabatelli wedding, or warn Ottavia and fake it. | Wedding at the Bayside Pavilion; the orchestra plays on. | Choice / Combat | Path set: Brancati or Sabatelli | 20 |
 
-### Act IV: Winter of Knives (Winter 1956-57)
+## Act IV: Winter of Knives (Winter 1956-57)
 
 12 missions, 255 minutes (4.25 hours).
 
@@ -75,7 +75,7 @@
 | 48 | **Thaw** | Don Aurelio Brancati | Accept the rank of capo; then the Feds arrest Gino at the garage. | Spring rain, raid on Valli Motors. | Cinematic / Evade | Capo rank; $10,000 | 20 |
 | 49 | **Subpoena** | Agent Marion Thayer | Get through Thayer's interrogation, then escape the courthouse press. | Flashbulbs and a 50-reporter scrum. | Dialogue / Evade | Act V unlocked | 22 |
 
-### Act V: The Hearings (1957)
+## Act V: The Hearings (1957)
 
 11 missions, 240 minutes (4.00 hours).
 
@@ -93,7 +93,7 @@
 | 59 | **Duggan's Last Shift** | Lt. Harold Kemp | Run Captain Duggan down through the precinct and over the roofs. | Rooftop finish above the Marble Row lights. | Boss chase | Duggan arrested or dead | 20 |
 | 60 | **The Envelope, Please** | Renzo (self) | CHOICE 4: Testify, Take the Crown, Vanish, or (secret) Publish the Ledger. | Payphone-to-payphone scramble at midnight. | Choice hub | Ending path locked | 24 |
 
-### Act VI: The Reckoning (1958)
+## Act VI: The Reckoning (1958)
 
 10 missions, 240 minutes (4.00 hours).
 
@@ -110,11 +110,11 @@
 | 69 | **The Reckoning** | Ending path lead | Ending finale: courthouse, coronation, train or printing press. | Four different finales, one per ending. | Finale | Ending | 32 |
 | 70 | **Credits on the Radio** | Radio DJs | Drive across the city while the radio recaps your story. | Interactive credits drive at dawn. | Drive / Epilogue | Epilogue unlocked | 24 |
 
-### Main story totals
+## Main story totals
 
 | Act | Name | Period | Missions | Minutes | Hours |
 |-----|------|--------|---------:|--------:|------:|
-| I | Homecoming | Oct - Dec 1954 | 12 | 210 | 3.50 |
+| I | Homecoming | Oct to Dec 1954 | 12 | 210 | 3.50 |
 | II | Made in Marble | 1955 | 13 | 255 | 4.25 |
 | III | The Lodge | 1956 | 12 | 240 | 4.00 |
 | IV | Winter of Knives | Winter 1956-57 | 12 | 255 | 4.25 |

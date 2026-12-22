@@ -1,11 +1,11 @@
-# Camera
+# Camera {.major}
 
 Both views are first-class. The toggle is instant (a 0.25-second blend), works on foot, in cover, in vehicles and in most cutscene-free mission beats, and remembers a separate preference for on-foot and in-vehicle play.
 
 | Mode | On foot | In vehicle | Default FOV | Notes |
 |---|---|---|---|---|
-| **First person (FP)** | Eye camera on the head bone with stabilised head motion; full body visible (look down to see feet and hands) | Cockpit view with working gauges (speedometer, fuel needle, temperature) and mirrors on High and Ultra | 75 deg (slider 60 to 110) | Iron-sight aiming; hands animate lockpicks, hotwiring and pickpocketing |
-| **Third person (TP)** | Over the right shoulder (swap shoulder with one key); spring-arm camera with collision | Chase near, chase far, and hood/bumper views | 65 deg (slider 55 to 95) | Aiming pulls in to a tighter shoulder view |
+| **First person (FP)** | Eye camera on the head bone with stabilised head motion; full body visible (look down to see feet and hands) | Cockpit view with working gauges (speedometer, fuel needle, temperature) and mirrors on High and Ultra | 75° (slider 60 to 110) | Iron-sight aiming; hands animate lockpicks, hotwiring and pickpocketing |
+| **Third person (TP)** | Over the right shoulder (swap shoulder with one key); spring-arm camera with collision | Chase near, chase far, and hood/bumper views | 65° (slider 55 to 95) | Aiming pulls in to a tighter shoulder view |
 | **Cinematic** (optional) | n/a | Movie-style cuts in long drives (one button, like a passenger's view) | Varies | Off by default; auto-drive to a waypoint in Classic Mode is allowed |
 
 Rules:
@@ -14,7 +14,7 @@ Rules:
 - **Missions** may suggest a view (for example FP inside the Lodge) but never force it outside a scripted cutscene.
 - **Comfort:** FP has head-bob off by default on phones, optional on PC; a center dot appears automatically when the player turns quickly (section 24).
 - **Collision:** the TP camera never clips through walls; in tight interiors it shortens to 1.2 m and raises 10 cm. If it cannot fit, it switches to FP and back when space allows.
-- **Vehicles:** FP cockpit has head-look with the right stick or mouse while driving; it recenters after 1.5 seconds. TP chase camera leans into turns 4 degrees and pulls back 10% at speed.
+- **Vehicles:** FP cockpit has head-look with the right stick or mouse while driving; it recenters after 1.5 seconds. TP chase camera leans into turns 4° and pulls back 10% at speed.
 - **Photo mode:** pause, free camera within 10 m, period filters (Kodachrome, newsprint, noir), share as a "postcard" link that opens the game at that spot (section 36).
 
 # Controls

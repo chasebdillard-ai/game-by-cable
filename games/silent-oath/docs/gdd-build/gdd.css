@@ -1,0 +1,51 @@
+@font-face { font-family: Inter; src: url("file:///workspace/work/cable/roku-src/fonts/inter-400.ttf"); font-weight: 400; }
+@font-face { font-family: Inter; src: url("file:///workspace/work/cable/roku-src/fonts/inter-600.ttf"); font-weight: 600; }
+@font-face { font-family: Inter; src: url("file:///workspace/work/cable/roku-src/fonts/inter-700.ttf"); font-weight: 700; }
+@font-face { font-family: Cinzel; src: url("file:///workspace/work/cable/roku-src/fonts/cinzel-700.ttf"); }
+@font-face { font-family: NotoSerif; src: url("file:///workspace/work/cable/roku-src/fonts/serif-400.ttf"); font-weight: 400; }
+@font-face { font-family: NotoSerif; src: url("file:///workspace/work/cable/roku-src/fonts/serif-700.ttf"); font-weight: 700; }
+@font-face { font-family: Mono; src: url("file:///workspace/work/cable/roku-src/fonts/mono-400.ttf"); }
+:root { --charcoal:#1B1D21; --graphite:#373A40; --cobalt:#2C56D0; --marble:#F3F3F1; --hair:#D2D2CE; --muted:#5F636B; }
+@page {
+  size: Letter; margin: 0.8in 0.68in 0.7in 0.68in;
+  @top-left { content: "SILENT OATH  ·  Game Design Document"; font: 600 7.5pt Inter; letter-spacing: 0.08em; color: var(--muted); vertical-align: bottom; padding-bottom: 4pt; }
+  @top-right { content: "Game by Cable"; font: 400 7.5pt Inter; color: var(--muted); vertical-align: bottom; padding-bottom: 4pt; }
+  @bottom-center { content: counter(page); font: 400 8pt Inter; color: var(--muted); }
+}
+@page cover { margin: 0; @top-left { content: none; border: 0; } @top-right { content: none; border: 0; } @bottom-center { content: none; } }
+html { font-family: Inter, sans-serif; font-size: 9.2pt; line-height: 1.38; color: var(--charcoal); }
+body { margin: 0; }
+.cover { page: cover; width: 8.5in; height: 11in; }
+.cover img { width: 8.5in; height: 11in; display: block; }
+p { margin: 0 0 5pt 0; orphans: 3; widows: 3; }
+em { font-family: NotoSerif, serif; font-style: italic; }
+strong { font-weight: 700; }
+a { color: var(--cobalt); text-decoration: none; }
+h1 { break-after: avoid; font-family: Cinzel, serif; font-weight: normal; font-size: 21pt; line-height: 1.15; margin: 0 0 12pt 0; padding-bottom: 5pt; border-bottom: 1.4pt solid var(--cobalt); color: var(--charcoal); }
+h1 .header-section-number { color: var(--cobalt); margin-right: 0.35em; }
+section.level1 { break-before: auto; margin-top: 18pt; }
+section.level1.major { break-before: page; margin-top: 0; }
+h2 { font-weight: 700; font-size: 12.5pt; margin: 13pt 0 5pt; color: var(--charcoal); break-after: avoid; }
+h3 { font-weight: 600; font-size: 10.5pt; margin: 10pt 0 4pt; color: var(--graphite); break-after: avoid; }
+h4 { font-weight: 600; font-size: 9.5pt; margin: 8pt 0 3pt; color: var(--graphite); break-after: avoid; }
+h2 .header-section-number, h3 .header-section-number { color: var(--cobalt); margin-right: 0.4em; font-weight: 600; }
+ul, ol { margin: 2pt 0 6pt 0; padding-left: 15pt; }
+li { margin-bottom: 2pt; }
+table { width: 100%; border-collapse: collapse; margin: 5pt 0 9pt; font-size: 7.6pt; line-height: 1.3; }
+thead { display: table-header-group; }
+th { background: var(--charcoal); color: #fff; font-weight: 600; text-align: left; padding: 3pt 4pt; vertical-align: bottom; }
+td { padding: 2.4pt 4pt; vertical-align: top; border-bottom: 0.5pt solid var(--hair); }
+tbody tr:nth-child(even) td { background: var(--marble); }
+tr { break-inside: avoid; }
+td strong { font-weight: 700; }
+pre { font-family: Mono, monospace; font-size: 7.4pt; line-height: 1.32; background: var(--marble); border-left: 2pt solid var(--cobalt); padding: 6pt 8pt; white-space: pre-wrap; break-inside: avoid; }
+code { font-family: Mono, monospace; font-size: 0.88em; }
+blockquote { margin: 6pt 0; padding: 4pt 10pt; border-left: 2pt solid var(--cobalt); background: var(--marble); }
+/* TOC */
+nav#TOC { break-before: page; }
+nav#TOC h1.toc-title { counter-increment: none; }
+nav#TOC ul { list-style: none; padding-left: 0; margin: 0; columns: 1; }
+nav#TOC li { margin: 0; font-size: 9.6pt; line-height: 1.62; }
+nav#TOC a { color: var(--charcoal); }
+nav#TOC a::after { content: leader('.') target-counter(attr(href), page); color: var(--muted); }
+nav#TOC .toc-section-number { color: var(--cobalt); display: inline-block; width: 2.2em; font-weight: 600; }

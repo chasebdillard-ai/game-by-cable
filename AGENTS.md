@@ -31,8 +31,12 @@ site/                          the public Game by Cable website (static), deploy
   index.html, 404.html, manifest.json, assets/
 wrangler.jsonc                 Cloudflare Worker config for the site (Worker name "game")
 games/silent-oath/
-  docs/gdd/*.md                Game Design Document (master reference, read in file order)
-  docs/Silent-Oath-GDD.pdf     rendered GDD (when present)
+  docs/gdd/*.md                Game Design Document v1.0 (master reference, read 01→12 in order)
+  docs/gdd/missions.py         source of truth for the 70-mission tables (edit here, then rebuild)
+  docs/gdd-build/              build.sh, cover, template and CSS that render the PDF (pandoc + WeasyPrint;
+                               paths inside expect src/ and build/ side by side, so adjust when running here)
+  docs/Silent-Oath-GDD.pdf     rendered GDD, 76 pages
+  docs/Silent-Oath-GDD.md      all chapters in one file (easy to paste into another AI)
   art/                         concept and key art
   (engine code goes in games/silent-oath/ as the build starts; see GDD "Production roadmap")
 ```
@@ -51,7 +55,7 @@ games/silent-oath/
 
 ## Status (keep this updated)
 
-- 2026-12-22: Repo created. GDD v1 drafted. Game by Cable landing page with a Silent Oath "in development" hero is deployed to the `game` Worker. No game code yet. Next step: the Phase 1 vertical slice per the GDD roadmap.
+- 2026-12-22: Repo created. GDD v1.0 complete (6 acts, 70 main missions = 24.0 h, 4 endings; Phase 1 vertical slice = Little Calabria district with ~50 agent-ready tasks in the roadmap section). Game by Cable landing page with a Silent Oath "in development" hero is deployed to the `game` Worker. No game code yet. Next step: the Phase 1 vertical slice per the GDD roadmap.
 
 ## Conventions
 

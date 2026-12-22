@@ -1,4 +1,4 @@
-# World and Map Design
+# World and Map Design {.major}
 
 ## The city of Porto Vero
 
@@ -6,7 +6,7 @@ Porto Vero sits on a deep bay on the Atlantic coast, a fictional city of about 9
 
 | Measure | Value |
 |---|---|
-| Playable area | 3.6 km x 2.8 km of city (about 10 km^2) plus a 6 km countryside loop to Lake Marigold |
+| Playable area | 3.6 km x 2.8 km of city (about 10 km²) plus a 6 km countryside loop to Lake Marigold |
 | Streaming grid | 256 m x 256 m cells: 14 x 11 city cells plus 18 countryside cells |
 | Road network | About 72 km of drivable road, 9 km of tram line, 2 bridges, 1 causeway, 1 tunnel |
 | Enterable interiors | 140 at launch (shops, bars, safehouses, mission spaces), 60 more in the first year |
@@ -90,7 +90,7 @@ In the story, the season follows the act (autumn 1954 to 1958). After the story,
 | Autumn | Trees turn amber and red, then drop; leaf piles gather in gutters and blow across streets; long golden hours | Fog and drizzle; leaves on the road cut grip 5% when wet |
 | Winter | Bare trees, snow on roofs, icicles, slush, breath vapor, steaming manholes, holiday lights in December | Snow accumulation and melt, black ice, blizzards, cold starts, tire chains |
 
-**Snow accumulation and melt.** Snow depth is tracked per streaming cell (0 to 30 cm). Snow builds at 1 cm per in-game hour in light snow, 3 cm in heavy, 5 cm in a blizzard. Plowed main roads clear 6 in-game hours after snowfall ends (plow trucks are real traffic); side streets keep snow and slush longer. Melt runs at 0.5 cm/hour above 0 deg C and faster in sun, leaving slush, then wet streets, then puddles. Footprints and tire tracks persist in snow for 10 minutes (High and Ultra) or 2 minutes (Low and Medium).
+**Snow accumulation and melt.** Snow depth is tracked per streaming cell (0 to 30 cm). Snow builds at 1 cm per in-game hour in light snow, 3 cm in heavy, 5 cm in a blizzard. Plowed main roads clear 6 in-game hours after snowfall ends (plow trucks are real traffic); side streets keep snow and slush longer. Melt runs at 0.5 cm/hour above 0 °C and faster in sun, leaving slush, then wet streets, then puddles. Footprints and tire tracks persist in snow for 10 minutes (High and Ultra) or 2 minutes (Low and Medium).
 
 **Autumn leaves.** Tree foliage color moves through four stages over the season (green, amber, red, bare). Fallen leaves are a GPU particle and decal system: they pile in gutters and corners, scatter when cars drive through, and blow in wind.
 
@@ -101,7 +101,7 @@ In the story, the season follows the act (autumn 1954 to 1958). After the story,
 | **Sunny / clear** | Crisp shadows, saturated Technicolor grade, sun glints on chrome | Birds, open windows, radios from apartments, children's distant voices | Normal | Full (1,200 m draw) | Busiest streets; people sit on stoops and at café tables | Normal patrols; stealth hardest by day |
 | **Golden hour** (time window) | Low warm sun, long shadows, lens flare, glowing marble | Evening ambience, church bells at 18:00 | Normal; sun glare when driving west (-15% spot range ahead) | Full | Commuters head home | Photo-mode favorite; some missions schedule for it |
 | **Overcast** | Soft shadows, flatter, cooler grade | Muffled city, gulls | Normal | Full | Normal | Normal |
-| **Heat haze** (summer, 30 deg C+) | Shimmer distortion over asphalt and above engines, bleached highlights | Cicadas, fans, ice-cream truck | Tires overheat in long races (-5% grip after 3 min hard driving) | Slight distortion beyond 200 m | Fewer people at midday; crowds at hydrants, beach and shade | Engine temperature rises 30% faster; overheating cars steam and lose power |
+| **Heat haze** (summer, 30 °C+) | Shimmer distortion over asphalt and above engines, bleached highlights | Cicadas, fans, ice-cream truck | Tires overheat in long races (-5% grip after 3 min hard driving) | Slight distortion beyond 200 m | Fewer people at midday; crowds at hydrants, beach and shade | Engine temperature rises 30% faster; overheating cars steam and lose power |
 | **Mist** | Low ground mist at dawn in parks and over the Vessa | Dripping, foghorns far off | Normal | 600 m | Normal | Stealth +10% in parks |
 | **Harbor fog** | Volumetric fog, halos around lamps, silhouettes, fog banks rolling off the bay | Foghorns, ship bells, muffled traffic | Normal; drivers slow down 20% | 80 to 200 m | Pedestrians walk closer to buildings | Police spotting range -30%; smuggling and dock missions favor fog |
 | **Drizzle** (often after storms) | Fine streaks, dark damp surfaces, small puddles, wipers on intermittent | Light patter, tires hiss | -10% grip | 900 m | First umbrellas open; some people hurry | Stealth noise masked 5% |
@@ -122,7 +122,7 @@ In the story, the season follows the act (autumn 1954 to 1958). After the story,
 - **Rain on glass:** windshield droplets and streaks with working wipers (two speeds), fogged windows in cold that clear with the defroster.
 - **Splashes and particles:** GPU particles for rain, snow, leaves and debris; budgets per tier below.
 - **Snow shader:** snow accumulates on upward-facing surfaces by world normal and per-cell depth; deformable snow on roads and sidewalks (High and Ultra) records tire tracks and footprints into a render target that fades with new snowfall.
-- **Breath vapor:** below 5 deg C every character breathes small vapor puffs (heavier when sprinting); engines and exhausts steam on cold starts; manholes steam.
+- **Breath vapor:** below 5 °C every character breathes small vapor puffs (heavier when sprinting); engines and exhausts steam on cold starts; manholes steam.
 - **Characters:** hats, coats and hair get wet (wet shader on clothing), coats and scarves switch on automatically in cold weather unless the player locks an outfit; snow settles on shoulders and hats.
 
 ### Vehicles in weather
@@ -131,7 +131,7 @@ In the story, the season follows the act (autumn 1954 to 1958). After the story,
 |---|---|
 | Wet roads | Grip multipliers above; longer braking; aquaplaning in deep puddles at speed |
 | Snow | Grip loss; **tire chains** ($15 at any gas station, equip in 5 s) cut the loss by 70% but cap speed at 35 mph |
-| Cold start (below -5 deg C) | 1 to 3 cranking attempts; choke animation; engine misfires for 30 seconds; fuel use +15% until warm |
+| Cold start (below -5 °C) | 1 to 3 cranking attempts; choke animation; engine misfires for 30 seconds; fuel use +15% until warm |
 | Heat | Engine temperature gauge rises; overheating steams, then limits power; refill the radiator at gas stations ($0.25) |
 | Flooding | Water deeper than 40 cm stalls engines (restart after 10 s once out) |
 | Wind | Side force on high-sided trucks and on bridges; boats roll |

@@ -1,4 +1,4 @@
-# Document Control
+# Document Control {.unnumbered .major}
 
 | Field | Value |
 |---|---|
@@ -13,14 +13,14 @@
 | Engine | three.js (WebGPU renderer with WebGL 2 fallback), Rapier physics, custom ECS |
 | Backend | Cloudflare Workers, D1, KV, R2, Durable Objects |
 
-**How to read this document.** Sections 1 to 4 explain what the game is and why. Sections 5 and 6 are the full story and mission list. Sections 7 to 16 are the game's systems. Sections 17 to 21 cover side content, live ops and presentation. Sections 22 to 30 are the technical, business and production plan. Every number here is a first-pass target to be tuned in playtests; tables marked *tuning* are expected to move.
+**How to read this document.** Sections 1 to 3 explain what the game is, who it is for and why it is fun. Sections 4 and 5 are the full story and all 70 main missions. Sections 6 to 16 are the world and the game's systems (camera, controls, combat, police, crime, AI, progression, economy, properties, vehicles). Sections 17 to 24 cover side content, live ops and presentation (customization, audio, art, UI, accessibility). Sections 25 to 36 are the legal, technical, business and production plan, including the vertical-slice task list. Every number is a first-pass target to be tuned in playtests.
 
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 22 Dec 2026 | Concept captured: open-world 1950s crime game for Game by Cable |
 | 1.0 | 22 Dec 2026 | Full GDD: story, 70 missions, systems, economy, tech, production, launch |
 
-# Title, Pitch and Vision
+# Title, Pitch and Vision {.major}
 
 ## Title: Silent Oath
 
@@ -36,11 +36,11 @@ Why it fits: the silent oath is the vow every made man takes in the candlelit ce
 
 ## Vision statement
 
-Make the best-feeling open-world crime game that runs in a browser tab: a living 1950s city small enough to stream instantly and dense enough to lose a weekend in. It is stylish, low-poly, and period-true, with a story worth finishing and a world worth staying in.
+Make the best-feeling open-world crime game that runs in a browser tab: a living 1950s city small enough to stream instantly and dense enough to lose a weekend in. It is cinematic, as realistic as a browser allows, and period-true, with a story worth finishing and a world worth staying in.
 
 ## Design pillars
 
-The north star: Silent Oath should feel like **a perfect mixture of the three great open-world crime and frontier games of the last two decades**: the systemic sandbox chaos of the genre's biggest city series, the immersive living world and weighty, honor-driven storytelling of the best frontier western, and the period authenticity and family-drama tone of the classic 1930s to 1950s mob series. Those games are inspiration only (section 1.6). We take their best ideas and build something original; we copy no names, assets, characters, missions or music, and we never name them in player-facing marketing.
+The north star: Silent Oath should feel like **a perfect mixture of the three great open-world crime and frontier games of the last two decades**: the systemic sandbox chaos of the genre's biggest city series, the immersive living world and weighty, honor-driven storytelling of the best frontier western, and the period authenticity and family-drama tone of the classic 1930s to 1950s mob series. Those games are inspiration only (section 1.5). We take their best ideas and build something original; we copy no names, assets, characters, missions or music, and we never name them in player-facing marketing.
 
 | Pillar | Means | We say no to |
 |---|---|---|
@@ -59,7 +59,7 @@ These are internal design references. They never appear in the game, store pages
 | Inspiration (internal only) | What we take | How it becomes Silent Oath |
 |---|---|---|
 | **The big modern-city crime sandbox series** (Grand Theft Auto) | A systemic open world where emergent chaos happens; wanted levels; a huge variety of activities; satire through radio, ads and newspapers; seamless switching between story and free roam | Porto Vero's 12 districts and 40+ activity types (sections 17 to 19); the 5-badge Heat system with witnesses and call boxes (section 10); seven original radio stations with satirical 1950s ads and DJs (section 21); every mission starts from the open world and drops you back into it |
-| **The frontier western epic** (Red Dead Redemption) | Immersion and a living world (NPC routines, ambient events); an honor-style morality system; deliberate, weighty animation; a cinematic, character-driven story; a camp-like hub; hunting and fishing | Pedestrian schedules and 60+ ambient events (section 12); **Honor of the Oath** plus per-family Respect (section 13); animation rules that favor weight over speed (section 9); the **Circolo Aurora** social club and Valli Motors as the family hub with crew, upgrades and conversations (section 15.5); fishing on the piers and at Lake Marigold, duck and deer hunting upstate, rooftop pigeon racing (section 17) |
+| **The frontier western epic** (Red Dead Redemption) | Immersion and a living world (NPC routines, ambient events); an honor-style morality system; deliberate, weighty animation; a cinematic, character-driven story; a camp-like hub; hunting and fishing | Pedestrian schedules and 60+ ambient events (section 12); **Honor of the Oath** plus per-family Respect (section 13); animation rules that favor weight over speed (section 9); the **Circolo Aurora** social club and Valli Motors as the family hub with crew, upgrades and conversations (section 15.4); fishing on the piers and at Lake Marigold, duck and deer hunting upstate, rooftop pigeon racing (section 17) |
 | **The classic period mob series** (Mafia) | Period authenticity; cinematic story missions; realistic driving with speed limits and police who ticket speeding and red lights; consequences; a strong family-drama tone | Period rules in section 6.6; 70 hand-built story missions with set pieces (section 5); optional **Classic Mode** driving with speed limits and tickets (section 10.4); persistent consequences (dead characters stay dead, districts change hands); Renzo, Rosa and Gino at the heart of the story |
 
 What we deliberately do differently: a browser-first engine that runs on phones; an instant first-person / third-person toggle everywhere; fuel and chop-shop systems deeper than any of the three; a free, fair live game with no pay-to-win.
@@ -85,7 +85,7 @@ What we deliberately do differently: a browser-first engine that runs on phones;
 | Mobile action players | 18 to 35 on mid-range phones | Short sessions, touch-friendly, saves that sync | 20% |
 | Cable viewers | Existing Cable streaming audience who like crime dramas and classic film | A game from a brand they already use | 10% |
 
-Age: **17 and older only**, enforced at the door (section 26). Under-17 players are turned away, and under-13 players are never asked for or sent any personal data.
+Age: **17 and older only**, enforced at the door (section 25). Under-17 players are turned away, and under-13 players are never asked for or sent any personal data.
 
 ## Platforms and minimum specs
 
@@ -95,9 +95,9 @@ Age: **17 and older only**, enforced at the door (section 26). Under-17 players 
 | Android phones | Chrome 120+ | Snapdragon 778G or equal, 6 GB RAM | Snapdragon 8 Gen 1+ | 30 fps, dynamic resolution |
 | iPhone / iPad | Safari, iOS 17.4+ | iPhone 12 (A14), 4 GB | iPhone 14+ | 30 fps; 60 fps on Pro models |
 | Gamepad | Any browser with the Gamepad API | Xbox, PlayStation, Switch Pro and generic XInput pads | n/a | Full play |
-| Smart TV (limited mode) | Chromium-based TV browsers with WebGL 2 (Google TV, recent Fire TV Silk) | 3 GB RAM | n/a | See TV mode note in section 9.5 |
+| Smart TV (limited mode) | Chromium-based TV browsers with WebGL 2 (Google TV, recent Fire TV Silk) | 3 GB RAM | n/a | See TV mode note in section 8.5 |
 
-Delivery: a Progressive Web App on its own subdomain (the "Game by Cable" site, proposed `games.` under Cable's domain, or a workers.dev name such as `gamebycable.cable-tv.workers.dev` until a custom domain exists). Installable to the home screen. A desktop wrapper (Tauri) for Steam and itch.io is a post-launch option, not a launch requirement.
+Delivery: a Progressive Web App on its own subdomain (the "Game by Cable" site, proposed `games.` under Cable's domain, currently served at `game.cable-tv.workers.dev` until a custom domain exists). Installable to the home screen. A desktop wrapper (Tauri) for Steam and itch.io is a post-launch option, not a launch requirement.
 
 Note on Cable's TV clients: Cable's existing web app stays plain ES5 for old TV browsers. The game is a **separate codebase** that requires a modern browser and must never be bundled into the Cable TV clients. The Cable app only links to it.
 
