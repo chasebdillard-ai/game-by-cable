@@ -21,6 +21,10 @@ Read this first. It is the single source of truth for how this project is organi
 - **Auto-save in the browser** plus **accounts** so players never lose their place.
 - "Cover every single aspect of gaming."
 
+## Privacy rule (owner, 2026-12-22)
+
+- **Private until the owner launches; the owner tests everything before release.** Every HTML page carries `<meta name="robots" content="noindex,nofollow">` (site pages and the /play/ build), and `site/robots.txt` disallows everything. Don't post, announce or share anything anywhere. The owner puts Cloudflare Access (email login) in front of game.cable-tv.workers.dev: don't change `wrangler.jsonc` or the Worker settings.
+
 ## Repo layout
 
 ```
