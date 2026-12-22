@@ -1,9 +1,11 @@
 {
-  // Cloudflare Worker that serves the Game by Cable site (static assets in ./site).
-  // Live at https://game.cable-tv.workers.dev
+  // Cloudflare Worker "game" serving the Game by Cable site as static assets from ./site.
+  // Live at https://game.cable-tv.workers.dev . Deployed automatically by Cloudflare Workers Builds
+  // on every push to main (deploy command: npx wrangler deploy).
   "name": "game",
   "compatibility_date": "2026-12-01",
   "account_id": "6b4b77a1384887b1f8d9639169296604",
   "assets": { "directory": "./site", "not_found_handling": "404-page" },
-  "workers_dev": true
+  "workers_dev": true,
+  "preview_urls": false
 }
