@@ -1,0 +1,710 @@
+import * as THREE from 'three';
+import { Batch, rng, WHITE } from './geo';
+import { pbr, plain, canvasTex, patchWeather } from './materials';
+import type { Physics } from './physics';
+
+// Little Calabria, Porto Vero, 1954. A procedural district slice laid out on a street grid
+// with hand-placed landmarks. +x is east, +z is south (toward the harbor), y is up.
+
+export const XS = [-110, -40, 30, 100];      // north-south streets (x of centreline)
+export const ZS = [-100, -30, 40, 105];      // east-west streets (z of centreline); 105 is the harbor front
+export const RW = 5;                          // half road width
+export const SW = 3.5;                        // sidewalk width
+export const WORLD = { x0: -150, x1: 150, z0: -140, z1: 125 };
+export const COBBLE_X = new Set([-40, 30]);   // cobbled north-south streets
+export const COBBLE_Z = new Set([40]);
+
+export interface Rect { x0: number; z0: number; x1: number; z1: number }
+export interface POI { id: string; name: string; pos: THREE.Vector3; radius: number; kind: string; heading?: number }
+export interface ParkSpot { pos: THREE.Vector3; heading: number }
+export interface MapRect extends Rect { kind: 'block' | 'building' | 'road' | 'water' | 'piazza' | 'pier' | 'landmark' | 'quay'; label?: string }
+
+export interface CityData {
+  group: THREE.Group;
+  pois: Record<string, POI>;
+  parkSpots: ParkSpot[];
+  lamps: THREE.Vector3[];
+  sidewalkLoops: THREE.Vector3[][];
+  trafficLoops: THREE.Vector3[][];
+  mapRects: MapRect[];
+  litWindowMat: THREE.MeshStandardMaterial;
+  shopGlassMat: THREE.MeshStandardMaterial;
+  lampGlassMat: THREE.MeshStandardMaterial;
+  roseMat: THREE.MeshStandardMaterial;
+  neonMats: THREE.MeshStandardMaterial[];
+  water: THREE.Mesh;
+  buildingRects: Rect[];
+}
+
+const xBlocks: [number, number][] = [[-150, -118.5], [-101.5, -48.5], [-31.5, 21.5], [38.5, 91.5], [108.5, 150]];
+const zBlocks: [number, number][] = [[-140, -108.5], [-91.5, -38.5], [-21.5, 31.5], [48.5, 96.5]];
+
+const SHOP_NAMES = ['Salumeria Greco', 'Barbiere Totò', 'Farmacia Santa Lucella', 'Caffè Napoli', 'Macelleria Conti', 'Tabacchi', 'Pasticceria Esposito', 'Ferramenta Rizzo', 'Lavanderia', 'Frutta e Verdura', 'Banco di Porto Vero', 'Calzolaio', 'Libreria Dante', 'Vini e Olio', 'Gioielleria Amato', 'Pizzeria Vesuvio', 'Drugs · Soda Fountain', 'Radio & TV Repair', 'Hardware', 'Lucky Laundry'];
+const AWNING_COLORS = [0x7a1f1c, 0x1f4a2c, 0x23385e, 0x8a6a2a, 0x5b2a4a, 0x2c2c2c, 0x6b3a1e];
+const PLASTER_TINTS = [0xd9c7a4, 0xc9a77f, 0xe3d6bd, 0xc79b84, 0xb9a88c, 0xd8b98e, 0xa9b1a3];
+const PAINT = [0x2b3a2e, 0x3b2420, 0x1e2a3a, 0x3a3328, 0x5a1c18, 0x223322];
+
+interface Lot { x0: number; z0: number; x1: number; z1: number; face: 'n' | 's' | 'e' | 'w'; floors: number; mat: number; tint: THREE.Color; shop?: string; special?: string; fire: boolean; exposed: string }
+
+export function buildCity(phys: Physics, quality: number): CityData {
+  const R = rng(1954);
+  const group = new THREE.Group();
+  group.name = 'city';
+  const pois: Record<string, POI> = {};
+  const parkSpots: ParkSpot[] = [];
+  const lamps: THREE.Vector3[] = [];
+  const mapRects: MapRect[] = [];
+  const buildingRects: Rect[] = [];
+
+  // ---------- materials ----------
+  const M = {
+    asphalt: pbr('asphalt', { color: 0x9a9a9a, puddles: true, normalScale: 0.8 }),
+    cobble: pbr('cobble', { puddles: true, normalScale: 1.2 }),
+    sidewalk: pbr('sidewalk', { color: 0xc8c2b8, puddles: true }),
+    concrete: pbr('concrete', { color: 0xb5b0a6, puddles: true }),
+    brick: pbr('brick', { vertexColors: true }),
+    brick2: pbr('brick2', { vertexColors: true }),
+    plaster: pbr('plaster', { vertexColors: true }),
+    stone: pbr('stone', { vertexColors: true }),
+    roof: pbr('roof', { color: 0x777777 }),
+    wood: pbr('wood', { vertexColors: true }),
+    shutter: pbr('shutter', { vertexColors: true, metal: 0.4 }),
+    paint: plain(0xffffff, 0.55, 0.05, { vertexColors: true }),
+    iron: plain(0x1c1c1e, 0.6, 0.7),
+    trim: plain(0xd8d0c0, 0.7, 0, { vertexColors: true }),
+  };
+  const mats = [M.brick, M.brick2, M.plaster, M.stone];
+
+  const B = {
+    asphalt: new Batch(6), cobble: new Batch(2.5), sidewalk: new Batch(3), concrete: new Batch(4),
+    brick: new Batch(2.2), brick2: new Batch(2.6), plaster: new Batch(3), stone: new Batch(3), roof: new Batch(4),
+    wood: new Batch(2), shutter: new Batch(2.5), paint: new Batch(2), iron: new Batch(1), trim: new Batch(2),
+    awning: new Batch(1), shopGlass: new Batch(1), roofTile: new Batch(2),
+  };
+  const facadeBatches = [B.brick, B.brick2, B.plaster, B.stone];
+
+  // ---------- ground, roads ----------
+  B.asphalt.quad([WORLD.x0 - 10, 0, WORLD.z1 + 1], [WORLD.x1 + 10, 0, WORLD.z1 + 1], [WORLD.x1 + 10, 0, WORLD.z0 - 10], [WORLD.x0 - 10, 0, WORLD.z0 - 10]);
+  phys.addStaticBox(0, -0.5, (WORLD.z0 + WORLD.z1) / 2 - 5, 170, 0.5, (WORLD.z1 - WORLD.z0) / 2 + 5, 0, 1.0);
+  for (const x of XS) {
+    mapRects.push({ kind: 'road', x0: x - RW, x1: x + RW, z0: WORLD.z0, z1: ZS[3] + RW });
+    if (COBBLE_X.has(x)) B.cobble.quad([x - RW, 0.004, ZS[3] + RW], [x + RW, 0.004, ZS[3] + RW], [x + RW, 0.004, WORLD.z0], [x - RW, 0.004, WORLD.z0]);
+  }
+  for (const z of ZS) {
+    mapRects.push({ kind: 'road', x0: WORLD.x0, x1: WORLD.x1, z0: z - RW, z1: z + RW });
+    if (COBBLE_Z.has(z)) B.cobble.quad([WORLD.x0, 0.006, z + RW], [WORLD.x1, 0.006, z + RW], [WORLD.x1, 0.006, z - RW], [WORLD.x0, 0.006, z - RW]);
+  }
+  // centre-line paint dashes on asphalt streets
+  const dash = new Batch(1);
+  const yellow = new THREE.Color(0xc9a23a);
+  for (const z of ZS) for (let x = WORLD.x0; x < WORLD.x1; x += 6) { if (XS.some((sx) => Math.abs(x + 1.5 - sx) < RW + 1) || COBBLE_Z.has(z)) continue; dash.quad([x, 0.01, z + 0.08], [x + 3, 0.01, z + 0.08], [x + 3, 0.01, z - 0.08], [x, 0.01, z - 0.08], yellow); }
+  for (const x of XS) { if (COBBLE_X.has(x)) continue; for (let z = WORLD.z0; z < ZS[3]; z += 6) { if (ZS.some((sz) => Math.abs(z + 1.5 - sz) < RW + 1)) continue; dash.quad([x - 0.08, 0.01, z + 3], [x + 0.08, 0.01, z + 3], [x + 0.08, 0.01, z], [x - 0.08, 0.01, z], yellow); } }
+  group.add(new THREE.Mesh(dash.build(), plain(0xffffff, 0.7, 0, { vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2 })));
+
+  // ---------- blocks with sidewalks ----------
+  const blocks: Rect[] = [];
+  for (const [x0, x1] of xBlocks) for (const [z0, z1] of zBlocks) blocks.push({ x0, x1, z0, z1 });
+  const center = blocks.find((b) => b.x0 === -31.5 && b.z0 === -21.5)!;
+  const curbH = 0.15;
+  for (const b of blocks) {
+    const r = { x0: b.x0 - SW, x1: b.x1 + SW, z0: b.z0 - SW, z1: b.z1 + SW };
+    const batch = b === center ? B.cobble : B.sidewalk;
+    batch.aabb(r.x0, 0, r.z0, r.x1, curbH, r.z1, WHITE, 'ny');
+    phys.addStaticBox((r.x0 + r.x1) / 2, curbH / 2, (r.z0 + r.z1) / 2, (r.x1 - r.x0) / 2, curbH / 2, (r.z1 - r.z0) / 2);
+    mapRects.push({ kind: b === center ? 'piazza' : 'block', ...r });
+  }
+  // harbor quay (south of harbor street) and edge wall
+  const quayZ0 = ZS[3] + RW, quayZ1 = WORLD.z1;
+  B.concrete.aabb(WORLD.x0 - 10, -0.02, quayZ0, WORLD.x1 + 10, 0.0, quayZ1, WHITE, 'ny');
+  B.stone.aabb(WORLD.x0 - 10, -3, quayZ1 - 0.6, WORLD.x1 + 10, 0.05, quayZ1, new THREE.Color(0x8a8378), 'ny');
+  mapRects.push({ kind: 'quay', x0: WORLD.x0, x1: WORLD.x1, z0: quayZ0, z1: quayZ1 });
+  // barrier along the quay edge, gap for Pier 9 at x -66..-54
+  const pierX0 = -66, pierX1 = -54, pierZ1 = 178;
+  phys.addStaticBox((WORLD.x0 + pierX0) / 2, 1, quayZ1 + 0.3, (pierX0 - WORLD.x0) / 2, 1.2, 0.3);
+  phys.addStaticBox((pierX1 + WORLD.x1) / 2, 1, quayZ1 + 0.3, (WORLD.x1 - pierX1) / 2, 1.2, 0.3);
+  // bollards and chains along the quay
+  const bollards: THREE.Vector3[] = [];
+  for (let x = WORLD.x0 + 4; x < WORLD.x1; x += 7) if (x < pierX0 - 1 || x > pierX1 + 1) bollards.push(new THREE.Vector3(x, 0, quayZ1 - 0.9));
+  // world boundary walls
+  phys.addStaticBox(WORLD.x0 - 1, 10, 0, 1, 20, 200); phys.addStaticBox(WORLD.x1 + 1, 10, 0, 1, 20, 200);
+  phys.addStaticBox(0, 10, WORLD.z0 - 1, 200, 20, 1);
+
+  // Pier 9: timber deck on piles
+  const deckY = 0.35;
+  B.wood.aabb(pierX0, deckY - 0.25, quayZ1 - 0.6, pierX1, deckY, pierZ1, new THREE.Color(0x9c8a72), '', 2);
+  phys.addStaticBox((pierX0 + pierX1) / 2, deckY - 0.25 / 2, (quayZ1 + pierZ1) / 2, (pierX1 - pierX0) / 2, 0.125, (pierZ1 - quayZ1) / 2 + 0.3);
+  phys.addStaticBox(pierX0 - 0.1, 1, (quayZ1 + pierZ1) / 2, 0.1, 1.2, (pierZ1 - quayZ1) / 2);
+  phys.addStaticBox(pierX1 + 0.1, 1, (quayZ1 + pierZ1) / 2, 0.1, 1.2, (pierZ1 - quayZ1) / 2);
+  phys.addStaticBox((pierX0 + pierX1) / 2, 1, pierZ1 + 0.1, 6, 1.2, 0.1);
+  // ramp from quay up onto the deck so the step is gentle
+  const piles: THREE.Vector3[] = [];
+  for (let z = quayZ1 + 2; z < pierZ1; z += 4) { piles.push(new THREE.Vector3(pierX0 + 0.3, 0, z), new THREE.Vector3(pierX1 - 0.3, 0, z)); }
+  // rope rails
+  for (const x of [pierX0 + 0.1, pierX1 - 0.1]) B.wood.aabb(x - 0.06, deckY + 0.9, quayZ1, x + 0.06, deckY + 1.0, pierZ1, new THREE.Color(0x6b5a45));
+  B.wood.aabb(pierX0, deckY + 0.9, pierZ1 - 0.1, pierX1, deckY + 1.0, pierZ1, new THREE.Color(0x6b5a45));
+  mapRects.push({ kind: 'pier', x0: pierX0, x1: pierX1, z0: quayZ1, z1: pierZ1, label: 'Pier 9' });
+  // Troopship moored east of the pier
+  const shipX0 = -50, shipX1 = -30, shipZ0 = 132, shipZ1 = 200;
+  const hullC = new THREE.Color(0x5d6466), deckC = new THREE.Color(0x7a7f80);
+  B.paint.aabb(shipX0, -3, shipZ0 + 6, shipX1, 4.5, shipZ1, hullC);
+  // bow taper
+  B.paint.quad([shipX0, -3, shipZ0 + 6], [shipX1, -3, shipZ0 + 6], [(shipX0 + shipX1) / 2 + 0.5, 4.5, shipZ0], [(shipX0 + shipX1) / 2 - 0.5, 4.5, shipZ0], hullC);
+  B.paint.quad([shipX0, 4.5, shipZ0 + 6], [shipX0, -3, shipZ0 + 6], [(shipX0 + shipX1) / 2 - 0.5, 4.5, shipZ0], [(shipX0 + shipX1) / 2 - 0.5, 4.5, shipZ0], hullC);
+  B.paint.quad([shipX1, -3, shipZ0 + 6], [shipX1, 4.5, shipZ0 + 6], [(shipX0 + shipX1) / 2 + 0.5, 4.5, shipZ0], [(shipX0 + shipX1) / 2 + 0.5, 4.5, shipZ0], hullC);
+  B.paint.aabb(shipX0 + 3, 4.5, shipZ0 + 30, shipX1 - 3, 12, shipZ0 + 48, deckC);
+  B.paint.aabb(shipX0 + 5, 12, shipZ0 + 33, shipX1 - 5, 15, shipZ0 + 44, new THREE.Color(0xe8e4dc));
+  B.paint.aabb(shipX0 + 7.5, 15, shipZ0 + 36, shipX1 - 7.5, 22, shipZ0 + 41, new THREE.Color(0x2a2a2a));
+  B.paint.aabb(shipX0 + 7.5, 21, shipZ0 + 36, shipX1 - 7.5, 22.5, shipZ0 + 41, new THREE.Color(0x8a1f1a));
+  // gangway from the ship to the pier
+  B.wood.box(-52, 2.2, 150, 2.2, 0.08, 0.7, 0, new THREE.Color(0x8a7a62));
+  phys.addStaticBox((shipX0 + shipX1) / 2, 0.75, (shipZ0 + shipZ1) / 2, (shipX1 - shipX0) / 2, 3.75, (shipZ1 - shipZ0) / 2);
+  mapRects.push({ kind: 'landmark', x0: shipX0, x1: shipX1, z0: shipZ0, z1: shipZ1, label: 'Troopship' });
+
+  // ---------- lots ----------
+  const lots: Lot[] = [];
+  const DEPTH = 14;
+  const makeRow = (b: Rect, face: Lot['face']) => {
+    const horizontal = face === 'n' || face === 's';
+    const a0 = horizontal ? b.x0 : b.z0 + DEPTH, a1 = horizontal ? b.x1 : b.z1 - DEPTH;
+    let a = a0;
+    while (a1 - a > 4) {
+      let w = R.range(8, 13);
+      if (a1 - (a + w) < 7) w = a1 - a;
+      const isFirst = a === a0, isLast = a + w >= a1 - 0.01;
+      const lot: Lot = { x0: 0, x1: 0, z0: 0, z1: 0, face, floors: R.int(3, 5), mat: R.pick([0, 0, 1, 2, 2, 3]), tint: new THREE.Color(1, 1, 1), fire: R.chance(0.45), exposed: '' };
+      if (horizontal) { lot.x0 = a; lot.x1 = a + w; if (face === 'n') { lot.z0 = b.z0; lot.z1 = b.z0 + DEPTH; } else { lot.z0 = b.z1 - DEPTH; lot.z1 = b.z1; } if (isFirst) lot.exposed += 'w'; if (isLast) lot.exposed += 'e'; }
+      else { lot.z0 = a; lot.z1 = a + w; if (face === 'w') { lot.x0 = b.x0; lot.x1 = b.x0 + DEPTH; } else { lot.x0 = b.x1 - DEPTH; lot.x1 = b.x1; } }
+      if (lot.mat === 2) lot.tint.setHex(R.pick(PLASTER_TINTS));
+      else if (lot.mat === 3) lot.tint.setHex(0xc8bfae);
+      else lot.tint.setRGB(R.range(0.85, 1), R.range(0.82, 0.95), R.range(0.8, 0.92));
+      lots.push(lot);
+      a += w;
+    }
+  };
+  for (const b of blocks) {
+    if (b === center) continue;
+    const outerW = b.x0 === -150, outerE = b.x1 === 150, outerN = b.z0 === -140;
+    if (!outerN) makeRow(b, 'n');
+    makeRow(b, 's');
+    if (!outerW) makeRow(b, 'w');
+    if (!outerE) makeRow(b, 'e');
+    // outer edge blocks get a solid backdrop row so the world feels enclosed
+    if (outerN) { B.brick.aabb(b.x0, 0, b.z0, b.x1, 18, b.z0 + 6, new THREE.Color(0.75, 0.7, 0.66), 'ny'); }
+    if (outerW) { B.brick.aabb(b.x0, 0, b.z0, b.x0 + 6, 18, b.z1, new THREE.Color(0.75, 0.7, 0.66), 'ny'); }
+    if (outerE) { B.brick.aabb(b.x1 - 6, 0, b.z0, b.x1, 18, b.z1, new THREE.Color(0.75, 0.7, 0.66), 'ny'); }
+    // courtyard filler roofs (low sheds) so gaps between rows read as built-up
+    const ix0 = b.x0 + DEPTH, ix1 = b.x1 - DEPTH, iz0 = b.z0 + DEPTH, iz1 = b.z1 - DEPTH;
+    if (ix1 - ix0 > 2 && iz1 - iz0 > 2) { B.brick2.aabb(ix0, 0, iz0, ix1, 6, iz1, new THREE.Color(0.7, 0.66, 0.62), 'ny'); phys.addStaticBox((ix0 + ix1) / 2, 3, (iz0 + iz1) / 2, (ix1 - ix0) / 2, 3, (iz1 - iz0) / 2); }
+  }
+
+  // landmark assignments
+  const nearestLot = (x: number, z: number, face: Lot['face']) => {
+    let best: Lot | null = null, bd = 1e9;
+    for (const l of lots) { if (l.face !== face || l.special) continue; const d = Math.hypot((l.x0 + l.x1) / 2 - x, (l.z0 + l.z1) / 2 - z); if (d < bd) { bd = d; best = l; } }
+    return best!;
+  };
+  const assign = (x: number, z: number, face: Lot['face'], special: string, shop: string, extra: Partial<Lot> = {}) => { const l = nearestLot(x, z, face); l.special = special; l.shop = shop; Object.assign(l, extra); return l; };
+  const bakery = assign(45, 5, 'w', 'bakery', 'Forno Valli', { mat: 2, tint: new THREE.Color(0xe3d6bd), floors: 4, fire: true });
+  const tailor = assign(-55, 5, 'e', 'tailor', 'Sartoria Bellini', { mat: 3, floors: 4, fire: false });
+  const garage = assign(-75, 50, 'n', 'garage', 'Valli Motors', { mat: 0, floors: 3, fire: false });
+  const club = assign(-5, 50, 'n', 'club', 'Club Corallo', { mat: 3, floors: 4, fire: false });
+  const chop = assign(65, -40, 's', 'chop', 'Russo Auto Wrecking', { mat: 1, floors: 3, fire: false });
+  // petrol station lot: clear lots in the NW corner of block [38.5,91.5]x[48.5,96.5]
+  const gas: Rect = { x0: 38.5, x1: 66, z0: 48.5, z1: 70 };
+  for (let i = lots.length - 1; i >= 0; i--) { const l = lots[i]; if (l.x0 < gas.x1 && l.x1 > gas.x0 && l.z0 < gas.z1 && l.z1 > gas.z0) lots.splice(i, 1); }
+  // generic shops on ground floors facing streets
+  let si = 0;
+  for (const l of lots) if (!l.special && R.chance(0.42)) l.shop = SHOP_NAMES[si++ % SHOP_NAMES.length];
+
+  // ---------- buildings ----------
+  const windowsT: THREE.Matrix4[] = [], litT: THREE.Matrix4[] = [];
+  const shopSigns: { lot: Lot; text: string }[] = [];
+  const fe = B.iron;
+  const tmpM = new THREE.Matrix4(), tmpQ = new THREE.Quaternion(), tmpS = new THREE.Vector3(1, 1, 1), up = new THREE.Vector3(0, 1, 0);
+  const faceInfo = (face: Lot['face']) => {
+    switch (face) { case 'n': return { n: [0, -1], rot: Math.PI }; case 's': return { n: [0, 1], rot: 0 }; case 'w': return { n: [-1, 0], rot: -Math.PI / 2 }; default: return { n: [1, 0], rot: Math.PI / 2 }; }
+  };
+  const groundH = 4.2, floorH = 3.4;
+
+  for (const l of lots) {
+    const H = groundH + (l.floors - 1) * floorH;
+    const batch = facadeBatches[l.mat];
+    batch.aabb(l.x0, 0, l.z0, l.x1, H, l.z1, l.tint, 'ny');
+    // replace roof top with tar roof: draw roof slightly above
+    B.roof.quad([l.x0, H + 0.01, l.z1], [l.x1, H + 0.01, l.z1], [l.x1, H + 0.01, l.z0], [l.x0, H + 0.01, l.z0]);
+    // parapet
+    const pc = l.tint.clone().multiplyScalar(0.92);
+    batch.aabb(l.x0, H, l.z0, l.x1, H + 0.8, l.z0 + 0.3, pc, 'ny'); batch.aabb(l.x0, H, l.z1 - 0.3, l.x1, H + 0.8, l.z1, pc, 'ny');
+    batch.aabb(l.x0, H, l.z0, l.x0 + 0.3, H + 0.8, l.z1, pc, 'ny'); batch.aabb(l.x1 - 0.3, H, l.z0, l.x1, H + 0.8, l.z1, pc, 'ny');
+    phys.addStaticBox((l.x0 + l.x1) / 2, H / 2, (l.z0 + l.z1) / 2, (l.x1 - l.x0) / 2, H / 2, (l.z1 - l.z0) / 2);
+    buildingRects.push({ x0: l.x0, x1: l.x1, z0: l.z0, z1: l.z1 });
+    mapRects.push({ kind: l.special ? 'landmark' : 'building', x0: l.x0, x1: l.x1, z0: l.z0, z1: l.z1, label: l.special ? l.shop : undefined });
+
+    const fi = faceInfo(l.face);
+    const horizontal = l.face === 'n' || l.face === 's';
+    const width = horizontal ? l.x1 - l.x0 : l.z1 - l.z0;
+    // facade origin: centre of the front face at ground
+    const fx = horizontal ? (l.x0 + l.x1) / 2 : (l.face === 'w' ? l.x0 : l.x1);
+    const fz = horizontal ? (l.face === 'n' ? l.z0 : l.z1) : (l.z0 + l.z1) / 2;
+    const nx = fi.n[0], nz = fi.n[1];
+    const ax = -nz, az = nx; // along-facade direction (right when facing the building is -along; fine)
+    const P = (along: number, y: number, out: number) => new THREE.Vector3(fx + ax * along + nx * out, y, fz + az * along + nz * out);
+    // cornice + string course
+    const cornC = new THREE.Color(0xd6cfc0).multiply(l.mat === 2 ? new THREE.Color(1, 1, 1) : new THREE.Color(0.95, 0.93, 0.9));
+    {
+      const c = P(0, H - 0.35, 0.25);
+      B.trim.box(c.x, c.y, c.z, horizontal ? width / 2 + 0.25 : 0.3, 0.35, horizontal ? 0.3 : width / 2 + 0.25, 0, cornC);
+      const s = P(0, groundH, 0.12);
+      B.trim.box(s.x, s.y, s.z, horizontal ? width / 2 : 0.15, 0.12, horizontal ? 0.15 : width / 2, 0, cornC);
+    }
+    // windows on upper floors
+    const cols = Math.max(1, Math.floor((width - 1.6) / 2.9));
+    const spacing = width / cols;
+    tmpQ.setFromAxisAngle(up, fi.rot);
+    for (let f = 1; f < l.floors; f++) {
+      const y = groundH + (f - 1) * floorH + 1.65;
+      for (let c = 0; c < cols; c++) {
+        const along = -width / 2 + spacing * (c + 0.5);
+        const p = P(along, y, 0.02);
+        tmpM.compose(p, tmpQ, tmpS);
+        (R.chance(0.33) ? litT : windowsT).push(tmpM.clone());
+      }
+    }
+    // side windows for exposed ends (corner buildings)
+    for (const side of l.exposed) {
+      const sx = side === 'w' ? l.x0 : l.x1; const rot = side === 'w' ? -Math.PI / 2 : Math.PI / 2;
+      const q = new THREE.Quaternion().setFromAxisAngle(up, rot);
+      const depthCols = Math.floor((DEPTH - 2) / 3.2);
+      for (let f = 1; f < l.floors; f++) for (let c = 0; c < depthCols; c++) {
+        const z = l.z0 + 1.6 + c * 3.2 + 1;
+        const p = new THREE.Vector3(sx + (side === 'w' ? -0.02 : 0.02), groundH + (f - 1) * floorH + 1.65, z);
+        tmpM.compose(p, q, tmpS);
+        (R.chance(0.3) ? litT : windowsT).push(tmpM.clone());
+      }
+    }
+    // ground floor: shopfront or residential door + windows
+    if (l.shop && l.special !== 'garage' && l.special !== 'chop') {
+      const paintC = new THREE.Color(R.pick(PAINT));
+      if (l.special === 'bakery') paintC.setHex(0x3a2418);
+      if (l.special === 'tailor') paintC.setHex(0x1c2433);
+      if (l.special === 'club') paintC.setHex(0x3a0f12);
+      const sw = Math.min(width - 1.0, 9);
+      const c0 = P(0, 1.9, 0.1);
+      B.paint.box(c0.x, c0.y, c0.z, horizontal ? sw / 2 : 0.1, 1.9, horizontal ? 0.1 : sw / 2, 0, paintC);
+      // display windows (two panes) + door
+      const glassW = (sw - 1.6) / 2;
+      for (const s of [-1, 1]) {
+        const g = P(s * (0.8 + glassW / 2), 1.75, 0.22);
+        B.shopGlass.box(g.x, g.y, g.z, horizontal ? glassW / 2 : 0.02, 1.15, horizontal ? 0.02 : glassW / 2, 0, WHITE);
+      }
+      const d = P(0, 1.2, 0.21);
+      B.wood.box(d.x, d.y, d.z, horizontal ? 0.55 : 0.03, 1.2, horizontal ? 0.03 : 0.55, 0, new THREE.Color(0x4a3222));
+      // sign board
+      shopSigns.push({ lot: l, text: l.shop });
+      // awning (slanted, striped)
+      const aw = new THREE.Color(R.pick(AWNING_COLORS));
+      if (l.special === 'bakery') aw.setHex(0x1f4a2c);
+      if (l.special === 'club') aw.setHex(0x7a1f1c);
+      const a0 = P(-sw / 2, 3.25, 0.2), a1 = P(sw / 2, 3.25, 0.2), a2 = P(sw / 2, 2.55, 1.7), a3 = P(-sw / 2, 2.55, 1.7);
+      const v = (p: THREE.Vector3): [number, number, number] => [p.x, p.y, p.z];
+      const span = sw;
+      B.awning.quad(v(a3), v(a2), v(a1), v(a0), aw, 1, [[0, 0], [span, 0], [span, 1], [0, 1]]);
+      const v0 = P(-sw / 2, 2.25, 1.7), v1 = P(sw / 2, 2.25, 1.7);
+      B.awning.quad(v(v0), v(v1), v(a2), v(a3), aw, 1, [[0, 0], [span, 0], [span, 0.3], [0, 0.3]]);
+    } else if (!l.special) {
+      // residential entrance with stoop
+      const d = P(R.range(-width / 4, width / 4), 1.15, 0.05);
+      B.wood.box(d.x, d.y, d.z, horizontal ? 0.6 : 0.06, 1.15, horizontal ? 0.06 : 0.6, 0, new THREE.Color(0x3a2a1e));
+      const st = P(0, 0.2, 0.5);
+      const stp = new THREE.Vector3(d.x + nx * 0.5, 0.25, d.z + nz * 0.5);
+      B.stone.box(stp.x, stp.y, stp.z, horizontal ? 0.9 : 0.45, 0.1, horizontal ? 0.45 : 0.9, 0, new THREE.Color(0.8, 0.78, 0.74));
+      void st;
+      for (const s of [-1, 1]) {
+        const along = s * width * 0.36;
+        if (Math.abs(along - ((d.x - fx) * ax + (d.z - fz) * az)) < 1.6) continue;
+        tmpM.compose(P(along, 2.0, 0.02), tmpQ, tmpS);
+        (R.chance(0.25) ? litT : windowsT).push(tmpM.clone());
+      }
+    }
+    // fire escape on the front
+    if (l.fire && l.floors >= 3 && !(l.special && ['garage', 'chop', 'tailor', 'club'].includes(l.special))) {
+      const feW = Math.min(4.2, width - 2);
+      const feAlong = (l.shop ? width / 2 - feW / 2 - 0.6 : 0) * (R.chance(0.5) ? 1 : -1);
+      for (let f = 1; f < l.floors; f++) {
+        const y = groundH + (f - 1) * floorH - 0.05;
+        const pc = P(feAlong, y, 0.65);
+        fe.box(pc.x, pc.y, pc.z, horizontal ? feW / 2 : 0.6, 0.04, horizontal ? 0.6 : feW / 2);
+        // rails
+        const rc = P(feAlong, y + 0.5, 1.22);
+        fe.box(rc.x, rc.y, rc.z, horizontal ? feW / 2 : 0.025, 0.025, horizontal ? 0.025 : feW / 2);
+        const rc2 = P(feAlong, y + 0.95, 1.22);
+        fe.box(rc2.x, rc2.y, rc2.z, horizontal ? feW / 2 : 0.025, 0.025, horizontal ? 0.025 : feW / 2);
+        for (let k = 0; k <= 6; k++) {
+          const pp = P(feAlong - feW / 2 + (feW * k) / 6, y + 0.5, 1.22);
+          fe.box(pp.x, pp.y, pp.z, 0.015, 0.5, 0.015);
+        }
+        // stair to the floor above (diagonal approximated with steps)
+        if (f < l.floors - 1) {
+          for (let s = 0; s < 10; s++) {
+            const t = s / 10;
+            const sp = P(feAlong - feW / 2 + 0.6 + t * (feW - 1.4), y + 0.1 + t * floorH, 0.95);
+            fe.box(sp.x, sp.y, sp.z, horizontal ? 0.12 : 0.3, 0.02, horizontal ? 0.3 : 0.12);
+          }
+        }
+      }
+      // drop ladder
+      const ly = groundH - 0.05;
+      const lp = P(feAlong + feW / 2 - 0.5, ly - 1.4, 1.1);
+      fe.box(lp.x, lp.y, lp.z, horizontal ? 0.25 : 0.02, 1.4, horizontal ? 0.02 : 0.25);
+    }
+    // rooftop clutter
+    if (R.chance(0.22) && l.floors >= 4) waterTowers.push(new THREE.Vector3((l.x0 + l.x1) / 2 + R.range(-2, 2), H, (l.z0 + l.z1) / 2 + R.range(-2, 2)));
+    if (R.chance(0.6)) { const cx = R.range(l.x0 + 1, l.x1 - 1), cz = R.range(l.z0 + 1, l.z1 - 1); B.brick.aabb(cx - 0.4, H, cz - 0.4, cx + 0.4, H + 1.6, cz + 0.4, l.tint, 'ny'); }
+  }
+
+  // ---------- special landmark dressing ----------
+  // Valli Motors: wide garage door
+  const garageDoor = (l: Lot, name: string, color: number) => {
+    const fi = faceInfo(l.face);
+    const horizontal = l.face === 'n' || l.face === 's';
+    const fx = horizontal ? (l.x0 + l.x1) / 2 : (l.face === 'w' ? l.x0 : l.x1);
+    const fz = horizontal ? (l.face === 'n' ? l.z0 : l.z1) : (l.z0 + l.z1) / 2;
+    const c = new THREE.Vector3(fx + fi.n[0] * 0.06, 1.8, fz + fi.n[1] * 0.06);
+    B.shutter.box(c.x, c.y, c.z, horizontal ? 3 : 0.05, 1.8, horizontal ? 0.05 : 3, 0, new THREE.Color(color));
+    shopSigns.push({ lot: l, text: name });
+    return new THREE.Vector3(fx + fi.n[0] * 5, 0, fz + fi.n[1] * 5);
+  };
+  const garageFront = garageDoor(garage, 'VALLI MOTORS · Repairs', 0x6a7a6e);
+  const chopFront = garageDoor(chop, 'RUSSO AUTO WRECKING', 0x7a5a3a);
+
+  // Halo Gasoline station
+  {
+    B.concrete.aabb(gas.x0, 0.0, gas.z0, gas.x1, 0.17, gas.z1, WHITE, 'ny');
+    phys.addStaticBox((gas.x0 + gas.x1) / 2, 0.085, (gas.z0 + gas.z1) / 2, (gas.x1 - gas.x0) / 2, 0.085, (gas.z1 - gas.z0) / 2);
+    // kiosk at the back
+    B.plaster.aabb(52, 0, 63, 64, 4, 70, new THREE.Color(0xf0ece2), 'ny');
+    B.roof.quad([52, 4.01, 70], [64, 4.01, 70], [64, 4.01, 63], [52, 4.01, 63]);
+    B.paint.aabb(51.6, 3.6, 62.6, 64.4, 4.4, 70.4, new THREE.Color(0xb3261e), 'ny');
+    B.shopGlass.aabb(54, 0.9, 62.95, 62, 2.9, 63.0, WHITE);
+    phys.addStaticBox(58, 2, 66.5, 6, 2, 3.5);
+    mapRects.push({ kind: 'landmark', x0: 52, x1: 64, z0: 63, z1: 70, label: 'Halo Gasoline' });
+    // canopy on posts
+    const cy = 4.6;
+    B.paint.aabb(44, cy, 51, 62, cy + 0.6, 59, new THREE.Color(0xeeeae0), '');
+    B.paint.aabb(43.9, cy + 0.25, 50.9, 62.1, cy + 0.6, 59.1, new THREE.Color(0xb3261e), 'ny');
+    for (const [px, pz] of [[45, 52], [61, 52], [45, 58], [61, 58]]) { B.paint.aabb(px - 0.15, 0, pz - 0.15, px + 0.15, cy, pz + 0.15, new THREE.Color(0xdcd6ca)); phys.addStaticBox(px, cy / 2, pz, 0.15, cy / 2, 0.15); }
+    // pumps (island)
+    B.concrete.aabb(47, 0.17, 54.4, 59, 0.35, 55.6, WHITE);
+    phys.addStaticBox(53, 0.26, 55, 6, 0.09, 0.6);
+    for (const px of [49, 53, 57]) {
+      B.paint.aabb(px - 0.35, 0.35, 54.75, px + 0.35, 2.0, 55.25, new THREE.Color(0xc4302b));
+      B.paint.aabb(px - 0.3, 1.25, 54.73, px + 0.3, 1.75, 54.76, new THREE.Color(0xeeeeee));
+      phys.addStaticBox(px, 1.2, 55, 0.35, 0.85, 0.25);
+    }
+    pois.pumpA = { id: 'pumpA', name: 'Halo Gasoline', pos: new THREE.Vector3(53, 0, 52.4), radius: 4.2, kind: 'pump' };
+    pois.pumpB = { id: 'pumpB', name: 'Halo Gasoline', pos: new THREE.Vector3(53, 0, 57.6), radius: 4.2, kind: 'pump' };
+    shopSigns.push({ lot: { x0: 44, x1: 62, z0: 51, z1: 59, face: 'n', floors: 1, mat: 0, tint: WHITE, fire: false, exposed: '' } as Lot, text: 'HALO GASOLINE' });
+  }
+
+  // Santa Lucella church in the piazza
+  {
+    const sc = new THREE.Color(0xd8d0c0);
+    const nx0 = -12, nx1 = 2, nz0 = -19, nz1 = 6, nh = 13;
+    B.stone.aabb(nx0, 0, nz0, nx1, nh, nz1, sc, 'ny');
+    // gable roof
+    const ridge = nh + 5;
+    B.roofTile.quad([nx0 - 0.5, nh, nz1 + 0.5], [(nx0 + nx1) / 2, ridge, nz1 + 0.5], [(nx0 + nx1) / 2, ridge, nz0 - 0.5], [nx0 - 0.5, nh, nz0 - 0.5], new THREE.Color(0x9a5a3e));
+    B.roofTile.quad([(nx0 + nx1) / 2, ridge, nz1 + 0.5], [nx1 + 0.5, nh, nz1 + 0.5], [nx1 + 0.5, nh, nz0 - 0.5], [(nx0 + nx1) / 2, ridge, nz0 - 0.5], new THREE.Color(0x9a5a3e));
+    // gable facade triangle (front)
+    B.stone.quad([nx0, nh, nz1], [nx1, nh, nz1], [(nx0 + nx1) / 2 + 0.01, ridge, nz1], [(nx0 + nx1) / 2 - 0.01, ridge, nz1], sc);
+    B.stone.quad([nx1, nh, nz0], [nx0, nh, nz0], [(nx0 + nx1) / 2 - 0.01, ridge, nz0], [(nx0 + nx1) / 2 + 0.01, ridge, nz0], sc);
+    // pilasters on facade
+    for (const px of [nx0 + 0.6, nx0 + 4.5, nx1 - 4.5, nx1 - 0.6]) B.stone.aabb(px - 0.45, 0, nz1, px + 0.45, nh, nz1 + 0.5, new THREE.Color(0xe4ddd0));
+    B.trim.aabb(nx0 - 0.3, nh - 0.6, nz1, nx1 + 0.3, nh, nz1 + 0.7, new THREE.Color(0xe8e2d6));
+    // doors and steps
+    B.wood.aabb(-6.6, 0.6, nz1 + 0.01, -3.4, 5.2, nz1 + 0.12, new THREE.Color(0x4a2e1c));
+    for (let s = 0; s < 4; s++) B.stone.aabb(nx0 - 1, 0.0, nz1 + 3 - s * 0.75, nx1 + 1, 0.3 + s * 0.15, nz1 + 3 - s * 0.75 + 0.75, new THREE.Color(0xcac2b2), 'ny');
+    phys.addStaticBox((nx0 + nx1) / 2, nh / 2, (nz0 + nz1) / 2, (nx1 - nx0) / 2, nh / 2, (nz1 - nz0) / 2);
+    for (let s = 0; s < 4; s++) { const top = 0.3 + s * 0.15; phys.addStaticBox((nx0 + nx1) / 2, top / 2, nz1 + 3 - s * 0.75 + 0.375, (nx1 - nx0) / 2 + 1, top / 2, 0.375); }
+    // bell tower
+    const tx0 = 2.5, tx1 = 8.5, tz0 = -1, tz1 = 5, th = 30;
+    B.stone.aabb(tx0, 0, tz0, tx1, th, tz1, new THREE.Color(0xd2c9b8), 'ny');
+    B.trim.aabb(tx0 - 0.3, th, tz0 - 0.3, tx1 + 0.3, th + 0.6, tz1 + 0.3, new THREE.Color(0xe8e2d6));
+    // belfry openings (dark)
+    for (const [ox, oz, w, d] of [[(tx0 + tx1) / 2, tz1 + 0.01, 1.2, 0.02], [(tx0 + tx1) / 2, tz0 - 0.01, 1.2, 0.02], [tx1 + 0.01, (tz0 + tz1) / 2, 0.02, 1.2], [tx0 - 0.01, (tz0 + tz1) / 2, 0.02, 1.2]] as const)
+      B.iron.box(ox, th - 3.5, oz, w, 2, d);
+    // pyramid spire
+    const sx = (tx0 + tx1) / 2, sz = (tz0 + tz1) / 2, sy = th + 0.6, sp = th + 9;
+    const roofC = new THREE.Color(0x5e6b63);
+    B.roofTile.quad([tx0, sy, tz1], [tx1, sy, tz1], [sx + 0.01, sp, sz], [sx - 0.01, sp, sz], roofC);
+    B.roofTile.quad([tx1, sy, tz0], [tx0, sy, tz0], [sx - 0.01, sp, sz], [sx + 0.01, sp, sz], roofC);
+    B.roofTile.quad([tx1, sy, tz1], [tx1, sy, tz0], [sx, sp, sz - 0.01], [sx, sp, sz + 0.01], roofC);
+    B.roofTile.quad([tx0, sy, tz0], [tx0, sy, tz1], [sx, sp, sz + 0.01], [sx, sp, sz - 0.01], roofC);
+    B.iron.box(sx, sp + 1.2, sz, 0.08, 1.2, 0.08); B.iron.box(sx, sp + 1.6, sz, 0.5, 0.08, 0.08);
+    phys.addStaticBox(sx, th / 2, sz, 3, th / 2, 3);
+    mapRects.push({ kind: 'landmark', x0: nx0, x1: tx1, z0: nz0, z1: nz1, label: 'Santa Lucella' });
+    pois.church = { id: 'church', name: 'Santa Lucella', pos: new THREE.Vector3(-5, 0, nz1 + 4.5), radius: 4, kind: 'sanctuary' };
+    // fountain in the piazza
+    const fx = -5, fz = 20;
+    fountain = new THREE.Vector3(fx, 0.15, fz);
+    phys.addStaticCylinder(fx, 0.55, fz, 0.4, 3.2);
+  }
+
+  // ---------- POIs ----------
+  pois.bakery = { id: 'bakery', name: 'Forno Valli', pos: new THREE.Vector3(bakery.x0 - 2.5, 0, (bakery.z0 + bakery.z1) / 2), radius: 2.2, kind: 'mission' };
+  pois.tailor = { id: 'tailor', name: 'Sartoria Bellini', pos: new THREE.Vector3(tailor.x1 + 2.2, 0, (tailor.z0 + tailor.z1) / 2), radius: 2.0, kind: 'clothing' };
+  pois.garage = { id: 'garage', name: 'Valli Motors', pos: garageFront.clone(), radius: 4, kind: 'garage' };
+  pois.chop = { id: 'chop', name: 'Russo Auto Wrecking', pos: chopFront.clone(), radius: 4.5, kind: 'chop' };
+  pois.club = { id: 'club', name: 'Club Corallo', pos: new THREE.Vector3((club.x0 + club.x1) / 2, 0, club.z0 - 2.2), radius: 2, kind: 'club' };
+  pois.pier = { id: 'pier', name: 'Pier 9', pos: new THREE.Vector3(-60, deckY, 150), radius: 3, kind: 'start' };
+  pois.pierBase = { id: 'pierBase', name: 'Pier 9', pos: new THREE.Vector3(-60, 0, 119), radius: 3, kind: 'spot', heading: 0 };
+
+  // ---------- emit meshes ----------
+  const shadowCast = quality >= 1;
+  const add = (b: Batch, m: THREE.Material, cast = true, receive = true) => { if (b.empty) return null; const mesh = new THREE.Mesh(b.build(), m); mesh.castShadow = cast && shadowCast; mesh.receiveShadow = receive; mesh.matrixAutoUpdate = false; mesh.updateMatrix(); group.add(mesh); return mesh; };
+  add(B.asphalt, M.asphalt, false); add(B.cobble, M.cobble, false); add(B.sidewalk, M.sidewalk, false); add(B.concrete, M.concrete, false);
+  facadeBatches.forEach((b, i) => add(b, mats[i]));
+  add(B.roof, M.roof, false); add(B.wood, M.wood); add(B.shutter, M.shutter); add(B.paint, M.paint); add(B.iron, M.iron); add(B.trim, M.trim);
+  add(B.roofTile, pbr('roof', { vertexColors: true }));
+  const awningTex = canvasTex(64, 64, (g, w, h) => { for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? '#ffffff' : '#d8d2c4'; g.fillRect((i * w) / 8, 0, w / 8, h); } });
+  awningTex.wrapS = awningTex.wrapT = THREE.RepeatWrapping; awningTex.repeat.set(1.2, 1);
+  const awnMat = plain(0xffffff, 0.9, 0, { map: awningTex, vertexColors: true, side: THREE.DoubleSide });
+  add(B.awning, awnMat);
+  const shopGlassMat = new THREE.MeshStandardMaterial({ color: 0x1a1c1f, roughness: 0.06, metalness: 0.2, emissive: new THREE.Color(0xffb766), emissiveIntensity: 0 });
+  patchWeather(shopGlassMat, { snow: false });
+  add(B.shopGlass, shopGlassMat, false);
+
+  // windows (instanced)
+  const winFrame = new Batch(1); const winGlass = new Batch(1);
+  winFrame.box(0, 0, 0.04, 0.68, 0.06, 0.06, 0, WHITE); winFrame.box(0, 1.0, 0.04, 0.68, 0.08, 0.08, 0, WHITE); winFrame.box(0, -1.0, 0.08, 0.75, 0.06, 0.14, 0, WHITE);
+  winFrame.box(-0.65, 0, 0.04, 0.05, 1.0, 0.06, 0, WHITE); winFrame.box(0.65, 0, 0.04, 0.05, 1.0, 0.06, 0, WHITE); winFrame.box(0, 0, 0.04, 0.03, 1.0, 0.05, 0, WHITE);
+  winGlass.quad([-0.62, -0.96, 0.03], [0.62, -0.96, 0.03], [0.62, 0.96, 0.03], [-0.62, 0.96, 0.03], WHITE, 1, [[0, 0], [1, 0], [1, 1], [0, 1]]);
+  const frameGeo = winFrame.build(), glassGeo = winGlass.build();
+  const frameMat = plain(0xd9d2c3, 0.7, 0);
+  const darkGlassMat = new THREE.MeshStandardMaterial({ color: 0x15181c, roughness: 0.05, metalness: 0.3 });
+  patchWeather(darkGlassMat, { snow: false });
+  const curtainTex = canvasTex(64, 64, (g) => { const gr = g.createLinearGradient(0, 0, 0, 64); gr.addColorStop(0, '#ffcf8a'); gr.addColorStop(1, '#c9783a'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); g.fillStyle = 'rgba(80,30,10,0.55)'; g.fillRect(0, 0, 14, 64); g.fillRect(50, 0, 14, 64); g.fillStyle = 'rgba(60,25,10,0.5)'; g.fillRect(28, 0, 3, 64); g.fillRect(0, 30, 64, 3); });
+  const litWindowMat = new THREE.MeshStandardMaterial({ color: 0x15181c, roughness: 0.08, metalness: 0.2, emissive: 0xffffff, emissiveMap: curtainTex, emissiveIntensity: 0 });
+  patchWeather(litWindowMat, { snow: false });
+  const allWin = [...windowsT, ...litT];
+  const frames = new THREE.InstancedMesh(frameGeo, frameMat, allWin.length);
+  allWin.forEach((m, i) => frames.setMatrixAt(i, m));
+  frames.castShadow = false; frames.receiveShadow = true; group.add(frames);
+  const dg = new THREE.InstancedMesh(glassGeo, darkGlassMat, windowsT.length); windowsT.forEach((m, i) => dg.setMatrixAt(i, m)); group.add(dg);
+  const lg = new THREE.InstancedMesh(glassGeo, litWindowMat, litT.length); litT.forEach((m, i) => lg.setMatrixAt(i, m)); group.add(lg);
+  [frames, dg, lg].forEach((m) => m.computeBoundingSphere());
+
+  // shop signs (canvas)
+  const neonMats: THREE.MeshStandardMaterial[] = [];
+  for (const s of shopSigns) {
+    const l = s.lot;
+    const horizontal = l.face === 'n' || l.face === 's';
+    const width = horizontal ? l.x1 - l.x0 : l.z1 - l.z0;
+    const fi = faceInfo(l.face);
+    const fx = horizontal ? (l.x0 + l.x1) / 2 : (l.face === 'w' ? l.x0 : l.x1);
+    const fz = horizontal ? (l.face === 'n' ? l.z0 : l.z1) : (l.z0 + l.z1) / 2;
+    const isGas = s.text === 'HALO GASOLINE';
+    const sw = isGas ? 10 : Math.min(width - 1.2, 8.5), sh = isGas ? 0.8 : 0.85;
+    const special = ['Forno Valli', 'Club Corallo', 'Sartoria Bellini', 'VALLI MOTORS · Repairs', 'RUSSO AUTO WRECKING', 'HALO GASOLINE'].includes(s.text);
+    const t = canvasTex(512, 52, (g, w, h) => {
+      g.fillStyle = special ? (s.text.startsWith('HALO') ? '#b3261e' : s.text.startsWith('Club') ? '#1d0c0e' : '#1a1712') : '#1d1a15'; g.fillRect(0, 0, w, h);
+      g.strokeStyle = '#c9a75e'; g.lineWidth = 3; g.strokeRect(4, 4, w - 8, h - 8);
+      g.fillStyle = s.text.startsWith('HALO') ? '#ffffff' : '#e8d9a8';
+      g.font = `${special ? 'bold ' : ''}30px Georgia, "Times New Roman", serif`;
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(s.text.toUpperCase(), w / 2, h / 2 + 1, w - 30);
+    });
+    const m = new THREE.MeshStandardMaterial({ map: t, roughness: 0.6, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0 });
+    if (special) neonMats.push(m); else neonMats.push(m);
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(sw, sh), m);
+    const y = isGas ? 5.35 : (s.text.includes('MOTORS') || s.text.includes('RUSSO') ? 4.0 : 3.72);
+    const out = isGas ? 0 : 0.2;
+    mesh.position.set(fx + fi.n[0] * out, y, fz + fi.n[1] * out);
+    mesh.rotation.y = fi.rot;
+    if (isGas) { mesh.position.set(53, y, 50.85); mesh.rotation.y = Math.PI; const back = mesh.clone(); back.position.z = 59.15; back.rotation.y = 0; group.add(back); }
+    group.add(mesh);
+  }
+  // Club Corallo neon blade sign
+  {
+    const t = canvasTex(64, 256, (g, w, h) => { g.fillStyle = '#120608'; g.fillRect(0, 0, w, h); g.fillStyle = '#ff5a6e'; g.font = 'bold 40px Georgia'; g.textAlign = 'center'; 'CLUB'.split('').forEach((c, i) => g.fillText(c, w / 2, 50 + i * 52)); });
+    const m = new THREE.MeshStandardMaterial({ map: t, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.2, roughness: 0.5 });
+    neonMats.push(m);
+    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.15, 3, 0.8), m);
+    blade.position.set(club.x0 + 1.2, 6.5, club.z0 - 0.5);
+    group.add(blade);
+  }
+
+  // rose window on the church
+  const roseMat = new THREE.MeshStandardMaterial({ color: 0x223, emissive: 0xffffff, emissiveIntensity: 0, roughness: 0.2,
+    emissiveMap: canvasTex(128, 128, (g) => { const cx = 64; g.fillStyle = '#100'; g.fillRect(0, 0, 128, 128); for (let i = 0; i < 12; i++) { g.fillStyle = ['#c33', '#36c', '#ec4', '#3a6'][i % 4]; g.beginPath(); g.moveTo(cx, cx); g.arc(cx, cx, 58, (i / 12) * Math.PI * 2, ((i + 1) / 12) * Math.PI * 2); g.fill(); } g.fillStyle = '#ec4'; g.beginPath(); g.arc(cx, cx, 14, 0, 7); g.fill(); g.strokeStyle = '#222'; g.lineWidth = 4; for (let i = 0; i < 12; i++) { g.beginPath(); g.moveTo(cx, cx); g.lineTo(cx + Math.cos((i / 12) * 6.283) * 60, cx + Math.sin((i / 12) * 6.283) * 60); g.stroke(); } }) });
+  const rose = new THREE.Mesh(new THREE.CircleGeometry(1.9, 32), roseMat);
+  rose.position.set(-5, 9.6, 6.56); group.add(rose);
+
+  // ---------- props (instanced) ----------
+  const inst = (geo: THREE.BufferGeometry, mat: THREE.Material, pts: { p: THREE.Vector3; r?: number }[], cast = true) => {
+    if (!pts.length) return null;
+    const im = new THREE.InstancedMesh(geo, mat, pts.length);
+    const q = new THREE.Quaternion();
+    pts.forEach((pt, i) => { q.setFromAxisAngle(up, pt.r || 0); im.setMatrixAt(i, new THREE.Matrix4().compose(pt.p, q, tmpS)); });
+    im.castShadow = cast && shadowCast; im.receiveShadow = true; im.computeBoundingSphere(); group.add(im); return im;
+  };
+  // street lamps along every street, both sides
+  const lampPts: { p: THREE.Vector3; r: number }[] = [];
+  for (const x of XS) for (let z = WORLD.z0 + 12; z < ZS[3]; z += 24) {
+    if (ZS.some((sz) => Math.abs(z - sz) < RW + SW + 2)) continue;
+    lampPts.push({ p: new THREE.Vector3(x - RW - 0.5, curbH, z), r: 0 }, { p: new THREE.Vector3(x + RW + 0.5, curbH, z + 12), r: Math.PI });
+  }
+  for (const z of ZS) for (let x = WORLD.x0 + 8; x < WORLD.x1; x += 24) {
+    if (XS.some((sx) => Math.abs(x - sx) < RW + SW + 2)) continue;
+    if (z === ZS[3]) { lampPts.push({ p: new THREE.Vector3(x, curbH, z - RW - 0.5), r: -Math.PI / 2 }); lampPts.push({ p: new THREE.Vector3(x + 12, 0, z + RW + 0.8), r: Math.PI / 2 }); continue; }
+    lampPts.push({ p: new THREE.Vector3(x, curbH, z - RW - 0.5), r: -Math.PI / 2 }, { p: new THREE.Vector3(x + 12, curbH, z + RW + 0.5), r: Math.PI / 2 });
+  }
+  // piazza lamps
+  for (const [x, z] of [[-14, 14], [4, 14], [-14, 27], [4, 27]]) lampPts.push({ p: new THREE.Vector3(x, curbH, z), r: 0 });
+  // remove lamps blocking the petrol station apron
+  const lampsFinal = lampPts.filter((l) => !(l.p.x > gas.x0 - 3 && l.p.x < gas.x1 && l.p.z > gas.z0 - 6 && l.p.z < gas.z0));
+  const poleGeo = new THREE.CylinderGeometry(0.06, 0.1, 4.4, 8); poleGeo.translate(0, 2.2, 0);
+  const armGeo = new THREE.BoxGeometry(0.05, 0.05, 0.9); armGeo.translate(0, 4.3, 0.42);
+  const headGeo = new THREE.CylinderGeometry(0.12, 0.3, 0.38, 10); headGeo.translate(0, 4.12, 0.85);
+  const ironMat = plain(0x1a1b1d, 0.5, 0.8);
+  const lampGlassMat = new THREE.MeshStandardMaterial({ color: 0xf3e6c8, emissive: 0xffc77a, emissiveIntensity: 0, roughness: 0.3 });
+  const pole = new Batch(1);
+  void pole;
+  // lamps: orient so the arm points toward the road (r gives yaw where +z local = arm direction)
+  const lampYaw = (l: { p: THREE.Vector3; r: number }) => {
+    // arm toward nearest street centreline
+    let best = 1e9, yaw = 0;
+    for (const x of XS) { const d = Math.abs(l.p.x - x); if (d < best) { best = d; yaw = l.p.x < x ? Math.PI / 2 : -Math.PI / 2; } }
+    for (const z of ZS) { const d = Math.abs(l.p.z - z); if (d < best) { best = d; yaw = l.p.z < z ? 0 : Math.PI; } }
+    return yaw;
+  };
+  const lampsOriented = lampsFinal.map((l) => ({ p: l.p, r: lampYaw(l) }));
+  inst(poleGeo, ironMat, lampsOriented); inst(armGeo, ironMat, lampsOriented, false);
+  const heads = inst(headGeo, lampGlassMat, lampsOriented, false);
+  void heads;
+  for (const l of lampsOriented) { lamps.push(new THREE.Vector3(l.p.x + Math.sin(l.r) * 0.85, 4.0, l.p.z + Math.cos(l.r) * 0.85)); phys.addStaticCylinder(l.p.x, 2.2, l.p.z, 2.2, 0.12); }
+
+  // hydrants, trash cans, benches, mailboxes
+  const hyd: { p: THREE.Vector3 }[] = [], cans: { p: THREE.Vector3 }[] = [];
+  for (const b of blocks) {
+    if (b === center) continue;
+    const corners = [[b.x0 - SW + 0.7, b.z0 - SW + 1.4], [b.x1 + SW - 0.7, b.z1 + SW - 1.4]];
+    for (const [x, z] of corners) if (R.chance(0.8) && !(x > gas.x0 - 5 && x < gas.x1 && z > gas.z0 - 5 && z < gas.z1)) hyd.push({ p: new THREE.Vector3(x, curbH, z) });
+    for (let i = 0; i < 3; i++) { const side = R.int(0, 3); const t = R.range(0.15, 0.85); const p = side === 0 ? [b.x0 + (b.x1 - b.x0) * t, b.z0 - SW + 0.6] : side === 1 ? [b.x0 + (b.x1 - b.x0) * t, b.z1 + SW - 0.6] : side === 2 ? [b.x0 - SW + 0.6, b.z0 + (b.z1 - b.z0) * t] : [b.x1 + SW - 0.6, b.z0 + (b.z1 - b.z0) * t]; if (!(p[0] > gas.x0 - 5 && p[0] < gas.x1 && p[1] > gas.z0 - 5 && p[1] < gas.z1)) cans.push({ p: new THREE.Vector3(p[0], curbH, p[1]) }); }
+  }
+  const hydGeo = new THREE.CylinderGeometry(0.14, 0.17, 0.75, 10); hydGeo.translate(0, 0.375, 0);
+  const capGeo = new THREE.SphereGeometry(0.15, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2); capGeo.translate(0, 0.75, 0);
+  const hydMat = plain(0xa8261d, 0.45, 0.3);
+  inst(hydGeo, hydMat, hyd); inst(capGeo, hydMat, hyd);
+  hyd.forEach((h) => phys.addStaticCylinder(h.p.x, h.p.y + 0.4, h.p.z, 0.4, 0.18));
+  const canGeo = new THREE.CylinderGeometry(0.3, 0.27, 0.9, 12, 1, true); canGeo.translate(0, 0.45, 0);
+  const lidGeo = new THREE.CylinderGeometry(0.33, 0.33, 0.06, 12); lidGeo.translate(0, 0.92, 0);
+  const canMat = plain(0x6e706c, 0.45, 0.85, { side: THREE.DoubleSide });
+  inst(canGeo, canMat, cans); inst(lidGeo, canMat, cans);
+  cans.forEach((c) => phys.addStaticCylinder(c.p.x, c.p.y + 0.45, c.p.z, 0.45, 0.32));
+  // bollards & piles
+  const bolGeo = new THREE.CylinderGeometry(0.22, 0.28, 0.7, 10); bolGeo.translate(0, 0.35, 0);
+  inst(bolGeo, ironMat, bollards.map((p) => ({ p })));
+  const pileGeo = new THREE.CylinderGeometry(0.2, 0.2, 4, 8); pileGeo.translate(0, -1.6, 0);
+  inst(pileGeo, plain(0x4a3c2c, 0.9), piles.map((p) => ({ p })), false);
+  // water towers
+  const wtBody = new THREE.CylinderGeometry(1.4, 1.4, 2.6, 16); wtBody.translate(0, 2.6 + 1.3, 0);
+  const wtRoof = new THREE.ConeGeometry(1.55, 1.1, 16); wtRoof.translate(0, 2.6 + 2.6 + 0.55, 0);
+  const wtLegs = new THREE.CylinderGeometry(1.2, 1.2, 2.6, 6, 1, true); wtLegs.translate(0, 1.3, 0);
+  const woodMat = plain(0x5a4532, 0.9);
+  inst(wtBody, woodMat, waterTowers.map((p) => ({ p }))); inst(wtRoof, plain(0x2a2a2a, 0.8), waterTowers.map((p) => ({ p }))); inst(wtLegs, plain(0x222222, 0.7, 0.6, { wireframe: true }), waterTowers.map((p) => ({ p })), false);
+  // fountain
+  if (fountain) {
+    const basin = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.3, 0.8, 32, 1, true), M.stone); basin.position.set(fountain.x, 0.55, fountain.z); group.add(basin);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(3.2, 0.18, 8, 40), M.stone); rim.rotation.x = Math.PI / 2; rim.position.set(fountain.x, 0.95, fountain.z); group.add(rim);
+    const col = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.5, 2.4, 12), M.stone); col.position.set(fountain.x, 1.3, fountain.z); group.add(col);
+    const bowl = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 0.4, 0.4, 20), M.stone); bowl.position.set(fountain.x, 2.5, fountain.z); group.add(bowl);
+    const fw = new THREE.Mesh(new THREE.CircleGeometry(3.1, 32), new THREE.MeshStandardMaterial({ color: 0x1f3a40, roughness: 0.05, metalness: 0.1 })); fw.rotation.x = -Math.PI / 2; fw.position.set(fountain.x, 0.75, fountain.z); group.add(fw);
+    [basin, rim, col, bowl].forEach((m) => { m.castShadow = shadowCast; m.receiveShadow = true; });
+  }
+  // crates and barrels on the quay and at the chop shop
+  const crates: { p: THREE.Vector3; r: number }[] = [];
+  for (let i = 0; i < 18; i++) { const x = R.range(-140, 140); if (x > pierX0 - 4 && x < -20) continue; crates.push({ p: new THREE.Vector3(x, 0.6, R.range(116, 121)), r: R.range(0, 3) }); }
+  for (let i = 0; i < 6; i++) crates.push({ p: new THREE.Vector3(-64 + R.range(0, 8), deckY + 0.6, R.range(160, 176)), r: R.range(0, 3) });
+  const crateGeo = new THREE.BoxGeometry(1.2, 1.2, 1.2);
+  inst(crateGeo, pbr('wood', { color: 0xb59a76 }), crates);
+  crates.forEach((c) => phys.addStaticBox(c.p.x, c.p.y, c.p.z, 0.6, 0.6, 0.6, c.r));
+  // quay warehouses (Pier Row greybox edge)
+  for (const [x0, x1] of [[-145, -100], [10, 60], [80, 145]]) {
+    B2.aabb(x0, 0, ZS[3] + RW + 8 + 0.0, x1, 9, quayZ1 - 4, new THREE.Color(0.62, 0.6, 0.56), 'ny');
+  }
+  {
+    const wm = new THREE.Mesh(B2.build(), M.brick2); wm.castShadow = shadowCast; wm.receiveShadow = true; group.add(wm);
+    for (const [x0, x1] of [[-145, -100], [10, 60], [80, 145]]) { phys.addStaticBox((x0 + x1) / 2, 4.5, (ZS[3] + RW + 8 + quayZ1 - 4) / 2, (x1 - x0) / 2, 4.5, (quayZ1 - 4 - (ZS[3] + RW + 8)) / 2); mapRects.push({ kind: 'building', x0, x1, z0: ZS[3] + RW + 8, z1: quayZ1 - 4, label: 'Warehouse' }); }
+  }
+
+  // ---------- water ----------
+  const waterNormal = canvasTex(256, 256, (g, w, h) => {
+    const img = g.createImageData(w, h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const a = Math.sin((x / w) * Math.PI * 8 + Math.sin((y / h) * Math.PI * 6) * 1.5) + Math.sin((y / h) * Math.PI * 10 + (x / w) * Math.PI * 4) * 0.7 + Math.sin(((x + y) / w) * Math.PI * 14) * 0.3;
+      const b = Math.cos((y / h) * Math.PI * 8 + Math.cos((x / w) * Math.PI * 6) * 1.5) + Math.cos((x / w) * Math.PI * 12 - (y / h) * Math.PI * 2) * 0.6;
+      const i = (y * w + x) * 4; img.data[i] = 128 + a * 30; img.data[i + 1] = 128 + b * 30; img.data[i + 2] = 255; img.data[i + 3] = 255;
+    }
+    g.putImageData(img, 0, 0);
+  });
+  waterNormal.colorSpace = THREE.NoColorSpace; waterNormal.wrapS = waterNormal.wrapT = THREE.RepeatWrapping; waterNormal.repeat.set(40, 20);
+  const water = new THREE.Mesh(new THREE.PlaneGeometry(900, 500), new THREE.MeshStandardMaterial({ color: 0x163038, roughness: 0.08, metalness: 0.15, normalMap: waterNormal, normalScale: new THREE.Vector2(0.35, 0.35) }));
+  water.rotation.x = -Math.PI / 2; water.position.set(0, -1.4, quayZ1 + 250); water.receiveShadow = true;
+  group.add(water);
+  mapRects.push({ kind: 'water', x0: WORLD.x0 - 50, x1: WORLD.x1 + 50, z0: quayZ1, z1: quayZ1 + 120 });
+  // distant breakwater/skyline silhouettes across the harbor
+  const sky = new Batch(8);
+  for (let i = 0; i < 26; i++) { const x = -420 + i * 34 + R.range(-6, 6); const h = R.range(14, 60); sky.aabb(x, -1, 330, x + R.range(16, 30), h, 350, new THREE.Color(0.4, 0.42, 0.45), 'ny'); }
+  const skyM = new THREE.Mesh(sky.build(), new THREE.MeshStandardMaterial({ color: 0x5b6168, roughness: 1, vertexColors: true }));
+  group.add(skyM);
+
+  // ---------- parked car spots ----------
+  for (const x of XS) for (let z = WORLD.z0 + 20; z < ZS[3] - 10; z += R.range(14, 30)) {
+    if (ZS.some((sz) => Math.abs(z - sz) < RW + SW + 6)) continue;
+    if (R.chance(0.55)) parkSpots.push({ pos: new THREE.Vector3(x + RW - 1.25, 0, z), heading: Math.PI });
+    if (R.chance(0.45)) parkSpots.push({ pos: new THREE.Vector3(x - RW + 1.25, 0, z + 5), heading: 0 });
+  }
+  for (const z of ZS) for (let x = WORLD.x0 + 15; x < WORLD.x1 - 10; x += R.range(14, 30)) {
+    if (XS.some((sx) => Math.abs(x - sx) < RW + SW + 6)) continue;
+    if (x > gas.x0 - 6 && x < gas.x1 + 2 && z === 40) continue;
+    if (R.chance(0.5)) parkSpots.push({ pos: new THREE.Vector3(x, 0, z + RW - 1.25), heading: -Math.PI / 2 });
+    if (R.chance(0.4) && z !== ZS[3]) parkSpots.push({ pos: new THREE.Vector3(x + 5, 0, z - RW + 1.25), heading: Math.PI / 2 });
+  }
+
+  // ---------- AI paths ----------
+  const sidewalkLoops: THREE.Vector3[][] = [];
+  for (const b of blocks) {
+    if (b.x0 === -150 || b.x1 === 150 || b.z0 === -140) continue;
+    const o = 1.6;
+    sidewalkLoops.push([new THREE.Vector3(b.x0 - o, curbH, b.z0 - o), new THREE.Vector3(b.x1 + o, curbH, b.z0 - o), new THREE.Vector3(b.x1 + o, curbH, b.z1 + o), new THREE.Vector3(b.x0 - o, curbH, b.z1 + o)]);
+  }
+  // traffic loops: rectangles over street nodes, lane on the right
+  const loopDef: [number, number, number, number][] = [[0, 3, 0, 3], [1, 2, 1, 2], [0, 1, 1, 3], [2, 3, 0, 2], [1, 3, 2, 3], [0, 2, 0, 1]];
+  const trafficLoops: THREE.Vector3[][] = [];
+  for (const [i0, i1, j0, j1] of loopDef) {
+    // clockwise when viewed from above (+x right, +z down): N edge eastbound, E edge southbound, S edge westbound, W edge northbound.
+    const nodes = [new THREE.Vector3(XS[i0], 0, ZS[j0]), new THREE.Vector3(XS[i1], 0, ZS[j0]), new THREE.Vector3(XS[i1], 0, ZS[j1]), new THREE.Vector3(XS[i0], 0, ZS[j1])];
+    trafficLoops.push(offsetLoop(nodes, 2.5));
+    trafficLoops.push(offsetLoop([...nodes].reverse(), 2.5));
+  }
+
+  return { group, pois, parkSpots, lamps, sidewalkLoops, trafficLoops, mapRects, litWindowMat, shopGlassMat, lampGlassMat, roseMat, neonMats, water, buildingRects };
+}
+
+const waterTowers: THREE.Vector3[] = [];
+let fountain: THREE.Vector3 | null = null;
+const B2 = new Batch(3);
+
+/** Offset a closed polyline to the right-hand side of travel by d (xz plane). */
+export function offsetLoop(nodes: THREE.Vector3[], d: number): THREE.Vector3[] {
+  const out: THREE.Vector3[] = [];
+  const n = nodes.length;
+  for (let i = 0; i < n; i++) {
+    const prev = nodes[(i - 1 + n) % n], cur = nodes[i], next = nodes[(i + 1) % n];
+    const d1 = cur.clone().sub(prev).normalize(), d2 = next.clone().sub(cur).normalize();
+    const r1 = new THREE.Vector3(-d1.z, 0, d1.x), r2 = new THREE.Vector3(-d2.z, 0, d2.x);
+    out.push(cur.clone().addScaledVector(r1, d).addScaledVector(r2, d));
+  }
+  return out;
+}

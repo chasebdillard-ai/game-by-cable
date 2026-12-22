@@ -1,0 +1,279 @@
+// Unified input: keyboard + mouse (pointer lock), Gamepad API, and touch (virtual stick + buttons).
+// Every device writes into the same action state, so gameplay code never asks which device is in use.
+
+export type Device = 'kbm' | 'gamepad' | 'touch';
+export type PadStyle = 'xbox' | 'playstation' | 'generic';
+
+export type Button =
+  | 'jump' | 'sprint' | 'enter' | 'interact' | 'attack' | 'aim' | 'camera' | 'map' | 'pause'
+  | 'handbrake' | 'horn' | 'radio' | 'lookBack';
+
+const BUTTONS: Button[] = ['jump', 'sprint', 'enter', 'interact', 'attack', 'aim', 'camera', 'map', 'pause', 'handbrake', 'horn', 'radio', 'lookBack'];
+
+export class Input {
+  device: Device = 'kbm';
+  padStyle: PadStyle = 'generic';
+  padConnected = false;
+  isTouchCapable = false;
+  // analog state, refreshed every frame
+  moveX = 0; moveY = 0; // -1..1, moveY + = forward
+  lookX = 0; lookY = 0; // radians this frame
+  throttle = 0; brake = 0; // 0..1
+  held: Record<Button, boolean> = Object.fromEntries(BUTTONS.map((b) => [b, false])) as Record<Button, boolean>;
+  private pressedQ = new Set<Button>();
+  private pressed = new Set<Button>();
+  // settings
+  mouseSens = 0.0022;
+  stickSens = 2.6; // rad/s at full deflection
+  touchSens = 0.006;
+  invertY = false;
+  enabled = false; // gameplay input on (off while menus are open)
+
+  private keys = new Set<string>();
+  private mouseDX = 0; private mouseDY = 0;
+  private mouseL = false; private mouseR = false;
+  private touchStick = { id: -1, ox: 0, oy: 0, x: 0, y: 0 };
+  private touchLook = { id: -1, x: 0, y: 0, dx: 0, dy: 0 };
+  private touchHeld = new Set<Button>();
+  private prevPad: boolean[] = [];
+  onDeviceChange: (d: Device) => void = () => {};
+  onPauseRequest: () => void = () => {};
+  canvas: HTMLCanvasElement;
+
+  constructor(canvas: HTMLCanvasElement) {
+    this.canvas = canvas;
+    this.isTouchCapable = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+    if (this.isTouchCapable && !matchMedia('(pointer:fine)').matches) this.device = 'touch';
+    this.bindKeyboard();
+    this.bindMouse();
+    this.bindTouch();
+    window.addEventListener('gamepadconnected', (e) => this.onPad((e as GamepadEvent).gamepad));
+    window.addEventListener('gamepaddisconnected', () => { this.padConnected = !!this.firstPad(); if (!this.padConnected) this.setDevice(this.isTouchCapable ? 'touch' : 'kbm'); });
+  }
+
+  private onPad(gp: Gamepad) {
+    this.padConnected = true;
+    const id = gp.id.toLowerCase();
+    this.padStyle = /054c|playstation|dualsense|dualshock|wireless controller/.test(id) ? 'playstation' : /xbox|xinput|045e|microsoft/.test(id) ? 'xbox' : 'generic';
+    this.setDevice('gamepad');
+  }
+
+  setDevice(d: Device) {
+    if (this.device === d) return;
+    this.device = d;
+    this.onDeviceChange(d);
+  }
+
+  private firstPad(): Gamepad | null {
+    const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+    for (const p of pads) if (p && p.connected) return p;
+    return null;
+  }
+
+  private bindKeyboard() {
+    window.addEventListener('keydown', (e) => {
+      if ((e.target as HTMLElement)?.tagName === 'INPUT' || (e.target as HTMLElement)?.tagName === 'SELECT') return;
+      this.keys.add(e.code);
+      if (!e.repeat) {
+        const b = this.keyToButton(e.code);
+        if (b) this.pressedQ.add(b);
+      }
+      if (this.device !== 'kbm' && !this.padConnected) this.setDevice('kbm');
+      else if (this.device === 'touch') this.setDevice('kbm');
+      if (['Space', 'ArrowUp', 'ArrowDown', 'Tab'].includes(e.code)) e.preventDefault();
+    });
+    window.addEventListener('keyup', (e) => this.keys.delete(e.code));
+    window.addEventListener('blur', () => { this.keys.clear(); this.mouseL = this.mouseR = false; });
+  }
+
+  private keyToButton(code: string): Button | null {
+    switch (code) {
+      case 'Space': return 'jump';
+      case 'ShiftLeft': case 'ShiftRight': return 'sprint';
+      case 'KeyF': return 'enter';
+      case 'KeyE': return 'interact';
+      case 'KeyV': return 'camera';
+      case 'KeyM': return 'map';
+      case 'Escape': case 'KeyP': return 'pause';
+      case 'KeyH': return 'horn';
+      case 'Period': return 'radio';
+      case 'KeyQ': return 'aim';
+    }
+    return null;
+  }
+
+  private bindMouse() {
+    const c = this.canvas;
+    c.addEventListener('mousedown', (e) => {
+      if (this.device === 'touch' && (e as any).sourceCapabilities?.firesTouchEvents) return;
+      if (this.device !== 'kbm') this.setDevice('kbm');
+      if (this.enabled && document.pointerLockElement !== c) { this.lock(); }
+      if (e.button === 0) { this.mouseL = true; if (this.enabled) this.pressedQ.add('attack'); }
+      if (e.button === 2) this.mouseR = true;
+      if (e.button === 1) this.pressedQ.add('lookBack');
+    });
+    window.addEventListener('mouseup', (e) => { if (e.button === 0) this.mouseL = false; if (e.button === 2) this.mouseR = false; });
+    c.addEventListener('contextmenu', (e) => e.preventDefault());
+    window.addEventListener('mousemove', (e) => {
+      if (document.pointerLockElement === c) { this.mouseDX += e.movementX; this.mouseDY += e.movementY; }
+    });
+    document.addEventListener('pointerlockchange', () => {
+      if (!document.pointerLockElement && this.enabled && this.device === 'kbm') this.onPauseRequest();
+    });
+  }
+
+  lock() {
+    if (this.device !== 'kbm') return;
+    try { const p = (this.canvas.requestPointerLock as any)?.call(this.canvas, { unadjustedMovement: false }); if (p && p.catch) p.catch(() => {}); } catch { /* ignore */ }
+  }
+  unlock() { if (document.pointerLockElement) document.exitPointerLock(); }
+
+  private bindTouch() {
+    const zone = document.getElementById('t-stickzone')!;
+    const look = document.getElementById('t-lookzone')!;
+    const stick = document.getElementById('t-stick')!;
+    const knob = document.getElementById('t-knob')!;
+    const R = 56;
+    const anyTouch = () => { if (this.device !== 'touch') this.setDevice('touch'); };
+    zone.addEventListener('touchstart', (e) => {
+      anyTouch(); e.preventDefault();
+      const t = e.changedTouches[0];
+      if (this.touchStick.id !== -1) return;
+      this.touchStick = { id: t.identifier, ox: t.clientX, oy: t.clientY, x: t.clientX, y: t.clientY };
+      stick.style.left = t.clientX + 'px'; stick.style.top = t.clientY + 'px'; stick.style.bottom = 'auto';
+      knob.style.transform = 'translate(0,0)';
+    }, { passive: false });
+    const moveStick = (e: TouchEvent) => {
+      for (const t of Array.from(e.changedTouches)) {
+        if (t.identifier === this.touchStick.id) { this.touchStick.x = t.clientX; this.touchStick.y = t.clientY; }
+        if (t.identifier === this.touchLook.id) { this.touchLook.dx += t.clientX - this.touchLook.x; this.touchLook.dy += t.clientY - this.touchLook.y; this.touchLook.x = t.clientX; this.touchLook.y = t.clientY; }
+      }
+      let dx = this.touchStick.x - this.touchStick.ox, dy = this.touchStick.y - this.touchStick.oy;
+      const l = Math.hypot(dx, dy); if (l > R) { dx *= R / l; dy *= R / l; }
+      if (this.touchStick.id !== -1) knob.style.transform = `translate(${dx}px,${dy}px)`;
+    };
+    const endTouch = (e: TouchEvent) => {
+      for (const t of Array.from(e.changedTouches)) {
+        if (t.identifier === this.touchStick.id) { this.touchStick.id = -1; knob.style.transform = 'translate(0,0)'; stick.style.left = ''; stick.style.top = ''; stick.style.bottom = ''; }
+        if (t.identifier === this.touchLook.id) this.touchLook.id = -1;
+      }
+    };
+    look.addEventListener('touchstart', (e) => {
+      anyTouch(); e.preventDefault();
+      const t = e.changedTouches[0];
+      if (this.touchLook.id === -1) this.touchLook = { id: t.identifier, x: t.clientX, y: t.clientY, dx: 0, dy: 0 };
+    }, { passive: false });
+    window.addEventListener('touchmove', (e) => { moveStick(e); if (this.enabled) e.preventDefault(); }, { passive: false });
+    window.addEventListener('touchend', endTouch);
+    window.addEventListener('touchcancel', endTouch);
+    // buttons
+    document.querySelectorAll<HTMLButtonElement>('#touch button[data-a]').forEach((btn) => {
+      const a = btn.dataset.a as Button | 'throttle' | 'brake';
+      const down = (e: Event) => {
+        e.preventDefault(); e.stopPropagation(); anyTouch();
+        btn.classList.add('on');
+        if (a === 'throttle' || a === 'brake') { this.touchHeld.add(a as any); return; }
+        if (a === 'sprint' || a === 'aim' || a === 'handbrake' || a === 'horn') this.touchHeld.add(a);
+        this.pressedQ.add(a as Button);
+      };
+      const up = (e: Event) => { e.preventDefault(); btn.classList.remove('on'); this.touchHeld.delete(a as any); };
+      btn.addEventListener('touchstart', down, { passive: false });
+      btn.addEventListener('touchend', up, { passive: false });
+      btn.addEventListener('touchcancel', up, { passive: false });
+      btn.addEventListener('mousedown', down); btn.addEventListener('mouseup', up); btn.addEventListener('mouseleave', up);
+    });
+  }
+
+  /** Call once per frame before gameplay reads the state. */
+  update(dt: number) {
+    this.pressed = this.pressedQ; this.pressedQ = new Set();
+    let mx = 0, my = 0, lx = 0, ly = 0, thr = 0, brk = 0;
+    const held: Partial<Record<Button, boolean>> = {};
+    // keyboard
+    const k = this.keys;
+    if (k.has('KeyW') || k.has('ArrowUp')) my += 1;
+    if (k.has('KeyS') || k.has('ArrowDown')) my -= 1;
+    if (k.has('KeyA') || k.has('ArrowLeft')) mx -= 1;
+    if (k.has('KeyD') || k.has('ArrowRight')) mx += 1;
+    if (k.has('KeyW') || k.has('ArrowUp')) thr = 1;
+    if (k.has('KeyS') || k.has('ArrowDown')) brk = 1;
+    if (k.has('ShiftLeft') || k.has('ShiftRight')) held.sprint = true;
+    if (k.has('Space')) { held.jump = true; held.handbrake = true; }
+    if (k.has('KeyH')) held.horn = true;
+    if (k.has('KeyQ')) held.aim = true;
+    if (this.mouseR) held.aim = true;
+    if (this.mouseL) held.attack = true;
+    lx += this.mouseDX * this.mouseSens; ly += this.mouseDY * this.mouseSens;
+    this.mouseDX = this.mouseDY = 0;
+    // touch
+    if (this.touchStick.id !== -1) {
+      let dx = (this.touchStick.x - this.touchStick.ox) / 56, dy = -(this.touchStick.y - this.touchStick.oy) / 56;
+      const l = Math.hypot(dx, dy); if (l > 1) { dx /= l; dy /= l; }
+      mx += dx; my += dy;
+      if (l > 1.35) held.sprint = true; // push to the edge to sprint
+    }
+    lx += this.touchLook.dx * this.touchSens; ly += this.touchLook.dy * this.touchSens;
+    this.touchLook.dx = this.touchLook.dy = 0;
+    for (const b of this.touchHeld) { if ((b as string) === 'throttle') thr = 1; else if ((b as string) === 'brake') brk = 1; else held[b] = true; }
+    // gamepad
+    const gp = this.firstPad();
+    if (gp) {
+      if (!this.padConnected) this.onPad(gp);
+      const dz = (v: number) => (Math.abs(v) < 0.15 ? 0 : (v - Math.sign(v) * 0.15) / 0.85);
+      const ax = gp.axes;
+      const gmx = dz(ax[0] || 0), gmy = -dz(ax[1] || 0), glx = dz(ax[2] || 0), gly = dz(ax[3] || 0);
+      const b = gp.buttons.map((x) => x.pressed);
+      const v = (i: number) => (gp.buttons[i] ? gp.buttons[i].value : 0);
+      const active = Math.abs(gmx) + Math.abs(gmy) + Math.abs(glx) + Math.abs(gly) > 0.2 || b.some((x) => x);
+      if (active && this.device !== 'gamepad') this.setDevice('gamepad');
+      mx += gmx; my += gmy;
+      const curve = (x: number) => Math.sign(x) * x * x;
+      lx += curve(glx) * this.stickSens * dt; ly += curve(gly) * this.stickSens * dt * 0.8;
+      thr = Math.max(thr, v(7)); brk = Math.max(brk, v(6));
+      const map: [number, Button][] = [[0, 'sprint'], [2, 'jump'], [3, 'enter'], [1, 'interact'], [7, 'attack'], [6, 'aim'], [11, 'camera'], [8, 'map'], [9, 'pause'], [10, 'horn'], [15, 'radio'], [5, 'lookBack']];
+      for (const [i, name] of map) {
+        if (b[i]) held[name] = true;
+        if (b[i] && !this.prevPad[i]) this.pressed.add(name);
+      }
+      if (b[0]) held.handbrake = true;
+      this.prevPad = b;
+    }
+    this.moveX = Math.max(-1, Math.min(1, mx)); this.moveY = Math.max(-1, Math.min(1, my));
+    this.lookX = lx; this.lookY = this.invertY ? -ly : ly;
+    this.throttle = Math.min(1, thr); this.brake = Math.min(1, brk);
+    for (const name of BUTTONS) this.held[name] = !!held[name];
+    if (!this.enabled) { this.moveX = this.moveY = this.lookX = this.lookY = this.throttle = this.brake = 0; }
+  }
+
+  /** True once on the frame the button went down. */
+  was(b: Button): boolean { return this.pressed.has(b); }
+  consume(b: Button) { this.pressed.delete(b); }
+
+  /** Menu navigation from a gamepad: returns 'up' | 'down' | 'ok' | 'back' edges. */
+  private prevNav: Record<string, boolean> = {};
+  pollMenuNav(): string | null {
+    const gp = this.firstPad(); if (!gp) return null;
+    const ay = gp.axes[1] || 0;
+    const st: Record<string, boolean> = { up: !!gp.buttons[12]?.pressed || ay < -0.6, down: !!gp.buttons[13]?.pressed || ay > 0.6, ok: !!gp.buttons[0]?.pressed, back: !!gp.buttons[1]?.pressed || !!gp.buttons[9]?.pressed };
+    let out: string | null = null;
+    for (const k of Object.keys(st)) { if (st[k] && !this.prevNav[k]) out = k; }
+    this.prevNav = st;
+    return out;
+  }
+
+  glyph(b: Button): string {
+    if (this.device === 'touch') {
+      const t: Partial<Record<Button, string>> = { enter: 'ENTER', interact: 'USE', attack: 'PUNCH', jump: 'JUMP', horn: 'HORN' };
+      return t[b] || b.toUpperCase();
+    }
+    if (this.device === 'gamepad') {
+      const ps = this.padStyle === 'playstation';
+      const g: Partial<Record<Button, string>> = ps
+        ? { jump: '□', sprint: '✕', enter: '△', interact: '○', attack: 'R2', aim: 'L2', camera: 'R3', map: 'Share', pause: 'Options', handbrake: '✕', horn: 'L3' }
+        : { jump: 'X', sprint: 'A', enter: 'Y', interact: 'B', attack: 'RT', aim: 'LT', camera: 'R3', map: 'View', pause: 'Menu', handbrake: 'A', horn: 'L3' };
+      return g[b] || b;
+    }
+    const kb: Partial<Record<Button, string>> = { jump: 'Space', sprint: 'Shift', enter: 'F', interact: 'E', attack: 'Left click', aim: 'Right click', camera: 'V', map: 'M', pause: 'Esc', handbrake: 'Space', horn: 'H' };
+    return kb[b] || b;
+  }
+}

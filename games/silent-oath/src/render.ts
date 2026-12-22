@@ -1,0 +1,119 @@
+import * as THREE from 'three';
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
+import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
+
+// Renderer bootstrap and quality tiers. We use WebGLRenderer (WebGL 2) for correctness on every
+// target browser, including iOS Safari; a WebGPU path is planned once three's WebGPURenderer
+// post-processing is stable on Safari (see AGENTS.md).
+
+export const TIERS = ['Low', 'Medium', 'High', 'Ultra'] as const;
+export type Tier = 0 | 1 | 2 | 3;
+
+export function detectTier(renderer: THREE.WebGLRenderer): Tier {
+  const ua = navigator.userAgent;
+  const mobile = /iPhone|iPod|Android.*Mobile/i.test(ua);
+  const tablet = /iPad|Android(?!.*Mobile)/i.test(ua) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(ua));
+  const gl = renderer.getContext();
+  let gpu = '';
+  try { const ext = gl.getExtension('WEBGL_debug_renderer_info'); if (ext) gpu = String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)); } catch { /* */ }
+  const g = gpu.toLowerCase();
+  if (/swiftshader|llvmpipe|software/.test(g)) return 0;
+  if (mobile) return 0;
+  if (tablet) return 1;
+  const cores = navigator.hardwareConcurrency || 4;
+  if (/rtx|radeon rx|apple m[1-9] (pro|max|ultra)|arc a/.test(g) && cores >= 8) return 3;
+  if (/intel(?!.*arc)|mali|adreno|powervr/.test(g) && !/iris xe/.test(g)) return 1;
+  return 2;
+}
+
+const GradeShader = {
+  uniforms: { tDiffuse: { value: null }, uTime: { value: 0 }, uVignette: { value: 0.9 }, uGrain: { value: 0.04 }, uFlash: { value: 0 }, uWarm: { value: 0.5 }, uHurt: { value: 0 } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float uTime, uVignette, uGrain, uFlash, uWarm, uHurt; varying vec2 vUv;
+    float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233))) * 43758.5453); }
+    void main(){
+      vec4 c = texture2D(tDiffuse, vUv);
+      // filmic grade: lift shadows toward teal, push highlights toward amber (1950s Kodachrome-ish)
+      float l = dot(c.rgb, vec3(0.299,0.587,0.114));
+      vec3 shadowTint = vec3(0.92, 1.0, 1.04), hiTint = vec3(1.06, 1.0, 0.9);
+      c.rgb *= mix(shadowTint, hiTint, smoothstep(0.1, 0.9, l) * uWarm + (1.0-uWarm)*0.5);
+      c.rgb = mix(vec3(l), c.rgb, 0.88); // slight desaturation
+      vec2 d = vUv - 0.5; float v = smoothstep(0.85, 0.25, length(d) * uVignette);
+      c.rgb *= mix(0.62, 1.0, v);
+      c.rgb = mix(c.rgb, vec3(0.6,0.02,0.02), uHurt * (1.0 - v) * 0.8);
+      c.rgb += (h(vUv * 1000.0 + uTime) - 0.5) * uGrain;
+      c.rgb += uFlash;
+      gl_FragColor = c;
+    }`,
+};
+
+export class Renderer {
+  renderer: THREE.WebGLRenderer;
+  composer: EffectComposer | null = null;
+  grade: ShaderPass | null = null;
+  bloom: UnrealBloomPass | null = null;
+  tier: Tier = 1;
+  pixelRatio = 1;
+  dynScale = 1;
+  private fpsAcc = 0; private fpsN = 0;
+  fps = 60;
+
+  constructor(canvas: HTMLCanvasElement) {
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false });
+    this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure = 1.0;
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  }
+
+  setTier(t: Tier, scene: THREE.Scene, camera: THREE.Camera) {
+    this.tier = t;
+    const dpr = window.devicePixelRatio || 1;
+    this.pixelRatio = Math.min(dpr, [1, 1.25, 1.6, 2][t]);
+    if (t === 0) this.pixelRatio = Math.min(dpr, (window.innerWidth * dpr > 1800 ? 0.8 : 1) * Math.min(dpr, 1.5));
+    this.renderer.shadowMap.enabled = t >= 1;
+    this.renderer.shadowMap.type = t >= 2 ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
+    this.composer?.dispose();
+    this.composer = null; this.grade = null; this.bloom = null;
+    if (t >= 1) {
+      const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: t >= 2 ? 4 : 0 });
+      this.composer = new EffectComposer(this.renderer, rt);
+      this.composer.addPass(new RenderPass(scene, camera));
+      if (t >= 2) { this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.35, 0.5, 0.9); this.composer.addPass(this.bloom); }
+      this.composer.addPass(new OutputPass());
+      this.grade = new ShaderPass(GradeShader);
+      if (t === 1) this.grade.uniforms.uGrain.value = 0.025;
+      this.composer.addPass(this.grade);
+    }
+    this.resize();
+  }
+
+  resize() {
+    const w = window.innerWidth, h = window.innerHeight;
+    this.renderer.setPixelRatio(this.pixelRatio * this.dynScale);
+    this.renderer.setSize(w, h, false);
+    if (this.composer) { this.composer.setPixelRatio(this.pixelRatio * this.dynScale); this.composer.setSize(w, h); }
+  }
+
+  render(scene: THREE.Scene, camera: THREE.Camera, dt: number) {
+    if (this.grade) this.grade.uniforms.uTime.value += dt;
+    if (this.composer) { (this.composer.passes[0] as RenderPass).camera = camera; this.composer.render(dt); }
+    else this.renderer.render(scene, camera);
+    // dynamic resolution: hold a playable frame rate
+    this.fpsAcc += dt; this.fpsN++;
+    if (this.fpsAcc > 2) {
+      this.fps = this.fpsN / this.fpsAcc; this.fpsAcc = 0; this.fpsN = 0;
+      const target = this.tier === 0 ? 30 : 45;
+      let s = this.dynScale;
+      if (this.fps < target - 4 && s > 0.55) s = Math.max(0.55, s - 0.1);
+      else if (this.fps > target + 12 && s < 1) s = Math.min(1, s + 0.05);
+      if (s !== this.dynScale) { this.dynScale = s; this.resize(); }
+    }
+  }
+  set flash(v: number) { if (this.grade) this.grade.uniforms.uFlash.value = v; }
+  set hurt(v: number) { if (this.grade) this.grade.uniforms.uHurt.value = v; }
+}

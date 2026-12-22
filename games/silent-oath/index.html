@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Silent Oath — early build · Game by Cable</title>
+<meta name="description" content="Silent Oath, a Game by Cable original. 1954, Porto Vero. Early playable build of Little Calabria. Mature 17+.">
+<meta name="theme-color" content="#111111">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Silent Oath">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="/play/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/play/ui/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="/play/ui/icon-192.png">
+</head>
+<body>
+<canvas id="game" tabindex="0"></canvas>
+
+<!-- HUD -->
+<div id="hud" class="hidden">
+  <div id="hud-objective"></div>
+  <div id="hud-topright">
+    <div id="hud-cash">$0</div>
+    <div id="hud-stars"></div>
+    <div id="hud-clock"></div>
+  </div>
+  <div id="hud-mapwrap"><canvas id="minimap" width="200" height="200"></canvas><div id="hud-health"><div></div></div><div id="hud-stamina"><div></div></div></div>
+  <div id="hud-car" class="hidden">
+    <div id="hud-speed"><b>0</b><span>MPH</span></div>
+    <div id="hud-fuel"><span>E</span><div class="bar"><div></div></div><span>F</span></div>
+    <div id="hud-engine"></div>
+  </div>
+  <div id="hud-prompt"></div>
+  <div id="hud-toast"></div>
+  <div id="hud-dialog" class="hidden"><b></b><span></span></div>
+  <div id="hud-crosshair"></div>
+  <div id="hud-flash"></div>
+  <div id="hud-banner" class="hidden"></div>
+</div>
+
+<!-- Touch controls -->
+<div id="touch" class="hidden">
+  <div id="t-stickzone"><div id="t-stick"><div id="t-knob"></div></div></div>
+  <div id="t-lookzone"></div>
+  <div id="t-top">
+    <button data-a="camera" aria-label="Camera">CAM</button>
+    <button data-a="map" aria-label="Map">MAP</button>
+    <button data-a="pause" aria-label="Pause">II</button>
+  </div>
+  <div id="t-foot" class="t-cluster">
+    <button class="big" data-a="attack">PUNCH</button>
+    <button data-a="jump">JUMP</button>
+    <button data-a="sprint">RUN</button>
+    <button data-a="aim">BLOCK</button>
+    <button class="enter" data-a="enter">ENTER</button>
+  </div>
+  <div id="t-car" class="t-cluster hidden">
+    <button class="big" data-a="throttle">GAS</button>
+    <button class="mid" data-a="brake">BRAKE</button>
+    <button data-a="handbrake">HAND</button>
+    <button data-a="horn">HORN</button>
+    <button class="enter" data-a="enter">EXIT</button>
+  </div>
+  <button id="t-use" class="hidden" data-a="interact">USE</button>
+</div>
+
+<!-- Title -->
+<div id="title" class="screen">
+  <div class="title-bg"></div>
+  <div class="title-inner">
+    <img class="logo" src="/play/ui/logo.webp" alt="Silent Oath — a Game by Cable original">
+    <div id="title-load"><div class="bar"><div></div></div><span>Loading Porto Vero…</span></div>
+    <div id="title-menu" class="menu hidden">
+      <button id="btn-continue" class="hidden">Continue</button>
+      <button id="btn-new">New Game</button>
+      <button id="btn-settings">Settings</button>
+      <button id="btn-controls">Controls</button>
+    </div>
+    <div class="title-foot"><span class="rating">M 17+</span> Early build · Phase 1 slice · <b>Game by Cable</b></div>
+  </div>
+</div>
+
+<!-- Age gate -->
+<div id="agegate" class="screen modal hidden">
+  <div class="panel">
+    <h2>Mature 17+</h2>
+    <p>Silent Oath is a crime story with violence, blood, strong language, alcohol and tobacco use, and gambling. It is a work of fiction.</p>
+    <p>Please confirm you are 17 or older to continue.</p>
+    <div class="row"><button id="age-yes">I am 17 or older</button><button id="age-no" class="ghost">I am under 17</button></div>
+    <p id="age-msg" class="small"></p>
+  </div>
+</div>
+
+<!-- Pause / panels -->
+<div id="pause" class="screen modal hidden">
+  <div class="panel wide">
+    <div class="tabs">
+      <button data-tab="main" class="on">Paused</button>
+      <button data-tab="settings">Settings</button>
+      <button data-tab="controls">Controls</button>
+      <button data-tab="world">Weather &amp; Time</button>
+    </div>
+    <div class="tab" data-tab="main">
+      <div class="menu">
+        <button id="p-resume">Resume</button>
+        <button id="p-save">Save game</button>
+        <button id="p-load">Load last save</button>
+        <button id="p-fullscreen">Fullscreen</button>
+        <button id="p-quit" class="ghost">Quit to title</button>
+      </div>
+      <p class="small" id="p-saveinfo"></p>
+    </div>
+    <div class="tab hidden" data-tab="settings" id="settings-body"></div>
+    <div class="tab hidden" data-tab="controls" id="controls-body"></div>
+    <div class="tab hidden" data-tab="world" id="world-body"></div>
+  </div>
+</div>
+
+<!-- Shop menu -->
+<div id="shop" class="screen modal hidden"><div class="panel"><h2 id="shop-title"></h2><p id="shop-sub" class="small"></p><div id="shop-items" class="menu"></div><button id="shop-close" class="ghost">Leave</button></div></div>
+
+<!-- Full map -->
+<div id="bigmap" class="screen modal hidden"><canvas id="bigmap-c" width="900" height="900"></canvas><button id="bigmap-close" class="ghost">Close (M)</button></div>
+
+<!-- Rotate prompt -->
+<div id="rotate" class="hidden"><div><div class="phone"></div><p>Turn your phone sideways to play.</p></div></div>
+
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
