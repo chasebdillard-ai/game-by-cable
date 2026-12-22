@@ -1,0 +1,59 @@
+# AGENTS.md — handoff for any AI or developer working on Game by Cable
+
+Read this first. It is the single source of truth for how this project is organized and what has been decided. Keep it current: when you make a decision or change structure, update this file in the same commit.
+
+## What this is
+
+- **Game by Cable** is a brand and website for original games, free to play in the web browser. The owner is Chase ("Cable"), contact officialcable@protonmail.com. The sister brand is Cable, a free streaming site (https://watch.cable-tv.workers.dev, repo `chasebdillard-ai/cable`). That project is on pause; don't change it from here.
+- **Silent Oath** is the flagship and, for now, the ONLY game. The owner said: "Don't mess with any of the other games. Just Silent Oath." Don't add, build, or list any other game until the owner asks.
+- Silent Oath is an original 3D open-world crime game set in **Porto Vero**, a fictional coastal city loosely based on the 1950s Italian-American mob scene. It is presented as "Silent Oath, a Game by Cable original" and rated Mature 17+ with an age gate.
+
+## Owner's requirements (do not drop any)
+
+- Look and feel: "a perfect mixture of Grand Theft Auto, Red Dead Redemption and Mafia", used as **inspiration only**. Never copy names, assets, missions, characters, music, or UI, and never name those games in player-facing material.
+- Graphics "as realistic as possible for what it is": WebGPU first with a WebGL2 fallback, PBR with CC0 scanned-style textures, realistic lighting, reflections, volumetric fog and wet streets, and quality tiers from phone to Ultra.
+- Camera: switch any time between first-person POV and third-person behind the character, on foot and in vehicles.
+- A full storyline of about **24 hours** to beat, then endless post-story play for years: side missions, many ways to make money, rackets and businesses, heists, turf wars, events, and live ops.
+- Combat, driving, stealing (carjacking, hotwiring, burglary, robberies, fencing), police and wanted system, missions and storylines.
+- Vehicles: cars that get too damaged **stop driving**; cars **need gas** after driving a while and must stop at **petrol stations**; **chop shops** to steal, strip, sell and **customize** vehicles.
+- **Clothing stores** and character customization.
+- Full dynamic **weather and seasons**: light and heavy rain, light and heavy snow, blizzards, thunderstorms with lightning and high winds, fog, sunny days, sunsets, and a day/night cycle.
+- **Auto-save in the browser** plus **accounts** so players never lose their place.
+- "Cover every single aspect of gaming."
+
+## Repo layout
+
+```
+AGENTS.md                      this file
+README.md                      short overview
+brand/                         Game by Cable logo (transparent PNG + original upload)
+site/                          the public Game by Cable website (static), deployed to Cloudflare
+  index.html, 404.html, manifest.json, assets/
+wrangler.jsonc                 Cloudflare Worker config for the site (Worker name "game")
+games/silent-oath/
+  docs/gdd/*.md                Game Design Document (master reference, read in file order)
+  docs/Silent-Oath-GDD.pdf     rendered GDD (when present)
+  art/                         concept and key art
+  (engine code goes in games/silent-oath/ as the build starts; see GDD "Production roadmap")
+```
+
+## Hosting and accounts
+
+- **GitHub**: `chasebdillard-ai/game-by-cable` (private). Default branch `main`.
+- **Cloudflare**: account ID `6b4b77a1384887b1f8d9639169296604`, workers.dev subdomain `cable-tv.workers.dev`. The site is the Worker **`game`**, live at https://game.cable-tv.workers.dev, serving `./site` as static assets. Deploy with `npx wrangler deploy` from the repo root (needs a Cloudflare API token with Workers Scripts Edit in `CLOUDFLARE_API_TOKEN`; never commit tokens).
+- Planned backend for Silent Oath (accounts, cloud saves): Cloudflare Workers + D1 (accounts, save metadata) + R2 (save blobs) + KV/Durable Objects as needed. See the GDD's technical architecture section.
+- Do NOT touch the Cable project's Workers (`watch`, `cable-counts`) or DNS from this repo.
+
+## Brand
+
+- Logo: `brand/game-by-cable-logo.png` (carbon-fiber "GAME" with "by Cable"). It sits on light backgrounds (#f4f4f2 / white). Silent Oath's own look is dark noir (charcoal, amber, a touch of blood red).
+- Name spelling: **Game by Cable** (singular "Game"). The game title is **Silent Oath**; the city is **Porto Vero**. A trademark check on "Silent Oath" is required before any public marketing push.
+
+## Status (keep this updated)
+
+- 2026-12-22: Repo created. GDD v1 drafted. Game by Cable landing page with a Silent Oath "in development" hero is deployed to the `game` Worker. No game code yet. Next step: the Phase 1 vertical slice per the GDD roadmap.
+
+## Conventions
+
+- Commit small and often with clear messages. Keep this file and the GDD in sync with decisions.
+- No secrets in the repo. All content must be original or properly licensed (CC0 preferred; record every third-party asset's source and license in `games/silent-oath/ASSETS.md` once assets are added).
