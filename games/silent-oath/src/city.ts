@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { Batch, rng, WHITE } from './geo';
-import { pbr, plain, canvasTex, patchWeather } from './materials';
+import { pbr, plain, canvasTex, patchWeather, weatherUniforms } from './materials';
 import type { Physics } from './physics';
 
 // Little Calabria, Porto Vero, 1954. A procedural district slice laid out on a street grid
@@ -639,17 +639,24 @@ export function buildCity(phys: Physics, quality: number): CityData {
   }
 
   // ---------- water ----------
-  const waterNormal = canvasTex(256, 256, (g, w, h) => {
-    const img = g.createImageData(w, h);
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      const a = Math.sin((x / w) * Math.PI * 8 + Math.sin((y / h) * Math.PI * 6) * 1.5) + Math.sin((y / h) * Math.PI * 10 + (x / w) * Math.PI * 4) * 0.7 + Math.sin(((x + y) / w) * Math.PI * 14) * 0.3;
-      const b = Math.cos((y / h) * Math.PI * 8 + Math.cos((x / w) * Math.PI * 6) * 1.5) + Math.cos((x / w) * Math.PI * 12 - (y / h) * Math.PI * 2) * 0.6;
-      const i = (y * w + x) * 4; img.data[i] = 128 + a * 30; img.data[i + 1] = 128 + b * 30; img.data[i + 2] = 255; img.data[i + 3] = 255;
-    }
-    g.putImageData(img, 0, 0);
-  });
-  waterNormal.colorSpace = THREE.NoColorSpace; waterNormal.wrapS = waterNormal.wrapT = THREE.RepeatWrapping; waterNormal.repeat.set(40, 20);
-  const water = new THREE.Mesh(new THREE.PlaneGeometry(900, 500), new THREE.MeshStandardMaterial({ color: 0x163038, roughness: 0.08, metalness: 0.15, normalMap: waterNormal, normalScale: new THREE.Vector2(0.35, 0.35) }));
+  // harbor water: animated procedural waves (no tiling), dark green-grey, reflecting the sky and city probe
+  const waterMat = new THREE.MeshStandardMaterial({ color: 0x0f2226, roughness: 0.12, metalness: 0.0 });
+  waterMat.onBeforeCompile = (sh) => {
+    sh.uniforms.uTime = weatherUniforms.uTime; sh.uniforms.uRain = weatherUniforms.uRain;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWaterW;').replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvWaterW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+uniform float uTime; uniform float uRain; varying vec3 vWaterW;
+vec2 wv(vec2 p, vec2 d, float f, float sp, float a){ float ph = dot(p, d) * f + uTime * sp; return d * cos(ph) * a * f; }`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+{
+  vec2 p = vWaterW.xz;
+  vec2 g = wv(p, normalize(vec2(1.0, 0.3)), 0.35, 1.1, 0.10) + wv(p, normalize(vec2(-0.4, 1.0)), 0.6, 1.6, 0.06) + wv(p, normalize(vec2(0.8, -0.7)), 1.3, 2.3, 0.03) + wv(p, normalize(vec2(-1.0, -0.2)), 2.7, 3.1, 0.012 + uRain * 0.02);
+  float fade = clamp(1.0 - length(vViewPosition) / 400.0, 0.15, 1.0);
+  vec3 nW = normalize(vec3(-g.x * fade, 1.0, -g.y * fade));
+  normal = normalize((viewMatrix * vec4(nW, 0.0)).xyz);
+}`);
+  };
+  const water = new THREE.Mesh(new THREE.PlaneGeometry(900, 500, 1, 1), waterMat);
   water.rotation.x = -Math.PI / 2; water.position.set(0, -1.4, quayZ1 + 250); water.receiveShadow = true;
   group.add(water);
   mapRects.push({ kind: 'water', x0: WORLD.x0 - 50, x1: WORLD.x1 + 50, z0: quayZ1, z1: quayZ1 + 120 });

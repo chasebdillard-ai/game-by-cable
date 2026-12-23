@@ -15,7 +15,9 @@ export interface SaveData {
   outfits: string[];
   missionsDone: string[];
   missionStep?: { id: string; step: number } | null;
-  car?: { type: string; color: number; fuel: number; engine: number; pos: [number, number, number]; heading: number } | null;
+  car?: { type: string; color: number; fuel: number; engine: number; condition?: number; flats?: boolean[]; pos: [number, number, number]; heading: number } | null;
+  /** Systems added after v1 keep their state here (garage, inventory, story flags, DLC entitlements...). */
+  ext?: Record<string, any>;
   stats: Record<string, number>;
 }
 

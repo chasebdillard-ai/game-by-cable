@@ -10,7 +10,7 @@ import { Weather, type WeatherKind } from './weather';
 import { Player, OUTFITS } from './player';
 import { CameraRig } from './cameraRig';
 import { Vehicle } from './vehicle';
-import { PAINTS, type CarType } from './carModel';
+import { PAINTS, loadCars, pickSpawnType, LEGACY, SPECS, type CarType } from './carModel';
 import { NPC, groundHeight } from './npc';
 import { loadCharacters, CHAR_KEYS, type CharKey } from './characters';
 import { Particles, softTex } from './particles';
@@ -86,6 +86,7 @@ export class Game {
     this.city = buildCity(this.phys, this.tier);
     this.scene.add(this.city.group);
     const charP = loadCharacters(CHAR_KEYS);
+    const carP = loadCars();
     this.cam = new CameraRig(this.phys, innerWidth / innerHeight);
     this.env = new Environment(this.scene, this.r.renderer, this.city, this.tier);
     this.weather = new Weather(this.scene, this.env, this.tier);
@@ -95,7 +96,7 @@ export class Game {
     this.smoke = new Particles(this.scene, 500, false, tex);
     this.fire = new Particles(this.scene, 300, true, tex);
     this.dust = new Particles(this.scene, 300, false, tex);
-    await charP;
+    await charP; await carP;
     await new Promise<void>((res) => { if (texDone >= texTotal) res(); else { const prev = loadingManager.onLoad; loadingManager.onLoad = () => { prev?.(); res(); }; setTimeout(res, 15000); } });
     progress(0.85, 'Waking the neighbourhood…');
     this.player = new Player(this.phys, this.scene, this.city.pois.pier.pos);
@@ -155,7 +156,12 @@ export class Game {
   // ---------- spawning ----------
   private carColor() { return this.R.pick(PAINTS).hex; }
   spawnVehicle(type: CarType, pos: THREE.Vector3, heading: number, color?: number, fuel?: number) {
+    type = (SPECS[type] ? type : LEGACY[type] || 'regent') as CarType;
+    if (type === 'taxi' && color === undefined) color = 0xd9b23a;
+    if (type === 'patrol' && color === undefined) color = 0x121316;
     const v = new Vehicle(this.phys, this.scene, type, color ?? this.carColor(), pos, heading, this.tier, fuel ?? this.R.range(0.15, 0.85));
+    if (type !== 'patrol' && type !== 'taxi') v.condition = this.R.range(35, 100);
+    v.onBreakdown = (veh, what) => { if (veh !== this.car) return; const msg: Record<string, string> = { flat: 'Flat tire! She pulls to one side — Valli Motors can fix it', overheat: 'Engine overheating — steam everywhere. Let her cool down', stall: 'The engine stalled', seize: 'The engine is shot' }; this.hud.showToast(msg[what] || what, 2.5); if (what === 'stall' || what === 'overheat') this.audio.punch(false); };
     v.onImpact = (veh, dv) => { if (veh === this.car) { this.audio.crash(dv / 15); this.cam.addShake(Math.min(1, dv / 12)); } else if (veh.pos.distanceTo(this.cam.camera.position) < 40) this.audio.crash(dv / 25); if (veh.police && this.car && veh.pos.distanceTo(this.car.pos) < 7 && dv > 4) this.addHeat(1, 'Ramming a police car', true); };
     v.onExplode = (veh) => this.explosion(veh.pos);
     this.vehicles.push(v);
@@ -167,8 +173,9 @@ export class Game {
     for (let i = 0; i < n && spots.length; i++) {
       const s = spots.splice(Math.floor(this.R.next() * spots.length), 1)[0];
       if (s.pos.distanceTo(this.city.pois.pierBase.pos) < 12 || s.pos.distanceTo(this.city.pois.bakery.pos) < 10) { i--; continue; }
-      const type: CarType = this.R.chance(0.25) ? 'hauler' : this.R.chance(0.12) ? 'taxi' : 'regent';
-      this.spawnVehicle(type, s.pos, s.heading, type === 'taxi' ? 0xd9b23a : undefined);
+      const type: CarType = pickSpawnType(this.R.next);
+      if (type === 'routevan' || type === 'grandeur') { this.spawnVehicle('regent', s.pos, s.heading); continue; }
+      this.spawnVehicle(type, s.pos, s.heading);
     }
   }
   private spawnTraffic() {
@@ -181,8 +188,8 @@ export class Game {
       const t = this.R.range(0.3, 0.7);
       const p = a.clone().lerp(b, t);
       const dir = b.clone().sub(a).normalize();
-      const v = this.spawnVehicle(this.R.chance(0.2) ? 'hauler' : this.R.chance(0.2) ? 'taxi' : 'regent', p, Math.atan2(dir.x, dir.z), undefined, this.R.range(0.5, 1));
-      if (v.spec.type === 'taxi') v.respray(0xd9b23a);
+      const v = this.spawnVehicle(pickSpawnType(this.R.next), p, Math.atan2(dir.x, dir.z), undefined, this.R.range(0.5, 1));
+      v.condition = 100;
       v.driver = 'ai'; v.traffic = { loop, idx: (idx + 1) % loop.length };
       this.addDriverDummy(v);
     }
@@ -193,7 +200,7 @@ export class Game {
     const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.22, 0.4, 4, 8), m); body.position.y = 0.95;
     const head = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), new THREE.MeshStandardMaterial({ color: 0xc69c7a, roughness: 0.7 })); head.position.y = 1.38;
     const hat = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.16, 0.1, 12), m); hat.position.y = 1.48;
-    g.add(body, head, hat); g.position.set(v.spec.seat.x, 0.05, v.spec.seat.z);
+    g.add(body, head, hat); g.position.set(v.spec.seat.x, v.spec.seat.y - 1.42, v.spec.seat.z);
     g.name = 'driver';
     v.model.group.add(g);
     return g;
@@ -241,6 +248,7 @@ export class Game {
     if (d.car) {
       const v = this.spawnVehicle(d.car.type as CarType, new THREE.Vector3(...d.car.pos), d.car.heading, d.car.color, d.car.fuel / 17);
       v.fuel = d.car.fuel; v.engine = d.car.engine; v.owned = true;
+      if (typeof (d.car as any).condition === 'number') v.condition = (d.car as any).condition; if (Array.isArray((d.car as any).flats)) v.flats = (d.car as any).flats;
     }
     if (d.missionStep && !this.missions.done.has(d.missionStep.id)) this.missions.start(d.missionStep.id);
     this.startPlaying();
@@ -254,7 +262,7 @@ export class Game {
       version: 1, savedAt: Date.now(), playtime: this.playtime, cash: this.cash, health: this.player.health,
       pos: [p.x, p.y + 0.1, p.z], yaw: this.player.yaw, timeOfDay: this.env.timeOfDay, weather: this.weather.kind, outfit: this.outfit, outfits: this.outfits,
       missionsDone: [...this.missions.done], missionStep: this.missions.active ? { id: this.missions.active.id, step: 0 } : null,
-      car: c ? { type: c.spec.type, color: c.color, fuel: c.fuel, engine: c.engine, pos: [c.pos.x, 0, c.pos.z], heading: new THREE.Euler().setFromQuaternion(c.quat, 'YXZ').y } : null,
+      car: c ? { type: c.spec.type, color: c.color, fuel: c.fuel, engine: c.engine, condition: c.condition, flats: c.flats, pos: [c.pos.x, 0, c.pos.z], heading: new THREE.Euler().setFromQuaternion(c.quat, 'YXZ').y } : null,
       stats: this.stats,
     };
   }
@@ -349,13 +357,14 @@ export class Game {
     const grip = this.weather.grip;
     const obstacles = this.peds.filter((p) => p.mode !== 'down').map((p) => p.pos);
     if (!this.car) obstacles.push(this.player.pos);
+    const cold = this.weather.cover > 0.2 || this.weather.cur.snow > 0.05;
     for (const v of this.vehicles) {
       const near = v.pos.distanceToSquared(this.player.pos) < 220 * 220;
       if (v.driver === 'ai' && !v.police) { if (near) driveLoop(v, this.phys, dt, obstacles); else { v.controls.throttle = 0; v.controls.brake = 1; } }
       if (v !== this.car && v.driver !== 'ai' && !v.police) { v.controls.throttle = 0; v.controls.brake = 0; v.controls.steer = 0; }
       v.headlights = this.env.night > 0.4 || (this.env.overcast > 0.85 && this.weather.cur.fog > 0.01) ? v.driver !== 'none' || v === this.car : false;
       v.update(dt, grip, this.settings.fuelRelaxed);
-      v.emitEffects(dt, (p, vel, black) => this.smoke.emit(p, vel, 2.5, 0.6, 1.4, black ? 0x161616 : 0xb8b8b8, black ? 0.8 : 0.5), (p, vel) => this.fire.emit(p, vel, 0.7, 0.7, 0.4, 0xff7a20, 0.9));
+      if (near) v.emitEffects(dt, (p, vel, black) => this.smoke.emit(p, vel, 2.5, 0.6, 1.4, black ? 0x161616 : 0xb8b8b8, black ? 0.8 : 0.5), (p, vel) => this.fire.emit(p, vel, 0.7, 0.7, 0.4, 0xff7a20, 0.9), cold, (p, vel) => this.smoke.emit(p, vel, 1.1, 0.12, 0.7, 0xe8ecef, 0.28));
       // engine audio for nearby cars
       const d = v.pos.distanceTo(this.cam.camera.position);
       const gain = v === this.car ? 1 : Math.max(0, 1 - d / 35) * 0.5;
@@ -380,7 +389,7 @@ export class Game {
     // ---- camera ----
     if (this.car) {
       const v = this.car;
-      this.cam.updateCar(dt, inp.lookX, inp.lookY, v.pos, v.quat, v.speed, v.spec.seat.clone().add(new THREE.Vector3(0, 0.7, 0)), inp.held.lookBack, v.body);
+      this.cam.updateCar(dt, inp.lookX, inp.lookY, v.pos, v.quat, v.speed, v.eyeLocal(), inp.held.lookBack, v.body);
       v.model.group.getObjectByName('cabinHide');
     } else {
       this.cam.updateFoot(dt, inp.lookX, inp.lookY, this.player.headPos, inp.held.aim, this.player.collider);
@@ -613,7 +622,7 @@ export class Game {
         if (gal > 0.2) ctx = { label: `Fill up · ${gal.toFixed(1)} gal for $${cost.toFixed(2)}`, act: () => this.refuel() };
         else ctx = { label: 'Tank is full', act: () => {} };
       } else if (near(pois.chop) && Math.abs(v.speed) < 1.5) ctx = { label: 'Russo Auto Wrecking', act: () => this.openChopShop() };
-      else if (near(pois.garage) && Math.abs(v.speed) < 1.5) ctx = { label: v.engine < 100 ? `Valli Motors · repair ($${this.repairCost(v)})` : 'Valli Motors', act: () => this.openGarage() };
+      else if (near(pois.garage) && Math.abs(v.speed) < 1.5) ctx = { label: v.engine < 100 || v.flats.some(Boolean) || v.condition < 60 ? 'Valli Motors · repairs and service' : 'Valli Motors', act: () => this.openGarage() };
     } else if (!this.player.dead) {
       if (near(pois.tailor)) ctx = { label: 'Sartoria Bellini · clothes', act: () => this.openTailor() };
       else if (near(pois.garage, 3)) ctx = { label: 'Valli Motors · save game', act: () => { this.saveGame('manual', true); this.saveGame('auto'); } };
@@ -645,8 +654,11 @@ export class Game {
   repairCost(v: Vehicle) { return Math.ceil((100 - v.engine) * 3 + 10); }
   private openGarage() {
     const v = this.car!;
-    this.openShop('Valli Motors', 'Gino\'s garage. Family rates.', [
-      { label: v.engine < 100 ? `Repair engine and body — $${this.repairCost(v)}` : 'Car is in good shape', disabled: v.engine >= 100 || this.cash < this.repairCost(v), act: () => { this.cash -= this.repairCost(v); v.repair(); this.audio.cash(); this.hud.showToast('Repaired'); } },
+    const rc = this.repairCost(v), tires = v.flats.filter(Boolean).length, sc = Math.ceil((100 - v.condition) * 1.2 + 15);
+    this.openShop('Valli Motors', `Gino's garage. Family rates. ${v.spec.name} · body ${Math.round(v.engine)}% · service ${Math.round(v.condition)}% · ${tires ? tires + ' flat' : 'tires OK'} · ${Math.round(v.odometer / 1609)} mi on this visit`, [
+      { label: v.engine < 100 ? `Repair engine and body — $${rc}` : 'Engine and body are fine', disabled: v.engine >= 100 || this.cash < rc, act: () => { this.cash -= rc; v.repair(); this.audio.cash(); this.hud.showToast('Repaired'); this.openGarage(); } },
+      { label: tires ? `New tires (${tires}) — $${tires * 15}` : 'Tires are fine', disabled: !tires || this.cash < tires * 15, act: () => { this.cash -= tires * 15; v.fixTires(); this.audio.cash(); this.hud.showToast('New rubber all round'); this.openGarage(); } },
+      { label: v.condition < 98 ? `Tune-up and oil change — $${sc}` : 'Tuned up and running sweet', disabled: v.condition >= 98 || this.cash < sc, act: () => { this.cash -= sc; v.service(); this.audio.cash(); this.hud.showToast('Fresh oil, new plugs, timing set'); this.openGarage(); } },
       { label: v.owned ? 'Keep this car (already yours)' : 'Keep this car at the garage — free', disabled: v.owned || v.police, act: () => { v.owned = true; this.hud.showToast('Stored at Valli Motors'); } },
       { label: 'Save game', act: () => { this.saveGame('manual', true); this.saveGame('auto'); } },
     ]);
@@ -694,10 +706,11 @@ export class Game {
 
   private updateHUD(dt: number) {
     const v = this.car;
-    const engineTxt = v ? ({ pristine: '', dented: 'Rattling', damaged: 'Engine smoking', critical: 'Engine critical!', fire: 'ENGINE FIRE — GET OUT!', wrecked: v.fuel <= 0 ? '' : 'Wrecked — won\'t start' } as Record<string, string>)[v.damageState] + (v.fuel <= 0 ? 'Out of gas' : v.fuelFrac < 0.15 ? (v.damageState === 'pristine' ? '' : ' · ') + 'Low fuel' : '') : '';
+    const extra = v ? [v.overheated ? 'OVERHEATED' : v.temp > 0.85 ? 'Running hot' : '', v.flats.some(Boolean) ? 'Flat tire' : '', v.condition < 25 ? 'Needs a service' : ''].filter(Boolean).join(' · ') : '';
+    const engineTxt0 = v ? ({ pristine: '', dented: 'Rattling', damaged: 'Engine smoking', critical: 'Engine critical!', fire: 'ENGINE FIRE — GET OUT!', wrecked: v.fuel <= 0 ? '' : 'Wrecked — won\'t start' } as Record<string, string>)[v.damageState] + (v.fuel <= 0 ? 'Out of gas' : v.fuelFrac < 0.15 ? (v.damageState === 'pristine' ? '' : ' · ') + 'Low fuel' : '') : '';
     this.hud.update(dt, {
       cash: this.cash, health: this.player.health, stamina: this.player.stamina, stars: this.stars, searching: this.searching,
-      clock: this.env.clockString, weather: this.weather.label, inCar: !!v, mph: v ? Math.abs(v.speed) * 2.237 : 0, fuel: v ? v.fuelFrac : 0, engine: engineTxt,
+      clock: this.env.clockString, weather: this.weather.label, inCar: !!v, mph: v ? Math.abs(v.speed) * 2.237 : 0, fuel: v ? v.fuelFrac : 0, engine: [engineTxt0, extra].filter(Boolean).join(' · '),
       px: this.player.pos.x, pz: this.player.pos.z, heading: this.cam.yaw, blips: this.blips(), objective: this.missions.objective,
     });
     document.getElementById('t-foot')!.classList.toggle('hidden', !!v);

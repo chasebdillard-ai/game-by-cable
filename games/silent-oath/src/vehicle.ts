@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { RAPIER, groups, G_CAR, G_STATIC, G_PLAYER, G_NPC, type Physics } from './physics';
-import { buildCar, SPECS, WHEEL_R, type CarModel, type CarSpec, type CarType } from './carModel';
+import { probeMaterials } from './atmosphere';
+import { buildCar, SPECS, type CarModel, type CarSpec, type CarType } from './carModel';
 
 // Ray-cast vehicle with weight, body roll and weather-dependent grip; fuel; engine damage states.
 export interface Controls { throttle: number; brake: number; steer: number; handbrake: number }
@@ -8,7 +9,6 @@ export type DamageState = 'pristine' | 'dented' | 'damaged' | 'critical' | 'fire
 
 let NEXT_ID = 1;
 const CONN_Y = -0.12, REST = 0.32;
-const BODY_Y = 0.75; // chassis centre above ground at rest (measured in the tuning sim)
 
 export class Vehicle {
   id = NEXT_ID++;
@@ -42,36 +42,48 @@ export class Vehicle {
   headlights = false;
   private dentCd = 0;
   traffic: { loop: THREE.Vector3[]; idx: number } | null = null;
+  // breakdowns
+  condition = 100;          // maintenance 0..100: wears with miles, restored by a service
+  temp = 0.3;               // engine temperature 0 (cold) .. 1 (boiling)
+  overheated = false;
+  flats = [false, false, false, false];
+  odometer = 0;             // metres driven
+  private breakT = 0;
+  onBreakdown: (v: Vehicle, what: string) => void = () => {};
+  get bodyY() { return this.spec.bodyY; }
 
-  constructor(private phys: Physics, scene: THREE.Scene, type: CarType, color: number, pos: THREE.Vector3, heading: number, quality: number, fuelFrac = 0.6) {
-    this.spec = SPECS[type];
+  constructor(private phys: Physics, scene: THREE.Scene, type: CarType, color: number, pos: THREE.Vector3, heading: number, quality: number, fuelFrac = 0.6, second?: number) {
+    this.spec = SPECS[type] || SPECS.regent;
+    type = this.spec.type;
     this.color = color;
     this.police = type === 'patrol';
-    this.model = buildCar(type, color, quality);
+    this.model = buildCar(type, color, quality, second);
+    const BODY_Y = this.spec.bodyY;
     scene.add(this.model.group);
     const w = phys.world;
     const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), heading);
     this.body = w.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setTranslation(pos.x, pos.y + BODY_Y + 0.05, pos.z).setRotation(q).setLinearDamping(0.05).setAngularDamping(0.6).setCanSleep(true).setCcdEnabled(quality >= 2));
-    const L = this.spec.length;
-    const cd = RAPIER.ColliderDesc.cuboid(0.93, 0.36, L / 2 - 0.05).setTranslation(0, 0.02, 0).setDensity(0).setFriction(0.4).setRestitution(0.1)
+    const L = this.spec.length, W = this.spec.width, Hh = this.spec.height;
+    const cd = RAPIER.ColliderDesc.cuboid(W / 2 - 0.05, 0.36, L / 2 - 0.05).setTranslation(0, 0.02, 0).setDensity(0).setFriction(0.4).setRestitution(0.1)
       .setCollisionGroups(groups(G_CAR, G_STATIC | G_CAR | G_NPC));
     this.collider = w.createCollider(cd, this.body);
-    w.createCollider(RAPIER.ColliderDesc.cuboid(0.78, 0.28, 1.0).setTranslation(0, 0.62, -0.3).setDensity(0).setCollisionGroups(groups(G_CAR, G_STATIC | G_CAR | G_NPC)), this.body);
+    w.createCollider(RAPIER.ColliderDesc.cuboid(W / 2 - 0.2, Math.max(0.15, (Hh - BODY_Y - 0.4) / 2), Math.min(L / 2 - 0.4, 1.4)).setTranslation(0, 0.38 + Math.max(0.15, (Hh - BODY_Y - 0.4) / 2), -0.2).setDensity(0).setCollisionGroups(groups(G_CAR, G_STATIC | G_CAR | G_NPC)), this.body);
     const m = this.spec.mass;
-    this.body.setAdditionalMassProperties(m, { x: 0, y: -0.32, z: 0.05 }, { x: (m / 12) * (0.72 ** 2 + L ** 2), y: (m / 12) * (1.86 ** 2 + L ** 2), z: (m / 12) * (1.86 ** 2 + 0.72 ** 2) * 2.2 }, { x: 0, y: 0, z: 0, w: 1 }, true);
+    this.body.setAdditionalMassProperties(m, { x: 0, y: -0.32, z: 0.05 }, { x: (m / 12) * (0.72 ** 2 + L ** 2), y: (m / 12) * (W ** 2 + L ** 2), z: (m / 12) * (W ** 2 + 0.72 ** 2) * 2.2 }, { x: 0, y: 0, z: 0, w: 1 }, true);
     this.ctrl = w.createVehicleController(this.body);
     this.ctrl.indexUpAxis = 1;
     this.ctrl.setIndexForwardAxis = 2;
-    const wz = this.spec.wheelZ, tx = this.spec.trackX;
-    for (const [x, z] of [[tx, wz], [-tx, wz], [tx, -wz], [-tx, -wz]]) {
-      this.ctrl.addWheel({ x, y: CONN_Y, z }, { x: 0, y: -1, z: 0 }, { x: -1, y: 0, z: 0 }, REST, WHEEL_R);
+    const wz = this.spec.wheelZ, wzr = this.spec.wheelZr, tx = this.spec.trackX;
+    for (const [x, z] of [[tx, wz], [-tx, wz], [tx, wzr], [-tx, wzr]]) {
+      this.ctrl.addWheel({ x, y: CONN_Y, z }, { x: 0, y: -1, z: 0 }, { x: -1, y: 0, z: 0 }, REST, this.spec.wheelR);
     }
     for (let i = 0; i < 4; i++) {
       this.ctrl.setWheelSuspensionStiffness(i, 32);
       this.ctrl.setWheelSuspensionCompression(i, 3.2);
       this.ctrl.setWheelSuspensionRelaxation(i, 4.2);
       this.ctrl.setWheelMaxSuspensionTravel(i, 0.3);
-      this.ctrl.setWheelMaxSuspensionForce(i, 60000);
+      this.ctrl.setWheelMaxSuspensionForce(i, 60000 * Math.max(1, m / 1500));
+      this.ctrl.setWheelSuspensionStiffness(i, 32 * Math.max(1, Math.sqrt(m / 1500)));
       this.ctrl.setWheelFrictionSlip(i, 1.6);
       this.ctrl.setWheelSideFrictionStiffness(i, 1.0);
     }
@@ -107,7 +119,8 @@ export class Vehicle {
     this.prevVel.copy(vel);
     this.dentCd = Math.max(0, this.dentCd - dt);
     if (dv > 3.2 && this.body.isEnabled()) {
-      const dmg = Math.pow(dv - 2.2, 2.25) * 0.045 * (this.police ? 0.8 : 1);
+      const dmg = Math.pow(dv - 2.2, 2.25) * 0.045 / this.spec.durability;
+      if (dv > 7 && Math.random() < 0.3) { const i = Math.floor(Math.random() * 4); if (!this.flats[i]) { this.flats[i] = true; this.onBreakdown(this, 'flat'); } }
       this.applyDamage(dmg);
       this.lastImpact = dv;
       this.onImpact(this, dv, dmg);
@@ -119,7 +132,20 @@ export class Vehicle {
     if (!this.canDrive) this.engineOn = false;
     if (this.stallT > 0) { this.stallT -= dt; this.engineOn = false; }
     const st = this.damageState;
-    if (st === 'critical' && this.engineOn && Math.random() < dt * 0.03) this.stallT = 2 + Math.random() * 3;
+    if (st === 'critical' && this.engineOn && Math.random() < dt * 0.03) { this.stallT = 2 + Math.random() * 3; this.onBreakdown(this, 'stall'); }
+    // wear, heat, stalls and punctures
+    if (driving) {
+      this.odometer += abs * dt;
+      this.condition = Math.max(0, this.condition - (abs * dt / 1000) * (2 / this.spec.reliability) * (0.5 + c.throttle));
+      const tTarget = 0.32 + this.rpm * 0.3 * (0.4 + c.throttle) + (this.engine < 50 ? 0.28 : 0) + (this.condition < 30 ? 0.2 : 0) + (this.condition <= 0 ? 0.15 : 0) - (abs > 14 ? 0.1 : 0);
+      this.temp += (tTarget - this.temp) * Math.min(1, dt * 0.035);
+      if (!this.overheated && this.temp > 0.96) { this.overheated = true; this.stallT = 6; this.onBreakdown(this, 'overheat'); }
+      if (this.overheated) { this.stallT = Math.max(this.stallT, 0.2); this.temp -= dt * 0.03; if (this.temp < 0.62) this.overheated = false; }
+      const shaky = Math.max(0, 1 - this.condition / 35);
+      if (this.engineOn && shaky > 0 && this.breakT <= 0 && Math.random() < dt * 0.025 * shaky) { this.stallT = 1.5 + Math.random() * 2.5; this.breakT = 8; this.onBreakdown(this, 'stall'); }
+      if (this.condition < 20 && abs > 8 && Math.random() < dt * 0.0015) { const i = Math.floor(Math.random() * 4); if (!this.flats[i]) { this.flats[i] = true; this.onBreakdown(this, 'flat'); } }
+      this.breakT = Math.max(0, this.breakT - dt);
+    } else this.temp += (0.2 - this.temp) * Math.min(1, dt * 0.01);
     // fuel
     if (this.engineOn) {
       const perSec = this.spec.tank / (this.spec.rangeMin * 60 * (fuelRelaxed ? 2 : 1));
@@ -130,25 +156,27 @@ export class Vehicle {
     if (lowFuel && this.engineOn && Math.random() < dt * 0.6) this.sputterT = 0.25;
     this.sputterT = Math.max(0, this.sputterT - dt);
     // power by damage
-    const powerMul = st === 'pristine' ? 1 : st === 'dented' ? 0.95 : st === 'damaged' ? 0.75 : st === 'critical' ? 0.5 : st === 'fire' ? 0.4 : 0;
+    const powerMul = (st === 'pristine' ? 1 : st === 'dented' ? 0.95 : st === 'damaged' ? 0.75 : st === 'critical' ? 0.5 : st === 'fire' ? 0.4 : 0) * (0.55 + 0.45 * Math.min(1, this.condition / 40));
     const topMul = st === 'pristine' ? 1 : st === 'dented' ? 0.95 : st === 'damaged' ? 0.8 : 0.5;
     const top = this.spec.topSpeed * topMul;
     let engineF = 0, brakeF = 0;
     const maxF = this.spec.mass * 5.2 * this.spec.engine * powerMul; // N
     const live = this.engineOn && this.sputterT <= 0;
     if (c.throttle > 0.02 && live) {
-      if (this.speed < -0.5 && c.throttle > 0) brakeF = 220 * c.throttle;
+      if (this.speed < -0.5 && c.throttle > 0) brakeF = 220 * c.throttle * (this.spec.mass / 1450);
       else engineF = maxF * c.throttle * Math.max(0, 1 - Math.pow(Math.max(0, this.speed) / top, 3));
     }
     if (c.brake > 0.02) {
-      if (this.speed > 1.0) brakeF = Math.max(brakeF, 220 * c.brake);
+      if (this.speed > 1.0) brakeF = Math.max(brakeF, 220 * c.brake * this.spec.brake * (this.spec.mass / 1450));
       else if (live) engineF = -maxF * 0.5 * c.brake * Math.max(0, 1 - Math.max(0, -this.speed) / 9);
     }
     if (!driving) brakeF = Math.max(brakeF, 40);
     if (!driving && abs < 0.3) brakeF = 120;
     // steering: less lock at speed
-    const maxSteer = 0.62 / (1 + abs / 14);
-    this.steer += (c.steer * maxSteer - this.steer) * Math.min(1, dt * 6);
+    const maxSteer = 0.62 * this.spec.steer / (1 + abs / 14);
+    // a flat front tyre pulls the car toward its side
+    const pull = (this.flats[0] ? 1 : 0) - (this.flats[1] ? 1 : 0);
+    this.steer += (THREE.MathUtils.clamp(c.steer + pull * 0.18 * Math.min(1, abs / 8), -1, 1) * maxSteer - this.steer) * Math.min(1, dt * 6);
     const gr = 1.7 * grip * this.spec.grip;
     for (let i = 0; i < 4; i++) {
       const front = i < 2;
@@ -157,7 +185,8 @@ export class Vehicle {
       let b = brakeF / 4 * (front ? 1.2 : 0.8);
       if (!front && c.handbrake > 0.1) b = 60 * c.handbrake;
       this.ctrl.setWheelBrake(i, b);
-      this.ctrl.setWheelFrictionSlip(i, gr * (!front && c.handbrake > 0.1 ? 0.55 : 1));
+      this.ctrl.setWheelFrictionSlip(i, gr * (!front && c.handbrake > 0.1 ? 0.55 : 1) * (this.flats[i] ? 0.45 : 1));
+      this.ctrl.setWheelSuspensionRestLength(i, this.flats[i] ? REST - 0.1 : REST);
       this.ctrl.setWheelSideFrictionStiffness(i, !front && c.handbrake > 0.1 ? 0.5 : 1.0);
     }
     // aerodynamic drag + rolling resistance
@@ -199,6 +228,8 @@ export class Vehicle {
     this.onExplode(this);
   }
 
+  service() { this.condition = 100; this.temp = 0.35; this.overheated = false; }
+  fixTires() { this.flats = [false, false, false, false]; }
   repair() { this.engine = 100; this.fireT = 0; this.exploded = false; this.stallT = 0; const p = this.model.body.geometry.getAttribute('position') as THREE.BufferAttribute; (p.array as Float32Array).set(this.model.basePositions); p.needsUpdate = true; this.model.body.geometry.computeVertexNormals(); this.model.paint.color.setHex(this.color); }
   respray(color: number) { this.color = color; this.model.paint.color.setHex(color); }
 
@@ -223,13 +254,15 @@ export class Vehicle {
   syncVisual(dt: number) {
     const t = this.body.translation(), r = this.body.rotation();
     const g = this.model.group;
+    const BODY_Y = this.spec.bodyY;
     g.quaternion.set(r.x, r.y, r.z, r.w);
     const off = new THREE.Vector3(0, -BODY_Y, 0).applyQuaternion(g.quaternion);
     g.position.set(t.x + off.x, t.y + off.y, t.z + off.z);
     for (let i = 0; i < 4; i++) {
       const w = this.model.wheels[i];
       const sl = this.ctrl.wheelSuspensionLength(i) ?? REST;
-      w.position.y = BODY_Y + CONN_Y - sl;
+      w.position.y = BODY_Y + CONN_Y - sl + (this.flats[i] ? 0.06 : 0);
+      w.scale.y = this.flats[i] ? 0.8 : 1;
       w.rotation.y = this.ctrl.wheelSteering(i) ?? 0;
       const spin = w.children[0];
       spin.rotation.x = this.ctrl.wheelRotation(i) ?? 0;
@@ -242,15 +275,24 @@ export class Vehicle {
     void dt;
   }
 
-  /** Emit smoke/fire particles per damage state. */
-  emitEffects(dt: number, smoke: (p: THREE.Vector3, v: THREE.Vector3, black: boolean) => void, fire: (p: THREE.Vector3, v: THREE.Vector3) => void) {
+  private vapAcc = 0;
+  /** Emit smoke/fire particles per damage state, overheating steam and (in the cold) exhaust vapour. */
+  emitEffects(dt: number, smoke: (p: THREE.Vector3, v: THREE.Vector3, black: boolean) => void, fire: (p: THREE.Vector3, v: THREE.Vector3) => void, cold = false, vapour?: (p: THREE.Vector3, v: THREE.Vector3) => void) {
     const st = this.damageState;
-    if (st === 'pristine' || st === 'dented') return;
-    this.smokeAcc += dt * (st === 'damaged' ? 10 : st === 'critical' ? 18 : 26);
+    if (vapour && this.engineOn && (cold || this.temp < 0.25)) {
+      this.vapAcc += dt * (4 + this.controls.throttle * 10);
+      const ex = this.model.exhaust.clone().applyQuaternion(this.quat).add(this.model.group.position);
+      const back = this.forward.multiplyScalar(-0.6 - this.controls.throttle);
+      while (this.vapAcc > 1) { this.vapAcc -= 1; vapour(ex, back.clone().add(new THREE.Vector3((Math.random() - 0.5) * 0.3, 0.35 + Math.random() * 0.3, (Math.random() - 0.5) * 0.3))); }
+    }
+    const steam = this.overheated || this.temp > 0.9;
+    if ((st === 'pristine' || st === 'dented') && !steam) return;
+    this.smokeAcc += dt * (steam && (st === 'pristine' || st === 'dented') ? 14 : st === 'damaged' ? 10 : st === 'critical' ? 18 : 26);
     const hood = this.model.hoodPoint.clone().applyQuaternion(this.quat).add(this.model.group.position);
     while (this.smokeAcc > 1) {
       this.smokeAcc -= 1;
       const v = new THREE.Vector3((Math.random() - 0.5) * 0.6, 1.2 + Math.random(), (Math.random() - 0.5) * 0.6);
+      if (steam && (st === 'pristine' || st === 'dented' || st === 'damaged')) { smoke(hood, v, false); continue; }
       if (st === 'wrecked' && !this.exploded) { smoke(hood, v.multiplyScalar(0.6), false); continue; }
       smoke(hood, v, st !== 'damaged');
       if (st === 'fire' || (this.exploded && Math.random() < 0.6)) fire(hood.clone().add(new THREE.Vector3((Math.random() - 0.5) * 0.8, 0.1, (Math.random() - 0.5) * 0.8)), new THREE.Vector3(0, 1.5 + Math.random(), 0));
@@ -258,11 +300,14 @@ export class Vehicle {
   }
 
   /** Door position in world space (driver side = +x local). */
-  doorPos(side = 1) { return new THREE.Vector3(side * 1.45, 0, -0.2).applyQuaternion(this.quat).add(this.pos).setY(this.pos.y - BODY_Y + 0.05); }
+  doorPos(side = 1) { return new THREE.Vector3(side * (this.spec.width / 2 + 0.55), 0, -0.2).applyQuaternion(this.quat).add(this.pos).setY(this.pos.y - this.spec.bodyY + 0.05); }
+  /** Driver eye in chassis (body) space, for the cockpit camera. */
+  eyeLocal() { return this.spec.seat.clone().setY(this.spec.seat.y - this.spec.bodyY); }
   seatWorld() { return this.spec.seat.clone().applyQuaternion(this.quat).add(this.pos); }
 
   /** Move the car instantly (missions, saves, tests). */
   teleport(p: THREE.Vector3, heading?: number) {
+    const BODY_Y = this.spec.bodyY;
     const q = heading === undefined ? this.quat.clone() : new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), heading);
     this.body.setTranslation({ x: p.x, y: p.y + BODY_Y + 0.05, z: p.z }, true);
     this.body.setRotation({ x: q.x, y: q.y, z: q.z, w: q.w }, true);
@@ -274,6 +319,7 @@ export class Vehicle {
   setEnabled(on: boolean) { this.body.setEnabled(on); this.model.group.visible = on; }
   dispose(scene: THREE.Scene) {
     scene.remove(this.model.group);
+    probeMaterials.delete(this.model.paint); this.model.paint.dispose(); this.model.body.geometry.dispose();
     this.phys.world.removeVehicleController(this.ctrl);
     this.phys.world.removeRigidBody(this.body);
   }

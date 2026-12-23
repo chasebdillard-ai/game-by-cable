@@ -1,159 +1,221 @@
 import * as THREE from 'three';
-import { patchWeather } from './materials';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { patchWeather, loadingManager, canvasTex } from './materials';
 import { probeMaterials } from './atmosphere';
+import META from './data/carMeta.json';
 
-// Procedural 1950s cars (original designs): Albrecht Regent sedan, Vanterpool Hauler pickup,
-// Albrecht Patrol police sedan. Forward is +z, ground at y = 0, wheel radius 0.38.
+// Porto Vero's cars. Bodies are CC0 models from Grab3D (see ASSETS.md), renamed to invented,
+// brand-free 1950s makes and repainted at runtime through a paint mask (R = main paint, G = second tone).
+// Forward is +z, ground at y = 0 in model space, driver sits on the +x (left) side.
 
-export type CarType = 'regent' | 'hauler' | 'patrol' | 'taxi';
-export const WHEEL_R = 0.38;
+export type CarType =
+  | 'regent' | 'hauler' | 'spyder' | 'homestead' | 'belle' | 'pippa' | 'stalwart' | 'grandeur'
+  | 'ondine' | 'seabreeze' | 'routevan' | 'strongbox' | 'piccola' | 'taxi' | 'patrol';
 
 export const PAINTS = [
   { name: 'Seafoam', hex: 0x8fbfae }, { name: 'Turquoise', hex: 0x3f9c9a }, { name: 'Cream', hex: 0xe6dac0 }, { name: 'Cherry', hex: 0x8a1a1a },
   { name: 'Midnight', hex: 0x121316 }, { name: 'Flamingo', hex: 0xd6939a }, { name: 'Navy', hex: 0x1e2944 }, { name: 'Forest', hex: 0x2c4636 },
-  { name: 'Canary', hex: 0xd6bf55 }, { name: 'Dove grey', hex: 0x9aa0a3 },
+  { name: 'Canary', hex: 0xd6bf55 }, { name: 'Dove grey', hex: 0x9aa0a3 }, { name: 'Burgundy', hex: 0x4a1418 }, { name: 'Sky', hex: 0x7da7c9 },
+  { name: 'Coral', hex: 0xcf6f5a }, { name: 'Ivory', hex: 0xeee6d2 }, { name: 'Charcoal', hex: 0x2c2c30 }, { name: 'Mint', hex: 0xa9d6bf },
 ];
+export const SECOND_TONES = [0xeee6d2, 0xf3efe6, 0x1c1c1e, 0xe6dac0];
 
-export interface CarSpec { type: CarType; name: string; mass: number; tank: number; rangeMin: number; topSpeed: number; engine: number; grip: number; health: number; price: number; length: number; wheelZ: number; trackX: number; seat: THREE.Vector3 }
-export const SPECS: Record<CarType, CarSpec> = {
-  regent: { type: 'regent', name: 'Albrecht Regent', mass: 1450, tank: 17, rangeMin: 12, topSpeed: 36, engine: 1.0, grip: 1.0, health: 100, price: 2100, length: 5.3, wheelZ: 1.6, trackX: 0.8, seat: new THREE.Vector3(0.4, 0.55, -0.25) },
-  taxi: { type: 'taxi', name: 'Albrecht Regent Taxi', mass: 1450, tank: 17, rangeMin: 12, topSpeed: 35, engine: 0.98, grip: 1.0, health: 100, price: 1500, length: 5.3, wheelZ: 1.6, trackX: 0.8, seat: new THREE.Vector3(0.4, 0.55, -0.25) },
-  hauler: { type: 'hauler', name: 'Vanterpool Hauler', mass: 1600, tank: 16, rangeMin: 11, topSpeed: 31, engine: 0.92, grip: 0.95, health: 100, price: 1400, length: 4.9, wheelZ: 1.5, trackX: 0.8, seat: new THREE.Vector3(0.38, 0.6, 0.15) },
-  patrol: { type: 'patrol', name: 'Albrecht Patrol', mass: 1500, tank: 18, rangeMin: 12, topSpeed: 42, engine: 1.25, grip: 1.08, health: 120, price: 2600, length: 5.3, wheelZ: 1.6, trackX: 0.8, seat: new THREE.Vector3(0.4, 0.55, -0.25) },
+export interface CarSpec {
+  type: CarType; name: string; model: string; cls: string;
+  mass: number; tank: number; rangeMin: number; topSpeed: number; engine: number; grip: number; brake: number; steer: number;
+  durability: number; price: number; reliability: number;
+  // derived from the model
+  length: number; width: number; height: number; wheelR: number; wheelZ: number; wheelZr: number; trackX: number; bodyY: number;
+  seat: THREE.Vector3; // driver eye in model space
+  paints?: number[]; twoTone?: boolean;
+  health: number;
+}
+
+type Base = Omit<CarSpec, 'length' | 'width' | 'height' | 'wheelR' | 'wheelZ' | 'wheelZr' | 'trackX' | 'bodyY' | 'seat' | 'type' | 'health'> & { eyeY?: number; eyeZ?: number };
+const BASE: Record<CarType, Base> = {
+  regent:    { name: 'Albrecht Regent', model: '1950s-sedan', cls: 'Sedan', mass: 1450, tank: 17, rangeMin: 12, topSpeed: 36, engine: 1.0, grip: 1.0, brake: 1.0, steer: 1.0, durability: 1.0, price: 2100, reliability: 0.8, twoTone: true },
+  hauler:    { name: 'Vanterpool Hauler', model: '1950s-pickup-truck', cls: 'Pickup', mass: 1650, tank: 16, rangeMin: 11, topSpeed: 31, engine: 0.95, grip: 0.95, brake: 0.9, steer: 0.92, durability: 1.25, price: 1400, reliability: 0.85, twoTone: true, eyeY: 1.45 },
+  spyder:    { name: 'Castellane Spyder', model: '1950s-roadster', cls: 'Roadster', mass: 1080, tank: 13, rangeMin: 10, topSpeed: 47, engine: 1.4, grip: 1.14, brake: 1.15, steer: 1.12, durability: 0.8, price: 4200, reliability: 0.6, eyeY: 1.0 },
+  homestead: { name: 'Albrecht Homestead', model: '1950s-station-wagon', cls: 'Wagon', mass: 1580, tank: 18, rangeMin: 13, topSpeed: 34, engine: 0.97, grip: 0.98, brake: 0.95, steer: 0.95, durability: 1.05, price: 2300, reliability: 0.85, twoTone: true },
+  belle:     { name: 'Fenwick Belle', model: 'classic-car', cls: 'Coupe', mass: 1300, tank: 15, rangeMin: 11, topSpeed: 41, engine: 1.18, grip: 1.05, brake: 1.05, steer: 1.05, durability: 0.9, price: 3100, reliability: 0.7, twoTone: true },
+  pippa:     { name: 'Fenwick Pippa', model: 'coupe', cls: 'Coupe', mass: 1150, tank: 12, rangeMin: 10, topSpeed: 38, engine: 1.05, grip: 1.04, brake: 1.0, steer: 1.08, durability: 0.85, price: 1900, reliability: 0.75, twoTone: true, eyeY: 1.12 },
+  stalwart:  { name: 'Vanterpool Stalwart', model: 'vintage-truck', cls: 'Truck', mass: 1950, tank: 18, rangeMin: 12, topSpeed: 26, engine: 0.88, grip: 0.9, brake: 0.8, steer: 0.85, durability: 1.5, price: 900, reliability: 0.55, eyeY: 1.6 },
+  grandeur:  { name: 'Sterling Grandeur', model: 'limousine', cls: 'Limousine', mass: 2300, tank: 24, rangeMin: 12, topSpeed: 35, engine: 1.2, grip: 0.92, brake: 0.9, steer: 0.75, durability: 1.2, price: 6500, reliability: 0.9 },
+  ondine:    { name: 'Marlowe Ondine', model: 'lowrider', cls: 'Hardtop', mass: 1520, tank: 18, rangeMin: 12, topSpeed: 40, engine: 1.15, grip: 1.0, brake: 1.0, steer: 0.98, durability: 1.0, price: 2800, reliability: 0.8, twoTone: true, eyeY: 1.08 },
+  seabreeze: { name: 'Castellane Seabreeze', model: '1960s-convertible', cls: 'Convertible', mass: 1350, tank: 16, rangeMin: 11, topSpeed: 43, engine: 1.25, grip: 1.08, brake: 1.08, steer: 1.05, durability: 0.85, price: 3800, reliability: 0.7, eyeY: 1.05 },
+  routevan:  { name: 'Dorsey Route Van', model: 'delivery-truck', cls: 'Van', mass: 2600, tank: 22, rangeMin: 13, topSpeed: 25, engine: 0.95, grip: 0.88, brake: 0.8, steer: 0.8, durability: 1.35, price: 1600, reliability: 0.85, eyeY: 1.9, eyeZ: 1.3 },
+  strongbox: { name: 'Halberd Strongbox', model: 'armored-truck', cls: 'Armored', mass: 4200, tank: 30, rangeMin: 14, topSpeed: 24, engine: 1.2, grip: 0.9, brake: 0.75, steer: 0.72, durability: 2.6, price: 9000, reliability: 0.95, eyeY: 1.95, eyeZ: 0.9 },
+  piccola:   { name: 'Pellini Piccola', model: '1960s-compact-car', cls: 'Compact', mass: 760, tank: 8, rangeMin: 12, topSpeed: 29, engine: 0.9, grip: 1.0, brake: 1.05, steer: 1.15, durability: 0.7, price: 700, reliability: 0.75, twoTone: true, eyeY: 1.15 },
+  taxi:      { name: 'Albrecht Regent Taxi', model: '1950s-sedan', cls: 'Taxi', mass: 1450, tank: 17, rangeMin: 12, topSpeed: 35, engine: 0.98, grip: 1.0, brake: 1.0, steer: 1.0, durability: 1.05, price: 1500, reliability: 0.7, twoTone: true },
+  patrol:    { name: 'Albrecht Patrol', model: '1950s-sedan', cls: 'Police', mass: 1500, tank: 18, rangeMin: 12, topSpeed: 42, engine: 1.28, grip: 1.08, brake: 1.1, steer: 1.05, durability: 1.25, price: 2600, reliability: 0.95, twoTone: true },
 };
+/** Saves from earlier builds used these names. */
+export const LEGACY: Record<string, CarType> = { regent: 'regent', hauler: 'hauler', patrol: 'patrol', taxi: 'taxi' };
+export const CIVILIAN_TYPES: CarType[] = ['regent', 'hauler', 'spyder', 'homestead', 'belle', 'pippa', 'stalwart', 'grandeur', 'ondine', 'seabreeze', 'routevan', 'piccola'];
+/** Spawn weights for parked cars and traffic (common family cars dominate). */
+export const SPAWN_WEIGHTS: [CarType, number][] = [['regent', 10], ['homestead', 6], ['hauler', 6], ['pippa', 5], ['ondine', 4], ['belle', 3], ['piccola', 4], ['stalwart', 3], ['routevan', 3], ['seabreeze', 2], ['spyder', 1], ['grandeur', 1], ['taxi', 3]];
 
-const shared: Record<string, THREE.Material> = {};
-function M(key: string, make: () => THREE.Material) { return (shared[key] ||= make()); }
+type MetaEntry = { bounds: number[][]; wheels: Record<string, { pos: number[]; r: number; w: number }>; prim: number[]; sec: number[] | null };
+const meta = META as unknown as Record<string, MetaEntry>;
+
+export const SPECS = {} as Record<CarType, CarSpec>;
+for (const [type, b] of Object.entries(BASE) as [CarType, Base][]) {
+  const m = meta[b.model];
+  const [mn, mx] = m.bounds;
+  const fl = m.wheels.fl, rl = m.wheels.rl;
+  const length = mx[2] - mn[2], width = mx[0] - mn[0], height = mx[1] - mn[1];
+  SPECS[type] = {
+    ...b, type, length, width, height, wheelR: fl.r, wheelZ: fl.pos[2], wheelZr: rl.pos[2], trackX: Math.abs(fl.pos[0]),
+    bodyY: fl.r + 0.37, health: 100,
+    seat: new THREE.Vector3(Math.min(0.42, width * 0.22), b.eyeY ?? Math.min(1.3, height * 0.78), b.eyeZ ?? -0.15 * (length / 5.5)),
+  };
+}
+
+// ---------- model loading ----------
+interface Template { scene: THREE.Object3D; mask: THREE.Texture }
+const templates = new Map<string, Template>();
+export async function loadCars(onProgress?: (n: number, total: number) => void) {
+  const loader = new GLTFLoader(loadingManager);
+  const tl = new THREE.TextureLoader(loadingManager);
+  const models = [...new Set(Object.values(BASE).map((b) => b.model))];
+  let n = 0;
+  await Promise.all(models.map(async (m) => {
+    const [g, mask] = await Promise.all([loader.loadAsync(`${import.meta.env.BASE_URL}cars/${m}.glb`), tl.loadAsync(`${import.meta.env.BASE_URL}cars/${m}_mask.webp`)]);
+    mask.colorSpace = THREE.NoColorSpace; mask.flipY = false;
+    templates.set(m, { scene: g.scene, mask });
+    onProgress?.(++n, models.length);
+  }));
+}
 
 export interface CarModel {
   group: THREE.Group; body: THREE.Mesh; paint: THREE.MeshStandardMaterial; wheels: THREE.Object3D[]; steering: THREE.Object3D;
   headMat: THREE.MeshStandardMaterial; tailMat: THREE.MeshStandardMaterial; beacon?: THREE.MeshStandardMaterial; hoodPoint: THREE.Vector3; basePositions: Float32Array;
+  exhaust: THREE.Vector3; setSecond: (hex: number) => void;
 }
 
-export function buildCar(type: CarType, color: number, quality: number): CarModel {
-  const g = new THREE.Group();
-  const paint = quality >= 2
-    ? new THREE.MeshPhysicalMaterial({ color, roughness: 0.32, metalness: 0.35, clearcoat: 0.8, clearcoatRoughness: 0.12 })
-    : new THREE.MeshStandardMaterial({ color, roughness: 0.3, metalness: 0.4 });
-  patchWeather(paint, { snow: true });
-  probeMaterials.add(paint);
-  const chrome = M('chrome', () => new THREE.MeshStandardMaterial({ color: 0xe8e8e8, roughness: 0.12, metalness: 1 }));
-  const glass = M('glass', () => { const m = new THREE.MeshStandardMaterial({ color: 0x223038, roughness: 0.05, metalness: 0.2, transparent: true, opacity: 0.55 }); return m; });
-  const rubber = M('rubber', () => new THREE.MeshStandardMaterial({ color: 0x141414, roughness: 0.9 }));
-  const white = M('whitewall', () => new THREE.MeshStandardMaterial({ color: 0xeeeeea, roughness: 0.6 }));
-  const dark = M('under', () => new THREE.MeshStandardMaterial({ color: 0x0b0b0b, roughness: 1 }));
-  const interior = M('interior', () => new THREE.MeshStandardMaterial({ color: 0x5a3a2a, roughness: 0.8 }));
-  const headMat = new THREE.MeshStandardMaterial({ color: 0xfff6e0, emissive: 0xffe2a8, emissiveIntensity: 0.2, roughness: 0.2 });
-  const tailMat = new THREE.MeshStandardMaterial({ color: 0x5a0a08, emissive: 0xff2010, emissiveIntensity: 0.2, roughness: 0.3 });
-  const isPickup = type === 'hauler';
-  const L = isPickup ? 4.9 : 5.3, hl = L / 2, W = 1.9;
-  const wz = isPickup ? 1.5 : 1.6;
-  // lower body profile (z, y)
-  const s = new THREE.Shape();
-  const ar = 0.5, by = 0.32;
-  s.moveTo(-hl + 0.1, by);
-  s.lineTo(-wz - ar, by); s.absarc(-wz, by, ar, Math.PI, 0, true);
-  s.lineTo(wz - ar, by); s.absarc(wz, by, ar, Math.PI, 0, true);
-  s.lineTo(hl - 0.12, by);
-  s.quadraticCurveTo(hl + 0.05, by + 0.05, hl + 0.04, 0.6);
-  s.quadraticCurveTo(hl + 0.02, 0.9, hl - 0.2, 0.96);
-  s.lineTo(0.95, 1.04);
-  if (isPickup) { s.lineTo(-0.45, 1.04); s.lineTo(-0.45, 0.76); s.lineTo(-hl + 0.1, 0.76); s.quadraticCurveTo(-hl - 0.03, 0.74, -hl - 0.02, 0.5); }
-  else { s.lineTo(-1.65, 1.05); s.quadraticCurveTo(-2.35, 1.03, -hl + 0.05, 0.9); s.quadraticCurveTo(-hl - 0.05, 0.8, -hl - 0.03, 0.5); }
-  s.quadraticCurveTo(-hl - 0.02, by + 0.03, -hl + 0.1, by);
-  const bodyGeo = new THREE.ExtrudeGeometry(s, { depth: W - 0.16, bevelEnabled: true, bevelThickness: 0.08, bevelSize: 0.07, bevelSegments: 3, curveSegments: 10 });
-  bodyGeo.rotateY(-Math.PI / 2); bodyGeo.translate((W - 0.16) / 2, 0, 0);
-  const body = new THREE.Mesh(bodyGeo, paint);
-  body.castShadow = true; body.receiveShadow = true;
-  g.add(body);
-  // underbody
-  const ub = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.22, L - 0.6), dark); ub.position.y = 0.42; g.add(ub);
-  // cabin glasshouse
-  const c = new THREE.Shape();
-  if (isPickup) { c.moveTo(-0.42, 1.0); c.lineTo(0.9, 1.0); c.lineTo(0.45, 1.6); c.lineTo(-0.35, 1.62); c.lineTo(-0.42, 1.0); }
-  else { c.moveTo(-1.6, 1.0); c.lineTo(0.88, 1.0); c.lineTo(0.32, 1.56); c.lineTo(-1.02, 1.59); c.quadraticCurveTo(-1.45, 1.4, -1.6, 1.0); }
-  const cw = 1.6;
-  const cabGeo = new THREE.ExtrudeGeometry(c, { depth: cw, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 2, curveSegments: 6 });
-  cabGeo.rotateY(-Math.PI / 2); cabGeo.translate(cw / 2, 0, 0);
-  const cab = new THREE.Mesh(cabGeo, glass); g.add(cab);
-  // roof and pillars (body colour)
-  const roofZ0 = isPickup ? -0.36 : -1.03, roofZ1 = isPickup ? 0.44 : 0.33;
-  const roof = new THREE.Mesh(new THREE.BoxGeometry(cw + 0.08, 0.07, roofZ1 - roofZ0 + 0.06), paint);
-  roof.position.set(0, (isPickup ? 1.62 : 1.59) + 0.02, (roofZ0 + roofZ1) / 2); roof.castShadow = true; g.add(roof);
-  const pillar = (z0: number, y0: number, z1: number, y1: number) => {
-    for (const x of [-cw / 2 - 0.02, cw / 2 + 0.02]) {
-      const len = Math.hypot(z1 - z0, y1 - y0);
-      const p = new THREE.Mesh(new THREE.BoxGeometry(0.07, len, 0.08), paint);
-      p.position.set(x, (y0 + y1) / 2, (z0 + z1) / 2);
-      const dir = new THREE.Vector3(0, y1 - y0, z1 - z0).normalize();
-      p.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
-      g.add(p);
-    }
+const LAMP_DISC = new THREE.CircleGeometry(0.11, 16);
+const shared: Record<string, THREE.Material> = {};
+function M<T extends THREE.Material>(key: string, make: () => T): T { return (shared[key] ||= make()) as T; }
+
+/** Body material: the model's baked atlas, with the masked areas repainted. */
+function paintMaterial(src: THREE.MeshStandardMaterial, mask: THREE.Texture, color: number, second: number, prim: number[], sec: number[] | null, quality: number) {
+  const m = (quality >= 2 ? new THREE.MeshPhysicalMaterial() : new THREE.MeshStandardMaterial()) as THREE.MeshStandardMaterial;
+  m.map = src.map; m.metalnessMap = src.metalnessMap; m.roughnessMap = src.roughnessMap;
+  m.metalness = 1; m.roughness = 1; m.color.setHex(color);
+  if (quality >= 2) { const p = m as THREE.MeshPhysicalMaterial; p.clearcoat = 0.7; p.clearcoatRoughness = 0.14; }
+  const u = { uMask: { value: mask }, uSecond: { value: new THREE.Color(second) }, uPrimLum: { value: (0.3 * prim[0] + 0.59 * prim[1] + 0.11 * prim[2]) / 255 }, uSecLum: { value: sec ? (0.3 * sec[0] + 0.59 * sec[1] + 0.11 * sec[2]) / 255 : 1 } };
+  (m as any).userData.paint = u;
+  patchWeather(m, { snow: true });
+  const weatherCompile = m.onBeforeCompile;
+  m.onBeforeCompile = (sh, r) => {
+    weatherCompile.call(m, sh, r);
+    Object.assign(sh.uniforms, u);
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform sampler2D uMask; uniform vec3 uSecond; uniform float uPrimLum; uniform float uSecLum;')
+      .replace('#include <map_fragment>', `
+#ifdef USE_MAP
+  vec4 soTex = texture2D(map, vMapUv);
+  vec3 soLin = soTex.rgb;
+  vec2 soMk = texture2D(uMask, vMapUv).rg;
+  float soL = dot(soLin, vec3(0.2126, 0.7152, 0.0722));
+  float soPL = pow(uPrimLum, 2.2) * 0.9 + 0.02, soSL = pow(uSecLum, 2.2) * 0.9 + 0.02;
+  vec3 soPaint = diffuse * clamp(soL / soPL, 0.35, 1.6);
+  vec3 soTwo = uSecond * clamp(soL / soSL, 0.35, 1.4);
+  vec3 soCol = mix(soLin, soPaint, soMk.r);
+  soCol = mix(soCol, soTwo, soMk.g * (1.0 - soMk.r));
+  diffuseColor.rgb = soCol;
+  // paint is a glossy dielectric; the rest keeps the atlas' metal/roughness
+  #define SO_PAINTMASK soMk
+#endif`)
+      .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
+#ifdef SO_PAINTMASK
+  metalnessFactor = mix(metalnessFactor, 0.15, max(SO_PAINTMASK.r, SO_PAINTMASK.g));
+#endif`)
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+#ifdef SO_PAINTMASK
+  roughnessFactor = mix(roughnessFactor, 0.26, max(SO_PAINTMASK.r, SO_PAINTMASK.g));
+#endif`);
   };
-  if (isPickup) { pillar(0.9, 1.0, 0.45, 1.6); pillar(-0.41, 1.0, -0.35, 1.62); }
-  else { pillar(0.88, 1.0, 0.32, 1.56); pillar(-0.35, 1.0, -0.35, 1.59); pillar(-1.58, 1.0, -1.05, 1.58); }
-  // pickup bed
-  if (isPickup) {
-    const bz0 = -hl + 0.12, bz1 = -0.47;
-    const bedL = bz1 - bz0;
-    for (const x of [-W / 2 + 0.05, W / 2 - 0.05]) { const w = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.36, bedL), paint); w.position.set(x, 0.94, (bz0 + bz1) / 2); w.castShadow = true; g.add(w); }
-    const tg = new THREE.Mesh(new THREE.BoxGeometry(W - 0.1, 0.36, 0.08), paint); tg.position.set(0, 0.94, bz0); g.add(tg);
-    const fl = new THREE.Mesh(new THREE.BoxGeometry(W - 0.2, 0.04, bedL), M('bedwood', () => new THREE.MeshStandardMaterial({ color: 0x6a4e34, roughness: 0.9 }))); fl.position.set(0, 0.78, (bz0 + bz1) / 2); g.add(fl);
+  m.customProgramCacheKey = () => `so-carpaint-${quality >= 2}`;
+  probeMaterials.add(m);
+  return m;
+}
+
+export function buildCar(type: CarType, color: number, quality: number, second?: number): CarModel {
+  const spec = SPECS[type];
+  const t = templates.get(spec.model);
+  if (!t) throw new Error('car model not loaded: ' + spec.model);
+  const mt = meta[spec.model];
+  const g = new THREE.Group();
+  const src = t.scene.clone(true);
+  const sec2 = second ?? (type === 'patrol' ? 0xf1efe8 : SECOND_TONES[Math.floor(Math.abs(Math.sin(color * 7.13)) * SECOND_TONES.length)]);
+  let body: THREE.Mesh | null = null; let paint: THREE.MeshStandardMaterial | null = null;
+  const wheels: THREE.Object3D[] = [];
+  const wheelNodes: Record<string, THREE.Object3D> = {};
+  src.traverse((o) => {
+    const mesh = o as THREE.Mesh;
+    const wm = o.name.match(/wheel_(fl|fr|rl|rr)$/);
+    if (wm) wheelNodes[wm[1]] = o;
+    if (!mesh.isMesh) return;
+    mesh.castShadow = quality >= 1; mesh.receiveShadow = true;
+    const mats = (Array.isArray(mesh.material) ? mesh.material : [mesh.material]) as THREE.MeshStandardMaterial[];
+    if (mats.some((x) => /body_pbr/.test(x.name))) {
+      body = mesh;
+      mesh.geometry = mesh.geometry.clone(); // dents are per car
+      paint = paintMaterial(mats[0], t.mask, color, sec2, mt.prim, mt.sec, quality);
+      mesh.material = paint;
+    } else if (mats.some((x) => /glass/.test(x.name))) {
+      mesh.material = M('glass', () => { const m = new THREE.MeshPhysicalMaterial({ color: 0x1d2a30, roughness: 0.04, metalness: 0.1, transparent: true, opacity: 0.6, envMapIntensity: 1.2 }); patchWeather(m, { snow: false }); probeMaterials.add(m); return m; });
+      mesh.castShadow = false;
+    }
+  });
+  g.add(src);
+  // wheels: wrap each wheel node in a pivot (steer) with the mesh as the spinning child
+  for (const k of ['fl', 'fr', 'rl', 'rr']) {
+    const n = wheelNodes[k];
+    const pivot = new THREE.Group();
+    pivot.position.copy(n ? n.position : new THREE.Vector3());
+    if (n) { n.parent?.remove(n); n.position.set(0, 0, 0); pivot.add(n); } else pivot.add(new THREE.Group());
+    g.add(pivot); wheels.push(pivot);
   }
-  // chrome
-  const bump = new THREE.BoxGeometry(W + 0.06, 0.16, 0.16);
-  const fb = new THREE.Mesh(bump, chrome); fb.position.set(0, 0.44, hl + 0.06); g.add(fb);
-  const rb = new THREE.Mesh(bump, chrome); rb.position.set(0, 0.44, -hl - 0.05); g.add(rb);
-  const grille = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.24, 0.06), chrome); grille.position.set(0, 0.66, hl + 0.03); g.add(grille);
-  for (let i = 0; i < 6; i++) { const bar = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.2, 0.07), dark); bar.position.set(-0.45 + i * 0.18, 0.66, hl + 0.04); g.add(bar); }
-  for (const x of [-W / 2 - 0.01, W / 2 + 0.01]) { const tr = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.03, L * 0.78), chrome); tr.position.set(x, 0.78, 0.05); g.add(tr); }
   // lights
-  for (const x of [-0.66, 0.66]) {
-    const h = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.13, 0.08, 16), headMat); h.rotation.x = Math.PI / 2; h.position.set(x, 0.8, hl - 0.06); g.add(h);
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.025, 6, 16), chrome); ring.position.set(x, 0.8, hl - 0.02); g.add(ring);
-    const t = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.2, 0.06), tailMat); t.position.set(x * 1.12, 0.78, -hl - 0.02); g.add(t);
+  const headMat = new THREE.MeshStandardMaterial({ color: 0xfff6e0, emissive: 0xffe2a8, emissiveIntensity: 0.2, roughness: 0.2, transparent: true, opacity: 0.9 });
+  const tailMat = new THREE.MeshStandardMaterial({ color: 0x5a0a08, emissive: 0xff2010, emissiveIntensity: 0.2, roughness: 0.3, transparent: true, opacity: 0.85 });
+  const [mn, mx] = mt.bounds;
+  const ly = spec.wheelR * 2 + 0.08, lx = spec.width / 2 - 0.28;
+  const disc = LAMP_DISC;
+  for (const s of [-1, 1]) {
+    const h = new THREE.Mesh(disc, headMat); h.position.set(s * lx, ly, mx[2] + 0.005); g.add(h);
+    const tl = new THREE.Mesh(disc, tailMat); tl.position.set(s * lx, ly, mn[2] - 0.005); tl.rotation.y = Math.PI; tl.scale.setScalar(0.8); g.add(tl);
   }
-  // hood ornament
-  const orn = new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.14, 6), chrome); orn.rotation.x = Math.PI / 2; orn.position.set(0, 1.0, hl - 0.28); g.add(orn);
-  // interior: dash, wheel, seats
-  const dash = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.18, 0.3), interior); dash.position.set(0, 1.02, isPickup ? 0.78 : 0.72); g.add(dash);
-  const gauge = new THREE.Mesh(new THREE.CircleGeometry(0.08, 20), M('gauge', () => new THREE.MeshStandardMaterial({ color: 0xe9e1c8, emissive: 0x887755, emissiveIntensity: 0.3 })));
-  gauge.position.set(0.4, 1.08, (isPickup ? 0.78 : 0.72) - 0.151); gauge.rotation.y = Math.PI; g.add(gauge);
-  const steering = new THREE.Group();
-  const wheelRing = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.018, 8, 24), M('bakelite', () => new THREE.MeshStandardMaterial({ color: 0xe8dcc0, roughness: 0.4 })));
-  const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.02, 0.02), chrome);
-  steering.add(wheelRing, spoke);
-  steering.position.set(0.4, 1.05, isPickup ? 0.55 : 0.48); steering.rotation.x = -0.45;
-  const steerPivot = new THREE.Group(); steerPivot.add(steering); g.add(steerPivot);
-  for (const z of isPickup ? [0.05] : [-0.1, -1.1]) { const seat = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.15, 0.55), interior); seat.position.set(0, 0.72, z); g.add(seat); const back = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.5, 0.12), interior); back.position.set(0, 0.98, z - 0.3); g.add(back); }
-  // police details
+  // steering placeholder (the models' cabins carry a baked wheel)
+  const steering = new THREE.Group(); steering.add(new THREE.Group()); g.add(steering);
   let beacon: THREE.MeshStandardMaterial | undefined;
   if (type === 'patrol') {
-    const wm = M('policeWhite', () => { const m = new THREE.MeshStandardMaterial({ color: 0xf1efe8, roughness: 0.35, metalness: 0.2 }); patchWeather(m); return m; });
-    for (const x of [-W / 2 - 0.035, W / 2 + 0.035]) { const d = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.36, 1.6), wm); d.position.set(x, 0.72, -0.35); g.add(d); }
     beacon = new THREE.MeshStandardMaterial({ color: 0x880000, emissive: 0xff1a1a, emissiveIntensity: 0, roughness: 0.3 });
-    const b = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), beacon); b.position.set(0, 1.66, -0.3); g.add(b);
+    const b = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), beacon); b.position.set(0, mx[1] + 0.01, -0.2); g.add(b);
+    const decal = M('policeDecal', () => new THREE.MeshStandardMaterial({ map: canvasTex(256, 64, (c, w, h) => { c.fillStyle = '#f1efe8'; c.fillRect(0, 0, w, h); c.fillStyle = '#16182a'; c.font = 'bold 34px Georgia, serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('POLICE', w / 2, h / 2 + 2); }), roughness: 0.5, transparent: true }));
+    for (const s of [-1, 1]) { const d = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.27), decal); d.position.set(s * (spec.width / 2 + 0.012), ly - 0.05, -0.2); d.rotation.y = s * Math.PI / 2; g.add(d); }
   }
   if (type === 'taxi') {
-    const sign = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.14, 0.18), M('taxiSign', () => new THREE.MeshStandardMaterial({ color: 0xf0e3a0, emissive: 0x806a20, emissiveIntensity: 0.4 })));
-    sign.position.set(0, 1.71, -0.35); g.add(sign);
+    const sign = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.16, 0.2), M('taxiSign', () => new THREE.MeshStandardMaterial({ color: 0xf0e3a0, emissive: 0x806a20, emissiveIntensity: 0.5 })));
+    sign.position.set(0, mx[1] + 0.08, -0.2); g.add(sign);
   }
-  // wheels
-  const tire = new THREE.CylinderGeometry(WHEEL_R, WHEEL_R, 0.24, 20); tire.rotateZ(Math.PI / 2);
-  const ww = new THREE.RingGeometry(0.2, 0.3, 24);
-  const hub = new THREE.CylinderGeometry(0.16, 0.16, 0.25, 16); hub.rotateZ(Math.PI / 2);
-  const wheels: THREE.Object3D[] = [];
-  for (const [x, z] of [[0.8, wz], [-0.8, wz], [0.8, -wz], [-0.8, -wz]]) {
-    const w = new THREE.Group();
-    const spin = new THREE.Group(); w.add(spin);
-    const t = new THREE.Mesh(tire, rubber); t.castShadow = true; spin.add(t);
-    const r = new THREE.Mesh(ww, white); r.position.x = x > 0 ? 0.121 : -0.121; r.rotation.y = x > 0 ? Math.PI / 2 : -Math.PI / 2; spin.add(r);
-    const h = new THREE.Mesh(hub, chrome); spin.add(h);
-    const mark = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.06, 0.2), dark); mark.position.x = x > 0 ? 0.13 : -0.13; spin.add(mark);
-    w.position.set(x, WHEEL_R, z);
-    g.add(w); wheels.push(w);
-  }
-  g.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && m !== cab) { m.castShadow = quality >= 1; } });
-  const basePositions = new Float32Array((body.geometry.getAttribute('position') as THREE.BufferAttribute).array);
-  return { group: g, body, paint, wheels, steering: steerPivot, headMat, tailMat, beacon, hoodPoint: new THREE.Vector3(0, 1.0, hl - 0.7), basePositions };
+  if (!body || !paint) throw new Error('car body missing in ' + spec.model);
+  const b = body as THREE.Mesh;
+  const basePositions = new Float32Array((b.geometry.getAttribute('position') as THREE.BufferAttribute).array);
+  const pm = paint as THREE.MeshStandardMaterial;
+  return {
+    group: g, body: b, paint: pm, wheels, steering, headMat, tailMat, beacon,
+    hoodPoint: new THREE.Vector3(0, ly + 0.25, mx[2] - 0.7), basePositions,
+    exhaust: new THREE.Vector3(-lx + 0.1, 0.25, mn[2] - 0.05),
+    setSecond: (hex: number) => (pm.userData.paint.uSecond.value as THREE.Color).setHex(hex),
+  };
+}
+
+export function pickSpawnType(r: () => number): CarType {
+  const total = SPAWN_WEIGHTS.reduce((a, [, w]) => a + w, 0);
+  let x = r() * total;
+  for (const [t, w] of SPAWN_WEIGHTS) { if (x < w) return t; x -= w; }
+  return 'regent';
 }

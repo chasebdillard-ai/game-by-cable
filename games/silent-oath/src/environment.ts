@@ -146,7 +146,7 @@ export class Environment {
     this.sun.position.copy(centre).addScaledVector(dir, 200);
     this.sun.target.position.copy(centre);
     // fog
-    const dayFog = new THREE.Color(0xaebccb).lerp(new THREE.Color(0xd9a27a), this.dusk * 0.6).lerp(new THREE.Color(0x9a9fa5), oc);
+    const dayFog = new THREE.Color(0x8a9aab).lerp(new THREE.Color(0xd9a27a), this.dusk * 0.6).lerp(new THREE.Color(0x9a9fa5), oc);
     const nightFog = new THREE.Color(0x10141c).lerp(new THREE.Color(0x1b1d22), oc);
     this.fogColor.copy(dayFog).lerp(nightFog, this.night);
     const fog = this.scene.fog as THREE.FogExp2;
@@ -161,7 +161,7 @@ export class Environment {
     vu.uColor.value.setRGB(0.55, 0.58, 0.62).multiplyScalar(skyLum).lerp(new THREE.Color(1, 1, 1), this.lightning * 0.5);
     vu.uHorizon.value.copy(this.fogColor);
     this.veil.position.copy(camera.position);
-    this.renderer.toneMappingExposure = 0.85 + this.night * 0.3 - oc * 0.04;
+    this.renderer.toneMappingExposure = 0.78 + this.night * 0.35 + oc * 0.05;
     // sky visibility under heavy overcast/fog: dim sky dome toward fog colour
     // street lamps & windows come on at dusk
     const lampsOn = THREE.MathUtils.smoothstep(this.night + oc * 0.35 + this.dusk * 0.4, 0.35, 0.65);
@@ -194,7 +194,7 @@ export class Environment {
         this.scene.environment = this.envRT.texture;
         old?.dispose();
       }
-      this.scene.environmentIntensity = (0.25 + 0.75 * day) * (1 - oc * 0.4) + 0.15 * this.night;
+      this.scene.environmentIntensity = (0.2 + 0.45 * day) * (1 - oc * 0.3) + 0.12 * this.night;
     } else if (this.probeOwnsEnv) this.scene.environmentIntensity = 0.85;
   }
 }
