@@ -20,6 +20,8 @@ import { loadSettings, saveSettings, type Settings } from './settings';
 import { loadingManager, setMaxAniso, weatherUniforms } from './materials';
 import { Missions } from './missions';
 import { rng } from './geo';
+import { PhotoMode } from './photo';
+import { CityProbe, PlanarReflection, reflUniforms, LAYER_FX, probeMaterials } from './atmosphere';
 
 export type GameState = 'boot' | 'title' | 'playing' | 'paused' | 'menu' | 'dead';
 
@@ -66,6 +68,9 @@ export class Game {
   onPauseMenu: () => void = () => {};
   onShop: (title: string, sub: string, items: { label: string; disabled?: boolean; act: () => void }[]) => void = () => {};
   debugFrame = 0;
+  probe: CityProbe | null = null;
+  photo!: PhotoMode;
+  refl: PlanarReflection | null = null;
   /** Test hook: force the camera to a pose (position, look target). */
   dbgCam: { p: [number, number, number]; t: [number, number, number] } | null = null;
 
@@ -97,6 +102,9 @@ export class Game {
     this.player.onPunch = (dmg, o, d) => this.handlePunch(dmg, o, d);
     this.player.onFootstep = (run) => this.audio.footstep(run, 0, weatherUniforms.uSnow.value);
     this.r.setTier(this.tier, this.scene, this.cam.camera);
+    this.cam.camera.layers.enable(LAYER_FX);
+    this.photo = new PhotoMode(this);
+    this.setupFx();
     this.hud.buildMap(this.city.mapRects);
     this.spawnParkedCars();
     this.spawnTraffic();
@@ -127,10 +135,22 @@ export class Game {
   setQuality(q: Settings['quality']) {
     this.settings.quality = q; saveSettings(this.settings);
     const t = q === 'auto' ? detectTier(this.r.renderer) : q;
-    if (t !== this.tier) { this.tier = t; this.r.setTier(t, this.scene, this.cam.camera); this.env.useEnvMap = t >= 1; }
+    if (t !== this.tier) { this.tier = t; this.r.setTier(t, this.scene, this.cam.camera); this.setupFx(); }
   }
 
-  onResize() { this.cam.camera.aspect = innerWidth / innerHeight; this.cam.camera.updateProjectionMatrix(); this.r.resize(); }
+  onResize() { this.cam.camera.aspect = innerWidth / innerHeight; this.cam.camera.updateProjectionMatrix(); this.r.resize(); this.refl?.resize(innerWidth * this.r.pixelRatio, innerHeight * this.r.pixelRatio); }
+
+  /** Tier-dependent extras: city reflection probe (Medium+) and planar wet-road reflections (High+). */
+  setupFx() {
+    this.probe?.dispose(); this.probe = null; this.refl?.dispose(); this.refl = null;
+    for (const m of probeMaterials) { m.envMap = null; m.needsUpdate = true; }
+    this.env.probeOwnsEnv = false;
+    if (this.tier >= 1) {
+      this.probe = new CityProbe(this.r.renderer, [0, 64, 128, 192][this.tier], [0, 8, 4, 3][this.tier]);
+      this.probe.onReady = () => {};
+    }
+    if (this.tier >= 2) { this.refl = new PlanarReflection(this.tier >= 3 ? 0.6 : 0.5); this.refl.resize(innerWidth * this.r.pixelRatio, innerHeight * this.r.pixelRatio); }
+  }
 
   // ---------- spawning ----------
   private carColor() { return this.R.pick(PAINTS).hex; }
@@ -270,8 +290,11 @@ export class Game {
     else if (this.state === 'title') { this.titleTick(dt); }
     weatherUniforms.uTime.value += dt;
     const focus = this.car ? this.car.pos : this.player ? this.player.pos : new THREE.Vector3();
+    if (this.photo?.on) this.photo.update(dt);
     if (this.env) { this.env.update(this.state === 'playing' ? dt : 0, this.cam.camera, focus); this.weather.update(dt, this.cam.camera, innerHeight * this.r.pixelRatio); }
     if (this.smoke) { const wind = this.weather.windDir.clone().multiplyScalar(this.weather.cur.wind * 3); this.smoke.update(dt, innerHeight, 0.2, wind); this.fire.update(dt, innerHeight, 0.5); this.dust.update(dt, innerHeight, -0.3); }
+    if (this.probe) this.probe.update(dt, this.r.renderer, this.scene, focus.clone().add(new THREE.Vector3(0, 2.5, 0)));
+    if (this.refl && weatherUniforms.uWet.value > 0.04) { this.refl.render(this.r.renderer, this.scene, this.cam.camera, 0.0); reflUniforms.uReflOn.value = 1; } else reflUniforms.uReflOn.value = 0;
     if (this.dbgCam) { this.cam.camera.position.set(...this.dbgCam.p); this.cam.camera.lookAt(...this.dbgCam.t); this.cam.camera.updateMatrixWorld(); }
     this.r.render(this.scene, this.cam.camera, dt);
     this.debugFrame++;

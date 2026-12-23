@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { patchWeather } from './materials';
+import { probeMaterials } from './atmosphere';
 
 // Procedural 1950s cars (original designs): Albrecht Regent sedan, Vanterpool Hauler pickup,
 // Albrecht Patrol police sedan. Forward is +z, ground at y = 0, wheel radius 0.38.
@@ -35,6 +36,7 @@ export function buildCar(type: CarType, color: number, quality: number): CarMode
     ? new THREE.MeshPhysicalMaterial({ color, roughness: 0.32, metalness: 0.35, clearcoat: 0.8, clearcoatRoughness: 0.12 })
     : new THREE.MeshStandardMaterial({ color, roughness: 0.3, metalness: 0.4 });
   patchWeather(paint, { snow: true });
+  probeMaterials.add(paint);
   const chrome = M('chrome', () => new THREE.MeshStandardMaterial({ color: 0xe8e8e8, roughness: 0.12, metalness: 1 }));
   const glass = M('glass', () => { const m = new THREE.MeshStandardMaterial({ color: 0x223038, roughness: 0.05, metalness: 0.2, transparent: true, opacity: 0.55 }); return m; });
   const rubber = M('rubber', () => new THREE.MeshStandardMaterial({ color: 0x141414, roughness: 0.9 }));

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { LAYER_FX } from './atmosphere';
 
 // Small GPU particle pool for smoke, fire, sparks, flour clouds and splashes.
 interface P { pos: THREE.Vector3; vel: THREE.Vector3; life: number; max: number; size: number; grow: number; color: THREE.Color; alpha: number }
@@ -25,6 +26,7 @@ export class Particles {
     });
     this.points = new THREE.Points(this.geo, mat);
     this.points.frustumCulled = false;
+    this.points.layers.set(LAYER_FX);
     this.points.renderOrder = 5;
     scene.add(this.points);
   }

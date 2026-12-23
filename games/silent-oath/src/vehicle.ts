@@ -261,6 +261,16 @@ export class Vehicle {
   doorPos(side = 1) { return new THREE.Vector3(side * 1.45, 0, -0.2).applyQuaternion(this.quat).add(this.pos).setY(this.pos.y - BODY_Y + 0.05); }
   seatWorld() { return this.spec.seat.clone().applyQuaternion(this.quat).add(this.pos); }
 
+  /** Move the car instantly (missions, saves, tests). */
+  teleport(p: THREE.Vector3, heading?: number) {
+    const q = heading === undefined ? this.quat.clone() : new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), heading);
+    this.body.setTranslation({ x: p.x, y: p.y + BODY_Y + 0.05, z: p.z }, true);
+    this.body.setRotation({ x: q.x, y: q.y, z: q.z, w: q.w }, true);
+    this.body.setLinvel({ x: 0, y: 0, z: 0 }, true); this.body.setAngvel({ x: 0, y: 0, z: 0 }, true);
+    this.pos.set(p.x, p.y + BODY_Y + 0.05, p.z); this.quat.copy(q); this.prevVel.set(0, 0, 0);
+    this.syncVisual(0);
+  }
+
   setEnabled(on: boolean) { this.body.setEnabled(on); this.model.group.visible = on; }
   dispose(scene: THREE.Scene) {
     scene.remove(this.model.group);

@@ -4,6 +4,8 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
+import { SMAAPass } from 'three/examples/jsm/postprocessing/SMAAPass.js';
+import { AOPass } from './postfx';
 
 // Renderer bootstrap and quality tiers. We use WebGLRenderer (WebGL 2) for correctness on every
 // target browser, including iOS Safari; a WebGPU path is planned once three's WebGPURenderer
@@ -67,27 +69,34 @@ export class Renderer {
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.0;
     this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.shadowMap.type = THREE.PCFShadowMap;
   }
 
+  ao: AOPass | null = null;
   setTier(t: Tier, scene: THREE.Scene, camera: THREE.Camera) {
     this.tier = t;
     const dpr = window.devicePixelRatio || 1;
-    this.pixelRatio = Math.min(dpr, [1, 1.25, 1.6, 2][t]);
-    if (t === 0) this.pixelRatio = Math.min(dpr, (window.innerWidth * dpr > 1800 ? 0.8 : 1) * Math.min(dpr, 1.5));
+    // Low: cap the backbuffer near 1.25 MP for phones; higher tiers allow retina up to 2x
+    this.pixelRatio = Math.min(dpr, [1.25, 1.25, 1.6, 2][t]);
+    if (t === 0) { const mp = (innerWidth * innerHeight * this.pixelRatio * this.pixelRatio) / 1e6; if (mp > 1.25) this.pixelRatio *= Math.sqrt(1.25 / mp); }
     this.renderer.shadowMap.enabled = t >= 1;
-    this.renderer.shadowMap.type = t >= 2 ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
-    this.composer?.dispose();
-    this.composer = null; this.grade = null; this.bloom = null;
+    this.renderer.shadowMap.type = t >= 2 ? THREE.PCFShadowMap : THREE.PCFShadowMap;
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.composer?.dispose(); this.ao?.dispose();
+    this.composer = null; this.grade = null; this.bloom = null; this.ao = null;
     if (t >= 1) {
+      // HDR scene buffer with a depth texture (for AO); MSAA only on High/Ultra (Medium uses SMAA)
       const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: t >= 2 ? 4 : 0 });
+      rt.depthTexture = new THREE.DepthTexture(1, 1, THREE.UnsignedIntType);
       this.composer = new EffectComposer(this.renderer, rt);
       this.composer.addPass(new RenderPass(scene, camera));
-      if (t >= 2) { this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.35, 0.5, 0.9); this.composer.addPass(this.bloom); }
+      if (t >= 2) { this.ao = new AOPass(camera as THREE.PerspectiveCamera, t >= 3 ? 0.6 : 0.5); this.composer.addPass(this.ao); }
+      this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), t >= 2 ? 0.3 : 0.22, 0.45, 3.5); this.composer.addPass(this.bloom);
       this.composer.addPass(new OutputPass());
       this.grade = new ShaderPass(GradeShader);
       if (t === 1) this.grade.uniforms.uGrain.value = 0.025;
       this.composer.addPass(this.grade);
+      if (t === 1 || t === 3) this.composer.addPass(new SMAAPass());
     }
     this.resize();
   }
@@ -101,7 +110,7 @@ export class Renderer {
 
   render(scene: THREE.Scene, camera: THREE.Camera, dt: number) {
     if (this.grade) this.grade.uniforms.uTime.value += dt;
-    if (this.composer) { (this.composer.passes[0] as RenderPass).camera = camera; this.composer.render(dt); }
+    if (this.composer) { (this.composer.passes[0] as RenderPass).camera = camera; this.ao?.setCamera(camera as THREE.PerspectiveCamera); this.composer.render(dt); }
     else this.renderer.render(scene, camera);
     // dynamic resolution: hold a playable frame rate
     this.fpsAcc += dt; this.fpsN++;

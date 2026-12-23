@@ -26,6 +26,9 @@ export class Environment {
   private lampPool: THREE.InstancedMesh | null = null;
   private glow: THREE.InstancedMesh | null = null;
   shadowSize: number;
+  shadowR = 40;
+  /** Set by Game when the city probe owns scene.environment. */
+  probeOwnsEnv = false;
   veilMat: THREE.ShaderMaterial; veil: THREE.Mesh;
   useEnvMap: boolean;
   // weather couplings
@@ -36,6 +39,9 @@ export class Environment {
     this.sky.scale.setScalar(4500);
     const u = this.sky.material.uniforms;
     u.rayleigh.value = 1.6; u.mieCoefficient.value = 0.012; u.mieDirectionalG.value = 0.85;
+    // keep the analytic sky inside half-float range (the sun disc can overflow and poison bloom with inf/NaN)
+    const sm = this.sky.material as THREE.ShaderMaterial;
+    sm.fragmentShader = sm.fragmentShader.replace('gl_FragColor = vec4( texColor, 1.0 );', 'gl_FragColor = vec4( min(texColor, vec3(24.0)), 1.0 );');
     scene.add(this.sky);
     // Overcast veil: a dome just inside the sky that fades the clear Preetham sky to a flat grey
     // ceiling as cloud cover builds, so rainy days never show a blue sky.
@@ -57,13 +63,14 @@ export class Environment {
     veil.renderOrder = -1; veil.frustumCulled = false; this.veil = veil;
     scene.add(veil);
     this.shadowSize = [0, 1024, 2048, 4096][quality];
-    this.useEnvMap = quality >= 1;
+    this.useEnvMap = true;
     this.sun.castShadow = quality >= 1;
     if (this.sun.castShadow) {
       this.sun.shadow.mapSize.set(this.shadowSize, this.shadowSize);
-      const s = quality >= 2 ? 60 : 45;
-      const c = this.sun.shadow.camera; c.left = -s; c.right = s; c.top = s; c.bottom = -s; c.near = 1; c.far = 400;
-      this.sun.shadow.bias = -0.0004; this.sun.shadow.normalBias = 0.04;
+      const s = this.shadowR = [30, 42, 58, 75][quality];
+      const c = this.sun.shadow.camera; c.left = -s; c.right = s; c.top = s; c.bottom = -s; c.near = 1; c.far = 420;
+      this.sun.shadow.bias = -0.00025; this.sun.shadow.normalBias = quality >= 2 ? 0.035 : 0.05;
+      this.sun.shadow.radius = 2;
     }
     scene.add(this.sun, this.sun.target, this.hemi);
     scene.fog = new THREE.FogExp2(0x9fb0c0, this.fogDensity);
@@ -126,10 +133,18 @@ export class Environment {
     const dir = this.night > 0.5 ? new THREE.Vector3(-this.sunDir.x, 0.6, -this.sunDir.z).normalize() : this.sunDir.clone();
     if (dir.y < 0.12) dir.y = 0.12;
     dir.normalize();
-    const snap = 2;
-    const fx = Math.round(focus.x / snap) * snap, fz = Math.round(focus.z / snap) * snap;
-    this.sun.position.set(fx + dir.x * 150, dir.y * 150, fz + dir.z * 150);
-    this.sun.target.position.set(fx, 0, fz);
+    // shadow box centred a little ahead of the camera, snapped to whole shadow texels in light space so edges don't crawl
+    const camFwd = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion); camFwd.y = 0;
+    if (camFwd.lengthSq() > 1e-4) camFwd.normalize();
+    const centre = focus.clone().addScaledVector(camFwd, this.shadowR * 0.45); centre.y = 0;
+    const texel = (this.shadowR * 2) / Math.max(1, this.shadowSize);
+    const lightRot = new THREE.Matrix4().lookAt(new THREE.Vector3(), dir.clone().negate(), new THREE.Vector3(0, 1, 0));
+    const inv = lightRot.clone().invert();
+    const ls = centre.clone().applyMatrix4(inv);
+    ls.x = Math.round(ls.x / texel) * texel; ls.y = Math.round(ls.y / texel) * texel;
+    centre.copy(ls.applyMatrix4(lightRot));
+    this.sun.position.copy(centre).addScaledVector(dir, 200);
+    this.sun.target.position.copy(centre);
     // fog
     const dayFog = new THREE.Color(0xaebccb).lerp(new THREE.Color(0xd9a27a), this.dusk * 0.6).lerp(new THREE.Color(0x9a9fa5), oc);
     const nightFog = new THREE.Color(0x10141c).lerp(new THREE.Color(0x1b1d22), oc);
@@ -146,7 +161,7 @@ export class Environment {
     vu.uColor.value.setRGB(0.55, 0.58, 0.62).multiplyScalar(skyLum).lerp(new THREE.Color(1, 1, 1), this.lightning * 0.5);
     vu.uHorizon.value.copy(this.fogColor);
     this.veil.position.copy(camera.position);
-    this.renderer.toneMappingExposure = 0.9 + this.night * 0.25 - oc * 0.05;
+    this.renderer.toneMappingExposure = 0.85 + this.night * 0.3 - oc * 0.04;
     // sky visibility under heavy overcast/fog: dim sky dome toward fog colour
     // street lamps & windows come on at dusk
     const lampsOn = THREE.MathUtils.smoothstep(this.night + oc * 0.35 + this.dusk * 0.4, 0.35, 0.65);
@@ -170,7 +185,7 @@ export class Environment {
       this.glow!.instanceMatrix.needsUpdate = true;
     }
     // environment map from the sky, refreshed when the light changes noticeably
-    if (this.useEnvMap) {
+    if (this.useEnvMap && !this.probeOwnsEnv) {
       const key = Math.round(this.overcast * 10);
       if (Math.abs(t - this.lastEnvT) > 0.25 && Math.abs(t - this.lastEnvT) < 23.75 || key !== this.lastEnvWeather) {
         this.lastEnvT = t; this.lastEnvWeather = key;
@@ -180,7 +195,7 @@ export class Environment {
         old?.dispose();
       }
       this.scene.environmentIntensity = (0.25 + 0.75 * day) * (1 - oc * 0.4) + 0.15 * this.night;
-    }
+    } else if (this.probeOwnsEnv) this.scene.environmentIntensity = 0.85;
   }
 }
 

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { LAYER_FX } from './atmosphere';
 import { weatherUniforms } from './materials';
 import type { Environment } from './environment';
 
@@ -65,7 +66,7 @@ export class Weather {
           vec4 mv = modelViewMatrix * vec4(p,1.0); gl_Position = projectionMatrix * mv; vA *= smoothstep(18.0, 2.0, -mv.z) * smoothstep(0.3, 1.5, -mv.z); }`,
       fragmentShader: `uniform float uOpacity; uniform vec3 uColor; varying float vA; void main(){ gl_FragColor = vec4(uColor, uOpacity * vA * 0.55); }`,
     });
-    this.rain = new THREE.LineSegments(rg, this.rainMat); this.rain.frustumCulled = false; this.rain.renderOrder = 10;
+    this.rain = new THREE.LineSegments(rg, this.rainMat); this.rain.frustumCulled = false; this.rain.renderOrder = 10; this.rain.layers.set(LAYER_FX);
     scene.add(this.rain);
     // snow
     const so = new Float32Array(nSnow * 3); const sr = new Float32Array(nSnow);
@@ -81,12 +82,12 @@ export class Weather {
           gl_PointSize = uScale * (0.04 + aR*0.05) / -mv.z; vA = smoothstep(17.0, 3.0, -mv.z) * smoothstep(0.2, 1.0, -mv.z); }`,
       fragmentShader: `uniform float uOpacity; varying float vA; void main(){ vec2 c = gl_PointCoord-0.5; float d = dot(c,c); if(d>0.25) discard; gl_FragColor = vec4(vec3(0.95), uOpacity * vA * (1.0 - d*4.0)); }`,
     });
-    this.snow = new THREE.Points(sg, this.snowMat); this.snow.frustumCulled = false; this.snow.renderOrder = 10;
+    this.snow = new THREE.Points(sg, this.snowMat); this.snow.frustumCulled = false; this.snow.renderOrder = 10; this.snow.layers.set(LAYER_FX);
     scene.add(this.snow);
     // veil dome: hazes the sky under overcast, fog and snow
     this.veil = new THREE.Mesh(new THREE.SphereGeometry(3000, 24, 12), new THREE.MeshBasicMaterial({ color: 0x888888, side: THREE.BackSide, transparent: true, opacity: 0, depthWrite: false, fog: false }));
-    this.veil.renderOrder = -1;
-    scene.add(this.veil);
+    this.veil.renderOrder = -1; this.veil.visible = false; // the Environment's sky veil handles haze now
+
   }
 
   set(kind: WeatherKind, instant = false, transition = 40) {
@@ -113,6 +114,7 @@ export class Weather {
     this.cover = THREE.MathUtils.clamp(this.cover + coverRate * dt, 0, c.snow > 0.05 ? c.coverTarget : 1);
     weatherUniforms.uWet.value = this.wet;
     weatherUniforms.uSnow.value = this.cover;
+    weatherUniforms.uRain.value = this.cur.rain;
     // environment coupling
     const env = this.env;
     env.overcast = c.overcast;
@@ -139,7 +141,7 @@ export class Weather {
     this.veil.position.copy(p);
     const vm = this.veil.material as THREE.MeshBasicMaterial;
     vm.color.copy(env.fogColor);
-    vm.opacity = Math.min(0.97, c.overcast * 0.55 + Math.min(1, c.fog * 28) * 0.6 + c.snow * 0.2);
+    vm.opacity = 0;
     // lightning
     env.lightning = Math.max(0, env.lightning - dt * 5);
     if (c.lightning && c.rain > 0.5) {
