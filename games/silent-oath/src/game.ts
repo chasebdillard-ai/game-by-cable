@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { Physics, RAPIER, groups, G_STATIC, G_CAR, G_NPC, G_PLAYER } from './physics';
 import { Renderer, detectTier, budgetTier, IS_PHONE, type Tier } from './render';
 import { Input } from './input';
-import { Audio } from './audio';
+import { Audio, type Surface } from './audio';
 import { HUD, type Blip } from './ui';
 import { buildCity, type CityData, type POI } from './city';
 import { Environment } from './environment';
@@ -86,6 +86,7 @@ export class Game {
   onShop: (title: string, sub: string, items: { label: string; disabled?: boolean; act: () => void }[]) => void = () => {};
   debugFrame = 0;
   probe: CityProbe | null = null;
+  private lastRoom: string | null = null;
   photo!: PhotoMode;
   interiors!: Interiors;
   inv: Record<string, number> = {};
@@ -139,7 +140,7 @@ export class Game {
     this.restockJunk();
     this.law = new Law(this);
     this.player.onPunch = (dmg, o, d) => this.handlePunch(dmg, o, d);
-    this.player.onFootstep = (run) => this.audio.footstep(run, 0, weatherUniforms.uSnow.value);
+    this.player.onFootstep = (run) => this.audio.footstep(run, this.surfaceAt(this.player.pos), this.interiors.current ? 0 : weatherUniforms.uSnow.value, this.interiors.current ? 0 : weatherUniforms.uWet.value);
     this.r.setTier(this.tier, this.scene, this.cam.camera);
     this.cam.camera.layers.enable(LAYER_FX);
     this.photo = new PhotoMode(this);
@@ -518,7 +519,24 @@ export class Game {
     // ---- interactions, missions, HUD ----
     this.updateContext(dt);
     this.missions.update(dt);
-    this.audio.setWeather(this.weather.cur.rain, this.weather.cur.wind, inCar ? 0.5 : 0);
+    this.audio.setWeather(this.weather.cur.rain, this.weather.cur.wind, inCar ? 0.5 : 0, Math.max(this.weather.cur.snow, 0));
+    {
+      const fp = this.car ? this.car.pos : this.player.pos;
+      const room = this.interiors.current ? this.interiors.current.spec.kind : null;
+      if (room !== this.lastRoom) {
+        const shopKinds = ['bakery', 'clothing', 'general', 'gunshop', 'barber', 'dealer', 'gasShop', 'tailor', 'diner'];
+        if (room && shopKinds.includes(room)) this.audio.fx(Math.random() < 0.5 ? 'shops/shop_bell' : 'shops/shop_bell_2', 0.5);
+        else if (room || this.lastRoom) this.audio.fx(Math.random() < 0.5 ? 'shops/door_creak' : 'shops/door_creak_heavy', 0.35);
+        this.lastRoom = room;
+      }
+      this.audio.ambience(this.env.night, Math.min(1, Math.max(0, (fp.z - 80) / 35)), room, inCar);
+      if (this.car) {
+        const lv = this.car.body.linvel(); const f = this.car.forward;
+        const lat = Math.abs(lv.x * f.z - lv.z * f.x); // sideways speed, m/s
+        const slide = Math.max(lat - 2.5, 0) / 6 + (this.car.controls.handbrake && Math.abs(this.car.speed) > 6 ? 0.5 : 0);
+        this.audio.tires(slide, this.weather.cover);
+      } else this.audio.tires(0);
+    }
     this.updateHUD(dt);
     this.r.hurt = this.player.health < 30 ? (1 - this.player.health / 30) * 0.6 : 0;
     // death
@@ -541,8 +559,20 @@ export class Game {
     if (!best) return;
     this.enterCar(best);
   }
+  /** What the ground under a point is made of, for footsteps (rooms by floor, the pier is planks, streets are setts). */
+  surfaceAt(p: THREE.Vector3): Surface {
+    const room = this.interiors.current;
+    if (room) return ['precinct', 'clothing', 'club', 'apartment', 'home', 'church', 'cinema', 'dealer', 'gunshop'].includes(room.spec.kind) ? 'wood' : 'tile';
+    for (const r of this.city.mapRects) {
+      if (p.x < r.x0 || p.x > r.x1 || p.z < r.z0 || p.z > r.z1) continue;
+      if (r.kind === 'pier') return 'wood';
+      if (r.kind === 'road') return 'cobble';
+    }
+    return 'asphalt';
+  }
   enterCar(v: Vehicle, silent = false) {
     const p = this.player;
+    if (!silent) this.audio.carDoor(true);
     // carjack an AI driver
     if (v.driver === 'ai') {
       const dummy = v.model.group.getObjectByName('driver');
@@ -565,6 +595,7 @@ export class Game {
     this.missions.onEnterCar(v);
   }
   exitCar(force = false) {
+    if (!force) this.audio.carDoor(false);
     const v = this.car; if (!v) return;
     const p = this.player;
     let out = v.doorPos(1);

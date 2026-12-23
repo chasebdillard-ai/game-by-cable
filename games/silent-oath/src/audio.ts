@@ -1,5 +1,15 @@
-// All sound is synthesized with WebAudio at runtime: no third-party recordings, no copyrighted music.
-// Footsteps, punches, engine (pitch follows RPM), horn, rain, wind, thunder, and a 1950s-style radio placeholder.
+// Sound. Recorded CC0 effects from the SFX pack (sfx.ts, AUDIO_ASSETS.md) when a clip is loaded:
+// surface-aware footsteps, engines and tires, weather beds, guns, sirens and city ambience. Every
+// call falls back to the WebAudio synthesis below while its clip is still loading (or if the pack
+// is missing), so the game is never silent. The car radio is procedurally composed (no recordings).
+import { SfxBank, type Loop } from './sfx';
+
+export type Surface = 'asphalt' | 'cobble' | 'wood' | 'tile' | 'gravel' | 'dirt' | 'grass';
+const STEP_GROUP: Record<Surface, string[]> = {
+  asphalt: ['footsteps/asphalt'], cobble: ['footsteps/asphalt_pavement_old', 'footsteps/asphalt'], wood: ['footsteps/wood', 'footsteps/wood_2'],
+  tile: ['footsteps/tile', 'footsteps/tile_wood_old'], gravel: ['footsteps/gravel', 'footsteps/gravel_2'], dirt: ['footsteps/dirt'], grass: ['footsteps/grass', 'footsteps/grass_2'],
+};
+const pickOf = (a: string[]) => a[Math.floor(Math.random() * a.length)];
 
 export class Audio {
   ctx: AudioContext | null = null;
@@ -17,6 +27,9 @@ export class Audio {
   private radio: { g: GainNode; timer: number; station: number } | null = null;
   volume = 0.8; musicVolume = 0.5;
   unlocked = false;
+  bank = new SfxBank(import.meta.env.BASE_URL + 'audio/sfx/');
+  private loops = new Map<string, Loop>();
+  private rainSampled = false; private windSampled = false;
 
   unlock() {
     if (this.unlocked) { this.ctx?.resume(); return; }
@@ -43,6 +56,7 @@ export class Audio {
     const s = c.createBufferSource(); s.buffer = c.createBuffer(1, 1, 22050); s.connect(c.destination); s.start(0);
     c.resume();
     this.unlocked = true;
+    this.bank.attach(c);
     this.onUnlock(c, this.voice);
   }
 
@@ -70,15 +84,23 @@ export class Audio {
     s.connect(f).connect(g).connect(dest || this.sfx); s.start(t, Math.random()); s.stop(t + dur + 0.05);
   }
 
-  footstep(run: boolean, surface = 0, snow = 0) {
+  footstep(run: boolean, surface: Surface | number = 'asphalt', snow = 0, wet = 0) {
     if (!this.ctx) return;
+    const surf: Surface = typeof surface === 'number' ? (surface ? 'tile' : 'asphalt') : surface;
+    const outdoor = surf !== 'tile' && surf !== 'wood';
+    let grp = pickOf(STEP_GROUP[surf]);
+    if (snow > 0.3 && outdoor) grp = pickOf(['footsteps/snow', 'footsteps/snow_2']);
+    else if (wet > 0.45 && outdoor && Math.random() < 0.35 + wet * 0.3) grp = pickOf(['footsteps/puddle', 'footsteps/puddle_2']);
+    if (this.bank.play(grp, this.sfx, (run ? 0.75 : 0.5) * (0.85 + Math.random() * 0.3), (run ? 1.06 : 0.97) + (Math.random() - 0.5) * 0.08)) return;
+    const surfaceN = surf === 'tile' || surf === 'wood' ? 1 : 0;
     if (snow > 0.3) { this.burst(1800, 0.7, 0.18, 0.25 * (run ? 1.2 : 0.8), 'bandpass'); return; }
-    this.burst(surface ? 2200 : 1400, 1.5, run ? 0.09 : 0.07, run ? 0.35 : 0.22);
+    this.burst(surfaceN ? 2200 : 1400, 1.5, run ? 0.09 : 0.07, run ? 0.35 : 0.22);
     this.burst(180, 1, 0.06, run ? 0.25 : 0.15, 'lowpass');
   }
 
   punch(hit: boolean) {
     const c = this.ctx; if (!c) return;
+    if (this.bank.play(hit ? pickOf(['combat/punch_set', 'combat/punches_fight_old', 'combat/punch_face', 'combat/punch_body']) : pickOf(['combat/whoosh', 'combat/whoosh_2']), this.sfx, hit ? 0.9 : 0.45, 0.95 + Math.random() * 0.1)) return;
     this.burst(hit ? 300 : 2500, hit ? 0.8 : 3, hit ? 0.14 : 0.08, hit ? 0.9 : 0.18, hit ? 'lowpass' : 'bandpass');
     if (hit) { const o = c.createOscillator(); const g = c.createGain(); const t = c.currentTime; o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.12); g.gain.setValueAtTime(0.6, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.15); o.connect(g).connect(this.sfx); o.start(t); o.stop(t + 0.2); }
   }
@@ -86,6 +108,7 @@ export class Audio {
   crash(strength: number) {
     if (!this.ctx) return;
     const s = Math.min(1, strength);
+    if (s > 0.08 && this.bank.play(s > 0.6 ? pickOf(['vehicles/car_crash', 'vehicles/car_crash_glass']) : pickOf(['impacts/metal_boom', 'impacts/metal_pipe_hit']), this.sfx, 0.35 + s * 0.65, 0.95 + Math.random() * 0.1, { maxDur: 3 })) return;
     this.burst(400, 0.6, 0.4 + s * 0.4, 0.5 + s * 0.7, 'lowpass');
     this.burst(3000, 1.2, 0.25, 0.2 + s * 0.4, 'bandpass');
   }
@@ -94,6 +117,10 @@ export class Audio {
   gunshot(dist = 0) {
     const c = this.ctx; if (!c) return;
     const att = 1 / (1 + dist * 0.06), dull = Math.max(600, 6000 - dist * 90);
+    if (this.bank.play(pickOf(['weapons/revolver_38_shot', 'weapons/revolver_shot', 'weapons/revolver_big_shot']), this.sfx, 1.0 * att, 0.96 + Math.random() * 0.08, { lowpass: dist > 3 ? Math.max(900, 16000 - dist * 260) : 0, maxDur: 2.2 })) {
+      if (dist > 25 && Math.random() < 0.3) this.bank.play('weapons/ricochet', this.sfx, 0.25 * att, 1, { delay: 0.15 });
+      return;
+    }
     this.burst(dull, 0.7, 0.07, 1.3 * att, 'lowpass');
     this.burst(160, 0.8, 0.35, 1.0 * att, 'lowpass');
     const o = c.createOscillator(); const g = c.createGain(); const t = c.currentTime;
@@ -102,10 +129,12 @@ export class Audio {
     setTimeout(() => this.burst(Math.min(dull, 1400), 0.5, 0.6, 0.22 * att, 'lowpass'), 90 + dist * 2);
   }
 
-  explosion() { if (!this.ctx) return; this.burst(120, 0.5, 2.2, 1.6, 'lowpass'); this.burst(800, 0.5, 0.8, 0.6, 'lowpass'); }
+  explosion() { if (!this.ctx) return; if (this.bank.play('impacts/metal_boom', this.sfx, 1.2, 0.6)) { this.burst(120, 0.5, 2.2, 1.2, 'lowpass'); return; } this.burst(120, 0.5, 2.2, 1.6, 'lowpass'); this.burst(800, 0.5, 0.8, 0.6, 'lowpass'); }
 
   thunder(strength: number) {
     const c = this.ctx; if (!c) return;
+    const inside = this.indoor > 0.5;
+    if (this.bank.play(strength > 0.7 ? pickOf(['weather/thunder_clap', 'weather/thunder_rolling']) : 'weather/thunder_distant', this.amb, 0.6 + strength * 0.6, 1, { lowpass: inside ? 900 : 0 })) return;
     const t = c.currentTime;
     const s = c.createBufferSource(); s.buffer = this.noiseBuf; s.playbackRate.value = 0.35;
     const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.setValueAtTime(900, t); f.frequency.exponentialRampToValueAtTime(90, t + 3.5);
@@ -113,20 +142,55 @@ export class Audio {
     s.connect(f).connect(g).connect(this.amb); s.start(t); s.stop(t + 4.6);
   }
 
-  setWeather(rain: number, wind: number, indoorMuffle = 0) {
+  /** Keep a sampled loop for `key` alive at `gain` (created on first use, dropped when silent for a while). */
+  private bed(key: string, group: string, gain: number, dest: AudioNode, rate?: number, lowpass?: number): boolean {
+    let l = this.loops.get(key);
+    if (!l) { if (gain < 0.002) return false; l = this.bank.loop(key, group, dest) || undefined; if (!l) return false; this.loops.set(key, l); (l as any).quiet = 0; }
+    l.set(gain, 0.4, rate, lowpass);
+    if (gain < 0.002) { (l as any).quiet = ((l as any).quiet || 0) + 1; if ((l as any).quiet > 600) { l.stop(); this.loops.delete(key); } } else (l as any).quiet = 0;
+    return true;
+  }
+
+  setWeather(rain: number, wind: number, indoorMuffle = 0, snow = 0) {
     if (!this.ctx) return;
     const t = this.ctx.currentTime;
+    {
+      // recorded beds: city rain (light/heavy crossfade), rain on the roof indoors, on the car roof in a car,
+      // wind, and a winter storm bed in snow. Fall back to the synth noise until they have loaded.
+      const inCar = indoorMuffle > 0.3, inside = this.indoor > 0.5;
+      const out = inside || inCar ? 0 : 1;
+      const lp = inside ? 1800 : inCar ? 3500 : 20000;
+      const hv = Math.min(1, Math.max(0, (rain - 0.45) / 0.4));
+      const a = this.bed('rainL', 'weather/rain_light_city', rain * (1 - hv) * 0.42 * out, this.amb);
+      const b = this.bed('rainH', 'weather/rain_heavy_city', rain * hv * 0.5 * out, this.amb);
+      const r1 = this.bed('rainRoof', 'weather/rain_on_roof_2', inside ? rain * 0.32 : 0, this.amb, undefined, lp);
+      const r2 = this.bed('rainCar', 'weather/rain_on_car_roof', inCar && !inside ? rain * 0.38 : 0, this.amb, undefined, lp);
+      this.rainSampled = (a || b) && (r1 || !inside) && (r2 || !inCar || inside);
+      const windK = snow > 0.3 ? 'weather/wind_winter_howl' : 'weather/wind_strong';
+      const w = this.bed('wind', windK, Math.max(0, wind - 0.15) * 0.5 * (inside ? 0.25 : inCar ? 0.45 : 1), this.amb, undefined, lp);
+      this.bed('snowBed', 'weather/snow_storm_ambience', snow > 0.6 ? (snow - 0.6) * 0.9 * (inside ? 0.2 : 1) : 0, this.amb, undefined, lp);
+      this.windSampled = w;
+      if (this.rainSampled && w) { this.rainG.gain.setTargetAtTime(0, t, 0.5); this.windG.gain.setTargetAtTime(0, t, 0.8); return; }
+    }
     // rain sits ~-15 dB under where it used to (owner: far too loud); muffled in cars, much softer indoors
     const inside = Math.max(indoorMuffle, this.indoor);
-    this.rainG.gain.setTargetAtTime(rain * 0.055 * (1 - inside * 0.75), t, 0.5);
+    this.rainG.gain.setTargetAtTime(this.rainSampled ? 0 : rain * 0.055 * (1 - inside * 0.75), t, 0.5);
     this.rainF.frequency.setTargetAtTime(7000 - inside * 5800, t, 0.4);
-    this.windG.gain.setTargetAtTime(wind * 0.09 * (1 - inside * 0.7), t, 0.8);
+    this.windG.gain.setTargetAtTime(this.windSampled ? 0 : wind * 0.09 * (1 - inside * 0.7), t, 0.8);
     this.windF.frequency.setTargetAtTime(300 + wind * 500 + Math.sin(t * 0.3) * 120, t, 1);
   }
 
   /** Engine voice per vehicle id. rpm 0..1, load 0..1, gain by distance. */
   engine(id: number, on: boolean, rpm: number, load: number, gain: number, misfire = false) {
     const c = this.ctx; if (!c) return;
+    // recorded period engine: idle loop crossfading into a cruise loop as revs rise, pitch follows rpm
+    if (gain > 0.06 || this.loops.has(`eng${id}i`)) {
+      const g = on ? gain : 0; const drive = Math.min(1, Math.max(0, (rpm - 0.12) / 0.35));
+      const cut = misfire && Math.random() < 0.2 ? 0.15 : 1;
+      const i = this.bed(`eng${id}i`, 'vehicles/engine_idle_1929_cadillac', g * (1 - drive) * 0.55 * cut, this.sfx, 0.9 + rpm * 0.5);
+      const d = this.bed(`eng${id}d`, rpm > 0.75 ? 'vehicles/engine_high_speed_loop' : 'vehicles/engine_drive_old_car_loop', g * drive * (0.45 + load * 0.25) * cut, this.sfx, 0.75 + rpm * 0.55, 1200 + load * 6000 + rpm * 4000);
+      if (i && d) { const e0 = this.engines.get(id); if (e0) e0.g.gain.setTargetAtTime(0, c.currentTime, 0.1); return; }
+    }
     let e = this.engines.get(id);
     if (!on || gain < 0.01) { if (e) { e.g.gain.setTargetAtTime(0, c.currentTime, 0.1); } return; }
     if (!e) {
@@ -150,6 +214,7 @@ export class Audio {
 
   horn(on: boolean, police = false) {
     const c = this.ctx; if (!c) return;
+    if (on && !police && !this.hornNodes && this.bank.play(Math.random() < 0.15 ? 'vehicles/horn_ahooga' : 'vehicles/horn_beeps_old', this.sfx, 0.6)) return;
     if (on && !this.hornNodes) {
       const g = c.createGain(); g.gain.value = 0.0001; g.gain.setTargetAtTime(0.18, c.currentTime, 0.01);
       const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 1800;
@@ -165,6 +230,7 @@ export class Audio {
   siren(id: number, on: boolean, gain: number) {
     const c = this.ctx; if (!c) return;
     const key = 10000 + id;
+    if (this.bed(`sir${id}`, 'police/siren_electromechanical', on && gain >= 0.02 ? gain * 0.5 : 0, this.sfx)) { const e0 = this.engines.get(key); if (e0) e0.g.gain.setTargetAtTime(0, c.currentTime, 0.1); return; }
     let e = this.engines.get(key);
     if (!on || gain < 0.02) { if (e) e.g.gain.setTargetAtTime(0, c.currentTime, 0.1); return; }
     if (!e) {
@@ -180,7 +246,24 @@ export class Audio {
     e.g.gain.setTargetAtTime(gain * 0.06, t, 0.1);
   }
 
-  cash() { const c = this.ctx; if (!c) return; [1318, 1760].forEach((f, i) => { const o = c.createOscillator(); const g = c.createGain(); const t = c.currentTime + i * 0.09; o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(0.2, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.3); o.connect(g).connect(this.sfx); o.start(t); o.stop(t + 0.35); }); }
+  /** Recorded one-shots with no synth equivalent (doors, shop bells, whistles, tires...). Silent until loaded. */
+  fx(group: string, gain = 0.7, rate = 1) { if (this.ctx) this.bank.play(group, this.sfx, gain, rate); }
+  carDoor(open: boolean) { this.fx(open ? (Math.random() < 0.5 ? 'vehicles/car_door_open' : 'vehicles/car_door_open_2') : (Math.random() < 0.6 ? 'vehicles/car_door_close' : 'vehicles/car_door_slam'), 0.6); }
+  /** Tire squeal bed while the player's car slides (0..1); dull on snow. */
+  tires(slide: number, snow = 0) { if (!this.ctx) return; this.bed('tires', 'vehicles/tire_screech_long', slide > 0.2 && snow < 0.5 ? Math.min(1, slide) * 0.35 : 0, this.sfx, 0.9 + slide * 0.2); }
+  /** City ambience: day/night street, the harbour near the water, a venue's room tone indoors. */
+  ambience(night: number, harbor: number, room: string | null, inCar: boolean) {
+    if (!this.ctx) return;
+    const out = room ? 0 : inCar ? 0.35 : 1;
+    const lp = inCar ? 2500 : undefined;
+    this.bed('cityDay', 'ambience/city_day', (1 - night) * (1 - harbor * 0.6) * 0.28 * out, this.amb, undefined, lp);
+    this.bed('cityNight', 'ambience/city_night', night * (1 - harbor * 0.6) * 0.3 * out, this.amb, undefined, lp);
+    this.bed('harbor', night > 0.5 ? 'ambience/harbor_night' : 'ambience/harbor_gulls', harbor * 0.35 * out, this.amb, undefined, lp);
+    const ROOM: Record<string, string> = { diner: 'ambience/diner', driveIn: 'ambience/diner_2', club: 'ambience/bar_crowd', bakery: 'ambience/italian_restaurant' };
+    for (const [k, grp] of Object.entries(ROOM)) this.bed('room_' + k, grp, room === k ? 0.22 : 0, this.amb);
+  }
+
+  cash() { const c = this.ctx; if (!c) return; if (this.bank.play(Math.random() < 0.5 ? 'shops/cash_register_old' : 'shops/coins', this.sfx, 0.45)) return; [1318, 1760].forEach((f, i) => { const o = c.createOscillator(); const g = c.createGain(); const t = c.currentTime + i * 0.09; o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(0.2, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.3); o.connect(g).connect(this.sfx); o.start(t); o.stop(t + 0.35); }); }
   blip() { const c = this.ctx; if (!c) return; const o = c.createOscillator(); const g = c.createGain(); const t = c.currentTime; o.type = 'sine'; o.frequency.value = 880; g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.15); o.connect(g).connect(this.sfx); o.start(t); o.stop(t + 0.2); }
 
   /** Car radio: procedurally composed swing-era tunes through an AM-radio filter with crackle. */
