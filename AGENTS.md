@@ -4,7 +4,7 @@ Read this first. It is the single source of truth for how this project is organi
 
 ## What this is
 
-- **Game by Cable** is a brand and website for original games, free to play in the web browser. The owner is Chase ("Cable"), contact officialcable@protonmail.com. The sister brand is Cable, a free streaming site (https://watch.cable-tv.workers.dev, repo `chasebdillard-ai/cable`). That project is on pause; don't change it from here.
+- **Game by Cable** is a brand and website for original games you play in the web browser. **Owner rule (2026-12-23): never say the game is free** (no "free", "free to play" or pricing claims on the site, store art, promo or in docs meant for players). The owner is Chase ("Cable"), contact officialcable@protonmail.com. The sister brand is Cable, a free streaming site (https://watch.cable-tv.workers.dev, repo `chasebdillard-ai/cable`). That project is on pause; don't change it from here.
 - **Silent Oath** is the flagship and, for now, the ONLY game. The owner said: "Don't mess with any of the other games. Just Silent Oath." Don't add, build, or list any other game until the owner asks.
 - Silent Oath is an original 3D open-world crime game set in **Porto Vero**, a fictional coastal city loosely based on the 1950s Italian-American mob scene. It is presented as "Silent Oath, a Game by Cable original" and rated Mature 17+ with an age gate.
 
@@ -23,7 +23,8 @@ Read this first. It is the single source of truth for how this project is organi
 
 ## Privacy rule (owner, 2026-12-22)
 
-- **Private until the owner launches; the owner tests everything before release.** Every HTML page carries `<meta name="robots" content="noindex,nofollow">` (site pages and the /play/ build), and `site/robots.txt` disallows everything. Don't post, announce or share anything anywhere. The owner puts Cloudflare Access (email login) in front of game.cable-tv.workers.dev: don't change `wrangler.jsonc` or the Worker settings.
+- **The owner announces; we never do.** Every HTML page carries `<meta name="robots" content="noindex,nofollow">` (site pages and the /play/ build), and `site/robots.txt` disallows everything; keep both until the owner says otherwise. Don't post, announce or share anything anywhere. On 2026-12-23 the owner made the repo public and removed the Cloudflare Access lock so the site is reachable; don't change `wrangler.jsonc` or the Worker settings.
+- Because the repo is public: never commit secrets, tokens, `.env` files or personal data.
 
 ## Repo layout
 
@@ -41,13 +42,16 @@ games/silent-oath/
                                paths inside expect src/ and build/ side by side, so adjust when running here)
   docs/Silent-Oath-GDD.pdf     rendered GDD, 76 pages
   docs/Silent-Oath-GDD.md      all chapters in one file (easy to paste into another AI)
+  docs/SAVES.md                how saves work now (IndexedDB + localStorage) and the planned D1/R2 cloud saves
+  src/                         the game (TypeScript, three.js, Rapier); `npm run build` writes site/play/
+  ASSETS.md                    every third-party asset with source and license (audio in AUDIO_ASSETS.md)
   art/                         concept and key art
   (engine code goes in games/silent-oath/ as the build starts; see GDD "Production roadmap")
 ```
 
 ## Hosting and accounts
 
-- **GitHub**: `chasebdillard-ai/game-by-cable` (private). Default branch `main`.
+- **GitHub**: `chasebdillard-ai/game-by-cable` (public since 2026-12-23). Default branch `main`.
 - **Cloudflare**: account ID `6b4b77a1384887b1f8d9639169296604`, workers.dev subdomain `cable-tv.workers.dev`. The site is the Worker **`game`**, live at https://game.cable-tv.workers.dev, serving `./site` as static assets. Deploy with `npx wrangler deploy` from the repo root (needs a Cloudflare API token with Workers Scripts Edit in `CLOUDFLARE_API_TOKEN`; never commit tokens).
 - Planned backend for Silent Oath (accounts, cloud saves): Cloudflare Workers + D1 (accounts, save metadata) + R2 (save blobs) + KV/Durable Objects as needed. See the GDD's technical architecture section.
 - Do NOT touch the Cable project's Workers (`watch`, `cable-counts`) or DNS from this repo.
@@ -61,6 +65,9 @@ games/silent-oath/
 
 ## Status (keep this updated)
 
+- 2026-12-23: Playable early build live at https://game.cable-tv.workers.dev/play/ (Cloudflare Workers Builds deploys every push to `main`). In: Little Calabria open city, mission 1 then free roam, 13 CC0 1950s cars (fuel, wear, breakdowns, Valli Motors), 16 walk-in interiors with shops and venues, law (foot and squad-car police, witnesses, busted at the 12th Precinct), weapons, 9 weather types driving lighting, day/night, Rocketbox people with mocap, voiced dialogue, local auto-save (docs/SAVES.md; also saves when the tab is hidden), WebGPU/WebGL2 quality tiers with phone memory budgets and GPU-crash recovery, deterministic capture mode (`?capture=1`) for promo. Site hero uses the official logo with "Play now (early build)"; all "free" wording removed from the site.
+  Branches: `main` = last smoke-tested checkpoint (always playable); `wip/phase1-build` = work in progress. Only fast-forward `main` to smoke-tested commits.
+  Next (in order): data-driven missions from `docs/gdd/missions.py`, hustles/odd jobs, living pedestrians with routines, snow footprints/tire tracks and snowplows, story expansion and DLC hooks, wardrobe and barber looks on the Rocketbox characters, accounts + cloud saves.
 - 2026-12-22: Repo created. GDD v1.0 complete (6 acts, 70 main missions = 24.0 h, 4 endings; Phase 1 vertical slice = Little Calabria district with ~50 agent-ready tasks in the roadmap section). Game by Cable landing page with a Silent Oath "in development" hero is deployed to the `game` Worker. No game code yet. Next step: the Phase 1 vertical slice per the GDD roadmap.
 
 ## Owner backlog (added 2026-12-23; land in order after the current priorities, keep everything already in the GDD/Phase 1)

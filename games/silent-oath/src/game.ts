@@ -347,8 +347,10 @@ export class Game {
     const beat = () => { try { if (this.state === 'playing' || this.state === 'dead') localStorage.setItem('so-alive', String(Date.now())); } catch { /* */ } };
     setInterval(beat, 4000);
     const clean = () => { try { localStorage.removeItem('so-alive'); } catch { /* */ } };
-    addEventListener('pagehide', clean);
-    document.addEventListener('visibilitychange', () => { if (document.hidden) clean(); else beat(); });
+    // save when the tab is hidden or closed (phones kill background tabs), but never mid-chase or dead
+    const saveOnHide = () => { if ((this.state === 'playing' || this.state === 'paused') && this.stars === 0 && !this.player.dead) this.saveGame('auto').catch(() => { /* */ }); };
+    addEventListener('pagehide', () => { saveOnHide(); clean(); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) { saveOnHide(); clean(); } else beat(); });
   }
 
   startPlaying() {
