@@ -15,13 +15,22 @@ export const loadingManager = new THREE.LoadingManager();
 const texLoader = new THREE.TextureLoader(loadingManager);
 let maxAniso = 4;
 export function setMaxAniso(a: number) { maxAniso = a; }
+let texCap = 4096;
+export function setTexCap(px: number) { texCap = px; }
 
 const texCache = new Map<string, THREE.Texture>();
 export function tex(name: string, srgb = false): THREE.Texture {
   const key = name + srgb;
   let t = texCache.get(key);
   if (!t) {
-    t = texLoader.load(`${BASE}tex/${name}.webp`);
+    t = texLoader.load(`${BASE}tex/${name}.webp`, (tt) => {
+      // phones: cap textures at 512 px (a 1024 RGBA texture with mips is ~5.6 MB of GPU memory)
+      const img = tt.image as HTMLImageElement;
+      if (texCap < 4096 && img && img.width > texCap) {
+        const c = document.createElement('canvas'); c.width = c.height = texCap;
+        c.getContext('2d')!.drawImage(img, 0, 0, texCap, texCap); (tt as any).image = c; tt.needsUpdate = true;
+      }
+    });
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
     t.anisotropy = maxAniso;
     if (srgb) t.colorSpace = THREE.SRGBColorSpace;

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { Physics, RAPIER, groups, G_STATIC, G_CAR, G_NPC, G_PLAYER } from './physics';
-import { Renderer, detectTier, type Tier } from './render';
+import { Renderer, detectTier, budgetTier, IS_PHONE, type Tier } from './render';
 import { Input } from './input';
 import { Audio } from './audio';
 import { HUD, type Blip } from './ui';
@@ -17,7 +17,7 @@ import { Particles, softTex } from './particles';
 import { driveLoop, drivePursuit } from './traffic';
 import { LocalSaveProvider, type SaveData, type SaveProvider } from './save';
 import { loadSettings, saveSettings, type Settings } from './settings';
-import { loadingManager, setMaxAniso, weatherUniforms } from './materials';
+import { loadingManager, setMaxAniso, setTexCap, weatherUniforms } from './materials';
 import { Missions } from './missions';
 import { rng } from './geo';
 import { PhotoMode } from './photo';
@@ -40,6 +40,9 @@ export class Game {
   saves: SaveProvider = new LocalSaveProvider();
   state: GameState = 'boot';
   tier: Tier = 1;
+  /** Memory budget tier (phones are clamped; see render.ts). */
+  get budget(): Tier { return budgetTier(this.tier); }
+  crashNote = false;
   city!: CityData;
   env!: Environment;
   weather!: Weather;
@@ -101,15 +104,21 @@ export class Game {
     await this.phys.init();
     this.tier = this.settings.quality === 'auto' ? detectTier(this.r.renderer) : this.settings.quality;
     if (new URLSearchParams(location.search).has('q')) this.tier = Number(new URLSearchParams(location.search).get('q')) as Tier;
-    setMaxAniso(Math.min(this.r.renderer.capabilities.getMaxAnisotropy(), [2, 4, 8, 16][this.tier]));
+    // a previous session that died without a clean exit (iOS kills the tab on GPU memory pressure): drop a tier
+    try {
+      const alive = Number(localStorage.getItem('so-alive') || 0);
+      if (alive && Date.now() - alive < 30000 && this.tier > 0) { this.tier = (this.tier - 1) as Tier; this.settings.quality = this.tier; saveSettings(this.settings); this.crashNote = true; }
+    } catch { /* private mode */ }
+    setMaxAniso(Math.min(this.r.renderer.capabilities.getMaxAnisotropy(), IS_PHONE ? 2 : [2, 4, 8, 16][this.tier]));
+    if (IS_PHONE) setTexCap(512);
     progress(0.15, 'Building Little Calabria…');
-    this.city = buildCity(this.phys, this.tier);
+    this.city = buildCity(this.phys, this.budget);
     this.scene.add(this.city.group);
     const charP = loadCharacters(CHAR_KEYS);
     const carP = loadCars();
     this.cam = new CameraRig(this.phys, innerWidth / innerHeight);
-    this.env = new Environment(this.scene, this.r.renderer, this.city, this.tier);
-    this.weather = new Weather(this.scene, this.env, this.tier);
+    this.env = new Environment(this.scene, this.r.renderer, this.city, this.budget);
+    this.weather = new Weather(this.scene, this.env, this.budget);
     this.weather.onFlash = (v) => { this.hud.doFlash(v); };
     this.weather.onThunder = (d, s) => setTimeout(() => this.audio.thunder(s), d * 1000);
     const tex = softTex();
@@ -140,8 +149,12 @@ export class Game {
     this.missions = new Missions(this);
     this.applySettings();
     // player headlights (shared, moved to the player's car)
-    if (this.tier >= 1) for (const x of [-0.66, 0.66]) { const s = new THREE.SpotLight(0xfff0d0, 0, 45, 0.5, 0.5, 1.4); s.position.set(x, 0.8, 2.6); s.target.position.set(x * 1.4, 0, 22); this.headlights.push(s); }
+    // They live in the scene from the start (parked under the street, intensity 0): adding lights later
+    // changes the light count, which recompiles every material in the scene at once. On iOS at High/Ultra
+    // that burst of shader compiles ran out of GPU memory and killed the tab on the first car entry.
+    if (this.tier >= 1) for (const x of [-0.66, 0.66]) { const s = new THREE.SpotLight(0xfff0d0, 0, 45, 0.5, 0.5, 1.4); s.position.set(x, -50, 0); s.target.position.set(x, -51, 0); this.scene.add(s, s.target); this.headlights.push(s); }
     window.addEventListener('resize', () => this.onResize());
+    this.guardGpu();
     this.input.onPauseRequest = () => { if (this.state === 'playing') this.pause(); };
     // warm-up render so shaders compile before the player arrives
     this.env.update(0, this.cam.camera, this.player.pos);
@@ -174,10 +187,10 @@ export class Game {
     for (const m of probeMaterials) { m.envMap = null; m.needsUpdate = true; }
     this.env.probeOwnsEnv = false;
     if (this.tier >= 1) {
-      this.probe = new CityProbe(this.r.renderer, [0, 64, 128, 192][this.tier], [0, 8, 4, 3][this.tier]);
+      this.probe = new CityProbe(this.r.renderer, IS_PHONE ? 64 : [0, 64, 128, 192][this.tier], IS_PHONE ? 8 : [0, 8, 4, 3][this.tier]);
       this.probe.onReady = () => {};
     }
-    if (this.tier >= 2) { this.refl = new PlanarReflection(this.tier >= 3 ? 0.6 : 0.5); this.refl.resize(innerWidth * this.r.pixelRatio, innerHeight * this.r.pixelRatio); }
+    if (this.tier >= 2) { this.refl = new PlanarReflection(IS_PHONE ? 0.3 : this.tier >= 3 ? 0.6 : 0.5); this.refl.resize(innerWidth * this.r.pixelRatio, innerHeight * this.r.pixelRatio); }
   }
 
   // ---------- spawning ----------
@@ -195,7 +208,7 @@ export class Game {
     return v;
   }
   private spawnParkedCars() {
-    const n = [8, 14, 22, 28][this.tier];
+    const n = [8, 14, 22, 28][this.budget];
     const spots = [...this.city.parkSpots];
     for (let i = 0; i < n && spots.length; i++) {
       const s = spots.splice(Math.floor(this.R.next() * spots.length), 1)[0];
@@ -206,7 +219,7 @@ export class Game {
     }
   }
   private spawnTraffic() {
-    const n = [3, 5, 8, 10][this.tier];
+    const n = [3, 5, 8, 10][this.budget];
     const loops = this.city.trafficLoops;
     for (let i = 0; i < n; i++) {
       const loop = loops[i % loops.length];
@@ -233,7 +246,7 @@ export class Game {
     return g;
   }
   private spawnPeds() {
-    const n = [10, 16, 26, 34][this.tier];
+    const n = [10, 16, 26, 34][this.budget];
     const loops = this.city.sidewalkLoops;
     const keys: CharKey[] = ['OldClassy_Male', 'Worker_Male', 'Casual_Male', 'Suit_Female', 'OldClassy_Female', 'Casual2_Female', 'Suit_Male'];
     for (let i = 0; i < n; i++) {
@@ -303,8 +316,40 @@ export class Game {
     if (announce) this.hud.showToast('Game saved');
   }
 
+  /** GPU safety net: a lost WebGL context (iOS under memory pressure) drops a quality tier and restarts
+   * from an autosave instead of leaving a dead canvas; a session that vanished without a clean exit
+   * (the tab was killed) is detected on the next load in boot(). */
+  private guardGpu() {
+    const cv = this.r.renderer.domElement;
+    let lost = false;
+    const restart = () => { location.reload(); };
+    cv.addEventListener('webglcontextlost', (e) => {
+      e.preventDefault(); if (lost) return; lost = true;
+      const was = this.state; this.state = 'paused'; this.input.enabled = false;
+      const lower = Math.max(0, this.tier - 1) as Tier;
+      this.settings.quality = lower; saveSettings(this.settings);
+      try { localStorage.removeItem('so-alive'); localStorage.setItem('so-gpu-note', String(lower)); } catch { /* */ }
+      const o = document.createElement('div');
+      o.style.cssText = 'position:fixed;inset:0;z-index:99;background:#111;color:#f3ede2;display:flex;align-items:center;justify-content:center;text-align:center;font:16px Georgia,serif;padding:24px';
+      o.textContent = 'The graphics ran out of memory. Restarting at a lower quality — your progress is saved.';
+      document.body.appendChild(o);
+      const go = () => setTimeout(restart, 600);
+      if (was === 'playing' && !this.player.dead) this.saveGame('auto').then(go, go); else go();
+    });
+    cv.addEventListener('webglcontextrestored', () => { if (lost) restart(); });
+    const beat = () => { try { if (this.state === 'playing' || this.state === 'dead') localStorage.setItem('so-alive', String(Date.now())); } catch { /* */ } };
+    setInterval(beat, 4000);
+    const clean = () => { try { localStorage.removeItem('so-alive'); } catch { /* */ } };
+    addEventListener('pagehide', clean);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) clean(); else beat(); });
+  }
+
   startPlaying() {
     this.state = 'playing';
+    try {
+      const n = localStorage.getItem('so-gpu-note');
+      if (n !== null || this.crashNote) { localStorage.removeItem('so-gpu-note'); this.hud.showToast(`Graphics lowered to ${['Low', 'Medium', 'High', 'Ultra'][this.tier]} to keep the game stable on this device`, 4); this.crashNote = false; }
+    } catch { /* */ }
     this.hud.show(true);
     this.input.enabled = true;
     document.getElementById('touch')!.classList.toggle('hidden', this.input.device !== 'touch');
@@ -434,7 +479,13 @@ export class Game {
     // headlights on the player's car
     if (this.headlights.length) {
       const on = !!this.car && this.car.headlights && this.car.engine > 0;
-      for (const h of this.headlights) { if (this.car && h.parent !== this.car.model.group) { this.car.model.group.add(h, h.target); } h.intensity = on ? 60 : 0; }
+      const M = this.car ? this.car.model.group.matrixWorld : null;
+      this.headlights.forEach((h, i) => {
+        const x = i ? 0.66 : -0.66;
+        // follow the car without re-parenting (the light count must never change; see boot)
+        if (M) { h.position.set(x, 0.8, 2.6).applyMatrix4(M); h.target.position.set(x * 1.4, 0, 22).applyMatrix4(M); h.target.updateMatrixWorld(); }
+        h.intensity = on ? 60 : 0;
+      });
     }
     // ---- interiors (doors, lights, keepers) ----
     this.interiors.update(dt, this.car ? this.car.pos : this.player.pos, this.cam.camera.position, this.peds.filter((p) => p.pos.distanceToSquared(this.player.pos) < 400).map((p) => p.pos), this.env.night);
