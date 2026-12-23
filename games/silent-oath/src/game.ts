@@ -23,6 +23,7 @@ import { rng } from './geo';
 import { PhotoMode } from './photo';
 import { Interiors, type Room } from './interiors';
 import { Law } from './law';
+import { Voice } from './voice';
 import { openVenue, junkLotMenu, ITEMS } from './shops';
 import { CityProbe, PlanarReflection, reflUniforms, LAYER_FX, probeMaterials } from './atmosphere';
 
@@ -36,6 +37,7 @@ export class Game {
   input = new Input(this.canvas);
   audio = new Audio();
   hud = new HUD();
+  voice = new Voice(import.meta.env.BASE_URL + 'audio/');
   settings: Settings = loadSettings();
   saves: SaveProvider = new LocalSaveProvider();
   state: GameState = 'boot';
@@ -95,7 +97,7 @@ export class Game {
   garage: { type: CarType; color: number; condition: number }[] = [];
   refl: PlanarReflection | null = null;
   /** Test hook: force the camera to a pose (position, look target). */
-  dbgCam: { p: [number, number, number]; t: [number, number, number] } | null = null;
+  dbgCam: { p: [number, number, number]; t: [number, number, number]; fov?: number } | null = null;
 
   async boot(progress: (p: number, msg: string) => void) {
     let texDone = 0, texTotal = 1;
@@ -155,6 +157,11 @@ export class Game {
     if (this.tier >= 1) for (const x of [-0.66, 0.66]) { const s = new THREE.SpotLight(0xfff0d0, 0, 45, 0.5, 0.5, 1.4); s.position.set(x, -50, 0); s.target.position.set(x, -51, 0); this.scene.add(s, s.target); this.headlights.push(s); }
     window.addEventListener('resize', () => this.onResize());
     this.guardGpu();
+    // spoken dialogue: every subtitle line is voiced; music and weather duck under it
+    this.audio.onUnlock = (ctx, bus) => this.voice.attach(ctx, bus);
+    this.voice.onSpeaking = (on) => this.audio.setDucked(on);
+    this.hud.onLine = (who, text) => this.voice.speak(who, text);
+    this.hud.onClear = () => this.voice.stop();
     this.input.onPauseRequest = () => { if (this.state === 'playing') this.pause(); };
     // warm-up render so shaders compile before the player arrives
     this.env.update(0, this.cam.camera, this.player.pos);
@@ -170,7 +177,7 @@ export class Game {
     const s = this.settings;
     this.input.mouseSens = 0.0022 * s.mouseSens; this.input.stickSens = 2.6 * s.stickSens; this.input.touchSens = 0.006 * s.touchSens; this.input.invertY = s.invertY;
     this.cam.fovFP = s.fovFP; this.cam.fovTP = s.fovTP;
-    this.audio.setVolume(s.volume); this.audio.setMusicVolume(s.music);
+    this.audio.setVolume(s.volume); this.audio.setMusicVolume(s.music); this.audio.setLevels(s.sfx, s.amb, s.voice); this.voice.setVolume(s.voice);
     saveSettings(s);
   }
   setQuality(q: Settings['quality']) {
@@ -354,7 +361,7 @@ export class Game {
     this.input.enabled = true;
     document.getElementById('touch')!.classList.toggle('hidden', this.input.device !== 'touch');
     this.input.lock();
-    this.audio.unlock();
+    this.audio.unlock(); this.voice.unlock();
   }
   pause() {
     if (this.state !== 'playing') return;
@@ -365,10 +372,22 @@ export class Game {
   resume() { this.state = 'playing'; this.input.enabled = true; this.input.lock(); }
 
   // ---------- frame ----------
+  /** ?capture=1: deterministic capture mode. Frames advance only when the capture script asks
+   * (fixed timestep), never with the wall clock; see capture.ts. */
+  readonly capture = new URLSearchParams(location.search).has('capture');
+  /** Set by the capture script: the wall-clock loop stops and frames are stepped explicitly. */
+  capHold = false;
+  /** Capture mode: the player's car drives itself along a traffic loop. */
+  autopilot: { loop: number; idx: number; push: number } | null = null;
   private frame(t: number) {
     requestAnimationFrame((tt) => this.frame(tt));
     let dt = (t - this.lastT) / 1000; this.lastT = t;
     if (dt > 0.1) dt = 0.1;
+    if (this.capture && this.capHold) return;
+    this.step(dt);
+  }
+  /** One simulation + render step. */
+  step(dt: number, render = true) {
     this.input.update(dt);
     if (this.state === 'playing' || this.state === 'dead') this.tick(dt);
     else if (this.state === 'title') { this.titleTick(dt); }
@@ -378,8 +397,9 @@ export class Game {
     if (this.env) { this.env.update(this.state === 'playing' ? dt : 0, this.cam.camera, focus); this.weather.update(dt, this.cam.camera, innerHeight * this.r.pixelRatio); }
     if (this.smoke) { const wind = this.weather.windDir.clone().multiplyScalar(this.weather.cur.wind * 3); this.smoke.update(dt, innerHeight, 0.2, wind); this.fire.update(dt, innerHeight, 0.5); this.dust.update(dt, innerHeight, -0.3); }
     if (this.probe) this.probe.update(dt, this.r.renderer, this.scene, focus.clone().add(new THREE.Vector3(0, 2.5, 0)));
+    if (this.dbgCam) { this.cam.camera.position.set(...this.dbgCam.p); this.cam.camera.lookAt(...this.dbgCam.t); if (this.dbgCam.fov) { this.cam.camera.fov = this.dbgCam.fov; this.cam.camera.updateProjectionMatrix(); } this.cam.camera.updateMatrixWorld(); }
+    if (!render) { this.debugFrame++; return; }
     if (this.refl && weatherUniforms.uWet.value > 0.04) { this.refl.render(this.r.renderer, this.scene, this.cam.camera, 0.0); reflUniforms.uReflOn.value = 1; } else reflUniforms.uReflOn.value = 0;
-    if (this.dbgCam) { this.cam.camera.position.set(...this.dbgCam.p); this.cam.camera.lookAt(...this.dbgCam.t); this.cam.camera.updateMatrixWorld(); }
     this.r.render(this.scene, this.cam.camera, dt);
     this.debugFrame++;
   }
@@ -416,8 +436,11 @@ export class Game {
     // ---- player / vehicle control ----
     if (this.car) {
       const v = this.car;
+      if (this.autopilot) { v.traffic = v.traffic || { loop: this.city.trafficLoops[this.autopilot.loop % this.city.trafficLoops.length], idx: this.autopilot.idx }; driveLoop(v, this.phys, dt, [], this.autopilot.push, true); }
+      else {
       v.controls.throttle = inp.throttle; v.controls.brake = inp.brake;
       v.controls.steer = -inp.moveX; v.controls.handbrake = inp.held.handbrake ? 1 : 0;
+      }
       if (inp.device === 'gamepad' || inp.device === 'touch') { /* analog already */ }
       const horn = inp.held.horn;
       if (horn !== this.hornOn) { this.hornOn = horn; this.audio.horn(horn, v.police); if (horn) this.peds.forEach((p) => { if (p.pos.distanceTo(v.pos) < 12) p.flee(v.pos, 3); }); }
@@ -489,7 +512,7 @@ export class Game {
     }
     // ---- interiors (doors, lights, keepers) ----
     this.interiors.update(dt, this.car ? this.car.pos : this.player.pos, this.cam.camera.position, this.peds.filter((p) => p.pos.distanceToSquared(this.player.pos) < 400).map((p) => p.pos), this.env.night);
-    this.env.indoor = this.interiors.indoor; this.weather.indoor = this.interiors.indoor;
+    this.env.indoor = this.interiors.indoor; this.weather.indoor = this.interiors.indoor; this.audio.setIndoor(this.interiors.indoor);
     // ---- interactions, missions, HUD ----
     this.updateContext(dt);
     this.missions.update(dt);

@@ -3,8 +3,14 @@
 
 export class Audio {
   ctx: AudioContext | null = null;
-  master!: GainNode; sfx!: GainNode; amb!: GainNode; music!: GainNode;
+  master!: GainNode; sfx!: GainNode; amb!: GainNode; music!: GainNode; voice!: GainNode;
+  /** Bus levels (0..1) from the Audio settings. */
+  levels = { sfx: 1, amb: 0.7, voice: 1 };
+  private duck = 1; private indoor = 0;
+  onUnlock: (ctx: AudioContext, voiceBus: GainNode) => void = () => {};
   private noiseBuf!: AudioBuffer;
+  private rainF!: BiquadFilterNode;
+  setIndoor(v: number) { this.indoor = v; }
   private rainG!: GainNode; private windG!: GainNode; private windF!: BiquadFilterNode;
   private engines = new Map<number, { o1: OscillatorNode; o2: OscillatorNode; g: GainNode; f: BiquadFilterNode }>();
   private hornNodes: { o: OscillatorNode[]; g: GainNode } | null = null;
@@ -22,12 +28,14 @@ export class Audio {
     this.sfx = c.createGain(); this.sfx.connect(this.master);
     this.amb = c.createGain(); this.amb.connect(this.master);
     this.music = c.createGain(); this.music.gain.value = this.musicVolume; this.music.connect(this.master);
+    this.voice = c.createGain(); this.voice.gain.value = this.levels.voice; this.voice.connect(this.master);
+    this.sfx.gain.value = this.levels.sfx; this.amb.gain.value = this.levels.amb;
     // white noise buffer
     this.noiseBuf = c.createBuffer(1, c.sampleRate * 2, c.sampleRate);
     const d = this.noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     // looping rain and wind beds
     const rain = this.noiseSrc(); const rf = c.createBiquadFilter(); rf.type = 'highpass'; rf.frequency.value = 900;
-    const rf2 = c.createBiquadFilter(); rf2.type = 'lowpass'; rf2.frequency.value = 7000;
+    const rf2 = c.createBiquadFilter(); rf2.type = 'lowpass'; rf2.frequency.value = 7000; this.rainF = rf2;
     this.rainG = c.createGain(); this.rainG.gain.value = 0; rain.connect(rf).connect(rf2).connect(this.rainG).connect(this.amb); rain.start();
     const wind = this.noiseSrc(); this.windF = c.createBiquadFilter(); this.windF.type = 'bandpass'; this.windF.frequency.value = 400; this.windF.Q.value = 0.8;
     this.windG = c.createGain(); this.windG.gain.value = 0; wind.connect(this.windF).connect(this.windG).connect(this.amb); wind.start();
@@ -35,10 +43,21 @@ export class Audio {
     const s = c.createBufferSource(); s.buffer = c.createBuffer(1, 1, 22050); s.connect(c.destination); s.start(0);
     c.resume();
     this.unlocked = true;
+    this.onUnlock(c, this.voice);
   }
 
   setVolume(v: number) { this.volume = v; if (this.master) this.master.gain.value = v; }
-  setMusicVolume(v: number) { this.musicVolume = v; if (this.music) this.music.gain.value = v; }
+  setMusicVolume(v: number) { this.musicVolume = v; this.applyBus(); }
+  setLevels(sfx: number, amb: number, voice: number) { this.levels = { sfx, amb, voice }; this.applyBus(); }
+  /** Duck music and weather under dialogue. */
+  setDucked(on: boolean) { this.duck = on ? 0.35 : 1; this.applyBus(0.15); }
+  private applyBus(tc = 0.05) {
+    const c = this.ctx; if (!c) return; const t = c.currentTime;
+    this.music.gain.setTargetAtTime(this.musicVolume * this.duck, t, tc);
+    this.amb.gain.setTargetAtTime(this.levels.amb * this.duck, t, tc);
+    this.sfx.gain.setTargetAtTime(this.levels.sfx, t, 0.05);
+    this.voice.gain.setTargetAtTime(this.levels.voice, t, 0.05);
+  }
 
   private noiseSrc() { const s = this.ctx!.createBufferSource(); s.buffer = this.noiseBuf; s.loop = true; return s; }
 
@@ -97,8 +116,11 @@ export class Audio {
   setWeather(rain: number, wind: number, indoorMuffle = 0) {
     if (!this.ctx) return;
     const t = this.ctx.currentTime;
-    this.rainG.gain.setTargetAtTime(rain * 0.32 * (1 - indoorMuffle * 0.6), t, 0.5);
-    this.windG.gain.setTargetAtTime(wind * 0.18, t, 0.8);
+    // rain sits ~-15 dB under where it used to (owner: far too loud); muffled in cars, much softer indoors
+    const inside = Math.max(indoorMuffle, this.indoor);
+    this.rainG.gain.setTargetAtTime(rain * 0.055 * (1 - inside * 0.75), t, 0.5);
+    this.rainF.frequency.setTargetAtTime(7000 - inside * 5800, t, 0.4);
+    this.windG.gain.setTargetAtTime(wind * 0.09 * (1 - inside * 0.7), t, 0.8);
     this.windF.frequency.setTargetAtTime(300 + wind * 500 + Math.sin(t * 0.3) * 120, t, 1);
   }
 

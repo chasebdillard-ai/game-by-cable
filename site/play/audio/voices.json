@@ -1,0 +1,509 @@
+[
+ {
+  "id": "game_narrator_000",
+  "speaker": "Narrator",
+  "text": "October 1954. Porto Vero. The troopship is three days late and the rain never stopped.",
+  "file_ogg": "ogg/game_narrator_000.ogg",
+  "file_m4a": "m4a/game_narrator_000.m4a",
+  "duration": 6.327,
+  "group": "game",
+  "voice": "narrator"
+ },
+ {
+  "id": "game_gino_001",
+  "speaker": "Gino",
+  "text": "Renzo! Look at you — the army fed you better than Ma ever did.",
+  "file_ogg": "ogg/game_gino_001.ogg",
+  "file_m4a": "m4a/game_gino_001.m4a",
+  "duration": 3.132,
+  "group": "game",
+  "voice": "gino"
+ },
+ {
+  "id": "game_renzo_002",
+  "speaker": "Renzo",
+  "text": "Gino. Where's Pop?",
+  "file_ogg": "ogg/game_renzo_002.ogg",
+  "file_m4a": "m4a/game_renzo_002.m4a",
+  "duration": 1.394,
+  "group": "game",
+  "voice": "renzo"
+ },
+ {
+  "id": "game_gino_003",
+  "speaker": "Gino",
+  "text": "...Not here. Come on, I'll tell you on the way. The car's at the end of the pier. You drive — my hands are shaking.",
+  "file_ogg": "ogg/game_gino_003.ogg",
+  "file_m4a": "m4a/game_gino_003.m4a",
+  "duration": 5.456,
+  "group": "game",
+  "voice": "gino"
+ },
+ {
+  "id": "game_gino_004",
+  "speaker": "Gino",
+  "text": "Left at the harbor road, then up Via Lucella. Valli Motors — the sign's still crooked.",
+  "file_ogg": "ogg/game_gino_004.ogg",
+  "file_m4a": "m4a/game_gino_004.m4a",
+  "duration": 4.82,
+  "group": "game",
+  "voice": "gino"
+ },
+ {
+  "id": "game_gino_005",
+  "speaker": "Gino",
+  "text": "Pop had a heart attack in August. That's what the paper said.",
+  "file_ogg": "ogg/game_gino_005.ogg",
+  "file_m4a": "m4a/game_gino_005.m4a",
+  "duration": 2.793,
+  "group": "game",
+  "voice": "gino"
+ },
+ {
+  "id": "game_renzo_006",
+  "speaker": "Renzo",
+  "text": "What do you say?",
+  "file_ogg": "ogg/game_renzo_006.ogg",
+  "file_m4a": "m4a/game_renzo_006.m4a",
+  "duration": 1.065,
+  "group": "game",
+  "voice": "renzo"
+ },
+ {
+  "id": "game_gino_007",
+  "speaker": "Gino",
+  "text": "I say men in good coats came to the shop the week before. I say I owe them money now. Fausto says don't talk about it in the car.",
+  "file_ogg": "ogg/game_gino_007.ogg",
+  "file_m4a": "m4a/game_gino_007.m4a",
+  "duration": 7.432,
+  "group": "game",
+  "voice": "gino"
+ },
+ {
+  "id": "game_gino_008",
+  "speaker": "Gino",
+  "text": "Home sweet home. Rosa's been baking since four. Go see her at Forno Valli when you're ready.",
+  "file_ogg": "ogg/game_gino_008.ogg",
+  "file_m4a": "m4a/game_gino_008.m4a",
+  "duration": 4.992,
+  "group": "game",
+  "voice": "gino"
+ },
+ {
+  "id": "game_rosa_009",
+  "speaker": "Rosa",
+  "text": "Renzo! Thank God. Six orders and Tito quit on me. Take the truck — and fill it first, the needle's on empty.",
+  "file_ogg": "ogg/game_rosa_009.ogg",
+  "file_m4a": "m4a/game_rosa_009.m4a",
+  "duration": 6.442,
+  "group": "game",
+  "voice": "rosa"
+ },
+ {
+  "id": "game_rosa_010",
+  "speaker": "Rosa",
+  "text": "Halo Gasoline is right up the street. Then the club, the Fiorellos, the harbor café and Father Amato's rectory.",
+  "file_ogg": "ogg/game_rosa_010.ogg",
+  "file_m4a": "m4a/game_rosa_010.m4a",
+  "duration": 6.919,
+  "group": "game",
+  "voice": "rosa"
+ },
+ {
+  "id": "game_rosa_011",
+  "speaker": "Rosa",
+  "text": "All of them? Before seven? You're hired. Here — and don't tell Gino I pay better than he does.",
+  "file_ogg": "ogg/game_rosa_011.ogg",
+  "file_m4a": "m4a/game_rosa_011.m4a",
+  "duration": 5.174,
+  "group": "game",
+  "voice": "rosa"
+ },
+ {
+  "id": "game_rosa_012",
+  "speaker": "Rosa",
+  "text": "They came back. Ferrante's collectors. They want twenty a week \"for protection\" — from them!",
+  "file_ogg": "ogg/game_rosa_012.ogg",
+  "file_m4a": "m4a/game_rosa_012.m4a",
+  "duration": 4.86,
+  "group": "game",
+  "voice": "rosa"
+ },
+ {
+  "id": "game_collector_013",
+  "speaker": "Collector",
+  "text": "Hey, soldier boy. This is grown-up business. Walk away.",
+  "file_ogg": "ogg/game_collector_013.ogg",
+  "file_m4a": "m4a/game_collector_013.m4a",
+  "duration": 3.157,
+  "group": "game",
+  "voice": "collector"
+ },
+ {
+  "id": "game_renzo_014",
+  "speaker": "Renzo",
+  "text": "Get out of my sister's shop.",
+  "file_ogg": "ogg/game_renzo_014.ogg",
+  "file_m4a": "m4a/game_renzo_014.m4a",
+  "duration": 1.818,
+  "group": "game",
+  "voice": "renzo"
+ },
+ {
+  "id": "game_rosa_015",
+  "speaker": "Rosa",
+  "text": "Madonna... Renzo, they'll be back with more. But thank you.",
+  "file_ogg": "ogg/game_rosa_015.ogg",
+  "file_m4a": "m4a/game_rosa_015.m4a",
+  "duration": 2.768,
+  "group": "game",
+  "voice": "rosa"
+ },
+ {
+  "id": "game_renzo_016",
+  "speaker": "Renzo",
+  "text": "Let them come.",
+  "file_ogg": "ogg/game_renzo_016.ogg",
+  "file_m4a": "m4a/game_renzo_016.m4a",
+  "duration": 1.216,
+  "group": "game",
+  "voice": "renzo"
+ },
+ {
+  "id": "game_attendant_017",
+  "speaker": "Attendant",
+  "text": "Fill her up? You got it, mister. Check the oil too.",
+  "file_ogg": "ogg/game_attendant_017.ogg",
+  "file_m4a": "m4a/game_attendant_017.m4a",
+  "duration": 2.486,
+  "group": "game",
+  "voice": "attendant"
+ },
+ {
+  "id": "game_attendant_018",
+  "speaker": "Attendant",
+  "text": "Regular, all the way. Nice machine.",
+  "file_ogg": "ogg/game_attendant_018.ogg",
+  "file_m4a": "m4a/game_attendant_018.m4a",
+  "duration": 2.013,
+  "group": "game",
+  "voice": "attendant"
+ },
+ {
+  "id": "game_attendant_019",
+  "speaker": "Attendant",
+  "text": "Wiped the windshield for you. Drive safe in this weather.",
+  "file_ogg": "ogg/game_attendant_019.ogg",
+  "file_m4a": "m4a/game_attendant_019.m4a",
+  "duration": 2.9,
+  "group": "game",
+  "voice": "attendant"
+ },
+ {
+  "id": "game_concetta_020",
+  "speaker": "Concetta",
+  "text": "Fresh out of the oven, Renzo. Your sister's recipe.",
+  "file_ogg": "ogg/game_concetta_020.ogg",
+  "file_m4a": "m4a/game_concetta_020.m4a",
+  "duration": 2.797,
+  "group": "game",
+  "voice": "concetta"
+ },
+ {
+  "id": "game_concetta_021",
+  "speaker": "Concetta",
+  "text": "Take two, you look thin.",
+  "file_ogg": "ogg/game_concetta_021.ogg",
+  "file_m4a": "m4a/game_concetta_021.m4a",
+  "duration": 1.461,
+  "group": "game",
+  "voice": "concetta"
+ },
+ {
+  "id": "game_concetta_022",
+  "speaker": "Concetta",
+  "text": "The sfogliatelle sell out by ten.",
+  "file_ogg": "ogg/game_concetta_022.ogg",
+  "file_m4a": "m4a/game_concetta_022.m4a",
+  "duration": 2.22,
+  "group": "game",
+  "voice": "concetta"
+ },
+ {
+  "id": "game_lou_023",
+  "speaker": "Lou",
+  "text": "What'll it be, pal?",
+  "file_ogg": "ogg/game_lou_023.ogg",
+  "file_m4a": "m4a/game_lou_023.m4a",
+  "duration": 1.428,
+  "group": "game",
+  "voice": "lou"
+ },
+ {
+  "id": "game_lou_024",
+  "speaker": "Lou",
+  "text": "Blue plate special's meatloaf. Same as yesterday.",
+  "file_ogg": "ogg/game_lou_024.ogg",
+  "file_m4a": "m4a/game_lou_024.m4a",
+  "duration": 2.959,
+  "group": "game",
+  "voice": "lou"
+ },
+ {
+  "id": "game_lou_025",
+  "speaker": "Lou",
+  "text": "Coffee's fresh. Ish.",
+  "file_ogg": "ogg/game_lou_025.ogg",
+  "file_m4a": "m4a/game_lou_025.m4a",
+  "duration": 1.576,
+  "group": "game",
+  "voice": "lou"
+ },
+ {
+  "id": "game_carhop_026",
+  "speaker": "Carhop",
+  "text": "Welcome to the Starlite! Burgers are a quarter.",
+  "file_ogg": "ogg/game_carhop_026.ogg",
+  "file_m4a": "m4a/game_carhop_026.m4a",
+  "duration": 2.536,
+  "group": "game",
+  "voice": "carhop"
+ },
+ {
+  "id": "game_carhop_027",
+  "speaker": "Carhop",
+  "text": "You want fries with that, honey?",
+  "file_ogg": "ogg/game_carhop_027.ogg",
+  "file_m4a": "m4a/game_carhop_027.m4a",
+  "duration": 1.752,
+  "group": "game",
+  "voice": "carhop"
+ },
+ {
+  "id": "game_signor_greco_028",
+  "speaker": "Signor Greco",
+  "text": "Greco's has everything. If we don't, you don't need it.",
+  "file_ogg": "ogg/game_signor_greco_028.ogg",
+  "file_m4a": "m4a/game_signor_greco_028.m4a",
+  "duration": 3.484,
+  "group": "game",
+  "voice": "signor_greco"
+ },
+ {
+  "id": "game_signor_greco_029",
+  "speaker": "Signor Greco",
+  "text": "Snow shovels are on special — the radio says a storm is coming.",
+  "file_ogg": "ogg/game_signor_greco_029.ogg",
+  "file_m4a": "m4a/game_signor_greco_029.m4a",
+  "duration": 4.514,
+  "group": "game",
+  "voice": "signor_greco"
+ },
+ {
+  "id": "game_rizzo_030",
+  "speaker": "Rizzo",
+  "text": "Sporting goods. For sport.",
+  "file_ogg": "ogg/game_rizzo_030.ogg",
+  "file_m4a": "m4a/game_rizzo_030.m4a",
+  "duration": 1.641,
+  "group": "game",
+  "voice": "rizzo"
+ },
+ {
+  "id": "game_rizzo_031",
+  "speaker": "Rizzo",
+  "text": "Keep it out of sight and we never met.",
+  "file_ogg": "ogg/game_rizzo_031.ogg",
+  "file_m4a": "m4a/game_rizzo_031.m4a",
+  "duration": 1.931,
+  "group": "game",
+  "voice": "rizzo"
+ },
+ {
+  "id": "game_tot_032",
+  "speaker": "Totò",
+  "text": "Sit, sit. A man is judged by his neck.",
+  "file_ogg": "ogg/game_tot_032.ogg",
+  "file_m4a": "m4a/game_tot_032.m4a",
+  "duration": 2.516,
+  "group": "game",
+  "voice": "tot"
+ },
+ {
+  "id": "game_tot_033",
+  "speaker": "Totò",
+  "text": "Short back and sides? Or you want to look like a movie star?",
+  "file_ogg": "ogg/game_tot_033.ogg",
+  "file_m4a": "m4a/game_tot_033.m4a",
+  "duration": 3.369,
+  "group": "game",
+  "voice": "tot"
+ },
+ {
+  "id": "game_bartender_034",
+  "speaker": "Bartender",
+  "text": "Corallo's pours honest. Mostly.",
+  "file_ogg": "ogg/game_bartender_034.ogg",
+  "file_m4a": "m4a/game_bartender_034.m4a",
+  "duration": 2.39,
+  "group": "game",
+  "voice": "bartender"
+ },
+ {
+  "id": "game_bartender_035",
+  "speaker": "Bartender",
+  "text": "There's a game in the back if your wallet's feeling brave.",
+  "file_ogg": "ogg/game_bartender_035.ogg",
+  "file_m4a": "m4a/game_bartender_035.m4a",
+  "duration": 3.047,
+  "group": "game",
+  "voice": "bartender"
+ },
+ {
+  "id": "game_father_amato_036",
+  "speaker": "Father Amato",
+  "text": "Go in peace, Renzo. And maybe go to Mass once in a while.",
+  "file_ogg": "ogg/game_father_amato_036.ogg",
+  "file_m4a": "m4a/game_father_amato_036.m4a",
+  "duration": 4.643,
+  "group": "game",
+  "voice": "father_amato"
+ },
+ {
+  "id": "game_sgt_halloran_037",
+  "speaker": "Sgt. Halloran",
+  "text": "Something I can do for you, citizen?",
+  "file_ogg": "ogg/game_sgt_halloran_037.ogg",
+  "file_m4a": "m4a/game_sgt_halloran_037.m4a",
+  "duration": 2.334,
+  "group": "game",
+  "voice": "sgt_halloran"
+ },
+ {
+  "id": "game_sgt_halloran_038",
+  "speaker": "Sgt. Halloran",
+  "text": "You again. Wipe your feet.",
+  "file_ogg": "ogg/game_sgt_halloran_038.ogg",
+  "file_m4a": "m4a/game_sgt_halloran_038.m4a",
+  "duration": 1.861,
+  "group": "game",
+  "voice": "sgt_halloran"
+ },
+ {
+  "id": "game_sgt_halloran_039",
+  "speaker": "Sgt. Halloran",
+  "text": "If you're here to confess, the line forms behind nobody.",
+  "file_ogg": "ogg/game_sgt_halloran_039.ogg",
+  "file_m4a": "m4a/game_sgt_halloran_039.m4a",
+  "duration": 3.508,
+  "group": "game",
+  "voice": "sgt_halloran"
+ },
+ {
+  "id": "game_sgt_halloran_040",
+  "speaker": "Sgt. Halloran",
+  "text": "Quiet week. Which makes me nervous.",
+  "file_ogg": "ogg/game_sgt_halloran_040.ogg",
+  "file_m4a": "m4a/game_sgt_halloran_040.m4a",
+  "duration": 2.201,
+  "group": "game",
+  "voice": "sgt_halloran"
+ },
+ {
+  "id": "game_moretti_041",
+  "speaker": "Moretti",
+  "text": "That's my final price. Take it or walk.",
+  "file_ogg": "ogg/game_moretti_041.ogg",
+  "file_m4a": "m4a/game_moretti_041.m4a",
+  "duration": 2.066,
+  "group": "game",
+  "voice": "moretti"
+ },
+ {
+  "id": "game_moretti_042",
+  "speaker": "Moretti",
+  "text": "Ha! My kids gotta eat too. Try again.",
+  "file_ogg": "ogg/game_moretti_042.ogg",
+  "file_m4a": "m4a/game_moretti_042.m4a",
+  "duration": 1.927,
+  "group": "game",
+  "voice": "moretti"
+ },
+ {
+  "id": "act1_m04_000_fausto",
+  "speaker": "Fausto",
+  "text": "Renzo Valli. Come here, let me look at you. You got your father's shoulders and your mother's worry.",
+  "file_ogg": "ogg/act1_m04_000_fausto.ogg",
+  "file_m4a": "m4a/act1_m04_000_fausto.m4a",
+  "duration": 5.973,
+  "group": "act1",
+  "voice": "fausto",
+  "mission": 4
+ },
+ {
+  "id": "act1_m04_001_renzo",
+  "speaker": "Renzo",
+  "text": "Uncle Fausto. You carried him.",
+  "file_ogg": "ogg/act1_m04_001_renzo.ogg",
+  "file_m4a": "m4a/act1_m04_001_renzo.m4a",
+  "duration": 1.945,
+  "group": "act1",
+  "voice": "renzo",
+  "mission": 4
+ },
+ {
+  "id": "act1_m04_002_fausto",
+  "speaker": "Fausto",
+  "text": "I carried him, I buried him, and I paid the priest. Sit. Have a coffee. Nobody talks business without coffee.",
+  "file_ogg": "ogg/act1_m04_002_fausto.ogg",
+  "file_m4a": "m4a/act1_m04_002_fausto.m4a",
+  "duration": 7.352,
+  "group": "act1",
+  "voice": "fausto",
+  "mission": 4
+ },
+ {
+  "id": "act1_m04_003_fausto",
+  "speaker": "Fausto",
+  "text": "Your brother owes two thousand to a man named Sallie. Sallie works for me. So, in a way, Gino owes me.",
+  "file_ogg": "ogg/act1_m04_003_fausto.ogg",
+  "file_m4a": "m4a/act1_m04_003_fausto.m4a",
+  "duration": 6.724,
+  "group": "act1",
+  "voice": "fausto",
+  "mission": 4
+ },
+ {
+  "id": "act1_m04_004_renzo",
+  "speaker": "Renzo",
+  "text": "Then I'll pay it.",
+  "file_ogg": "ogg/act1_m04_004_renzo.ogg",
+  "file_m4a": "m4a/act1_m04_004_renzo.m4a",
+  "duration": 1.259,
+  "group": "act1",
+  "voice": "renzo",
+  "mission": 4
+ },
+ {
+  "id": "act1_m04_005_fausto",
+  "speaker": "Fausto",
+  "text": "With what, your army pension? No. You'll work it off. Drive me to Mulberry Court. A gentleman there forgot what day it is.",
+  "file_ogg": "ogg/act1_m04_005_fausto.ogg",
+  "file_m4a": "m4a/act1_m04_005_fausto.m4a",
+  "duration": 7.413,
+  "group": "act1",
+  "voice": "fausto",
+  "mission": 4
+ },
+ {
+  "id": "act1_m04_006_fausto",
+  "speaker": "Fausto",
+  "text": "Slow down. A man in my position doesn't arrive, he appears.",
+  "file_ogg": "ogg/act1_m04_006_fausto.ogg",
+  "file_m4a": "m4a/act1_m04_006_fausto.m4a",
+  "duration": 4.119,
+  "group": "act1",
+  "voice": "fausto",
+  "mission": 4
+ }
+]

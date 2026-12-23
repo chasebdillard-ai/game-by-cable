@@ -35,6 +35,10 @@ export class Environment {
   useEnvMap: boolean;
   // weather couplings
   overcast = 0; fogDensity = 0.0025; lightning = 0;
+  /** 0..1 rain or snow falling now (from Weather). */
+  precip = 0;
+  /** Cloud cover actually used for lighting (overcast, precipitation and fog combined). */
+  effOvercast = 0;
 
   constructor(private scene: THREE.Scene, private renderer: THREE.WebGLRenderer, private city: CityData, private quality: number) {
     this.pmrem = new THREE.PMREMGenerator(renderer);
@@ -117,18 +121,22 @@ export class Environment {
     this.dusk = Math.max(0, 1 - Math.abs(sunUp - 0.03) / 0.16);
     const u = this.sky.material.uniforms;
     u.sunPosition.value.copy(this.sunDir).multiplyScalar(4000);
-    u.rayleigh.value = 1.4 + this.overcast * 1.6 - this.night * 0.8;
+    u.rayleigh.value = 1.4 + Math.max(this.overcast, this.precip) * 1.6 - this.night * 0.8;
     u.mieCoefficient.value = (0.005 + this.overcast * 0.02) * (1.5 + this.overcast * 7);
     // lights
-    const oc = this.overcast;
+    // effective cloud cover: precipitation or thick fog always means a grey sky
+    const oc = Math.min(1, Math.max(this.overcast, this.precip * 0.98, THREE.MathUtils.smoothstep(this.fogDensity, 0.008, 0.03) * 0.9));
     const day = 1 - this.night;
     const warm = new THREE.Color(1, 0.62, 0.38), white = new THREE.Color(1, 0.96, 0.9);
     this.sun.color.copy(white).lerp(warm, this.dusk * 0.9);
     const moonI = 0.22 * this.night;
-    this.sun.intensity = (3.2 * Math.max(0, sunUp) ** 0.35 * day) * (1 - oc * 0.82) + moonI;
+    this.sun.intensity = (3.2 * Math.max(0, sunUp) ** 0.35 * day) * (1 - oc * 0.9) + moonI;
+    // grey weather: a dim, desaturated, cooler sun with soft-to-no shadows
+    this.sun.color.lerp(new THREE.Color(0.74, 0.79, 0.88), oc * 0.85);
+    (this.sun.shadow as any).intensity = 1 - oc * 0.88;
     if (this.night > 0.6) { this.sun.color.setRGB(0.55, 0.65, 1.0); }
     this.hemi.intensity = (0.25 + 0.75 * day) * (0.75 + oc * 0.35) + this.lightning * 6;
-    this.hemi.color.setRGB(0.68 + 0.1 * day, 0.75 + 0.05 * day, 0.95).lerp(new THREE.Color(0.7, 0.72, 0.75), oc);
+    this.hemi.color.setRGB(0.68 + 0.1 * day, 0.75 + 0.05 * day, 0.95).lerp(new THREE.Color(0.6, 0.66, 0.76), oc);
     this.hemi.groundColor.setRGB(0.25, 0.22, 0.2).multiplyScalar(0.5 + day * 0.6);
     if (this.night > 0.5) { this.hemi.color.setRGB(0.22, 0.28, 0.45); this.hemi.groundColor.setRGB(0.1, 0.08, 0.07); this.hemi.intensity = 0.55 + this.lightning * 6; }
     // shadow follows the focus point, sun direction (or moon opposite)
@@ -158,7 +166,7 @@ export class Environment {
     fog.color.copy(this.fogColor).lerp(new THREE.Color(1, 1, 1), this.lightning * 0.4);
     fog.density = this.fogDensity * (1 - 0.85 * this.indoor);
     // sky: Preetham clouds thicken with overcast; the veil takes over beyond ~50% cover
-    u.cloudCoverage.value = 0.25 + oc * 0.75; u.cloudDensity.value = 0.4 + oc * 0.6;
+    u.cloudCoverage.value = 0.25 + oc * 0.75; this.effOvercast = oc; u.cloudDensity.value = 0.4 + oc * 0.6;
     const vu = this.veilMat.uniforms;
     vu.uAmt.value = THREE.MathUtils.smoothstep(oc, 0.35, 0.95) * 0.97 + (1 - THREE.MathUtils.smoothstep(this.fogDensity, 0.004, 0.03)) * 0 + THREE.MathUtils.smoothstep(this.fogDensity, 0.006, 0.03) * 0.5;
     vu.uAmt.value = Math.min(1, vu.uAmt.value);

@@ -91,7 +91,7 @@ export class Law {
 
   private spawnCop(at: THREE.Vector3, car: Vehicle | null = null) {
     const g = this.g;
-    const n = new NPC(g.scene, 'Suit_Male', at, { hat: true, tint: { Black: 0x1b2240, Shirt: 0xc8ccd8, Belt: 0x101010, Details: 0x14182a }, shadow: g.tier >= 2 });
+    const n = new NPC(g.scene, 'Cop', at, { hat: false, tint: { Black: 0x1b2240, Shirt: 0xc8ccd8, Belt: 0x101010, Details: 0x14182a }, shadow: g.tier >= 2 });
     n.role = 'cop'; n.name = 'Patrolman'; n.health = n.maxHealth = 80; n.mode = 'fight'; n.walkSpeed = 1.6;
     n.onAttack = (_n, dmg) => { const dealt = g.player.damage(dmg * 0.8, n.pos); g.audio.punch(dealt > 0); if (dealt) g.cam.addShake(0.2); };
     g.story.push(n);

@@ -31,7 +31,7 @@ export class Player {
   lastSafe = new THREE.Vector3();
 
   constructor(private phys: Physics, scene: THREE.Scene, start: THREE.Vector3) {
-    this.model = new CharacterModel('Suit_Male', { hat: true });
+    this.model = new CharacterModel('Renzo', { hat: true });
     this.applyOutfit('charcoal');
     scene.add(this.model.root);
     const w = phys.world;

@@ -106,7 +106,13 @@ export class Weather {
     if (this.auto) { this.nextChange -= dt; if (this.nextChange <= 0) { const opts = NEXT[this.kind]; let r = Math.random(), k: WeatherKind = opts[0][0]; for (const [w, p] of opts) { if (r < p) { k = w; break; } r -= p; } this.set(k, false, 180); } }
     const a = Math.min(1, dt / Math.max(0.5, this.transition) * 3);
     const c = this.cur, t = this.target;
-    for (const key of ['overcast', 'rain', 'snow', 'fog', 'wind', 'grip', 'wetTarget', 'coverTarget'] as const) (c as any)[key] += ((t as any)[key] - (c as any)[key]) * a;
+    // clouds roll in ahead of the rain and clear after it: overcast moves faster toward more cover,
+    // precipitation slower on the way in (the sky can never be sunny while it pours)
+    for (const key of ['overcast', 'rain', 'snow', 'fog', 'wind', 'grip', 'wetTarget', 'coverTarget'] as const) {
+      const d = (t as any)[key] - (c as any)[key];
+      const k = key === 'overcast' ? (d > 0 ? 2.5 : 0.6) : (key === 'rain' || key === 'snow') ? (d > 0 ? 0.6 : 1.6) : 1;
+      (c as any)[key] += d * Math.min(1, a * k);
+    }
     c.lightning = t.lightning;
     // wetness and snow cover accumulate and dry over time
     const wetRate = c.rain > 0.05 ? 0.05 + c.rain * 0.1 : -0.012;
@@ -120,6 +126,7 @@ export class Weather {
     // environment coupling
     const env = this.env;
     env.overcast = c.overcast;
+    env.precip = Math.max(c.rain, c.snow);
     env.fogDensity = c.fog;
     // particles follow the camera
     const p = cam.position;

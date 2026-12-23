@@ -60,6 +60,18 @@ Source: Poly Haven (https://polyhaven.com), CC0 1.0. 1K maps (diffuse, OpenGL no
 |---|---|---|
 | ui/logo.webp, ui/icon-*.png, ui/key-art.jpg | Game by Cable (owner-supplied official Silent Oath logo and key art) | Owned by Game by Cable |
 
+## People (realistic characters)
+
+| Files | Source | License |
+|---|---|---|
+| people/<Avatar>/<Avatar>.glb and *_color/_normal/_rough.webp, opacity.webp: Business_Male_01..05, Business_Female_01/03, Delivery_Male_01, Pilot_Male_01 (period beat cop), Police_Male_03, Male_Adult_02/03/14, Female_Adult_04/09/11 | Microsoft Rocketbox Avatar Library, https://github.com/microsoft/Microsoft-Rocketbox (Assets/Avatars). Converted FBX -> GLB (mesh + Biped skeleton, quantized), textures 2048 TGA -> 1024 WebP, specular -> roughness | MIT License, Copyright (c) 2020 Microsoft |
+| people/anims_m.json, anims_f.json (walk, stroll, run, sprint, idles, talk/listen gestures, sit, crouch, look-around) | Microsoft Rocketbox animations (Assets/Animations, motion-extracted and static sets), resampled to 10-30 fps, facial and finger nub tracks dropped | MIT License, Copyright (c) 2020 Microsoft |
+| Punch / hit / jump clips | Retargeted at load time from the Quaternius Ultimate Animated Character Pack clips listed above | CC0 1.0 |
+| Fedora | Built procedurally in code | Original |
+
+The Quaternius models in models/ are no longer shown in game; Suit_Male.glb stays only as the source of the retargeted action clips.
+
 ## Audio
 
-All sound is synthesized at runtime with the Web Audio API (engine, horn, siren, rain, thunder, footsteps, radio jingles); no audio files are shipped. Voices use the browser's built-in Web Speech API (system voices, not shipped). Any future audio file must be CC0 and listed here.
+- Character voice lines (play/audio/voices.json, ogg/, m4a/): rendered by the Silent Oath audio pipeline (/workspace/work/so-audio, see its AUDIO_ASSETS.md for the voice engine and licence of every line). Lines without a rendered file fall back to the browser's Web Speech API (system voices, nothing shipped).
+- Everything else (engine, horn, siren, rain, wind, thunder, footsteps, gunshots, radio) is synthesized at runtime with the Web Audio API. Any future audio file must be CC0 or properly licensed and listed here.

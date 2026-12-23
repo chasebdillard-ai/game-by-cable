@@ -4,7 +4,7 @@ import type { Vehicle } from './vehicle';
 
 // AI drivers: lane-following traffic on loop routes, and police pursuit.
 
-export function driveLoop(v: Vehicle, phys: Physics, dt: number, obstacles: THREE.Vector3[]) {
+export function driveLoop(v: Vehicle, phys: Physics, dt: number, obstacles: THREE.Vector3[], speedMul = 1, noBlock = false) {
   const t = v.traffic; if (!t) return;
   const loop = t.loop;
   const pos = v.pos;
@@ -18,7 +18,7 @@ export function driveLoop(v: Vehicle, phys: Physics, dt: number, obstacles: THRE
   const aim = prev.clone().addScaledVector(seg, along);
   if (segLen - along < 1) aim.copy(tgt);
   const distToCorner = tgt.distanceTo(pos);
-  const targetSpeed = distToCorner < 16 ? 5.5 : 10.5;
+  const targetSpeed = (distToCorner < 16 ? 5.5 + (speedMul - 1) * 2.5 : 10.5) * (distToCorner < 16 ? 1 : speedMul);
   steerToward(v, aim, targetSpeed, dt);
   // brake for things ahead (cars, the player, pedestrians in the lane)
   const fwd = v.forward;
@@ -26,7 +26,7 @@ export function driveLoop(v: Vehicle, phys: Physics, dt: number, obstacles: THRE
   const hit = phys.world.castRay(new RAPIER.Ray({ x: pos.x + fwd.x * 2.9, y: pos.y + 0.1, z: pos.z + fwd.z * 2.9 }, { x: fwd.x, y: 0, z: fwd.z }), 9 + Math.max(0, v.speed) * 0.6, true, undefined, groups(0xffff, G_CAR | G_PLAYER | G_STATIC | G_NPC), undefined, v.body);
   if (hit) block = true;
   for (const o of obstacles) { const d = o.clone().sub(pos); const ahead = d.dot(fwd); if (ahead > 1 && ahead < 10 && Math.abs(d.dot(new THREE.Vector3(fwd.z, 0, -fwd.x))) < 1.6) block = true; }
-  if (block) { v.controls.throttle = 0; v.controls.brake = 1; }
+  if (block && !noBlock) { v.controls.throttle = 0; v.controls.brake = 1; }
 }
 
 export function steerToward(v: Vehicle, aim: THREE.Vector3, targetSpeed: number, dt: number) {

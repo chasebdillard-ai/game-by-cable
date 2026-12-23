@@ -1,11 +1,16 @@
 import './style.css';
 import { Game } from './game';
+import { Capture } from './capture';
+
+// capture mode: seed Math.random so trailer sequences render identically every time
+if (new URLSearchParams(location.search).has('capture')) { let a = 0x50a7e; Math.random = () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 import { TIERS } from './render';
 import { WEATHER, type WeatherKind } from './weather';
 
 const $ = (id: string) => document.getElementById(id)!;
 const game = new Game();
 (window as any).__so = game; // handy for testing in the console
+if (game.capture) (window as any).__cap = new Capture(game);
 
 // ---------- iOS / mobile hardening ----------
 document.addEventListener('gesturestart', (e) => e.preventDefault());
@@ -14,7 +19,7 @@ document.addEventListener('touchmove', (e) => { if (!(e.target as HTMLElement).c
 const isTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
 const checkRotate = () => { const portrait = innerHeight > innerWidth; $('rotate').classList.toggle('hidden', !(isTouch && portrait && Math.min(innerWidth, innerHeight) < 820)); };
 addEventListener('resize', checkRotate); addEventListener('orientationchange', () => setTimeout(checkRotate, 300)); checkRotate();
-const unlockAudio = () => game.audio.unlock();
+const unlockAudio = () => { game.audio.unlock(); game.voice.unlock(); };
 addEventListener('touchend', unlockAudio, { once: false }); addEventListener('click', unlockAudio);
 
 // device class on body
@@ -44,7 +49,7 @@ $('age-yes').onclick = () => { localStorage.setItem('so-age-ok', '1'); $('agegat
 $('age-no').onclick = () => { $('age-msg').textContent = 'Sorry — Silent Oath is for players 17 and older.'; ($('title-menu') as HTMLElement).classList.add('hidden'); };
 
 const enterGame = () => { $('title').classList.add('hidden'); tryFullscreenOnPhone(); };
-$('btn-new').onclick = () => { if (!localStorage.getItem('so-age-ok')) return; game.audio.unlock(); enterGame(); game.newGame(); setDeviceClass(); };
+$('btn-new').onclick = () => { if (!localStorage.getItem('so-age-ok')) return; game.audio.unlock(); game.voice.unlock(); enterGame(); game.newGame(); setDeviceClass(); };
 $('btn-continue').onclick = async () => { if (!localStorage.getItem('so-age-ok')) return; game.audio.unlock(); const s = await game.saves.load('auto'); if (s) { enterGame(); game.loadSave(s); setDeviceClass(); } };
 $('btn-settings').onclick = () => openPause('settings', true);
 $('btn-controls').onclick = () => openPause('controls', true);
@@ -96,7 +101,10 @@ function renderSettings() {
   b.append(row('Touch look speed', range(0.3, 2.5, 0.05, s.touchSens, (v) => { s.touchSens = v; game.applySettings(); })));
   b.append(row('Invert look Y', select([['0', 'Off'], ['1', 'On']], s.invertY ? '1' : '0', (v) => { s.invertY = v === '1'; game.applySettings(); })));
   b.append(row('Master volume', range(0, 1, 0.05, s.volume, (v) => { s.volume = v; game.applySettings(); })));
-  b.append(row('Radio volume', range(0, 1, 0.05, s.music, (v) => { s.music = v; game.applySettings(); })));
+  b.append(row('Music / radio', range(0, 1, 0.05, s.music, (v) => { s.music = v; game.applySettings(); })));
+  b.append(row('Effects', range(0, 1, 0.05, s.sfx, (v) => { s.sfx = v; game.applySettings(); })));
+  b.append(row('Ambience / weather', range(0, 1, 0.05, s.amb, (v) => { s.amb = v; game.applySettings(); })));
+  b.append(row('Voices', range(0, 1, 0.05, s.voice, (v) => { s.voice = v; game.applySettings(); })));
   b.append(row('Fuel: relaxed (double range)', select([['0', 'Off'], ['1', 'On']], s.fuelRelaxed ? '1' : '0', (v) => { s.fuelRelaxed = v === '1'; game.applySettings(); })));
   b.append(row('Car radio on entry', select([['1', 'On'], ['0', 'Off']], s.radio ? '1' : '0', (v) => { s.radio = v === '1'; game.applySettings(); })));
   const info = document.createElement('p'); info.className = 'small'; info.style.marginTop = '10px';

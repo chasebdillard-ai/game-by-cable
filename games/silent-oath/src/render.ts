@@ -67,6 +67,8 @@ export class Renderer {
   tier: Tier = 1;
   pixelRatio = 1;
   dynScale = 1;
+  /** Capture mode: never change the render scale. */
+  fixedScale = false;
   private fpsAcc = 0; private fpsN = 0;
   fps = 60;
 
@@ -122,7 +124,7 @@ export class Renderer {
     else this.renderer.render(scene, camera);
     // dynamic resolution: hold a playable frame rate
     this.fpsAcc += dt; this.fpsN++;
-    if (this.fpsAcc > 2) {
+    if (this.fpsAcc > 2 && !this.fixedScale) {
       this.fps = this.fpsN / this.fpsAcc; this.fpsAcc = 0; this.fpsN = 0;
       const target = this.tier === 0 ? 30 : 45;
       let s = this.dynScale;

@@ -109,13 +109,17 @@ export class HUD {
   setPrompt(t: string) { if (this.prompt.textContent !== t) this.prompt.textContent = t; }
   showToast(t: string, secs = 2.5) { this.toast.textContent = t; this.toast.style.opacity = '1'; this.toastT = secs; }
   say(who: string, text: string, secs?: number) { this.dialogQueue.push({ who, text, t: secs ?? Math.max(2.5, text.length * 0.06) }); if (this.dialogT <= 0) this.nextDialog(); }
-  clearDialog() { this.dialogQueue = []; this.dialogT = 0; this.dialog.classList.add('hidden'); }
+  /** Voice hook: called as each line appears; returns its spoken length so the subtitle stays up for it. */
+  onLine: (who: string, text: string) => number = () => 0;
+  onClear: () => void = () => {};
+  clearDialog() { this.dialogQueue = []; this.dialogT = 0; this.dialog.classList.add('hidden'); this.onClear(); }
   private nextDialog() {
     const n = this.dialogQueue.shift();
     if (!n) { this.dialog.classList.add('hidden'); return; }
     (this.dialog.querySelector('b') as HTMLElement).textContent = n.who;
     (this.dialog.querySelector('span') as HTMLElement).textContent = n.text;
     this.dialog.classList.remove('hidden'); this.dialogT = n.t;
+    if (n.who && !/^(tip|hint)$/i.test(n.who)) { const d = this.onLine(n.who, n.text); if (d > 0) this.dialogT = Math.max(n.t, d + 0.3); }
   }
   get talking() { return this.dialogT > 0 || this.dialogQueue.length > 0; }
   setCrosshair(v: boolean) { this.cross.style.opacity = v ? '1' : '0'; }
