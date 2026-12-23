@@ -47,6 +47,8 @@ export class Weather {
   onThunder: (delay: number, strength: number) => void = () => {};
   onFlash: (v: number) => void = () => {};
   windDir = new THREE.Vector3(1, 0, 0.4).normalize();
+  /** 0..1 camera indoors: hides rain and snow. */
+  indoor = 0;
   private time = 0;
 
   constructor(scene: THREE.Scene, private env: Environment, quality: number) {
@@ -126,7 +128,8 @@ export class Weather {
     this.rainMat.uniforms.uVel.value.set(wind.x, -16, wind.z);
     this.rainMat.uniforms.uOpacity.value = Math.min(1, c.rain * 1.3) * (1 - env.night * 0.35);
     this.rainMat.uniforms.uColor.value.setRGB(0.72, 0.76, 0.84).multiplyScalar(1 - env.night * 0.55);
-    this.rain.visible = c.rain > 0.02;
+    this.rainMat.uniforms.uOpacity.value *= 1 - this.indoor;
+    this.rain.visible = c.rain > 0.02 && this.indoor < 0.98;
     // rain density: hide a share of streaks for light rain using drawRange
     const rainCount = (this.rain.geometry.getAttribute('position') as THREE.BufferAttribute).count;
     this.rain.geometry.setDrawRange(0, Math.floor(rainCount * Math.min(1, 0.15 + c.rain * 0.85) / 2) * 2);
@@ -136,7 +139,8 @@ export class Weather {
     this.snowMat.uniforms.uScale.value = viewportH * 0.9;
     const snowCount = (this.snow.geometry.getAttribute('position') as THREE.BufferAttribute).count;
     this.snow.geometry.setDrawRange(0, Math.floor(snowCount * Math.min(1, 0.2 + c.snow * 0.8)));
-    this.snow.visible = c.snow > 0.02;
+    this.snowMat.uniforms.uOpacity.value *= 1 - this.indoor;
+    this.snow.visible = c.snow > 0.02 && this.indoor < 0.98;
     // veil
     this.veil.position.copy(p);
     const vm = this.veil.material as THREE.MeshBasicMaterial;

@@ -21,6 +21,8 @@ import { loadingManager, setMaxAniso, weatherUniforms } from './materials';
 import { Missions } from './missions';
 import { rng } from './geo';
 import { PhotoMode } from './photo';
+import { Interiors, type Room } from './interiors';
+import { openVenue, junkLotMenu, ITEMS } from './shops';
 import { CityProbe, PlanarReflection, reflUniforms, LAYER_FX, probeMaterials } from './atmosphere';
 
 export type GameState = 'boot' | 'title' | 'playing' | 'paused' | 'menu' | 'dead';
@@ -70,6 +72,14 @@ export class Game {
   debugFrame = 0;
   probe: CityProbe | null = null;
   photo!: PhotoMode;
+  interiors!: Interiors;
+  inv: Record<string, number> = {};
+  hair = 0x2a1a10;
+  haggle: Partial<Record<CarType, number>> = {};
+  haggleTries: Partial<Record<CarType, number>> = {};
+  junkStock: { t: CarType; cond: number; price: number }[] = [];
+  lastVenue: { kind: string; room: Room | null } | null = null;
+  garage: { type: CarType; color: number; condition: number }[] = [];
   refl: PlanarReflection | null = null;
   /** Test hook: force the camera to a pose (position, look target). */
   dbgCam: { p: [number, number, number]; t: [number, number, number] } | null = null;
@@ -100,6 +110,12 @@ export class Game {
     await new Promise<void>((res) => { if (texDone >= texTotal) res(); else { const prev = loadingManager.onLoad; loadingManager.onLoad = () => { prev?.(); res(); }; setTimeout(res, 15000); } });
     progress(0.85, 'Waking the neighbourhood…');
     this.player = new Player(this.phys, this.scene, this.city.pois.pier.pos);
+    this.interiors = new Interiors(this.scene, this.phys, this.city.interiors, this.tier, {
+      shop: (kind, room) => openVenue(this, kind, room),
+      bed: () => this.sleep(),
+      wardrobe: () => this.openWardrobe(),
+    });
+    this.restockJunk();
     this.player.onPunch = (dmg, o, d) => this.handlePunch(dmg, o, d);
     this.player.onFootstep = (run) => this.audio.footstep(run, 0, weatherUniforms.uSnow.value);
     this.r.setTier(this.tier, this.scene, this.cam.camera);
@@ -225,7 +241,7 @@ export class Game {
 
   // ---------- game flow ----------
   newGame() {
-    this.cash = 120; this.outfit = 'charcoal'; this.outfits = ['charcoal']; this.playtime = 0; this.stars = 0;
+    this.cash = 120; this.outfit = 'charcoal'; this.outfits = ['charcoal']; this.playtime = 0; this.stars = 0; this.inv = {};
     this.player.health = 100; this.player.dead = false; this.player.applyOutfit('charcoal');
     this.env.timeOfDay = 17.2; // late afternoon drizzle for the homecoming
     this.weather.set('lightRain', true);
@@ -250,6 +266,9 @@ export class Game {
       v.fuel = d.car.fuel; v.engine = d.car.engine; v.owned = true;
       if (typeof (d.car as any).condition === 'number') v.condition = (d.car as any).condition; if (Array.isArray((d.car as any).flats)) v.flats = (d.car as any).flats;
     }
+    const ext = d.ext || {};
+    this.inv = { ...(ext.inv || {}) }; if (typeof ext.hair === 'number') this.setHair(ext.hair);
+    this.extLoad(ext);
     if (d.missionStep && !this.missions.done.has(d.missionStep.id)) this.missions.start(d.missionStep.id);
     this.startPlaying();
     this.hud.showToast('Welcome back to Porto Vero');
@@ -264,6 +283,7 @@ export class Game {
       missionsDone: [...this.missions.done], missionStep: this.missions.active ? { id: this.missions.active.id, step: 0 } : null,
       car: c ? { type: c.spec.type, color: c.color, fuel: c.fuel, engine: c.engine, condition: c.condition, flats: c.flats, pos: [c.pos.x, 0, c.pos.z], heading: new THREE.Euler().setFromQuaternion(c.quat, 'YXZ').y } : null,
       stats: this.stats,
+      ext: { ...this.extSave(), inv: this.inv, hair: this.hair },
     };
   }
   async saveGame(slot = 'auto', announce = false) {
@@ -403,6 +423,9 @@ export class Game {
       const on = !!this.car && this.car.headlights && this.car.engine > 0;
       for (const h of this.headlights) { if (this.car && h.parent !== this.car.model.group) { this.car.model.group.add(h, h.target); } h.intensity = on ? 60 : 0; }
     }
+    // ---- interiors (doors, lights, keepers) ----
+    this.interiors.update(dt, this.car ? this.car.pos : this.player.pos, this.cam.camera.position, this.peds.filter((p) => p.pos.distanceToSquared(this.player.pos) < 400).map((p) => p.pos), this.env.night);
+    this.env.indoor = this.interiors.indoor; this.weather.indoor = this.interiors.indoor;
     // ---- interactions, missions, HUD ----
     this.updateContext(dt);
     this.missions.update(dt);
@@ -624,7 +647,9 @@ export class Game {
       } else if (near(pois.chop) && Math.abs(v.speed) < 1.5) ctx = { label: 'Russo Auto Wrecking', act: () => this.openChopShop() };
       else if (near(pois.garage) && Math.abs(v.speed) < 1.5) ctx = { label: v.engine < 100 || v.flats.some(Boolean) || v.condition < 60 ? 'Valli Motors · repairs and service' : 'Valli Motors', act: () => this.openGarage() };
     } else if (!this.player.dead) {
-      if (near(pois.tailor)) ctx = { label: 'Sartoria Bellini · clothes', act: () => this.openTailor() };
+      const it = this.interiors.interactAt(p);
+      if (it) ctx = { label: it.label(), act: it.act };
+      else if (near(pois.chop, 4)) ctx = { label: 'Tavi\'s Buy-Here Pay-Here (cheap cars)', act: () => junkLotMenu(this) };
       else if (near(pois.garage, 3)) ctx = { label: 'Valli Motors · save game', act: () => { this.saveGame('manual', true); this.saveGame('auto'); } };
       else if (near(pois.church, 3) && this.stars > 0) ctx = { label: 'Seek sanctuary', act: () => this.clearHeat('Father Amato hides you in the sacristy') };
       const m = this.missions.contextFor(p);
@@ -673,6 +698,7 @@ export class Game {
     items.push({ label: `Patch it up — $${this.repairCost(v) + 20}`, disabled: v.engine >= 100 || this.cash < this.repairCost(v) + 20, act: () => { this.cash -= this.repairCost(v) + 20; v.repair(); this.audio.cash(); } });
     this.openShop('Russo Auto Wrecking', 'No questions asked. Cash only.', items);
   }
+  openTailorMenu() { this.openTailor(); }
   private openTailor() {
     const items = OUTFITS.map((o) => {
       const owned = this.outfits.includes(o.id);
@@ -680,11 +706,55 @@ export class Game {
     });
     this.openShop('Sartoria Bellini', 'Signor Bellini measures you with his eyes. "A man is his suit."', items);
   }
+  /** Hooks for later systems to add their own save state (wanted, story, DLC...). */
+  extSave(): Record<string, any> { return {}; }
+  extLoad(_e: Record<string, any>) { void _e; }
+  reopenVenue() { const v = this.lastVenue; if (v) openVenue(this, v.kind, v.room); }
+  setHair(c: number) { this.hair = c; this.player.model.setColor('Hair', c); }
+  openWardrobe() {
+    const items = OUTFITS.filter((o) => this.outfits.includes(o.id)).map((o) => ({ label: `${o.name}${this.outfit === o.id ? ' — wearing' : ''}`, disabled: this.outfit === o.id, act: () => { this.outfit = o.id; this.player.applyOutfit(o.id); this.hud.showToast(o.name, 1.5); this.openWardrobe(); } }));
+    this.openShop('Wardrobe', 'Everything you own hangs here. Buy more at Sartoria Bellini.', items);
+  }
+  sleep() {
+    this.closeShop();
+    this.fadeSkip(8, 'You sleep like a stone. The radiator knocks all night.', () => { this.player.health = 100; this.player.stamina = 100; this.saveGame('manual', true); this.saveGame('auto'); });
+  }
+  /** Fade to black, advance the clock, run a callback, fade back. */
+  fadeSkip(hours: number, text: string, after?: () => void) {
+    const f = document.getElementById('fade')!;
+    f.classList.add('on'); f.querySelector('p')!.textContent = text;
+    setTimeout(() => { this.env.timeOfDay = (this.env.timeOfDay + hours) % 24; after?.(); }, 900);
+    setTimeout(() => f.classList.remove('on'), 2600);
+  }
+  restockJunk() {
+    const types: CarType[] = ['stalwart', 'piccola', 'hauler', 'regent', 'pippa', 'homestead', 'routevan'];
+    this.junkStock = Array.from({ length: 4 }, () => { const t = this.R.pick(types); const cond = Math.round(this.R.range(12, 45)); return { t, cond, price: Math.max(60, Math.round(SPECS[t].price * 0.12 * (0.5 + cond / 60) / 5) * 5) }; });
+  }
+  buyCar(t: CarType, price: number, source: 'dealer' | 'junk', cond = 100) {
+    if (this.cash < price) return;
+    this.cash -= price; this.audio.cash(); this.closeShop();
+    const from = source === 'dealer' ? this.interiors.roomOf('dealer') : null;
+    let pos: THREE.Vector3, heading: number;
+    if (from) { const out = new THREE.Vector3(0, 0, -6).applyAxisAngle(new THREE.Vector3(0, 1, 0), from.spec.rotY).add(from.spec.origin); pos = out; heading = from.spec.rotY + Math.PI / 2; }
+    else { pos = this.city.pois.chop.pos.clone().add(new THREE.Vector3(0, 0, -3)); heading = 0; }
+    const v = this.spawnVehicle(t, pos, heading, this.R.pick(PAINTS).hex, source === 'dealer' ? 1 : 0.3);
+    v.owned = true; v.condition = cond; if (source === 'junk') { v.engine = Math.round(this.R.range(45, 80)); if (this.R.chance(0.4)) v.flats[2] = true; }
+    this.stats.carsBought = (this.stats.carsBought || 0) + 1;
+    this.hud.showBanner(source === 'dealer' ? 'NEW CAR' : 'IT RUNS (MOSTLY)', `${v.spec.name} is parked outside. The keys are yours.`, 3);
+  }
+  useItem(id: string) {
+    if (!this.inv[id]) return;
+    if (id === 'bandage') { this.player.health = Math.min(100, this.player.health + 35); }
+    else if (id === 'jerrycan') { const v = this.car || this.vehicles.find((x) => x.pos.distanceTo(this.player.pos) < 4); if (!v) { this.hud.showToast('Stand next to a car to pour it in'); return; } v.fuel = Math.min(v.spec.tank, v.fuel + 2); }
+    else if (id === 'cigarettes') { this.player.stamina = 100; }
+    else { this.hud.showToast(ITEMS[id].desc); return; }
+    this.inv[id]--; this.hud.showToast(`Used: ${ITEMS[id].name}`, 1.5);
+  }
   openShop(title: string, sub: string, items: { label: string; disabled?: boolean; act: () => void }[]) {
     this.state = 'menu'; this.input.enabled = false; this.input.unlock();
     this.onShop(title, sub, items);
   }
-  closeShop() { if (this.state === 'menu') this.resume(); }
+  closeShop() { if (this.state === 'menu') this.resume(); this.lastVenue = null; }
 
   openMap() {
     this.state = 'menu'; this.input.enabled = false; this.input.unlock();
@@ -696,10 +766,10 @@ export class Game {
     const P = this.city.pois; const b: Blip[] = [];
     b.push({ x: P.pumpA.pos.x, z: P.pumpA.pos.z, color: '#e8a33c', kind: 'square', label: labels ? 'Halo Gasoline' : undefined });
     b.push({ x: P.chop.pos.x, z: P.chop.pos.z, color: '#b5651d', kind: 'square', label: labels ? 'Chop shop' : undefined });
-    b.push({ x: P.tailor.pos.x, z: P.tailor.pos.z, color: '#9b7bd1', kind: 'square', label: labels ? 'Sartoria Bellini' : undefined });
     b.push({ x: P.garage.pos.x, z: P.garage.pos.z, color: '#7fbf5f', kind: 'square', label: labels ? 'Valli Motors (save)' : undefined });
-    b.push({ x: P.church.pos.x, z: P.church.pos.z, color: '#e8e2d6', kind: 'square', label: labels ? 'Santa Lucella (sanctuary)' : undefined });
     for (const c of this.police) b.push({ x: c.v.pos.x, z: c.v.pos.z, color: Math.sin(performance.now() * 0.01) > 0 ? '#ff3333' : '#3366ff', label: labels ? 'Police' : undefined });
+    const icon: Record<string, [string, string]> = { bakery: ['#e0b070', 'Forno Valli (bakery)'], clothing: ['#9b7bd1', 'Sartoria Bellini (clothes)'], club: ['#c0485a', 'Club Corallo'], diner: ['#e07a50', 'Lucky Star Diner'], general: ['#8ac07a', 'Greco Grocery'], gunshop: ['#8a8a8a', 'Rizzo Sporting Goods'], barber: ['#5ab0a0', 'Barbiere Totò'], dealer: ['#d0c060', 'Moretti Motor Sales'], driveIn: ['#ff8a5a', 'Starlite Burgers'], cinema: ['#d05ad0', 'Bijou Theatre'], apartment: ['#ffffff', 'Your flat (save / sleep)'], church: ['#e8e2d6', 'Santa Lucella'] };
+    for (const r of this.interiors.rooms) { const ic = icon[r.spec.kind]; if (!ic) continue; const d = new THREE.Vector3(0, 0, -1.5).applyAxisAngle(new THREE.Vector3(0, 1, 0), r.spec.rotY).add(r.spec.origin); b.push({ x: d.x, z: d.z, color: ic[0], kind: 'square', label: labels ? ic[1] : undefined }); }
     b.push(...this.missions.blips(labels));
     return b;
   }

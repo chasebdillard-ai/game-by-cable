@@ -34,6 +34,7 @@ export interface CityData {
   neonMats: THREE.MeshStandardMaterial[];
   water: THREE.Mesh;
   buildingRects: Rect[];
+  interiors: InteriorSpec[];
 }
 
 const xBlocks: [number, number][] = [[-150, -118.5], [-101.5, -48.5], [-31.5, 21.5], [38.5, 91.5], [108.5, 150]];
@@ -44,7 +45,9 @@ const AWNING_COLORS = [0x7a1f1c, 0x1f4a2c, 0x23385e, 0x8a6a2a, 0x5b2a4a, 0x2c2c2
 const PLASTER_TINTS = [0xd9c7a4, 0xc9a77f, 0xe3d6bd, 0xc79b84, 0xb9a88c, 0xd8b98e, 0xa9b1a3];
 const PAINT = [0x2b3a2e, 0x3b2420, 0x1e2a3a, 0x3a3328, 0x5a1c18, 0x223322];
 
-interface Lot { x0: number; z0: number; x1: number; z1: number; face: 'n' | 's' | 'e' | 'w'; floors: number; mat: number; tint: THREE.Color; shop?: string; special?: string; fire: boolean; exposed: string }
+interface Lot { x0: number; z0: number; x1: number; z1: number; face: 'n' | 's' | 'e' | 'w'; floors: number; mat: number; tint: THREE.Color; shop?: string; special?: string; fire: boolean; exposed: string; interior?: string }
+/** A walk-in ground-floor room. Local frame: origin at the centre of the front wall at street level, +x along the facade, +z into the building. */
+export interface InteriorSpec { id: string; kind: string; name: string; origin: THREE.Vector3; rotY: number; width: number; depth: number; height: number; floorY: number }
 
 export function buildCity(phys: Physics, quality: number): CityData {
   const R = rng(1954);
@@ -215,6 +218,31 @@ export function buildCity(phys: Physics, quality: number): CityData {
   // generic shops on ground floors facing streets
   let si = 0;
   for (const l of lots) if (!l.special && R.chance(0.42)) l.shop = SHOP_NAMES[si++ % SHOP_NAMES.length];
+  // walk-in interiors (seamless doors): landmarks plus shops, the player's flat and a few homes
+  bakery.interior = 'bakery'; tailor.interior = 'clothing'; club.interior = 'club';
+  const venue = (x: number, z: number, face: Lot['face'], kind: string, name: string | undefined, extra: Partial<Lot> = {}) => { const l = assign(x, z, face, kind, name as string, { fire: false, ...extra }); l.interior = kind; if (!name) l.shop = undefined; return l; };
+  venue(95, -5, 'e', 'diner', 'Lucky Star Diner', { mat: 2, tint: new THREE.Color(0xe8dcc8) });
+  venue(-28, -62, 'w', 'general', 'Greco Grocery & Sundries');
+  venue(18, -62, 'e', 'gunshop', 'Rizzo Sporting Goods', { mat: 1 });
+  venue(-80, 30, 's', 'barber', 'Barbiere Totò');
+  venue(95, 25, 'e', 'dealer', 'Moretti Motor Sales', { mat: 3 });
+  venue(-25, 94, 's', 'driveIn', 'Starlite Burgers', { mat: 2, tint: new THREE.Color(0xf0e6d6) });
+  venue(-110 + 14, -62, 'e', 'cinema', 'Bijou Theatre', { mat: 3, floors: 4 });
+  venue(-85, 94, 's', 'apartment', undefined, { mat: 1, floors: 4 });
+  venue(-60, -95, 'n', 'home', undefined); venue(60, -95, 'n', 'home', undefined); venue(-122, 0, 'e', 'home', undefined); venue(88, 80, 'e', 'home', undefined);
+  const interiors: InteriorSpec[] = [];
+  /** Hollow a rectangular special building whose front faces +z/-z/+x/-x (doorway centred at doorAlong). */
+  const hollow = (kind: string, name: string, origin: THREE.Vector3, rotY: number, Wd: number, D: number, Hh: number, roomH: number, DW: number, DH: number, floorY: number, doorAlong = 0) => {
+    const t = 0.18;
+    const wall = (lx: number, ly: number, lz: number, hx: number, hy: number, hz: number) => { const c = new THREE.Vector3(lx, ly, lz).applyAxisAngle(new THREE.Vector3(0, 1, 0), rotY).add(origin); phys.addStaticBox(c.x, c.y, c.z, hx, hy, hz, rotY); };
+    const l0 = -Wd / 2, r0 = doorAlong - DW, l1 = doorAlong + DW, r1 = Wd / 2;
+    wall((l0 + r0) / 2, DH / 2, t, (r0 - l0) / 2, DH / 2, t); wall((l1 + r1) / 2, DH / 2, t, (r1 - l1) / 2, DH / 2, t);
+    wall(0, (DH + Hh) / 2, t, Wd / 2, (Hh - DH) / 2, t);
+    wall(0, Hh / 2, D - t, Wd / 2, Hh / 2, t); wall(-Wd / 2 + t, Hh / 2, D / 2, t, Hh / 2, D / 2); wall(Wd / 2 - t, Hh / 2, D / 2, t, Hh / 2, D / 2);
+    if (Hh > roomH + 0.2) wall(0, (roomH + Hh) / 2, D / 2, Wd / 2, (Hh - roomH) / 2, D / 2);
+    if (floorY > 0.2) wall(0, floorY / 2, D / 2, Wd / 2, floorY / 2, D / 2);
+    interiors.push({ id: `${kind}@${Math.round(origin.x)},${Math.round(origin.z)}`, kind, name, origin, rotY, width: Wd, depth: D, height: roomH, floorY });
+  };
 
   // ---------- buildings ----------
   const windowsT: THREE.Matrix4[] = [], litT: THREE.Matrix4[] = [];
@@ -229,14 +257,15 @@ export function buildCity(phys: Physics, quality: number): CityData {
   for (const l of lots) {
     const H = groundH + (l.floors - 1) * floorH;
     const batch = facadeBatches[l.mat];
-    batch.aabb(l.x0, 0, l.z0, l.x1, H, l.z1, l.tint, 'ny');
+    const frontKey = ({ n: 'nz', s: 'pz', w: 'nx', e: 'px' } as const)[l.face];
+    batch.aabb(l.x0, 0, l.z0, l.x1, H, l.z1, l.tint, l.interior ? 'ny' + frontKey : 'ny');
     // replace roof top with tar roof: draw roof slightly above
     B.roof.quad([l.x0, H + 0.01, l.z1], [l.x1, H + 0.01, l.z1], [l.x1, H + 0.01, l.z0], [l.x0, H + 0.01, l.z0]);
     // parapet
     const pc = l.tint.clone().multiplyScalar(0.92);
     batch.aabb(l.x0, H, l.z0, l.x1, H + 0.8, l.z0 + 0.3, pc, 'ny'); batch.aabb(l.x0, H, l.z1 - 0.3, l.x1, H + 0.8, l.z1, pc, 'ny');
     batch.aabb(l.x0, H, l.z0, l.x0 + 0.3, H + 0.8, l.z1, pc, 'ny'); batch.aabb(l.x1 - 0.3, H, l.z0, l.x1, H + 0.8, l.z1, pc, 'ny');
-    phys.addStaticBox((l.x0 + l.x1) / 2, H / 2, (l.z0 + l.z1) / 2, (l.x1 - l.x0) / 2, H / 2, (l.z1 - l.z0) / 2);
+    if (!l.interior) phys.addStaticBox((l.x0 + l.x1) / 2, H / 2, (l.z0 + l.z1) / 2, (l.x1 - l.x0) / 2, H / 2, (l.z1 - l.z0) / 2);
     buildingRects.push({ x0: l.x0, x1: l.x1, z0: l.z0, z1: l.z1 });
     mapRects.push({ kind: l.special ? 'landmark' : 'building', x0: l.x0, x1: l.x1, z0: l.z0, z1: l.z1, label: l.special ? l.shop : undefined });
 
@@ -249,6 +278,21 @@ export function buildCity(phys: Physics, quality: number): CityData {
     const nx = fi.n[0], nz = fi.n[1];
     const ax = -nz, az = nx; // along-facade direction (right when facing the building is -along; fine)
     const P = (along: number, y: number, out: number) => new THREE.Vector3(fx + ax * along + nx * out, y, fz + az * along + nz * out);
+    if (l.interior) {
+      // hollow ground floor: front wall with a doorway, inner walls and ceiling as colliders
+      const DW = 0.75, DH = 2.5, Wd = width, D = horizontal ? l.z1 - l.z0 : l.x1 - l.x0;
+      const q = (a0: number, a1: number, y0: number, y1: number) => { const A = P(a1, y0, 0), Bq = P(a0, y0, 0), C = P(a0, y1, 0), Dq = P(a1, y1, 0); batch.quad([A.x, A.y, A.z], [Bq.x, Bq.y, Bq.z], [C.x, C.y, C.z], [Dq.x, Dq.y, Dq.z], l.tint); };
+      q(-Wd / 2, -DW, 0, DH); q(DW, Wd / 2, 0, DH); q(-Wd / 2, Wd / 2, DH, H);
+      const rotY = Math.atan2(-nx, -nz);
+      const origin = new THREE.Vector3(fx, 0, fz);
+      const wall = (lx: number, ly: number, lz: number, hx: number, hy: number, hz: number) => { const c = new THREE.Vector3(lx, ly, lz).applyAxisAngle(up, rotY).add(origin); phys.addStaticBox(c.x, c.y, c.z, hx, hy, hz, rotY); };
+      const t = 0.15;
+      wall(-(Wd / 2 + DW) / 2, DH / 2, t, (Wd / 2 - DW) / 2, DH / 2, t); wall((Wd / 2 + DW) / 2, DH / 2, t, (Wd / 2 - DW) / 2, DH / 2, t);
+      wall(0, (DH + H) / 2, t, Wd / 2, (H - DH) / 2, t);
+      wall(0, H / 2, D - t, Wd / 2, H / 2, t); wall(-Wd / 2 + t, H / 2, D / 2, t, H / 2, D / 2); wall(Wd / 2 - t, H / 2, D / 2, t, H / 2, D / 2);
+      wall(0, (groundH + H) / 2, D / 2, Wd / 2, (H - groundH) / 2 + 0.01, D / 2); // upper floors stay solid
+      interiors.push({ id: `${l.interior}@${Math.round(fx)},${Math.round(fz)}`, kind: l.interior, name: l.shop || (l.interior === 'apartment' ? 'Your flat' : 'Apartment house'), origin, rotY, width: Wd, depth: D, height: groundH, floorY: curbH });
+    }
     // cornice + string course
     const cornC = new THREE.Color(0xd6cfc0).multiply(l.mat === 2 ? new THREE.Color(1, 1, 1) : new THREE.Color(0.95, 0.93, 0.9));
     {
@@ -289,8 +333,15 @@ export function buildCity(phys: Physics, quality: number): CityData {
       if (l.special === 'tailor') paintC.setHex(0x1c2433);
       if (l.special === 'club') paintC.setHex(0x3a0f12);
       const sw = Math.min(width - 1.0, 9);
-      const c0 = P(0, 1.9, 0.1);
-      B.paint.box(c0.x, c0.y, c0.z, horizontal ? sw / 2 : 0.1, 1.9, horizontal ? 0.1 : sw / 2, 0, paintC);
+      if (l.interior) {
+        // shopfront panel split around the walk-in doorway (0.75 m either side of centre)
+        const segW = (sw / 2 - 0.75) / 2;
+        for (const sgn of [-1, 1]) { const c = P(sgn * (0.75 + segW), 1.9, 0.1); B.paint.box(c.x, c.y, c.z, horizontal ? segW : 0.1, 1.9, horizontal ? 0.1 : segW, 0, paintC); }
+        const top = P(0, 3.1, 0.1); B.paint.box(top.x, top.y, top.z, horizontal ? 0.75 : 0.1, 0.7, horizontal ? 0.1 : 0.75, 0, paintC);
+      } else {
+        const c0 = P(0, 1.9, 0.1);
+        B.paint.box(c0.x, c0.y, c0.z, horizontal ? sw / 2 : 0.1, 1.9, horizontal ? 0.1 : sw / 2, 0, paintC);
+      }
       // display windows (two panes) + door
       const glassW = (sw - 1.6) / 2;
       for (const s of [-1, 1]) {
@@ -298,7 +349,7 @@ export function buildCity(phys: Physics, quality: number): CityData {
         B.shopGlass.box(g.x, g.y, g.z, horizontal ? glassW / 2 : 0.02, 1.15, horizontal ? 0.02 : glassW / 2, 0, WHITE);
       }
       const d = P(0, 1.2, 0.21);
-      B.wood.box(d.x, d.y, d.z, horizontal ? 0.55 : 0.03, 1.2, horizontal ? 0.03 : 0.55, 0, new THREE.Color(0x4a3222));
+      if (!l.interior) B.wood.box(d.x, d.y, d.z, horizontal ? 0.55 : 0.03, 1.2, horizontal ? 0.03 : 0.55, 0, new THREE.Color(0x4a3222));
       // sign board
       shopSigns.push({ lot: l, text: l.shop });
       // awning (slanted, striped)
@@ -311,10 +362,10 @@ export function buildCity(phys: Physics, quality: number): CityData {
       B.awning.quad(v(a3), v(a2), v(a1), v(a0), aw, 1, [[0, 0], [span, 0], [span, 1], [0, 1]]);
       const v0 = P(-sw / 2, 2.25, 1.7), v1 = P(sw / 2, 2.25, 1.7);
       B.awning.quad(v(v0), v(v1), v(a2), v(a3), aw, 1, [[0, 0], [span, 0], [span, 0.3], [0, 0.3]]);
-    } else if (!l.special) {
+    } else if (!l.special || l.interior === 'apartment' || l.interior === 'home') {
       // residential entrance with stoop
-      const d = P(R.range(-width / 4, width / 4), 1.15, 0.05);
-      B.wood.box(d.x, d.y, d.z, horizontal ? 0.6 : 0.06, 1.15, horizontal ? 0.06 : 0.6, 0, new THREE.Color(0x3a2a1e));
+      const d = P(l.interior ? 0 : R.range(-width / 4, width / 4), 1.15, 0.05);
+      if (!l.interior) B.wood.box(d.x, d.y, d.z, horizontal ? 0.6 : 0.06, 1.15, horizontal ? 0.06 : 0.6, 0, new THREE.Color(0x3a2a1e));
       const st = P(0, 0.2, 0.5);
       const stp = new THREE.Vector3(d.x + nx * 0.5, 0.25, d.z + nz * 0.5);
       B.stone.box(stp.x, stp.y, stp.z, horizontal ? 0.9 : 0.45, 0.1, horizontal ? 0.45 : 0.9, 0, new THREE.Color(0.8, 0.78, 0.74));
@@ -382,11 +433,12 @@ export function buildCity(phys: Physics, quality: number): CityData {
     B.concrete.aabb(gas.x0, 0.0, gas.z0, gas.x1, 0.17, gas.z1, WHITE, 'ny');
     phys.addStaticBox((gas.x0 + gas.x1) / 2, 0.085, (gas.z0 + gas.z1) / 2, (gas.x1 - gas.x0) / 2, 0.085, (gas.z1 - gas.z0) / 2);
     // kiosk at the back
-    B.plaster.aabb(52, 0, 63, 64, 4, 70, new THREE.Color(0xf0ece2), 'ny');
+    B.plaster.aabb(52, 0, 63, 64, 4, 70, new THREE.Color(0xf0ece2), 'nynz');
+    { const c = new THREE.Color(0xf0ece2); B.plaster.quad([52, 0, 63], [55.6, 0, 63], [55.6, 4, 63], [52, 4, 63], c); B.plaster.quad([57.2, 0, 63], [64, 0, 63], [64, 4, 63], [57.2, 4, 63], c); B.plaster.quad([55.6, 2.5, 63], [57.2, 2.5, 63], [57.2, 4, 63], [55.6, 4, 63], c); }
     B.roof.quad([52, 4.01, 70], [64, 4.01, 70], [64, 4.01, 63], [52, 4.01, 63]);
     B.paint.aabb(51.6, 3.6, 62.6, 64.4, 4.4, 70.4, new THREE.Color(0xb3261e), 'ny');
-    B.shopGlass.aabb(54, 0.9, 62.95, 62, 2.9, 63.0, WHITE);
-    phys.addStaticBox(58, 2, 66.5, 6, 2, 3.5);
+    B.shopGlass.aabb(58, 0.9, 62.95, 62.5, 2.9, 63.0, WHITE);
+    hollow('gasShop', 'Halo Gasoline', new THREE.Vector3(58, 0, 63), 0, 12, 7, 4, 3.6, 0.8, 2.5, 0.17, -1.6);
     mapRects.push({ kind: 'landmark', x0: 52, x1: 64, z0: 63, z1: 70, label: 'Halo Gasoline' });
     // canopy on posts
     const cy = 4.6;
@@ -410,7 +462,9 @@ export function buildCity(phys: Physics, quality: number): CityData {
   {
     const sc = new THREE.Color(0xd8d0c0);
     const nx0 = -12, nx1 = 2, nz0 = -19, nz1 = 6, nh = 13;
-    B.stone.aabb(nx0, 0, nz0, nx1, nh, nz1, sc, 'ny');
+    B.stone.aabb(nx0, 0, nz0, nx1, nh, nz1, sc, 'nypz');
+    // front wall with the doorway (x -6.4..-3.6, up to 5 m)
+    B.stone.quad([nx0, 0, nz1], [-6.4, 0, nz1], [-6.4, nh, nz1], [nx0, nh, nz1], sc); B.stone.quad([-3.6, 0, nz1], [nx1, 0, nz1], [nx1, nh, nz1], [-3.6, nh, nz1], sc); B.stone.quad([-6.4, 5, nz1], [-3.6, 5, nz1], [-3.6, nh, nz1], [-6.4, nh, nz1], sc);
     // gable roof
     const ridge = nh + 5;
     B.roofTile.quad([nx0 - 0.5, nh, nz1 + 0.5], [(nx0 + nx1) / 2, ridge, nz1 + 0.5], [(nx0 + nx1) / 2, ridge, nz0 - 0.5], [nx0 - 0.5, nh, nz0 - 0.5], new THREE.Color(0x9a5a3e));
@@ -422,9 +476,8 @@ export function buildCity(phys: Physics, quality: number): CityData {
     for (const px of [nx0 + 0.6, nx0 + 4.5, nx1 - 4.5, nx1 - 0.6]) B.stone.aabb(px - 0.45, 0, nz1, px + 0.45, nh, nz1 + 0.5, new THREE.Color(0xe4ddd0));
     B.trim.aabb(nx0 - 0.3, nh - 0.6, nz1, nx1 + 0.3, nh, nz1 + 0.7, new THREE.Color(0xe8e2d6));
     // doors and steps
-    B.wood.aabb(-6.6, 0.6, nz1 + 0.01, -3.4, 5.2, nz1 + 0.12, new THREE.Color(0x4a2e1c));
     for (let s = 0; s < 4; s++) B.stone.aabb(nx0 - 1, 0.0, nz1 + 3 - s * 0.75, nx1 + 1, 0.3 + s * 0.15, nz1 + 3 - s * 0.75 + 0.75, new THREE.Color(0xcac2b2), 'ny');
-    phys.addStaticBox((nx0 + nx1) / 2, nh / 2, (nz0 + nz1) / 2, (nx1 - nx0) / 2, nh / 2, (nz1 - nz0) / 2);
+    hollow('church', 'Santa Lucella', new THREE.Vector3(-5, 0, nz1), Math.PI, nx1 - nx0, nz1 - nz0, nh, 11, 1.4, 5, 0.75);
     for (let s = 0; s < 4; s++) { const top = 0.3 + s * 0.15; phys.addStaticBox((nx0 + nx1) / 2, top / 2, nz1 + 3 - s * 0.75 + 0.375, (nx1 - nx0) / 2 + 1, top / 2, 0.375); }
     // bell tower
     const tx0 = 2.5, tx1 = 8.5, tz0 = -1, tz1 = 5, th = 30;
@@ -696,7 +749,7 @@ vec2 wv(vec2 p, vec2 d, float f, float sp, float a){ float ph = dot(p, d) * f + 
     trafficLoops.push(offsetLoop([...nodes].reverse(), 2.5));
   }
 
-  return { group, pois, parkSpots, lamps, sidewalkLoops, trafficLoops, mapRects, litWindowMat, shopGlassMat, lampGlassMat, roseMat, neonMats, water, buildingRects };
+  return { group, pois, parkSpots, lamps, sidewalkLoops, trafficLoops, mapRects, litWindowMat, shopGlassMat, lampGlassMat, roseMat, neonMats, water, buildingRects, interiors };
 }
 
 const waterTowers: THREE.Vector3[] = [];

@@ -107,3 +107,5 @@ body.touch #hud-prompt{bottom:calc(34% + var(--sab))}
 #rotate .phone{width:44px;height:76px;border:3px solid var(--amber);border-radius:8px;margin:0 auto 16px;animation:rot 2s ease-in-out infinite}
 @keyframes rot{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
 @media (max-height:500px){.title-inner .logo{max-height:30vh}.title-inner{gap:8px}#title-menu button{padding:9px 14px;min-height:40px;font-size:15px}.panel{padding:14px 16px}.panel h2{font-size:20px}}
+#fade{position:fixed;inset:0;z-index:35;background:#000;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .8s,visibility .8s;display:flex;align-items:center;justify-content:center;font-family:Georgia,serif;color:#d9b46a;font-size:20px;text-align:center;padding:20px}
+#fade.on{opacity:1;visibility:visible;pointer-events:auto}

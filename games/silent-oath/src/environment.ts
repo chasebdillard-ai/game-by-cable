@@ -27,6 +27,8 @@ export class Environment {
   private glow: THREE.InstancedMesh | null = null;
   shadowSize: number;
   shadowR = 40;
+  /** 0..1 camera indoors (set by Game from the interiors). */
+  indoor = 0;
   /** Set by Game when the city probe owns scene.environment. */
   probeOwnsEnv = false;
   veilMat: THREE.ShaderMaterial; veil: THREE.Mesh;
@@ -133,6 +135,9 @@ export class Environment {
     const dir = this.night > 0.5 ? new THREE.Vector3(-this.sunDir.x, 0.6, -this.sunDir.z).normalize() : this.sunDir.clone();
     if (dir.y < 0.12) dir.y = 0.12;
     dir.normalize();
+    // indoors: the room's own lamps take over
+    const ind = this.indoor;
+    if (ind > 0.001) { this.hemi.intensity *= 1 - 0.8 * ind; if (!this.sun.castShadow) this.sun.intensity *= 1 - 0.85 * ind; }
     // shadow box centred a little ahead of the camera, snapped to whole shadow texels in light space so edges don't crawl
     const camFwd = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion); camFwd.y = 0;
     if (camFwd.lengthSq() > 1e-4) camFwd.normalize();
@@ -151,7 +156,7 @@ export class Environment {
     this.fogColor.copy(dayFog).lerp(nightFog, this.night);
     const fog = this.scene.fog as THREE.FogExp2;
     fog.color.copy(this.fogColor).lerp(new THREE.Color(1, 1, 1), this.lightning * 0.4);
-    fog.density = this.fogDensity;
+    fog.density = this.fogDensity * (1 - 0.85 * this.indoor);
     // sky: Preetham clouds thicken with overcast; the veil takes over beyond ~50% cover
     u.cloudCoverage.value = 0.25 + oc * 0.75; u.cloudDensity.value = 0.4 + oc * 0.6;
     const vu = this.veilMat.uniforms;
@@ -196,6 +201,7 @@ export class Environment {
       }
       this.scene.environmentIntensity = (0.2 + 0.45 * day) * (1 - oc * 0.3) + 0.12 * this.night;
     } else if (this.probeOwnsEnv) this.scene.environmentIntensity = 0.85;
+    this.scene.environmentIntensity *= 1 - 0.55 * this.indoor;
   }
 }
 

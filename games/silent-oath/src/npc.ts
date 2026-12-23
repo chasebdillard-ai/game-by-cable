@@ -24,6 +24,8 @@ export class NPC {
   downT = 0;
   hitStun = 0;
   idleYaw = 0;
+  /** Fixed floor height (indoors); null = follow the street layout. */
+  floorY: number | null = null;
   removable = true;
   vel = new THREE.Vector3();
   onAttack: (n: NPC, dmg: number) => void = () => {};
@@ -138,7 +140,7 @@ export class NPC {
       }
     }
     // ground height: sidewalks are 0.15, roads 0
-    this.pos.y = groundHeight(this.pos.x, this.pos.z);
+    this.pos.y = this.floorY ?? groundHeight(this.pos.x, this.pos.z);
     // animation
     if (this.mode !== 'down' && !this.model.busy) {
       if (this.speed < 0.2) this.model.play('Idle', 0.25);
