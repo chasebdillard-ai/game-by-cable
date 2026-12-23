@@ -127,7 +127,10 @@ export class Capture {
     for (const id of ['title', 'pause', 'rotate']) document.getElementById(id)?.classList.add('hidden');
     g.r.fixedScale = true; g.r.dynScale = 1;
     g.r.renderer.domElement.style.width = w + 'px'; g.r.renderer.domElement.style.height = h + 'px';
-    g.cam.camera.aspect = w / h; g.cam.camera.updateProjectionMatrix(); g.r.resize();
+    g.cam.camera.aspect = w / h; g.cam.camera.updateProjectionMatrix();
+    // Size the backbuffer from the capture size, never the window: headless browsers report a 0x0 window.
+    g.r.renderer.setPixelRatio(1); g.r.renderer.setSize(w, h, false);
+    if (g.r.composer) { g.r.composer.setPixelRatio(1); g.r.composer.setSize(w, h); }
     const s = this.sequences()[name]; if (!s) throw new Error('no sequence ' + name);
     this.seq = s; this.t = 0; this.frameN = 0;
     g.capHold = true; g.state = 'playing'; g.input.enabled = false;
