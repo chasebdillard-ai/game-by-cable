@@ -63,10 +63,10 @@ export class Interiors {
     const B = { wood: new Batch(1.6), tile: new Batch(1.2), wall: new Batch(2.5), paint: new Batch(2), metal: new Batch(1), fabric: new Batch(1) };
     const k = s.kind;
     // ---- shell ----
-    const floorWood = ['clothing', 'club', 'apartment', 'home', 'church', 'cinema', 'dealer', 'gunshop'].includes(k);
+    const floorWood = ['precinct', 'clothing', 'club', 'apartment', 'home', 'church', 'cinema', 'dealer', 'gunshop'].includes(k);
     const floorC = k === 'church' ? C(0xbdb4a4) : k === 'club' ? C(0x6a3a2a) : WHITE;
     (floorWood ? B.wood : B.tile).quad([x0, fy + 0.003, z1], [x1, fy + 0.003, z1], [x1, fy + 0.003, z0], [x0, fy + 0.003, z0], floorC);
-    const wallC = ({ bakery: 0xf1e6cf, clothing: 0xd9cdb6, club: 0x5a1d22, diner: 0xf0e8d8, general: 0xe6dcc6, gunshop: 0xb9a888, barber: 0xe9efe9, dealer: 0xeeeae2, driveIn: 0xfaf3e6, cinema: 0x6a2020, gasShop: 0xf4f1ea, apartment: 0xd8c8a8, home: 0xcbbf9f, church: 0xe8e0cf } as Record<string, number>)[k] ?? 0xe0d6c0;
+    const wallC = ({ bakery: 0xf1e6cf, clothing: 0xd9cdb6, club: 0x5a1d22, diner: 0xf0e8d8, general: 0xe6dcc6, gunshop: 0xb9a888, barber: 0xe9efe9, dealer: 0xeeeae2, driveIn: 0xfaf3e6, cinema: 0x6a2020, gasShop: 0xf4f1ea, apartment: 0xd8c8a8, home: 0xcbbf9f, church: 0xe8e0cf, precinct: 0xb9c2b4 } as Record<string, number>)[k] ?? 0xe0d6c0;
     const wc = C(wallC), lowC = C(wallC).multiplyScalar(0.62);
     const wq = (a: number[], b: number[], c: number[], d: number[], col = wc) => B.wall.quad(a as any, b as any, c as any, d as any, col);
     // back wall (faces -z), side walls (face inward), front wall inner face with doorway gap (faces +z)
@@ -201,6 +201,23 @@ export class Interiors {
         box(Wd, x1 - 0.4, 0.9, D * 0.4, 0.15, 0.2, 0.25, 0x6a4a2a); // radio
         interacts.push({ p: new THREE.Vector3(x1 - 1.2, fy, z1 - 2.7), r: 1.4, label: () => 'Sleep (8 hours) and save', act: () => this.hooks.bed?.() });
         interacts.push({ p: new THREE.Vector3(x0 + 1.1, fy, z1 - 1.0), r: 1.2, label: () => 'Wardrobe: change clothes', act: () => this.hooks.wardrobe?.() });
+        break;
+      }
+      case 'precinct': {
+        // 12th Precinct front room: the desk sergeant's raised booking desk, a bench for the
+        // arrested, a wanted-poster board and a barred holding cell along the back wall
+        counter(cz, x0 + 1.2, x1 - 1.2, 0x3a2a1a, 0x6a5a48);
+        box(Wd, 0, 1.55, cz + 0.2, Math.min(2, (x1 - x0) / 2 - 1.4), 0.5, 0.06, 0x4a3422); // raised desk front
+        for (let z = z0 + 1; z < cz - 1; z += 1.8) { box(Wd, x0 + 0.45, 0.45, z, 0.25, 0.04, 0.8, 0x5a3a24); box(Wd, x0 + 0.2, 0.8, z, 0.04, 0.35, 0.8, 0x5a3a24); solid(x0 + 0.4, 0.4, z, 0.3, 0.4, 0.8); }
+        box(P, x1 - 0.06, 1.6, D * 0.3, 0.02, 0.6, 1.0, 0xc8b890); // wanted posters board
+        for (let i = 0; i < 6; i++) box(P, x1 - 0.08, 1.4 + Math.floor(i / 3) * 0.45, D * 0.3 - 0.6 + (i % 3) * 0.6, 0.01, 0.18, 0.13, 0xf0e8d0);
+        const cellZ = z1 - 1.6;
+        for (let x = x0 + 0.5; x < x1 - 0.4; x += 0.16) box(Mt, x, 1.3, cellZ, 0.015, 1.3, 0.015, 0x2a2a2a);
+        box(Mt, 0, 2.55, cellZ, (x1 - x0) / 2 - 0.3, 0.03, 0.03, 0x2a2a2a); box(Mt, 0, 0.08, cellZ, (x1 - x0) / 2 - 0.3, 0.03, 0.03, 0x2a2a2a);
+        solid(0, 1.3, cellZ, (x1 - x0) / 2 - 0.3, 1.3, 0.05);
+        box(Wd, 0, 0.4, z1 - 0.5, 1.5, 0.04, 0.3, 0x5a3a24); // cell bunk
+        keeperAt.set(0, fy, cz + 0.8); keeperKey = 'Suit_Male';
+        shopI(0, cz - 0.9, 'Talk to the desk sergeant');
         break;
       }
       case 'home': {

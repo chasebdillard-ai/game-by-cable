@@ -14,7 +14,9 @@ export class NPC {
   mode: Mode = 'idle';
   health = 60; maxHealth = 60;
   name = '';
-  role: 'civilian' | 'enemy' | 'story' = 'civilian';
+  role: 'civilian' | 'enemy' | 'story' | 'cop' = 'civilian';
+  /** Children never spawn in free play; if one is ever present (cutscenes only) it can't be damaged. */
+  child = false;
   path: THREE.Vector3[] | null = null; pathIdx = 0; pathDir = 1;
   speed = 0;
   walkSpeed = 1.3;
@@ -42,7 +44,7 @@ export class NPC {
   setPath(path: THREE.Vector3[], startIdx: number, dir: number) { this.path = path; this.pathIdx = startIdx; this.pathDir = dir; this.mode = 'walk'; }
 
   hit(dmg: number, from: THREE.Vector3) {
-    if (this.mode === 'down') return;
+    if (this.mode === 'down' || this.child) return;
     this.health -= dmg;
     const away = this.pos.clone().sub(from).setY(0).normalize();
     this.vel.addScaledVector(away, 2.2);
@@ -53,6 +55,7 @@ export class NPC {
   }
 
   knockDown(away: THREE.Vector3, force = 3) {
+    if (this.child) return;
     this.mode = 'down'; this.health = Math.min(this.health, 0); this.dead = true;
     this.vel.copy(away).multiplyScalar(force);
     this.model.play('Death', 0.08, 1.2);

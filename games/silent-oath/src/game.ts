@@ -22,6 +22,7 @@ import { Missions } from './missions';
 import { rng } from './geo';
 import { PhotoMode } from './photo';
 import { Interiors, type Room } from './interiors';
+import { Law } from './law';
 import { openVenue, junkLotMenu, ITEMS } from './shops';
 import { CityProbe, PlanarReflection, reflUniforms, LAYER_FX, probeMaterials } from './atmosphere';
 
@@ -56,8 +57,17 @@ export class Game {
   outfits = ['charcoal'];
   stats: Record<string, number> = { carsStolen: 0, carsSold: 0, fights: 0, gallons: 0 };
   // wanted
-  stars = 0; private seenT = 0; searching = false; private bustT = 0; private heatCd = 0;
-  police: { v: Vehicle; stuck: { t: number; rev: number }; driver: THREE.Object3D }[] = [];
+  law!: Law;
+  get stars() { return this.law ? this.law.stars : 0; }
+  set stars(v: number) { if (this.law) this.law.stars = v; }
+  get searching() { return this.law ? this.law.searching : false; }
+  get police() { return this.law ? this.law.cars : []; }
+  /** Where the player is: their car if driving. */
+  get focus() { return this.car ? this.car.pos : this.player.pos; }
+  weapon: 'fists' | 'knuckles' | 'bat' | 'revolver' = 'fists';
+  ammo = 0;
+  private shotCd = 0;
+  private flashes: { m: THREE.Mesh; t: number }[] = [];
   private autosaveT = 60;
   private lastT = 0;
   private context: { label: string; act: () => void } | null = null;
@@ -116,6 +126,7 @@ export class Game {
       wardrobe: () => this.openWardrobe(),
     });
     this.restockJunk();
+    this.law = new Law(this);
     this.player.onPunch = (dmg, o, d) => this.handlePunch(dmg, o, d);
     this.player.onFootstep = (run) => this.audio.footstep(run, 0, weatherUniforms.uSnow.value);
     this.r.setTier(this.tier, this.scene, this.cam.camera);
@@ -369,6 +380,8 @@ export class Game {
       if (inp.was('enter') && Math.abs(v.speed) < 12) this.exitCar();
       this.player.pos.copy(v.pos);
     } else if (!this.player.dead) {
+      if (inp.was('weapon')) this.cycleWeapon();
+      if (this.weapon === 'revolver' && inp.held.aim) { if (inp.was('attack')) { inp.consume('attack'); this.shoot(); } }
       const faceCam = this.cam.footView === 'fp' || inp.held.aim;
       this.player.update(dt, inp, this.cam.yaw, faceCam);
       if (inp.was('enter')) this.tryEnterCar();
@@ -394,7 +407,7 @@ export class Game {
       if (Math.abs(v.speed) > 3.5) this.checkRunOver(v);
     }
     // police
-    this.updatePolice(dt);
+    this.law.update(dt);
     // ---- NPCs ----
     const pp = this.player.pos;
     for (const p of this.peds) {
@@ -417,7 +430,7 @@ export class Game {
     // first-person body: hide head and hat
     const fpFoot = !inCar && this.cam.blend < 0.5;
     if (this.player.model.head) this.player.model.head.scale.setScalar(fpFoot ? 0.001 : 1);
-    this.hud.setCrosshair(this.cam.view(!!this.car) === 'fp' && !this.car);
+    this.hud.setCrosshair((this.cam.view(!!this.car) === 'fp' || (this.weapon === 'revolver' && inp.held.aim)) && !this.car);
     // headlights on the player's car
     if (this.headlights.length) {
       const on = !!this.car && this.car.headlights && this.car.engine > 0;
@@ -437,7 +450,8 @@ export class Game {
     // autosave
     this.autosaveT -= dt;
     if (this.autosaveT <= 0) { this.autosaveT = 60; if (this.stars === 0 && !this.player.dead) this.saveGame('auto'); }
-    this.heatCd = Math.max(0, this.heatCd - dt);
+    this.shotCd = Math.max(0, this.shotCd - dt);
+    for (const f of [...this.flashes]) { f.t -= dt; if (f.t <= 0) { this.scene.remove(f.m); this.flashes.splice(this.flashes.indexOf(f), 1); } }
   }
 
   // ---------- vehicles: enter / exit ----------
@@ -459,14 +473,13 @@ export class Game {
       if (dummy) v.model.group.remove(dummy);
       const ped = new NPC(this.scene, this.R.pick(['Worker_Male', 'Casual_Male', 'OldClassy_Male'] as CharKey[]), v.doorPos(1), { hat: true });
       ped.flee(p.pos, 10); this.peds.push(ped);
-      if (v.police) this.police = this.police.filter((x) => x.v !== v);
+      if (v.police) this.law.cars = this.law.cars.filter((x) => x.v !== v);
       v.traffic = null;
-      if (!v.owned && !v.mission) { this.addHeat(1, 'Carjacking', true); this.stats.carsStolen++; }
+      if (!v.owned && !v.mission) { this.law.crime(v.police ? 'Stealing a squad car' : 'Carjacking', v.police ? 2 : 1, v.pos, true, ped); this.stats.carsStolen++; }
       v.stolen = true;
     } else if (!v.owned && !v.mission && !v.stolen) {
       v.stolen = true; this.stats.carsStolen++;
-      if (this.witnessed(v.pos)) this.addHeat(1, 'Car theft');
-      else if (!silent) this.hud.showToast('Hot-wired — nobody saw', 1.6);
+      if (!silent) this.law.crime('Car theft', 1, v.pos);
     }
     v.driver = 'player';
     v.sirenOn = false;
@@ -500,7 +513,7 @@ export class Game {
       const away = p.pos.clone().sub(v.pos).setY(0).normalize().addScaledVector(fwd, Math.sign(v.speed));
       p.knockDown(away.normalize(), Math.abs(v.speed) * 0.6);
       v.applyDamage(1);
-      if (v === this.car) { this.audio.punch(true); if (p.role === 'civilian') this.addHeat(1, 'Hit-and-run', true); }
+      if (v === this.car) { this.audio.punch(true); if (p.role === 'civilian') this.law.crime('Hit-and-run', 1, p.pos, false, p); else if (p.role === 'cop') this.law.raise(2, 'Running down a cop'); }
       this.peds.forEach((o) => { if (o.pos.distanceTo(p.pos) < 25) o.flee(p.pos, 6); });
       this.missions.onNpcDown(p);
     }
@@ -518,8 +531,9 @@ export class Game {
       const d = p.pos.clone().add(new THREE.Vector3(0, 1.2, 0)).sub(origin);
       const dist = d.length(); d.y = 0; d.normalize();
       if (dist < 1.7 && d.dot(dir) > 0.4) {
-        p.hit(dmg, this.player.pos); hitAny = true;
-        if (p.role === 'civilian') { this.addHeat(1, 'Assault', !this.witnessed(p.pos, p) ? false : true); this.peds.forEach((o) => { if (o !== p && o.pos.distanceTo(p.pos) < 20) o.flee(this.player.pos, 6); }); }
+        p.hit(dmg * (this.weapon === 'knuckles' ? 1.5 : this.weapon === 'bat' ? 2.0 : 1), this.player.pos); hitAny = true;
+        if (p.role === 'cop') this.law.raise(1, 'Assaulting an officer');
+        if (p.role === 'civilian') { this.law.crime('Assault', 1, p.pos, false, p); this.peds.forEach((o) => { if (o !== p && o.pos.distanceTo(p.pos) < 20) o.flee(this.player.pos, 6); }); }
         if ((p.mode as string) === 'down') this.missions.onNpcDown(p);
         this.dust.emit(origin.clone().addScaledVector(dir, 0.8), new THREE.Vector3(0, 0.5, 0), 0.4, 0.25, 0.8, 0xffffff, 0.4);
         break;
@@ -541,81 +555,60 @@ export class Game {
     if (this.car && this.car.pos.distanceTo(p) < 0.5) { /* player's own car exploded */ this.exitCar(true); this.player.damage(80); }
   }
 
-  // ---------- wanted level ----------
-  witnessed(pos: THREE.Vector3, exclude?: NPC) {
-    for (const p of this.peds) if (p !== exclude && p.mode !== 'down' && p.pos.distanceTo(pos) < 28) return true;
-    for (const c of this.police) if (c.v.pos.distanceTo(pos) < 50) return true;
-    return false;
+  // ---------- wanted level (see law.ts) ----------
+  addHeat(n: number, why: string, force = false) { this.law.crime(why, n, this.focus, force); }
+  clearHeat(msg = 'Heat is off') { this.law.clear(msg); }
+
+  // ---------- weapons ----------
+  cycleWeapon() {
+    const order: Game['weapon'][] = ['fists', 'knuckles', 'bat', 'revolver'];
+    const have = order.filter((w) => w === 'fists' || this.inv[w]);
+    this.weapon = have[(have.indexOf(this.weapon) + 1) % have.length];
+    this.hud.showToast({ fists: 'Fists', knuckles: 'Brass knuckles', bat: 'Bat', revolver: `.38 revolver (${this.inv.ammo ? this.inv.ammo * 24 : 0} rounds)` }[this.weapon], 1.2);
   }
-  addHeat(n: number, why: string, force = false) {
-    if (!force && !this.witnessed(this.player.pos)) return;
-    if (this.heatCd > 0 && this.stars > 0) { this.seenT = 0; return; }
-    const before = this.stars;
-    this.stars = Math.min(5, this.stars + n); this.seenT = 0; this.heatCd = 4;
-    if (this.stars > before) this.hud.showToast(`${why}: police are looking for you`, 2.5);
+  muzzle(p: THREE.Vector3) {
+    const m = new THREE.Mesh(new THREE.SphereGeometry(0.12, 6, 4), new THREE.MeshBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0.9 }));
+    m.position.copy(p); this.scene.add(m); this.flashes.push({ m, t: 0.06 });
   }
-  clearHeat(msg = 'Heat is off') {
-    if (this.stars === 0) return;
-    this.stars = 0; this.searching = false; this.hud.showToast(msg, 2);
-    for (const c of this.police) { c.v.sirenOn = false; c.v.driver = 'ai'; c.v.traffic = { loop: this.city.trafficLoops[0], idx: 0 }; c.v.police = true; }
-    this.police = [];
-  }
-  private updatePolice(dt: number) {
-    const target = this.car ? this.car.pos : this.player.pos;
-    const tvel = this.car ? new THREE.Vector3().copy(this.car.body.linvel() as any) : this.player.vel.clone();
-    // despawn idle police far away
-    for (const v of [...this.vehicles]) if (v.police && v.driver === 'ai' && !this.police.find((p) => p.v === v) && v.pos.distanceTo(target) > 160) { v.dispose(this.scene); this.vehicles.splice(this.vehicles.indexOf(v), 1); }
-    if (this.stars <= 0) return;
-    const want = Math.min(4, this.stars + (this.stars >= 3 ? 1 : 0));
-    if (this.police.length < want) this.spawnPolice(target);
-    let seen = false;
-    for (const c of [...this.police]) {
-      const v = c.v;
-      if (v.exploded || v.engine <= 0) { this.police.splice(this.police.indexOf(c), 1); continue; }
-      v.sirenOn = true; v.driver = 'ai';
-      drivePursuit(v, target, tvel, dt, c.stuck);
-      const d = v.pos.distanceTo(target);
-      if (d < 55) {
-        const dir = target.clone().sub(v.pos).normalize();
-        const hit = this.phys.world.castRay(new RAPIER.Ray({ x: v.pos.x, y: v.pos.y + 1, z: v.pos.z }, dir), d, true, undefined, groups(0xffff, G_STATIC));
-        if (!hit || hit.timeOfImpact > d - 1) seen = true;
+  private shoot() {
+    if (this.shotCd > 0) return;
+    if (!this.inv.ammo) { this.hud.showToast('Out of ammo — Rizzo sells .38 rounds', 1.6); this.weapon = 'fists'; return; }
+    this.shotCd = 0.45;
+    this.ammoShots = (this.ammoShots ?? 0) + 1; if (this.ammoShots >= 24) { this.ammoShots = 0; this.inv.ammo--; }
+    const cam = this.cam.camera;
+    const dir = new THREE.Vector3(0, 0, -1).applyQuaternion(cam.quaternion);
+    const from = cam.position.clone();
+    this.audio.gunshot(0);
+    this.muzzle(this.player.pos.clone().add(new THREE.Vector3(Math.sin(this.player.yaw) * 0.6, 1.35, Math.cos(this.player.yaw) * 0.6)));
+    this.cam.addShake(0.12);
+    // world hit distance (walls stop bullets)
+    const hit = this.phys.world.castRay(new RAPIER.Ray(from, dir), 120, true, undefined, groups(0xffff, G_STATIC | G_CAR));
+    const maxD = hit ? hit.timeOfImpact : 120;
+    let best: NPC | null = null, bd = maxD;
+    for (const p of [...this.peds, ...this.story, ...this.law.cops.map((c) => c.npc)]) {
+      if (p.mode === 'down') continue;
+      for (const h of [1.1, 1.55]) {
+        const c = p.pos.clone().add(new THREE.Vector3(0, h, 0));
+        const t = c.clone().sub(from).dot(dir); if (t < 0 || t > bd) continue;
+        const dist = from.clone().addScaledVector(dir, t).distanceTo(c);
+        if (dist < (h > 1.4 ? 0.22 : 0.35)) { bd = t; best = p; }
       }
-      if (d > 220) { v.dispose(this.scene); this.vehicles.splice(this.vehicles.indexOf(v), 1); this.police.splice(this.police.indexOf(c), 1); }
     }
-    if (seen) this.seenT = 0; else this.seenT += dt;
-    this.searching = this.seenT > 2;
-    if (this.seenT > 10 + this.stars * 4) this.clearHeat('You lost them');
-    // busted: stopped next to a police car
-    let close = false;
-    for (const c of this.police) { if (c.v.pos.distanceTo(target) < (this.car ? 5.5 : 4.5) && Math.abs(c.v.speed) < 2.5) close = true; }
-    const slow = this.car ? Math.abs(this.car.speed) < 1.2 : Math.hypot(this.player.vel.x, this.player.vel.z) < 1.5;
-    if (close && slow) { this.bustT += dt; if (this.bustT > 2.5) this.busted(); } else this.bustT = Math.max(0, this.bustT - dt);
-  }
-  private spawnPolice(target: THREE.Vector3) {
-    // pick a lane point 70-120 m away, preferably out of sight
-    const cands: { p: THREE.Vector3; dir: THREE.Vector3 }[] = [];
-    for (const loop of this.city.trafficLoops) for (let i = 0; i < loop.length; i++) {
-      const a = loop[i], b = loop[(i + 1) % loop.length];
-      for (let t = 0.2; t < 0.9; t += 0.2) { const p = a.clone().lerp(b, t); const d = p.distanceTo(target); if (d > 60 && d < 120) cands.push({ p, dir: b.clone().sub(a).normalize() }); }
+    const shotAt = from.clone().addScaledVector(dir, bd);
+    if (best) {
+      best.hit(h2(best, from, dir) ? 120 : 55, this.player.pos);
+      for (let i = 0; i < 6; i++) this.dust.emit(shotAt, new THREE.Vector3((Math.random() - 0.5) * 2, Math.random() * 1.5, (Math.random() - 0.5) * 2), 0.6, 0.12, 0.5, 0x7a0a0a, 0.8);
+      if (best.mode === 'down') this.missions.onNpcDown(best);
+      if (best.role === 'cop') this.law.raise(2, 'Shooting a cop');
+      else if (best.role === 'civilian') this.law.crime('Shooting', 2, shotAt, true, best);
+    } else {
+      if (hit) for (let i = 0; i < 4; i++) this.dust.emit(shotAt, new THREE.Vector3((Math.random() - 0.5), Math.random(), (Math.random() - 0.5)), 0.5, 0.1, 0.5, 0xb8b0a0, 0.6);
+      this.law.crime('Gunfire', 1, this.player.pos);
     }
-    if (!cands.length) return;
-    const c = cands[Math.floor(Math.random() * cands.length)];
-    const v = this.spawnVehicle('patrol', c.p, Math.atan2(c.dir.x, c.dir.z), 0x121316, 1);
-    v.police = true; v.driver = 'ai';
-    const driver = this.addDriverDummy(v);
-    (driver.children[0] as THREE.Mesh).material = new THREE.MeshStandardMaterial({ color: 0x1b2240 });
-    this.police.push({ v, stuck: { t: 0, rev: 0 }, driver });
+    this.peds.forEach((o) => { if (o.pos.distanceTo(this.player.pos) < 45) o.flee(this.player.pos, 8); });
+    void h2;
   }
-  private busted() {
-    this.bustT = 0;
-    const fine = Math.max(20, Math.floor(this.cash * 0.1));
-    this.cash = Math.max(0, this.cash - fine);
-    if (this.car) this.exitCar(true);
-    this.missions.fail('You were pinched by the police');
-    this.clearHeat('');
-    this.hud.showBanner('PINCHED', `The desk sergeant took $${fine} to "lose the paperwork".`, 3);
-    this.player.teleport(this.city.pois.garage.pos.clone().add(new THREE.Vector3(0, 0.2, -2)));
-  }
+  private ammoShots?: number;
 
   private onDeath() {
     this.state = 'dead'; this.deadT = 4;
@@ -767,8 +760,11 @@ export class Game {
     b.push({ x: P.pumpA.pos.x, z: P.pumpA.pos.z, color: '#e8a33c', kind: 'square', label: labels ? 'Halo Gasoline' : undefined });
     b.push({ x: P.chop.pos.x, z: P.chop.pos.z, color: '#b5651d', kind: 'square', label: labels ? 'Chop shop' : undefined });
     b.push({ x: P.garage.pos.x, z: P.garage.pos.z, color: '#7fbf5f', kind: 'square', label: labels ? 'Valli Motors (save)' : undefined });
-    for (const c of this.police) b.push({ x: c.v.pos.x, z: c.v.pos.z, color: Math.sin(performance.now() * 0.01) > 0 ? '#ff3333' : '#3366ff', label: labels ? 'Police' : undefined });
-    const icon: Record<string, [string, string]> = { bakery: ['#e0b070', 'Forno Valli (bakery)'], clothing: ['#9b7bd1', 'Sartoria Bellini (clothes)'], club: ['#c0485a', 'Club Corallo'], diner: ['#e07a50', 'Lucky Star Diner'], general: ['#8ac07a', 'Greco Grocery'], gunshop: ['#8a8a8a', 'Rizzo Sporting Goods'], barber: ['#5ab0a0', 'Barbiere Totò'], dealer: ['#d0c060', 'Moretti Motor Sales'], driveIn: ['#ff8a5a', 'Starlite Burgers'], cinema: ['#d05ad0', 'Bijou Theatre'], apartment: ['#ffffff', 'Your flat (save / sleep)'], church: ['#e8e2d6', 'Santa Lucella'] };
+    const flash = Math.sin(performance.now() * 0.01) > 0 ? '#ff3333' : '#3366ff';
+    for (const c of this.law.cars) b.push({ x: c.v.pos.x, z: c.v.pos.z, color: flash, label: labels ? 'Police' : undefined });
+    for (const c of this.law.cops) if (c.npc.mode !== 'down') b.push({ x: c.npc.pos.x, z: c.npc.pos.z, color: '#5a7aff', label: labels ? 'Patrolman' : undefined });
+    if (this.law.stars > 0 && this.law.searching) b.push({ x: this.law.lastSeen.x, z: this.law.lastSeen.z, color: 'rgba(80,120,255,0.18)', kind: 'circle', r: this.law.radius });
+    const icon: Record<string, [string, string]> = { bakery: ['#e0b070', 'Forno Valli (bakery)'], clothing: ['#9b7bd1', 'Sartoria Bellini (clothes)'], club: ['#c0485a', 'Club Corallo'], diner: ['#e07a50', 'Lucky Star Diner'], general: ['#8ac07a', 'Greco Grocery'], gunshop: ['#8a8a8a', 'Rizzo Sporting Goods'], barber: ['#5ab0a0', 'Barbiere Totò'], dealer: ['#d0c060', 'Moretti Motor Sales'], driveIn: ['#ff8a5a', 'Starlite Burgers'], cinema: ['#d05ad0', 'Bijou Theatre'], apartment: ['#ffffff', 'Your flat (save / sleep)'], precinct: ['#5a7aff', '12th Precinct'], church: ['#e8e2d6', 'Santa Lucella'] };
     for (const r of this.interiors.rooms) { const ic = icon[r.spec.kind]; if (!ic) continue; const d = new THREE.Vector3(0, 0, -1.5).applyAxisAngle(new THREE.Vector3(0, 1, 0), r.spec.rotY).add(r.spec.origin); b.push({ x: d.x, z: d.z, color: ic[0], kind: 'square', label: labels ? ic[1] : undefined }); }
     b.push(...this.missions.blips(labels));
     return b;
@@ -788,5 +784,6 @@ export class Game {
   }
 }
 
+function h2(n: NPC, from: THREE.Vector3, dir: THREE.Vector3) { const c = n.pos.clone().add(new THREE.Vector3(0, 1.62, 0)); const t = c.clone().sub(from).dot(dir); return from.clone().addScaledVector(dir, t).distanceTo(c) < 0.16; }
 // keep tree-shaking honest for groups used only in some builds
 void G_NPC; void G_PLAYER;

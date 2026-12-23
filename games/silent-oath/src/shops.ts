@@ -72,6 +72,13 @@ export function openVenue(g: Game, kind: string, room: Room | null) {
         { label: `Light a candle — donate ${money(1)}`, disabled: !can(1), act: () => { pay(1); g.player.health = Math.min(100, g.player.health + 25); g.hud.showToast('You feel lighter (+25 health)', 2.5); } },
         { label: g.stars > 0 ? 'Ask Father Amato to hide you (clears the heat)' : 'Make confession', act: () => { if (g.stars > 0) g.clearHeat('Father Amato hides you in the sacristy'); else g.hud.say('Father Amato', 'Go in peace, Renzo. And maybe go to Mass once in a while.'); g.closeShop(); } },
       ]);
+    case 'precinct': {
+      say('Sgt. Halloran', ['Something I can do for you, citizen?', 'You again. Wipe your feet.', 'If you\'re here to confess, the line forms behind nobody.']);
+      const fine = Math.max(10, g.stars * 25);
+      return g.openShop(name, 'The 12th Precinct. Busted? You walk out of here.', [
+        { label: g.stars > 0 ? `Pay your fines and walk out clean — ${money(fine)} (clears the heat)` : 'Ask about the neighbourhood', disabled: g.stars > 0 && !can(fine), act: () => { if (g.stars > 0) { pay(fine); g.clearHeat('The sergeant tears up the report'); g.closeShop(); } else g.hud.say('Sgt. Halloran', 'Quiet week. Which makes me nervous.'); } },
+      ]);
+    }
     case 'dealer': return dealerMenu(g, name);
     default:
       return;

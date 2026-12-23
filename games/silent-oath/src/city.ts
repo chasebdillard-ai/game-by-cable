@@ -228,6 +228,7 @@ export function buildCity(phys: Physics, quality: number): CityData {
   venue(95, 25, 'e', 'dealer', 'Moretti Motor Sales', { mat: 3 });
   venue(-25, 94, 's', 'driveIn', 'Starlite Burgers', { mat: 2, tint: new THREE.Color(0xf0e6d6) });
   venue(-110 + 14, -62, 'e', 'cinema', 'Bijou Theatre', { mat: 3, floors: 4 });
+  venue(0, -95, 'n', 'precinct', '12th Precinct', { mat: 1, floors: 3, tint: new THREE.Color(0xb8b4aa) });
   venue(-85, 94, 's', 'apartment', undefined, { mat: 1, floors: 4 });
   venue(-60, -95, 'n', 'home', undefined); venue(60, -95, 'n', 'home', undefined); venue(-122, 0, 'e', 'home', undefined); venue(88, 80, 'e', 'home', undefined);
   const interiors: InteriorSpec[] = [];

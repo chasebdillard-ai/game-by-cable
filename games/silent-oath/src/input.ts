@@ -6,9 +6,9 @@ export type PadStyle = 'xbox' | 'playstation' | 'generic';
 
 export type Button =
   | 'jump' | 'sprint' | 'enter' | 'interact' | 'attack' | 'aim' | 'camera' | 'map' | 'pause'
-  | 'handbrake' | 'horn' | 'radio' | 'lookBack';
+  | 'handbrake' | 'horn' | 'radio' | 'lookBack' | 'weapon';
 
-const BUTTONS: Button[] = ['jump', 'sprint', 'enter', 'interact', 'attack', 'aim', 'camera', 'map', 'pause', 'handbrake', 'horn', 'radio', 'lookBack'];
+const BUTTONS: Button[] = ['jump', 'sprint', 'enter', 'interact', 'attack', 'aim', 'camera', 'map', 'pause', 'handbrake', 'horn', 'radio', 'lookBack', 'weapon'];
 
 export class Input {
   device: Device = 'kbm';
@@ -98,6 +98,7 @@ export class Input {
       case 'KeyH': return 'horn';
       case 'Period': return 'radio';
       case 'KeyQ': return 'aim';
+      case 'Tab': case 'KeyR': return 'weapon';
     }
     return null;
   }
@@ -230,7 +231,7 @@ export class Input {
       const curve = (x: number) => Math.sign(x) * x * x;
       lx += curve(glx) * this.stickSens * dt; ly += curve(gly) * this.stickSens * dt * 0.8;
       thr = Math.max(thr, v(7)); brk = Math.max(brk, v(6));
-      const map: [number, Button][] = [[0, 'sprint'], [2, 'jump'], [3, 'enter'], [1, 'interact'], [7, 'attack'], [6, 'aim'], [11, 'camera'], [8, 'map'], [9, 'pause'], [10, 'horn'], [15, 'radio'], [5, 'lookBack']];
+      const map: [number, Button][] = [[0, 'sprint'], [2, 'jump'], [3, 'enter'], [1, 'interact'], [7, 'attack'], [6, 'aim'], [11, 'camera'], [8, 'map'], [9, 'pause'], [10, 'horn'], [15, 'radio'], [5, 'lookBack'], [4, 'weapon']];
       for (const [i, name] of map) {
         if (b[i]) held[name] = true;
         if (b[i] && !this.prevPad[i]) this.pressed.add(name);
@@ -263,17 +264,17 @@ export class Input {
 
   glyph(b: Button): string {
     if (this.device === 'touch') {
-      const t: Partial<Record<Button, string>> = { enter: 'ENTER', interact: 'USE', attack: 'PUNCH', jump: 'JUMP', horn: 'HORN' };
+      const t: Partial<Record<Button, string>> = { enter: 'ENTER', interact: 'USE', attack: 'PUNCH', jump: 'JUMP', horn: 'HORN', weapon: 'WPN' };
       return t[b] || b.toUpperCase();
     }
     if (this.device === 'gamepad') {
       const ps = this.padStyle === 'playstation';
       const g: Partial<Record<Button, string>> = ps
-        ? { jump: '□', sprint: '✕', enter: '△', interact: '○', attack: 'R2', aim: 'L2', camera: 'R3', map: 'Share', pause: 'Options', handbrake: '✕', horn: 'L3' }
-        : { jump: 'X', sprint: 'A', enter: 'Y', interact: 'B', attack: 'RT', aim: 'LT', camera: 'R3', map: 'View', pause: 'Menu', handbrake: 'A', horn: 'L3' };
+        ? { jump: '□', sprint: '✕', enter: '△', interact: '○', attack: 'R2', aim: 'L2', camera: 'R3', map: 'Share', pause: 'Options', handbrake: '✕', horn: 'L3', weapon: 'L1' }
+        : { jump: 'X', sprint: 'A', enter: 'Y', interact: 'B', attack: 'RT', aim: 'LT', camera: 'R3', map: 'View', pause: 'Menu', handbrake: 'A', horn: 'L3', weapon: 'LB' };
       return g[b] || b;
     }
-    const kb: Partial<Record<Button, string>> = { jump: 'Space', sprint: 'Shift', enter: 'F', interact: 'E', attack: 'Left click', aim: 'Right click', camera: 'V', map: 'M', pause: 'Esc', handbrake: 'Space', horn: 'H' };
+    const kb: Partial<Record<Button, string>> = { jump: 'Space', sprint: 'Shift', enter: 'F', interact: 'E', attack: 'Left click', aim: 'Right click', camera: 'V', map: 'M', pause: 'Esc', handbrake: 'Space', horn: 'H', weapon: 'Tab / R' };
     return kb[b] || b;
   }
 }

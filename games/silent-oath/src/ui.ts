@@ -3,7 +3,7 @@ import type { MapRect } from './city';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 
-export interface Blip { x: number; z: number; color: string; kind?: 'dot' | 'square' | 'star' | 'mission'; label?: string }
+export interface Blip { x: number; z: number; color: string; kind?: 'dot' | 'square' | 'star' | 'mission' | 'circle'; label?: string; r?: number }
 
 export class HUD {
   el = $('hud');
@@ -72,6 +72,7 @@ export class HUD {
     // blips
     for (const bl of blips) {
       const x = (bl.x - px) * s, y = (bl.z - pz) * s;
+      if (bl.kind === 'circle') { g.save(); g.fillStyle = bl.color; g.strokeStyle = 'rgba(120,150,255,0.7)'; g.lineWidth = 1.5 / zoom; g.beginPath(); g.arc(x, y, (bl.r || 40) * s, 0, Math.PI * 2); g.fill(); g.stroke(); g.restore(); continue; }
       const r = Math.hypot(x, y); const maxR = W / 2 / zoom - 6;
       let bx = x, by = y; if (r > maxR) { bx = (x / r) * maxR; by = (y / r) * maxR; }
       g.save(); g.translate(bx, by); g.rotate(-heading);
@@ -100,7 +101,7 @@ export class HUD {
     g.drawImage(this.mapImg, ox, oy, this.mapImg.width * sc, this.mapImg.height * sc);
     const toC = (x: number, z: number) => [ox + (x - b.x0) * this.mapScale * sc, oy + (z - b.z0) * this.mapScale * sc];
     g.font = 'bold 13px sans-serif'; g.textAlign = 'left';
-    for (const bl of blips) { const [x, y] = toC(bl.x, bl.z); g.fillStyle = bl.color; g.beginPath(); g.arc(x, y, 7, 0, 7); g.fill(); g.strokeStyle = '#000'; g.stroke(); if (bl.label) { g.fillStyle = '#fff'; g.fillText(bl.label, x + 10, y + 4); } }
+    for (const bl of blips) { const [x, y] = toC(bl.x, bl.z); if (bl.kind === 'circle') { g.fillStyle = bl.color; g.beginPath(); g.arc(x, y, (bl.r || 40) * this.mapScale * sc, 0, 7); g.fill(); g.strokeStyle = 'rgba(120,150,255,0.8)'; g.lineWidth = 2; g.stroke(); g.lineWidth = 1; continue; } g.fillStyle = bl.color; g.beginPath(); g.arc(x, y, 7, 0, 7); g.fill(); g.strokeStyle = '#000'; g.stroke(); if (bl.label) { g.fillStyle = '#fff'; g.fillText(bl.label, x + 10, y + 4); } }
     const [x, y] = toC(px, pz); g.fillStyle = '#fff'; g.beginPath(); g.arc(x, y, 8, 0, 7); g.fill(); g.strokeStyle = '#d9b46a'; g.lineWidth = 3; g.stroke();
     g.fillStyle = '#d9b46a'; g.font = 'bold 20px Georgia'; g.fillText('Little Calabria · Porto Vero', 20, 34);
   }

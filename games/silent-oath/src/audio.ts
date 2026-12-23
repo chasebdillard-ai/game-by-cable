@@ -71,6 +71,18 @@ export class Audio {
     this.burst(3000, 1.2, 0.25, 0.2 + s * 0.4, 'bandpass');
   }
 
+  /** Gunshot: a sharp crack plus a low boom and a street-echo tail; quieter and duller with distance (m). */
+  gunshot(dist = 0) {
+    const c = this.ctx; if (!c) return;
+    const att = 1 / (1 + dist * 0.06), dull = Math.max(600, 6000 - dist * 90);
+    this.burst(dull, 0.7, 0.07, 1.3 * att, 'lowpass');
+    this.burst(160, 0.8, 0.35, 1.0 * att, 'lowpass');
+    const o = c.createOscillator(); const g = c.createGain(); const t = c.currentTime;
+    o.type = 'square'; o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(38, t + 0.12);
+    g.gain.setValueAtTime(0.5 * att, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.14); o.connect(g).connect(this.sfx); o.start(t); o.stop(t + 0.16);
+    setTimeout(() => this.burst(Math.min(dull, 1400), 0.5, 0.6, 0.22 * att, 'lowpass'), 90 + dist * 2);
+  }
+
   explosion() { if (!this.ctx) return; this.burst(120, 0.5, 2.2, 1.6, 'lowpass'); this.burst(800, 0.5, 0.8, 0.6, 'lowpass'); }
 
   thunder(strength: number) {
