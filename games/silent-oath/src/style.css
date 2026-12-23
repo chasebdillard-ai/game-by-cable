@@ -84,7 +84,7 @@ kbd{display:inline-block;min-width:22px;padding:1px 6px;border-radius:5px;backgr
 #touch button.on{background:rgba(217,180,106,.55);border-color:var(--amber)}
 #touch button.big{width:84px;height:84px;font-size:13px}
 #touch button.mid{width:70px;height:70px}
-#t-top{position:absolute;top:calc(8px + var(--sat));right:calc(170px + var(--sar));display:flex;gap:8px}
+#t-top{position:absolute;top:calc(8px + var(--sat));left:calc(10px + var(--sal));display:flex;gap:8px}
 #t-top button{width:48px!important;height:44px!important;border-radius:10px!important;font-size:11px!important}
 .t-cluster{position:absolute;right:calc(14px + var(--sar));bottom:calc(14px + var(--sab));width:230px;height:220px;pointer-events:none}
 .t-cluster button{position:absolute!important}
@@ -95,8 +95,8 @@ body.touch #hud-mapwrap{left:auto;right:calc(16px + var(--sar));top:calc(110px +
 body.touch #minimap{width:110px;height:110px}
 body.touch #hud-car{right:auto;left:50%;transform:translateX(-50%);bottom:calc(10px + var(--sab));padding:6px 12px;min-width:130px}
 body.touch #hud-speed b{font-size:24px}
-body.touch #hud-objective{font-size:13px;max-width:48vw}
-body.touch #hud-dialog{bottom:calc(30% + var(--sab));font-size:14px}
+body.touch #hud-objective{font-size:13px;max-width:44vw;padding:6px 10px}
+body.touch #hud-dialog{bottom:calc(30% + var(--sab));font-size:13px;max-width:52vw;padding:8px 12px}
 body.touch #hud-prompt{bottom:calc(34% + var(--sab))}
 /* map */
 #bigmap{flex-direction:column;gap:10px}

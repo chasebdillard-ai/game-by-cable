@@ -77,10 +77,28 @@ export class CharacterModel {
     const pinch = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.03, 0.05), mat); pinch.position.set(0, 0.135, 0);
     hat.add(brim, crown, band, pinch);
     hat.traverse((o) => { if ((o as THREE.Mesh).isMesh) (o as THREE.Mesh).castShadow = true; });
-    // attach in world-ish units: the head bone carries the model scale, so undo it
-    const s = 1 / this.model.scale.x;
-    hat.scale.setScalar(s * 1.05);
-    hat.position.set(0, 0.3 * s, 0.0);
+    // Place the hat on the crown of the head: measure the posed mesh, then express that point
+    // in the head bone's space so it follows the head through every animation.
+    this.root.updateMatrixWorld(true);
+    const head = this.head!;
+    const hp = head.getWorldPosition(new THREE.Vector3());
+    const box = new THREE.Box3();
+    const v = new THREE.Vector3();
+    this.model.traverse((o) => {
+      const sm = o as THREE.SkinnedMesh;
+      if (!sm.isSkinnedMesh) return;
+      const pos = sm.geometry.getAttribute('position');
+      for (let i = 0; i < pos.count; i += 3) { sm.getVertexPosition(i, v); v.applyMatrix4(sm.matrixWorld); if (Math.abs(v.x - hp.x) < 0.25 && Math.abs(v.z - hp.z) < 0.25 && v.y > hp.y - 0.05) box.expandByPoint(v); }
+    });
+    const top = box.isEmpty() ? hp.y + 0.2 : box.max.y;
+    const headW = box.isEmpty() ? 0.36 : Math.max(box.max.x - box.min.x, box.max.z - box.min.z);
+    const crownP = new THREE.Vector3(hp.x, top - 0.07 * (headW / 0.36), hp.z);
+    const ws = head.getWorldScale(new THREE.Vector3());
+    const local = head.worldToLocal(crownP.clone());
+    hat.position.copy(local);
+    const hq = head.getWorldQuaternion(new THREE.Quaternion()).invert();
+    hat.quaternion.copy(hq.multiply(this.root.getWorldQuaternion(new THREE.Quaternion())));
+    hat.scale.setScalar((headW / 0.36) / ws.x);
     this.head!.add(hat);
     this.hat = hat;
   }

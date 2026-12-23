@@ -26,6 +26,7 @@ export class Environment {
   private lampPool: THREE.InstancedMesh | null = null;
   private glow: THREE.InstancedMesh | null = null;
   shadowSize: number;
+  veilMat: THREE.ShaderMaterial; veil: THREE.Mesh;
   useEnvMap: boolean;
   // weather couplings
   overcast = 0; fogDensity = 0.0025; lightning = 0;
@@ -34,8 +35,27 @@ export class Environment {
     this.pmrem = new THREE.PMREMGenerator(renderer);
     this.sky.scale.setScalar(4500);
     const u = this.sky.material.uniforms;
-    u.turbidity.value = 4; u.rayleigh.value = 1.6; u.mieCoefficient.value = 0.006; u.mieDirectionalG.value = 0.85;
+    u.rayleigh.value = 1.6; u.mieCoefficient.value = 0.012; u.mieDirectionalG.value = 0.85;
     scene.add(this.sky);
+    // Overcast veil: a dome just inside the sky that fades the clear Preetham sky to a flat grey
+    // ceiling as cloud cover builds, so rainy days never show a blue sky.
+    this.veilMat = new THREE.ShaderMaterial({
+      uniforms: { uColor: { value: new THREE.Color(0x8a9098) }, uAmt: { value: 0 }, uHorizon: { value: new THREE.Color(0x9aa2aa) } },
+      vertexShader: 'varying vec3 vDir; void main(){ vDir = normalize(position); vec4 p = projectionMatrix * modelViewMatrix * vec4(position,1.0); gl_Position = p.xyww; }',
+      fragmentShader: `uniform vec3 uColor; uniform vec3 uHorizon; uniform float uAmt; varying vec3 vDir;
+        float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233))) * 43758.5453); }
+        float n(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
+        void main(){ float y = clamp(vDir.y, 0.0, 1.0);
+          vec2 uv = vDir.xz / max(0.08, vDir.y) * 1.5;
+          float c = n(uv) * 0.5 + n(uv * 2.7) * 0.3 + n(uv * 6.1) * 0.2;
+          vec3 col = mix(uHorizon, uColor, smoothstep(0.0, 0.5, y)) * (0.86 + 0.22 * c);
+          float a = uAmt * mix(1.0, 0.92 + 0.08 * c, step(0.001, y));
+          if (vDir.y < 0.0) a = uAmt; gl_FragColor = vec4(col, clamp(a, 0.0, 1.0)); }`,
+      side: THREE.BackSide, transparent: true, depthWrite: false, fog: false,
+    });
+    const veil = new THREE.Mesh(new THREE.SphereGeometry(4000, 32, 16), this.veilMat);
+    veil.renderOrder = -1; veil.frustumCulled = false; this.veil = veil;
+    scene.add(veil);
     this.shadowSize = [0, 1024, 2048, 4096][quality];
     this.useEnvMap = quality >= 1;
     this.sun.castShadow = quality >= 1;
@@ -66,6 +86,7 @@ export class Environment {
     this.lampPool.frustumCulled = false; this.glow.frustumCulled = false;
     scene.add(this.lampPool, this.glow);
     this.skyScene.add(new THREE.Mesh(new THREE.SphereGeometry(10, 16, 8), this.sky.material));
+    this.skyScene.add(new THREE.Mesh(new THREE.SphereGeometry(9, 16, 8), this.veilMat));
   }
 
   get clockString() {
@@ -87,9 +108,8 @@ export class Environment {
     this.dusk = Math.max(0, 1 - Math.abs(sunUp - 0.03) / 0.16);
     const u = this.sky.material.uniforms;
     u.sunPosition.value.copy(this.sunDir).multiplyScalar(4000);
-    u.turbidity.value = 3 + this.overcast * 14;
     u.rayleigh.value = 1.4 + this.overcast * 1.6 - this.night * 0.8;
-    u.mieCoefficient.value = 0.005 + this.overcast * 0.02;
+    u.mieCoefficient.value = (0.005 + this.overcast * 0.02) * (1.5 + this.overcast * 7);
     // lights
     const oc = this.overcast;
     const day = 1 - this.night;
@@ -117,9 +137,17 @@ export class Environment {
     const fog = this.scene.fog as THREE.FogExp2;
     fog.color.copy(this.fogColor).lerp(new THREE.Color(1, 1, 1), this.lightning * 0.4);
     fog.density = this.fogDensity;
+    // sky: Preetham clouds thicken with overcast; the veil takes over beyond ~50% cover
+    u.cloudCoverage.value = 0.25 + oc * 0.75; u.cloudDensity.value = 0.4 + oc * 0.6;
+    const vu = this.veilMat.uniforms;
+    vu.uAmt.value = THREE.MathUtils.smoothstep(oc, 0.35, 0.95) * 0.97 + (1 - THREE.MathUtils.smoothstep(this.fogDensity, 0.004, 0.03)) * 0 + THREE.MathUtils.smoothstep(this.fogDensity, 0.006, 0.03) * 0.5;
+    vu.uAmt.value = Math.min(1, vu.uAmt.value);
+    const skyLum = (0.18 + 0.82 * day) * (1 - this.night * 0.92);
+    vu.uColor.value.setRGB(0.55, 0.58, 0.62).multiplyScalar(skyLum).lerp(new THREE.Color(1, 1, 1), this.lightning * 0.5);
+    vu.uHorizon.value.copy(this.fogColor);
+    this.veil.position.copy(camera.position);
     this.renderer.toneMappingExposure = 0.9 + this.night * 0.25 - oc * 0.05;
     // sky visibility under heavy overcast/fog: dim sky dome toward fog colour
-    (this.sky.material as THREE.ShaderMaterial).uniforms.up.value.set(0, 1, 0);
     // street lamps & windows come on at dusk
     const lampsOn = THREE.MathUtils.smoothstep(this.night + oc * 0.35 + this.dusk * 0.4, 0.35, 0.65);
     this.city.lampGlassMat.emissiveIntensity = lampsOn * 3.5;

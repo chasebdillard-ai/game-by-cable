@@ -63,6 +63,18 @@ games/silent-oath/
 
 - 2026-12-22: Repo created. GDD v1.0 complete (6 acts, 70 main missions = 24.0 h, 4 endings; Phase 1 vertical slice = Little Calabria district with ~50 agent-ready tasks in the roadmap section). Game by Cable landing page with a Silent Oath "in development" hero is deployed to the `game` Worker. No game code yet. Next step: the Phase 1 vertical slice per the GDD roadmap.
 
+## Owner backlog (added 2026-12-23; land in order after the current priorities, keep everything already in the GDD/Phase 1)
+
+Current build priorities, in order: (1) build runs clean on desktop + phone; (2) graphics pass; (3) 12+ drivable 1950s-style cars with breakdowns and repair at Valli Motors; (4) seamless enterable interiors; (5) law: wanted levels, police on foot and in cars, busted sequence, witnesses, line-of-sight evasion; (6) docs and site hero. Then, in this order:
+
+- **Realistic audio and movement:** surface-aware footsteps and tire sounds (gravel, dirt, grass, wet asphalt, wood, tile); tire dust/mud/splash particles; tracks on dirt and gravel; better character animation (walk/run/turn blending, car enter/exit). Generated or CC0 audio only, recorded in ASSETS.md.
+- **Weather you feel:** keep all 9 weather types, fuel, gas station, day/night. Snow: persistent footprints and tire tracks, NPCs switch to winter coats and hats in cold weather, visible tailpipe exhaust vapor and breath vapor. Weather ambient audio (wind, rain on roofs and cars, muffled snow) and handling (ice, wet traction). Snowplows drive the streets and can bury parked cars in a snowbank; the player shovels the car out (small interaction). Side-story seed: a plowed-in car is sometimes a deliberate threat from a rival.
+- **Fully open world:** after mission 1 the whole city is free roam; the main story is optional, at the player's pace.
+- **Side missions and hustles that pay cash:** odd jobs (e.g. fix a neighbour's sink, $30), deliveries, races, collections, robberies of stores, diners and fast-food counters (with a wanted level).
+- **Shops and venues:** clothing, general/grocery store, gun shop (weapons and ammo), diner, 1950s drive-in fast food (eating restores health), movie theater, gas station, barbershop (hairstyles), car dealership with haggling, buy-here-pay-here junk lot for cheap beaters.
+- **Adult content (17+):** street drug dealers selling a temporary buff; street prostitutes as a paid health/morale boost shown fade-to-black only. No nudity, no explicit sex.
+- **No children in gameplay.** Children may appear only in non-interactive cutscenes; never hittable, killable, or visible in free play.
+
 ## Conventions
 
 - Commit small and often with clear messages. Keep this file and the GDD in sync with decisions.

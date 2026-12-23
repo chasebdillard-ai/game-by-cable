@@ -66,6 +66,8 @@ export class Game {
   onPauseMenu: () => void = () => {};
   onShop: (title: string, sub: string, items: { label: string; disabled?: boolean; act: () => void }[]) => void = () => {};
   debugFrame = 0;
+  /** Test hook: force the camera to a pose (position, look target). */
+  dbgCam: { p: [number, number, number]; t: [number, number, number] } | null = null;
 
   async boot(progress: (p: number, msg: string) => void) {
     let texDone = 0, texTotal = 1;
@@ -270,6 +272,7 @@ export class Game {
     const focus = this.car ? this.car.pos : this.player ? this.player.pos : new THREE.Vector3();
     if (this.env) { this.env.update(this.state === 'playing' ? dt : 0, this.cam.camera, focus); this.weather.update(dt, this.cam.camera, innerHeight * this.r.pixelRatio); }
     if (this.smoke) { const wind = this.weather.windDir.clone().multiplyScalar(this.weather.cur.wind * 3); this.smoke.update(dt, innerHeight, 0.2, wind); this.fire.update(dt, innerHeight, 0.5); this.dust.update(dt, innerHeight, -0.3); }
+    if (this.dbgCam) { this.cam.camera.position.set(...this.dbgCam.p); this.cam.camera.lookAt(...this.dbgCam.t); this.cam.camera.updateMatrixWorld(); }
     this.r.render(this.scene, this.cam.camera, dt);
     this.debugFrame++;
   }
