@@ -45,9 +45,12 @@ export class Environment {
     this.sky.scale.setScalar(4500);
     const u = this.sky.material.uniforms;
     u.rayleigh.value = 1.6; u.mieCoefficient.value = 0.012; u.mieDirectionalG.value = 0.85;
-    // keep the analytic sky inside half-float range (the sun disc can overflow and poison bloom with inf/NaN)
+    // Soft-compress analytic sky radiance so dusk/horizon sun glow stays warm and rich without blinding bloom whiteout
     const sm = this.sky.material as THREE.ShaderMaterial;
-    sm.fragmentShader = sm.fragmentShader.replace('gl_FragColor = vec4( texColor, 1.0 );', 'gl_FragColor = vec4( min(texColor, vec3(24.0)), 1.0 );');
+    sm.fragmentShader = sm.fragmentShader.replace(
+      'gl_FragColor = vec4( texColor, 1.0 );',
+      'vec3 skyC = texColor / (vec3(1.0) + max(texColor, vec3(0.0)) * 0.42); gl_FragColor = vec4( min(skyC, vec3(1.38)), 1.0 );'
+    );
     scene.add(this.sky);
     // Overcast veil: a dome just inside the sky that fades the clear Preetham sky to a flat grey
     // ceiling as cloud cover builds, so rainy days never show a blue sky.
@@ -127,21 +130,21 @@ export class Environment {
     // effective cloud cover: precipitation or thick fog always means a grey sky
     const oc = Math.min(1, Math.max(this.overcast, this.precip * 0.98, THREE.MathUtils.smoothstep(this.fogDensity, 0.008, 0.03) * 0.9));
     const day = 1 - this.night;
-    const warm = new THREE.Color(1, 0.62, 0.38), white = new THREE.Color(1, 0.96, 0.9);
-    this.sun.color.copy(white).lerp(warm, this.dusk * 0.9);
-    const moonI = 0.22 * this.night;
-    this.sun.intensity = (3.2 * Math.max(0, sunUp) ** 0.35 * day) * (1 - oc * 0.9) + moonI;
-    // grey weather: a dim, desaturated, cooler sun with soft-to-no shadows
-    this.sun.color.lerp(new THREE.Color(0.74, 0.79, 0.88), oc * 0.85);
-    (this.sun.shadow as any).intensity = 1 - oc * 0.88;
-    if (this.night > 0.6) { this.sun.color.setRGB(0.55, 0.65, 1.0); }
-    this.hemi.intensity = (0.25 + 0.75 * day) * (0.75 + oc * 0.35) + this.lightning * 6;
-    this.hemi.color.setRGB(0.68 + 0.1 * day, 0.75 + 0.05 * day, 0.95).lerp(new THREE.Color(0.6, 0.66, 0.76), oc);
-    this.hemi.groundColor.setRGB(0.25, 0.22, 0.2).multiplyScalar(0.5 + day * 0.6);
-    if (this.night > 0.5) { this.hemi.color.setRGB(0.22, 0.28, 0.45); this.hemi.groundColor.setRGB(0.1, 0.08, 0.07); this.hemi.intensity = 0.55 + this.lightning * 6; }
+    const warm = new THREE.Color(1.0, 0.58, 0.32), white = new THREE.Color(1.0, 0.96, 0.89);
+    this.sun.color.copy(white).lerp(warm, this.dusk * 0.95);
+    const moonI = 0.34 * this.night;
+    // Keep directional lighting sculpted even under overcast/rain so architecture & cars keep crisp 3D relief
+    this.sun.intensity = (3.6 * Math.max(0.05, sunUp) ** 0.35 * day) * (1 - oc * 0.62) + moonI;
+    this.sun.color.lerp(new THREE.Color(0.76, 0.82, 0.92), oc * 0.68);
+    (this.sun.shadow as any).intensity = 1 - oc * 0.48;
+    if (this.night > 0.6) { this.sun.color.setRGB(0.50, 0.64, 1.0); }
+    this.hemi.intensity = (0.28 + 0.65 * day) * (0.72 + oc * 0.25) + this.lightning * 6;
+    this.hemi.color.setRGB(0.66 + 0.12 * day, 0.74 + 0.06 * day, 0.96).lerp(new THREE.Color(0.56, 0.63, 0.75), oc);
+    this.hemi.groundColor.setRGB(0.24, 0.20, 0.17).multiplyScalar(0.55 + day * 0.55);
+    if (this.night > 0.5) { this.hemi.color.setRGB(0.18, 0.26, 0.44); this.hemi.groundColor.setRGB(0.09, 0.07, 0.06); this.hemi.intensity = 0.5 + this.lightning * 6; }
     // shadow follows the focus point, sun direction (or moon opposite)
     const dir = this.night > 0.5 ? new THREE.Vector3(-this.sunDir.x, 0.6, -this.sunDir.z).normalize() : this.sunDir.clone();
-    if (dir.y < 0.12) dir.y = 0.12;
+    if (dir.y < 0.14) dir.y = 0.14;
     dir.normalize();
     // indoors: the room's own lamps take over
     const ind = this.indoor;
@@ -158,44 +161,61 @@ export class Environment {
     centre.copy(ls.applyMatrix4(lightRot));
     this.sun.position.copy(centre).addScaledVector(dir, 200);
     this.sun.target.position.copy(centre);
-    // fog
-    const dayFog = new THREE.Color(0x8a9aab).lerp(new THREE.Color(0xd9a27a), this.dusk * 0.6).lerp(new THREE.Color(0x9a9fa5), oc);
-    const nightFog = new THREE.Color(0x10141c).lerp(new THREE.Color(0x1b1d22), oc);
+    // fog: richer dusk gold & moody deep blue-charcoal night
+    const dayFog = new THREE.Color(0x889cb0).lerp(new THREE.Color(0xd99262), this.dusk * 0.72).lerp(new THREE.Color(0x7c8692), oc * 0.85);
+    const nightFog = new THREE.Color(0x0c111a).lerp(new THREE.Color(0x161b24), oc);
     this.fogColor.copy(dayFog).lerp(nightFog, this.night);
     const fog = this.scene.fog as THREE.FogExp2;
     fog.color.copy(this.fogColor).lerp(new THREE.Color(1, 1, 1), this.lightning * 0.4);
     fog.density = this.fogDensity * (1 - 0.85 * this.indoor);
-    // sky: Preetham clouds thicken with overcast; the veil takes over beyond ~50% cover
-    u.cloudCoverage.value = 0.25 + oc * 0.75; this.effOvercast = oc; u.cloudDensity.value = 0.4 + oc * 0.6;
+    // sky: Preetham clouds thicken with overcast; the veil blends gently without turning the sky to flat soup
+    u.cloudCoverage.value = 0.25 + oc * 0.72; this.effOvercast = oc; u.cloudDensity.value = 0.45 + oc * 0.55;
     const vu = this.veilMat.uniforms;
-    vu.uAmt.value = THREE.MathUtils.smoothstep(oc, 0.35, 0.95) * 0.97 + (1 - THREE.MathUtils.smoothstep(this.fogDensity, 0.004, 0.03)) * 0 + THREE.MathUtils.smoothstep(this.fogDensity, 0.006, 0.03) * 0.5;
-    vu.uAmt.value = Math.min(1, vu.uAmt.value);
-    const skyLum = (0.18 + 0.82 * day) * (1 - this.night * 0.92);
-    vu.uColor.value.setRGB(0.55, 0.58, 0.62).multiplyScalar(skyLum).lerp(new THREE.Color(1, 1, 1), this.lightning * 0.5);
+    vu.uAmt.value = THREE.MathUtils.smoothstep(oc, 0.42, 0.98) * 0.88 + THREE.MathUtils.smoothstep(this.fogDensity, 0.008, 0.03) * 0.45;
+    vu.uAmt.value = Math.min(0.95, vu.uAmt.value);
+    const skyLum = (0.22 + 0.78 * day) * (1 - this.night * 0.90);
+    vu.uColor.value.setRGB(0.46, 0.52, 0.60).lerp(new THREE.Color(0.75, 0.52, 0.36), this.dusk * 0.55).multiplyScalar(skyLum).lerp(new THREE.Color(1, 1, 1), this.lightning * 0.5);
     vu.uHorizon.value.copy(this.fogColor);
     this.veil.position.copy(camera.position);
-    this.renderer.toneMappingExposure = 0.78 + this.night * 0.35 + oc * 0.05;
-    // sky visibility under heavy overcast/fog: dim sky dome toward fog colour
-    // street lamps & windows come on at dusk
-    const lampsOn = THREE.MathUtils.smoothstep(this.night + oc * 0.35 + this.dusk * 0.4, 0.35, 0.65);
-    this.city.lampGlassMat.emissiveIntensity = lampsOn * 3.5;
-    this.city.litWindowMat.emissiveIntensity = THREE.MathUtils.smoothstep(this.night + oc * 0.2, 0.3, 0.8) * 1.6;
-    this.city.shopGlassMat.emissiveIntensity = lampsOn * 0.9;
-    this.city.roseMat.emissiveIntensity = lampsOn * 1.4;
-    for (const m of this.city.neonMats) m.emissiveIntensity = lampsOn * 0.9;
-    (this.lampPool!.material as THREE.MeshBasicMaterial).opacity = lampsOn * 0.55;
-    (this.glow!.material as THREE.MeshBasicMaterial).opacity = lampsOn * 0.9;
-    // nearest lamps get real lights
+    this.renderer.toneMappingExposure = 0.92 + this.night * 0.32 + this.dusk * 0.12 + oc * 0.04;
+    // street lamps, warm shop interiors & neon signs glow richly at dusk and in rain!
+    const lampsOn = THREE.MathUtils.smoothstep(this.night + oc * 0.38 + this.dusk * 0.55, 0.28, 0.62);
+    this.city.lampGlassMat.emissiveIntensity = lampsOn * 4.2;
+    this.city.litWindowMat.emissiveIntensity = THREE.MathUtils.smoothstep(this.night + oc * 0.25 + this.dusk * 0.35, 0.25, 0.75) * 2.2;
+    this.city.shopGlassMat.emissiveIntensity = lampsOn * 1.45;
+    this.city.roseMat.emissiveIntensity = lampsOn * 1.8;
+    for (const m of this.city.neonMats) m.emissiveIntensity = 0.2 + lampsOn * 1.85;
+    (this.lampPool!.material as THREE.MeshBasicMaterial).opacity = lampsOn * 0.68;
+    (this.glow!.material as THREE.MeshBasicMaterial).opacity = lampsOn * 1.0;
+    // nearest alive lamps get real lights
     if (lampsOn > 0.01) {
       const p = focus;
-      const sorted = this.city.lamps.map((l, i) => [l.distanceToSquared(p), i] as [number, number]).sort((a, b) => a[0] - b[0]);
+      const alive = this.city.lampAlive;
+      const sorted: [number, number][] = [];
+      for (let i = 0; i < this.city.lamps.length; i++) {
+        if (alive[i] === false) continue;
+        sorted.push([this.city.lamps[i].distanceToSquared(p), i]);
+      }
+      sorted.sort((a, b) => a[0] - b[0]);
       this.lampLights.forEach((L, k) => { const e = sorted[k]; if (!e) { L.intensity = 0; return; } const lp = this.city.lamps[e[1]]; L.position.set(lp.x, lp.y - 0.3, lp.z); L.intensity = lampsOn * 28; });
     } else this.lampLights.forEach((L) => (L.intensity = 0));
-    // glow sprites face the camera
+    // glow sprites face the camera; broken lamps collapse to zero scale
     if (lampsOn > 0.01) {
       const q = camera.quaternion; const m = new THREE.Matrix4();
-      this.city.lamps.forEach((l, i) => { m.compose(l, q, new THREE.Vector3(1, 1, 1)); this.glow!.setMatrixAt(i, m); });
+      const one = new THREE.Vector3(1, 1, 1), zero = new THREE.Vector3(0, 0, 0);
+      const alive = this.city.lampAlive;
+      let poolDirty = false;
+      this.city.lamps.forEach((l, i) => {
+        const ok = alive[i] !== false;
+        m.compose(l, q, ok ? one : zero);
+        this.glow!.setMatrixAt(i, m);
+        if (!ok) {
+          this.lampPool!.setMatrixAt(i, new THREE.Matrix4().makeScale(0, 0, 0));
+          poolDirty = true;
+        }
+      });
       this.glow!.instanceMatrix.needsUpdate = true;
+      if (poolDirty) this.lampPool!.instanceMatrix.needsUpdate = true;
     }
     // environment map from the sky, refreshed when the light changes noticeably
     if (this.useEnvMap && !this.probeOwnsEnv) {

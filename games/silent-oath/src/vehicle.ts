@@ -42,6 +42,17 @@ export class Vehicle {
   headlights = false;
   private dentCd = 0;
   traffic: { loop: THREE.Vector3[]; idx: number } | null = null;
+  // hinged doors, trunk & storage
+  doorLAngle = 0; doorLTarget = 0;
+  doorRAngle = 0; doorRTarget = 0;
+  trunkAngle = 0; trunkTarget = 0;
+  trunkOpen = false;
+  trunkItems: Record<string, number> = {};
+  /** Seated character meshes (driver/passenger) hidden or shown with FP/TP. */
+  seatDriver: THREE.Object3D | null = null;
+  seatPassenger: THREE.Object3D | null = null;
+  private isFP = false;
+  onDoorSlam: () => void = () => {};
   // breakdowns
   condition = 100;          // maintenance 0..100: wears with miles, restored by a service
   temp = 0.3;               // engine temperature 0 (cold) .. 1 (boiling)
@@ -51,6 +62,7 @@ export class Vehicle {
   private breakT = 0;
   onBreakdown: (v: Vehicle, what: string) => void = () => {};
   get bodyY() { return this.spec.bodyY; }
+  get hasTrunk() { return this.model.cabin.hasTrunk; }
 
   constructor(private phys: Physics, scene: THREE.Scene, type: CarType, color: number, pos: THREE.Vector3, heading: number, quality: number, fuelFrac = 0.6, second?: number) {
     this.spec = SPECS[type] || SPECS.regent;
@@ -78,14 +90,14 @@ export class Vehicle {
       this.ctrl.addWheel({ x, y: CONN_Y, z }, { x: 0, y: -1, z: 0 }, { x: -1, y: 0, z: 0 }, REST, this.spec.wheelR);
     }
     for (let i = 0; i < 4; i++) {
-      this.ctrl.setWheelSuspensionStiffness(i, 32);
-      this.ctrl.setWheelSuspensionCompression(i, 3.2);
-      this.ctrl.setWheelSuspensionRelaxation(i, 4.2);
-      this.ctrl.setWheelMaxSuspensionTravel(i, 0.3);
-      this.ctrl.setWheelMaxSuspensionForce(i, 60000 * Math.max(1, m / 1500));
-      this.ctrl.setWheelSuspensionStiffness(i, 32 * Math.max(1, Math.sqrt(m / 1500)));
-      this.ctrl.setWheelFrictionSlip(i, 1.6);
-      this.ctrl.setWheelSideFrictionStiffness(i, 1.0);
+      this.ctrl.setWheelSuspensionStiffness(i, 30);
+      this.ctrl.setWheelSuspensionCompression(i, 3.0);
+      this.ctrl.setWheelSuspensionRelaxation(i, 4.0);
+      this.ctrl.setWheelMaxSuspensionTravel(i, 0.32);
+      this.ctrl.setWheelMaxSuspensionForce(i, 62000 * Math.max(1, m / 1500));
+      this.ctrl.setWheelSuspensionStiffness(i, 30 * Math.max(1, Math.sqrt(m / 1500)));
+      this.ctrl.setWheelFrictionSlip(i, 1.65);
+      this.ctrl.setWheelSideFrictionStiffness(i, 1.05);
     }
     this.fuel = this.spec.tank * fuelFrac;
     this.syncVisual(0);
@@ -104,6 +116,36 @@ export class Vehicle {
   get canDrive() { return !this.exploded && this.engine > 0 && this.fuel > 0; }
   get forward() { return new THREE.Vector3(0, 0, 1).applyQuaternion(this.quat); }
 
+  setDoor(side: 1 | -1, open: boolean) {
+    const target = open ? 1.12 : 0;
+    if (side > 0) this.doorLTarget = target;
+    else this.doorRTarget = target;
+  }
+  setTrunk(open: boolean) {
+    if (!this.hasTrunk) return;
+    this.trunkOpen = open;
+    this.trunkTarget = open ? 1.04 : 0;
+  }
+  syncTrunk() {
+    this.model.cockpit.syncTrunkItems(this.trunkItems);
+  }
+
+  /** Update detailed 1950s first-person cockpit gauges, wipers, hands & glass clarity. */
+  updateCockpit(dt: number, inFP: boolean, radioOn: boolean, precip: number) {
+    if (inFP !== this.isFP) {
+      this.isFP = inFP;
+      this.model.cockpit.setFirstPerson(inFP);
+      this.model.glassMat.opacity = inFP ? 0.14 : 0.44;
+      if (this.seatDriver) this.seatDriver.visible = !inFP;
+    }
+    const mph = Math.abs(this.speed) * 2.237;
+    const gear: 'P' | 'R' | 'D' = !this.engineOn ? 'P' : this.speed < -0.4 ? 'R' : 'D';
+    if (inFP || this.driver === 'player') {
+      this.model.cockpit.updateDashboard(mph, this.fuelFrac, this.temp, this.engine, this.headlights, radioOn, gear);
+      this.model.cockpit.updateWipers(dt, this.engineOn ? precip : 0);
+    }
+  }
+
   update(dt: number, grip: number, fuelRelaxed = false) {
     const c = this.controls;
     const t = this.body.translation(), r = this.body.rotation();
@@ -113,6 +155,12 @@ export class Vehicle {
     const fwd = this.forward;
     this.speed = vel.dot(fwd);
     const abs = Math.abs(this.speed);
+    // Driving off slams open doors & trunk shut with inertia
+    if (abs > 4.2) {
+      if (this.doorLTarget > 0.05) { this.doorLTarget = 0; this.onDoorSlam(); }
+      if (this.doorRTarget > 0.05) { this.doorRTarget = 0; this.onDoorSlam(); }
+      if (this.trunkTarget > 0.05 && abs > 7) { this.trunkTarget = 0; this.trunkOpen = false; this.onDoorSlam(); }
+    }
     // impacts: horizontal velocity change in one step
     const dvVec = vel.clone().sub(this.prevVel); dvVec.y *= 0.25;
     const dv = dvVec.length();
@@ -120,7 +168,7 @@ export class Vehicle {
     this.dentCd = Math.max(0, this.dentCd - dt);
     if (dv > 3.2 && this.body.isEnabled()) {
       const dmg = Math.pow(dv - 2.2, 2.25) * 0.045 / this.spec.durability;
-      if (dv > 7 && Math.random() < 0.3) { const i = Math.floor(Math.random() * 4); if (!this.flats[i]) { this.flats[i] = true; this.onBreakdown(this, 'flat'); } }
+      if (dv > 13.5 && Math.random() < 0.22) { const i = Math.floor(Math.random() * 4); if (!this.flats[i]) { this.flats[i] = true; this.onBreakdown(this, 'flat'); } }
       this.applyDamage(dmg);
       this.lastImpact = dv;
       this.onImpact(this, dv, dmg);
@@ -160,34 +208,33 @@ export class Vehicle {
     const topMul = st === 'pristine' ? 1 : st === 'dented' ? 0.95 : st === 'damaged' ? 0.8 : 0.5;
     const top = this.spec.topSpeed * topMul;
     let engineF = 0, brakeF = 0;
-    const maxF = this.spec.mass * 5.2 * this.spec.engine * powerMul; // N
+    const maxF = this.spec.mass * 5.6 * this.spec.engine * powerMul; // N
     const live = this.engineOn && this.sputterT <= 0;
     if (c.throttle > 0.02 && live) {
-      if (this.speed < -0.5 && c.throttle > 0) brakeF = 220 * c.throttle * (this.spec.mass / 1450);
+      if (this.speed < -0.5 && c.throttle > 0) brakeF = 240 * c.throttle * (this.spec.mass / 1450);
       else engineF = maxF * c.throttle * Math.max(0, 1 - Math.pow(Math.max(0, this.speed) / top, 3));
     }
     if (c.brake > 0.02) {
-      if (this.speed > 1.0) brakeF = Math.max(brakeF, 220 * c.brake * this.spec.brake * (this.spec.mass / 1450));
-      else if (live) engineF = -maxF * 0.5 * c.brake * Math.max(0, 1 - Math.max(0, -this.speed) / 9);
+      if (this.speed > 1.0) brakeF = Math.max(brakeF, 240 * c.brake * this.spec.brake * (this.spec.mass / 1450));
+      else if (live) engineF = -maxF * 0.52 * c.brake * Math.max(0, 1 - Math.max(0, -this.speed) / 9);
     }
     if (!driving) brakeF = Math.max(brakeF, 40);
     if (!driving && abs < 0.3) brakeF = 120;
-    // steering: less lock at speed
-    const maxSteer = 0.62 * this.spec.steer / (1 + abs / 14);
-    // a flat front tyre pulls the car toward its side
+    // steering: responsive low-speed lock, stable high-speed curve
+    const maxSteer = 0.64 * this.spec.steer / (1 + abs / 15);
     const pull = (this.flats[0] ? 1 : 0) - (this.flats[1] ? 1 : 0);
-    this.steer += (THREE.MathUtils.clamp(c.steer + pull * 0.18 * Math.min(1, abs / 8), -1, 1) * maxSteer - this.steer) * Math.min(1, dt * 6);
-    const gr = 1.7 * grip * this.spec.grip;
+    this.steer += (THREE.MathUtils.clamp(c.steer + pull * 0.18 * Math.min(1, abs / 8), -1, 1) * maxSteer - this.steer) * Math.min(1, dt * 7.5);
+    const gr = 1.75 * grip * this.spec.grip;
     for (let i = 0; i < 4; i++) {
       const front = i < 2;
       this.ctrl.setWheelSteering(i, front ? this.steer : 0);
       this.ctrl.setWheelEngineForce(i, front ? 0 : engineF / 2);
       let b = brakeF / 4 * (front ? 1.2 : 0.8);
-      if (!front && c.handbrake > 0.1) b = 60 * c.handbrake;
+      if (!front && c.handbrake > 0.1) b = 68 * c.handbrake;
       this.ctrl.setWheelBrake(i, b);
-      this.ctrl.setWheelFrictionSlip(i, gr * (!front && c.handbrake > 0.1 ? 0.55 : 1) * (this.flats[i] ? 0.45 : 1));
+      this.ctrl.setWheelFrictionSlip(i, gr * (!front && c.handbrake > 0.1 ? 0.52 : 1) * (this.flats[i] ? 0.45 : 1));
       this.ctrl.setWheelSuspensionRestLength(i, this.flats[i] ? REST - 0.1 : REST);
-      this.ctrl.setWheelSideFrictionStiffness(i, !front && c.handbrake > 0.1 ? 0.5 : 1.0);
+      this.ctrl.setWheelSideFrictionStiffness(i, !front && c.handbrake > 0.1 ? 0.45 : 1.05);
     }
     // aerodynamic drag + rolling resistance
     if (abs > 0.1) {
@@ -236,7 +283,7 @@ export class Vehicle {
   /** Push body vertices near the impact side inward. dirLocalWorld: world direction of the blow. */
   private dent(dirWorld: THREE.Vector3, amount: number) {
     const inv = this.quat.clone().invert();
-    const d = dirWorld.clone().applyQuaternion(inv); // in car space, the direction the blow came from (pointing outward)
+    const d = dirWorld.clone().applyQuaternion(inv);
     d.y = 0; if (d.lengthSq() < 1e-4) return; d.normalize();
     const pos = this.model.body.geometry.getAttribute('position') as THREE.BufferAttribute;
     const arr = pos.array as Float32Array;
@@ -267,18 +314,48 @@ export class Vehicle {
       const spin = w.children[0];
       spin.rotation.x = this.ctrl.wheelRotation(i) ?? 0;
     }
-    this.model.steering.rotation.z = 0;
-    (this.model.steering.children[0] as THREE.Object3D).rotation.z = -this.steer * 2.5;
-    this.model.tailMat.emissiveIntensity = (this.controls.brake > 0.1 && this.speed > 0.5 ? 2.5 : 0) + (this.headlights ? 0.8 : 0.1);
-    this.model.headMat.emissiveIntensity = this.headlights && this.engine > 0 ? 3 : 0.15;
-    if (this.model.beacon) this.model.beacon.emissiveIntensity = this.sirenOn ? (Math.sin(performance.now() * 0.02) > 0 ? 4 : 0.3) : 0;
-    void dt;
+    // Smooth door & trunk hinge animations
+    const sp = Math.min(1, (dt || 0.016) * 8);
+    this.doorLAngle += (this.doorLTarget - this.doorLAngle) * sp;
+    this.doorRAngle += (this.doorRTarget - this.doorRAngle) * sp;
+    this.trunkAngle += (this.trunkTarget - this.trunkAngle) * Math.min(1, (dt || 0.016) * 6.5);
+    this.model.doorL.rotation.y = -this.doorLAngle;
+    this.model.doorR.rotation.y = this.doorRAngle;
+    this.model.trunk.rotation.x = this.trunkAngle;
+    this.model.cockpit.trunkLampMat.emissiveIntensity = this.trunkAngle > 0.12 ? 2.4 : 0;
+
+    // Spin the sculpted 1950s steering wheel cleanly with steering angle!
+    this.model.cockpit.wheelPivot.rotation.z = -this.steer * 3.4;
+
+    // Lights & volumetric night headlight cones
+    const headOn = this.headlights && this.engine > 0;
+    this.model.tailMat.emissiveIntensity = (this.controls.brake > 0.1 && this.speed > 0.5 ? 2.8 : 0) + (headOn ? 0.9 : 0.15);
+    this.model.headMat.emissiveIntensity = headOn ? 3.5 : 0.15;
+    this.model.beamL.visible = headOn;
+    this.model.beamR.visible = headOn;
+    if (this.model.beacon) this.model.beacon.emissiveIntensity = this.sirenOn ? (Math.sin(performance.now() * 0.02) > 0 ? 4.5 : 0.3) : 0;
   }
 
   private vapAcc = 0;
-  /** Emit smoke/fire particles per damage state, overheating steam and (in the cold) exhaust vapour. */
+  private skidAcc = 0;
+  /** Emit smoke/fire particles per damage state, overheating steam, cold exhaust vapour, and tire drift smoke. */
   emitEffects(dt: number, smoke: (p: THREE.Vector3, v: THREE.Vector3, black: boolean) => void, fire: (p: THREE.Vector3, v: THREE.Vector3) => void, cold = false, vapour?: (p: THREE.Vector3, v: THREE.Vector3) => void) {
     const st = this.damageState;
+    // Tire smoke when drifting / braking hard
+    const lv = this.body.linvel();
+    const f = this.forward;
+    const lat = Math.abs(lv.x * f.z - lv.z * f.x);
+    const drifting = (lat > 2.8 || (this.controls.handbrake > 0.5 && Math.abs(this.speed) > 5.5)) && Math.abs(this.speed) > 2;
+    if (drifting && vapour) {
+      this.skidAcc += dt * 28;
+      while (this.skidAcc > 1) {
+        this.skidAcc -= 1;
+        for (const wi of [2, 3]) {
+          const wp = this.model.wheels[wi].position.clone().setY(0.08).applyQuaternion(this.quat).add(this.model.group.position);
+          vapour(wp, new THREE.Vector3((Math.random() - 0.5) * 0.8, 0.55 + Math.random() * 0.4, (Math.random() - 0.5) * 0.8));
+        }
+      }
+    }
     if (vapour && this.engineOn && (cold || this.temp < 0.25)) {
       this.vapAcc += dt * (4 + this.controls.throttle * 10);
       const ex = this.model.exhaust.clone().applyQuaternion(this.quat).add(this.model.group.position);
@@ -299,11 +376,20 @@ export class Vehicle {
     }
   }
 
-  /** Door position in world space (driver side = +x local). */
-  doorPos(side = 1) { return new THREE.Vector3(side * (this.spec.width / 2 + 0.55), 0, -0.2).applyQuaternion(this.quat).add(this.pos).setY(this.pos.y - this.spec.bodyY + 0.05); }
+  /** Door handle standing position in world space (driver side = +1, passenger = -1). */
+  doorPos(side = 1) {
+    const zMid = (this.model.cabin.doorZFront + this.model.cabin.doorZRear) * 0.5;
+    return new THREE.Vector3(side * (this.spec.width / 2 + 0.58), 0, zMid).applyQuaternion(this.quat).add(this.pos).setY(this.pos.y - this.spec.bodyY + 0.05);
+  }
+  /** Standing position right behind the rear trunk bumper in world space. */
+  trunkPos() {
+    return new THREE.Vector3(0, 0, -(this.spec.length / 2 + 0.65)).applyQuaternion(this.quat).add(this.pos).setY(this.pos.y - this.spec.bodyY + 0.05);
+  }
   /** Driver eye in chassis (body) space, for the cockpit camera. */
   eyeLocal() { return this.spec.seat.clone().setY(this.spec.seat.y - this.spec.bodyY); }
-  seatWorld() { return this.spec.seat.clone().applyQuaternion(this.quat).add(this.pos); }
+  seatWorld(side = 1) {
+    return new THREE.Vector3(side * this.spec.seat.x, this.spec.seat.y - this.spec.bodyY, this.spec.seat.z).applyQuaternion(this.quat).add(this.pos);
+  }
 
   /** Move the car instantly (missions, saves, tests). */
   teleport(p: THREE.Vector3, heading?: number) {
@@ -319,7 +405,10 @@ export class Vehicle {
   setEnabled(on: boolean) { this.body.setEnabled(on); this.model.group.visible = on; }
   dispose(scene: THREE.Scene) {
     scene.remove(this.model.group);
-    probeMaterials.delete(this.model.paint); this.model.paint.dispose(); this.model.body.geometry.dispose();
+    probeMaterials.delete(this.model.paint); this.model.paint.dispose();
+    probeMaterials.delete(this.model.glassMat); this.model.glassMat.dispose();
+    this.model.cockpit.dispose();
+    this.model.body.geometry.dispose();
     this.phys.world.removeVehicleController(this.ctrl);
     this.phys.world.removeRigidBody(this.body);
   }

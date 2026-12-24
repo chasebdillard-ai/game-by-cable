@@ -147,6 +147,53 @@ export type Anim = 'Idle' | 'Walk' | 'Run' | 'Jump' | 'Punch' | 'Hit' | 'Death' 
 const ONE_SHOT: Anim[] = ['Jump', 'Punch', 'Hit', 'Death'];
 let variantSeq = 0;
 
+export type WeaponKind = 'fists' | 'knuckles' | 'bat' | 'revolver';
+
+function makeWeaponMesh(kind: WeaponKind): THREE.Group | null {
+  if (kind === 'fists') return null;
+  const g = new THREE.Group();
+  const steel = new THREE.MeshStandardMaterial({ color: 0x2a2d32, roughness: 0.28, metalness: 0.9 });
+  const walnut = new THREE.MeshStandardMaterial({ color: 0x5c361e, roughness: 0.7, metalness: 0.05 });
+  const brass = new THREE.MeshStandardMaterial({ color: 0xd4a64a, roughness: 0.24, metalness: 0.92 });
+  const ash = new THREE.MeshStandardMaterial({ color: 0xc29864, roughness: 0.52, metalness: 0.04 });
+  const tape = new THREE.MeshStandardMaterial({ color: 0x1a1a1c, roughness: 0.9, metalness: 0.0 });
+  if (kind === 'revolver') {
+    // Classic 1950s snub-nose .38 Special revolver
+    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.013, 0.13, 10), steel);
+    barrel.rotation.x = Math.PI / 2; barrel.position.set(0, 0.042, 0.095);
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.042, 0.09), steel);
+    frame.position.set(0, 0.032, 0.015);
+    const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.019, 0.019, 0.042, 12), steel);
+    cyl.rotation.x = Math.PI / 2; cyl.position.set(0, 0.036, 0.025);
+    const grip = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.088, 0.036), walnut);
+    grip.position.set(0, -0.018, -0.026); grip.rotation.x = 0.36;
+    const sight = new THREE.Mesh(new THREE.BoxGeometry(0.005, 0.012, 0.016), steel);
+    sight.position.set(0, 0.056, 0.145);
+    const muzzle = new THREE.Object3D(); muzzle.name = 'muzzle'; muzzle.position.set(0, 0.042, 0.17);
+    g.add(barrel, frame, cyl, grip, sight, muzzle);
+  } else if (kind === 'bat') {
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.031, 0.014, 0.78, 12), ash);
+    shaft.position.set(0, 0.34, 0);
+    const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.016, 0.22, 10), tape);
+    handle.position.set(0, 0.04, 0);
+    const knob = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.02, 10), ash);
+    knob.position.set(0, -0.06, 0);
+    g.add(shaft, handle, knob);
+  } else if (kind === 'knuckles') {
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.095, 0.022), brass);
+    bar.position.set(0, 0.01, 0.035);
+    for (let i = -1.5; i <= 1.5; i += 1) {
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.013, 0.004, 6, 12), brass);
+      ring.rotation.y = Math.PI / 2;
+      ring.position.set(0, i * 0.024, 0.022);
+      g.add(ring);
+    }
+    g.add(bar);
+  }
+  g.traverse((o) => { if ((o as THREE.Mesh).isMesh) (o as THREE.Mesh).castShadow = true; });
+  return g;
+}
+
 export class CharacterModel {
   root = new THREE.Group();
   model: THREE.Object3D;
@@ -155,13 +202,29 @@ export class CharacterModel {
   current: Anim | null = null;
   head: THREE.Bone | null = null;
   jaw: THREE.Bone | null = null;
+  rightHand: THREE.Bone | null = null;
+  rightUpperArm: THREE.Bone | null = null;
+  rightForearm: THREE.Bone | null = null;
+  spine: THREE.Bone | null = null;
+  pelvis: THREE.Bone | null = null;
   hat: THREE.Group | null = null;
+  weaponMount: THREE.Group | null = null;
+  weaponMesh: THREE.Group | null = null;
+  weaponKind: WeaponKind = 'fists';
   materials = new Map<string, THREE.MeshStandardMaterial>();
   avatar: string;
-  /** Set while the character is speaking: the jaw moves. */
+  /** Set while the character is speaking: the jaw moves (driven by audio amplitude when provided). */
   talking = false;
+  talkAmp = 0;
+  /** Aiming pose (0..1) and gunshot recoil kick (0..1) applied procedurally after mixer update. */
+  aimWeight = 0;
+  aimPitch = 0;
+  recoil = 0;
+  /** Head look-at yaw offset for cutscenes / conversations. */
+  lookYaw = 0;
   private talkT = 0;
   private oneShot: Anim | null = null;
+  private uniqueBodyMat = false;
 
   constructor(key: CharKey, opts: { hat?: boolean; castShadow?: boolean; variant?: string } = {}) {
     const pool = POOLS[key].filter((a) => avatars.has(a));
@@ -179,9 +242,25 @@ export class CharacterModel {
         m.material = Array.isArray(m.material) ? mats : mats[0];
         for (const mm of mats) this.materials.set(mm.name, mm as THREE.MeshStandardMaterial);
       }
-      if ((o as THREE.Bone).isBone && o.name === 'Bip01_Head') this.head = o as THREE.Bone;
-      if ((o as THREE.Bone).isBone && o.name === 'Bip01_MJaw') this.jaw = o as THREE.Bone;
+      if ((o as THREE.Bone).isBone) {
+        const b = o as THREE.Bone;
+        if (b.name === 'Bip01_Head') this.head = b;
+        else if (b.name === 'Bip01_MJaw') this.jaw = b;
+        else if (b.name === 'Bip01_R_Hand') this.rightHand = b;
+        else if (b.name === 'Bip01_R_UpperArm') this.rightUpperArm = b;
+        else if (b.name === 'Bip01_R_Forearm') this.rightForearm = b;
+        else if (b.name === 'Bip01_Spine2') this.spine = b;
+        else if (b.name === 'Bip01_Pelvis') this.pelvis = b;
+      }
     });
+    if (this.rightHand) {
+      this.root.updateMatrixWorld(true);
+      const ws = this.rightHand.getWorldScale(new THREE.Vector3());
+      this.weaponMount = new THREE.Group();
+      this.weaponMount.scale.setScalar(1 / Math.max(0.01, ws.x));
+      this.weaponMount.position.set(0.04, 0.0, 0.02);
+      this.rightHand.add(this.weaponMount);
+    }
     this.mixer = new THREE.AnimationMixer(this.model);
     const set = FEMALE(key) ? clips.f : clips.m;
     const pick = (k: string) => set.get(k) || clips.m.get(k);
@@ -198,14 +277,37 @@ export class CharacterModel {
     }
     this.mixer.addEventListener('finished', (e) => { if ((e as any).action === this.actions.get(this.oneShot!)) { const was = this.oneShot; this.oneShot = null; if (was !== 'Death') this.play('Idle', 0.2); } });
     this.play('Idle', 0);
-    // desync crowds: start idles and walks at a random phase
     for (const a of this.actions.values()) a.time = Math.random() * a.getClip().duration;
     this.mixer.update(0);
     if (opts.hat && this.head) this.addHat();
   }
 
+  /** Attach a 3D handheld weapon mesh directly to the character's right hand bone. */
+  setWeapon(kind: WeaponKind) {
+    if (this.weaponKind === kind) return;
+    this.weaponKind = kind;
+    if (!this.weaponMount) return;
+    if (this.weaponMesh) { this.weaponMount.remove(this.weaponMesh); this.weaponMesh = null; }
+    const mesh = makeWeaponMesh(kind);
+    if (mesh) {
+      if (kind === 'revolver') mesh.rotation.set(0.2, -Math.PI / 2, -Math.PI / 2);
+      else if (kind === 'bat') mesh.rotation.set(0, 0, -Math.PI / 2 + 0.35);
+      this.weaponMount.add(mesh);
+      this.weaponMesh = mesh;
+    }
+  }
+
+  /** World position of the equipped revolver's muzzle (or right hand fallback). */
+  muzzleWorldPos(fallback: THREE.Vector3): THREE.Vector3 {
+    const muz = this.weaponMesh?.getObjectByName('muzzle');
+    if (muz) {
+      this.root.updateMatrixWorld(true);
+      return muz.getWorldPosition(new THREE.Vector3());
+    }
+    return fallback;
+  }
+
   addHat(color = 0x2a2522) {
-    // 1950s fedora: snap brim curled up at the back, tapered crown with a centre dent and pinch, grosgrain band
     const hat = new THREE.Group();
     const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.9, side: THREE.DoubleSide });
     const brimG = new THREE.RingGeometry(0.095, 0.168, 40, 2);
@@ -222,7 +324,7 @@ export class CharacterModel {
     const topM = new THREE.Mesh(new THREE.CircleGeometry(0.08, 24), mat); topM.rotation.x = -Math.PI / 2; topM.scale.set(1, 1.14, 1); topM.position.y = 0.113;
     const band = new THREE.Mesh(new THREE.CylinderGeometry(0.1015, 0.1015, 0.024, 32, 1, true), new THREE.MeshStandardMaterial({ color: 0x0e0d0c, roughness: 0.55, side: THREE.DoubleSide })); band.scale.set(1, 1, 1.14); band.position.y = 0.013;
     hat.add(brim, crown, dent, topM, band);
-    hat.rotation.z = 0.05; // a slight rake
+    hat.rotation.z = 0.05;
     hat.traverse((o) => { if ((o as THREE.Mesh).isMesh) (o as THREE.Mesh).castShadow = true; });
     this.root.updateMatrixWorld(true);
     const head = this.head!;
@@ -245,8 +347,36 @@ export class CharacterModel {
     this.hat = hat;
   }
 
-  /** Recolouring was for the flat-shaded rig; textured people keep their clothes (hair tint kept as a no-op). */
-  setColor(_matName: string, _color: number) { /* textured avatars: outfits come from the avatar itself */ }
+  /** Apply real suit / hair tints cleanly by cloning this character's body/head material on first customize. */
+  setColor(matName: string, color: number) {
+    if (matName !== 'Black' && matName !== 'Hair') return;
+    if (!this.uniqueBodyMat) {
+      this.uniqueBodyMat = true;
+      const cloned = new Map<string, THREE.MeshStandardMaterial>();
+      this.model.traverse((o) => {
+        const m = o as THREE.SkinnedMesh;
+        if (!m.isMesh) return;
+        const arr = (Array.isArray(m.material) ? m.material : [m.material]) as THREE.MeshStandardMaterial[];
+        const next = arr.map((mm) => {
+          let c = cloned.get(mm.name);
+          if (!c) { c = mm.clone(); cloned.set(mm.name, c); this.materials.set(mm.name, c); }
+          return c;
+        });
+        m.material = Array.isArray(m.material) ? next : next[0];
+      });
+    }
+    if (matName === 'Black') {
+      const bm = this.materials.get('body');
+      if (bm) {
+        // Blend white with requested suit color so textures stay crisp while clearly changing outfit shade!
+        const c = new THREE.Color(color).lerp(new THREE.Color(0xffffff), 0.32);
+        bm.color.copy(c);
+      }
+    } else if (matName === 'Hair') {
+      const op = this.materials.get('opacity');
+      if (op) op.color.setHex(color).lerp(new THREE.Color(0xffffff), 0.25);
+    }
+  }
 
   play(a: Anim, fade = 0.2, timeScale = 1) {
     let act = this.actions.get(a);
@@ -260,24 +390,59 @@ export class CharacterModel {
     if (prev && prev !== act) prev.fadeOut(fade);
     this.current = a;
     if (ONE_SHOT.includes(a)) this.oneShot = a;
-    if (a === 'Death') { this.fallT = 0; act.timeScale = 0.6; }
+    if (a === 'Death') { this.fallT = 0; act.timeScale = 0.7; }
   }
-  /** Falling down (no death clip on this rig): pivot over the heels onto the back. */
+  /** Articulated knockdown crumple: drop hips & buckle torso while falling onto back/side instead of stiff plank pivot. */
   private fallT = -1;
-  standUp() { this.fallT = -1; this.model.rotation.x = 0; this.model.position.y = 0; }
+  private fallSide = 1;
+  standUp() { this.fallT = -1; this.model.rotation.set(0, 0, 0); this.model.position.set(0, 0, 0); }
 
   setSpeedScale(s: number) { if (this.current) { const a = this.actions.get(this.current); if (a && !this.oneShot) a.timeScale = s; } }
   get busy() { return this.oneShot !== null; }
   clearOneShot() { this.oneShot = null; this.standUp(); }
   update(dt: number) {
     this.mixer.update(dt);
+    // Articulated collapse on knockdown/death
     if (this.fallT >= 0) {
-      this.fallT = Math.min(1, this.fallT + dt / 0.7);
-      const e = this.fallT * this.fallT * (3 - 2 * this.fallT);
-      const k = e < 1 ? e : 1;
-      this.model.rotation.x = -k * Math.PI / 2 * (k > 0.97 ? 1 : 1 + 0.06 * Math.sin(k * Math.PI));
-      this.model.position.y = 0.13 * k; this.model.position.z = -0.1 * k;
+      if (this.fallT === 0) this.fallSide = Math.random() < 0.5 ? 1 : -1;
+      this.fallT = Math.min(1, this.fallT + dt / 0.58);
+      const t = this.fallT;
+      // Two-stage collapse: knees buckle first (0..0.35), then body crumples cleanly to asphalt (0.35..1)
+      const buckle = Math.min(1, t / 0.35);
+      const drop = t * t * (3 - 2 * t);
+      this.model.rotation.x = -drop * (Math.PI / 2) * 0.96;
+      this.model.rotation.z = this.fallSide * drop * 0.24;
+      this.model.position.y = -0.18 * buckle * (1 - drop) + 0.14 * drop;
+      this.model.position.z = -0.22 * drop;
+      if (this.spine) { this.spine.rotateZ(drop * 0.35); }
+      if (this.rightUpperArm) { this.rightUpperArm.rotateZ(-drop * 0.65); }
     }
-    if (this.jaw && this.talking) { this.talkT += dt; const o = Math.max(0, Math.sin(this.talkT * 17) * 0.5 + Math.sin(this.talkT * 7.3) * 0.5); this.jaw.rotateZ(-o * 0.16); }
+    // Procedural gun-aim pose + recoil kick on right arm & spine
+    this.recoil = Math.max(0, this.recoil - dt * 6.5);
+    if (this.aimWeight > 0.01 && this.weaponKind === 'revolver') {
+      const w = this.aimWeight;
+      if (this.rightUpperArm) {
+        this.rightUpperArm.rotateZ(-w * (1.28 + this.aimPitch * 0.55 - this.recoil * 0.22));
+        this.rightUpperArm.rotateY(w * 0.25);
+      }
+      if (this.rightForearm) {
+        this.rightForearm.rotateZ(w * (0.18 + this.recoil * 0.32));
+      }
+      if (this.spine) {
+        this.spine.rotateY(-w * 0.16);
+      }
+    }
+    // Subtle head look-at for cutscenes / conversations
+    if (this.head && Math.abs(this.lookYaw) > 0.005) {
+      this.head.rotateX(THREE.MathUtils.clamp(this.lookYaw, -0.7, 0.7));
+    }
+    // Lip-sync jaw driven by real audio amplitude when available, else organic multi-frequency talk cadence
+    if (this.jaw && this.talking) {
+      this.talkT += dt;
+      const o = this.talkAmp > 0.01
+        ? Math.min(1, this.talkAmp * 2.2)
+        : Math.max(0, Math.sin(this.talkT * 15.5) * 0.45 + Math.sin(this.talkT * 6.8) * 0.35 + Math.sin(this.talkT * 23) * 0.2);
+      this.jaw.rotateZ(-o * 0.19);
+    }
   }
 }

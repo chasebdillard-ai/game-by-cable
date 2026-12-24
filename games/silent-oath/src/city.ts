@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { Batch, rng, WHITE } from './geo';
 import { pbr, plain, canvasTex, patchWeather, weatherUniforms } from './materials';
 import type { Physics } from './physics';
+import type { PropSpec } from './props';
+import { decorateCity } from './cityDetail';
 
 // Little Calabria, Porto Vero, 1954. A procedural district slice laid out on a street grid
 // with hand-placed landmarks. +x is east, +z is south (toward the harbor), y is up.
@@ -24,6 +26,8 @@ export interface CityData {
   pois: Record<string, POI>;
   parkSpots: ParkSpot[];
   lamps: THREE.Vector3[];
+  lampAlive: boolean[];
+  propSpecs: PropSpec[];
   sidewalkLoops: THREE.Vector3[][];
   trafficLoops: THREE.Vector3[][];
   mapRects: MapRect[];
@@ -142,9 +146,20 @@ export function buildCity(phys: Physics, quality: number): CityData {
   // ramp from quay up onto the deck so the step is gentle
   const piles: THREE.Vector3[] = [];
   for (let z = quayZ1 + 2; z < pierZ1; z += 4) { piles.push(new THREE.Vector3(pierX0 + 0.3, 0, z), new THREE.Vector3(pierX1 - 0.3, 0, z)); }
-  // rope rails
-  for (const x of [pierX0 + 0.1, pierX1 - 0.1]) B.wood.aabb(x - 0.06, deckY + 0.9, quayZ1, x + 0.06, deckY + 1.0, pierZ1, new THREE.Color(0x6b5a45));
-  B.wood.aabb(pierX0, deckY + 0.9, pierZ1 - 0.1, pierX1, deckY + 1.0, pierZ1, new THREE.Color(0x6b5a45));
+  // rope rails + sturdy timber stanchion posts so rails sit solidly on the pier deck
+  const railC = new THREE.Color(0x6b5a45);
+  for (const x of [pierX0 + 0.14, pierX1 - 0.14]) {
+    B.wood.aabb(x - 0.06, deckY + 0.9, quayZ1, x + 0.06, deckY + 1.0, pierZ1, railC);
+    B.wood.aabb(x - 0.04, deckY + 0.48, quayZ1, x + 0.04, deckY + 0.54, pierZ1, railC);
+    for (let z = quayZ1 + 0.6; z <= pierZ1 - 0.2; z += 4) {
+      B.wood.aabb(x - 0.09, deckY, z - 0.09, x + 0.09, deckY + 1.06, z + 0.09, new THREE.Color(0x524434));
+    }
+  }
+  B.wood.aabb(pierX0, deckY + 0.9, pierZ1 - 0.16, pierX1, deckY + 1.0, pierZ1 - 0.04, railC);
+  B.wood.aabb(pierX0, deckY + 0.48, pierZ1 - 0.14, pierX1, deckY + 0.54, pierZ1 - 0.06, railC);
+  for (let x = pierX0 + 3; x <= pierX1 - 3; x += 3) {
+    B.wood.aabb(x - 0.09, deckY, pierZ1 - 0.2, x + 0.09, deckY + 1.06, pierZ1 - 0.02, new THREE.Color(0x524434));
+  }
   mapRects.push({ kind: 'pier', x0: pierX0, x1: pierX1, z0: quayZ1, z1: pierZ1, label: 'Pier 9' });
   // Troopship moored east of the pier
   const shipX0 = -50, shipX1 = -30, shipZ0 = 132, shipZ1 = 200;
@@ -528,13 +543,22 @@ export function buildCity(phys: Physics, quality: number): CityData {
   patchWeather(shopGlassMat, { snow: false });
   add(B.shopGlass, shopGlassMat, false);
 
-  // windows (instanced)
+  // windows (instanced): deep stone lintels, projecting sills, cross mullions & classic flanking shutters
   const winFrame = new Batch(1); const winGlass = new Batch(1);
-  winFrame.box(0, 0, 0.04, 0.68, 0.06, 0.06, 0, WHITE); winFrame.box(0, 1.0, 0.04, 0.68, 0.08, 0.08, 0, WHITE); winFrame.box(0, -1.0, 0.08, 0.75, 0.06, 0.14, 0, WHITE);
-  winFrame.box(-0.65, 0, 0.04, 0.05, 1.0, 0.06, 0, WHITE); winFrame.box(0.65, 0, 0.04, 0.05, 1.0, 0.06, 0, WHITE); winFrame.box(0, 0, 0.04, 0.03, 1.0, 0.05, 0, WHITE);
+  const stoneTrim = new THREE.Color(0xd9d1c0);
+  const shutterCol = new THREE.Color(0x2d3f34);
+  winFrame.box(0, 0, 0.05, 0.68, 0.05, 0.06, 0, stoneTrim);
+  winFrame.box(0, 1.05, 0.11, 0.80, 0.12, 0.12, 0, stoneTrim); // projecting carved stone lintel
+  winFrame.box(0, -1.02, 0.12, 0.82, 0.08, 0.16, 0, stoneTrim); // deep stone window sill
+  winFrame.box(-0.66, 0, 0.06, 0.06, 1.0, 0.08, 0, stoneTrim);
+  winFrame.box(0.66, 0, 0.06, 0.06, 1.0, 0.08, 0, stoneTrim);
+  winFrame.box(0, 0, 0.05, 0.03, 1.0, 0.05, 0, stoneTrim);
+  // flanking open louvered shutters
+  winFrame.box(-0.92, 0, 0.06, 0.21, 0.96, 0.035, 0, shutterCol);
+  winFrame.box(0.92, 0, 0.06, 0.21, 0.96, 0.035, 0, shutterCol);
   winGlass.quad([-0.62, -0.96, 0.03], [0.62, -0.96, 0.03], [0.62, 0.96, 0.03], [-0.62, 0.96, 0.03], WHITE, 1, [[0, 0], [1, 0], [1, 1], [0, 1]]);
   const frameGeo = winFrame.build(), glassGeo = winGlass.build();
-  const frameMat = plain(0xd9d2c3, 0.7, 0);
+  const frameMat = plain(0xffffff, 0.72, 0, { vertexColors: true });
   const darkGlassMat = new THREE.MeshStandardMaterial({ color: 0x15181c, roughness: 0.05, metalness: 0.3 });
   patchWeather(darkGlassMat, { snow: false });
   const curtainTex = canvasTex(64, 64, (g) => { const gr = g.createLinearGradient(0, 0, 0, 64); gr.addColorStop(0, '#ffcf8a'); gr.addColorStop(1, '#c9783a'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); g.fillStyle = 'rgba(80,30,10,0.55)'; g.fillRect(0, 0, 14, 64); g.fillRect(50, 0, 14, 64); g.fillStyle = 'rgba(60,25,10,0.5)'; g.fillRect(28, 0, 3, 64); g.fillRect(0, 30, 64, 3); });
@@ -602,7 +626,9 @@ export function buildCity(phys: Physics, quality: number): CityData {
     pts.forEach((pt, i) => { q.setFromAxisAngle(up, pt.r || 0); im.setMatrixAt(i, new THREE.Matrix4().compose(pt.p, q, tmpS)); });
     im.castShadow = cast && shadowCast; im.receiveShadow = true; im.computeBoundingSphere(); group.add(im); return im;
   };
-  // street lamps along every street, both sides
+  // street lamps, hydrants, trash cans, parking meters, mailboxes, benches, street signs and crates
+  // are emitted as breakable PropSpecs so cars shear right through them instead of dead-stopping.
+  const propSpecs: PropSpec[] = [];
   const lampPts: { p: THREE.Vector3; r: number }[] = [];
   for (const x of XS) for (let z = WORLD.z0 + 12; z < ZS[3]; z += 24) {
     if (ZS.some((sz) => Math.abs(z - sz) < RW + SW + 2)) continue;
@@ -615,47 +641,50 @@ export function buildCity(phys: Physics, quality: number): CityData {
   }
   // piazza lamps
   for (const [x, z] of [[-14, 14], [4, 14], [-14, 27], [4, 27]]) lampPts.push({ p: new THREE.Vector3(x, curbH, z), r: 0 });
-  // remove lamps blocking the petrol station apron
-  const lampsFinal = lampPts.filter((l) => !(l.p.x > gas.x0 - 3 && l.p.x < gas.x1 && l.p.z > gas.z0 - 6 && l.p.z < gas.z0));
-  const poleGeo = new THREE.CylinderGeometry(0.06, 0.1, 4.4, 8); poleGeo.translate(0, 2.2, 0);
-  const armGeo = new THREE.BoxGeometry(0.05, 0.05, 0.9); armGeo.translate(0, 4.3, 0.42);
-  const headGeo = new THREE.CylinderGeometry(0.12, 0.3, 0.38, 10); headGeo.translate(0, 4.12, 0.85);
+  // remove lamps blocking the petrol station apron or Pier 9 entrance
+  const lampsFinal = lampPts.filter((l) =>
+    !(l.p.x > gas.x0 - 3 && l.p.x < gas.x1 && l.p.z > gas.z0 - 6 && l.p.z < gas.z0)
+    && !(l.p.z > ZS[3] && l.p.x > pierX0 - 3 && l.p.x < pierX1 + 3));
   const ironMat = plain(0x1a1b1d, 0.5, 0.8);
   const lampGlassMat = new THREE.MeshStandardMaterial({ color: 0xf3e6c8, emissive: 0xffc77a, emissiveIntensity: 0, roughness: 0.3 });
-  const pole = new Batch(1);
-  void pole;
   // lamps: orient so the arm points toward the road (r gives yaw where +z local = arm direction)
   const lampYaw = (l: { p: THREE.Vector3; r: number }) => {
-    // arm toward nearest street centreline
     let best = 1e9, yaw = 0;
     for (const x of XS) { const d = Math.abs(l.p.x - x); if (d < best) { best = d; yaw = l.p.x < x ? Math.PI / 2 : -Math.PI / 2; } }
     for (const z of ZS) { const d = Math.abs(l.p.z - z); if (d < best) { best = d; yaw = l.p.z < z ? 0 : Math.PI; } }
     return yaw;
   };
   const lampsOriented = lampsFinal.map((l) => ({ p: l.p, r: lampYaw(l) }));
-  inst(poleGeo, ironMat, lampsOriented); inst(armGeo, ironMat, lampsOriented, false);
-  const heads = inst(headGeo, lampGlassMat, lampsOriented, false);
-  void heads;
-  for (const l of lampsOriented) { lamps.push(new THREE.Vector3(l.p.x + Math.sin(l.r) * 0.85, 4.0, l.p.z + Math.cos(l.r) * 0.85)); phys.addStaticCylinder(l.p.x, 2.2, l.p.z, 2.2, 0.12); }
+  lampsOriented.forEach((l, i) => {
+    lamps.push(new THREE.Vector3(l.p.x + Math.sin(l.r) * 0.85, 4.0, l.p.z + Math.cos(l.r) * 0.85));
+    propSpecs.push({ kind: 'lamp', pos: l.p.clone(), yaw: l.r, lampIdx: i });
+  });
 
-  // hydrants, trash cans, benches, mailboxes
-  const hyd: { p: THREE.Vector3 }[] = [], cans: { p: THREE.Vector3 }[] = [];
+  // hydrants, trash cans, parking meters, mailboxes, street signs
+  const inGas = (x: number, z: number) => x > gas.x0 - 5 && x < gas.x1 + 1 && z > gas.z0 - 5 && z < gas.z1 + 1;
   for (const b of blocks) {
     if (b === center) continue;
     const corners = [[b.x0 - SW + 0.7, b.z0 - SW + 1.4], [b.x1 + SW - 0.7, b.z1 + SW - 1.4]];
-    for (const [x, z] of corners) if (R.chance(0.8) && !(x > gas.x0 - 5 && x < gas.x1 && z > gas.z0 - 5 && z < gas.z1)) hyd.push({ p: new THREE.Vector3(x, curbH, z) });
-    for (let i = 0; i < 3; i++) { const side = R.int(0, 3); const t = R.range(0.15, 0.85); const p = side === 0 ? [b.x0 + (b.x1 - b.x0) * t, b.z0 - SW + 0.6] : side === 1 ? [b.x0 + (b.x1 - b.x0) * t, b.z1 + SW - 0.6] : side === 2 ? [b.x0 - SW + 0.6, b.z0 + (b.z1 - b.z0) * t] : [b.x1 + SW - 0.6, b.z0 + (b.z1 - b.z0) * t]; if (!(p[0] > gas.x0 - 5 && p[0] < gas.x1 && p[1] > gas.z0 - 5 && p[1] < gas.z1)) cans.push({ p: new THREE.Vector3(p[0], curbH, p[1]) }); }
+    for (const [x, z] of corners) if (R.chance(0.8) && !inGas(x, z)) propSpecs.push({ kind: 'hydrant', pos: new THREE.Vector3(x, curbH, z), yaw: R.range(0, 6.28) });
+    // street corner mailboxes & signs on opposite corners
+    if (R.chance(0.55) && !inGas(b.x0 - SW + 0.8, b.z1 + SW - 1.6)) propSpecs.push({ kind: 'mailbox', pos: new THREE.Vector3(b.x0 - SW + 0.8, curbH, b.z1 + SW - 1.6), yaw: 0 });
+    if (!inGas(b.x1 + SW - 0.65, b.z0 - SW + 0.65)) propSpecs.push({ kind: 'sign', pos: new THREE.Vector3(b.x1 + SW - 0.65, curbH, b.z0 - SW + 0.65), yaw: 0 });
+    // trash cans
+    for (let i = 0; i < 3; i++) {
+      const side = R.int(0, 3); const t = R.range(0.15, 0.85);
+      const p = side === 0 ? [b.x0 + (b.x1 - b.x0) * t, b.z0 - SW + 0.6] : side === 1 ? [b.x0 + (b.x1 - b.x0) * t, b.z1 + SW - 0.6] : side === 2 ? [b.x0 - SW + 0.6, b.z0 + (b.z1 - b.z0) * t] : [b.x1 + SW - 0.6, b.z0 + (b.z1 - b.z0) * t];
+      if (!inGas(p[0], p[1])) propSpecs.push({ kind: 'trash', pos: new THREE.Vector3(p[0], curbH, p[1]), yaw: R.range(0, 6.28) });
+    }
+    // 1950s lollipop parking meters along busy commercial curbs
+    for (let t = 0.22; t <= 0.78; t += 0.28) {
+      const mx = b.x0 + (b.x1 - b.x0) * t;
+      if (R.chance(0.6) && !inGas(mx, b.z1 + SW - 0.45)) propSpecs.push({ kind: 'meter', pos: new THREE.Vector3(mx, curbH, b.z1 + SW - 0.45), yaw: 0 });
+    }
   }
-  const hydGeo = new THREE.CylinderGeometry(0.14, 0.17, 0.75, 10); hydGeo.translate(0, 0.375, 0);
-  const capGeo = new THREE.SphereGeometry(0.15, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2); capGeo.translate(0, 0.75, 0);
-  const hydMat = plain(0xa8261d, 0.45, 0.3);
-  inst(hydGeo, hydMat, hyd); inst(capGeo, hydMat, hyd);
-  hyd.forEach((h) => phys.addStaticCylinder(h.p.x, h.p.y + 0.4, h.p.z, 0.4, 0.18));
-  const canGeo = new THREE.CylinderGeometry(0.3, 0.27, 0.9, 12, 1, true); canGeo.translate(0, 0.45, 0);
-  const lidGeo = new THREE.CylinderGeometry(0.33, 0.33, 0.06, 12); lidGeo.translate(0, 0.92, 0);
-  const canMat = plain(0x6e706c, 0.45, 0.85, { side: THREE.DoubleSide });
-  inst(canGeo, canMat, cans); inst(lidGeo, canMat, cans);
-  cans.forEach((c) => phys.addStaticCylinder(c.p.x, c.p.y + 0.45, c.p.z, 0.45, 0.32));
+  // piazza & harborfront benches
+  for (const [bx, bz, ry] of [[-12, 20, Math.PI / 2], [2, 20, -Math.PI / 2], [-5, 13, 0], [-5, 27, Math.PI], [-90, 122.2, Math.PI], [-10, 122.2, Math.PI], [30, 122.2, Math.PI]]) {
+    propSpecs.push({ kind: 'bench', pos: new THREE.Vector3(bx, bz > 110 ? 0 : curbH, bz), yaw: ry });
+  }
   // bollards & piles
   const bolGeo = new THREE.CylinderGeometry(0.22, 0.28, 0.7, 10); bolGeo.translate(0, 0.35, 0);
   inst(bolGeo, ironMat, bollards.map((p) => ({ p })));
@@ -676,13 +705,9 @@ export function buildCity(phys: Physics, quality: number): CityData {
     const fw = new THREE.Mesh(new THREE.CircleGeometry(3.1, 32), new THREE.MeshStandardMaterial({ color: 0x1f3a40, roughness: 0.05, metalness: 0.1 })); fw.rotation.x = -Math.PI / 2; fw.position.set(fountain.x, 0.75, fountain.z); group.add(fw);
     [basin, rim, col, bowl].forEach((m) => { m.castShadow = shadowCast; m.receiveShadow = true; });
   }
-  // crates and barrels on the quay and at the chop shop
-  const crates: { p: THREE.Vector3; r: number }[] = [];
-  for (let i = 0; i < 18; i++) { const x = R.range(-140, 140); if (x > pierX0 - 4 && x < -20) continue; crates.push({ p: new THREE.Vector3(x, 0.6, R.range(116, 121)), r: R.range(0, 3) }); }
-  for (let i = 0; i < 6; i++) crates.push({ p: new THREE.Vector3(-64 + R.range(0, 8), deckY + 0.6, R.range(160, 176)), r: R.range(0, 3) });
-  const crateGeo = new THREE.BoxGeometry(1.2, 1.2, 1.2);
-  inst(crateGeo, pbr('wood', { color: 0xb59a76 }), crates);
-  crates.forEach((c) => phys.addStaticBox(c.p.x, c.p.y, c.p.z, 0.6, 0.6, 0.6, c.r));
+  // crates on the quay and Pier 9 (breakable)
+  for (let i = 0; i < 18; i++) { const x = R.range(-140, 140); if (x > pierX0 - 4 && x < -20) continue; propSpecs.push({ kind: 'crate', pos: new THREE.Vector3(x, 0, R.range(116, 121)), yaw: R.range(0, 3) }); }
+  for (let i = 0; i < 6; i++) propSpecs.push({ kind: 'crate', pos: new THREE.Vector3(-64 + R.range(0, 8), deckY, R.range(160, 176)), yaw: R.range(0, 3) });
   // quay warehouses (Pier Row greybox edge)
   for (const [x0, x1] of [[-145, -100], [10, 60], [80, 145]]) {
     B2.aabb(x0, 0, ZS[3] + RW + 8 + 0.0, x1, 9, quayZ1 - 4, new THREE.Color(0.62, 0.6, 0.56), 'ny');
@@ -750,7 +775,10 @@ vec2 wv(vec2 p, vec2 d, float f, float sp, float a){ float ph = dot(p, d) * f + 
     trafficLoops.push(offsetLoop([...nodes].reverse(), 2.5));
   }
 
-  return { group, pois, parkSpots, lamps, sidewalkLoops, trafficLoops, mapRects, litWindowMat, shopGlassMat, lampGlassMat, roseMat, neonMats, water, buildingRects, interiors };
+  const lampAlive = new Array(lamps.length).fill(true);
+  const city: CityData = { group, pois, parkSpots, lamps, lampAlive, propSpecs, sidewalkLoops, trafficLoops, mapRects, litWindowMat, shopGlassMat, lampGlassMat, roseMat, neonMats, water, buildingRects, interiors };
+  decorateCity(city, quality);
+  return city;
 }
 
 const waterTowers: THREE.Vector3[] = [];

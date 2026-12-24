@@ -109,8 +109,7 @@ export class Law {
     const c = cands[Math.floor(Math.random() * cands.length)];
     const v = g.spawnVehicle('patrol', c.p, Math.atan2(c.dir.x, c.dir.z), undefined, 1);
     v.police = true; v.driver = 'ai';
-    const driver = g.addDriverDummy(v);
-    (driver.children[0] as THREE.Mesh).material = new THREE.MeshStandardMaterial({ color: 0x1b2240 });
+    const driver = g.seatOccupant(v, 'Cop', 1, 'driver', false);
     this.cars.push({ v, stuck: { t: 0, rev: 0 }, driver, dropT: 0 });
   }
   private spawnFootCop(target: THREE.Vector3) {

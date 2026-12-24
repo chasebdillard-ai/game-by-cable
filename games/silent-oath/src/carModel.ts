@@ -2,10 +2,12 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { patchWeather, loadingManager, canvasTex } from './materials';
 import { probeMaterials } from './atmosphere';
+import { sliceCarTemplate, buildCarCockpit, type SlicedCarTemplate, type CarCockpit, type CabinMetrics } from './carInterior';
 import META from './data/carMeta.json';
 
 // Porto Vero's cars. Bodies are CC0 models from Grab3D (see ASSETS.md), renamed to invented,
-// brand-free 1950s makes and repainted at runtime through a paint mask (R = main paint, G = second tone).
+// brand-free 1950s makes, repainted at runtime through a paint mask, and sliced into real hinged
+// doors, openable trunks, and detailed 1950s first-person cockpits.
 // Forward is +z, ground at y = 0 in model space, driver sits on the +x (left) side.
 
 export type CarType =
@@ -72,7 +74,7 @@ for (const [type, b] of Object.entries(BASE) as [CarType, Base][]) {
 }
 
 // ---------- model loading ----------
-interface Template { scene: THREE.Object3D; mask: THREE.Texture }
+interface Template { scene: THREE.Object3D; mask: THREE.Texture; sliced: SlicedCarTemplate | null }
 const templates = new Map<string, Template>();
 export async function loadCars(onProgress?: (n: number, total: number) => void) {
   const loader = new GLTFLoader(loadingManager);
@@ -82,27 +84,71 @@ export async function loadCars(onProgress?: (n: number, total: number) => void) 
   await Promise.all(models.map(async (m) => {
     const [g, mask] = await Promise.all([loader.loadAsync(`${import.meta.env.BASE_URL}cars/${m}.glb`), tl.loadAsync(`${import.meta.env.BASE_URL}cars/${m}_mask.webp`)]);
     mask.colorSpace = THREE.NoColorSpace; mask.flipY = false;
-    templates.set(m, { scene: g.scene, mask });
+    // Slice body & windows once per template into static body + hinged doors + openable trunk
+    let bodyMesh: THREE.Mesh | null = null;
+    let winMesh: THREE.Mesh | null = null;
+    g.scene.traverse((o) => {
+      const mm = o as THREE.Mesh;
+      if (!mm.isMesh) return;
+      const mats = (Array.isArray(mm.material) ? mm.material : [mm.material]) as THREE.MeshStandardMaterial[];
+      if (mats.some((x) => /body_pbr/.test(x.name))) bodyMesh = mm;
+      else if (mats.some((x) => /glass/.test(x.name))) winMesh = mm;
+    });
+    const mt = meta[m];
+    const sliced = bodyMesh
+      ? sliceCarTemplate(m, (bodyMesh as THREE.Mesh).geometry, winMesh ? (winMesh as THREE.Mesh).geometry : null, mt.bounds, mt.wheels.fl.r, mt.wheels.fl.pos[2], mt.wheels.rl.pos[2])
+      : null;
+    if (sliced) {
+      // Update SPECS seat coordinates to the measured cabin interior eye point for every variant using this model
+      for (const spec of Object.values(SPECS)) {
+        if (spec.model === m) {
+          spec.seat.set(sliced.cabin.seatX, sliced.cabin.seatY, sliced.cabin.seatZ);
+        }
+      }
+    }
+    templates.set(m, { scene: g.scene, mask, sliced });
     onProgress?.(++n, models.length);
   }));
 }
 
 export interface CarModel {
-  group: THREE.Group; body: THREE.Mesh; paint: THREE.MeshStandardMaterial; wheels: THREE.Object3D[]; steering: THREE.Object3D;
-  headMat: THREE.MeshStandardMaterial; tailMat: THREE.MeshStandardMaterial; beacon?: THREE.MeshStandardMaterial; hoodPoint: THREE.Vector3; basePositions: Float32Array;
-  exhaust: THREE.Vector3; setSecond: (hex: number) => void;
+  group: THREE.Group;
+  body: THREE.Mesh;
+  paint: THREE.MeshStandardMaterial;
+  glassMat: THREE.MeshPhysicalMaterial;
+  wheels: THREE.Object3D[];
+  steering: THREE.Object3D;
+  doorL: THREE.Group;
+  doorR: THREE.Group;
+  trunk: THREE.Group;
+  cockpit: CarCockpit;
+  cabin: CabinMetrics;
+  headMat: THREE.MeshStandardMaterial;
+  tailMat: THREE.MeshStandardMaterial;
+  beamL: THREE.Mesh;
+  beamR: THREE.Mesh;
+  beacon?: THREE.MeshStandardMaterial;
+  hoodPoint: THREE.Vector3;
+  basePositions: Float32Array;
+  exhaust: THREE.Vector3;
+  setSecond: (hex: number) => void;
 }
 
 const LAMP_DISC = new THREE.CircleGeometry(0.11, 16);
+const LAMP_BEZEL = new THREE.TorusGeometry(0.115, 0.018, 8, 18);
+const BEAM_GEO = new THREE.ConeGeometry(1.9, 13.5, 14, 1, true);
+BEAM_GEO.rotateX(-Math.PI / 2);
+BEAM_GEO.translate(0, 0, 6.75);
 const shared: Record<string, THREE.Material> = {};
 function M<T extends THREE.Material>(key: string, make: () => T): T { return (shared[key] ||= make()) as T; }
 
-/** Body material: the model's baked atlas, with the masked areas repainted. */
+/** Body material: the model's baked atlas, with the masked areas repainted & glossy 1950s clearcoat. */
 function paintMaterial(src: THREE.MeshStandardMaterial, mask: THREE.Texture, color: number, second: number, prim: number[], sec: number[] | null, quality: number) {
-  const m = (quality >= 2 ? new THREE.MeshPhysicalMaterial() : new THREE.MeshStandardMaterial()) as THREE.MeshStandardMaterial;
+  const m = (quality >= 1 ? new THREE.MeshPhysicalMaterial() : new THREE.MeshStandardMaterial()) as THREE.MeshStandardMaterial;
   m.map = src.map; m.metalnessMap = src.metalnessMap; m.roughnessMap = src.roughnessMap;
   m.metalness = 1; m.roughness = 1; m.color.setHex(color);
-  if (quality >= 2) { const p = m as THREE.MeshPhysicalMaterial; p.clearcoat = 0.7; p.clearcoatRoughness = 0.14; }
+  m.envMapIntensity = 1.35;
+  if (quality >= 1) { const p = m as THREE.MeshPhysicalMaterial; p.clearcoat = 0.85; p.clearcoatRoughness = 0.10; }
   const u = { uMask: { value: mask }, uSecond: { value: new THREE.Color(second) }, uPrimLum: { value: (0.3 * prim[0] + 0.59 * prim[1] + 0.11 * prim[2]) / 255 }, uSecLum: { value: sec ? (0.3 * sec[0] + 0.59 * sec[1] + 0.11 * sec[2]) / 255 : 1 } };
   (m as any).userData.paint = u;
   patchWeather(m, { snow: true });
@@ -124,19 +170,19 @@ function paintMaterial(src: THREE.MeshStandardMaterial, mask: THREE.Texture, col
   vec3 soCol = mix(soLin, soPaint, soMk.r);
   soCol = mix(soCol, soTwo, soMk.g * (1.0 - soMk.r));
   diffuseColor.rgb = soCol;
-  // paint is a glossy dielectric; the rest keeps the atlas' metal/roughness
+  // paint is a glossy 1950s enamel dielectric; chrome keeps crisp mirror metallic sheen
   #define SO_PAINTMASK soMk
 #endif`)
       .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
 #ifdef SO_PAINTMASK
-  metalnessFactor = mix(metalnessFactor, 0.15, max(SO_PAINTMASK.r, SO_PAINTMASK.g));
+  metalnessFactor = mix(metalnessFactor, 0.22, max(SO_PAINTMASK.r, SO_PAINTMASK.g));
 #endif`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
 #ifdef SO_PAINTMASK
-  roughnessFactor = mix(roughnessFactor, 0.26, max(SO_PAINTMASK.r, SO_PAINTMASK.g));
+  roughnessFactor = mix(roughnessFactor, 0.18, max(SO_PAINTMASK.r, SO_PAINTMASK.g));
 #endif`);
   };
-  m.customProgramCacheKey = () => `so-carpaint-${quality >= 2}`;
+  m.customProgramCacheKey = () => `so-carpaint2-${quality >= 1}`;
   probeMaterials.add(m);
   return m;
 }
@@ -144,12 +190,21 @@ function paintMaterial(src: THREE.MeshStandardMaterial, mask: THREE.Texture, col
 export function buildCar(type: CarType, color: number, quality: number, second?: number): CarModel {
   const spec = SPECS[type];
   const t = templates.get(spec.model);
-  if (!t) throw new Error('car model not loaded: ' + spec.model);
+  if (!t || !t.sliced) throw new Error('car model not loaded: ' + spec.model);
+  const sl = t.sliced;
   const mt = meta[spec.model];
   const g = new THREE.Group();
   const src = t.scene.clone(true);
   const sec2 = second ?? (type === 'patrol' ? 0xf1efe8 : SECOND_TONES[Math.floor(Math.abs(Math.sin(color * 7.13)) * SECOND_TONES.length)]);
-  let body: THREE.Mesh | null = null; let paint: THREE.MeshStandardMaterial | null = null;
+  let body: THREE.Mesh | null = null;
+  let paint: THREE.MeshStandardMaterial | null = null;
+  const glassMat = new THREE.MeshPhysicalMaterial({
+    color: 0x1d2c32, roughness: 0.04, metalness: 0.08, transparent: true, opacity: 0.44,
+    envMapIntensity: 1.4, depthWrite: false, side: THREE.DoubleSide,
+  });
+  patchWeather(glassMat, { snow: false });
+  probeMaterials.add(glassMat);
+
   const wheels: THREE.Object3D[] = [];
   const wheelNodes: Record<string, THREE.Object3D> = {};
   src.traverse((o) => {
@@ -161,15 +216,66 @@ export function buildCar(type: CarType, color: number, quality: number, second?:
     const mats = (Array.isArray(mesh.material) ? mesh.material : [mesh.material]) as THREE.MeshStandardMaterial[];
     if (mats.some((x) => /body_pbr/.test(x.name))) {
       body = mesh;
-      mesh.geometry = mesh.geometry.clone(); // dents are per car
+      mesh.geometry = sl.bodyGeo.clone(); // sliced static body (dents are per car)
       paint = paintMaterial(mats[0], t.mask, color, sec2, mt.prim, mt.sec, quality);
       mesh.material = paint;
     } else if (mats.some((x) => /glass/.test(x.name))) {
-      mesh.material = M('glass', () => { const m = new THREE.MeshPhysicalMaterial({ color: 0x1d2a30, roughness: 0.04, metalness: 0.1, transparent: true, opacity: 0.6, envMapIntensity: 1.2 }); patchWeather(m, { snow: false }); probeMaterials.add(m); return m; });
+      if (sl.winGeo) mesh.geometry = sl.winGeo;
+      mesh.material = glassMat;
       mesh.castShadow = false;
     }
   });
   g.add(src);
+  if (!body || !paint) throw new Error('car body missing in ' + spec.model);
+  const b = body as THREE.Mesh;
+  const pm = paint as THREE.MeshStandardMaterial;
+
+  // ---------- 1950s Cockpit, Interior Door Cards & Modeled Trunk Bay ----------
+  const cockpit = buildCarCockpit(sl.cabin, color, sec2, mt.bounds, quality);
+  g.add(cockpit.root);
+
+  // Hinged driver (+x) and passenger (-x) doors with sliced paint skin, window & interior card
+  const doorL = new THREE.Group();
+  doorL.name = 'doorL';
+  doorL.position.copy(sl.doorHingeL);
+  if (sl.doorLBodyGeo) {
+    const dm = new THREE.Mesh(sl.doorLBodyGeo, pm);
+    dm.castShadow = quality >= 1; dm.receiveShadow = true;
+    doorL.add(dm);
+  }
+  if (sl.doorLWinGeo) {
+    const dw = new THREE.Mesh(sl.doorLWinGeo, glassMat);
+    doorL.add(dw);
+  }
+  doorL.add(cockpit.doorCardL);
+  g.add(doorL);
+
+  const doorR = new THREE.Group();
+  doorR.name = 'doorR';
+  doorR.position.copy(sl.doorHingeR);
+  if (sl.doorRBodyGeo) {
+    const dm = new THREE.Mesh(sl.doorRBodyGeo, pm);
+    dm.castShadow = quality >= 1; dm.receiveShadow = true;
+    doorR.add(dm);
+  }
+  if (sl.doorRWinGeo) {
+    const dw = new THREE.Mesh(sl.doorRWinGeo, glassMat);
+    doorR.add(dw);
+  }
+  doorR.add(cockpit.doorCardR);
+  g.add(doorR);
+
+  // Hinged openable trunk lid
+  const trunk = new THREE.Group();
+  trunk.name = 'trunk';
+  trunk.position.copy(sl.trunkHinge);
+  if (sl.trunkGeo) {
+    const tm = new THREE.Mesh(sl.trunkGeo, pm);
+    tm.castShadow = quality >= 1; tm.receiveShadow = true;
+    trunk.add(tm);
+  }
+  g.add(trunk);
+
   // wheels: wrap each wheel node in a pivot (steer) with the mesh as the spinning child
   for (const k of ['fl', 'fr', 'rl', 'rr']) {
     const n = wheelNodes[k];
@@ -178,22 +284,36 @@ export function buildCar(type: CarType, color: number, quality: number, second?:
     if (n) { n.parent?.remove(n); n.position.set(0, 0, 0); pivot.add(n); } else pivot.add(new THREE.Group());
     g.add(pivot); wheels.push(pivot);
   }
-  // lights
-  const headMat = new THREE.MeshStandardMaterial({ color: 0xfff6e0, emissive: 0xffe2a8, emissiveIntensity: 0.2, roughness: 0.2, transparent: true, opacity: 0.9 });
-  const tailMat = new THREE.MeshStandardMaterial({ color: 0x5a0a08, emissive: 0xff2010, emissiveIntensity: 0.2, roughness: 0.3, transparent: true, opacity: 0.85 });
+
+  // Headlights & taillights with chrome bezels + subtle volumetric night headlight cones
+  const headMat = new THREE.MeshStandardMaterial({ color: 0xfff6e0, emissive: 0xffe4a8, emissiveIntensity: 0.25, roughness: 0.15, transparent: true, opacity: 0.92 });
+  const tailMat = new THREE.MeshStandardMaterial({ color: 0x5a0a08, emissive: 0xff2210, emissiveIntensity: 0.25, roughness: 0.2, transparent: true, opacity: 0.88 });
+  const chromeMat = M('lampChrome', () => new THREE.MeshStandardMaterial({ color: 0xe6eaee, roughness: 0.15, metalness: 0.94 }));
+  const beamMat = M('headBeam', () => new THREE.MeshBasicMaterial({ color: 0xffe8b8, transparent: true, opacity: 0.085, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
   const [mn, mx] = mt.bounds;
   const ly = spec.wheelR * 2 + 0.08, lx = spec.width / 2 - 0.28;
-  const disc = LAMP_DISC;
+  let beamL!: THREE.Mesh;
+  let beamR!: THREE.Mesh;
   for (const s of [-1, 1]) {
-    const h = new THREE.Mesh(disc, headMat); h.position.set(s * lx, ly, mx[2] + 0.005); g.add(h);
-    const tl = new THREE.Mesh(disc, tailMat); tl.position.set(s * lx, ly, mn[2] - 0.005); tl.rotation.y = Math.PI; tl.scale.setScalar(0.8); g.add(tl);
+    const h = new THREE.Mesh(LAMP_DISC, headMat); h.position.set(s * lx, ly, mx[2] + 0.005); g.add(h);
+    const hb = new THREE.Mesh(LAMP_BEZEL, chromeMat); hb.position.set(s * lx, ly, mx[2] + 0.004); g.add(hb);
+    const tl = new THREE.Mesh(LAMP_DISC, tailMat); tl.position.set(s * lx, ly, mn[2] - 0.005); tl.rotation.y = Math.PI; tl.scale.setScalar(0.8); g.add(tl);
+    const tb = new THREE.Mesh(LAMP_BEZEL, chromeMat); tb.position.set(s * lx, ly, mn[2] - 0.004); tb.scale.setScalar(0.82); g.add(tb);
+    const bm = new THREE.Mesh(BEAM_GEO, beamMat);
+    bm.position.set(s * lx, ly - 0.04, mx[2] + 0.05);
+    bm.rotation.x = 0.08; // gentle downward dip onto asphalt
+    bm.visible = false;
+    g.add(bm);
+    if (s > 0) beamL = bm; else beamR = bm;
   }
-  // steering placeholder (the models' cabins carry a baked wheel)
-  const steering = new THREE.Group(); steering.add(new THREE.Group()); g.add(steering);
+
+  // Legacy steering stub; Vehicle directly rotates cockpit.wheelPivot inside the tilted steering column
+  const steering = new THREE.Group(); steering.add(new THREE.Group());
+
   let beacon: THREE.MeshStandardMaterial | undefined;
   if (type === 'patrol') {
-    beacon = new THREE.MeshStandardMaterial({ color: 0x880000, emissive: 0xff1a1a, emissiveIntensity: 0, roughness: 0.3 });
-    const b = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), beacon); b.position.set(0, mx[1] + 0.01, -0.2); g.add(b);
+    beacon = new THREE.MeshStandardMaterial({ color: 0x880000, emissive: 0xff1a1a, emissiveIntensity: 0, roughness: 0.25 });
+    const bMesh = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), beacon); bMesh.position.set(0, mx[1] + 0.01, -0.2); g.add(bMesh);
     const decal = M('policeDecal', () => new THREE.MeshStandardMaterial({ map: canvasTex(256, 64, (c, w, h) => { c.fillStyle = '#f1efe8'; c.fillRect(0, 0, w, h); c.fillStyle = '#16182a'; c.font = 'bold 34px Georgia, serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('POLICE', w / 2, h / 2 + 2); }), roughness: 0.5, transparent: true }));
     for (const s of [-1, 1]) { const d = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.27), decal); d.position.set(s * (spec.width / 2 + 0.012), ly - 0.05, -0.2); d.rotation.y = s * Math.PI / 2; g.add(d); }
   }
@@ -201,12 +321,11 @@ export function buildCar(type: CarType, color: number, quality: number, second?:
     const sign = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.16, 0.2), M('taxiSign', () => new THREE.MeshStandardMaterial({ color: 0xf0e3a0, emissive: 0x806a20, emissiveIntensity: 0.5 })));
     sign.position.set(0, mx[1] + 0.08, -0.2); g.add(sign);
   }
-  if (!body || !paint) throw new Error('car body missing in ' + spec.model);
-  const b = body as THREE.Mesh;
+
   const basePositions = new Float32Array((b.geometry.getAttribute('position') as THREE.BufferAttribute).array);
-  const pm = paint as THREE.MeshStandardMaterial;
   return {
-    group: g, body: b, paint: pm, wheels, steering, headMat, tailMat, beacon,
+    group: g, body: b, paint: pm, glassMat, wheels, steering, doorL, doorR, trunk, cockpit, cabin: sl.cabin,
+    headMat, tailMat, beamL, beamR, beacon,
     hoodPoint: new THREE.Vector3(0, ly + 0.25, mx[2] - 0.7), basePositions,
     exhaust: new THREE.Vector3(-lx + 0.1, 0.25, mn[2] - 0.05),
     setSecond: (hex: number) => (pm.userData.paint.uSecond.value as THREE.Color).setHex(hex),
@@ -219,3 +338,4 @@ export function pickSpawnType(r: () => number): CarType {
   for (const [t, w] of SPAWN_WEIGHTS) { if (x < w) return t; x -= w; }
   return 'regent';
 }
+

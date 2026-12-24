@@ -7,12 +7,12 @@ import { HUD, type Blip } from './ui';
 import { buildCity, type CityData, type POI } from './city';
 import { Environment } from './environment';
 import { Weather, type WeatherKind } from './weather';
-import { Player, OUTFITS } from './player';
+import { Player, OUTFITS, lerpAngle } from './player';
 import { CameraRig } from './cameraRig';
 import { Vehicle } from './vehicle';
 import { PAINTS, loadCars, pickSpawnType, LEGACY, SPECS, type CarType } from './carModel';
 import { NPC, groundHeight } from './npc';
-import { loadCharacters, CHAR_KEYS, type CharKey } from './characters';
+import { loadCharacters, CharacterModel, CHAR_KEYS, type CharKey } from './characters';
 import { Particles, softTex } from './particles';
 import { driveLoop, drivePursuit } from './traffic';
 import { LocalSaveProvider, type SaveData, type SaveProvider } from './save';
@@ -26,6 +26,8 @@ import { Law } from './law';
 import { Voice } from './voice';
 import { openVenue, junkLotMenu, ITEMS } from './shops';
 import { CityProbe, PlanarReflection, reflUniforms, LAYER_FX, probeMaterials } from './atmosphere';
+import { BreakableProps } from './props';
+import { CutsceneDirector, type CutsceneActor } from './cutscene';
 
 export type GameState = 'boot' | 'title' | 'playing' | 'paused' | 'menu' | 'dead';
 
@@ -46,6 +48,7 @@ export class Game {
   get budget(): Tier { return budgetTier(this.tier); }
   crashNote = false;
   city!: CityData;
+  props!: BreakableProps;
   env!: Environment;
   weather!: Weather;
   player!: Player;
@@ -54,6 +57,7 @@ export class Game {
   peds: NPC[] = [];
   story: NPC[] = [];
   smoke!: Particles; fire!: Particles; dust!: Particles;
+  cutscene!: CutsceneDirector;
   missions!: Missions;
   car: Vehicle | null = null; // vehicle the player drives
   cash = 120;
@@ -72,7 +76,8 @@ export class Game {
   weapon: 'fists' | 'knuckles' | 'bat' | 'revolver' = 'fists';
   ammo = 0;
   private shotCd = 0;
-  private flashes: { m: THREE.Mesh; t: number }[] = [];
+  private camToggleCd = 0;
+  private flashes: { m: THREE.Object3D; t: number }[] = [];
   private autosaveT = 60;
   private lastT = 0;
   private context: { label: string; act: () => void } | null = null;
@@ -117,6 +122,8 @@ export class Game {
     progress(0.15, 'Building Little Calabria…');
     this.city = buildCity(this.phys, this.budget);
     this.scene.add(this.city.group);
+    this.props = new BreakableProps(this.scene, this.phys, this.city.propSpecs, this.city.lamps.length, this.budget, this.city.lampGlassMat);
+    this.city.lampAlive = this.props.lampAlive;
     const charP = loadCharacters(CHAR_KEYS);
     const carP = loadCars();
     this.cam = new CameraRig(this.phys, innerWidth / innerHeight);
@@ -149,6 +156,7 @@ export class Game {
     this.spawnParkedCars();
     this.spawnTraffic();
     this.spawnPeds();
+    this.cutscene = new CutsceneDirector(this);
     this.missions = new Missions(this);
     this.applySettings();
     // player headlights (shared, moved to the player's car)
@@ -201,6 +209,18 @@ export class Game {
     if (this.tier >= 2) { this.refl = new PlanarReflection(IS_PHONE ? 0.3 : this.tier >= 3 ? 0.6 : 0.5); this.refl.resize(innerWidth * this.r.pixelRatio, innerHeight * this.r.pixelRatio); }
   }
 
+  /** Active animated enter / carjack / exit sequence so Renzo physically opens doors & climbs in/out. */
+  carAction: {
+    kind: 'enter' | 'exit';
+    v: Vehicle;
+    phase: 'walk' | 'open' | 'jack' | 'climb' | 'close';
+    t: number;
+    wasAI: boolean;
+    startPos: THREE.Vector3;
+    startYaw: number;
+  } | null = null;
+  private seatedChars: { v: Vehicle; model: CharacterModel; slot: 'driver' | 'passenger' }[] = [];
+
   // ---------- spawning ----------
   private carColor() { return this.R.pick(PAINTS).hex; }
   spawnVehicle(type: CarType, pos: THREE.Vector3, heading: number, color?: number, fuel?: number) {
@@ -209,6 +229,7 @@ export class Game {
     if (type === 'patrol' && color === undefined) color = 0x121316;
     const v = new Vehicle(this.phys, this.scene, type, color ?? this.carColor(), pos, heading, this.tier, fuel ?? this.R.range(0.15, 0.85));
     if (type !== 'patrol' && type !== 'taxi') v.condition = this.R.range(35, 100);
+    v.onDoorSlam = () => this.audio.carDoor(false);
     v.onBreakdown = (veh, what) => { if (veh !== this.car) return; const msg: Record<string, string> = { flat: 'Flat tire! She pulls to one side — Valli Motors can fix it', overheat: 'Engine overheating — steam everywhere. Let her cool down', stall: 'The engine stalled', seize: 'The engine is shot' }; this.hud.showToast(msg[what] || what, 2.5); if (what === 'stall' || what === 'overheat') this.audio.punch(false); };
     v.onImpact = (veh, dv) => { if (veh === this.car) { this.audio.crash(dv / 15); this.cam.addShake(Math.min(1, dv / 12)); } else if (veh.pos.distanceTo(this.cam.camera.position) < 40) this.audio.crash(dv / 25); if (veh.police && this.car && veh.pos.distanceTo(this.car.pos) < 7 && dv > 4) this.addHeat(1, 'Ramming a police car', true); };
     v.onExplode = (veh) => this.explosion(veh.pos);
@@ -222,8 +243,13 @@ export class Game {
       const s = spots.splice(Math.floor(this.R.next() * spots.length), 1)[0];
       if (s.pos.distanceTo(this.city.pois.pierBase.pos) < 12 || s.pos.distanceTo(this.city.pois.bakery.pos) < 10) { i--; continue; }
       const type: CarType = pickSpawnType(this.R.next);
-      if (type === 'routevan' || type === 'grandeur') { this.spawnVehicle('regent', s.pos, s.heading); continue; }
-      this.spawnVehicle(type, s.pos, s.heading);
+      const v = this.spawnVehicle(type === 'routevan' || type === 'grandeur' ? 'regent' : type, s.pos, s.heading);
+      // Seed realistic occasional items in parked civilian trunks (jerry can, bat, bandages, shovel)
+      if (v.hasTrunk && this.R.chance(0.45)) {
+        const pick = this.R.pick(['jerrycan', 'bandage', 'bat', 'shovel', 'cigarettes']);
+        v.trunkItems[pick] = 1;
+        v.syncTrunk();
+      }
     }
   }
   private spawnTraffic() {
@@ -239,19 +265,39 @@ export class Game {
       const v = this.spawnVehicle(pickSpawnType(this.R.next), p, Math.atan2(dir.x, dir.z), undefined, this.R.range(0.5, 1));
       v.condition = 100;
       v.driver = 'ai'; v.traffic = { loop, idx: (idx + 1) % loop.length };
-      this.addDriverDummy(v);
+      this.seatOccupant(v, this.R.pick(['Suit_Male', 'Casual_Male', 'OldClassy_Male', 'Worker_Male'] as CharKey[]), 1, 'driver', this.R.chance(0.65));
     }
   }
-  addDriverDummy(v: Vehicle) {
-    const g = new THREE.Group();
-    const m = new THREE.MeshStandardMaterial({ color: 0x2a2a2e, roughness: 0.8 });
-    const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.22, 0.4, 4, 8), m); body.position.y = 0.95;
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), new THREE.MeshStandardMaterial({ color: 0xc69c7a, roughness: 0.7 })); head.position.y = 1.38;
-    const hat = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.16, 0.1, 12), m); hat.position.y = 1.48;
-    g.add(body, head, hat); g.position.set(v.spec.seat.x, v.spec.seat.y - 1.42, v.spec.seat.z);
-    g.name = 'driver';
+  /** Seat a real Rocketbox character inside a vehicle (replaces the old capsule dummy!). */
+  seatOccupant(v: Vehicle, key: CharKey, side: 1 | -1 = 1, slot: 'driver' | 'passenger' = 'driver', hat = true): THREE.Object3D {
+    this.removeOccupant(v, slot);
+    const m = new CharacterModel(key, { hat, castShadow: false });
+    m.play('Sit', 0);
+    m.update(0.1);
+    const cab = v.model.cabin;
+    const g = m.root;
+    g.name = slot;
+    // Seated Rocketbox avatar top (+fedora) sits ~1.48 m above root origin (1.36 m without hat).
+    // Anchor top of head/hat 12 cm below roofY so occupants look through the windshield and never clip the roof.
+    const topH = hat ? 1.48 : 1.36;
+    const scale = Math.min(0.88, Math.max(0.74, (cab.roofY - cab.floorY + 0.14) / topH));
+    g.scale.setScalar(scale);
+    g.position.set(cab.seatX * side, (cab.roofY - 0.12) - topH * scale, cab.seatZ - 0.08);
     v.model.group.add(g);
+    if (slot === 'driver') v.seatDriver = g;
+    else v.seatPassenger = g;
+    this.seatedChars.push({ v, model: m, slot });
     return g;
+  }
+  removeOccupant(v: Vehicle, slot: 'driver' | 'passenger') {
+    const existing = v.model.group.getObjectByName(slot);
+    if (existing) v.model.group.remove(existing);
+    if (slot === 'driver') v.seatDriver = null;
+    else v.seatPassenger = null;
+    this.seatedChars = this.seatedChars.filter((s) => !(s.v === v && s.slot === slot));
+  }
+  addDriverDummy(v: Vehicle) {
+    return this.seatOccupant(v, v.police ? 'Cop' : 'Casual_Male', 1, 'driver', !v.police);
   }
   private spawnPeds() {
     const n = [10, 16, 26, 34][this.budget];
@@ -271,20 +317,35 @@ export class Game {
     }
   }
 
+  playerActor(): CutsceneActor {
+    return {
+      model: this.player.model,
+      setPose: (pos, yaw) => {
+        this.player.pos.copy(pos);
+        this.player.yaw = yaw;
+        this.player.model.root.position.copy(pos);
+        this.player.model.root.rotation.y = yaw;
+      },
+      getPos: () => this.player.pos.clone(),
+    };
+  }
+
   // ---------- game flow ----------
   newGame() {
+    this.cutscene?.skip();
     this.cash = 120; this.outfit = 'charcoal'; this.outfits = ['charcoal']; this.playtime = 0; this.stars = 0; this.inv = {};
     this.player.health = 100; this.player.dead = false; this.player.applyOutfit('charcoal');
-    this.env.timeOfDay = 17.2; // late afternoon drizzle for the homecoming
+    this.env.timeOfDay = 17.75; // golden dusk light rain: glowing lamps, troopship portholes & wet street reflections
     this.weather.set('lightRain', true);
     this.missions.reset();
     this.player.teleport(this.city.pois.pier.pos.clone(), Math.PI);
     this.cam.yaw = 0; this.cam.pitch = -0.1;
-    this.missions.start('offTheBoat');
     this.startPlaying();
+    this.missions.start('offTheBoat');
   }
 
   loadSave(d: SaveData) {
+    this.cutscene?.skip();
     this.cash = d.cash; this.outfit = d.outfit; this.outfits = d.outfits; this.playtime = d.playtime; this.stats = { ...this.stats, ...d.stats };
     this.player.health = Math.max(30, d.health); this.player.dead = false; this.player.applyOutfit(d.outfit);
     this.env.timeOfDay = d.timeOfDay;
@@ -372,7 +433,7 @@ export class Game {
     this.audio.horn(false);
     this.onPauseMenu();
   }
-  resume() { this.state = 'playing'; this.input.enabled = true; this.input.lock(); }
+  resume() { this.state = 'playing'; this.input.clearPressed(); this.input.enabled = true; this.input.lock(); }
 
   // ---------- frame ----------
   /** ?capture=1: deterministic capture mode. Frames advance only when the capture script asks
@@ -430,14 +491,44 @@ export class Game {
     if (this.state === 'dead') { this.deadT -= dt; if (this.deadT <= 0) this.respawn(); }
     // global buttons
     if (inp.was('pause')) { this.pause(); return; }
+    if (this.cutscene.active) {
+      const grip = this.weather.grip;
+      const cold = this.weather.cover > 0.2 || this.weather.cur.snow > 0.05;
+      for (const v of this.vehicles) {
+        if (v.driver === 'ai' && !v.police && v.pos.distanceToSquared(this.focus) < 220 * 220) driveLoop(v, this.phys, dt, []);
+        else { v.controls.throttle = 0; v.controls.brake = 0.6; v.controls.steer = 0; }
+        v.headlights = this.env.night > 0.4 || v.mission || v.driver !== 'none';
+        v.update(dt, grip, this.settings.fuelRelaxed);
+        if (v.pos.distanceToSquared(this.focus) < 120 * 120) {
+          v.emitEffects(dt, (p, vel, black) => this.smoke.emit(p, vel, 2.5, 0.6, 1.4, black ? 0x161616 : 0xb8b8b8, black ? 0.8 : 0.5), (p, vel) => this.fire.emit(p, vel, 0.7, 0.7, 0.4, 0xff7a20, 0.9), cold, (p, vel) => this.smoke.emit(p, vel, 1.1, 0.12, 0.7, 0xe8ecef, 0.28));
+        }
+      }
+      this.props.update(dt, this.vehicles, { fire: this.fire, smoke: this.smoke, dust: this.dust }, this.audio, () => {}, null);
+      for (const p of this.peds) {
+        if (p.pos.distanceToSquared(this.focus) < 140 * 140) p.update(dt, new THREE.Vector3(9999, 0, 9999), this.city.buildingRects, false);
+      }
+      this.stepPhysics(dt);
+      this.cutscene.update(dt);
+      this.interiors.update(dt, this.focus, this.cam.camera.position, [], this.env.night);
+      this.env.indoor = this.interiors.indoor; this.weather.indoor = this.interiors.indoor; this.audio.setIndoor(this.interiors.indoor);
+      this.audio.setWeather(this.weather.cur.rain, this.weather.cur.wind, 0, Math.max(this.weather.cur.snow, 0));
+      const fp = this.focus;
+      this.audio.ambience(this.env.night, Math.min(1, Math.max(0, (fp.z - 80) / 35)), this.interiors.current ? this.interiors.current.spec.kind : null, false);
+      return;
+    }
     if (inp.was('map')) { this.openMap(); return; }
-    if (inp.was('camera')) {
+    if (this.camToggleCd > 0) this.camToggleCd -= dt;
+    if (inp.was('camera') && this.camToggleCd <= 0) {
+      this.camToggleCd = 0.26;
       this.cam.toggle(!!this.car);
-      this.hud.showToast(this.cam.view(!!this.car) === 'fp' ? 'First person' : 'Third person', 1);
+      const fp = this.cam.view(!!this.car) === 'fp';
+      this.hud.showToast(this.car ? (fp ? 'First-person cockpit' : 'Third-person chase') : (fp ? 'First person' : 'Third person'), 1.8);
     }
     const inCar = !!this.car;
     // ---- player / vehicle control ----
-    if (this.car) {
+    if (this.carAction) {
+      this.tickCarAction(dt);
+    } else if (this.car) {
       const v = this.car;
       if (this.autopilot) { v.traffic = v.traffic || { loop: this.city.trafficLoops[this.autopilot.loop % this.city.trafficLoops.length], idx: this.autopilot.idx }; driveLoop(v, this.phys, dt, [], this.autopilot.push, true); }
       else {
@@ -447,14 +538,23 @@ export class Game {
       if (inp.device === 'gamepad' || inp.device === 'touch') { /* analog already */ }
       const horn = inp.held.horn;
       if (horn !== this.hornOn) { this.hornOn = horn; this.audio.horn(horn, v.police); if (horn) this.peds.forEach((p) => { if (p.pos.distanceTo(v.pos) < 12) p.flee(v.pos, 3); }); }
-      if (inp.was('radio')) { this.settings.radio = !this.settings.radio; this.audio.radioOn(this.settings.radio); this.hud.showToast(this.settings.radio ? 'Radio: WPVR 1340 AM' : 'Radio off', 1.2); }
-      if (inp.was('enter') && Math.abs(v.speed) < 12) this.exitCar();
+      if (inp.was('radio')) {
+        const res = this.audio.cycleRadio();
+        this.settings.radio = res.on;
+        this.hud.showToast(res.label, 1.8);
+      }
+      if (inp.was('enter') && Math.abs(v.speed) < 12) this.startExitCar();
       this.player.pos.copy(v.pos);
     } else if (!this.player.dead) {
       if (inp.was('weapon')) this.cycleWeapon();
+      if (inp.was('slot1')) this.selectWeapon('fists');
+      if (inp.was('slot2')) this.selectWeapon('knuckles');
+      if (inp.was('slot3')) this.selectWeapon('bat');
+      if (inp.was('slot4')) this.selectWeapon('revolver');
+      this.player.model.setWeapon(this.weapon);
       if (this.weapon === 'revolver' && inp.held.aim) { if (inp.was('attack')) { inp.consume('attack'); this.shoot(); } }
       const faceCam = this.cam.footView === 'fp' || inp.held.aim;
-      this.player.update(dt, inp, this.cam.yaw, faceCam);
+      this.player.update(dt, inp, this.cam.yaw, faceCam, this.cam.pitch);
       if (inp.was('enter')) this.tryEnterCar();
     } else this.player.update(dt, inp, this.cam.yaw, false);
     // ---- vehicles ----
@@ -462,9 +562,12 @@ export class Game {
     const obstacles = this.peds.filter((p) => p.mode !== 'down').map((p) => p.pos);
     if (!this.car) obstacles.push(this.player.pos);
     const cold = this.weather.cover > 0.2 || this.weather.cur.snow > 0.05;
+    const precip = Math.max(this.weather.cur.rain, this.weather.cur.snow);
     for (const v of this.vehicles) {
       const near = v.pos.distanceToSquared(this.player.pos) < 220 * 220;
-      if (v.driver === 'ai' && !v.police) { if (near) driveLoop(v, this.phys, dt, obstacles); else { v.controls.throttle = 0; v.controls.brake = 1; } }
+      const beingJacked = this.carAction?.v === v;
+      if (beingJacked) { v.controls.throttle = 0; v.controls.brake = 1; }
+      else if (v.driver === 'ai' && !v.police) { if (near) driveLoop(v, this.phys, dt, obstacles); else { v.controls.throttle = 0; v.controls.brake = 1; } }
       if (v !== this.car && v.driver !== 'ai' && !v.police) { v.controls.throttle = 0; v.controls.brake = 0; v.controls.steer = 0; }
       v.headlights = this.env.night > 0.4 || (this.env.overcast > 0.85 && this.weather.cur.fog > 0.01) ? v.driver !== 'none' || v === this.car : false;
       v.update(dt, grip, this.settings.fuelRelaxed);
@@ -477,6 +580,17 @@ export class Game {
       // run-over checks
       if (Math.abs(v.speed) > 3.5) this.checkRunOver(v);
     }
+    // Update seated Rocketbox characters (subtle breathing & real audio-synced talking jaw)
+    const vAmp = this.voice.amplitude();
+    for (const sc of this.seatedChars) {
+      if (sc.v.pos.distanceToSquared(this.focus) < 60 * 60) {
+        sc.model.talking = sc.slot === 'passenger' && sc.v === this.car && this.hud.talking;
+        sc.model.talkAmp = vAmp;
+        sc.model.update(dt);
+      }
+    }
+    // breakable street props (poles, hydrants, trash cans, meters, crates, benches, signs)
+    this.props.update(dt, this.vehicles, { fire: this.fire, smoke: this.smoke, dust: this.dust }, this.audio, (s) => this.cam.addShake(s), this.car);
     // police
     this.law.update(dt);
     // ---- NPCs ----
@@ -494,9 +608,10 @@ export class Game {
     if (this.car) {
       const v = this.car;
       this.cam.updateCar(dt, inp.lookX, inp.lookY, v.pos, v.quat, v.speed, v.eyeLocal(), inp.held.lookBack, v.body);
-      v.model.group.getObjectByName('cabinHide');
+      v.updateCockpit(dt, this.cam.blend < 0.45, this.audio.radioPlaying, precip);
     } else {
-      this.cam.updateFoot(dt, inp.lookX, inp.lookY, this.player.headPos, inp.held.aim, this.player.collider);
+      const spd = Math.hypot(this.player.vel.x, this.player.vel.z);
+      this.cam.updateFoot(dt, inp.lookX, inp.lookY, this.player.headPos, inp.held.aim, this.player.collider, spd);
     }
     // first-person body: hide head and hat
     const fpFoot = !inCar && this.cam.blend < 0.5;
@@ -510,7 +625,7 @@ export class Game {
         const x = i ? 0.66 : -0.66;
         // follow the car without re-parenting (the light count must never change; see boot)
         if (M) { h.position.set(x, 0.8, 2.6).applyMatrix4(M); h.target.position.set(x * 1.4, 0, 22).applyMatrix4(M); h.target.updateMatrixWorld(); }
-        h.intensity = on ? 60 : 0;
+        h.intensity = on ? 65 : 0;
       });
     }
     // ---- interiors (doors, lights, keepers) ----
@@ -548,16 +663,181 @@ export class Game {
     for (const f of [...this.flashes]) { f.t -= dt; if (f.t <= 0) { this.scene.remove(f.m); this.flashes.splice(this.flashes.indexOf(f), 1); } }
   }
 
-  // ---------- vehicles: enter / exit ----------
+  // ---------- vehicles: physical door-opening enter / carjack / exit ----------
   private tryEnterCar() {
-    let best: Vehicle | null = null, bd = 3.2;
+    if (this.carAction) return;
+    let best: Vehicle | null = null, bd = 3.6;
     for (const v of this.vehicles) {
       if (v.exploded) continue;
-      const d = Math.min(v.doorPos(1).distanceTo(this.player.pos), v.doorPos(-1).distanceTo(this.player.pos), v.pos.distanceTo(this.player.pos) - 1.2);
+      if (Math.abs(v.speed) > 9) continue; // too fast to grab the door handle
+      const d = Math.min(v.doorPos(1).distanceTo(this.player.pos), v.doorPos(-1).distanceTo(this.player.pos), v.pos.distanceTo(this.player.pos) - 1.0);
       if (d < bd) { bd = d; best = v; }
     }
     if (!best) return;
-    this.enterCar(best);
+    this.startEnterCar(best);
+  }
+  private startEnterCar(v: Vehicle) {
+    this.carAction = {
+      kind: 'enter',
+      v,
+      phase: 'walk',
+      t: 0,
+      wasAI: v.driver === 'ai',
+      startPos: this.player.pos.clone(),
+      startYaw: this.player.yaw,
+    };
+    this.player.collider.setEnabled(false);
+  }
+  private startExitCar() {
+    const v = this.car;
+    if (!v || this.carAction) return;
+    if (Math.abs(v.speed) > 5) {
+      // Bail out of a moving car!
+      v.setDoor(1, true);
+      this.audio.carDoor(true);
+      this.exitCar(false);
+      this.cam.addShake(0.4);
+      setTimeout(() => { if (v.driver === 'none') { v.setDoor(1, false); this.audio.carDoor(false); } }, 800);
+      return;
+    }
+    v.setDoor(1, true);
+    this.audio.carDoor(true);
+    this.carAction = {
+      kind: 'exit',
+      v,
+      phase: 'open',
+      t: 0,
+      wasAI: false,
+      startPos: v.seatWorld(1),
+      startYaw: new THREE.Euler().setFromQuaternion(v.quat, 'YXZ').y,
+    };
+  }
+  private tickCarAction(dt: number) {
+    const a = this.carAction!;
+    const v = a.v;
+    const p = this.player;
+    a.t += dt;
+    const carYaw = new THREE.Euler().setFromQuaternion(v.quat, 'YXZ').y;
+    const doorPt = v.doorPos(1);
+    doorPt.y = groundHeight(doorPt.x, doorPt.z);
+
+    if (a.kind === 'enter') {
+      if (v.exploded) { p.collider.setEnabled(true); this.carAction = null; return; }
+      const faceDoorYaw = carYaw - Math.PI / 2;
+      if (a.phase === 'walk') {
+        const dist = p.pos.distanceTo(doorPt);
+        if (dist > 0.35 && a.t < 0.75) {
+          const step = doorPt.clone().sub(p.pos).setY(0);
+          const dir = step.normalize();
+          const move = Math.min(dist, 4.4 * dt);
+          p.pos.addScaledVector(dir, move);
+          p.pos.y = groundHeight(p.pos.x, p.pos.z);
+          p.yaw = lerpAngle(p.yaw, Math.atan2(dir.x, dir.z), Math.min(1, dt * 14));
+          p.model.play(dist > 1.3 ? 'Run' : 'Walk', 0.12);
+          p.model.root.position.copy(p.pos); p.model.root.rotation.y = p.yaw; p.model.update(dt);
+          return;
+        }
+        p.pos.copy(doorPt);
+        p.yaw = faceDoorYaw;
+        a.phase = 'open'; a.t = 0;
+        v.setDoor(1, true);
+        this.audio.carDoor(true);
+      } else if (a.phase === 'open') {
+        p.pos.copy(doorPt);
+        p.yaw = lerpAngle(p.yaw, faceDoorYaw, Math.min(1, dt * 16));
+        p.model.play('Idle', 0.12);
+        p.model.root.position.copy(p.pos); p.model.root.rotation.y = p.yaw; p.model.update(dt);
+        if (a.t >= 0.34) {
+          if (a.wasAI && v.driver === 'ai') {
+            a.phase = 'jack'; a.t = 0;
+            p.model.play('Punch', 0.06, 1.0);
+            this.audio.punch(true);
+            this.cam.addShake(0.18);
+            // Physically yank the real Rocketbox driver out onto the street!
+            this.removeOccupant(v, 'driver');
+            const outDir = new THREE.Vector3(1, 0, -0.3).applyQuaternion(v.quat).normalize();
+            const pedKey: CharKey = v.police ? 'Cop' : this.R.pick(['Worker_Male', 'Casual_Male', 'OldClassy_Male', 'Suit_Male']);
+            const ped = new NPC(this.scene, pedKey, doorPt.clone().addScaledVector(outDir, 0.55), { hat: !v.police });
+            ped.role = v.police ? 'cop' : 'civilian';
+            ped.hit(12, v.pos);
+            ped.vel.copy(outDir).multiplyScalar(4.2);
+            if (v.police) {
+              ped.mode = 'fight';
+              ped.onAttack = (_n, dmg) => { const dealt = this.player.damage(dmg * 0.8, ped.pos); this.audio.punch(dealt > 0); };
+              this.story.push(ped);
+              this.law.cops.push({ npc: ped, car: null, shootCd: 1.5 });
+              this.law.cars = this.law.cars.filter((x) => x.v !== v);
+            } else if (this.R.chance(0.25)) {
+              // 25% of drivers fight back for their car!
+              ped.role = 'enemy'; ped.mode = 'fight';
+              ped.onAttack = (_n, dmg) => { const dealt = this.player.damage(dmg * 0.65, ped.pos); this.audio.punch(dealt > 0); };
+              this.peds.push(ped);
+              this.hud.say('Driver', this.R.pick(['Hey! Get out of my car, you punk!', 'My car! You son of a—', 'What the hell do you think you\'re doing?!']));
+            } else {
+              ped.flee(p.pos, 12);
+              this.peds.push(ped);
+              this.hud.say('Driver', this.R.pick(['Take it! Just don\'t hurt me!', 'Help! Somebody call the cops!', 'My car! Stop him!']));
+            }
+            v.traffic = null;
+            v.driver = 'none';
+            if (!v.owned && !v.mission) {
+              this.law.crime(v.police ? 'Stealing a squad car' : 'Carjacking', v.police ? 2 : 1, v.pos, true, ped);
+              this.stats.carsStolen++;
+            }
+            v.stolen = true;
+          } else {
+            a.phase = 'climb'; a.t = 0;
+            a.startPos.copy(doorPt);
+          }
+        }
+      } else if (a.phase === 'jack') {
+        p.pos.copy(doorPt);
+        p.model.root.position.copy(p.pos); p.model.root.rotation.y = p.yaw; p.model.update(dt);
+        if (a.t >= 0.42) {
+          a.phase = 'climb'; a.t = 0;
+          a.startPos.copy(doorPt);
+        }
+      } else if (a.phase === 'climb') {
+        const u = Math.min(1, a.t / 0.32);
+        const seatPt = v.seatWorld(1).add(new THREE.Vector3(0, -0.75, 0));
+        p.pos.lerpVectors(a.startPos, seatPt, u * u * (3 - 2 * u));
+        p.yaw = lerpAngle(p.yaw, carYaw, Math.min(1, dt * 14));
+        p.model.play('Sit', 0.14);
+        p.model.root.position.copy(p.pos); p.model.root.rotation.y = p.yaw; p.model.update(dt);
+        if (u >= 1) {
+          this.carAction = null;
+          this.enterCar(v, true, true);
+          // Swing driver door smoothly shut with a heavy 1950s steel slam!
+          setTimeout(() => { v.setDoor(1, false); this.audio.carDoor(false); }, 120);
+        }
+      }
+      return;
+    }
+
+    // ---- Exit animation: open door -> step onto curb -> close door behind Renzo ----
+    if (a.phase === 'open') {
+      if (a.t >= 0.28) {
+        this.exitCar(true);
+        p.collider.setEnabled(false);
+        p.pos.copy(doorPt);
+        p.yaw = carYaw + Math.PI / 2;
+        p.model.root.position.copy(p.pos); p.model.root.rotation.y = p.yaw; p.model.play('Walk', 0.1); p.model.update(dt);
+        a.phase = 'close'; a.t = 0;
+      }
+    } else if (a.phase === 'close') {
+      const outDir = new THREE.Vector3(1, 0, 0).applyQuaternion(v.quat).normalize();
+      const targetPt = doorPt.clone().addScaledVector(outDir, 0.35);
+      targetPt.y = groundHeight(targetPt.x, targetPt.z);
+      p.pos.lerp(targetPt, Math.min(1, dt * 8));
+      p.model.root.position.copy(p.pos); p.model.root.rotation.y = p.yaw; p.model.update(dt);
+      if (a.t >= 0.24) {
+        v.setDoor(1, false);
+        this.audio.carDoor(false);
+        p.collider.setEnabled(true);
+        p.teleport(p.pos, p.yaw);
+        this.carAction = null;
+      }
+    }
   }
   /** What the ground under a point is made of, for footsteps (rooms by floor, the pier is planks, streets are setts). */
   surfaceAt(p: THREE.Vector3): Surface {
@@ -570,27 +850,33 @@ export class Game {
     }
     return 'asphalt';
   }
-  enterCar(v: Vehicle, silent = false) {
+  enterCar(v: Vehicle, silent = false, alreadyHandledTheft = false) {
     const p = this.player;
     if (!silent) this.audio.carDoor(true);
-    // carjack an AI driver
-    if (v.driver === 'ai') {
-      const dummy = v.model.group.getObjectByName('driver');
-      if (dummy) v.model.group.remove(dummy);
-      const ped = new NPC(this.scene, this.R.pick(['Worker_Male', 'Casual_Male', 'OldClassy_Male'] as CharKey[]), v.doorPos(1), { hat: true });
-      ped.flee(p.pos, 10); this.peds.push(ped);
-      if (v.police) this.law.cars = this.law.cars.filter((x) => x.v !== v);
-      v.traffic = null;
-      if (!v.owned && !v.mission) { this.law.crime(v.police ? 'Stealing a squad car' : 'Carjacking', v.police ? 2 : 1, v.pos, true, ped); this.stats.carsStolen++; }
-      v.stolen = true;
+    if (!alreadyHandledTheft) {
+      if (v.driver === 'ai') {
+        this.removeOccupant(v, 'driver');
+        const ped = new NPC(this.scene, this.R.pick(['Worker_Male', 'Casual_Male', 'OldClassy_Male'] as CharKey[]), v.doorPos(1), { hat: true });
+        ped.flee(p.pos, 10); this.peds.push(ped);
+        if (v.police) this.law.cars = this.law.cars.filter((x) => x.v !== v);
+        v.traffic = null;
+        if (!v.owned && !v.mission) { this.law.crime(v.police ? 'Stealing a squad car' : 'Carjacking', v.police ? 2 : 1, v.pos, true, ped); this.stats.carsStolen++; }
+        v.stolen = true;
+      } else if (!v.owned && !v.mission && !v.stolen) {
+        v.stolen = true; this.stats.carsStolen++;
+        if (!silent) this.law.crime('Car theft', 1, v.pos);
+      }
     } else if (!v.owned && !v.mission && !v.stolen) {
       v.stolen = true; this.stats.carsStolen++;
-      if (!silent) this.law.crime('Car theft', 1, v.pos);
+      this.law.crime('Car theft', 1, v.pos);
     }
     v.driver = 'player';
     v.sirenOn = false;
     this.car = v;
     p.setInVehicle(true);
+    // Seat real Renzo visibly inside the cabin for 3rd-person view (auto-hidden when switching to 1st-person)
+    this.seatOccupant(v, 'Renzo', 1, 'driver', true);
+    v.updateCockpit(0.016, this.cam.carView === 'fp', this.settings.radio && !v.police, 0);
     if (this.settings.radio && !v.police) this.audio.radioOn(true);
     this.missions.onEnterCar(v);
   }
@@ -598,6 +884,8 @@ export class Game {
     if (!force) this.audio.carDoor(false);
     const v = this.car; if (!v) return;
     const p = this.player;
+    this.removeOccupant(v, 'driver');
+    v.updateCockpit(0, false, false, 0);
     let out = v.doorPos(1);
     const free = (pt: THREE.Vector3) => { let hit = false; this.phys.world.intersectionsWithShape({ x: pt.x, y: pt.y + 1, z: pt.z }, { x: 0, y: 0, z: 0, w: 1 }, new RAPIER.Capsule(0.5, 0.3), () => { hit = true; return false; }, undefined, groups(0xffff, G_STATIC | G_CAR)); return !hit; };
     if (!free(out)) { const o2 = v.doorPos(-1); out = free(o2) ? o2 : v.pos.clone().add(new THREE.Vector3(0, 1.6, 0)); }
@@ -653,6 +941,7 @@ export class Game {
 
   explosion(p: THREE.Vector3) {
     this.audio.explosion();
+    this.props.blast(p, 11, { fire: this.fire, smoke: this.smoke, dust: this.dust }, this.audio);
     for (let i = 0; i < 40; i++) this.fire.emit(p.clone().add(new THREE.Vector3(0, 1, 0)), new THREE.Vector3((Math.random() - 0.5) * 8, Math.random() * 7, (Math.random() - 0.5) * 8), 0.9, 1.6, 1.5, 0xff8a30, 1);
     for (let i = 0; i < 30; i++) this.smoke.emit(p.clone().add(new THREE.Vector3(0, 1.5, 0)), new THREE.Vector3((Math.random() - 0.5) * 3, 2 + Math.random() * 3, (Math.random() - 0.5) * 3), 4, 2, 2.5, 0x1a1a1a, 0.8);
     const d = this.player.pos.distanceTo(p);
@@ -670,25 +959,43 @@ export class Game {
   cycleWeapon() {
     const order: Game['weapon'][] = ['fists', 'knuckles', 'bat', 'revolver'];
     const have = order.filter((w) => w === 'fists' || this.inv[w]);
-    this.weapon = have[(have.indexOf(this.weapon) + 1) % have.length];
-    this.hud.showToast({ fists: 'Fists', knuckles: 'Brass knuckles', bat: 'Bat', revolver: `.38 revolver (${this.inv.ammo ? this.inv.ammo * 24 : 0} rounds)` }[this.weapon], 1.2);
+    this.selectWeapon(have[(have.indexOf(this.weapon) + 1) % have.length]);
   }
-  muzzle(p: THREE.Vector3) {
-    const m = new THREE.Mesh(new THREE.SphereGeometry(0.12, 6, 4), new THREE.MeshBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0.9 }));
-    m.position.copy(p); this.scene.add(m); this.flashes.push({ m, t: 0.06 });
+  selectWeapon(w: Game['weapon']) {
+    if (w !== 'fists' && !this.inv[w]) {
+      this.hud.showToast(`You don't have ${{ knuckles: 'brass knuckles', bat: 'a baseball bat', revolver: 'a .38 revolver' }[w]}`, 1.4);
+      return;
+    }
+    this.weapon = w;
+    this.player.model.setWeapon(this.weapon);
+    const rounds = this.inv.ammo ? Math.max(0, this.inv.ammo * 24 - (this.ammoShots ?? 0)) : 0;
+    this.hud.showToast({ fists: 'Fists', knuckles: 'Brass knuckles', bat: 'Baseball bat', revolver: `.38 revolver (${rounds} rounds)` }[this.weapon], 1.2);
+  }
+  muzzle(p: THREE.Vector3, to?: THREE.Vector3) {
+    const m = new THREE.Mesh(new THREE.SphereGeometry(0.11, 6, 4), new THREE.MeshBasicMaterial({ color: 0xffe090, transparent: true, opacity: 0.95 }));
+    m.position.copy(p); this.scene.add(m); this.flashes.push({ m, t: 0.05 });
+    // Gunpowder smoke puff at barrel
+    this.smoke.emit(p, new THREE.Vector3((Math.random() - 0.5) * 0.4, 0.7, (Math.random() - 0.5) * 0.4), 0.7, 0.14, 0.65, 0xc8c4bc, 0.45);
+    // Crisp incandescent bullet tracer streak
+    if (to) {
+      const geo = new THREE.BufferGeometry().setFromPoints([p.clone(), to.clone()]);
+      const line = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: 0xffe4a0, transparent: true, opacity: 0.85 }));
+      this.scene.add(line);
+      this.flashes.push({ m: line, t: 0.055 });
+    }
   }
   private shoot() {
     if (this.shotCd > 0) return;
-    if (!this.inv.ammo) { this.hud.showToast('Out of ammo — Rizzo sells .38 rounds', 1.6); this.weapon = 'fists'; return; }
-    this.shotCd = 0.45;
+    if (!this.inv.ammo) { this.hud.showToast('Out of ammo — Rizzo sells .38 rounds', 1.6); this.weapon = 'fists'; this.player.model.setWeapon('fists'); return; }
+    this.shotCd = 0.42;
     this.ammoShots = (this.ammoShots ?? 0) + 1; if (this.ammoShots >= 24) { this.ammoShots = 0; this.inv.ammo--; }
     const cam = this.cam.camera;
     const dir = new THREE.Vector3(0, 0, -1).applyQuaternion(cam.quaternion);
     const from = cam.position.clone();
     this.audio.gunshot(0);
-    this.muzzle(this.player.pos.clone().add(new THREE.Vector3(Math.sin(this.player.yaw) * 0.6, 1.35, Math.cos(this.player.yaw) * 0.6)));
-    this.cam.addShake(0.12);
-    // world hit distance (walls stop bullets)
+    this.player.model.recoil = 1.0;
+    this.cam.addShake(0.16);
+    // world hit distance (walls & cars stop bullets)
     const hit = this.phys.world.castRay(new RAPIER.Ray(from, dir), 120, true, undefined, groups(0xffff, G_STATIC | G_CAR));
     const maxD = hit ? hit.timeOfImpact : 120;
     let best: NPC | null = null, bd = maxD;
@@ -702,14 +1009,19 @@ export class Game {
       }
     }
     const shotAt = from.clone().addScaledVector(dir, bd);
+    const fallbackMuz = this.player.pos.clone().add(new THREE.Vector3(Math.sin(this.player.yaw) * 0.65, 1.38, Math.cos(this.player.yaw) * 0.65));
+    this.muzzle(this.player.model.muzzleWorldPos(fallbackMuz), shotAt);
     if (best) {
       best.hit(h2(best, from, dir) ? 120 : 55, this.player.pos);
-      for (let i = 0; i < 6; i++) this.dust.emit(shotAt, new THREE.Vector3((Math.random() - 0.5) * 2, Math.random() * 1.5, (Math.random() - 0.5) * 2), 0.6, 0.12, 0.5, 0x7a0a0a, 0.8);
+      for (let i = 0; i < 8; i++) this.dust.emit(shotAt, new THREE.Vector3((Math.random() - 0.5) * 2.4, Math.random() * 1.8, (Math.random() - 0.5) * 2.4), 0.65, 0.14, 0.5, 0x7a0a0a, 0.85);
       if (best.mode === 'down') this.missions.onNpcDown(best);
       if (best.role === 'cop') this.law.raise(2, 'Shooting a cop');
       else if (best.role === 'civilian') this.law.crime('Shooting', 2, shotAt, true, best);
     } else {
-      if (hit) for (let i = 0; i < 4; i++) this.dust.emit(shotAt, new THREE.Vector3((Math.random() - 0.5), Math.random(), (Math.random() - 0.5)), 0.5, 0.1, 0.5, 0xb8b0a0, 0.6);
+      if (hit) {
+        for (let i = 0; i < 6; i++) this.dust.emit(shotAt, new THREE.Vector3((Math.random() - 0.5) * 1.5, Math.random() * 1.2, (Math.random() - 0.5) * 1.5), 0.55, 0.12, 0.5, 0xc4bca8, 0.7);
+        for (let i = 0; i < 5; i++) this.fire.emit(shotAt, new THREE.Vector3((Math.random() - 0.5) * 3.5, 0.8 + Math.random() * 2.2, (Math.random() - 0.5) * 3.5), 0.22, 0.08, -0.1, 0xffd27a, 0.95);
+      }
       this.law.crime('Gunfire', 1, this.player.pos);
     }
     this.peds.forEach((o) => { if (o.pos.distanceTo(this.player.pos) < 45) o.flee(this.player.pos, 8); });
@@ -746,12 +1058,21 @@ export class Game {
         else ctx = { label: 'Tank is full', act: () => {} };
       } else if (near(pois.chop) && Math.abs(v.speed) < 1.5) ctx = { label: 'Russo Auto Wrecking', act: () => this.openChopShop() };
       else if (near(pois.garage) && Math.abs(v.speed) < 1.5) ctx = { label: v.engine < 100 || v.flats.some(Boolean) || v.condition < 60 ? 'Valli Motors · repairs and service' : 'Valli Motors', act: () => this.openGarage() };
-    } else if (!this.player.dead) {
+    } else if (!this.player.dead && !this.carAction) {
       const it = this.interiors.interactAt(p);
       if (it) ctx = { label: it.label(), act: it.act };
       else if (near(pois.chop, 4)) ctx = { label: 'Tavi\'s Buy-Here Pay-Here (cheap cars)', act: () => junkLotMenu(this) };
       else if (near(pois.garage, 3)) ctx = { label: 'Valli Motors · save game', act: () => { this.saveGame('manual', true); this.saveGame('auto'); } };
       else if (near(pois.church, 3) && this.stars > 0) ctx = { label: 'Seek sanctuary', act: () => this.clearHeat('Father Amato hides you in the sacristy') };
+      else {
+        // Stand behind any vehicle with a trunk to pop it open & stash/take weapons, jerry cans, or gear
+        const trunkCar = this.vehicles.find((v) => !v.exploded && v.hasTrunk && Math.abs(v.speed) < 1.2 && v.trunkPos().distanceTo(p) < 2.25);
+        if (trunkCar) {
+          ctx = trunkCar.trunkOpen
+            ? { label: `Trunk (${trunkCar.spec.name}) · stash / take / close`, act: () => this.openTrunkMenu(trunkCar) }
+            : { label: `Open trunk (${trunkCar.spec.name})`, act: () => { trunkCar.setTrunk(true); trunkCar.syncTrunk(); this.audio.carDoor(true); this.hud.showToast(`Trunk open — ${this.input.glyph('interact')} to stash or take gear`, 2.2); } };
+        }
+      }
       const m = this.missions.contextFor(p);
       if (m) ctx = m;
     }
@@ -760,12 +1081,65 @@ export class Game {
     const btn = document.getElementById('t-use')!;
     btn.classList.toggle('hidden', !ctx || this.input.device !== 'touch');
     let prompt = ctx ? `${this.input.device === 'touch' ? 'USE' : this.input.glyph('interact')} · ${ctx.label}` : '';
-    if (!ctx && !this.car && !this.player.dead) {
-      const v = this.vehicles.find((v) => !v.exploded && v.doorPos(1).distanceTo(p) < 2.6);
-      if (v) prompt = `${this.input.glyph('enter')} · ${v.driver === 'ai' ? 'Carjack' : v.owned || v.mission || v.stolen ? 'Get in' : 'Steal'} ${v.spec.name}`;
+    if (!ctx && !this.car && !this.player.dead && !this.carAction) {
+      const v = this.vehicles.find((v) => !v.exploded && Math.abs(v.speed) < 9 && (v.doorPos(1).distanceTo(p) < 2.8 || v.doorPos(-1).distanceTo(p) < 2.8));
+      if (v) prompt = `${this.input.glyph('enter')} · ${v.driver === 'ai' ? 'Carjack' : v.owned || v.mission || v.stolen ? 'Open door & drive' : 'Break in & steal'} ${v.spec.name}`;
     }
     this.hud.setPrompt(prompt);
     if (ctx && this.input.was('interact')) ctx.act();
+  }
+  /** Open the trunk storage drawer: hide weapons or contraband in the trunk (safe from police searches!). */
+  openTrunkMenu(v: Vehicle) {
+    const opts: { label: string; disabled?: boolean; act: () => void }[] = [];
+    const storedKeys = Object.keys(v.trunkItems).filter((k) => (v.trunkItems[k] || 0) > 0);
+    for (const k of storedKeys) {
+      const name = ITEMS[k]?.name || k;
+      const qty = v.trunkItems[k];
+      opts.push({
+        label: `Take from trunk: ${name}${qty > 1 ? ` (×${qty})` : ''}`,
+        act: () => {
+          v.trunkItems[k]--;
+          if (v.trunkItems[k] <= 0) delete v.trunkItems[k];
+          this.inv[k] = (this.inv[k] || 0) + 1;
+          v.syncTrunk();
+          this.audio.blip();
+          this.hud.showToast(`Took ${name} from trunk`, 1.8);
+          this.openTrunkMenu(v);
+        },
+      });
+    }
+    const carryKeys = Object.keys(this.inv).filter((k) => (this.inv[k] || 0) > 0);
+    for (const k of carryKeys) {
+      const name = ITEMS[k]?.name || k;
+      const qty = this.inv[k];
+      opts.push({
+        label: `Stash in trunk: ${name}${qty > 1 ? ` (carrying ${qty})` : ''}`,
+        act: () => {
+          this.inv[k]--;
+          if (this.inv[k] <= 0) {
+            delete this.inv[k];
+            if (this.weapon === k) this.weapon = 'fists';
+          }
+          v.trunkItems[k] = (v.trunkItems[k] || 0) + 1;
+          v.syncTrunk();
+          this.audio.blip();
+          this.hud.showToast(`Stashed ${name} in the trunk`, 1.8);
+          this.openTrunkMenu(v);
+        },
+      });
+    }
+    if (!storedKeys.length && !carryKeys.length) {
+      opts.push({ label: 'Trunk is empty (buy weapons or gear in town to stash here)', disabled: true, act: () => {} });
+    }
+    opts.push({
+      label: 'Close trunk lid',
+      act: () => {
+        v.setTrunk(false);
+        this.audio.carDoor(false);
+        this.closeShop();
+      },
+    });
+    this.openShop(`${v.spec.name} · Trunk`, 'Hide hot weapons, ammo, jerry cans or loot out of sight. Anything stashed here stays safe if the cops pinch you.', opts);
   }
   private refuel() {
     const v = this.car; if (!v) return;
@@ -852,12 +1226,14 @@ export class Game {
   }
   openShop(title: string, sub: string, items: { label: string; disabled?: boolean; act: () => void }[]) {
     this.state = 'menu'; this.input.enabled = false; this.input.unlock();
+    this.hud.setPrompt('');
     this.onShop(title, sub, items);
   }
   closeShop() { if (this.state === 'menu') this.resume(); this.lastVenue = null; }
 
   openMap() {
     this.state = 'menu'; this.input.enabled = false; this.input.unlock();
+    this.hud.setPrompt('');
     const el = document.getElementById('bigmap')!; el.classList.remove('hidden');
     this.hud.drawBigMap(document.getElementById('bigmap-c') as HTMLCanvasElement, this.player.pos.x, this.player.pos.z, this.blips(true));
   }
@@ -881,9 +1257,14 @@ export class Game {
     const v = this.car;
     const extra = v ? [v.overheated ? 'OVERHEATED' : v.temp > 0.85 ? 'Running hot' : '', v.flats.some(Boolean) ? 'Flat tire' : '', v.condition < 25 ? 'Needs a service' : ''].filter(Boolean).join(' · ') : '';
     const engineTxt0 = v ? ({ pristine: '', dented: 'Rattling', damaged: 'Engine smoking', critical: 'Engine critical!', fire: 'ENGINE FIRE — GET OUT!', wrecked: v.fuel <= 0 ? '' : 'Wrecked — won\'t start' } as Record<string, string>)[v.damageState] + (v.fuel <= 0 ? 'Out of gas' : v.fuelFrac < 0.15 ? (v.damageState === 'pristine' ? '' : ' · ') + 'Low fuel' : '') : '';
+    const order: Game['weapon'][] = ['fists', 'knuckles', 'bat', 'revolver'];
+    const rounds = this.inv.ammo ? Math.max(0, this.inv.ammo * 24 - (this.ammoShots ?? 0)) : 0;
+    const weaponLabel = { fists: 'Fists', knuckles: 'Brass Knuckles', bat: 'Baseball Bat', revolver: `.38 Revolver · ${rounds}` }[this.weapon];
     this.hud.update(dt, {
       cash: this.cash, health: this.player.health, stamina: this.player.stamina, stars: this.stars, searching: this.searching,
-      clock: this.env.clockString, weather: this.weather.label, inCar: !!v, mph: v ? Math.abs(v.speed) * 2.237 : 0, fuel: v ? v.fuelFrac : 0, engine: [engineTxt0, extra].filter(Boolean).join(' · '),
+      clock: this.env.clockString, weather: this.weather.label, inCar: !!v, mph: v ? Math.abs(v.speed) * 2.237 : 0, fuel: v ? v.fuelFrac : 0,
+      engine: [engineTxt0, extra].filter(Boolean).join(' · '), radio: v ? this.audio.radioLabel : '',
+      weaponLabel, weaponSlot: order.indexOf(this.weapon), ownedSlots: order.map((w) => w === 'fists' || !!this.inv[w]),
       px: this.player.pos.x, pz: this.player.pos.z, heading: this.cam.yaw, blips: this.blips(), objective: this.missions.objective,
     });
     document.getElementById('t-foot')!.classList.toggle('hidden', !!v);

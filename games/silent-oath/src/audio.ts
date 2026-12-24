@@ -266,43 +266,148 @@ export class Audio {
   cash() { const c = this.ctx; if (!c) return; if (this.bank.play(Math.random() < 0.5 ? 'shops/cash_register_old' : 'shops/coins', this.sfx, 0.45)) return; [1318, 1760].forEach((f, i) => { const o = c.createOscillator(); const g = c.createGain(); const t = c.currentTime + i * 0.09; o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(0.2, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.3); o.connect(g).connect(this.sfx); o.start(t); o.stop(t + 0.35); }); }
   blip() { const c = this.ctx; if (!c) return; const o = c.createOscillator(); const g = c.createGain(); const t = c.currentTime; o.type = 'sine'; o.frequency.value = 880; g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.15); o.connect(g).connect(this.sfx); o.start(t); o.stop(t + 0.2); }
 
-  /** Car radio: procedurally composed swing-era tunes through an AM-radio filter with crackle. */
-  radioOn(on: boolean) {
+  static readonly STATIONS = [
+    { call: 'WPVR 1340 AM', genre: 'Swing & Croon', bpm: 124, root: 174.61, minor: false, boogie: false },
+    { call: 'KPVO 980 AM', genre: 'Midnight Noir Jazz', bpm: 84, root: 146.83, minor: true, boogie: false },
+    { call: 'WCLB 1510 AM', genre: 'Jump Blues & Rock', bpm: 152, root: 220.0, minor: false, boogie: true },
+  ];
+  radioStationIdx = 0;
+
+  get radioLabel(): string {
+    if (!this.radio) return '';
+    const s = Audio.STATIONS[this.radio.station % Audio.STATIONS.length];
+    return `${s.call} · ${s.genre}`;
+  }
+
+  /** Cycle through the 3 period AM stations and off; returns the display toast string. */
+  cycleRadio(): { on: boolean; label: string } {
+    if (!this.radio) {
+      this.radioStationIdx = 0;
+      this.radioOn(true, 0);
+      return { on: true, label: `Radio: ${this.radioLabel}` };
+    }
+    const next = this.radio.station + 1;
+    if (next >= Audio.STATIONS.length) {
+      this.radioOn(false);
+      return { on: false, label: 'Radio off' };
+    }
+    this.radioStationIdx = next;
+    this.radioOn(false);
+    this.radioOn(true, next);
+    return { on: true, label: `Radio: ${this.radioLabel}` };
+  }
+
+  /** Car radio: warm 3-station 1950s AM tube radio with tuning static, upright bass, piano voicings & vibrato horns. */
+  radioOn(on: boolean, stationIdx = this.radioStationIdx) {
     const c = this.ctx; if (!c) return;
-    if (!on) { if (this.radio) { const r = this.radio; r.g.gain.setTargetAtTime(0, c.currentTime, 0.1); clearInterval(r.timer); this.radio = null; } return; }
+    if (!on) {
+      if (this.radio) {
+        const r = this.radio;
+        r.g.gain.setTargetAtTime(0, c.currentTime, 0.08);
+        clearInterval(r.timer);
+        this.radio = null;
+      }
+      return;
+    }
     if (this.radio) return;
+    const station = ((stationIdx % Audio.STATIONS.length) + Audio.STATIONS.length) % Audio.STATIONS.length;
+    this.radioStationIdx = station;
+    const st = Audio.STATIONS[station];
+
     const g = c.createGain(); g.gain.value = 0;
-    const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1400; bp.Q.value = 0.6;
-    const hs = c.createBiquadFilter(); hs.type = 'lowpass'; hs.frequency.value = 4200;
-    bp.connect(hs).connect(g).connect(this.music);
-    g.gain.setTargetAtTime(0.55, c.currentTime, 0.3);
-    // crackle
-    const cr = this.noiseSrc(); const crf = c.createBiquadFilter(); crf.type = 'highpass'; crf.frequency.value = 3000; const crg = c.createGain(); crg.gain.value = 0.015; cr.connect(crf).connect(crg).connect(g); cr.start();
-    const station = Math.floor(Math.random() * 3);
-    // simple song generator: I-vi-ii-V in a major key, walking bass, swung melody, brushed snare
-    const keys = [0, 5, 7]; const root = 196 * Math.pow(2, keys[station] / 12);
-    const prog = [[0, 4, 7], [9, 12, 16], [2, 5, 9], [7, 11, 14]];
-    const scale = [0, 2, 4, 5, 7, 9, 11, 12, 14];
-    const bpm = 128 + station * 12; const beat = 60 / bpm;
-    let bar = 0; let next = c.currentTime + 0.1;
-    const note = (f: number, t: number, dur: number, type: OscillatorType, vol: number) => { const o = c.createOscillator(); o.type = type; o.frequency.value = f; const gg = c.createGain(); gg.gain.setValueAtTime(0.0001, t); gg.gain.exponentialRampToValueAtTime(vol, t + 0.02); gg.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.connect(gg).connect(bp); o.start(t); o.stop(t + dur + 0.05); };
+    // Warm 1950s dashboard tube radio filter chain (gentle lows, sweet midrange, smooth AM rolloff)
+    const hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 180;
+    const mid = c.createBiquadFilter(); mid.type = 'peaking'; mid.frequency.value = 1150; mid.Q.value = 0.7; mid.gain.value = 3.2;
+    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3600;
+    hp.connect(mid).connect(lp).connect(g).connect(this.music);
+    g.gain.setTargetAtTime(0.62, c.currentTime, 0.25);
+
+    // Authentic AM dial-tuning static sweep on switch-on
+    this.burst(1900, 1.4, 0.22, 0.22, 'bandpass', g);
+    // Warm vinyl/AM carrier hiss bed
+    const cr = this.noiseSrc();
+    const crf = c.createBiquadFilter(); crf.type = 'bandpass'; crf.frequency.value = 2800; crf.Q.value = 0.8;
+    const crg = c.createGain(); crg.gain.value = 0.012;
+    cr.connect(crf).connect(crg).connect(g); cr.start();
+
+    const root = st.root;
+    const prog = st.minor
+      ? [[0, 3, 7, 10], [5, 8, 12, 15], [7, 10, 14, 17], [0, 3, 7, 14]]
+      : st.boogie
+        ? [[0, 4, 7, 10], [0, 4, 7, 10], [5, 9, 12, 15], [7, 11, 14, 17]]
+        : [[0, 4, 7, 11], [9, 12, 16, 19], [2, 5, 9, 12], [7, 11, 14, 17]];
+    const scale = st.minor
+      ? [0, 2, 3, 5, 7, 8, 10, 12, 14, 15]
+      : st.boogie
+        ? [0, 3, 4, 7, 9, 10, 12, 15]
+        : [0, 2, 4, 5, 7, 9, 11, 12, 14];
+    const beat = 60 / st.bpm;
+    let bar = 0;
+    let lastDeg = 2;
+    let next = c.currentTime + 0.14;
+
+    const tone = (f: number, t: number, dur: number, type: OscillatorType, vol: number, cutoff = 2400, vib = 0) => {
+      const o = c.createOscillator(); o.type = type; o.frequency.value = f;
+      const flt = c.createBiquadFilter(); flt.type = 'lowpass'; flt.frequency.value = cutoff;
+      const gg = c.createGain();
+      gg.gain.setValueAtTime(0.0001, t);
+      gg.gain.linearRampToValueAtTime(vol, t + Math.min(0.03, dur * 0.15));
+      gg.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      if (vib > 0) {
+        const lfo = c.createOscillator(); const lg = c.createGain();
+        lfo.frequency.value = 5.4; lg.gain.value = vib;
+        lfo.connect(lg).connect(o.frequency); lfo.start(t); lfo.stop(t + dur + 0.05);
+      }
+      o.connect(flt).connect(gg).connect(hp);
+      o.start(t); o.stop(t + dur + 0.06);
+    };
+
     const sched = () => {
-      while (next < c.currentTime + 1.2) {
-        const ch = prog[bar % 4];
+      while (next < c.currentTime + 1.25) {
+        const ch = prog[bar % prog.length];
         for (let b = 0; b < 4; b++) {
           const t = next + b * beat;
-          note(root / 2 * Math.pow(2, (ch[b % 3] + (b === 3 ? 2 : 0)) / 12), t, beat * 0.9, 'triangle', 0.25); // walking bass
-          if (b % 2 === 1) { ch.forEach((iv) => note(root * Math.pow(2, iv / 12), t, beat * 0.5, 'square', 0.035)); } // comp on 2 and 4
-          // swung melody: two notes per beat (long-short)
-          for (let s = 0; s < 2; s++) { if (Math.random() < 0.65) { const deg = scale[Math.floor(Math.random() * scale.length)]; note(root * 2 * Math.pow(2, deg / 12), t + (s ? beat * 0.66 : 0), s ? beat * 0.3 : beat * 0.6, 'sine', 0.08); } }
-          // brushes
-          const n = c.createBufferSource(); n.buffer = this.noiseBuf; const nf = c.createBiquadFilter(); nf.type = 'highpass'; nf.frequency.value = 5000; const ng = c.createGain(); ng.gain.setValueAtTime(b % 2 ? 0.06 : 0.025, t); ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.12); n.connect(nf).connect(ng).connect(bp); n.start(t, Math.random()); n.stop(t + 0.15);
+          // 1. Warm plucked upright bass (walking line / boogie riff)
+          const bassIv = st.boogie
+            ? [0, 4, 7, 9][b] + ch[0]
+            : ch[b % 3] + (b === 3 ? (st.minor ? -2 : 2) : 0);
+          const bf = (root / 2) * Math.pow(2, bassIv / 12);
+          tone(bf, t, beat * 0.88, 'triangle', 0.34, 480);
+          tone(bf * 2, t, beat * 0.22, 'sine', 0.08, 700); // string pluck transient
+
+          // 2. Mellow Rhodes / piano chord comping (warm filtered triangles, never harsh square buzz!)
+          const compHit = st.minor ? (b === 0 || b === 2) : (b === 1 || b === 3);
+          if (compHit) {
+            ch.forEach((iv, idx) => {
+              const cf = root * Math.pow(2, iv / 12);
+              tone(cf, t + idx * 0.012, beat * (st.minor ? 1.5 : 0.65), 'triangle', 0.048, 1500);
+            });
+          }
+
+          // 3. Expressive lead: smoky muted trumpet / sax with step-wise phrasing & gentle vibrato
+          const leadChance = st.minor ? 0.58 : st.boogie ? 0.78 : 0.68;
+          if (Math.random() < leadChance) {
+            lastDeg = Math.max(0, Math.min(scale.length - 1, lastDeg + Math.floor(Math.random() * 5) - 2));
+            const lf = root * 2 * Math.pow(2, scale[lastDeg] / 12);
+            const swingOff = b % 2 === 1 ? beat * 0.14 : 0;
+            const dur = st.minor ? beat * 1.35 : st.boogie ? beat * 0.45 : beat * 0.72;
+            tone(lf, t + swingOff, dur, st.boogie ? 'sawtooth' : 'triangle', st.boogie ? 0.055 : 0.09, st.minor ? 1350 : 2100, st.minor ? 4.2 : 2.6);
+          }
+
+          // 4. Brushed ride cymbal / swing snare backbeat
+          const n = c.createBufferSource(); n.buffer = this.noiseBuf;
+          const nf = c.createBiquadFilter(); nf.type = 'highpass'; nf.frequency.value = b % 2 === 1 ? 3400 : 5400;
+          const ng = c.createGain();
+          ng.gain.setValueAtTime(b % 2 === 1 ? (st.boogie ? 0.09 : 0.052) : 0.024, t);
+          ng.gain.exponentialRampToValueAtTime(0.0001, t + (st.minor ? 0.18 : 0.11));
+          n.connect(nf).connect(ng).connect(hp);
+          n.start(t, Math.random()); n.stop(t + 0.22);
         }
         next += beat * 4; bar++;
       }
     };
     sched();
-    const timer = window.setInterval(sched, 400);
+    const timer = window.setInterval(sched, 380);
     this.radio = { g, timer, station };
   }
   get radioPlaying() { return !!this.radio; }

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { RAPIER, groups, G_PLAYER, G_STATIC, G_CAR, G_NPC, type Physics } from './physics';
+import { RAPIER, groups, G_PLAYER, G_STATIC, G_CAR, G_NPC, G_PROP, type Physics } from './physics';
 import { CharacterModel } from './characters';
 import type { Input } from './input';
 
@@ -83,42 +83,54 @@ export class Player {
     return amount;
   }
 
-  update(dt: number, input: Input, camYaw: number, faceCamera: boolean) {
+  private bank = 0;
+
+  update(dt: number, input: Input, camYaw: number, faceCamera: boolean, camPitch = 0) {
     if (this.inVehicle) return;
     this.hurtCd = Math.max(0, this.hurtCd - dt);
     this.comboT = Math.max(0, this.comboT - dt);
     if (this.dead) { this.model.update(dt); return; }
     // desired motion in camera space
-    let mx = input.moveX, my = input.moveY;
+    const mx = input.moveX, my = input.moveY;
     const mag = Math.min(1, Math.hypot(mx, my));
     const wantSprint = input.held.sprint && mag > 0.3 && this.stamina > 1 && !this.blocking;
     let target = 0;
     if (mag > 0.05) target = mag < 0.55 && input.device !== 'kbm' ? SPEED.walk + (SPEED.jog - SPEED.walk) * (mag / 0.55) * 0.3 : SPEED.jog;
     if (wantSprint) target = SPEED.sprint;
     if (this.blocking) target = Math.min(target, SPEED.walk);
-    if (this.punchT > 0) target *= 0.3;
+    if (this.punchT > 0) target *= 0.38;
     // stamina
     if (wantSprint && this.speed > 4) { this.stamina = Math.max(0, this.stamina - 12 * dt); this.staminaCd = 1; }
     else { this.staminaCd -= dt; if (this.staminaCd <= 0) this.stamina = Math.min(100, this.stamina + 20 * dt); }
-    // accelerate (0.2 s to speed)
-    this.speed += (target - this.speed) * Math.min(1, dt * (target > this.speed ? 6 : 9));
+    // weighty acceleration & smooth deceleration
+    this.speed += (target - this.speed) * Math.min(1, dt * (target > this.speed ? 6.5 : 10));
     const sin = Math.sin(camYaw), cos = Math.cos(camYaw);
-    // camera forward is -z rotated by yaw
     const fwd = new THREE.Vector3(-sin, 0, -cos), right = new THREE.Vector3(cos, 0, -sin);
     const dir = new THREE.Vector3();
     if (mag > 0.05) { dir.addScaledVector(fwd, my).addScaledVector(right, mx).normalize(); }
-    // facing
-    if (faceCamera) { this.yaw = lerpAngle(this.yaw, camYaw + Math.PI, Math.min(1, dt * 14)); }
-    else if (mag > 0.05) { const tYaw = Math.atan2(dir.x, dir.z); this.yaw = lerpAngle(this.yaw, tYaw, Math.min(1, dt * 10)); }
-    const moveDir = mag > 0.05 ? dir : new THREE.Vector3(Math.sin(this.yaw), 0, Math.cos(this.yaw)).multiplyScalar(0);
-    const hv = moveDir.multiplyScalar(this.speed * (mag > 0.05 ? 1 : 0));
-    if (mag <= 0.05) { this.vel.x *= Math.max(0, 1 - dt * 10); this.vel.z *= Math.max(0, 1 - dt * 10); } else { this.vel.x = hv.x; this.vel.z = hv.z; }
+    const prevYaw = this.yaw;
+    if (faceCamera) { this.yaw = lerpAngle(this.yaw, camYaw + Math.PI, Math.min(1, dt * 15)); }
+    else if (mag > 0.05) { const tYaw = Math.atan2(dir.x, dir.z); this.yaw = lerpAngle(this.yaw, tYaw, Math.min(1, dt * 11)); }
+    // subtle athletic body lean into sharp turns while jogging/sprinting
+    let dYaw = ((this.yaw - prevYaw + Math.PI) % (Math.PI * 2)) - Math.PI;
+    if (dYaw < -Math.PI) dYaw += Math.PI * 2;
+    const wantBank = mag > 0.1 && this.speed > 2.2 ? THREE.MathUtils.clamp(dYaw * 2.2, -0.14, 0.14) : 0;
+    this.bank += (wantBank - this.bank) * Math.min(1, dt * 9);
+
+    if (mag > 0.05) {
+      const wantVx = dir.x * this.speed, wantVz = dir.z * this.speed;
+      this.vel.x += (wantVx - this.vel.x) * Math.min(1, dt * 11);
+      this.vel.z += (wantVz - this.vel.z) * Math.min(1, dt * 11);
+    } else {
+      this.vel.x *= Math.max(0, 1 - dt * 11);
+      this.vel.z *= Math.max(0, 1 - dt * 11);
+    }
     // jump & gravity
     if (this.grounded && input.was('jump') && this.punchT <= 0) { this.vy = 5.2; this.grounded = false; this.model.play('Jump', 0.08, 1.3); }
     this.vy -= 18 * dt;
     if (this.vy < -30) this.vy = -30;
     const delta = { x: this.vel.x * dt, y: this.vy * dt, z: this.vel.z * dt };
-    this.ctrl.computeColliderMovement(this.collider, delta, RAPIER.QueryFilterFlags.EXCLUDE_SENSORS, groups(G_STATIC, G_STATIC | G_CAR));
+    this.ctrl.computeColliderMovement(this.collider, delta, RAPIER.QueryFilterFlags.EXCLUDE_SENSORS, groups(G_STATIC, G_STATIC | G_CAR | G_PROP));
     const m = this.ctrl.computedMovement();
     const t = this.body.translation();
     const nt = { x: t.x + m.x, y: t.y + m.y, z: t.z + m.z };
@@ -129,32 +141,38 @@ export class Player {
     this.pos.set(nt.x, nt.y - 0.87, nt.z);
     if (this.grounded && this.pos.y > -0.5) this.lastSafe.copy(this.pos);
     if (this.pos.y < -6) { this.teleport(this.lastSafe.clone().add(new THREE.Vector3(0, 0.5, 0))); }
-    // punch
+    // snappy 3-hit boxing combo with subtle forward step-in lunge
     if (input.was('attack') && this.punchT <= 0 && !this.blocking) {
-      this.punchT = 0.55; this.punchHitPending = true;
-      this.combo = this.comboT > 0 ? (this.combo + 1) % 3 : 0; this.comboT = 1.0;
-      this.model.play('Punch', 0.06, 1.7);
+      this.punchT = 0.50; this.punchHitPending = true;
+      this.combo = this.comboT > 0 ? (this.combo + 1) % 3 : 0; this.comboT = 1.05;
+      this.model.play('Punch', 0.05, 1.75 + this.combo * 0.12);
+      const lunge = new THREE.Vector3(Math.sin(this.yaw), 0, Math.cos(this.yaw)).multiplyScalar(2.4);
+      this.vel.x += lunge.x; this.vel.z += lunge.z;
     }
     if (this.punchT > 0) {
       this.punchT -= dt;
-      if (this.punchHitPending && this.punchT < 0.33) {
+      if (this.punchHitPending && this.punchT < 0.30) {
         this.punchHitPending = false;
         const d = new THREE.Vector3(Math.sin(this.yaw), 0, Math.cos(this.yaw));
-        this.onPunch([8, 18, 24][this.combo], this.pos.clone().add(new THREE.Vector3(0, 1.2, 0)), d);
+        this.onPunch([10, 18, 28][this.combo], this.pos.clone().add(new THREE.Vector3(0, 1.2, 0)), d);
       }
     }
     this.blocking = input.held.aim && this.grounded;
+    // procedural weapon aim blend
+    const wantAim = input.held.aim && this.model.weaponKind === 'revolver' ? 1 : 0;
+    this.model.aimWeight += (wantAim - this.model.aimWeight) * Math.min(1, dt * 14);
+    this.model.aimPitch = camPitch;
     // animation
     const hs = Math.hypot(this.vel.x, this.vel.z);
     if (!this.model.busy || (this.model.current === 'Jump' && this.grounded && this.vy <= 0)) {
       if (this.model.current === 'Jump' && this.grounded) this.model.clearOneShot();
       if (hs < 0.25) this.model.play('Idle', 0.2);
-      else if (hs < 2.6) { this.model.play('Walk', 0.2); this.model.setSpeedScale(hs / 1.6); }
-      else { this.model.play('Run', 0.2); this.model.setSpeedScale(hs / 5.0); }
+      else if (hs < 2.6) { this.model.play('Walk', 0.2); this.model.setSpeedScale(hs / 1.5); }
+      else { this.model.play('Run', 0.18); this.model.setSpeedScale(hs / 4.8); }
     }
     if (this.grounded && hs > 0.5) { this.stepPhase += dt * hs * 0.75; if (this.stepPhase > 1) { this.stepPhase -= 1; this.onFootstep(hs > 4.5); } }
     this.model.root.position.copy(this.pos);
-    this.model.root.rotation.y = this.yaw;
+    this.model.root.rotation.set(0, this.yaw, this.bank);
     this.model.update(dt);
   }
 

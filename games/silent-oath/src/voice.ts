@@ -28,6 +28,8 @@ export class Voice {
   private base = '';
   private ctx: AudioContext | null = null;
   private out: GainNode | null = null;
+  private analyser: AnalyserNode | null = null;
+  private ampBuf: Uint8Array<ArrayBuffer> | null = null;
   private cur: HTMLAudioElement | null = null;
   private voices: SpeechSynthesisVoice[] = [];
   private useM4a = IS_IOS || (/Safari/.test(navigator.userAgent) && !/Chrome|Chromium|Android/.test(navigator.userAgent));
@@ -45,7 +47,25 @@ export class Voice {
     const arr: VoiceLine[] = Array.isArray(j) ? j : Array.isArray(j.lines) ? j.lines : Object.entries(j.lines || j).map(([id, v]: [string, any]) => ({ id, ...(typeof v === 'string' ? { file: v, text: id } : v) }));
     for (const l of arr) { if (!l || !l.text) continue; const who = l.speaker || l.character || ''; this.lines.set(norm(who) + '|' + norm(l.text), l); if (!this.lines.has('|' + norm(l.text))) this.lines.set('|' + norm(l.text), l); }
   }
-  attach(ctx: AudioContext, dest: AudioNode) { this.ctx = ctx; this.out = ctx.createGain(); this.out.gain.value = this.volume; this.out.connect(dest); }
+  attach(ctx: AudioContext, dest: AudioNode) {
+    this.ctx = ctx;
+    this.out = ctx.createGain();
+    this.out.gain.value = this.volume;
+    // Warm 1950s cinematic vocal presence EQ + real-time amplitude analyser for accurate lip-sync
+    const eqLow = ctx.createBiquadFilter(); eqLow.type = 'lowshelf'; eqLow.frequency.value = 180; eqLow.gain.value = 2.5;
+    const eqPres = ctx.createBiquadFilter(); eqPres.type = 'peaking'; eqPres.frequency.value = 2800; eqPres.Q.value = 1.0; eqPres.gain.value = 2.0;
+    this.analyser = ctx.createAnalyser(); this.analyser.fftSize = 256;
+    this.ampBuf = new Uint8Array(new ArrayBuffer(this.analyser.fftSize));
+    this.out.connect(eqLow).connect(eqPres).connect(this.analyser).connect(dest);
+  }
+  /** Current normalized voice loudness (0..1) for real-time character jaw lip-sync. */
+  amplitude(): number {
+    if (!this.analyser || !this.ampBuf || !this.cur) return 0;
+    this.analyser.getByteTimeDomainData(this.ampBuf);
+    let sum = 0;
+    for (let i = 0; i < this.ampBuf.length; i++) { const v = (this.ampBuf[i] - 128) / 128; sum += v * v; }
+    return Math.min(1, Math.sqrt(sum / this.ampBuf.length) * 3.5);
+  }
   setVolume(v: number) { this.volume = v; if (this.out) this.out.gain.value = v; if (this.cur && !this.out) this.cur.volume = v; }
 
   /** Must run inside a user gesture (title tap) for iOS. */

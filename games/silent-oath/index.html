@@ -26,11 +26,12 @@
     <div id="hud-cash">$0</div>
     <div id="hud-stars"></div>
     <div id="hud-clock"></div>
+    <div id="hud-weapon"></div>
   </div>
   <div id="hud-mapwrap"><canvas id="minimap" width="200" height="200"></canvas><div id="hud-health"><div></div></div><div id="hud-stamina"><div></div></div></div>
   <div id="hud-car" class="hidden">
-    <div id="hud-speed"><b>0</b><span>MPH</span></div>
-    <div id="hud-fuel"><span>E</span><div class="bar"><div></div></div><span>F</span></div>
+    <canvas id="hud-speedo" width="168" height="168"></canvas>
+    <div id="hud-radio"></div>
     <div id="hud-engine"></div>
   </div>
   <div id="hud-prompt"></div>
@@ -39,6 +40,12 @@
   <div id="hud-crosshair"></div>
   <div id="hud-flash"></div>
   <div id="hud-banner" class="hidden"></div>
+</div>
+
+<!-- Cinemascope cutscene bars -->
+<div id="cutscene-bars">
+  <div class="bar-top"></div>
+  <div class="bar-bot"><button id="cutscene-skip" type="button">Skip <kbd>Space</kbd></button></div>
 </div>
 
 <!-- Touch controls -->

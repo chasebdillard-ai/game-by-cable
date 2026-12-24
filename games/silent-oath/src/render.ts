@@ -39,23 +39,36 @@ export function detectTier(renderer: THREE.WebGLRenderer): Tier {
 }
 
 const GradeShader = {
-  uniforms: { tDiffuse: { value: null }, uTime: { value: 0 }, uVignette: { value: 0.9 }, uGrain: { value: 0.04 }, uFlash: { value: 0 }, uWarm: { value: 0.5 }, uHurt: { value: 0 } },
+  uniforms: { tDiffuse: { value: null }, uTime: { value: 0 }, uVignette: { value: 0.72 }, uGrain: { value: 0.022 }, uFlash: { value: 0 }, uWarm: { value: 0.6 }, uHurt: { value: 0 } },
   vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
   fragmentShader: `uniform sampler2D tDiffuse; uniform float uTime, uVignette, uGrain, uFlash, uWarm, uHurt; varying vec2 vUv;
     float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233))) * 43758.5453); }
     void main(){
-      vec4 c = texture2D(tDiffuse, vUv);
-      // filmic grade: lift shadows toward teal, push highlights toward amber (1950s Kodachrome-ish)
-      float l = dot(c.rgb, vec3(0.299,0.587,0.114));
-      vec3 shadowTint = vec3(0.92, 1.0, 1.04), hiTint = vec3(1.06, 1.0, 0.9);
-      c.rgb *= mix(shadowTint, hiTint, smoothstep(0.1, 0.9, l) * uWarm + (1.0-uWarm)*0.5);
-      c.rgb = mix(vec3(l), c.rgb, 0.88); // slight desaturation
-      vec2 d = vUv - 0.5; float v = smoothstep(0.85, 0.25, length(d) * uVignette);
-      c.rgb *= mix(0.62, 1.0, v);
-      c.rgb = mix(c.rgb, vec3(0.6,0.02,0.02), uHurt * (1.0 - v) * 0.8);
+      // Subtle lens chromatic edge split for cinematic camera realism
+      vec2 d = vUv - 0.5;
+      float r2 = dot(d, d);
+      vec2 ca = d * r2 * 0.0045;
+      vec4 c = vec4(
+        texture2D(tDiffuse, vUv + ca).r,
+        texture2D(tDiffuse, vUv).g,
+        texture2D(tDiffuse, vUv - ca).b,
+        1.0
+      );
+      // 1950s noir Technicolor filmic S-curve: deep crisp blacks, rich mids, warm amber highs
+      c.rgb = clamp(c.rgb, 0.0, 1.0);
+      vec3 scurve = c.rgb * c.rgb * (3.0 - 2.0 * c.rgb);
+      c.rgb = mix(c.rgb, scurve, 0.24);
+      float l = dot(c.rgb, vec3(0.299, 0.587, 0.114));
+      vec3 shadowTint = vec3(0.90, 0.96, 1.05), hiTint = vec3(1.07, 1.01, 0.91);
+      c.rgb *= mix(shadowTint, hiTint, smoothstep(0.08, 0.85, l) * uWarm + (1.0 - uWarm) * 0.45);
+      // Clean color vibrancy (no washed-out grey milk!)
+      c.rgb = mix(vec3(l), c.rgb, 1.06);
+      float v = smoothstep(0.92, 0.28, length(d) * uVignette);
+      c.rgb *= mix(0.76, 1.0, v);
+      c.rgb = mix(c.rgb, vec3(0.65, 0.02, 0.02), uHurt * (1.0 - v) * 0.85);
       c.rgb += (h(vUv * 1000.0 + uTime) - 0.5) * uGrain;
       c.rgb += uFlash;
-      gl_FragColor = c;
+      gl_FragColor = vec4(clamp(c.rgb, 0.0, 1.0), 1.0);
     }`,
 };
 
@@ -76,7 +89,7 @@ export class Renderer {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false });
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.0;
+    this.renderer.toneMappingExposure = 1.05;
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
   }
@@ -85,26 +98,26 @@ export class Renderer {
   setTier(t: Tier, scene: THREE.Scene, camera: THREE.Camera) {
     this.tier = t;
     const dpr = window.devicePixelRatio || 1;
-    // Low: cap the backbuffer near 1.25 MP for phones; higher tiers allow retina up to 2x
     this.pixelRatio = Math.min(dpr, [1.25, 1.25, 1.6, 2][t]);
     if (IS_PHONE) this.pixelRatio = Math.min(this.pixelRatio, 1.25);
     if (t === 0 || IS_PHONE) { const mp = (innerWidth * innerHeight * this.pixelRatio * this.pixelRatio) / 1e6; if (mp > 1.25) this.pixelRatio *= Math.sqrt(1.25 / mp); }
     this.renderer.shadowMap.enabled = t >= 1;
-    this.renderer.shadowMap.type = t >= 2 ? THREE.PCFShadowMap : THREE.PCFShadowMap;
+    this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.composer?.dispose(); this.ao?.dispose();
     this.composer = null; this.grade = null; this.bloom = null; this.ao = null;
     if (t >= 1) {
-      // HDR scene buffer with a depth texture (for AO); MSAA only on High/Ultra (Medium uses SMAA)
       const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: t >= 2 && !IS_PHONE ? 4 : 0 });
       rt.depthTexture = new THREE.DepthTexture(1, 1, THREE.UnsignedIntType);
       this.composer = new EffectComposer(this.renderer, rt);
       this.composer.addPass(new RenderPass(scene, camera));
-      if (t >= 2) { this.ao = new AOPass(camera as THREE.PerspectiveCamera, IS_PHONE ? 0.35 : t >= 3 ? 0.6 : 0.5); this.composer.addPass(this.ao); }
-      this.bloom = new UnrealBloomPass(new THREE.Vector2(IS_PHONE ? 128 : 256, IS_PHONE ? 128 : 256), t >= 2 ? 0.3 : 0.22, 0.45, 3.5); this.composer.addPass(this.bloom);
+      if (t >= 2) { this.ao = new AOPass(camera as THREE.PerspectiveCamera, IS_PHONE ? 0.35 : t >= 3 ? 0.65 : 0.5); this.composer.addPass(this.ao); }
+      // Tuned bloom threshold (1.24) so headlights, neon signs, streetlamps & specular wet highlights glow cleanly without washing out sky
+      this.bloom = new UnrealBloomPass(new THREE.Vector2(IS_PHONE ? 128 : 256, IS_PHONE ? 128 : 256), t >= 2 ? 0.30 : 0.20, 0.48, 1.24);
+      this.composer.addPass(this.bloom);
       this.composer.addPass(new OutputPass());
       this.grade = new ShaderPass(GradeShader);
-      if (t === 1) this.grade.uniforms.uGrain.value = 0.025;
+      if (t === 1) this.grade.uniforms.uGrain.value = 0.018;
       this.composer.addPass(this.grade);
       if (t === 1 || t === 3 || (IS_PHONE && t >= 2)) this.composer.addPass(new SMAAPass());
     }

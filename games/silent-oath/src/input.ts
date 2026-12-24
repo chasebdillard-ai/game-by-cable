@@ -6,9 +6,10 @@ export type PadStyle = 'xbox' | 'playstation' | 'generic';
 
 export type Button =
   | 'jump' | 'sprint' | 'enter' | 'interact' | 'attack' | 'aim' | 'camera' | 'map' | 'pause'
-  | 'handbrake' | 'horn' | 'radio' | 'lookBack' | 'weapon';
+  | 'handbrake' | 'horn' | 'radio' | 'lookBack' | 'weapon'
+  | 'slot1' | 'slot2' | 'slot3' | 'slot4';
 
-const BUTTONS: Button[] = ['jump', 'sprint', 'enter', 'interact', 'attack', 'aim', 'camera', 'map', 'pause', 'handbrake', 'horn', 'radio', 'lookBack', 'weapon'];
+const BUTTONS: Button[] = ['jump', 'sprint', 'enter', 'interact', 'attack', 'aim', 'camera', 'map', 'pause', 'handbrake', 'horn', 'radio', 'lookBack', 'weapon', 'slot1', 'slot2', 'slot3', 'slot4'];
 
 export class Input {
   device: Device = 'kbm';
@@ -74,7 +75,7 @@ export class Input {
     window.addEventListener('keydown', (e) => {
       if ((e.target as HTMLElement)?.tagName === 'INPUT' || (e.target as HTMLElement)?.tagName === 'SELECT') return;
       this.keys.add(e.code);
-      if (!e.repeat) {
+      if (!e.repeat && this.enabled) {
         const b = this.keyToButton(e.code);
         if (b) this.pressedQ.add(b);
       }
@@ -85,6 +86,7 @@ export class Input {
     window.addEventListener('keyup', (e) => this.keys.delete(e.code));
     window.addEventListener('blur', () => { this.keys.clear(); this.mouseL = this.mouseR = false; });
   }
+  clearPressed() { this.pressedQ.clear(); this.pressed.clear(); }
 
   private keyToButton(code: string): Button | null {
     switch (code) {
@@ -92,13 +94,17 @@ export class Input {
       case 'ShiftLeft': case 'ShiftRight': return 'sprint';
       case 'KeyF': return 'enter';
       case 'KeyE': return 'interact';
-      case 'KeyV': return 'camera';
+      case 'KeyV': case 'KeyC': return 'camera';
       case 'KeyM': return 'map';
       case 'Escape': case 'KeyP': return 'pause';
       case 'KeyH': return 'horn';
       case 'Period': return 'radio';
       case 'KeyQ': return 'aim';
       case 'Tab': case 'KeyR': return 'weapon';
+      case 'Digit1': return 'slot1';
+      case 'Digit2': return 'slot2';
+      case 'Digit3': return 'slot3';
+      case 'Digit4': return 'slot4';
     }
     return null;
   }

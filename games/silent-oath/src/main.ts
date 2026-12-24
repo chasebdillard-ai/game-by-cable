@@ -134,22 +134,24 @@ function renderControls() {
     ['Look / camera orbit', 'Mouse', 'Right stick', 'Drag on the right side'],
     ['Sprint', 'Shift (hold)', g('A', '✕') + ' (hold)', 'RUN, or push the stick to the edge'],
     ['Jump', 'Space', g('X', '□'), 'JUMP'],
-    ['Punch (combo: jab, cross, hook)', 'Left click', g('RT', 'R2'), 'PUNCH'],
-    ['Block / aim', 'Right click or Q', g('LT', 'L2'), 'BLOCK'],
-    ['Enter / exit / steal car', 'F', g('Y', '△'), 'ENTER / EXIT'],
-    ['Use (pump gas, shops, missions)', 'E', g('B', '○'), 'USE (appears when available)'],
+    ['Punch / fire weapon', 'Left click', g('RT', 'R2'), 'PUNCH'],
+    ['Block / aim .38 revolver', 'Right click or Q', g('LT', 'L2'), 'AIM'],
+    ['Switch weapons', '1–4, Tab, or R', g('LB', 'L1'), 'WPN'],
+    ['Open door / enter / exit / carjack', 'F', g('Y', '△'), 'ENTER / EXIT'],
+    ['Use (trunk stash, gas, shops, missions)', 'E', g('B', '○'), 'USE (appears when available)'],
     ['Throttle / brake & reverse', 'W / S', g('RT / LT', 'R2 / L2'), 'GAS / BRAKE'],
     ['Handbrake', 'Space', g('A', '✕'), 'HAND'],
     ['Horn', 'H', 'L3', 'HORN'],
-    ['Radio on/off', '.', 'D-pad right', '—'],
-    ['First / third person', 'V', 'R3', 'CAM'],
+    ['Cycle AM radio stations / off', '.', 'D-pad right', '—'],
+    ['First-person cockpit / third-person', 'V', 'R3', 'CAM'],
+    ['Skip cutscene', 'Space or Enter', g('A', '✕'), 'Skip button'],
     ['Map', 'M', g('View', 'Share'), 'MAP'],
     ['Pause', 'Esc or P', g('Menu', 'Options'), 'II'],
   ];
   const col = dev === 'gamepad' ? 2 : dev === 'touch' ? 3 : 1;
   b.innerHTML = `<p class="small">Showing ${dev === 'gamepad' ? (ps ? 'PlayStation' : 'Xbox / standard') + ' controller' : dev === 'touch' ? 'touch' : 'keyboard and mouse'} controls. Prompts switch to whatever you last touched.</p>
   <table class="ctable"><tr><th>Action</th><th>${dev === 'gamepad' ? 'Controller' : dev === 'touch' ? 'Touch' : 'Keyboard / mouse'}</th></tr>${rows.map((r) => `<tr><td>${r[0]}</td><td><kbd>${r[col]}</kbd></td></tr>`).join('')}</table>
-  <p class="small">Tips: cars burn gas — fill up at Halo Gasoline (stop at a pump, then Use). Wrecked cars won't start. Steal a car in view of people and the police come; lose them, hide in Santa Lucella, or respray the car at the chop shop. The game auto-saves.</p>`;
+  <p class="small">Tips: stand behind any car and press Use to pop the trunk and stash hot weapons or gear. Press V inside a car for full 1950s first-person cockpit view. Cars burn gas — fill up at Halo Gasoline. Street poles, hydrants, and street props shear away cleanly on impact.</p>`;
 }
 
 // ---------- shops & map ----------
@@ -187,7 +189,7 @@ function backOut() {
   else if (!$('pause').classList.contains('hidden')) closePause();
 }
 addEventListener('keydown', (e) => {
-  if (game.state === 'playing') return;
+  if (game.state === 'playing' || e.repeat) return;
   if (e.code === 'Escape' || (e.code === 'KeyM' && !$('bigmap').classList.contains('hidden'))) { e.preventDefault(); backOut(); }
   if (e.code === 'ArrowDown') { e.preventDefault(); moveFocus(1); } if (e.code === 'ArrowUp') { e.preventDefault(); moveFocus(-1); }
 });

@@ -231,9 +231,71 @@ export class Interiors {
         break;
       }
     }
-    // ceiling lamps
-    const lampMat = new THREE.MeshStandardMaterial({ color: 0xfff3dc, emissive: 0xffd9a0, emissiveIntensity: 0.6, roughness: 0.4 });
-    for (let z = z0 + 2; z < z1; z += 4) { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.32, 0.18, 12), lampMat); m.position.set(0, fy + H - 0.12, z); g.add(m); }
+    // ceiling hanging brass-corded pendant lamps with warm glowing globes
+    const lampMat = new THREE.MeshStandardMaterial({ color: 0xfff3dc, emissive: 0xffd28a, emissiveIntensity: 0.9, roughness: 0.35 });
+    const brassCord = plain(0x9a7a3e, 0.35, 0.85, {}, false);
+    for (let z = z0 + 2; z < z1; z += 3.6) {
+      const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.55, 6), brassCord);
+      cord.position.set(0, fy + H - 0.275, z);
+      const shade = new THREE.Mesh(new THREE.ConeGeometry(0.30, 0.20, 14, 1, true), brassCord);
+      shade.position.set(0, fy + H - 0.52, z);
+      const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 8), lampMat);
+      bulb.position.set(0, fy + H - 0.60, z);
+      g.add(cord, shade, bulb);
+    }
+    // Signature 1950s venue centerpiece props (jukebox, backlit liquor bottles, framed art, neon OPEN sign)
+    if (k === 'club' || k === 'diner' || k === 'driveIn') {
+      // Glowing 1950s Wurlitzer-style arched jukebox!
+      const jb = new THREE.Group();
+      jb.position.set(x0 + 0.55, fy, z0 + 2.4);
+      jb.rotation.y = Math.PI / 2;
+      const jbWood = plain(0x4a2414, 0.45, 0.1, {}, false);
+      const jbGlow = new THREE.MeshStandardMaterial({ color: 0xffb860, emissive: 0xff6a24, emissiveIntensity: 1.9, roughness: 0.25 });
+      const jbChrome = plain(0xe2e6ea, 0.16, 0.92, {}, false);
+      const bodyM = new THREE.Mesh(new THREE.BoxGeometry(0.82, 1.32, 0.52), jbWood); bodyM.position.y = 0.66;
+      const arch = new THREE.Mesh(new THREE.TorusGeometry(0.39, 0.055, 8, 20, Math.PI), jbGlow); arch.position.set(0, 1.18, 0.25);
+      const face = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.72, 0.04), jbGlow); face.position.set(0, 0.85, 0.26);
+      const grille = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.34, 0.05), jbChrome); grille.position.set(0, 0.28, 0.26);
+      jb.add(bodyM, arch, face, grille);
+      g.add(jb);
+    }
+    if (k === 'club') {
+      // Backlit rows of amber, ruby & emerald liquor bottles behind the bar
+      const botCols = [0xc87a24, 0x2b6e32, 0x8f1a24, 0xe0b848, 0x3a2418];
+      const botGeo = new THREE.CylinderGeometry(0.032, 0.038, 0.24, 8);
+      for (let row = 0; row < 2; row++) {
+        for (let bx = x0 + 0.9; bx < x1 - 0.9; bx += 0.24) {
+          const bm = new THREE.MeshStandardMaterial({ color: botCols[Math.abs(Math.round(bx * 7 + row)) % botCols.length], roughness: 0.12, metalness: 0.1, emissive: 0x3a1c08, emissiveIntensity: 0.5 });
+          const b = new THREE.Mesh(botGeo, bm);
+          b.position.set(bx, fy + 0.85 + row * 0.5, z1 - 0.32);
+          g.add(b);
+        }
+      }
+    }
+    if (k === 'bakery') {
+      // Golden crusty bread loaves & pastry trays inside display case
+      const loafMat = plain(0xc28a46, 0.82, 0, {}, false);
+      const loafGeo = new THREE.CapsuleGeometry(0.08, 0.18, 4, 8); loafGeo.rotateZ(Math.PI / 2);
+      for (let lx = -0.9; lx <= 0.6; lx += 0.38) {
+        const lf = new THREE.Mesh(loafGeo, loafMat);
+        lf.position.set((x0 + x1) / 2 - 0.4 + lx, fy + 1.15, cz);
+        g.add(lf);
+      }
+    }
+    if (k !== 'church' && k !== 'cinema') {
+      // Framed vintage Italian coastal art / 1950s poster on side wall
+      const artTex = canvasTex(128, 96, (c, w, h) => {
+        c.fillStyle = '#3a2c1e'; c.fillRect(0, 0, w, h);
+        c.fillStyle = '#d4b480'; c.fillRect(8, 8, w - 16, h - 16);
+        const sky = c.createLinearGradient(0, 8, 0, 56); sky.addColorStop(0, '#5a7d9a'); sky.addColorStop(1, '#e6b87c');
+        c.fillStyle = sky; c.fillRect(10, 10, w - 20, 46);
+        c.fillStyle = '#24485a'; c.fillRect(10, 56, w - 20, 30);
+        c.fillStyle = '#6a5040'; c.beginPath(); c.moveTo(10, 58); c.lineTo(48, 36); c.lineTo(82, 58); c.fill();
+      });
+      const frame = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.85, 1.15), new THREE.MeshStandardMaterial({ map: artTex, roughness: 0.65 }));
+      frame.position.set(x0 + 0.04, fy + 1.85, Math.min(D * 0.5, z0 + 3.2));
+      g.add(frame);
+    }
     // emit meshes
     const add = (b: Batch, m: THREE.Material, cast = false) => { if (b.empty) return; const mesh = new THREE.Mesh(b.build(), m); mesh.receiveShadow = true; mesh.castShadow = cast && this.quality >= 2; g.add(mesh); };
     add(B.wall, M.wall); add(B.tile, M.tile); add(B.wood, M.wood, true); add(B.paint, M.paint, true); add(B.metal, M.metal, true); add(B.fabric, M.fabric, true);
