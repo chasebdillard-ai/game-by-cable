@@ -1,0 +1,1404 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Silent Oath — Master Production &amp; Technical Realism Guide · Game by Cable</title>
+<style>
+  :root {
+    --ink: #17191d;
+    --ink-soft: #3a3e47;
+    --muted: #646975;
+    --paper: #faf8f4;
+    --tint: #f2eee6;
+    --card: #ffffff;
+    --rule: #d9d2c4;
+    --noir: #111215;
+    --amber: #c6963e;
+    --amber-hi: #e3bc6e;
+    --amber-bg: #fbf4e4;
+    --blood: #8f241d;
+    --blood-bg: #faeceb;
+    --slate: #22354a;
+    --ok: #2c6e49;
+    --ok-bg: #eaf5ee;
+  }
+
+  @page {
+    size: Letter;
+    margin: 0.58in 0.56in 0.58in 0.56in;
+    @top-left {
+      content: "SILENT OATH  ·  MASTER PRODUCTION & TECHNICAL REALISM GUIDE";
+      font-family: "Liberation Sans", sans-serif;
+      font-size: 7pt;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: #7c766a;
+    }
+    @top-right {
+      content: "GAME BY CABLE  ·  INTERNAL BLUEPRINT";
+      font-family: "Liberation Sans", sans-serif;
+      font-size: 7pt;
+      letter-spacing: 0.08em;
+      color: #7c766a;
+    }
+    @bottom-left {
+      content: "CONFIDENTIAL — DO NOT DISTRIBUTE  ·  PORTO VERO 1954  ·  MATURE 17+";
+      font-family: "Liberation Sans", sans-serif;
+      font-size: 6.8pt;
+      letter-spacing: 0.06em;
+      color: #8a8478;
+    }
+    @bottom-right {
+      content: "Page " counter(page) " of " counter(pages);
+      font-family: "Liberation Sans", sans-serif;
+      font-size: 7.2pt;
+      font-weight: 700;
+      color: #5a554c;
+    }
+  }
+
+  @page :first {
+    margin: 0;
+    @top-left { content: none; }
+    @top-right { content: none; }
+    @bottom-left { content: none; }
+    @bottom-right { content: none; }
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #fff;
+    color: var(--ink);
+    font-family: "Liberation Sans", "DejaVu Sans", sans-serif;
+    font-size: 8.35pt;
+    line-height: 1.38;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* ==================== COVER PAGE ==================== */
+  .cover {
+    position: relative;
+    width: 8.5in;
+    height: 11in;
+    background: #0e0f12;
+    color: #f3ede2;
+    overflow: hidden;
+    page-break-after: always;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 0.65in 0.7in 0.6in 0.7in;
+  }
+  .cover-bg {
+    position: absolute;
+    inset: 0;
+    background: url("file:///home/antigravity/chasebdillard-ai/game-by-cable/games/silent-oath/art/key-art-01.png") center/cover no-repeat;
+    opacity: 0.34;
+    filter: contrast(1.1) saturate(0.85);
+  }
+  .cover-grad {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(180deg, rgba(14,15,18,0.92) 0%, rgba(14,15,18,0.52) 38%, rgba(14,15,18,0.86) 72%, rgba(14,15,18,0.98) 100%),
+      radial-gradient(circle at 50% 42%, rgba(217,180,106,0.12), transparent 62%);
+  }
+  .cover-frame {
+    position: absolute;
+    inset: 0.28in;
+    border: 1px solid rgba(217,180,106,0.34);
+    pointer-events: none;
+  }
+  .cover-top, .cover-mid, .cover-bot {
+    position: relative;
+    z-index: 2;
+  }
+  .cover-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(217,180,106,0.3);
+    padding-bottom: 12pt;
+  }
+  .cover-tag {
+    font-size: 8pt;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--amber-hi);
+  }
+  .cover-badge {
+    display: inline-block;
+    background: #f3ede2;
+    color: #111;
+    font-size: 8pt;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    padding: 3pt 8pt;
+    border-radius: 3pt;
+  }
+  .cover-mid {
+    text-align: center;
+    margin: auto 0;
+    padding: 18pt 0;
+  }
+  .cover-logo-box {
+    background: #111111;
+    border: 1px solid rgba(217,180,106,0.38);
+    border-radius: 6pt;
+    padding: 16pt 22pt;
+    display: inline-block;
+    box-shadow: 0 22pt 48pt rgba(0,0,0,0.75);
+    margin-bottom: 24pt;
+  }
+  .cover-logo-box img {
+    display: block;
+    width: 4.9in;
+    height: auto;
+    margin: 0 auto;
+  }
+  .cover-kicker {
+    font-size: 9pt;
+    font-weight: 700;
+    letter-spacing: 0.26em;
+    text-transform: uppercase;
+    color: var(--amber-hi);
+    margin-bottom: 8pt;
+  }
+  .cover-title {
+    font-family: "Bitstream Charter", "Liberation Serif", Georgia, serif;
+    font-size: 26pt;
+    font-weight: 700;
+    line-height: 1.15;
+    color: #ffffff;
+    margin: 0 0 12pt 0;
+    letter-spacing: 0.01em;
+  }
+  .cover-sub {
+    font-size: 10.4pt;
+    line-height: 1.5;
+    color: #d6cfc2;
+    max-width: 5.8in;
+    margin: 0 auto 22pt auto;
+  }
+  .cover-pills {
+    display: flex;
+    justify-content: center;
+    gap: 8pt;
+    flex-wrap: wrap;
+  }
+  .cover-pill {
+    font-size: 7.8pt;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 4.5pt 10pt;
+    border: 1px solid rgba(217,180,106,0.42);
+    background: rgba(20,20,24,0.72);
+    color: #f0e4cb;
+    border-radius: 3pt;
+  }
+  .cover-bot {
+    border-top: 1px solid rgba(217,180,106,0.3);
+    padding-top: 14pt;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    gap: 10pt;
+  }
+  .meta-cell label {
+    display: block;
+    font-size: 6.8pt;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--amber-hi);
+    margin-bottom: 2pt;
+  }
+  .meta-cell span {
+    font-size: 8.6pt;
+    color: #ebe5da;
+    font-weight: 600;
+  }
+
+  /* ==================== EDITORIAL INTERIOR ==================== */
+  .chapter {
+    page-break-before: always;
+  }
+  .chapter.first-body {
+    page-break-before: auto;
+  }
+  .ch-header {
+    border-bottom: 1.8pt solid var(--noir);
+    padding-bottom: 5pt;
+    margin-bottom: 9pt;
+    break-after: avoid;
+  }
+  .ch-num {
+    font-size: 7.3pt;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--blood);
+    margin-bottom: 1.5pt;
+  }
+  h1 {
+    font-family: "Bitstream Charter", "Liberation Serif", Georgia, serif;
+    font-size: 17pt;
+    font-weight: 700;
+    line-height: 1.13;
+    margin: 0;
+    color: var(--noir);
+  }
+  .ch-lead {
+    font-size: 8.8pt;
+    color: var(--ink-soft);
+    margin: 3.5pt 0 0 0;
+    font-style: italic;
+    font-family: "Bitstream Charter", "Liberation Serif", Georgia, serif;
+  }
+  h2 {
+    font-family: "Bitstream Charter", "Liberation Serif", Georgia, serif;
+    font-size: 11pt;
+    font-weight: 700;
+    color: var(--noir);
+    margin: 9pt 0 4pt 0;
+    padding-bottom: 2pt;
+    border-bottom: 0.7pt solid var(--rule);
+    break-after: avoid;
+  }
+  h3 {
+    font-size: 9pt;
+    font-weight: 700;
+    color: var(--slate);
+    margin: 7pt 0 2.5pt 0;
+    break-after: avoid;
+  }
+  p {
+    margin: 0 0 4.5pt 0;
+    orphans: 3;
+    widows: 3;
+  }
+  ul, ol {
+    margin: 1.5pt 0 5pt 0;
+    padding-left: 14pt;
+  }
+  li {
+    margin-bottom: 2pt;
+  }
+  code {
+    font-family: "Liberation Mono", "DejaVu Sans Mono", monospace;
+    font-size: 7.5pt;
+    background: #efeae0;
+    padding: 0.6pt 3pt;
+    border-radius: 2pt;
+    color: #2b2620;
+  }
+
+  /* ==================== CALLOUTS & CARDS ==================== */
+  .callout {
+    background: var(--amber-bg);
+    border-left: 3pt solid var(--amber);
+    border-radius: 0 4pt 4pt 0;
+    padding: 6.5pt 9.5pt;
+    margin: 6pt 0 7.5pt 0;
+    break-inside: avoid;
+  }
+  .callout.dark {
+    background: var(--noir);
+    color: #eee8dc;
+    border-left: 3pt solid var(--amber-hi);
+  }
+  .callout.dark strong { color: var(--amber-hi); }
+  .callout.crimson {
+    background: var(--blood-bg);
+    border-left-color: var(--blood);
+  }
+  .callout.green {
+    background: var(--ok-bg);
+    border-left-color: var(--ok);
+  }
+  .callout-title {
+    font-size: 7.4pt;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    margin-bottom: 2pt;
+    color: var(--noir);
+  }
+  .callout.dark .callout-title { color: var(--amber-hi); }
+  .callout.crimson .callout-title { color: var(--blood); }
+  .callout.green .callout-title { color: var(--ok); }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7.5pt;
+    margin: 5pt 0 7pt 0;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 7pt;
+    margin: 5pt 0 7pt 0;
+  }
+  .card {
+    background: var(--tint);
+    border: 0.7pt solid var(--rule);
+    border-top: 2.2pt solid var(--noir);
+    border-radius: 3.5pt;
+    padding: 6.5pt 7.5pt;
+    break-inside: avoid;
+  }
+  .card.gold { border-top-color: var(--amber); }
+  .card.crimson { border-top-color: var(--blood); }
+  .card.green { border-top-color: var(--ok); }
+  .card h4 {
+    font-family: "Bitstream Charter", "Liberation Serif", Georgia, serif;
+    font-size: 9pt;
+    margin: 0 0 3pt 0;
+    color: var(--noir);
+  }
+  .card p, .card ul {
+    font-size: 7.75pt;
+    line-height: 1.34;
+    margin-bottom: 0;
+  }
+
+  /* ==================== TABLES ==================== */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 4.5pt 0 7pt 0;
+    font-size: 7.6pt;
+    line-height: 1.3;
+  }
+  thead { display: table-header-group; }
+  tr { break-inside: avoid; }
+  th {
+    background: var(--noir);
+    color: #f3ede2;
+    font-weight: 700;
+    text-align: left;
+    padding: 4pt 5.5pt;
+    font-size: 7.2pt;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  td {
+    padding: 3.6pt 5.5pt;
+    border-bottom: 0.5pt solid var(--rule);
+    vertical-align: top;
+  }
+  tbody tr:nth-child(even) td { background: var(--tint); }
+  tbody tr.highlight td {
+    background: var(--amber-bg);
+    font-weight: 600;
+  }
+
+  .badge {
+    display: inline-block;
+    font-size: 6.5pt;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 1.2pt 4.5pt;
+    border-radius: 2pt;
+  }
+  .b-rec { background: var(--ok); color: #fff; }
+  .b-alt { background: var(--slate); color: #fff; }
+  .b-no  { background: var(--blood); color: #fff; }
+  .b-done { background: var(--ok-bg); color: var(--ok); border: 0.6pt solid var(--ok); }
+  .b-next { background: var(--amber-bg); color: #8c6216; border: 0.6pt solid var(--amber); }
+
+  /* ==================== DIAGRAMS & KPI STRIP ==================== */
+  .diagram-box {
+    background: #14161a;
+    border: 1pt solid #2f333c;
+    border-radius: 5pt;
+    padding: 7pt 8pt 5pt 8pt;
+    margin: 5pt 0 7pt 0;
+    break-inside: avoid;
+  }
+  .diagram-cap {
+    font-size: 7.2pt;
+    color: #b7b0a2;
+    text-align: center;
+    margin-top: 3pt;
+    letter-spacing: 0.04em;
+  }
+
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8pt;
+    margin: 8pt 0 11pt 0;
+    break-inside: avoid;
+  }
+  .kpi {
+    background: var(--noir);
+    color: #f3ede2;
+    border-radius: 4pt;
+    padding: 8pt 9pt;
+    border-bottom: 2.5pt solid var(--amber-hi);
+  }
+  .kpi b {
+    display: block;
+    font-family: "Bitstream Charter", "Liberation Serif", Georgia, serif;
+    font-size: 16pt;
+    color: var(--amber-hi);
+    line-height: 1.1;
+    margin-bottom: 2pt;
+  }
+  .kpi span {
+    font-size: 7.5pt;
+    color: #c8c1b4;
+    display: block;
+    line-height: 1.3;
+  }
+
+  .toc-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7pt 14pt;
+    margin: 8pt 0 12pt 0;
+  }
+  .toc-item {
+    display: flex;
+    gap: 8pt;
+    padding: 6pt 8pt;
+    background: var(--tint);
+    border-left: 2.5pt solid var(--amber);
+    border-radius: 0 3pt 3pt 0;
+    break-inside: avoid;
+  }
+  .toc-item .num {
+    font-family: "Bitstream Charter", Georgia, serif;
+    font-size: 14pt;
+    font-weight: 700;
+    color: var(--blood);
+    line-height: 1;
+    min-width: 18pt;
+  }
+  .toc-item .txt strong {
+    display: block;
+    font-size: 8.8pt;
+    color: var(--noir);
+    margin-bottom: 1pt;
+  }
+  .toc-item .txt span {
+    font-size: 7.7pt;
+    color: var(--muted);
+    line-height: 1.3;
+  }
+
+  .brand-footer {
+    margin-top: 14pt;
+    padding-top: 10pt;
+    border-top: 1pt solid var(--rule);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    break-inside: avoid;
+  }
+  .brand-footer img {
+    height: 28pt;
+    width: auto;
+  }
+  .brand-footer p {
+    font-size: 7.8pt;
+    color: var(--muted);
+    text-align: right;
+    margin: 0;
+  }
+
+  .phase-box {
+    border: 0.8pt solid var(--rule);
+    border-radius: 4pt;
+    margin: 7pt 0 9pt 0;
+    overflow: hidden;
+    break-inside: avoid;
+  }
+  .phase-head {
+    background: var(--noir);
+    color: #f3ede2;
+    padding: 5.5pt 9pt;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .phase-head strong {
+    font-family: "Bitstream Charter", Georgia, serif;
+    font-size: 10pt;
+    color: var(--amber-hi);
+  }
+  .phase-head span {
+    font-size: 7.5pt;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #d0c9bc;
+  }
+  .phase-body {
+    padding: 7pt 9pt;
+    background: #fff;
+    font-size: 8.4pt;
+  }
+  .phase-gate {
+    margin-top: 5pt;
+    padding: 4.5pt 7pt;
+    background: var(--ok-bg);
+    border-left: 2.5pt solid var(--ok);
+    font-size: 8pt;
+    color: #1f4f34;
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== COVER PAGE ==================== -->
+<section class="cover">
+  <div class="cover-bg"></div>
+  <div class="cover-grad"></div>
+  <div class="cover-frame"></div>
+
+  <div class="cover-top">
+    <div class="cover-tag">Game by Cable · Technical &amp; Creative Blueprint</div>
+    <div class="cover-badge">MATURE 17+</div>
+  </div>
+
+  <div class="cover-mid">
+    <div class="cover-logo-box">
+      <img src="file:///home/antigravity/chasebdillard-ai/game-by-cable/games/silent-oath/brand/silent-oath-logo-official.jpg" alt="Silent Oath Official Logo">
+    </div>
+    <div class="cover-kicker">Master Production &amp; Technical Realism Guide</div>
+    <h1 class="cover-title">Building a Console-Grade 1954 Crime Epic<br>Inside the Modern Web Browser</h1>
+    <p class="cover-sub">
+      The complete architectural, visual, audio, physics, narrative, and milestone blueprint for scaling
+      <strong>Silent Oath</strong> from its Little Calabria vertical slice into a 24-hour, photorealistic,
+      instant-play open-world crime drama in Porto Vero.
+    </p>
+    <div class="cover-pills">
+      <span class="cover-pill">WebGPU + TSL Engine</span>
+      <span class="cover-pill">Photogrammetry &amp; Baked GI</span>
+      <span class="cover-pill">70 Missions · 6 Acts</span>
+      <span class="cover-pill">1st-Person Cockpits &amp; Physics</span>
+      <span class="cover-pill">Zero GPU Server Costs</span>
+    </div>
+  </div>
+
+  <div class="cover-bot">
+    <div class="meta-cell"><label>Prepared For</label><span>Chase ("Cable")</span></div>
+    <div class="meta-cell"><label>Studio Brand</label><span>Game by Cable</span></div>
+    <div class="meta-cell"><label>Target Platform</label><span>Web Browser (Desktop &amp; Mobile)</span></div>
+    <div class="meta-cell"><label>Document Edition</label><span>v2.0 · December 2026</span></div>
+  </div>
+</section>
+
+<!-- ==================== OVERVIEW & TOC ==================== -->
+<section class="chapter first-body">
+  <div class="ch-header">
+    <div class="ch-num">Executive Overview</div>
+    <h1>The Mission: Console Realism, Instant Browser Play</h1>
+    <p class="ch-lead">Why staying in the web browser with a WebGPU + Photogrammetry pipeline is the smartest strategic play for Game by Cable — and exactly what it takes to reach PS4-era visual and gameplay craft.</p>
+  </div>
+
+  <div class="kpi-row">
+    <div class="kpi"><b>60 FPS</b><span>Desktop target via WebGPU + LOD streaming (30+ FPS mobile)</span></div>
+    <div class="kpi"><b>24 Hours</b><span>Main storyline across 6 Acts, 70 missions &amp; 4 endings</span></div>
+    <div class="kpi"><b>13+ Cars</b><span>Hinged doors, trunks, carjacking &amp; full 1st-person cockpits</span></div>
+    <div class="kpi"><b>$0 / hr</b><span>Per-player GPU streaming bill — 100% client-rendered</span></div>
+  </div>
+
+  <p>
+    <strong>Silent Oath</strong> is Game by Cable's flagship original open-world crime game set in <strong>Porto Vero, 1954</strong>.
+    The creative bar is unambiguous: it must look, sound, and feel like a real <strong>PS4-era open-world crime title</strong> —
+    rich rain-slicked brickwork, weighty driving, poles and hydrants that shear cleanly on impact, real hinged car doors,
+    carjacking, openable trunks to stash hot weapons, detailed first-person 1950s car interiors, expressive characters,
+    cinematic cutscenes, and a living city with endless post-story life — all launched instantly from a browser link with
+    zero installs and zero per-player cloud GPU bills.
+  </p>
+
+  <div class="callout dark">
+    <div class="callout-title">The Core Technical Truth Behind Photorealism</div>
+    <strong>A modern laptop or phone running WebGPU has 2×–6× more GPU compute power than a PlayStation 3 and rivals a PlayStation 4.</strong>
+    Browser games look "cheap" not because the browser cannot render realistic graphics, but because most browser games use flat
+    procedural boxes, unbaked lighting, uncompressed textures, stiff characters, and zero post-processing. Reaching true console-era
+    realism is <strong>30% engine (WebGPU + clustered lights + shadows)</strong> and <strong>70% art pipeline (scanned PBR materials,
+    Blender Cycles baked global illumination, sculpted 3D assets, facial blendshapes, and studio voices)</strong>.
+  </div>
+
+  <h2>Guide Roadmap</h2>
+  <div class="toc-grid">
+    <div class="toc-item"><div class="num">01</div><div class="txt"><strong>Engine Strategy &amp; Browser Stack</strong><span>Full comparison of WebGPU Three.js, Babylon, PlayCanvas, Unity Web, and why UE5 is bypassed.</span></div></div>
+    <div class="toc-item"><div class="num">02</div><div class="txt"><strong>The Photorealism Graphics Pipeline</strong><span>WebGPU + TSL, Clustered Lights, CSM Shadows, Cycles Lightmaps, SSR, GTAO &amp; KTX2 compression.</span></div></div>
+    <div class="toc-item"><div class="num">03</div><div class="txt"><strong>Porto Vero World, Interiors &amp; Weather</strong><span>District streaming, 3-tier LOD/HLOD, 16+ walk-in venues, 9 weather states &amp; snowplows.</span></div></div>
+    <div class="toc-item"><div class="num">04</div><div class="txt"><strong>Vehicles, Interiors &amp; Breakable Physics</strong><span>1950s fleet, detailed 1st-person cockpits, hinged doors/trunks, carjacking, fuel &amp; shearable props.</span></div></div>
+    <div class="toc-item"><div class="num">05</div><div class="txt"><strong>Characters, Combat, Pedestrians &amp; Law</strong><span>Photorealistic rigs, 52 facial blendshapes, weighty melee/gunplay, routines &amp; 5-star police AI.</span></div></div>
+    <div class="toc-item"><div class="num">06</div><div class="txt"><strong>Cutscenes, Story &amp; Studio Audio</strong><span>6-Act 70-mission director, studio TTS/actor voiceover pipeline, spatial SFX &amp; 1950s AM radio.</span></div></div>
+    <div class="toc-item"><div class="num">07</div><div class="txt"><strong>Cloud Backend, Accounts &amp; Budgets</strong><span>Cloudflare Workers + D1 + R2 saves, device quality tiers &amp; strict mobile VRAM guardrails.</span></div></div>
+    <div class="toc-item"><div class="num">08</div><div class="txt"><strong>Phased Master Roadmap &amp; Exit Gates</strong><span>Completed Phase 1 audit through Phase 5 launch with concrete measurable KPIs for every milestone.</span></div></div>
+  </div>
+</section>
+
+<!-- ==================== CHAPTER 1: ENGINE STRATEGY ==================== -->
+<section class="chapter">
+  <div class="ch-header">
+    <div class="ch-num">Chapter 01 · Architecture Decision</div>
+    <h1>Choosing the Ultimate Browser-First 3D Engine</h1>
+    <p class="ch-lead">Why Unreal Engine 5 is incompatible with instant browser distribution, and why upgrading our Three.js + Rapier stack to WebGPU + TSL is the highest-ceiling path available.</p>
+  </div>
+
+  <h2>1.1 Why We Pass on Unreal Engine 5 for Browser Play</h2>
+  <p>
+    Epic Games removed native HTML5/WebGL export in Unreal Engine 4.24. While Unreal Engine 5 has no upfront license fee until
+    $1M in gross revenue, it compiles strictly to native desktop/console binaries (Windows, macOS, PlayStation, Xbox). Putting a
+    UE5 build inside a browser requires <strong>Cloud Pixel Streaming</strong> — renting a dedicated cloud GPU virtual machine
+    for every concurrent player (~$0.50–$1.50 per player-hour), which creates unsustainable infrastructure burn and input latency
+    as player counts grow. Staying <strong>100% client-rendered in the browser</strong> keeps hosting near-zero via edge CDN while
+    delivering instant one-click play on desktop, laptop, and mobile.
+  </p>
+
+  <h2>1.2 Head-to-Head Comparison of Browser 3D Engines</h2>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:20%">Engine / Stack</th>
+        <th style="width:12%">Verdict</th>
+        <th style="width:14%">Download Size</th>
+        <th style="width:28%">Visual &amp; Technical Ceiling</th>
+        <th style="width:26%">Trade-Offs for Silent Oath</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="highlight">
+        <td><strong>Three.js WebGPURenderer + TSL + Rapier WASM</strong></td>
+        <td><span class="badge b-rec">Best Choice</span></td>
+        <td><strong>5–14 MB</strong> core + streamed chunks</td>
+        <td>WebGPU compute shaders, 64–150 clustered dynamic lights, GTAO, SSR wet streets, CSM shadows, KTX2 4K textures, automatic WebGL 2 fallback.</td>
+        <td>Requires building our own Blender → GLB/KTX2 world pipeline (no drag-and-drop scene editor), but reuses 100% of our existing Silent Oath codebase.</td>
+      </tr>
+      <tr>
+        <td><strong>Babylon.js 8 (WebGPU + Havok WASM)</strong></td>
+        <td><span class="badge b-alt">Runner-Up</span></td>
+        <td>8–18 MB core</td>
+        <td>Excellent native WebGPU, Pre-Pass SSR/SSAO, built-in Inspector, official Havok WASM physics, solid glTF PBR materials.</td>
+        <td>Equal visual ceiling to Three.js WebGPU, but switching now would require rewriting every existing vehicle, city, mission, and AI module from scratch.</td>
+      </tr>
+      <tr>
+        <td><strong>PlayCanvas (WebGL 2 / WebGPU + Cloud Editor)</strong></td>
+        <td><span class="badge b-alt">Editor Pick</span></td>
+        <td>4–12 MB core</td>
+        <td>Very fast web runtime, built-in browser scene editor &amp; runtime lightmapper, strong mobile stability, Gaussian Splatting support.</td>
+        <td>Less low-level custom shader flexibility for a huge procedural + streamed open world than Three.js TSL; full codebase port required.</td>
+      </tr>
+      <tr>
+        <td><strong>Unity 6 WebGPU / WebGL</strong></td>
+        <td><span class="badge b-no">Avoid</span></td>
+        <td>50–120 MB+ WASM</td>
+        <td>Familiar editor and huge asset store, HDRP unavailable on Web (URP only).</td>
+        <td>Slow cold boot, heavy memory footprint that crashes iOS Safari tabs, opaque WASM debugging, and commercial runtime seat/licensing tiers.</td>
+      </tr>
+      <tr>
+        <td><strong>Godot 4 Web Export</strong></td>
+        <td><span class="badge b-no">Avoid</span></td>
+        <td>35–70 MB WASM</td>
+        <td>Open-source editor, decent Compatibility renderer.</td>
+        <td>Forward+ high-end lighting is unavailable in browser exports (falls back to basic GLES3/Compatibility); Safari threading &amp; audio quirks.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout green">
+    <div class="callout-title">Recommended Architecture Lock: "Silent Oath WebGPU Engine"</div>
+    Keep our fast, modular TypeScript + <strong>Rapier 3D WASM</strong> foundation, upgrade Three.js from <code>WebGLRenderer</code> to
+    <strong><code>WebGPURenderer</code> + TSL (Three Shading Language)</strong> with seamless WebGL 2 fallback for older devices,
+    and pair it with a professional <strong>Blender + Megascans/Poly Haven + KTX2/Meshopt</strong> offline art pipeline. This delivers
+    the highest crispness, lighting realism, and frame rate achievable in any web browser today — with zero royalties and zero GPU server costs.
+  </div>
+
+  <h2>1.3 Why This Architecture Scales to a Huge Game</h2>
+  <div class="grid-3">
+    <div class="card gold">
+      <h4>Zero Code Throwaway</h4>
+      <p>Every system already built — Rapier vehicle suspension, breakable props, hinged car doors &amp; trunks, FP cockpits, interiors, 9 weather states, law AI, and cutscenes — upgrades cleanly in place.</p>
+    </div>
+    <div class="card">
+      <h4>True Compute-Era GPU Access</h4>
+      <p>WebGPU exposes modern Vulkan/Metal/DirectX 12 pipelines directly from Chrome, Edge, and Safari, enabling real GPU-driven crowds, clustered lighting, and post-processing without CPU bottlenecks.</p>
+    </div>
+    <div class="card crimson">
+      <h4>Instant Mobile-to-Ultra Reach</h4>
+      <p>Streaming KTX2 GPU-compressed textures and chunked district GLBs lets a player click a link on an iPhone or an RTX desktop and load straight into Porto Vero in under 6 seconds.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== CHAPTER 2: PHOTOREALISM PIPELINE ==================== -->
+<section class="chapter">
+  <div class="ch-header">
+    <div class="ch-num">Chapter 02 · Visual Excellence</div>
+    <h1>The Photorealism Graphics &amp; Art Pipeline</h1>
+    <p class="ch-lead">Closing the visual gap between "indie WebGL" and "PS4 blockbuster" requires six concrete rendering and asset-production upgrades.</p>
+  </div>
+
+  <div class="diagram-box">
+    <svg viewBox="0 0 760 132" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Liberation Sans, sans-serif">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#e3bc6e"/>
+        </marker>
+      </defs>
+      <!-- Stage 1 -->
+      <rect x="8" y="8" width="160" height="112" rx="6" fill="#1e222a" stroke="#e3bc6e" stroke-width="1.4"/>
+      <text x="88" y="27" text-anchor="middle" fill="#e3bc6e" font-size="9.5" font-weight="700">1. SCANNED ASSETS</text>
+      <text x="88" y="44" text-anchor="middle" fill="#e8e2d5" font-size="8.4">Blender + Photogrammetry</text>
+      <text x="88" y="60" text-anchor="middle" fill="#b4aea2" font-size="7.7">• Beveled 1950s architecture</text>
+      <text x="88" y="74" text-anchor="middle" fill="#b4aea2" font-size="7.7">• Cycles Baked GI Lightmaps</text>
+      <text x="88" y="88" text-anchor="middle" fill="#b4aea2" font-size="7.7">• Sculpted Hero Cars + Cabins</text>
+      <text x="88" y="102" text-anchor="middle" fill="#b4aea2" font-size="7.7">• 52-Blendshape Characters</text>
+      <line x1="168" y1="64" x2="196" y2="64" stroke="#e3bc6e" stroke-width="1.8" marker-end="url(#arr)"/>
+
+      <!-- Stage 2 -->
+      <rect x="200" y="8" width="160" height="112" rx="6" fill="#1e222a" stroke="#6aa0d9" stroke-width="1.4"/>
+      <text x="280" y="27" text-anchor="middle" fill="#89bce8" font-size="9.5" font-weight="700">2. GPU COMPRESSION</text>
+      <text x="280" y="44" text-anchor="middle" fill="#e8e2d5" font-size="8.4">gltf-transform CLI Pipeline</text>
+      <text x="280" y="60" text-anchor="middle" fill="#b4aea2" font-size="7.7">• KTX2 UASTC (Normals/Hero)</text>
+      <text x="280" y="74" text-anchor="middle" fill="#b4aea2" font-size="7.7">• KTX2 ETC1S (City Albedo)</text>
+      <text x="280" y="88" text-anchor="middle" fill="#b4aea2" font-size="7.7">• Meshopt Geometry Quantize</text>
+      <text x="280" y="102" text-anchor="middle" fill="#b4aea2" font-size="7.7">• 8× Lower VRAM &amp; Fast Load</text>
+      <line x1="360" y1="64" x2="388" y2="64" stroke="#e3bc6e" stroke-width="1.8" marker-end="url(#arr)"/>
+
+      <!-- Stage 3 -->
+      <rect x="392" y="8" width="170" height="112" rx="6" fill="#1e222a" stroke="#e3bc6e" stroke-width="1.4"/>
+      <text x="477" y="27" text-anchor="middle" fill="#e3bc6e" font-size="9.5" font-weight="700">3. WEBGPU + TSL CORE</text>
+      <text x="477" y="44" text-anchor="middle" fill="#e8e2d5" font-size="8.4">Clustered Forward+ Engine</text>
+      <text x="477" y="60" text-anchor="middle" fill="#b4aea2" font-size="7.7">• 64–150 Real Dynamic Lights</text>
+      <text x="477" y="74" text-anchor="middle" fill="#b4aea2" font-size="7.7">• 3-Cascade CSM Sun Shadows</text>
+      <text x="477" y="88" text-anchor="middle" fill="#b4aea2" font-size="7.7">• Clearcoat Paint &amp; Wet Shaders</text>
+      <text x="477" y="102" text-anchor="middle" fill="#b4aea2" font-size="7.7">• Auto WebGL 2 Fallback</text>
+      <line x1="562" y1="64" x2="590" y2="64" stroke="#e3bc6e" stroke-width="1.8" marker-end="url(#arr)"/>
+
+      <!-- Stage 4 -->
+      <rect x="594" y="8" width="158" height="112" rx="6" fill="#1e222a" stroke="#d96b62" stroke-width="1.4"/>
+      <text x="673" y="27" text-anchor="middle" fill="#f08b82" font-size="9.5" font-weight="700">4. CINEMA POST-FX</text>
+      <text x="673" y="44" text-anchor="middle" fill="#e8e2d5" font-size="8.4">1954 Noir Filmic Finish</text>
+      <text x="673" y="60" text-anchor="middle" fill="#b4aea2" font-size="7.7">• GTAO Contact Shadows</text>
+      <text x="673" y="74" text-anchor="middle" fill="#b4aea2" font-size="7.7">• SSR Wet Road Reflections</text>
+      <text x="673" y="88" text-anchor="middle" fill="#b4aea2" font-size="7.7">• Volumetric Fog + HDR Bloom</text>
+      <text x="673" y="102" text-anchor="middle" fill="#b4aea2" font-size="7.7">• ACES Tone Map + Cutscene DoF</text>
+    </svg>
+    <div class="diagram-cap">Figure 2.1 — End-to-end offline-to-runtime photorealism pipeline for Silent Oath in the browser.</div>
+  </div>
+
+  <h2>2.1 The Six Mandatory Rendering Upgrades</h2>
+  <div class="grid-2">
+    <div class="card gold">
+      <h4>1. WebGPU Renderer + Clustered Dynamic Lighting</h4>
+      <p>Today's WebGL 2 renderer caps real lights to 4–12 nearest streetlamps to avoid shader stalls. Moving to Three.js <code>WebGPURenderer</code> + TSL unlocks <strong>Clustered Forward+ lighting</strong>: 64–150 simultaneous real streetlamps, neon marquees, headlight beams, shop interiors, and gunfire flashes lighting wet asphalt and chrome with zero shader stutter.</p>
+    </div>
+    <div class="card gold">
+      <h4>2. Cascaded Shadow Maps (CSM) + Contact Shadows</h4>
+      <p>Replace the single orthographic shadow frustum with <strong>3-Cascade CSM</strong> (0–18m ultra-crisp near cascade for characters, doors &amp; curbs; 18–65m mid-street cascade; 65–220m city silhouette cascade), paired with <strong>GTAO (Ground-Truth Ambient Occlusion)</strong> so tires, shoes, curbs, and building plinths sit solidly grounded with zero "floating" feel.</p>
+    </div>
+    <div class="card">
+      <h4>3. Blender Cycles Baked Global Illumination</h4>
+      <p>The single fastest leap to photorealism: bake soft sky-bounce light, recessed window shadows, alleyway darkening, and warm interior corner bounce offline in <strong>Blender Cycles</strong> onto UV2 lightmaps (<code>lightMap</code> + <code>aoMap</code>). Real-time dynamic sun/lamps layer cleanly over baked bounce light at almost zero GPU cost.</p>
+    </div>
+    <div class="card">
+      <h4>4. KTX2 (Basis Universal) + Meshopt Asset Pipeline</h4>
+      <p>Standard PNG/JPG/WebP textures decompress into huge raw RGBA buffers on the GPU (one 2K map = 16 MB VRAM). Converting every texture via <code>gltf-transform ktx2</code> (UASTC for normals/hero chrome, ETC1S for city facades) keeps textures compressed <em>directly inside GPU VRAM</em> — allowing crisp 2K–4K scanned surfaces on desktop while keeping mobile Safari stable.</p>
+    </div>
+    <div class="card crimson">
+      <h4>5. Screen-Space Reflections (SSR) &amp; Physical Rain</h4>
+      <p>Combine planar harbor/puddle reflections with WebGPU <strong>SSR</strong> so neon signs, taillights, and warm shopfronts mirror dynamically across wet cobblestones and car hoods. Upgrade rain from flat lines to camera-aligned velocity streaks, ground splash rings, and dynamic windshield water droplets swept away by the working wipers.</p>
+    </div>
+    <div class="card crimson">
+      <h4>6. Sculpted Modular Kits (Eliminate Boxy Primitives)</h4>
+      <p>Replace procedural flat-sided building blocks on hero streets with a <strong>30-piece sculpted modular 1950s Italian-American architectural kit</strong> (beveled stone corners, recessed 3D window bays with real interior rooms/curtains, weathered brick trims, decorative balconies, terracotta roofs, stepped stoops, and rusted iron fire escapes) instanced across the city.</p>
+    </div>
+  </div>
+
+  <h2>2.2 Visual Quality Benchmark Targets (Before vs. Target)</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Visual Domain</th>
+        <th>Current WebGL 2 Slice (v1.5)</th>
+        <th>Target Console-Grade Browser Spec (v2.0+)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Lighting &amp; Bounce</strong></td>
+        <td>1 Sun + 4–12 point lights, procedural hemisphere fill</td>
+        <td>64–150 clustered WebGPU lights + Blender Cycles baked GI lightmaps + Volumetric fog shafts</td>
+      </tr>
+      <tr>
+        <td><strong>Shadows</strong></td>
+        <td>Single shadow box (1K–4K), medium bias</td>
+        <td>3-Cascade CSM (near 2K crisp boots/tires) + GTAO contact shadows + soft penumbra</td>
+      </tr>
+      <tr>
+        <td><strong>Architecture</strong></td>
+        <td>Procedural facades + instanced lintels/shutters</td>
+        <td>30-piece beveled scanned modular kit + real 3D recessed interiors + grime/puddle vertex blending</td>
+      </tr>
+      <tr>
+        <td><strong>Textures &amp; Materials</strong></td>
+        <td>1K WebP textures, uncompressed in GPU RAM</td>
+        <td>2K–4K KTX2 GPU-compressed PBR (Albedo, Normal, ORM, Height parallax) + clearcoat car paint</td>
+      </tr>
+      <tr>
+        <td><strong>Characters</strong></td>
+        <td>Rocketbox scanned avatars + single jaw bone</td>
+        <td>2K PBR skin with subsurface scatter, tailored cloth folds, 52 ARKit facial blendshapes &amp; eye gaze</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ==================== CHAPTER 3: WORLD, INTERIORS & WEATHER ==================== -->
+<section class="chapter">
+  <div class="ch-header">
+    <div class="ch-num">Chapter 03 · Living Porto Vero</div>
+    <h1>Open-World Architecture, Streaming &amp; Dynamic Weather</h1>
+    <p class="ch-lead">Scaling Little Calabria into a full coastal 1954 metropolis with seamless walk-in interiors, chunked streaming, and weather players genuinely feel.</p>
+  </div>
+
+  <h2>3.1 District Expansion Blueprint (Porto Vero, 1954)</h2>
+  <p>
+    Rather than loading the entire city into memory at once, Porto Vero is partitioned into <strong>160m × 160m streaming cells</strong>.
+    As Renzo drives across district lines, high-detail <code>LOD0</code> geometry, interiors, and prop physics stream in asynchronously
+    ahead of the vehicle while distant skyline blocks stay rendered as ultra-light merged <code>HLOD</code> silhouettes.
+  </p>
+
+  <table>
+    <thead>
+      <tr>
+        <th style="width:18%">District</th>
+        <th style="width:12%">Phase</th>
+        <th style="width:36%">Architectural Identity &amp; Key Landmarks</th>
+        <th style="width:34%">Gameplay &amp; Story Role</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Little Calabria</strong></td>
+        <td><span class="badge b-done">Built</span></td>
+        <td>4–5 story brick &amp; ochre plaster tenements, cobbled Via Lucella, Piazza Santa Lucella fountain &amp; church, Valli Motors, Forno Valli, Club Corallo, Bijou Theatre, Halo Gasoline, 12th Precinct.</td>
+        <td>Home turf, Act I hub, 16 walk-in shops/venues, Renzo's flat, starting rackets &amp; neighborhood hustles.</td>
+      </tr>
+      <tr>
+        <td><strong>Pier Row &amp; Industrial Docks</strong></td>
+        <td><span class="badge b-next">Phase 2–3</span></td>
+        <td>Pier 9 troopship berth, red-brick cargo warehouses, rail spurs, rusting cranes, drydocks, foghorns, union halls, and smuggling coves.</td>
+        <td>Union shakedowns, dockside contraband heists, harbor boat/truck runs, and night ambush missions.</td>
+      </tr>
+      <tr>
+        <td><strong>Downtown &amp; Civic Center</strong></td>
+        <td><span class="badge b-next">Phase 4</span></td>
+        <td>Art Deco limestone banks, City Hall, luxury hotels, neon theater marquee strip, elevated trolley tracks, and multi-lane avenues.</td>
+        <td>High-stakes bank &amp; armored truck heists, corrupt politicians, high-end tailors, and 4–5 star chases.</td>
+      </tr>
+      <tr>
+        <td><strong>Hillside Estates &amp; Coastal Road</strong></td>
+        <td><span class="badge b-next">Phase 4</span></td>
+        <td>Winding cliffside coastal switchbacks, Mediterranean villas with cypress drives, lighthouse overlook, country club, and junkyard outskirts.</td>
+        <td>Mob boss sit-downs, cliffside pursuits, street races, body/contraband disposal runs, Act V–VI climax.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>3.2 Seamless Walk-In Interiors Standard (16+ Venues)</h2>
+  <p>
+    No loading screens when walking through a shop door. Every key venue in Little Calabria — <strong>Forno Valli, Valli Motors,
+    Club Corallo, Lucky Star Diner, Starlite Burgers, Bijou Theatre, Sartoria Bellini, Rizzo Sporting Goods, Greco Grocery,
+    Barbiere Totò, Moretti Motor Sales, 12th Precinct, Santa Lucella Church, Renzo's Flat</strong> — must meet the interior realism bar:
+  </p>
+  <ul>
+    <li><strong>Architectural Dressing:</strong> Molded baseboards, wainscoting, hanging glass pendant fixtures, framed period art, neon beer/diner signs, glowing Wurlitzer-style jukeboxes, stocked shelves/display counters, and real glass storefront transparency looking onto the street.</li>
+    <li><strong>Interactive Shopkeepers &amp; Services:</strong> Voiced clerks behind counters with idle animations; eating restores health; buying suits at Sartoria Bellini or haircuts at Barbiere Totò updates Renzo's 3D model immediately; Rizzo sells weapons/ammo; Moretti Showroom supports haggling; Bijou Theatre plays 1950s noir reels.</li>
+    <li><strong>Robberies &amp; Risk:</strong> Aiming a weapon at a register triggers clerk panic, cash grabs, silent alarms, and a live police response.</li>
+  </ul>
+
+  <h2>3.3 Weather You Feel (9 Weather States + Winter Systems)</h2>
+  <div class="grid-2">
+    <div class="card">
+      <h4>Atmospheric &amp; Surface Coupling</h4>
+      <ul>
+        <li><strong>9 Dynamic Weather States:</strong> Clear, Partly Cloudy, Overcast, Coastal Fog, Light Rain, Heavy Rain, Thunderstorm (lightning flash + delayed thunder), Light Snow, Heavy Blizzard.</li>
+        <li><strong>Real Physics Impact:</strong> Rain reduces cornering traction and darkens asphalt roughness into mirror puddles; snow and black ice lengthen braking distance dramatically.</li>
+        <li><strong>Cold World Life:</strong> Visible tailpipe exhaust vapor, pedestrian breath vapor, and NPCs swapping into winter wool coats &amp; fedoras in freezing temperatures.</li>
+      </ul>
+    </div>
+    <div class="card gold">
+      <h4>Snow Tracks &amp; Snowplow Gameplay</h4>
+      <ul>
+        <li><strong>Persistent Tracks:</strong> Dynamic decal/render-target snowfield around the player capturing deep boot footprints and rubber tire ruts as you drive through drifts.</li>
+        <li><strong>City Snowplows:</strong> AI municipal plow trucks patrol major avenues during blizzards, pushing snowbanks across parked cars along the curb.</li>
+        <li><strong>Shovel-Out Interaction &amp; Story Hook:</strong> Carry a shovel in your trunk to dig out buried cars — and occasionally discover a deliberately plowed-in vehicle planted as a rival family warning.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== CHAPTER 4: VEHICLES & BREAKABLES ==================== -->
+<section class="chapter">
+  <div class="ch-header">
+    <div class="ch-num">Chapter 04 · Driving, Cockpits &amp; Destruction</div>
+    <h1>1950s Vehicles, First-Person Interiors &amp; Breakable World</h1>
+    <p class="ch-lead">Weighty 1950s Detroit-and-Milan inspired chassis feel, authentic mechanical interactions, and satisfying street destruction.</p>
+  </div>
+
+  <h2>4.1 Detailed First-Person Cockpit Standard</h2>
+  <p>
+    Switching to first-person inside any car (<code>V</code> / <code>C</code>) must feel like sitting inside a restored 1954 classic — never a floating camera over a flat hood:
+  </p>
+  <div class="grid-2">
+    <div class="card gold">
+      <h4>Dashboard, Controls &amp; Hands</h4>
+      <ul>
+        <li>Two-tone painted steel fascia with padded anti-glare upper brow and full-width chrome beltline trim.</li>
+        <li><strong>Live Analog Gauges:</strong> Moving speedometer needle (0–120 MPH), fuel needle, coolant temp, odometer readout, and warm amber instrument backlighting at dusk/night.</li>
+        <li>Sculpted bakelite steering wheel with chrome horn ring that rotates smoothly with steering input, gripped by <strong>Renzo's animated hands &amp; tailored suit cuffs</strong>.</li>
+        <li>Animated 3-on-the-tree column gearshift (P/R/D), turn stalk, center AM tube radio with glowing dial, speaker grille, and glovebox.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Visibility, Mirrors &amp; Cabin Life</h4>
+      <ul>
+        <li>Hollowed cabin geometry with crystal-clear low-opacity windshield glazing (raindrop shader + working twin chrome windshield wipers that sweep automatically in rain/snow).</li>
+        <li>Interior chrome-stalk rear-view mirror + wing mirrors (upgradable to live low-res render-target mirror reflections on High/Ultra tiers).</li>
+        <li>Two-tone pleated leather bench seats, molded interior door cards with handles &amp; window cranks attached directly to the hinged doors, and real passengers (e.g. Gino) visibly sitting beside you turning their head and lip-syncing dialogue.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>4.2 Hinged Doors, Physical Carjacking &amp; Trunk Storage</h2>
+  <ul>
+    <li><strong>No Instant Teleports:</strong> Approaching a car walks Renzo to the handle, swings the hinged steel door open with door-latch audio, plays the climb-in animation, and slams the door shut (or slams open doors automatically via inertia if you floor the gas).</li>
+    <li><strong>Real Carjacking:</strong> Grabbing an occupied traffic or police vehicle physically yanks the real seated driver out onto the asphalt with knockback and voiced barks — roughly 75% flee screaming and alert witnesses, while 25% stand up and fight back for their car.</li>
+    <li><strong>Openable Trunk &amp; Contraband Hiding:</strong> Standing behind any sedan, coupe, or wagon pops the hinged trunk open (illuminated by a warm trunk dome light), revealing a carpeted bay, spare tire, jack, and <strong>live 3D meshes of every item you stash inside</strong> (<code>.38</code> revolver, baseball bat, brass knuckles, jerry can, shovel, duffel). Gear stashed in a trunk stays safe if police bust you.</li>
+  </ul>
+
+  <h2>4.3 Mechanical Ownership, Fuel &amp; Chop Shop Loop</h2>
+  <ul>
+    <li><strong>Fuel &amp; Service Stations:</strong> Every vehicle burns gas according to displacement and throttle. Pulling up to <strong>Halo Gasoline</strong> triggers a voiced attendant refuel; running dry forces you to hike for a jerry can.</li>
+    <li><strong>Wear, Breakdowns &amp; Deformation:</strong> Heavy crashes dent body panels, smoke the hood, puncture tires (pulling steering to one side), overheat radiators, stall engines, and eventually ignite catastrophic engine fires.</li>
+    <li><strong>Valli Motors &amp; Russo Auto Wrecking:</strong> Repair, tune-up, replace tires, and store owned vehicles at Gino's garage; fence stolen cars for cash or respray hot cars to clear police heat at Tavi's chop shop; haggle over new classics at Moretti Motor Sales or beaters at Tavi's lot.</li>
+  </ul>
+
+  <h2>4.4 Breakable Street Props Physics Specification</h2>
+  <p>
+    Nothing kills open-world driving immersion faster than hitting a thin lamp post and stopping dead like a concrete bunker.
+    Every street prop operates on a <strong>shear-on-impact physics architecture</strong>:
+  </p>
+  <table>
+    <thead>
+      <tr>
+        <th>Prop Type</th>
+        <th>Momentum Retained</th>
+        <th>Breakaway Physics &amp; World Reaction</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>1950s Street Lamp</strong></td>
+        <td>88%</td>
+        <td>Leaves sheared iron stump; upper pole &amp; globe launch/tumble across road; showers orange electric sparks; immediately extinguishes bulb glow &amp; point light pool.</td>
+      </tr>
+      <tr>
+        <td><strong>Cast-Iron Fire Hydrant</strong></td>
+        <td>90%</td>
+        <td>Bonnet snaps cleanly off curb base; erupts into a pressurized 18-second vertical water geyser with spray mist and wet shimmer.</td>
+      </tr>
+      <tr>
+        <td><strong>Parking Meters / Street Signs</strong></td>
+        <td>94%</td>
+        <td>Snaps cleanly at sidewalk flange with metallic clang and spins away along the vehicle's velocity vector.</td>
+      </tr>
+      <tr>
+        <td><strong>Trash Cans / Crates / Benches / Mailboxes</strong></td>
+        <td>92–97%</td>
+        <td>Launches into dynamic tumbling rigid bodies scattering litter/splinters; also blast outward from car explosions.</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ==================== CHAPTER 5: CHARACTERS, COMBAT & LAW ==================== -->
+<section class="chapter">
+  <div class="ch-header">
+    <div class="ch-num">Chapter 05 · People, Combat &amp; Consequences</div>
+    <h1>Realistic Characters, Weighty Combat &amp; Living Law</h1>
+    <p class="ch-lead">Elevating Porto Vero's cast and crowds from "game models" to believable 1954 human beings with real weight, facial acting, and smart police response.</p>
+  </div>
+
+  <h2>5.1 Upgrading Characters to Console Fidelity</h2>
+  <div class="grid-2">
+    <div class="card gold">
+      <h4>Hero Cast &amp; Crowd Rigging Target</h4>
+      <ul>
+        <li><strong>Hero Cast (Renzo, Gino, Rosa, Fausto, Concetta, Antagonists):</strong> Dedicated 20k–35k triangle rigged GLB avatars with 2K scanned facial albedo/normal/roughness maps, warm subsurface skin shader, realistic eyes with cornea gloss, and <strong>52 ARKit facial blendshapes</strong> for true expressions (anger, grief, smirk, raised brow, phoneme lip-sync).</li>
+        <li><strong>Period Wardrobe System:</strong> Modular clothing slots (wool overcoats, double-breasted suits, suspenders, fedoras, rain-damp sheen, winter coats) tied directly to <strong>Sartoria Bellini</strong> and <strong>Barbiere Totò</strong>.</li>
+        <li><strong>Crowd Variety:</strong> 18+ distinct pedestrian archetypes with shader-driven suit/hat/hair variation so no two passersby look like clones.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Weighty Locomotion &amp; Combat Feel</h4>
+      <ul>
+        <li><strong>Locomotion:</strong> Acceleration/deceleration inertia, athletic lean into sprint turns, smooth foot-IK grounding on curbs and Pier 9 stairs, and subtle first-person head bob.</li>
+        <li><strong>Melee &amp; Boxing:</strong> 3-hit jab/cross/hook combo with forward lunge, guard/block timing, hit-stop micro-freeze, dust/impact camera shake, plus 3D handheld brass knuckles and baseball bat.</li>
+        <li><strong>Period Gunplay:</strong> Over-the-shoulder aiming zoom, procedural arm-aim &amp; recoil kick, incandescent barrel muzzle flash, bullet tracers, gunpowder smoke, headshot lethality, and future low-wall cover snapping for Act II–VI shootouts.</li>
+        <li><strong>Articulated Knockdowns:</strong> Multi-stage knee-buckle &amp; torso-crumple collapses (upgrading to full Rapier/ragdoll blend on desktop).</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>5.2 Living Neighborhood AI &amp; 5-Star Police Escalation</h2>
+  <p>
+    Porto Vero must feel inhabited even when you aren't on a mission: dockworkers shift at dawn, housewives shop along Via Lucella
+    at midday, and well-dressed patrons gather outside Club Corallo and Bijou Theatre after dusk. Crimes carry grounded 1954 consequences:
+  </p>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:14%">Heat Level</th>
+        <th style="width:26%">Typical Triggers</th>
+        <th style="width:36%">Police Tactical Response</th>
+        <th style="width:24%">How to Shake the Heat</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>★ (1 Star)</strong></td>
+        <td>Witnessed car theft, street brawl, firing a gun in public</td>
+        <td>Beat patrolmen blow whistles and pursue on foot; nearby witness runs to alert the 12th Precinct.</td>
+        <td>Break line-of-sight, duck into an alley or Santa Lucella sanctuary, wait out search radius.</td>
+      </tr>
+      <tr>
+        <td><strong>★★ (2 Stars)</strong></td>
+        <td>Carjacking, assaulting an officer, hit-and-run, store robbery</td>
+        <td>Albrecht Patrol squad cars respond with electromechanical sirens, roof beacons, and active pursuit driving.</td>
+        <td>Outdrive search perimeter, swap into an unseen vehicle, or respray at Russo Auto Wrecking.</td>
+      </tr>
+      <tr>
+        <td><strong>★★★ (3 Stars)</strong></td>
+        <td>Shooting an officer, armed robbery shootouts, ramming cruisers</td>
+        <td>Multiple patrol cars coordinate flanking blocks; officers exit vehicles and draw <code>.38</code> service revolvers.</td>
+        <td>Evade roadblocks, ditch hot car, lay low in Renzo's flat or sanctuary once out of sight.</td>
+      </tr>
+      <tr>
+        <td><strong>★★★★–★★★★★</strong></td>
+        <td>Major heists, prolonged precinct rampage, mob war blowups</td>
+        <td>Detective sedans, armed blockades across harbor exits, aggressive PIT maneuvers, city-wide dragnet.</td>
+        <td>High-speed getaway through alleys/docks, vehicle switch + respray, or complete escape route.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout crimson">
+    <div class="callout-title">Hard Guardrails (Non-Negotiable Brand Rules)</div>
+    <strong>No children in gameplay:</strong> Children may only appear in non-interactive story cutscenes and are never present, targetable, or damageable in free play. <strong>Mature 17+ rating:</strong> Maintain the title-screen age gate; adult venues (nightclubs, gambling, black-market buffs) stay period-noir tasteful (fade-to-black only, zero nudity or explicit content).
+  </div>
+</section>
+
+<!-- ==================== CHAPTER 6: CUTSCENES, STORY & STUDIO AUDIO ==================== -->
+<section class="chapter">
+  <div class="ch-header">
+    <div class="ch-num">Chapter 06 · Cinema, Narrative &amp; Sound</div>
+    <h1>Hollywood Cutscenes, 24-Hour Story &amp; Studio Audio</h1>
+    <p class="ch-lead">Turning Silent Oath into an unforgettable crime drama through real-time cinematography, studio-acted voices, and an authentic 1954 radio soundtrack.</p>
+  </div>
+
+  <h2>6.1 The 6-Act, 70-Mission Narrative Architecture</h2>
+  <p>
+    Every mission in Silent Oath is designed to flow straight out of Porto Vero's open world via our data-driven mission system
+    (sourced from <code>docs/gdd/missions.py</code>) and in-engine <code>CutsceneDirector</code> — zero pre-rendered video files,
+    so Renzo always wears the exact suit, haircut, weather, and time-of-day you brought into the scene:
+  </p>
+  <ul>
+    <li><strong>Act I — Homecoming (Little Calabria Slice · Missions 1–10):</strong> <em>Off the Boat</em> (Pier 9 arrival &amp; Gino reunion), <em>Bread and Butter</em> (Forno Valli truck &amp; Halo Gasoline), <em>Protection Money</em> (Ferrante collectors brawl outside Rosa's bakery), leading into Fausto's inner circle.</li>
+    <li><strong>Acts II–IV — The Climb (Missions 11–50):</strong> Union dock rackets, illegal speakeasy supply runs, rival crew turf wars, corrupt precinct deals, business fronts, and multi-stage planned heists.</li>
+    <li><strong>Acts V–VI — The Oath &amp; Four Endings (Missions 51–70):</strong> Loyalty vs. family betrayal across Porto Vero, culminating in 4 branching endings determined by player choices — unlocking endless post-story play (racket management, odd jobs, street races, collections, robberies, and seasonal live events).</li>
+  </ul>
+
+  <h2>6.2 Upgrading Cutscene Direction to Feature-Film Craft</h2>
+  <div class="grid-3">
+    <div class="card gold">
+      <h4>Camera &amp; Lenses</h4>
+      <p>Use 35mm–85mm telephoto close-ups (FOV 32°–38°) for emotional shot/reverse-shot dialogue, slow crane dollies for harbor arrivals, subtle handheld breathing, and shallow Depth-of-Field rack focus between speakers.</p>
+    </div>
+    <div class="card">
+      <h4>Facial &amp; Body Acting</h4>
+      <p>Upgrade from idle/talk loops to curated motion-capture gesture blends (smoking, leaning on fenders, handing over envelopes, slamming car doors) + 52-blendshape eye contact and phoneme lip-sync.</p>
+    </div>
+    <div class="card crimson">
+      <h4>Zero-Seam Gameplay Handoff</h4>
+      <p>Every cutscene opens and ends in the live 3D street — sliding cinemascope bars away and gliding the camera directly behind Renzo's shoulder with zero loading flash.</p>
+    </div>
+  </div>
+
+  <h2>6.3 Studio Voiceover &amp; 1954 Soundscape Plan</h2>
+  <p>
+    Voice acting and sound design account for half of how "expensive" a game feels. Our audio engine already supports lazy-streamed
+    <code>.ogg</code> (desktop/Android) + <code>.m4a</code> (iOS Safari) packs with live vocal presence EQ, automatic music/weather
+    ducking under speech, and real-time audio amplitude lip-sync:
+  </p>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:22%">Audio Layer</th>
+        <th style="width:36%">Current Foundation</th>
+        <th style="width:42%">Studio Production Upgrade Target</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Character Voices</strong></td>
+        <td><code>voices.json</code> manifest + vocal EQ + live amplitude lip-sync</td>
+        <td>Batch re-record entire cast via <strong>Studio Voice Acting API (ElevenLabs v3 / OpenAI Audio)</strong> or voice actors with distinct 1950s East-Coast/Calabrian vocal direction, breaths, grit, and emotional delivery.</td>
+      </tr>
+      <tr>
+        <td><strong>1950s AM Car Radio</strong></td>
+        <td>3 procedural AM stations (WPVR Swing, KPVO Noir Jazz, WCLB Jump Blues) + tuning static</td>
+        <td>Curate/compose 24+ full-length royalty-cleared 1950s swing, crooner, smoky noir jazz, Italian folk, and early rock'n'roll tracks streamed in chunks, punctuated by scripted 1954 Porto Vero DJ chatter &amp; news bulletins reacting to your missions!</td>
+      </tr>
+      <tr>
+        <td><strong>Spatial World &amp; Combat SFX</strong></td>
+        <td>CC0 recorded footsteps, engines, sirens, guns, rain/wind beds, door slams</td>
+        <td>Add WebAudio convolution reverb presets (narrow stone alley echo for gunshots &amp; V8 exhausts, hollow Pier 9 wood planks, muffled rainy car cabin, smoky jazz club interior).</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ==================== CHAPTER 7: CLOUD, SAVES & PERFORMANCE ==================== -->
+<section class="chapter">
+  <div class="ch-header">
+    <div class="ch-num">Chapter 07 · Infrastructure &amp; Reliability</div>
+    <h1>Cloud Backend, Accounts, Saves &amp; Device Budgets</h1>
+    <p class="ch-lead">Zero-friction Cloudflare edge delivery, permanent player accounts across devices, and ironclad memory discipline so desktop shines and phones never crash.</p>
+  </div>
+
+  <h2>7.1 Edge Hosting &amp; Cloud Save Architecture</h2>
+  <div class="diagram-box">
+    <svg viewBox="0 0 760 120" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Liberation Sans, sans-serif">
+      <defs>
+        <marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#e3bc6e"/>
+        </marker>
+      </defs>
+      <rect x="10" y="18" width="165" height="84" rx="6" fill="#1e222a" stroke="#e3bc6e" stroke-width="1.4"/>
+      <text x="92" y="39" text-anchor="middle" fill="#e3bc6e" font-size="9.5" font-weight="700">PLAYER BROWSER</text>
+      <text x="92" y="56" text-anchor="middle" fill="#e8e2d5" font-size="8.2">Desktop · Tablet · Phone</text>
+      <text x="92" y="71" text-anchor="middle" fill="#b4aea2" font-size="7.6">• IndexedDB Instant Auto-Save</text>
+      <text x="92" y="85" text-anchor="middle" fill="#b4aea2" font-size="7.6">• Offline Recovery + Tier Guard</text>
+
+      <line x1="175" y1="60" x2="215" y2="60" stroke="#e3bc6e" stroke-width="1.8" marker-end="url(#arr2)"/>
+
+      <rect x="219" y="18" width="175" height="84" rx="6" fill="#1e222a" stroke="#6aa0d9" stroke-width="1.4"/>
+      <text x="306" y="39" text-anchor="middle" fill="#89bce8" font-size="9.5" font-weight="700">CLOUDFLARE WORKER</text>
+      <text x="306" y="56" text-anchor="middle" fill="#e8e2d5" font-size="8.2">Worker: "game" (Global Edge)</text>
+      <text x="306" y="71" text-anchor="middle" fill="#b4aea2" font-size="7.6">• Serves /play/ + Assets at Edge</text>
+      <text x="306" y="85" text-anchor="middle" fill="#b4aea2" font-size="7.6">• Auth, Cloud Save API &amp; Events</text>
+
+      <line x1="394" y1="42" x2="438" y2="38" stroke="#e3bc6e" stroke-width="1.6" marker-end="url(#arr2)"/>
+      <line x1="394" y1="78" x2="438" y2="82" stroke="#e3bc6e" stroke-width="1.6" marker-end="url(#arr2)"/>
+
+      <rect x="442" y="10" width="308" height="44" rx="5" fill="#1e222a" stroke="#7dc496" stroke-width="1.3"/>
+      <text x="456" y="29" fill="#8fd6a8" font-size="9" font-weight="700">CLOUDFLARE D1 (SQLite Edge DB)</text>
+      <text x="456" y="43" fill="#c8c2b6" font-size="7.7">Accounts, sessions, mission progress, garage ownership, stats &amp; live-ops flags</text>
+
+      <rect x="442" y="64" width="308" height="44" rx="5" fill="#1e222a" stroke="#d99a5b" stroke-width="1.3"/>
+      <text x="454" y="83" fill="#ebb47c" font-size="8.8" font-weight="700">CLOUDFLARE R2 (Object Storage — Zero Egress)</text>
+      <text x="454" y="97" fill="#c8c2b6" font-size="7.0">Streamed district GLB/KTX2 packs, studio voices, radio tracks &amp; save blobs</text>
+    </svg>
+    <div class="diagram-cap">Figure 7.1 — Edge-native Game by Cable cloud architecture: zero GPU streaming overhead, zero R2 egress bills.</div>
+  </div>
+
+  <h2>7.2 Strict Per-Tier Hardware &amp; Memory Budgets</h2>
+  <p>
+    iOS Safari terminates browser tabs that exceed ~300–450 MB of GPU+JS memory, while a modern gaming PC has 8–24 GB VRAM.
+    Silent Oath enforces four calibrated quality tiers with automatic GPU detection, dynamic resolution scaling, and automatic
+    context-loss recovery so every device runs smoothly:
+  </p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Quality Tier</th>
+        <th>Target Hardware</th>
+        <th>FPS Goal</th>
+        <th>Draw Calls</th>
+        <th>Max VRAM</th>
+        <th>Lighting, Shadows &amp; Reflections</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Tier 0 · Low</strong></td>
+        <td>Older Phones / Software GPU</td>
+        <td>30+ FPS</td>
+        <td>&lt; 220</td>
+        <td>&lt; 180 MB</td>
+        <td>WebGL 2, baked lightmaps, 512px KTX2, no real-time shadows, 10 peds / 8 parked cars</td>
+      </tr>
+      <tr>
+        <td><strong>Tier 1 · Medium</strong></td>
+        <td>Modern Phones / Tablets / Thin Laptops</td>
+        <td>45–60 FPS</td>
+        <td>&lt; 420</td>
+        <td>&lt; 320 MB</td>
+        <td>1024px shadows, city reflection probe, ACES + selective bloom, 16 peds / 14 parked cars</td>
+      </tr>
+      <tr>
+        <td><strong>Tier 2 · High</strong></td>
+        <td>Apple M-Series / Midrange Laptop GPUs</td>
+        <td>60 FPS</td>
+        <td>&lt; 750</td>
+        <td>&lt; 650 MB</td>
+        <td>WebGPU Clustered lights (48+), 2K 2-cascade CSM, GTAO, wet planar/SSR reflections, 2K KTX2</td>
+      </tr>
+      <tr class="highlight">
+        <td><strong>Tier 3 · Ultra</strong></td>
+        <td>Desktop RTX / RX / M-Pro &amp; Max GPUs</td>
+        <td>60–120 FPS</td>
+        <td>&lt; 1,200</td>
+        <td>&lt; 1.2 GB</td>
+        <td>WebGPU Clustered lights (128+), 4K 3-cascade CSM, full SSR + GTAO + Volumetric Fog + Cutscene DoF + 4K KTX2</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>7.3 Privacy, Licensing &amp; Security Guardrails</h2>
+  <ul>
+    <li><strong>Stealth Pre-Launch Rule:</strong> Keep <code>&lt;meta name="robots" content="noindex,nofollow"&gt;</code> on every HTML page and <code>Disallow: /</code> in <code>site/robots.txt</code> until the owner announces launch.</li>
+    <li><strong>Asset Provenance:</strong> Every 3D model, texture, voice clip, SFX, and music track must be original, CC0, or commercially cleared and logged in <code>ASSETS.md</code> / <code>AUDIO_ASSETS.md</code>. Never commit API keys, secrets, or tokens to the public repository.</li>
+    <li><strong>Brand Discipline:</strong> Present as <em>Silent Oath, a Game by Cable original</em>. Never make pricing claims in player-facing UI or marketing materials; run a formal trademark check on "Silent Oath" prior to public announcement.</li>
+  </ul>
+</section>
+
+<!-- ==================== CHAPTER 8: ROADMAP & GOALS ==================== -->
+<section class="chapter">
+  <div class="ch-header">
+    <div class="ch-num">Chapter 08 · Execution Blueprint</div>
+    <h1>Master Production Roadmap &amp; Concrete Goals</h1>
+    <p class="ch-lead">Five disciplined phases from today's playable slice to a full 24-hour flagship launch — each gated by objective visual, gameplay, and performance exit criteria.</p>
+  </div>
+
+  <div class="phase-box">
+    <div class="phase-head">
+      <strong>Phase 1 — Little Calabria Vertical Slice &amp; Core Mechanics Overhaul</strong>
+      <span>Status: COMPLETE (Current Build)</span>
+    </div>
+    <div class="phase-body">
+      Playable Little Calabria district with 13 drivable 1950s cars, breakable street props (shearing lamps, hydrant geysers, meters, mailboxes, crates, benches), runtime-sliced hinged doors &amp; openable trunks with live 3D stashed items, physical carjacking, 1st-person 1950s cockpits (live analog gauges, hands on wheel, wipers, mirrors), 16 walk-in interiors, 9 weather states, law/wanted system, in-engine cinemascope cutscene director across Missions 1–3, 1950s analog HUD, and 3-station AM car radio.
+      <div class="phase-gate"><strong>Exit Gate Met:</strong> Clean TypeScript/Vite build, zero runtime exceptions, browser-verified cutscenes, trunks, cockpits, and street lighting.</div>
+    </div>
+  </div>
+
+  <div class="phase-box">
+    <div class="phase-head">
+      <strong>Phase 2 — The Photorealism Visual &amp; Audio Leap</strong>
+      <span>Next Priority · Highest Visual ROI</span>
+    </div>
+    <div class="phase-body">
+      <strong>1)</strong> Upgrade renderer to Three.js <code>WebGPURenderer</code> + TSL (auto WebGL 2 fallback) with Clustered Forward+ lights (64+ active streetlamps/neon/headlights) and 3-Cascade CSM shadows + GTAO + SSR wet reflections.
+      <strong>2)</strong> Add <code>gltf-transform</code> KTX2 + Meshopt asset compression pipeline.
+      <strong>3)</strong> Replace procedural street blocks &amp; top landmarks with a 30-piece sculpted, scanned 1950s architectural kit with Blender Cycles baked GI lightmaps.
+      <strong>4)</strong> Re-record entire Act I cast with Studio Voice Acting (ElevenLabs/OpenAI/human actors) + real full-length 1954 AM radio songs + spatial street reverb.
+      <div class="phase-gate"><strong>Exit Gate Target:</strong> Side-by-side screenshot parity with PS4-era wet night/dusk streets at 60 FPS on High/Ultra desktop, studio-quality spoken dialogue, &lt; 6s cold load.</div>
+    </div>
+  </div>
+
+  <div class="phase-box">
+    <div class="phase-head">
+      <strong>Phase 3 — Photorealistic Cast, Living City &amp; Acts I–II (Missions 1–25)</strong>
+      <span>Depth, World Life &amp; Replayability</span>
+    </div>
+    <div class="phase-body">
+      <strong>1)</strong> Upgrade hero characters to 2K PBR scanned avatars with 52 ARKit facial blendshapes, realistic clothing folds, and live Sartoria Bellini suit / Barbiere Totò hair swaps.
+      <strong>2)</strong> Implement cover-based gunplay, shotgun/Tommy gun tier, ragdoll knockdowns, and smarter squad-car police pursuit AI.
+      <strong>3)</strong> Add dynamic snow footprints/tire tracks, AI municipal snowplows burying parked cars, and shovel-out events.
+      <strong>4)</strong> Build data-driven Missions 1–25 (Acts I–II) from <code>docs/gdd/missions.py</code>, plus repeatable side hustles (odd jobs, deliveries, collections, street races, store robberies, and Pier Row dockside district).
+      <div class="phase-gate"><strong>Exit Gate Target:</strong> 6+ hours of voiced cinematic story + endless neighborhood hustles, living 24-hour pedestrian routines, zero mobile Safari crashes.</div>
+    </div>
+  </div>
+
+  <div class="phase-box">
+    <div class="phase-head">
+      <strong>Phase 4 — Full Porto Vero Metropolis &amp; Complete 24-Hour Saga (Missions 26–70)</strong>
+      <span>Scale &amp; Content Completion</span>
+    </div>
+    <div class="phase-body">
+      <strong>1)</strong> Activate 160m × 160m asynchronous chunk streaming with 3-tier LOD/HLOD across all four districts (Little Calabria, Pier Row, Downtown Civic Center, Hillside Estates &amp; Coastal Road).
+      <strong>2)</strong> Ship Acts III–VI (Missions 26–70), racket &amp; business empire management, multi-stage planned heists, turf wars, and all 4 branching endings.
+      <strong>3)</strong> Expand vehicle roster to 25+ period classics with full chop-shop tuning, paint/two-tone customization, and live wing/rear-view mirror reflections.
+      <div class="phase-gate"><strong>Exit Gate Target:</strong> Full 24-hour playthrough verifiable from Pier 9 arrival to end credits + post-story endgame loop across entire Porto Vero map.</div>
+    </div>
+  </div>
+
+  <div class="phase-box">
+    <div class="phase-head">
+      <strong>Phase 5 — Accounts, Cloud Saves, Live Ops &amp; Public Launch</strong>
+      <span>Scale, Persistence &amp; Polish</span>
+    </div>
+    <div class="phase-body">
+      <strong>1)</strong> Launch Cloudflare D1 + R2 player accounts and seamless cross-device cloud saves (with automatic offline IndexedDB fallback).
+      <strong>2)</strong> Add seasonal events, live-ops missions, leaderboards, and post-launch story DLC hooks.
+      <strong>3)</strong> Execute full multi-device QA certification (Chrome, Edge, Safari, Firefox, iOS, Android, Xbox/PlayStation controllers), complete trademark clearance for <em>Silent Oath</em>, flip indexing live when authorized by the owner, and publish official trailers captured via <code>?capture=1</code>.
+      <div class="phase-gate"><strong>Exit Gate Target:</strong> 99.9% crash-free session rate, &lt; 150ms cloud save sync, verified controller/touch/KBM parity, owner greenlight for public reveal.</div>
+    </div>
+  </div>
+
+  <h2>Master Quality Scorecard (Goals to Reach Before Public Reveal)</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Category</th>
+        <th>Concrete Goal</th>
+        <th>Verification Method</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Visual Realism</strong></td>
+        <td>60 FPS Desktop High/Ultra with WebGPU clustered lights, CSM shadows, baked GI, SSR puddles, KTX2 2K–4K textures</td>
+        <td>Automated <code>?capture=1</code> dusk, rain, night, interior &amp; cockpit frame benchmarks</td>
+      </tr>
+      <tr>
+        <td><strong>Driving &amp; Cockpits</strong></td>
+        <td>25+ 1950s vehicles, hinged doors/trunks, contraband stashing, 1st-person live gauges, wipers, hands &amp; carjacking</td>
+        <td>Per-vehicle cockpit sightline, physics suspension &amp; door/trunk QA sweep</td>
+      </tr>
+      <tr>
+        <td><strong>Story &amp; Cinematics</strong></td>
+        <td>70 voiced missions (24h main campaign), 4 endings, real-time lip-synced cutscenes with blendshape facial acting</td>
+        <td>Full Act I–VI playthrough &amp; checkpoint retry soak test</td>
+      </tr>
+      <tr>
+        <td><strong>Audio Immersion</strong></td>
+        <td>Studio-grade cast voices, 24+ period AM radio tracks with DJ chatter, spatial reverb SFX across every surface</td>
+        <td>Audio loudness normalization (-14 LUFS) &amp; iOS/Desktop codec playback verification</td>
+      </tr>
+      <tr>
+        <td><strong>Stability &amp; Persistence</strong></td>
+        <td>Zero iOS Safari OOM crashes, &lt; 6s initial boot, automatic local + Cloudflare D1/R2 cross-device cloud saves</td>
+        <td>Real-device stress test across iPhone, iPad, MacBook, and Windows gaming PC</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="brand-footer">
+    <img src="file:///home/antigravity/chasebdillard-ai/game-by-cable/brand/game-by-cable-logo.png" alt="Game by Cable Logo">
+    <p>
+      <strong>Silent Oath — Master Production &amp; Technical Realism Guide (v2.0)</strong><br>
+      Prepared for Chase ("Cable") · Game by Cable · Internal Reference Document
+    </p>
+  </div>
+</section>
+
+</body>
+</html>
