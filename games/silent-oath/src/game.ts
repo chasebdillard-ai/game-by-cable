@@ -1,4 +1,4 @@
-import * as THREE from 'three';
+import * as THREE from 'three/webgpu';
 import { Physics, RAPIER, groups, G_STATIC, G_CAR, G_NPC, G_PLAYER } from './physics';
 import { Renderer, detectTier, budgetTier, IS_PHONE, type Tier } from './render';
 import { Input } from './input';
@@ -18,6 +18,7 @@ import { driveLoop, drivePursuit } from './traffic';
 import { LocalSaveProvider, type SaveData, type SaveProvider } from './save';
 import { loadSettings, saveSettings, type Settings } from './settings';
 import { loadingManager, setMaxAniso, setTexCap, weatherUniforms } from './materials';
+import { initAssetLoaders } from './assetLoader';
 import { Missions } from './missions';
 import { rng } from './geo';
 import { PhotoMode } from './photo';
@@ -25,7 +26,7 @@ import { Interiors, type Room } from './interiors';
 import { Law } from './law';
 import { Voice } from './voice';
 import { openVenue, junkLotMenu, ITEMS } from './shops';
-import { CityProbe, PlanarReflection, reflUniforms, LAYER_FX, probeMaterials } from './atmosphere';
+import { CityProbe, PlanarReflection, reflUniforms, LAYER_FX, probeMaterials, createHeightFogNode } from './atmosphere';
 import { BreakableProps } from './props';
 import { CutsceneDirector, type CutsceneActor } from './cutscene';
 
@@ -108,8 +109,10 @@ export class Game {
   async boot(progress: (p: number, msg: string) => void) {
     let texDone = 0, texTotal = 1;
     loadingManager.onProgress = (_u, l, t) => { texDone = l; texTotal = t; progress(0.25 + 0.5 * (texDone / Math.max(1, texTotal)), 'Loading textures and people…'); };
-    progress(0.05, 'Starting physics…');
-    await this.phys.init();
+    progress(0.03, 'Initializing WebGPU & physics…');
+    await Promise.all([this.phys.init(), this.r.init()]);
+    await initAssetLoaders(this.r.renderer, loadingManager);
+    this.scene.fogNode = createHeightFogNode();
     this.tier = this.settings.quality === 'auto' ? detectTier(this.r.renderer) : this.settings.quality;
     if (new URLSearchParams(location.search).has('q')) this.tier = Number(new URLSearchParams(location.search).get('q')) as Tier;
     // a previous session that died without a clean exit (iOS kills the tab on GPU memory pressure): drop a tier
@@ -117,7 +120,7 @@ export class Game {
       const alive = Number(localStorage.getItem('so-alive') || 0);
       if (alive && Date.now() - alive < 30000 && this.tier > 0) { this.tier = (this.tier - 1) as Tier; this.settings.quality = this.tier; saveSettings(this.settings); this.crashNote = true; }
     } catch { /* private mode */ }
-    setMaxAniso(Math.min(this.r.renderer.capabilities.getMaxAnisotropy(), IS_PHONE ? 2 : [2, 4, 8, 16][this.tier]));
+    setMaxAniso(Math.min(this.r.getMaxAnisotropy(), IS_PHONE ? 2 : [2, 4, 8, 16][this.tier]));
     if (IS_PHONE) setTexCap(512);
     progress(0.15, 'Building Little Calabria…');
     this.city = buildCity(this.phys, this.budget);
@@ -127,7 +130,8 @@ export class Game {
     const charP = loadCharacters(CHAR_KEYS);
     const carP = loadCars();
     this.cam = new CameraRig(this.phys, innerWidth / innerHeight);
-    this.env = new Environment(this.scene, this.r.renderer, this.city, this.budget);
+    this.env = new Environment(this.scene, this.r.renderer, this.city, this.budget, this.r.clusteredEnabled);
+    this.r.activeLightCount = this.env.activeLights;
     this.weather = new Weather(this.scene, this.env, this.budget);
     this.weather.onFlash = (v) => { this.hud.doFlash(v); };
     this.weather.onThunder = (d, s) => setTimeout(() => this.audio.thunder(s), d * 1000);
@@ -160,22 +164,24 @@ export class Game {
     this.missions = new Missions(this);
     this.applySettings();
     // player headlights (shared, moved to the player's car)
-    // They live in the scene from the start (parked under the street, intensity 0): adding lights later
-    // changes the light count, which recompiles every material in the scene at once. On iOS at High/Ultra
-    // that burst of shader compiles ran out of GPU memory and killed the tab on the first car entry.
     if (this.tier >= 1) for (const x of [-0.66, 0.66]) { const s = new THREE.SpotLight(0xfff0d0, 0, 45, 0.5, 0.5, 1.4); s.position.set(x, -50, 0); s.target.position.set(x, -51, 0); this.scene.add(s, s.target); this.headlights.push(s); }
     window.addEventListener('resize', () => this.onResize());
     this.guardGpu();
     // spoken dialogue: every subtitle line is voiced; music and weather duck under it
     this.audio.onUnlock = (ctx, bus) => this.voice.attach(ctx, bus);
+    this.audio.onRadioBreak = (call, line) => {
+      if (this.state === 'playing' && this.car && !this.cutscene.active) {
+        this.hud.showToast(`${call}: “${line}”`, 4.8);
+      }
+    };
     this.voice.onSpeaking = (on) => this.audio.setDucked(on);
     this.hud.onLine = (who, text) => this.voice.speak(who, text);
     this.hud.onClear = () => this.voice.stop();
     this.input.onPauseRequest = () => { if (this.state === 'playing') this.pause(); };
-    // warm-up render so shaders compile before the player arrives
+    // warm-up compile so TSL shaders are ready before the player arrives
     this.env.update(0, this.cam.camera, this.player.pos);
     this.cam.updateFoot(0.016, 0, 0, this.player.headPos, false, this.player.collider);
-    this.r.renderer.compile(this.scene, this.cam.camera);
+    try { await this.r.renderer.compileAsync(this.scene, this.cam.camera); } catch { /* compile lazily on first frame */ }
     progress(1, 'Ready');
     this.state = 'title';
     this.lastT = performance.now();

@@ -108,7 +108,8 @@ function renderSettings() {
   b.append(row('Fuel: relaxed (double range)', select([['0', 'Off'], ['1', 'On']], s.fuelRelaxed ? '1' : '0', (v) => { s.fuelRelaxed = v === '1'; game.applySettings(); })));
   b.append(row('Car radio on entry', select([['1', 'On'], ['0', 'Off']], s.radio ? '1' : '0', (v) => { s.radio = v === '1'; game.applySettings(); })));
   const info = document.createElement('p'); info.className = 'small'; info.style.marginTop = '10px';
-  info.textContent = `Renderer: WebGL 2 · ${Math.round(game.r.fps)} fps · resolution scale ${Math.round(game.r.dynScale * 100)}%`;
+  const modeStr = game.r.clusteredEnabled ? `${game.r.backendName} · Clustered Forward+ (${game.r.activeLightCount} lights)` : game.r.backendName;
+  info.textContent = `Renderer: ${modeStr} · ${Math.round(game.r.fps)} fps · scale ${Math.round(game.r.dynScale * 100)}%`;
   b.append(info);
 }
 

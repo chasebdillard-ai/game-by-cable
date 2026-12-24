@@ -1,7 +1,9 @@
-import * as THREE from 'three';
-import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import * as THREE from 'three/webgpu';
+import { vec3, materialColor, materialEmissive } from 'three/tsl';
+import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { loadingManager } from './materials';
+import { createGLTFLoader } from './assetLoader';
 import { IS_PHONE } from './render';
 
 // Realistic people: Microsoft Rocketbox avatars (MIT licence; see ASSETS.md), real-world proportions
@@ -39,14 +41,27 @@ function tex(url: string, srgb: boolean) {
 }
 function makeMats(name: string): Record<string, THREE.Material> {
   const d = BASE + name + '/';
-  const part = (p: 'body' | 'head') => new THREE.MeshStandardMaterial({
-    name: p, map: tex(`${d}${p}_color.webp`, true), normalMap: IS_PHONE ? null : tex(`${d}${p}_normal.webp`, false),
-    roughnessMap: tex(`${d}${p}_rough.webp`, false), roughness: 1, metalness: 0,
+  const part = (p: 'body' | 'head') => new THREE.MeshStandardNodeMaterial({
+    name: p,
+    map: tex(`${d}${p}_color.webp`, true),
+    normalMap: IS_PHONE ? null : tex(`${d}${p}_normal.webp`, false),
+    roughnessMap: tex(`${d}${p}_rough.webp`, false),
+    roughness: 1,
+    metalness: 0,
   });
-  const body = part('body'), head = part('head');
-  // skin: a touch of warmth in the shadows and a softer specular falloff
-  head.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n gl_FragColor.rgb += diffuseColor.rgb * vec3(0.045, 0.012, 0.004);'); };
-  const opacity = new THREE.MeshStandardMaterial({ name: 'opacity', map: tex(`${d}opacity.webp`, true), alphaTest: 0.45, transparent: false, side: THREE.DoubleSide, roughness: 0.7, metalness: 0 });
+  const body = part('body');
+  const head = part('head');
+  // Pure TSL skin subsurface warmth in shadows (works on WebGPU & WebGL 2)
+  head.emissiveNode = materialEmissive.add(materialColor.rgb.mul(vec3(0.048, 0.014, 0.005)));
+  const opacity = new THREE.MeshStandardNodeMaterial({
+    name: 'opacity',
+    map: tex(`${d}opacity.webp`, true),
+    alphaTest: 0.45,
+    transparent: false,
+    side: THREE.DoubleSide,
+    roughness: 0.7,
+    metalness: 0,
+  });
   return { body, head, opacity };
 }
 
@@ -126,7 +141,7 @@ function retargetActions(src: GLTF, tgtScene: THREE.Object3D) {
 }
 
 export async function loadCharacters(keys: CharKey[] = CHAR_KEYS) {
-  const loader = new GLTFLoader(loadingManager);
+  const loader = createGLTFLoader(loadingManager);
   const want = new Set<string>();
   for (const k of keys) { const pool = POOLS[k]; (IS_PHONE ? pool.slice(0, 1) : pool).forEach((a) => want.add(a)); }
   const [am, af] = await Promise.all([fetch(BASE + 'anims_m.json').then((r) => r.json()), fetch(BASE + 'anims_f.json').then((r) => r.json())]);

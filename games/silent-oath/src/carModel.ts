@@ -1,6 +1,25 @@
-import * as THREE from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { patchWeather, loadingManager, canvasTex } from './materials';
+import * as THREE from 'three/webgpu';
+import {
+  uniform,
+  texture,
+  uv,
+  vec2,
+  vec3,
+  vec4,
+  float,
+  dot,
+  mix,
+  clamp,
+  max,
+  smoothstep,
+  pow,
+  normalWorld,
+  positionWorld,
+  materialMetalness,
+  materialRoughness,
+} from 'three/tsl';
+import { patchWeather, loadingManager, canvasTex, weatherUniforms, tslFbm } from './materials';
+import { createGLTFLoader } from './assetLoader';
 import { probeMaterials } from './atmosphere';
 import { sliceCarTemplate, buildCarCockpit, type SlicedCarTemplate, type CarCockpit, type CabinMetrics } from './carInterior';
 import META from './data/carMeta.json';
@@ -77,7 +96,7 @@ for (const [type, b] of Object.entries(BASE) as [CarType, Base][]) {
 interface Template { scene: THREE.Object3D; mask: THREE.Texture; sliced: SlicedCarTemplate | null }
 const templates = new Map<string, Template>();
 export async function loadCars(onProgress?: (n: number, total: number) => void) {
-  const loader = new GLTFLoader(loadingManager);
+  const loader = createGLTFLoader(loadingManager);
   const tl = new THREE.TextureLoader(loadingManager);
   const models = [...new Set(Object.values(BASE).map((b) => b.model))];
   let n = 0;
@@ -114,8 +133,8 @@ export async function loadCars(onProgress?: (n: number, total: number) => void) 
 export interface CarModel {
   group: THREE.Group;
   body: THREE.Mesh;
-  paint: THREE.MeshStandardMaterial;
-  glassMat: THREE.MeshPhysicalMaterial;
+  paint: THREE.MeshStandardNodeMaterial;
+  glassMat: THREE.MeshPhysicalNodeMaterial;
   wheels: THREE.Object3D[];
   steering: THREE.Object3D;
   doorL: THREE.Group;
@@ -142,47 +161,58 @@ BEAM_GEO.translate(0, 0, 6.75);
 const shared: Record<string, THREE.Material> = {};
 function M<T extends THREE.Material>(key: string, make: () => T): T { return (shared[key] ||= make()) as T; }
 
-/** Body material: the model's baked atlas, with the masked areas repainted & glossy 1950s clearcoat. */
+/** Body material: TSL MeshPhysicalNodeMaterial with runtime two-tone repainting, 1950s clearcoat enamel & weather coupling. */
 function paintMaterial(src: THREE.MeshStandardMaterial, mask: THREE.Texture, color: number, second: number, prim: number[], sec: number[] | null, quality: number) {
-  const m = (quality >= 1 ? new THREE.MeshPhysicalMaterial() : new THREE.MeshStandardMaterial()) as THREE.MeshStandardMaterial;
-  m.map = src.map; m.metalnessMap = src.metalnessMap; m.roughnessMap = src.roughnessMap;
-  m.metalness = 1; m.roughness = 1; m.color.setHex(color);
-  m.envMapIntensity = 1.35;
-  if (quality >= 1) { const p = m as THREE.MeshPhysicalMaterial; p.clearcoat = 0.85; p.clearcoatRoughness = 0.10; }
-  const u = { uMask: { value: mask }, uSecond: { value: new THREE.Color(second) }, uPrimLum: { value: (0.3 * prim[0] + 0.59 * prim[1] + 0.11 * prim[2]) / 255 }, uSecLum: { value: sec ? (0.3 * sec[0] + 0.59 * sec[1] + 0.11 * sec[2]) / 255 : 1 } };
-  (m as any).userData.paint = u;
-  patchWeather(m, { snow: true });
-  const weatherCompile = m.onBeforeCompile;
-  m.onBeforeCompile = (sh, r) => {
-    weatherCompile.call(m, sh, r);
-    Object.assign(sh.uniforms, u);
-    sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform sampler2D uMask; uniform vec3 uSecond; uniform float uPrimLum; uniform float uSecLum;')
-      .replace('#include <map_fragment>', `
-#ifdef USE_MAP
-  vec4 soTex = texture2D(map, vMapUv);
-  vec3 soLin = soTex.rgb;
-  vec2 soMk = texture2D(uMask, vMapUv).rg;
-  float soL = dot(soLin, vec3(0.2126, 0.7152, 0.0722));
-  float soPL = pow(uPrimLum, 2.2) * 0.9 + 0.02, soSL = pow(uSecLum, 2.2) * 0.9 + 0.02;
-  vec3 soPaint = diffuse * clamp(soL / soPL, 0.35, 1.6);
-  vec3 soTwo = uSecond * clamp(soL / soSL, 0.35, 1.4);
-  vec3 soCol = mix(soLin, soPaint, soMk.r);
-  soCol = mix(soCol, soTwo, soMk.g * (1.0 - soMk.r));
-  diffuseColor.rgb = soCol;
-  // paint is a glossy 1950s enamel dielectric; chrome keeps crisp mirror metallic sheen
-  #define SO_PAINTMASK soMk
-#endif`)
-      .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
-#ifdef SO_PAINTMASK
-  metalnessFactor = mix(metalnessFactor, 0.22, max(SO_PAINTMASK.r, SO_PAINTMASK.g));
-#endif`)
-      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-#ifdef SO_PAINTMASK
-  roughnessFactor = mix(roughnessFactor, 0.18, max(SO_PAINTMASK.r, SO_PAINTMASK.g));
-#endif`);
-  };
-  m.customProgramCacheKey = () => `so-carpaint2-${quality >= 1}`;
+  const m = quality >= 1 ? new THREE.MeshPhysicalNodeMaterial() : new THREE.MeshStandardNodeMaterial();
+  m.map = src.map;
+  m.metalnessMap = src.metalnessMap;
+  m.roughnessMap = src.roughnessMap;
+  m.metalness = 1;
+  m.roughness = 1;
+  m.color.setHex(color);
+  m.envMapIntensity = 1.4;
+  if (quality >= 1) {
+    const p = m as THREE.MeshPhysicalNodeMaterial;
+    p.clearcoat = 0.88;
+    p.clearcoatRoughness = 0.08;
+  }
+
+  // Bind directly to m.color so respray() updating paint.color updates the shader reactively
+  const uPrimary = uniform(m.color);
+  const uSecond = uniform(new THREE.Color(second));
+  const primLum = Math.pow((0.3 * prim[0] + 0.59 * prim[1] + 0.11 * prim[2]) / 255, 2.2) * 0.9 + 0.02;
+  const secLum = Math.pow(sec ? (0.3 * sec[0] + 0.59 * sec[1] + 0.11 * sec[2]) / 255 : 1, 2.2) * 0.9 + 0.02;
+  (m as any).userData.paint = { uPrimary, uSecond };
+
+  const baseUV = uv();
+  const baseTex = src.map ? texture(src.map, baseUV).rgb : vec3(0.5);
+  const mk = texture(mask, baseUV).rg;
+  const luma = dot(baseTex, vec3(0.2126, 0.7152, 0.0722));
+  const paintCol = uPrimary.mul(clamp(luma.div(primLum), 0.35, 1.6));
+  const twoCol = uSecond.mul(clamp(luma.div(secLum), 0.35, 1.4));
+  let col: any = mix(baseTex, paintCol, mk.r);
+  col = mix(col, twoCol, mk.g.mul(float(1.0).sub(mk.r)));
+
+  const paintMask = max(mk.r, mk.g);
+  const uWet = weatherUniforms.uWet;
+  const uSnow = weatherUniforms.uSnow;
+  const soUp = clamp(normalWorld.y, 0.0, 1.0);
+  const soWetAmt = uWet.mul(float(0.35).add(soUp.mul(0.65)));
+  const soSnow = uSnow
+    .mul(smoothstep(0.48, 0.86, soUp))
+    .mul(smoothstep(0.28, 0.68, tslFbm(positionWorld.xz.mul(0.6)).add(uSnow.mul(0.6))));
+
+  col = col.mul(mix(1.0, 0.62, soWetAmt));
+  col = mix(col, vec3(0.92, 0.94, 0.98), soSnow);
+  m.colorNode = vec4(col, 1.0);
+
+  // Paint is glossy 1950s enamel dielectric; chrome retains mirror metalness
+  m.metalnessNode = mix(materialMetalness, 0.22, paintMask).mul(float(1.0).sub(soSnow));
+  let rough: any = mix(materialRoughness, 0.16, paintMask);
+  rough = mix(rough, 0.08, soWetAmt.mul(0.8));
+  rough = mix(rough, 0.75, soSnow);
+  m.roughnessNode = rough;
+
   probeMaterials.add(m);
   return m;
 }
@@ -197,10 +227,16 @@ export function buildCar(type: CarType, color: number, quality: number, second?:
   const src = t.scene.clone(true);
   const sec2 = second ?? (type === 'patrol' ? 0xf1efe8 : SECOND_TONES[Math.floor(Math.abs(Math.sin(color * 7.13)) * SECOND_TONES.length)]);
   let body: THREE.Mesh | null = null;
-  let paint: THREE.MeshStandardMaterial | null = null;
-  const glassMat = new THREE.MeshPhysicalMaterial({
-    color: 0x1d2c32, roughness: 0.04, metalness: 0.08, transparent: true, opacity: 0.44,
-    envMapIntensity: 1.4, depthWrite: false, side: THREE.DoubleSide,
+  let paint: THREE.MeshStandardNodeMaterial | null = null;
+  const glassMat = new THREE.MeshPhysicalNodeMaterial({
+    color: 0x1d2c32,
+    roughness: 0.04,
+    metalness: 0.08,
+    transparent: true,
+    opacity: 0.44,
+    envMapIntensity: 1.45,
+    depthWrite: false,
+    side: THREE.DoubleSide,
   });
   patchWeather(glassMat, { snow: false });
   probeMaterials.add(glassMat);
@@ -217,8 +253,9 @@ export function buildCar(type: CarType, color: number, quality: number, second?:
     if (mats.some((x) => /body_pbr/.test(x.name))) {
       body = mesh;
       mesh.geometry = sl.bodyGeo.clone(); // sliced static body (dents are per car)
-      paint = paintMaterial(mats[0], t.mask, color, sec2, mt.prim, mt.sec, quality);
-      mesh.material = paint;
+      const pMat = paintMaterial(mats[0], t.mask, color, sec2, mt.prim, mt.sec, quality);
+      paint = pMat;
+      mesh.material = pMat;
     } else if (mats.some((x) => /glass/.test(x.name))) {
       if (sl.winGeo) mesh.geometry = sl.winGeo;
       mesh.material = glassMat;
@@ -228,7 +265,7 @@ export function buildCar(type: CarType, color: number, quality: number, second?:
   g.add(src);
   if (!body || !paint) throw new Error('car body missing in ' + spec.model);
   const b = body as THREE.Mesh;
-  const pm = paint as THREE.MeshStandardMaterial;
+  const pm = paint as THREE.MeshStandardNodeMaterial;
 
   // ---------- 1950s Cockpit, Interior Door Cards & Modeled Trunk Bay ----------
   const cockpit = buildCarCockpit(sl.cabin, color, sec2, mt.bounds, quality);

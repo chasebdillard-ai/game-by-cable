@@ -1,35 +1,123 @@
-// Sound. Recorded CC0 effects from the SFX pack (sfx.ts, AUDIO_ASSETS.md) when a clip is loaded:
-// surface-aware footsteps, engines and tires, weather beds, guns, sirens and city ambience. Every
-// call falls back to the WebAudio synthesis below while its clip is still loading (or if the pack
-// is missing), so the game is never silent. The car radio is procedurally composed (no recordings).
+// Phase 2 Spatial Sound, Convolution Reverb & 1954 AM Car Radio:
+//  - Recorded CC0 effects from the SFX pack (sfx.ts, AUDIO_ASSETS.md) with seamless synthesis fallback
+//  - 4-Environment WebAudio ConvolverNode spatial reverb (Stone Street Canyon, Pier 9 Harbor,
+//    1954 Car Cabin, Interior Venue / Cathedral) that dynamically shapes gunshots, exhausts & footsteps
+//  - Upgraded 3-station 1954 AM Tube Radio with external streaming track manifest support
+//    (public/audio/radio/radio.json), vacuum-tube saturation, richer jazz/swing/jump-blues
+//    arrangements, and scripted Porto Vero DJ station breaks & city news bulletins.
 import { SfxBank, type Loop } from './sfx';
 
 export type Surface = 'asphalt' | 'cobble' | 'wood' | 'tile' | 'gravel' | 'dirt' | 'grass';
+export type AcousticEnv = 'street' | 'harbor' | 'cabin' | 'indoor' | 'church';
+
 const STEP_GROUP: Record<Surface, string[]> = {
   asphalt: ['footsteps/asphalt'], cobble: ['footsteps/asphalt_pavement_old', 'footsteps/asphalt'], wood: ['footsteps/wood', 'footsteps/wood_2'],
   tile: ['footsteps/tile', 'footsteps/tile_wood_old'], gravel: ['footsteps/gravel', 'footsteps/gravel_2'], dirt: ['footsteps/dirt'], grass: ['footsteps/grass', 'footsteps/grass_2'],
 };
-const pickOf = (a: string[]) => a[Math.floor(Math.random() * a.length)];
+const pickOf = <T>(a: T[]): T => a[Math.floor(Math.random() * a.length)];
+
+interface RadioManifest {
+  stations?: Record<string, { title: string; artist?: string; file_ogg?: string; file_m4a?: string }[]>;
+}
+
+const RADIO_DJ_LINES: Record<number, string[]> = {
+  0: [
+    'You are tuned to WPVR 1340 AM, the Golden Voice of Porto Vero.',
+    'WPVR 1340 — smooth swing from the boardwalk to Little Calabria. Drive easy, folks.',
+    'Harbor Authority reports late cargo liners off Pier 9 tonight. Keep your headlights bright.',
+    'From Piazza Santa Lucella to the docks, this is Benny Ross spinning the evening standards.',
+  ],
+  1: [
+    'KPVO 980 AM — Midnight Noir Jazz for the late shift in Porto Vero.',
+    'Low tide on the harbor, damp cobbles on Via Lucella. Stay tuned to KPVO 980.',
+    'City Hall promises peace on the waterfront, though the dockworkers tell a different story.',
+  ],
+  2: [
+    'WCLB 1510 AM — jumping rhythm and hot brass straight off the East Coast wire!',
+    'Keep both hands on the bakelite wheel — WCLB 1510 has your late-night juke joint favorites.',
+    'Fresh coffee at the Lucky Star Diner and hot tunes right here on 1510 AM.',
+  ],
+};
+
+/** Generate a realistic stereo convolution impulse response procedurally (zero network cost). */
+function buildImpulse(ctx: AudioContext, dur: number, decay: number, earlySlapMs: number, hfDamp: number): AudioBuffer {
+  const len = Math.max(128, Math.floor(ctx.sampleRate * dur));
+  const buf = ctx.createBuffer(2, len, ctx.sampleRate);
+  const slapIdx = Math.floor((earlySlapMs / 1000) * ctx.sampleRate);
+  for (let ch = 0; ch < 2; ch++) {
+    const d = buf.getChannelData(ch);
+    let lp = 0;
+    for (let i = 0; i < len; i++) {
+      const t = i / len;
+      const env = Math.pow(1 - t, decay);
+      const raw = (Math.random() * 2 - 1) * env;
+      // Progressive high-frequency air/wall absorption along the reverb tail
+      const alpha = Math.max(0.06, 1 - hfDamp * t);
+      lp += (raw - lp) * alpha;
+      d[i] = lp * 0.42;
+      // Crisp early stone/alley reflection tap
+      if (slapIdx > 0 && i >= slapIdx && i < slapIdx + 18) {
+        const w = 1 - (i - slapIdx) / 18;
+        d[i] += (ch === 0 ? 0.32 : -0.26) * w;
+      }
+    }
+  }
+  return buf;
+}
+
+/** Gentle 1950s vacuum-tube soft-clipping waveshaper curve for authentic AM dashboard warmth. */
+function tubeCurve(drive = 1.6): Float32Array<ArrayBuffer> {
+  const n = 256;
+  const curve = new Float32Array(new ArrayBuffer(n * 4));
+  for (let i = 0; i < n; i++) {
+    const x = (i * 2) / (n - 1) - 1;
+    curve[i] = Math.tanh(x * drive) / Math.tanh(drive);
+  }
+  return curve;
+}
 
 export class Audio {
   ctx: AudioContext | null = null;
   master!: GainNode; sfx!: GainNode; amb!: GainNode; music!: GainNode; voice!: GainNode;
+  private reverbIn!: GainNode;
+  private reverbWet!: GainNode;
+  private convolver!: ConvolverNode;
+  private irs: Partial<Record<AcousticEnv, AudioBuffer>> = {};
+  private curEnv: AcousticEnv = 'street';
   /** Bus levels (0..1) from the Audio settings. */
   levels = { sfx: 1, amb: 0.7, voice: 1 };
   private duck = 1; private indoor = 0;
   onUnlock: (ctx: AudioContext, voiceBus: GainNode) => void = () => {};
+  /** Optional callback fired when a 1954 AM radio DJ announces a station break. */
+  onRadioBreak: (stationCall: string, line: string) => void = () => {};
   private noiseBuf!: AudioBuffer;
   private rainF!: BiquadFilterNode;
   setIndoor(v: number) { this.indoor = v; }
   private rainG!: GainNode; private windG!: GainNode; private windF!: BiquadFilterNode;
   private engines = new Map<number, { o1: OscillatorNode; o2: OscillatorNode; g: GainNode; f: BiquadFilterNode }>();
   private hornNodes: { o: OscillatorNode[]; g: GainNode } | null = null;
-  private radio: { g: GainNode; timer: number; station: number } | null = null;
+  private radio: {
+    g: GainNode;
+    timer: number;
+    djTimer: number;
+    station: number;
+    streamEl?: HTMLAudioElement | null;
+    cr?: AudioBufferSourceNode;
+  } | null = null;
+  private radioManifest: RadioManifest | null = null;
   volume = 0.8; musicVolume = 0.5;
   unlocked = false;
   bank = new SfxBank(import.meta.env.BASE_URL + 'audio/sfx/');
   private loops = new Map<string, Loop>();
   private rainSampled = false; private windSampled = false;
+
+  constructor() {
+    // Optional external full-length 1950s radio tracks manifest (zero error if not staged yet)
+    fetch(`${import.meta.env.BASE_URL}audio/radio/radio.json`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => { if (j) this.radioManifest = j as RadioManifest; })
+      .catch(() => {});
+  }
 
   unlock() {
     if (this.unlocked) { this.ctx?.resume(); return; }
@@ -43,6 +131,23 @@ export class Audio {
     this.music = c.createGain(); this.music.gain.value = this.musicVolume; this.music.connect(this.master);
     this.voice = c.createGain(); this.voice.gain.value = this.levels.voice; this.voice.connect(this.master);
     this.sfx.gain.value = this.levels.sfx; this.amb.gain.value = this.levels.amb;
+
+    // Spatial convolution reverb bus (street canyon, harbor dock, car cabin, venue, cathedral)
+    this.irs = {
+      street: buildImpulse(c, 1.15, 3.2, 42, 0.72),
+      harbor: buildImpulse(c, 1.75, 2.6, 88, 0.82),
+      cabin: buildImpulse(c, 0.24, 5.2, 7, 0.90),
+      indoor: buildImpulse(c, 0.72, 3.6, 18, 0.75),
+      church: buildImpulse(c, 2.35, 2.1, 34, 0.52),
+    };
+    this.reverbIn = c.createGain(); this.reverbIn.gain.value = 1.0;
+    this.convolver = c.createConvolver();
+    this.convolver.buffer = this.irs.street!;
+    const revLp = c.createBiquadFilter(); revLp.type = 'lowpass'; revLp.frequency.value = 3800;
+    this.reverbWet = c.createGain(); this.reverbWet.gain.value = 0.20;
+    this.sfx.connect(this.reverbIn);
+    this.reverbIn.connect(this.convolver).connect(revLp).connect(this.reverbWet).connect(this.master);
+
     // white noise buffer
     this.noiseBuf = c.createBuffer(1, c.sampleRate * 2, c.sampleRate);
     const d = this.noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -58,6 +163,23 @@ export class Audio {
     this.unlocked = true;
     this.bank.attach(c);
     this.onUnlock(c, this.voice);
+  }
+
+  /** Switch active spatial convolution reverb impulse smoothly based on acoustic space. */
+  setAcousticEnv(env: AcousticEnv) {
+    if (!this.ctx || !this.convolver || !this.reverbWet) return;
+    if (env !== this.curEnv && this.irs[env]) {
+      this.curEnv = env;
+      this.convolver.buffer = this.irs[env]!;
+    }
+    const wetMap: Record<AcousticEnv, number> = {
+      street: 0.22,
+      harbor: 0.28,
+      cabin: 0.12,
+      indoor: 0.24,
+      church: 0.44,
+    };
+    this.reverbWet.gain.setTargetAtTime(wetMap[env] * this.levels.sfx, this.ctx.currentTime, 0.25);
   }
 
   setVolume(v: number) { this.volume = v; if (this.master) this.master.gain.value = v; }
@@ -113,7 +235,7 @@ export class Audio {
     this.burst(3000, 1.2, 0.25, 0.2 + s * 0.4, 'bandpass');
   }
 
-  /** Gunshot: a sharp crack plus a low boom and a street-echo tail; quieter and duller with distance (m). */
+  /** Gunshot: sharp crack + heavy low boom routed into live stone-canyon/harbor convolution reverb. */
   gunshot(dist = 0) {
     const c = this.ctx; if (!c) return;
     const att = 1 / (1 + dist * 0.06), dull = Math.max(600, 6000 - dist * 90);
@@ -155,8 +277,6 @@ export class Audio {
     if (!this.ctx) return;
     const t = this.ctx.currentTime;
     {
-      // recorded beds: city rain (light/heavy crossfade), rain on the roof indoors, on the car roof in a car,
-      // wind, and a winter storm bed in snow. Fall back to the synth noise until they have loaded.
       const inCar = indoorMuffle > 0.3, inside = this.indoor > 0.5;
       const out = inside || inCar ? 0 : 1;
       const lp = inside ? 1800 : inCar ? 3500 : 20000;
@@ -172,7 +292,6 @@ export class Audio {
       this.windSampled = w;
       if (this.rainSampled && w) { this.rainG.gain.setTargetAtTime(0, t, 0.5); this.windG.gain.setTargetAtTime(0, t, 0.8); return; }
     }
-    // rain sits ~-15 dB under where it used to (owner: far too loud); muffled in cars, much softer indoors
     const inside = Math.max(indoorMuffle, this.indoor);
     this.rainG.gain.setTargetAtTime(this.rainSampled ? 0 : rain * 0.055 * (1 - inside * 0.75), t, 0.5);
     this.rainF.frequency.setTargetAtTime(7000 - inside * 5800, t, 0.4);
@@ -183,7 +302,6 @@ export class Audio {
   /** Engine voice per vehicle id. rpm 0..1, load 0..1, gain by distance. */
   engine(id: number, on: boolean, rpm: number, load: number, gain: number, misfire = false) {
     const c = this.ctx; if (!c) return;
-    // recorded period engine: idle loop crossfading into a cruise loop as revs rise, pitch follows rpm
     if (gain > 0.06 || this.loops.has(`eng${id}i`)) {
       const g = on ? gain : 0; const drive = Math.min(1, Math.max(0, (rpm - 0.12) / 0.35));
       const cut = misfire && Math.random() < 0.2 ? 0.15 : 1;
@@ -204,7 +322,7 @@ export class Audio {
       e = { o1, o2, g, f }; this.engines.set(id, e);
     }
     const t = c.currentTime;
-    const base = 32 + rpm * 120; // Hz: firing rate of a lazy straight-six/V8
+    const base = 32 + rpm * 120;
     e.o1.frequency.setTargetAtTime(base, t, 0.05);
     e.o2.frequency.setTargetAtTime(base * 0.5 + (misfire ? Math.random() * 20 : 0), t, 0.05);
     e.f.frequency.setTargetAtTime(300 + rpm * 900 + load * 700, t, 0.08);
@@ -251,9 +369,14 @@ export class Audio {
   carDoor(open: boolean) { this.fx(open ? (Math.random() < 0.5 ? 'vehicles/car_door_open' : 'vehicles/car_door_open_2') : (Math.random() < 0.6 ? 'vehicles/car_door_close' : 'vehicles/car_door_slam'), 0.6); }
   /** Tire squeal bed while the player's car slides (0..1); dull on snow. */
   tires(slide: number, snow = 0) { if (!this.ctx) return; this.bed('tires', 'vehicles/tire_screech_long', slide > 0.2 && snow < 0.5 ? Math.min(1, slide) * 0.35 : 0, this.sfx, 0.9 + slide * 0.2); }
-  /** City ambience: day/night street, the harbour near the water, a venue's room tone indoors. */
+
+  /** City ambience + dynamic spatial convolution reverb selection. */
   ambience(night: number, harbor: number, room: string | null, inCar: boolean) {
     if (!this.ctx) return;
+    // Automatically blend spatial convolution impulse response for the player's current acoustic environment
+    const acoustic: AcousticEnv = room === 'church' ? 'church' : room ? 'indoor' : inCar ? 'cabin' : harbor > 0.45 ? 'harbor' : 'street';
+    this.setAcousticEnv(acoustic);
+
     const out = room ? 0 : inCar ? 0.35 : 1;
     const lp = inCar ? 2500 : undefined;
     this.bed('cityDay', 'ambience/city_day', (1 - night) * (1 - harbor * 0.6) * 0.28 * out, this.amb, undefined, lp);
@@ -267,9 +390,9 @@ export class Audio {
   blip() { const c = this.ctx; if (!c) return; const o = c.createOscillator(); const g = c.createGain(); const t = c.currentTime; o.type = 'sine'; o.frequency.value = 880; g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.15); o.connect(g).connect(this.sfx); o.start(t); o.stop(t + 0.2); }
 
   static readonly STATIONS = [
-    { call: 'WPVR 1340 AM', genre: 'Swing & Croon', bpm: 124, root: 174.61, minor: false, boogie: false },
-    { call: 'KPVO 980 AM', genre: 'Midnight Noir Jazz', bpm: 84, root: 146.83, minor: true, boogie: false },
-    { call: 'WCLB 1510 AM', genre: 'Jump Blues & Rock', bpm: 152, root: 220.0, minor: false, boogie: true },
+    { id: 'wpvr', call: 'WPVR 1340 AM', genre: 'Swing & Croon', bpm: 124, root: 174.61, minor: false, boogie: false },
+    { id: 'kpvo', call: 'KPVO 980 AM', genre: 'Midnight Noir Jazz', bpm: 84, root: 146.83, minor: true, boogie: false },
+    { id: 'wclb', call: 'WCLB 1510 AM', genre: 'Jump Blues & Rock', bpm: 152, root: 220.0, minor: false, boogie: true },
   ];
   radioStationIdx = 0;
 
@@ -297,7 +420,8 @@ export class Audio {
     return { on: true, label: `Radio: ${this.radioLabel}` };
   }
 
-  /** Car radio: warm 3-station 1950s AM tube radio with tuning static, upright bass, piano voicings & vibrato horns. */
+  /** Car radio: warm 3-station 1954 AM tube radio with vacuum-tube warmth, optional streamed tracks,
+   *  rich multi-instrument period jazz/swing/jump-blues & Porto Vero DJ station breaks. */
   radioOn(on: boolean, stationIdx = this.radioStationIdx) {
     const c = this.ctx; if (!c) return;
     if (!on) {
@@ -305,6 +429,9 @@ export class Audio {
         const r = this.radio;
         r.g.gain.setTargetAtTime(0, c.currentTime, 0.08);
         clearInterval(r.timer);
+        clearInterval(r.djTimer);
+        if (r.streamEl) { r.streamEl.pause(); r.streamEl = null; }
+        try { r.cr?.stop(); } catch { /* */ }
         this.radio = null;
       }
       return;
@@ -315,27 +442,57 @@ export class Audio {
     const st = Audio.STATIONS[station];
 
     const g = c.createGain(); g.gain.value = 0;
-    // Warm 1950s dashboard tube radio filter chain (gentle lows, sweet midrange, smooth AM rolloff)
+    // Authentic 1954 dashboard tube radio chain: HP 180Hz -> Warmth peak 1150Hz -> Tube saturator -> LP 3600Hz
     const hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 180;
     const mid = c.createBiquadFilter(); mid.type = 'peaking'; mid.frequency.value = 1150; mid.Q.value = 0.7; mid.gain.value = 3.2;
+    const tube = c.createWaveShaper(); tube.curve = tubeCurve(1.45); tube.oversample = '2x';
     const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3600;
-    hp.connect(mid).connect(lp).connect(g).connect(this.music);
+    hp.connect(mid).connect(tube).connect(lp).connect(g).connect(this.music);
     g.gain.setTargetAtTime(0.62, c.currentTime, 0.25);
 
     // Authentic AM dial-tuning static sweep on switch-on
     this.burst(1900, 1.4, 0.22, 0.22, 'bandpass', g);
-    // Warm vinyl/AM carrier hiss bed
+    // Subtle vinyl/AM carrier hiss bed
     const cr = this.noiseSrc();
     const crf = c.createBiquadFilter(); crf.type = 'bandpass'; crf.frequency.value = 2800; crf.Q.value = 0.8;
-    const crg = c.createGain(); crg.gain.value = 0.012;
+    const crg = c.createGain(); crg.gain.value = 0.011;
     cr.connect(crf).connect(crg).connect(g); cr.start();
 
+    // Periodic 1954 Porto Vero DJ station break hook
+    const djTimer = window.setInterval(() => {
+      if (!this.radio) return;
+      const pool = RADIO_DJ_LINES[station] || RADIO_DJ_LINES[0];
+      this.onRadioBreak(st.call, pickOf(pool));
+    }, 42000);
+
+    // If full-length royalty-cleared radio songs are staged in public/audio/radio/radio.json, stream them!
+    const tracks = this.radioManifest?.stations?.[st.id];
+    if (tracks && tracks.length) {
+      let idx = Math.floor(Math.random() * tracks.length);
+      const useM4a = /Safari/.test(navigator.userAgent) && !/Chrome|Chromium|Android/.test(navigator.userAgent);
+      const a = new window.Audio();
+      a.preload = 'auto';
+      const playIdx = () => {
+        const tr = tracks[idx % tracks.length];
+        const rel = useM4a ? (tr.file_m4a || tr.file_ogg || '') : (tr.file_ogg || tr.file_m4a || '');
+        if (!rel) return;
+        a.src = `${import.meta.env.BASE_URL}audio/radio/${rel}`;
+        a.play().catch(() => {});
+      };
+      a.onended = () => { idx++; playIdx(); };
+      try { c.createMediaElementSource(a).connect(hp); } catch { /* fallback direct */ }
+      playIdx();
+      this.radio = { g, timer: 0, djTimer, station, streamEl: a, cr };
+      return;
+    }
+
+    // Musical 1954 combo fallback: 8-bar turnaround progressions, upright bass, vibraphone/piano & breath-phrased horn
     const root = st.root;
     const prog = st.minor
-      ? [[0, 3, 7, 10], [5, 8, 12, 15], [7, 10, 14, 17], [0, 3, 7, 14]]
+      ? [[0, 3, 7, 10], [5, 8, 12, 15], [7, 10, 14, 17], [0, 3, 7, 14], [3, 7, 10, 14], [5, 8, 12, 15], [2, 5, 8, 12], [7, 11, 14, 17]]
       : st.boogie
-        ? [[0, 4, 7, 10], [0, 4, 7, 10], [5, 9, 12, 15], [7, 11, 14, 17]]
-        : [[0, 4, 7, 11], [9, 12, 16, 19], [2, 5, 9, 12], [7, 11, 14, 17]];
+        ? [[0, 4, 7, 10], [0, 4, 7, 10], [5, 9, 12, 15], [0, 4, 7, 10], [7, 11, 14, 17], [5, 9, 12, 15], [0, 4, 7, 10], [7, 11, 14, 17]]
+        : [[0, 4, 7, 11], [9, 12, 16, 19], [2, 5, 9, 12], [7, 11, 14, 17], [4, 7, 11, 14], [9, 12, 16, 19], [2, 5, 9, 12], [7, 11, 14, 17]];
     const scale = st.minor
       ? [0, 2, 3, 5, 7, 8, 10, 12, 14, 15]
       : st.boogie
@@ -351,7 +508,7 @@ export class Audio {
       const flt = c.createBiquadFilter(); flt.type = 'lowpass'; flt.frequency.value = cutoff;
       const gg = c.createGain();
       gg.gain.setValueAtTime(0.0001, t);
-      gg.gain.linearRampToValueAtTime(vol, t + Math.min(0.03, dur * 0.15));
+      gg.gain.linearRampToValueAtTime(vol, t + Math.min(0.035, dur * 0.16));
       gg.gain.exponentialRampToValueAtTime(0.0001, t + dur);
       if (vib > 0) {
         const lfo = c.createOscillator(); const lg = c.createGain();
@@ -365,40 +522,41 @@ export class Audio {
     const sched = () => {
       while (next < c.currentTime + 1.25) {
         const ch = prog[bar % prog.length];
+        const hornResting = bar % 8 === 7; // breathe cleanly on turnaround bar
         for (let b = 0; b < 4; b++) {
           const t = next + b * beat;
-          // 1. Warm plucked upright bass (walking line / boogie riff)
+          // 1. Warm plucked upright bass
           const bassIv = st.boogie
             ? [0, 4, 7, 9][b] + ch[0]
             : ch[b % 3] + (b === 3 ? (st.minor ? -2 : 2) : 0);
           const bf = (root / 2) * Math.pow(2, bassIv / 12);
           tone(bf, t, beat * 0.88, 'triangle', 0.34, 480);
-          tone(bf * 2, t, beat * 0.22, 'sine', 0.08, 700); // string pluck transient
+          tone(bf * 2, t, beat * 0.22, 'sine', 0.08, 700);
 
-          // 2. Mellow Rhodes / piano chord comping (warm filtered triangles, never harsh square buzz!)
+          // 2. Warm jazz guitar / vibraphone comping
           const compHit = st.minor ? (b === 0 || b === 2) : (b === 1 || b === 3);
           if (compHit) {
             ch.forEach((iv, idx) => {
               const cf = root * Math.pow(2, iv / 12);
-              tone(cf, t + idx * 0.012, beat * (st.minor ? 1.5 : 0.65), 'triangle', 0.048, 1500);
+              tone(cf, t + idx * 0.014, beat * (st.minor ? 1.55 : 0.68), 'triangle', 0.046, 1550, st.minor ? 1.8 : 0);
             });
           }
 
-          // 3. Expressive lead: smoky muted trumpet / sax with step-wise phrasing & gentle vibrato
-          const leadChance = st.minor ? 0.58 : st.boogie ? 0.78 : 0.68;
+          // 3. Expressive lead: smoky muted trumpet / sax with phrasing & breath rests
+          const leadChance = hornResting ? 0.15 : st.minor ? 0.56 : st.boogie ? 0.76 : 0.65;
           if (Math.random() < leadChance) {
             lastDeg = Math.max(0, Math.min(scale.length - 1, lastDeg + Math.floor(Math.random() * 5) - 2));
             const lf = root * 2 * Math.pow(2, scale[lastDeg] / 12);
             const swingOff = b % 2 === 1 ? beat * 0.14 : 0;
-            const dur = st.minor ? beat * 1.35 : st.boogie ? beat * 0.45 : beat * 0.72;
-            tone(lf, t + swingOff, dur, st.boogie ? 'sawtooth' : 'triangle', st.boogie ? 0.055 : 0.09, st.minor ? 1350 : 2100, st.minor ? 4.2 : 2.6);
+            const dur = st.minor ? beat * 1.4 : st.boogie ? beat * 0.45 : beat * 0.74;
+            tone(lf, t + swingOff, dur, st.boogie ? 'sawtooth' : 'triangle', st.boogie ? 0.052 : 0.088, st.minor ? 1320 : 2050, st.minor ? 4.4 : 2.6);
           }
 
           // 4. Brushed ride cymbal / swing snare backbeat
           const n = c.createBufferSource(); n.buffer = this.noiseBuf;
           const nf = c.createBiquadFilter(); nf.type = 'highpass'; nf.frequency.value = b % 2 === 1 ? 3400 : 5400;
           const ng = c.createGain();
-          ng.gain.setValueAtTime(b % 2 === 1 ? (st.boogie ? 0.09 : 0.052) : 0.024, t);
+          ng.gain.setValueAtTime(b % 2 === 1 ? (st.boogie ? 0.088 : 0.05) : 0.022, t);
           ng.gain.exponentialRampToValueAtTime(0.0001, t + (st.minor ? 0.18 : 0.11));
           n.connect(nf).connect(ng).connect(hp);
           n.start(t, Math.random()); n.stop(t + 0.22);
@@ -408,7 +566,7 @@ export class Audio {
     };
     sched();
     const timer = window.setInterval(sched, 380);
-    this.radio = { g, timer, station };
+    this.radio = { g, timer, djTimer, station, cr };
   }
   get radioPlaying() { return !!this.radio; }
 }

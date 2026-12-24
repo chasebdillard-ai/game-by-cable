@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "optimize:assets": "node tools/optimize-assets.mjs --audit",
+    "voices:studio": "node tools/generate-studio-voices.mjs --audit"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "^0.21.0",

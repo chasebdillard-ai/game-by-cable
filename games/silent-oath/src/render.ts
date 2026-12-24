@@ -1,33 +1,69 @@
-import * as THREE from 'three';
-import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
-import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
-import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
-import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
-import { SMAAPass } from 'three/examples/jsm/postprocessing/SMAAPass.js';
-import { AOPass } from './postfx';
+import * as THREE from 'three/webgpu';
+import {
+  pass,
+  renderOutput,
+  uniform,
+  vec2,
+  vec3,
+  vec4,
+  float,
+  int,
+  uv,
+  dot,
+  mix,
+  clamp,
+  smoothstep,
+  length,
+  fract,
+  sin,
+  Fn,
+  select,
+  isBackgroundDepth,
+} from 'three/tsl';
+import { ClusteredLighting } from 'three/examples/jsm/lighting/ClusteredLighting.js';
+import { ao } from 'three/examples/jsm/tsl/display/GTAONode.js';
+import { boxBlur } from 'three/examples/jsm/tsl/display/boxBlur.js';
+import { bloom } from 'three/examples/jsm/tsl/display/BloomNode.js';
+import { smaa } from 'three/examples/jsm/tsl/display/SMAANode.js';
+import { chromaticAberration } from 'three/examples/jsm/tsl/display/ChromaticAberrationNode.js';
 
-// Renderer bootstrap and quality tiers. We use WebGLRenderer (WebGL 2) for correctness on every
-// target browser, including iOS Safari; a WebGPU path is planned once three's WebGPURenderer
-// post-processing is stable on Safari (see AGENTS.md).
+// Phase 2 Renderer: Three.js WebGPURenderer + TSL RenderPipeline with automatic WebGL 2 fallback.
+// Desktop tiers run Clustered Forward+ lighting (64-128 simultaneous dynamic streetlamps/neon/headlights),
+// GTAO contact shadows, selective HDR bloom, SMAA, and 1954 Noir Technicolor filmic grading.
 
 export const TIERS = ['Low', 'Medium', 'High', 'Ultra'] as const;
 export type Tier = 0 | 1 | 2 | 3;
 
 /** Phones (and small touch tablets) have tight GPU memory: iOS Safari kills the tab or loses the
- * WebGL context well before desktop limits. Every tier, Ultra included, is clamped on these. */
-export const IS_PHONE = /iPhone|iPod|Android.*Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && Math.min(screen.width, screen.height) < 600);
-export const IS_IOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
-/** Memory budget tier: what scene-sized resources (lights, shadow maps, crowd and traffic counts) may use. */
-export function budgetTier(t: Tier): Tier { return IS_PHONE ? (Math.min(t, 1) as Tier) : t; }
+ * GPU context well before desktop limits. Every tier, Ultra included, is clamped on these. */
+export const IS_PHONE =
+  /iPhone|iPod|Android.*Mobile/i.test(navigator.userAgent) ||
+  (navigator.maxTouchPoints > 1 && Math.min(screen.width, screen.height) < 600);
+export const IS_IOS =
+  /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+  (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
 
-export function detectTier(renderer: THREE.WebGLRenderer): Tier {
+/** Memory budget tier: what scene-sized resources (lights, shadow maps, crowd and traffic counts) may use. */
+export function budgetTier(t: Tier): Tier {
+  return IS_PHONE ? (Math.min(t, 1) as Tier) : t;
+}
+
+export function detectTier(renderer: THREE.WebGPURenderer): Tier {
   const ua = navigator.userAgent;
   const mobile = /iPhone|iPod|Android.*Mobile/i.test(ua);
   const tablet = /iPad|Android(?!.*Mobile)/i.test(ua) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(ua));
-  const gl = renderer.getContext();
+  const backend = (renderer as any).backend;
   let gpu = '';
-  try { const ext = gl.getExtension('WEBGL_debug_renderer_info'); if (ext) gpu = String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)); } catch { /* */ }
+  try {
+    if (backend?.isWebGPUBackend && backend.device?.adapterInfo) {
+      const info = backend.device.adapterInfo;
+      gpu = `${info.vendor || ''} ${info.architecture || ''} ${info.description || ''}`;
+    } else if (backend?.gl) {
+      const gl = backend.gl as WebGL2RenderingContext;
+      const ext = gl.getExtension('WEBGL_debug_renderer_info');
+      if (ext) gpu = String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL));
+    }
+  } catch { /* ignore */ }
   const g = gpu.toLowerCase();
   if (/swiftshader|llvmpipe|software/.test(g)) return 0;
   if (mobile) return 0;
@@ -38,114 +74,264 @@ export function detectTier(renderer: THREE.WebGLRenderer): Tier {
   return 2;
 }
 
-const GradeShader = {
-  uniforms: { tDiffuse: { value: null }, uTime: { value: 0 }, uVignette: { value: 0.72 }, uGrain: { value: 0.022 }, uFlash: { value: 0 }, uWarm: { value: 0.6 }, uHurt: { value: 0 } },
-  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
-  fragmentShader: `uniform sampler2D tDiffuse; uniform float uTime, uVignette, uGrain, uFlash, uWarm, uHurt; varying vec2 vUv;
-    float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233))) * 43758.5453); }
-    void main(){
-      // Subtle lens chromatic edge split for cinematic camera realism
-      vec2 d = vUv - 0.5;
-      float r2 = dot(d, d);
-      vec2 ca = d * r2 * 0.0045;
-      vec4 c = vec4(
-        texture2D(tDiffuse, vUv + ca).r,
-        texture2D(tDiffuse, vUv).g,
-        texture2D(tDiffuse, vUv - ca).b,
-        1.0
-      );
-      // 1950s noir Technicolor filmic S-curve: deep crisp blacks, rich mids, warm amber highs
-      c.rgb = clamp(c.rgb, 0.0, 1.0);
-      vec3 scurve = c.rgb * c.rgb * (3.0 - 2.0 * c.rgb);
-      c.rgb = mix(c.rgb, scurve, 0.24);
-      float l = dot(c.rgb, vec3(0.299, 0.587, 0.114));
-      vec3 shadowTint = vec3(0.90, 0.96, 1.05), hiTint = vec3(1.07, 1.01, 0.91);
-      c.rgb *= mix(shadowTint, hiTint, smoothstep(0.08, 0.85, l) * uWarm + (1.0 - uWarm) * 0.45);
-      // Clean color vibrancy (no washed-out grey milk!)
-      c.rgb = mix(vec3(l), c.rgb, 1.06);
-      float v = smoothstep(0.92, 0.28, length(d) * uVignette);
-      c.rgb *= mix(0.76, 1.0, v);
-      c.rgb = mix(c.rgb, vec3(0.65, 0.02, 0.02), uHurt * (1.0 - v) * 0.85);
-      c.rgb += (h(vUv * 1000.0 + uTime) - 0.5) * uGrain;
-      c.rgb += uFlash;
-      gl_FragColor = vec4(clamp(c.rgb, 0.0, 1.0), 1.0);
-    }`,
-};
-
 export class Renderer {
-  renderer: THREE.WebGLRenderer;
-  composer: EffectComposer | null = null;
-  grade: ShaderPass | null = null;
-  bloom: UnrealBloomPass | null = null;
+  renderer: THREE.WebGPURenderer;
+  pipeline: THREE.RenderPipeline | null = null;
+  private scenePass: any = null;
+  private aoNode: any = null;
+  private bloomNode: any = null;
   tier: Tier = 1;
   pixelRatio = 1;
   dynScale = 1;
   /** Capture mode: never change the render scale. */
   fixedScale = false;
-  private fpsAcc = 0; private fpsN = 0;
+  private fpsAcc = 0;
+  private fpsN = 0;
   fps = 60;
+  initialized = false;
+  isWebGPU = false;
+  backendName = 'WebGPU';
+  clusteredEnabled = false;
+  activeLightCount = 0;
+
+  // Reactive TSL post-processing uniforms
+  private uTime = uniform(0);
+  private uVignette = uniform(0.72);
+  private uGrain = uniform(0.02);
+  private uFlash = uniform(0);
+  private uWarm = uniform(0.62);
+  private uHurt = uniform(0);
 
   constructor(canvas: HTMLCanvasElement) {
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false });
+    const forceWebGL = new URLSearchParams(location.search).has('webgl') || IS_IOS;
+    this.renderer = new THREE.WebGPURenderer({
+      canvas,
+      antialias: false,
+      powerPreference: 'high-performance',
+      forceWebGL,
+    });
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.05;
+    this.renderer.toneMappingExposure = 1.04;
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
   }
 
-  ao: AOPass | null = null;
+  /** Async GPU device bootstrap (WebGPU preferred, automatic WebGL 2 fallback). */
+  async init() {
+    if (this.initialized) return;
+    try {
+      await this.renderer.init();
+    } catch (err) {
+      // If WebGPU adapter creation fails on an unusual browser, retry cleanly on WebGL 2 backend
+      console.warn('[Renderer] WebGPU init failed, falling back to WebGL 2 backend:', err);
+      const canvas = this.renderer.domElement;
+      this.renderer = new THREE.WebGPURenderer({
+        canvas,
+        antialias: false,
+        powerPreference: 'high-performance',
+        forceWebGL: true,
+      });
+      this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+      this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      this.renderer.toneMappingExposure = 1.04;
+      this.renderer.shadowMap.enabled = true;
+      this.renderer.shadowMap.type = THREE.PCFShadowMap;
+      await this.renderer.init();
+    }
+    this.initialized = true;
+    const backend = (this.renderer as any).backend;
+    this.isWebGPU = backend?.isWebGPUBackend === true;
+    this.backendName = this.isWebGPU ? 'WebGPU' : 'WebGL 2';
+
+    // Enable Clustered Forward+ Lighting on desktop & native WebGPU so 64-128 streetlamps,
+    // neon spill lights, headlights, and gun flashes illuminate wet Porto Vero without shader stalls.
+    const isSoftware = (() => {
+      try {
+        if (!backend?.gl) return false;
+        const ext = backend.gl.getExtension('WEBGL_debug_renderer_info');
+        return ext ? /swiftshader|llvmpipe|software/i.test(String(backend.gl.getParameter(ext.UNMASKED_RENDERER_WEBGL))) : false;
+      } catch { return false; }
+    })();
+    if (!IS_PHONE && (this.isWebGPU || !isSoftware)) {
+      try {
+        this.renderer.lighting = new ClusteredLighting(128, 32, 24, 32);
+        this.clusteredEnabled = true;
+      } catch (err) {
+        console.warn('[Renderer] ClusteredLighting unavailable, using standard lighting:', err);
+        this.clusteredEnabled = false;
+      }
+    }
+  }
+
+  getMaxAnisotropy(): number {
+    try {
+      return this.renderer.getMaxAnisotropy();
+    } catch {
+      return 4;
+    }
+  }
+
   setTier(t: Tier, scene: THREE.Scene, camera: THREE.Camera) {
     this.tier = t;
     const dpr = window.devicePixelRatio || 1;
     this.pixelRatio = Math.min(dpr, [1.25, 1.25, 1.6, 2][t]);
     if (IS_PHONE) this.pixelRatio = Math.min(this.pixelRatio, 1.25);
-    if (t === 0 || IS_PHONE) { const mp = (innerWidth * innerHeight * this.pixelRatio * this.pixelRatio) / 1e6; if (mp > 1.25) this.pixelRatio *= Math.sqrt(1.25 / mp); }
+    if (t === 0 || IS_PHONE) {
+      const mp = (innerWidth * innerHeight * this.pixelRatio * this.pixelRatio) / 1e6;
+      if (mp > 1.25) this.pixelRatio *= Math.sqrt(1.25 / mp);
+    }
     this.renderer.shadowMap.enabled = t >= 1;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.composer?.dispose(); this.ao?.dispose();
-    this.composer = null; this.grade = null; this.bloom = null; this.ao = null;
+
+    this.pipeline?.dispose();
+    this.aoNode?.dispose?.();
+    this.bloomNode?.dispose?.();
+    this.pipeline = null;
+    this.scenePass = null;
+    this.aoNode = null;
+    this.bloomNode = null;
+
     if (t >= 1) {
-      const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: t >= 2 && !IS_PHONE ? 4 : 0 });
-      rt.depthTexture = new THREE.DepthTexture(1, 1, THREE.UnsignedIntType);
-      this.composer = new EffectComposer(this.renderer, rt);
-      this.composer.addPass(new RenderPass(scene, camera));
-      if (t >= 2) { this.ao = new AOPass(camera as THREE.PerspectiveCamera, IS_PHONE ? 0.35 : t >= 3 ? 0.65 : 0.5); this.composer.addPass(this.ao); }
-      // Tuned bloom threshold (1.24) so headlights, neon signs, streetlamps & specular wet highlights glow cleanly without washing out sky
-      this.bloom = new UnrealBloomPass(new THREE.Vector2(IS_PHONE ? 128 : 256, IS_PHONE ? 128 : 256), t >= 2 ? 0.30 : 0.20, 0.48, 1.24);
-      this.composer.addPass(this.bloom);
-      this.composer.addPass(new OutputPass());
-      this.grade = new ShaderPass(GradeShader);
-      if (t === 1) this.grade.uniforms.uGrain.value = 0.018;
-      this.composer.addPass(this.grade);
-      if (t === 1 || t === 3 || (IS_PHONE && t >= 2)) this.composer.addPass(new SMAAPass());
+      this.pipeline = new THREE.RenderPipeline(this.renderer);
+      // We apply tone mapping + sRGB via renderOutput() before the 1954 Noir filmic grade
+      this.pipeline.outputColorTransform = false;
+
+      const scenePass = pass(scene, camera);
+      this.scenePass = scenePass;
+      const sceneColor = scenePass.getTextureNode('output');
+      const sceneDepth = scenePass.getTextureNode('depth');
+
+      let litHDR: any = sceneColor;
+
+      // Ground-Truth Ambient Occlusion (GTAO) on High & Ultra tiers for grounded tires, shoes & curbs
+      if (t >= 2 && !IS_PHONE) {
+        const aoPass = ao(sceneDepth, null as any, camera as THREE.PerspectiveCamera);
+        aoPass.resolutionScale = t >= 3 ? 0.6 : 0.5;
+        aoPass.radius.value = 0.72;
+        aoPass.thickness.value = 1.0;
+        aoPass.scale.value = t >= 3 ? 1.18 : 1.08;
+        aoPass.samples.value = t >= 3 ? 14 : 10;
+        this.aoNode = aoPass;
+
+        const aoBlurred = boxBlur(aoPass.getTextureNode(), { size: int(1), separation: int(2) });
+        const aoStrength = float(t >= 3 ? 0.78 : 0.65);
+        const skyMask = isBackgroundDepth(sceneDepth.r);
+        const aoTerm = mix(float(1.0), clamp(aoBlurred.r, 0.25, 1.0), aoStrength);
+        const aoFactor = select(skyMask, float(1.0), aoTerm);
+        litHDR = vec4(sceneColor.rgb.mul(aoFactor), sceneColor.a);
+      }
+
+      // Selective HDR Bloom: tuned threshold (1.22) so streetlamps, neon & wet specular shine cleanly
+      const bloomPass = bloom(litHDR, t >= 2 ? 0.28 : 0.18, 0.48, 1.22);
+      this.bloomNode = bloomPass;
+      const hdrCombined = litHDR.add(bloomPass);
+
+      // ACES Filmic tone mapping + sRGB conversion
+      let ldrNode: any = renderOutput(hdrCombined);
+
+      // Anti-aliasing via SMAA on desktop tiers
+      if ((t === 1 || t >= 2) && !IS_PHONE) {
+        ldrNode = smaa(ldrNode);
+      }
+
+      // Subtle optical edge chromatic split on High/Ultra (kept crisp with zero heavy edge fringing)
+      if (t >= 2 && !IS_PHONE) {
+        ldrNode = chromaticAberration(ldrNode, float(0.04), vec2(0.5, 0.5), float(1.015));
+      }
+
+      // 1954 Porto Vero Noir Technicolor Filmic Color Grading TSL Node
+      this.uGrain.value = t === 1 ? 0.016 : 0.02;
+      const uTime = this.uTime;
+      const uVig = this.uVignette;
+      const uGr = this.uGrain;
+      const uFl = this.uFlash;
+      const uWm = this.uWarm;
+      const uHt = this.uHurt;
+
+      const gradeNode = Fn(() => {
+        const st = uv();
+        const d = st.sub(0.5);
+        const base = ldrNode;
+        let rgb: any = clamp(base.rgb, 0.0, 1.0);
+
+        // Filmic S-curve for rich shadow depth & sculpted midtones
+        const scurve = rgb.mul(rgb).mul(float(3.0).sub(rgb.mul(2.0)));
+        rgb = mix(rgb, scurve, 0.22);
+
+        // Split-tone: cool coastal blue shadows, warm 1954 amber-gold highlights
+        const luma = dot(rgb, vec3(0.299, 0.587, 0.114));
+        const shadowTint = vec3(0.90, 0.96, 1.05);
+        const hiTint = vec3(1.07, 1.01, 0.91);
+        const tintMix = smoothstep(0.08, 0.85, luma).mul(uWm).add(float(1.0).sub(uWm).mul(0.45));
+        rgb = rgb.mul(mix(shadowTint, hiTint, tintMix));
+
+        // Clean vibrant saturation (never muddy grey)
+        rgb = mix(vec3(luma), rgb, 1.06);
+
+        // Soft optical vignette + combat hurt crimson edge pulse
+        const vig = smoothstep(0.92, 0.28, length(d).mul(uVig));
+        rgb = rgb.mul(mix(float(0.76), float(1.0), vig));
+        rgb = mix(rgb, vec3(0.65, 0.02, 0.02), uHt.mul(float(1.0).sub(vig)).mul(0.85));
+
+        // Subtle 35mm film grain + lightning flash
+        const grain = fract(sin(dot(st.mul(1000.0).add(uTime), vec2(12.9898, 78.233))).mul(43758.5453)).sub(0.5).mul(uGr);
+        rgb = rgb.add(grain).add(uFl);
+
+        return vec4(clamp(rgb, vec3(0.0), vec3(1.0)), 1.0);
+      })();
+
+      this.pipeline.outputNode = gradeNode;
+      this.pipeline.needsUpdate = true;
     }
+
     this.resize();
   }
 
   resize() {
-    const w = window.innerWidth, h = window.innerHeight;
+    const w = window.innerWidth;
+    const h = window.innerHeight;
     this.renderer.setPixelRatio(this.pixelRatio * this.dynScale);
     this.renderer.setSize(w, h, false);
-    if (this.composer) { this.composer.setPixelRatio(this.pixelRatio * this.dynScale); this.composer.setSize(w, h); }
+  }
+
+  setCaptureSize(w: number, h: number) {
+    this.renderer.domElement.style.width = `${w}px`;
+    this.renderer.domElement.style.height = `${h}px`;
+    this.renderer.setPixelRatio(1);
+    this.renderer.setSize(w, h, false);
   }
 
   render(scene: THREE.Scene, camera: THREE.Camera, dt: number) {
-    if (this.grade) this.grade.uniforms.uTime.value += dt;
-    if (this.composer) { (this.composer.passes[0] as RenderPass).camera = camera; this.ao?.setCamera(camera as THREE.PerspectiveCamera); this.composer.render(dt); }
-    else this.renderer.render(scene, camera);
-    // dynamic resolution: hold a playable frame rate
-    this.fpsAcc += dt; this.fpsN++;
+    this.uTime.value += dt;
+    if (this.pipeline && this.scenePass) {
+      this.scenePass.camera = camera;
+      if (this.aoNode) this.aoNode.camera = camera;
+      this.pipeline.render();
+    } else {
+      this.renderer.render(scene, camera);
+    }
+
+    // Dynamic resolution scaling to hold a smooth frame rate
+    this.fpsAcc += dt;
+    this.fpsN++;
     if (this.fpsAcc > 2 && !this.fixedScale) {
-      this.fps = this.fpsN / this.fpsAcc; this.fpsAcc = 0; this.fpsN = 0;
+      this.fps = this.fpsN / this.fpsAcc;
+      this.fpsAcc = 0;
+      this.fpsN = 0;
       const target = this.tier === 0 ? 30 : 45;
       let s = this.dynScale;
       if (this.fps < target - 4 && s > 0.55) s = Math.max(0.55, s - 0.1);
       else if (this.fps > target + 12 && s < 1) s = Math.min(1, s + 0.05);
-      if (s !== this.dynScale) { this.dynScale = s; this.resize(); }
+      if (s !== this.dynScale) {
+        this.dynScale = s;
+        this.resize();
+      }
     }
   }
-  set flash(v: number) { if (this.grade) this.grade.uniforms.uFlash.value = v; }
-  set hurt(v: number) { if (this.grade) this.grade.uniforms.uHurt.value = v; }
+
+  set flash(v: number) { this.uFlash.value = v; }
+  set hurt(v: number) { this.uHurt.value = v; }
+  set warm(v: number) { this.uWarm.value = v; }
 }

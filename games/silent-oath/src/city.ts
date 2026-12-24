@@ -1,9 +1,25 @@
-import * as THREE from 'three';
+import * as THREE from 'three/webgpu';
+import {
+  Fn,
+  vec2,
+  vec3,
+  vec4,
+  float,
+  dot,
+  cos,
+  clamp,
+  length,
+  normalize,
+  positionWorld,
+  positionView,
+  cameraViewMatrix,
+} from 'three/tsl';
 import { Batch, rng, WHITE } from './geo';
 import { pbr, plain, canvasTex, patchWeather, weatherUniforms } from './materials';
 import type { Physics } from './physics';
 import type { PropSpec } from './props';
 import { decorateCity } from './cityDetail';
+import { buildArchKit } from './archKit';
 
 // Little Calabria, Porto Vero, 1954. A procedural district slice laid out on a street grid
 // with hand-placed landmarks. +x is east, +z is south (toward the harbor), y is up.
@@ -31,11 +47,11 @@ export interface CityData {
   sidewalkLoops: THREE.Vector3[][];
   trafficLoops: THREE.Vector3[][];
   mapRects: MapRect[];
-  litWindowMat: THREE.MeshStandardMaterial;
-  shopGlassMat: THREE.MeshStandardMaterial;
+  litWindowMat: THREE.MeshStandardNodeMaterial;
+  shopGlassMat: THREE.MeshStandardNodeMaterial;
   lampGlassMat: THREE.MeshStandardMaterial;
   roseMat: THREE.MeshStandardMaterial;
-  neonMats: THREE.MeshStandardMaterial[];
+  neonMats: (THREE.MeshStandardMaterial | THREE.MeshStandardNodeMaterial)[];
   water: THREE.Mesh;
   buildingRects: Rect[];
   interiors: InteriorSpec[];
@@ -65,20 +81,20 @@ export function buildCity(phys: Physics, quality: number): CityData {
 
   // ---------- materials ----------
   const M = {
-    asphalt: pbr('asphalt', { color: 0x9a9a9a, puddles: true, normalScale: 0.8 }),
-    cobble: pbr('cobble', { puddles: true, normalScale: 1.2 }),
+    asphalt: pbr('asphalt', { color: 0x9a9a9a, puddles: true, normalScale: 0.85 }),
+    cobble: pbr('cobble', { puddles: true, normalScale: 1.25 }),
     sidewalk: pbr('sidewalk', { color: 0xc8c2b8, puddles: true }),
     concrete: pbr('concrete', { color: 0xb5b0a6, puddles: true }),
-    brick: pbr('brick', { vertexColors: true }),
-    brick2: pbr('brick2', { vertexColors: true }),
-    plaster: pbr('plaster', { vertexColors: true }),
-    stone: pbr('stone', { vertexColors: true }),
+    brick: pbr('brick', { vertexColors: true, archGI: true }),
+    brick2: pbr('brick2', { vertexColors: true, archGI: true }),
+    plaster: pbr('plaster', { vertexColors: true, archGI: true }),
+    stone: pbr('stone', { vertexColors: true, archGI: true }),
     roof: pbr('roof', { color: 0x777777 }),
     wood: pbr('wood', { vertexColors: true }),
     shutter: pbr('shutter', { vertexColors: true, metal: 0.4 }),
-    paint: plain(0xffffff, 0.55, 0.05, { vertexColors: true }),
-    iron: plain(0x1c1c1e, 0.6, 0.7),
-    trim: plain(0xd8d0c0, 0.7, 0, { vertexColors: true }),
+    paint: plain(0xffffff, 0.55, 0.05, { vertexColors: true }, true, true),
+    iron: plain(0x1c1c1e, 0.52, 0.78),
+    trim: plain(0xd8d0c0, 0.68, 0, { vertexColors: true }, true, true),
   };
   const mats = [M.brick, M.brick2, M.plaster, M.stone];
 
@@ -539,7 +555,7 @@ export function buildCity(phys: Physics, quality: number): CityData {
   awningTex.wrapS = awningTex.wrapT = THREE.RepeatWrapping; awningTex.repeat.set(1.2, 1);
   const awnMat = plain(0xffffff, 0.9, 0, { map: awningTex, vertexColors: true, side: THREE.DoubleSide });
   add(B.awning, awnMat);
-  const shopGlassMat = new THREE.MeshStandardMaterial({ color: 0x1a1c1f, roughness: 0.06, metalness: 0.2, emissive: new THREE.Color(0xffb766), emissiveIntensity: 0 });
+  const shopGlassMat = new THREE.MeshStandardNodeMaterial({ color: 0x1a1c1f, roughness: 0.06, metalness: 0.2, emissive: new THREE.Color(0xffb766), emissiveIntensity: 0 });
   patchWeather(shopGlassMat, { snow: false });
   add(B.shopGlass, shopGlassMat, false);
 
@@ -559,10 +575,10 @@ export function buildCity(phys: Physics, quality: number): CityData {
   winGlass.quad([-0.62, -0.96, 0.03], [0.62, -0.96, 0.03], [0.62, 0.96, 0.03], [-0.62, 0.96, 0.03], WHITE, 1, [[0, 0], [1, 0], [1, 1], [0, 1]]);
   const frameGeo = winFrame.build(), glassGeo = winGlass.build();
   const frameMat = plain(0xffffff, 0.72, 0, { vertexColors: true });
-  const darkGlassMat = new THREE.MeshStandardMaterial({ color: 0x15181c, roughness: 0.05, metalness: 0.3 });
+  const darkGlassMat = new THREE.MeshStandardNodeMaterial({ color: 0x15181c, roughness: 0.05, metalness: 0.3 });
   patchWeather(darkGlassMat, { snow: false });
   const curtainTex = canvasTex(64, 64, (g) => { const gr = g.createLinearGradient(0, 0, 0, 64); gr.addColorStop(0, '#ffcf8a'); gr.addColorStop(1, '#c9783a'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); g.fillStyle = 'rgba(80,30,10,0.55)'; g.fillRect(0, 0, 14, 64); g.fillRect(50, 0, 14, 64); g.fillStyle = 'rgba(60,25,10,0.5)'; g.fillRect(28, 0, 3, 64); g.fillRect(0, 30, 64, 3); });
-  const litWindowMat = new THREE.MeshStandardMaterial({ color: 0x15181c, roughness: 0.08, metalness: 0.2, emissive: 0xffffff, emissiveMap: curtainTex, emissiveIntensity: 0 });
+  const litWindowMat = new THREE.MeshStandardNodeMaterial({ color: 0x15181c, roughness: 0.08, metalness: 0.2, emissive: 0xffffff, emissiveMap: curtainTex, emissiveIntensity: 0 });
   patchWeather(litWindowMat, { snow: false });
   const allWin = [...windowsT, ...litT];
   const frames = new THREE.InstancedMesh(frameGeo, frameMat, allWin.length);
@@ -718,23 +734,30 @@ export function buildCity(phys: Physics, quality: number): CityData {
   }
 
   // ---------- water ----------
-  // harbor water: animated procedural waves (no tiling), dark green-grey, reflecting the sky and city probe
-  const waterMat = new THREE.MeshStandardMaterial({ color: 0x0f2226, roughness: 0.12, metalness: 0.0 });
-  waterMat.onBeforeCompile = (sh) => {
-    sh.uniforms.uTime = weatherUniforms.uTime; sh.uniforms.uRain = weatherUniforms.uRain;
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWaterW;').replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvWaterW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-uniform float uTime; uniform float uRain; varying vec3 vWaterW;
-vec2 wv(vec2 p, vec2 d, float f, float sp, float a){ float ph = dot(p, d) * f + uTime * sp; return d * cos(ph) * a * f; }`)
-      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-{
-  vec2 p = vWaterW.xz;
-  vec2 g = wv(p, normalize(vec2(1.0, 0.3)), 0.35, 1.1, 0.10) + wv(p, normalize(vec2(-0.4, 1.0)), 0.6, 1.6, 0.06) + wv(p, normalize(vec2(0.8, -0.7)), 1.3, 2.3, 0.03) + wv(p, normalize(vec2(-1.0, -0.2)), 2.7, 3.1, 0.012 + uRain * 0.02);
-  float fade = clamp(1.0 - length(vViewPosition) / 400.0, 0.15, 1.0);
-  vec3 nW = normalize(vec3(-g.x * fade, 1.0, -g.y * fade));
-  normal = normalize((viewMatrix * vec4(nW, 0.0)).xyz);
-}`);
-  };
+  // Harbor water: pure TSL multi-octave animated waves + glossy sky/city reflection on WebGPU & WebGL 2
+  const waterMat = new THREE.MeshPhysicalNodeMaterial({
+    color: 0x0e2328,
+    roughness: 0.09,
+    metalness: 0.05,
+    clearcoat: 0.85,
+    clearcoatRoughness: 0.06,
+    envMapIntensity: 1.45,
+  });
+  const wv = Fn(([p, d, f, sp, a]: [any, any, any, any, any]) => {
+    const dir = normalize(d);
+    const ph = dot(p, dir).mul(f).add(weatherUniforms.uTime.mul(sp));
+    return dir.mul(cos(ph)).mul(a).mul(f);
+  });
+  waterMat.normalNode = Fn(() => {
+    const p = positionWorld.xz;
+    const g = wv(p, vec2(1.0, 0.3), 0.35, 1.1, 0.10)
+      .add(wv(p, vec2(-0.4, 1.0), 0.6, 1.6, 0.06))
+      .add(wv(p, vec2(0.8, -0.7), 1.3, 2.3, 0.03))
+      .add(wv(p, vec2(-1.0, -0.2), 2.7, 3.1, float(0.012).add(weatherUniforms.uRain.mul(0.022))));
+    const fade = clamp(float(1.0).sub(length(positionView).div(400.0)), 0.15, 1.0);
+    const nW = normalize(vec3(g.x.negate().mul(fade), 1.0, g.y.negate().mul(fade)));
+    return normalize(cameraViewMatrix.mul(vec4(nW, 0.0)).xyz);
+  })();
   const water = new THREE.Mesh(new THREE.PlaneGeometry(900, 500, 1, 1), waterMat);
   water.rotation.x = -Math.PI / 2; water.position.set(0, -1.4, quayZ1 + 250); water.receiveShadow = true;
   group.add(water);
@@ -778,6 +801,7 @@ vec2 wv(vec2 p, vec2 d, float f, float sp, float a){ float ph = dot(p, d) * f + 
   const lampAlive = new Array(lamps.length).fill(true);
   const city: CityData = { group, pois, parkSpots, lamps, lampAlive, propSpecs, sidewalkLoops, trafficLoops, mapRects, litWindowMat, shopGlassMat, lampGlassMat, roseMat, neonMats, water, buildingRects, interiors };
   decorateCity(city, quality);
+  buildArchKit(city, lots, quality);
   return city;
 }
 
