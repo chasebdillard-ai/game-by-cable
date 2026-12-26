@@ -135,7 +135,7 @@ export class PolicePatrols {
       const { group, wheelF, wheelR } = this.buildBicycle();
       group.position.copy(pos); group.rotation.y = yaw;
       this.g.scene.add(group);
-      const officer = new NPC(this.g.scene, 'Cop', pos.clone(), { hat: true, tint: { Black: 0x1a263a } });
+      const officer = new NPC(this.g.scene, 'Cop', pos.clone(), { hat: false, tint: { Black: 0x1a263a } });
       officer.role = 'cop'; officer.name = 'Bike Patrol Officer'; officer.mode = 'idle';
       officer.model.play('Sit', 0);
       officer.model.root.position.set(0, 0.12, -0.14);
@@ -152,7 +152,7 @@ export class PolicePatrols {
       [new THREE.Vector3(38.5, 0.15, -36), new THREE.Vector3(91.5, 0.15, -36)],
     ];
     for (const rt of routes) {
-      const cop = new NPC(this.g.scene, 'Cop', rt[0].clone(), { hat: true, tint: { Black: 0x1c283c } });
+      const cop = new NPC(this.g.scene, 'Cop', rt[0].clone(), { hat: false, tint: { Black: 0x1c283c } });
       cop.role = 'cop'; cop.name = 'Beat Patrolman'; cop.walkSpeed = 1.35;
       cop.setPath(rt, 1 % rt.length, 1);
       cop.onShoot = (n, o, t, w) => this.g.npcShoot(n, o, t, w);

@@ -415,6 +415,39 @@ export class Audio {
   cash() { const c = this.ctx; if (!c) return; if (this.bank.play(Math.random() < 0.5 ? 'shops/cash_register_old' : 'shops/coins', this.sfx, 0.45)) return; [1318, 1760].forEach((f, i) => { const o = c.createOscillator(); const g = c.createGain(); const t = c.currentTime + i * 0.09; o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(0.2, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.3); o.connect(g).connect(this.sfx); o.start(t); o.stop(t + 0.35); }); }
   blip() { const c = this.ctx; if (!c) return; const o = c.createOscillator(); const g = c.createGain(); const t = c.currentTime; o.type = 'sine'; o.frequency.value = 880; g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.15); o.connect(g).connect(this.sfx); o.start(t); o.stop(t + 0.2); }
 
+  /** Subtle rubber blade sweep & reversal click for 1954 windshield wipers in rain/snow. */
+  wiperTick() {
+    if (!this.ctx) return;
+    this.burst(1350, 2.2, 0.14, 0.055, 'bandpass');
+    this.burst(280, 1.4, 0.04, 0.06, 'lowpass');
+  }
+
+  /** Mechanical bakelite push-button click when tuning the 1954 AM dashboard radio. */
+  radioClick() {
+    if (!this.ctx) return;
+    this.burst(2600, 3.0, 0.028, 0.18, 'bandpass');
+    this.burst(620, 1.8, 0.032, 0.14, 'lowpass');
+  }
+
+  /** Distant coastal freighter foghorn resonating across Porto Vero harbor. */
+  foghorn(gain = 0.22) {
+    const c = this.ctx; if (!c) return;
+    const t = c.currentTime;
+    const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 340;
+    const g = c.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(gain, t + 0.75);
+    g.gain.setValueAtTime(gain * 0.92, t + 2.4);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 4.4);
+    f.connect(g).connect(this.amb);
+    for (const freq of [64, 96, 128.4]) {
+      const o = c.createOscillator(); o.type = freq < 100 ? 'sawtooth' : 'triangle';
+      o.frequency.setValueAtTime(freq * 1.02, t);
+      o.frequency.exponentialRampToValueAtTime(freq * 0.985, t + 4.3);
+      o.connect(f); o.start(t); o.stop(t + 4.5);
+    }
+  }
+
   static readonly STATIONS = [
     { id: 'wpvr', call: 'WPVR 1340 AM', genre: 'Swing & Croon', bpm: 124, root: 174.61, minor: false, boogie: false, tarantella: false },
     { id: 'kpvo', call: 'KPVO 980 AM', genre: 'Midnight Noir Jazz', bpm: 84, root: 146.83, minor: true, boogie: false, tarantella: false },
@@ -429,8 +462,9 @@ export class Audio {
     return `${s.call} · ${s.genre}`;
   }
 
-  /** Cycle through the 3 period AM stations and off; returns the display toast string. */
+  /** Cycle through the period AM stations and off; returns the display toast string. */
   cycleRadio(): { on: boolean; label: string } {
+    this.radioClick();
     if (!this.radio) {
       this.radioStationIdx = 0;
       this.radioOn(true, 0);

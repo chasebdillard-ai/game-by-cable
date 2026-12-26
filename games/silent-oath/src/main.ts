@@ -128,33 +128,34 @@ function renderWorld() {
 
 function renderControls() {
   const b = $('controls-body'); if (!b) return;
-  const dev = game.input.device; const ps = game.input.padStyle === 'playstation';
-  const g = (x: string, p: string) => (ps ? p : x);
+  const dev = game.input.device; const ps = game.input.padStyle === 'playstation'; const nin = game.input.padStyle === 'nintendo';
+  const g = (x: string, p: string, n: string) => (ps ? p : nin ? n : x);
   const rows: [string, string, string, string][] = [
     ['Move / steer / swim / boat', 'W A S D', 'Left stick', 'Left joystick'],
     ['Look / camera orbit', 'Mouse', 'Right stick', 'Drag on the right side'],
-    ['Sprint / swim faster', 'Shift (hold)', g('A', '✕') + ' (hold)', 'RUN, or push the stick to the edge'],
-    ['Jump', 'Space', g('X', '□'), 'JUMP'],
-    ['Punch / fire weapon', 'Left click', g('RT', 'R2'), 'PUNCH'],
-    ['Block / aim firearm (peek in cover)', 'Right click or Q', g('LT', 'L2'), 'AIM'],
+    ['Sprint / swim faster', 'Shift (hold)', g('A', '✕', 'B') + ' (hold)', 'RUN, or push the stick to the edge'],
+    ['Jump', 'Space', g('X', '□', 'Y'), 'JUMP'],
+    ['Punch / fire weapon', 'Left click', g('RT', 'R2', 'ZR'), 'PUNCH'],
+    ['Block / aim firearm (peek in cover)', 'Right click or Q', g('LT', 'L2', 'ZL'), 'AIM'],
     ['Take cover / crouch', 'C', 'D-pad ←', 'COVER'],
-    ['Switch weapons', '1–9, Wheel, Tab, or R', g('LB', 'L1'), 'WPN'],
-    ['Board car / machinery / bike / bus / boat', 'F', g('Y', '△'), 'ENTER / EXIT'],
+    ['Switch weapons', '1–9, Wheel, Tab, or R', g('LB', 'L1', 'L'), 'WPN'],
+    ['Board car / machinery / bike / bus / boat', 'F', g('Y', '△', 'X'), 'ENTER / EXIT'],
     ['Machinery blade / bucket / forks / bed', 'Z / X', '—', '—'],
-    ['Use (trunk, closet, snow, gas, shops, alley)', 'E', g('B', '○'), 'USE (appears when available)'],
-    ['Side jobs & harbor gigs', 'J', '—', '—'],
-    ['Throttle / brake & reverse', 'W / S', g('RT / LT', 'R2 / L2'), 'GAS / BRAKE'],
-    ['Handbrake', 'Space', g('A', '✕'), 'HAND'],
+    ['Use (trunk, closet, snow, gas, shops, alley)', 'E', g('B', '○', 'A'), 'USE (appears when available)'],
+    ['Side jobs & harbor gigs', 'J', 'D-pad ↓', 'JOBS'],
+    ['Throttle / brake & reverse', 'W / S', g('RT / LT', 'R2 / L2', 'ZR / ZL'), 'GAS / BRAKE'],
+    ['Handbrake', 'Space', g('A', '✕', 'B'), 'HAND'],
     ['Horn / boat foghorn', 'H', 'L3', 'HORN'],
-    ['Headlights toggle', 'B', '—', '—'],
-    ['Cycle AM radio stations / off', 'N or .', 'D-pad right', '—'],
+    ['Headlights toggle', 'B', 'D-pad ↑', 'LTS'],
+    ['Cycle AM radio stations / off', 'N or .', 'D-pad →', '—'],
     ['First-person cockpit / third-person', 'V', 'R3', 'CAM'],
-    ['Skip cutscene', 'Space or Enter', g('A', '✕'), 'Skip button'],
-    ['Map (full Porto Vero)', 'M', g('View', 'Share'), 'MAP'],
-    ['Pause', 'Esc or P', g('Menu', 'Options'), 'II'],
+    ['Skip cutscene', 'Space or Enter', g('A', '✕', 'B'), 'Skip button'],
+    ['Map (full Porto Vero)', 'M', g('View', 'Share', '−'), 'MAP'],
+    ['Pause', 'Esc or P', g('Menu', 'Options', '+'), 'II'],
   ];
   const col = dev === 'gamepad' ? 2 : dev === 'touch' ? 3 : 1;
-  b.innerHTML = `<p class="small">Showing ${dev === 'gamepad' ? (ps ? 'PlayStation' : 'Xbox / standard') + ' controller' : dev === 'touch' ? 'touch' : 'keyboard and mouse'} controls. Prompts switch to whatever you last touched.</p>
+  const padLabel = ps ? 'PlayStation' : nin ? 'Nintendo Switch' : 'Xbox / standard';
+  b.innerHTML = `<p class="small">Showing ${dev === 'gamepad' ? padLabel + ' controller' : dev === 'touch' ? 'touch' : 'keyboard and mouse'} controls. Prompts switch to whatever you last touched.</p>
   <table class="ctable"><tr><th>Action</th><th>${dev === 'gamepad' ? 'Controller' : dev === 'touch' ? 'Touch' : 'Keyboard / mouse'}</th></tr>${rows.map((r) => `<tr><td>${r[0]}</td><td><kbd>${r[col]}</kbd></td></tr>`).join('')}</table>
   <p class="small">Tips: drive Bulldozers, Wheel Loaders, Forklifts, Dump Trucks, Tow Trucks, and Cruiser Motorcycles (press V for custom cockpits, Z/X for blades &amp; booms). Meet Nino behind Club Corallo for chloroform rags, Molotov cocktails &amp; Tommy drums. Buy outfits at Sartoria Bellini or Garment Mile Clothiers and switch anytime in your home closet.</p>`;
 }

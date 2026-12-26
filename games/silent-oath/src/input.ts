@@ -2,7 +2,7 @@
 // Every device writes into the same action state, so gameplay code never asks which device is in use.
 
 export type Device = 'kbm' | 'gamepad' | 'touch';
-export type PadStyle = 'xbox' | 'playstation' | 'generic';
+export type PadStyle = 'xbox' | 'playstation' | 'nintendo' | 'generic';
 
 export type Button =
   | 'jump' | 'sprint' | 'enter' | 'interact' | 'attack' | 'aim' | 'camera' | 'cover' | 'map' | 'pause'
@@ -10,6 +10,14 @@ export type Button =
   | 'slot1' | 'slot2' | 'slot3' | 'slot4' | 'slot5' | 'slot6' | 'slot7' | 'slot8' | 'slot9';
 
 const BUTTONS: Button[] = ['jump', 'sprint', 'enter', 'interact', 'attack', 'aim', 'camera', 'cover', 'map', 'pause', 'handbrake', 'horn', 'radio', 'lookBack', 'weapon', 'jobs', 'lights', 'toolUp', 'toolDown', 'slot1', 'slot2', 'slot3', 'slot4', 'slot5', 'slot6', 'slot7', 'slot8', 'slot9'];
+
+/** Radial circular deadzone to eliminate diagonal drift on worn or Bluetooth analog sticks. */
+function radialStick(x: number, y: number, dead = 0.14): [number, number] {
+  const mag = Math.hypot(x, y);
+  if (mag < dead) return [0, 0];
+  const s = Math.min(1, (mag - dead) / (1 - dead));
+  return [(x / mag) * s, (y / mag) * s];
+}
 
 export class Input {
   device: Device = 'kbm';
@@ -51,13 +59,39 @@ export class Input {
     this.bindTouch();
     window.addEventListener('gamepadconnected', (e) => this.onPad((e as GamepadEvent).gamepad));
     window.addEventListener('gamepaddisconnected', () => { this.padConnected = !!this.firstPad(); if (!this.padConnected) this.setDevice(this.isTouchCapable ? 'touch' : 'kbm'); });
+    // Detect already-plugged USB/Bluetooth gamepads immediately at startup
+    const existing = this.firstPad();
+    if (existing) this.onPad(existing);
   }
 
   private onPad(gp: Gamepad) {
     this.padConnected = true;
     const id = gp.id.toLowerCase();
-    this.padStyle = /054c|playstation|dualsense|dualshock|wireless controller/.test(id) ? 'playstation' : /xbox|xinput|045e|microsoft/.test(id) ? 'xbox' : 'generic';
+    this.padStyle = /054c|playstation|dualsense|dualshock|wireless controller/.test(id)
+      ? 'playstation'
+      : /057e|nintendo|pro controller|joy-con|switch/.test(id)
+        ? 'nintendo'
+        : /xbox|xinput|045e|microsoft/.test(id)
+          ? 'xbox'
+          : 'generic';
     this.setDevice('gamepad');
+  }
+
+  /** Safe dual-rumble haptic pulse for combat impacts, gunshots, explosions, and vehicle crashes. */
+  rumble(strong = 0.5, weak = 0.25, ms = 120) {
+    if (this.device !== 'gamepad' || !this.padConnected) return;
+    try {
+      const gp = this.firstPad() as (Gamepad & { vibrationActuator?: { playEffect?: (t: string, opts: Record<string, number>) => Promise<void> } }) | null;
+      const va = gp?.vibrationActuator;
+      if (va?.playEffect) {
+        va.playEffect('dual-rumble', {
+          startDelay: 0,
+          duration: Math.max(20, Math.min(800, ms)),
+          weakMagnitude: Math.max(0, Math.min(1, weak)),
+          strongMagnitude: Math.max(0, Math.min(1, strong)),
+        })?.catch?.(() => {});
+      }
+    } catch { /* ignore unsupported browser/device */ }
   }
 
   setDevice(d: Device) {
@@ -144,6 +178,7 @@ export class Input {
     document.addEventListener('pointerlockchange', () => {
       if (!document.pointerLockElement && this.enabled && this.device === 'kbm') this.onPauseRequest();
     });
+    document.addEventListener('pointerlockerror', () => { /* ignore restricted/embedded browser pointer-lock rejections */ });
   }
 
   lock() {
@@ -245,9 +280,10 @@ export class Input {
     const gp = this.firstPad();
     if (gp) {
       if (!this.padConnected) this.onPad(gp);
-      const dz = (v: number) => (Math.abs(v) < 0.15 ? 0 : (v - Math.sign(v) * 0.15) / 0.85);
       const ax = gp.axes;
-      const gmx = dz(ax[0] || 0), gmy = -dz(ax[1] || 0), glx = dz(ax[2] || 0), gly = dz(ax[3] || 0);
+      const [gmx, rawMy] = radialStick(ax[0] || 0, ax[1] || 0, 0.14);
+      const gmy = -rawMy;
+      const [glx, gly] = radialStick(ax[2] || 0, ax[3] || 0, 0.14);
       const b = gp.buttons.map((x) => x.pressed);
       const v = (i: number) => (gp.buttons[i] ? gp.buttons[i].value : 0);
       const active = Math.abs(gmx) + Math.abs(gmy) + Math.abs(glx) + Math.abs(gly) > 0.2 || b.some((x) => x);
@@ -256,7 +292,12 @@ export class Input {
       const curve = (x: number) => Math.sign(x) * x * x;
       lx += curve(glx) * this.stickSens * dt; ly += curve(gly) * this.stickSens * dt * 0.8;
       thr = Math.max(thr, v(7)); brk = Math.max(brk, v(6));
-      const map: [number, Button][] = [[0, 'sprint'], [2, 'jump'], [3, 'enter'], [1, 'interact'], [7, 'attack'], [6, 'aim'], [11, 'camera'], [14, 'cover'], [8, 'map'], [9, 'pause'], [10, 'horn'], [15, 'radio'], [5, 'lookBack'], [4, 'weapon']];
+      const map: [number, Button][] = [
+        [0, 'sprint'], [2, 'jump'], [3, 'enter'], [1, 'interact'],
+        [7, 'attack'], [6, 'aim'], [11, 'camera'], [12, 'lights'],
+        [13, 'jobs'], [14, 'cover'], [8, 'map'], [9, 'pause'],
+        [10, 'horn'], [15, 'radio'], [5, 'lookBack'], [4, 'weapon'],
+      ];
       for (const [i, name] of map) {
         if (b[i]) held[name] = true;
         if (b[i] && !this.prevPad[i]) this.pressed.add(name);
@@ -294,12 +335,15 @@ export class Input {
     }
     if (this.device === 'gamepad') {
       const ps = this.padStyle === 'playstation';
+      const nin = this.padStyle === 'nintendo';
       const g: Partial<Record<Button, string>> = ps
-        ? { jump: '□', sprint: '✕', enter: '△', interact: '○', attack: 'R2', aim: 'L2', camera: 'R3', cover: '←', map: 'Share', pause: 'Options', handbrake: '✕', horn: 'L3', weapon: 'L1' }
-        : { jump: 'X', sprint: 'A', enter: 'Y', interact: 'B', attack: 'RT', aim: 'LT', camera: 'R3', cover: '←', map: 'View', pause: 'Menu', handbrake: 'A', horn: 'L3', weapon: 'LB' };
+        ? { jump: '□', sprint: '✕', enter: '△', interact: '○', attack: 'R2', aim: 'L2', camera: 'R3', cover: '←', radio: '→', lights: '↑', jobs: '↓', map: 'Share', pause: 'Options', handbrake: '✕', horn: 'L3', weapon: 'L1' }
+        : nin
+          ? { jump: 'Y', sprint: 'B', enter: 'X', interact: 'A', attack: 'ZR', aim: 'ZL', camera: 'R3', cover: '←', radio: '→', lights: '↑', jobs: '↓', map: '−', pause: '+', handbrake: 'B', horn: 'L3', weapon: 'L' }
+          : { jump: 'X', sprint: 'A', enter: 'Y', interact: 'B', attack: 'RT', aim: 'LT', camera: 'R3', cover: '←', radio: '→', lights: '↑', jobs: '↓', map: 'View', pause: 'Menu', handbrake: 'A', horn: 'L3', weapon: 'LB' };
       return g[b] || b;
     }
-    const kb: Partial<Record<Button, string>> = { jump: 'Space', sprint: 'Shift', enter: 'F', interact: 'E', attack: 'Left click', aim: 'Right click', camera: 'V', cover: 'C', map: 'M', pause: 'Esc', handbrake: 'Space', horn: 'H', weapon: 'Tab / R' };
+    const kb: Partial<Record<Button, string>> = { jump: 'Space', sprint: 'Shift', enter: 'F', interact: 'E', attack: 'Left click', aim: 'Right click', camera: 'V', cover: 'C', lights: 'B', jobs: 'J', radio: 'N', map: 'M', pause: 'Esc', handbrake: 'Space', horn: 'H', weapon: 'Tab / R' };
     return kb[b] || b;
   }
 }

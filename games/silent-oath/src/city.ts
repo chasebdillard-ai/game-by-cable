@@ -418,9 +418,9 @@ export function buildCity(phys: Physics, quality: number): CityData {
       const v0 = P(-sw / 2, 2.25, 1.7), v1 = P(sw / 2, 2.25, 1.7);
       B.awning.quad(v(v0), v(v1), v(a2), v(a3), aw, 1, [[0, 0], [span, 0], [span, 0.3], [0, 0.3]]);
     } else if (!l.special || l.interior === 'apartment' || l.interior === 'home') {
-      // residential entrance with stoop
-      const d = P(l.interior ? 0 : R.range(-width / 4, width / 4), 1.15, 0.05);
-      if (!l.interior) B.wood.box(d.x, d.y, d.z, horizontal ? 0.6 : 0.06, 1.15, horizontal ? 0.06 : 0.6, 0, new THREE.Color(0x3a2a1e));
+      // residential entrance centered inside archKit carved stone archway & wrought-iron stoop rails
+      const d = P(0, 1.15, 0.06);
+      if (!l.interior) B.wood.box(d.x, d.y, d.z, horizontal ? 0.68 : 0.07, 1.18, horizontal ? 0.07 : 0.68, 0, new THREE.Color(0x6b4428));
       const st = P(0, 0.2, 0.5);
       const stp = new THREE.Vector3(d.x + nx * 0.5, 0.25, d.z + nz * 0.5);
       B.stone.box(stp.x, stp.y, stp.z, horizontal ? 0.9 : 0.45, 0.1, horizontal ? 0.45 : 0.9, 0, new THREE.Color(0.8, 0.78, 0.74));

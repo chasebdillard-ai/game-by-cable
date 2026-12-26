@@ -36,9 +36,10 @@ export class NPC {
   shootCd = 1.4;
   dead = false;
 
-  constructor(scene: THREE.Scene, key: CharKey, pos: THREE.Vector3, opts: { hat?: boolean; tint?: Record<string, number>; shadow?: boolean; variant?: string } = {}) {
-    this.model = new CharacterModel(key, { hat: opts.hat, castShadow: opts.shadow !== false, variant: opts.variant });
-    if (opts.tint) for (const [k, v] of Object.entries(opts.tint)) this.model.setColor(k, v);
+  constructor(scene: THREE.Scene, key: CharKey, pos: THREE.Vector3, opts: { hat?: boolean; hatStyle?: import('./characters').HatStyle; hatColor?: number; tint?: Record<string, number>; shadow?: boolean; variant?: string; emissiveLift?: number } = {}) {
+    const style = opts.hatStyle ?? (opts.hat ? 'fedora' : 'none');
+    this.model = new CharacterModel(key, { hat: style !== 'none', hatStyle: style, hatColor: opts.hatColor, castShadow: opts.shadow !== false, variant: opts.variant });
+    if (opts.tint) for (const [k, v] of Object.entries(opts.tint)) this.model.setColor(k, v, opts.emissiveLift);
     this.pos.copy(pos);
     this.model.root.position.copy(pos);
     scene.add(this.model.root);

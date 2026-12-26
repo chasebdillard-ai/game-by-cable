@@ -181,8 +181,12 @@ export function decorateCity(city: CityData, quality: number) {
   // ---------- 5. Building Foundation Plinths & 1954 Rooftop TV Antennas ----------
   const plinth = new Batch(2);
   const antPts: THREE.Vector3[] = [];
+  const isHollowRect = (r: { x0: number; x1: number; z0: number; z1: number }) =>
+    city.interiors.some((it) => it.origin.x >= r.x0 - 0.6 && it.origin.x <= r.x1 + 0.6 && it.origin.z >= r.z0 - 0.6 && it.origin.z <= r.z1 + 0.6);
   for (const r of city.buildingRects) {
-    plinth.aabb(r.x0 - 0.05, 0.14, r.z0 - 0.05, r.x1 + 0.05, 0.55, r.z1 + 0.05, new THREE.Color(0.28, 0.27, 0.25), 'ny');
+    if (!isHollowRect(r)) {
+      plinth.aabb(r.x0 - 0.05, 0.14, r.z0 - 0.05, r.x1 + 0.05, 0.55, r.z1 + 0.05, new THREE.Color(0.28, 0.27, 0.25), 'ny');
+    }
     if (R.chance(0.42)) {
       antPts.push(new THREE.Vector3((r.x0 + r.x1) * 0.5 + R.range(-2, 2), 14.4 + R.int(0, 2) * 3.4, (r.z0 + r.z1) * 0.5 + R.range(-2, 2)));
     }

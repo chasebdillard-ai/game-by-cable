@@ -12,7 +12,7 @@ import { CameraRig } from './cameraRig';
 import { Vehicle } from './vehicle';
 import { PAINTS, loadCars, pickSpawnType, LEGACY, SPECS, type CarType } from './carModel';
 import { NPC, groundHeight } from './npc';
-import { loadCharacters, CharacterModel, CHAR_KEYS, type CharKey } from './characters';
+import { loadCharacters, CharacterModel, CHAR_KEYS, HAT_COLORS, MALE_SUIT_PALETTE, type CharKey, type HatStyle } from './characters';
 import { Particles, softTex } from './particles';
 import { driveLoop, drivePursuit } from './traffic';
 import { LocalSaveProvider, type SaveData, type SaveProvider } from './save';
@@ -108,6 +108,8 @@ export class Game {
   private smgShots?: number;
   private tonicT = 0;
   private breathT = 0;
+  private wiperAudioT = 0;
+  private foghornT = 14;
   private stepRight = false;
   private alleyDealers: THREE.Vector3[] = [];
   private camToggleCd = 0;
@@ -312,7 +314,7 @@ export class Game {
     if (type !== 'patrol' && type !== 'taxi') v.condition = this.R.range(35, 100);
     v.onDoorSlam = () => this.audio.carDoor(false);
     v.onBreakdown = (veh, what) => { if (veh !== this.car) return; const msg: Record<string, string> = { flat: 'Flat tire! She pulls to one side — Valli Motors can fix it', overheat: 'Engine overheating — steam everywhere. Let her cool down', stall: 'The engine stalled', seize: 'The engine is shot' }; this.hud.showToast(msg[what] || what, 2.5); if (what === 'stall' || what === 'overheat') this.audio.punch(false); };
-    v.onImpact = (veh, dv) => { if (veh === this.car) { this.audio.crash(dv / 15); this.cam.addShake(Math.min(1, dv / 12)); } else if (veh.pos.distanceTo(this.cam.camera.position) < 40) this.audio.crash(dv / 25); if (veh.police && this.car && veh.pos.distanceTo(this.car.pos) < 7 && dv > 4) this.addHeat(1, 'Ramming a police car', true); };
+    v.onImpact = (veh, dv) => { if (veh === this.car) { this.audio.crash(dv / 15); this.cam.addShake(Math.min(1, dv / 12)); this.input.rumble(Math.min(1, dv / 12), Math.min(0.8, dv / 16), Math.min(340, 80 + dv * 16)); } else if (veh.pos.distanceTo(this.cam.camera.position) < 40) this.audio.crash(dv / 25); if (veh.police && this.car && veh.pos.distanceTo(this.car.pos) < 7 && dv > 4) this.addHeat(1, 'Ramming a police car', true); };
     v.onExplode = (veh) => this.explosion(veh.pos);
     this.vehicles.push(v);
     return v;
@@ -351,14 +353,17 @@ export class Game {
       const v = this.spawnVehicle(pickSpawnType(this.R.next), p, Math.atan2(dir.x, dir.z), undefined, this.R.range(0.5, 1));
       v.condition = 100;
       v.driver = 'ai'; v.traffic = { loop, idx: (idx + 1) % loop.length };
-      this.seatOccupant(v, this.R.pick(['Suit_Male', 'Casual_Male', 'OldClassy_Male', 'Worker_Male'] as CharKey[]), 1, 'driver', this.R.chance(0.65));
+      this.seatOccupant(v, this.R.pick(['Casual_Male', 'Worker_Male', 'Casual2_Female', 'OldClassy_Male', 'Suit_Male'] as CharKey[]), 1, 'driver', this.R.chance(0.28));
       spawned++;
     }
   }
   /** Seat a real Rocketbox character inside a vehicle (replaces the old capsule dummy!). */
   seatOccupant(v: Vehicle, key: CharKey, side: 1 | -1 = 1, slot: 'driver' | 'passenger' = 'driver', hat = true): THREE.Object3D {
     this.removeOccupant(v, slot);
-    const m = new CharacterModel(key, { hat, castShadow: false });
+    const hatStyle: HatStyle = !hat || !key.includes('Male') || v.police ? 'none' : this.R.pick(['flatcap', 'panama', 'fedora'] as Exclude<HatStyle, 'none'>[]);
+    const hatColor = hatStyle !== 'none' ? this.R.pick(HAT_COLORS[hatStyle]) : undefined;
+    const m = new CharacterModel(key, { hat: hatStyle !== 'none', hatStyle, hatColor, castShadow: false });
+    if (key.includes('Male') && !v.police && this.R.chance(0.75)) m.setColor('Black', this.R.pick(MALE_SUIT_PALETTE), 0.06);
     m.play('Sit', 0);
     m.update(0.1);
     const cab = v.model.cabin;
@@ -396,15 +401,25 @@ export class Game {
       [new THREE.Vector3(-25, 0.15, -186), new THREE.Vector3(15, 0.15, -186), new THREE.Vector3(15, 0.15, -195), new THREE.Vector3(-25, 0.15, -195)],
       [new THREE.Vector3(-18, 0.15, 11), new THREE.Vector3(8, 0.15, 11), new THREE.Vector3(8, 0.15, 27), new THREE.Vector3(-18, 0.15, 27)],
     ];
-    const keys: CharKey[] = ['OldClassy_Male', 'Worker_Male', 'Casual_Male', 'Suit_Female', 'OldClassy_Female', 'Casual2_Female', 'Suit_Male'];
+    // Weighted toward authentic casual/worker/female citizens so the city isn't a sea of dark business suits
+    const keys: CharKey[] = ['Casual_Male', 'Worker_Male', 'Casual2_Female', 'OldClassy_Male', 'Suit_Female', 'Worker_Male', 'Casual_Male', 'OldClassy_Female', 'Suit_Male'];
+    const pickHat = (k: CharKey): { hatStyle: HatStyle; hatColor?: number } => {
+      if (!k.includes('Male')) return { hatStyle: 'none' };
+      const r = this.R.next();
+      if (r < 0.70) return { hatStyle: 'none' };
+      const st: Exclude<HatStyle, 'none'> = r < 0.83 ? 'flatcap' : r < 0.91 ? 'panama' : 'fedora';
+      return { hatStyle: st, hatColor: this.R.pick(HAT_COLORS[st]) };
+    };
     for (let i = 0; i < n; i++) {
       const loop = loops[i % loops.length];
       const idx = Math.floor(this.R.next() * loop.length);
       const a = loop[idx], b = loop[(idx + 1) % loop.length];
       const p = a.clone().lerp(b, this.R.next());
       const k = keys[i % keys.length];
-      const npc = new NPC(this.scene, k, p, { hat: k.includes('Male') && this.R.chance(0.6), shadow: this.tier >= 2, tint: k === 'Suit_Male' ? { Black: this.R.pick([0x3a3530, 0x23262e, 0x4a3f33, 0x5c362c, 0x2d4234]) } : undefined });
-      npc.walkSpeed = this.R.range(1.1, 1.6);
+      const hs = pickHat(k);
+      const tint = k.includes('Male') && this.R.chance(0.75) ? { Black: this.R.pick(MALE_SUIT_PALETTE) } : undefined;
+      const npc = new NPC(this.scene, k, p, { hat: hs.hatStyle !== 'none', hatStyle: hs.hatStyle, hatColor: hs.hatColor, shadow: this.tier >= 2, tint, emissiveLift: k === 'Suit_Male' ? 0.08 : 0.04 });
+      npc.walkSpeed = this.R.range(1.05, 1.58);
       npc.setPath(loop, (idx + 1) % loop.length, 1);
       if (this.R.chance(0.5)) { npc.pathDir = -1; npc.pathIdx = idx; }
       this.peds.push(npc);
@@ -775,20 +790,36 @@ export class Game {
       if (s.name === 'Alley dealer') s.model.root.visible = isNight;
       if (s.model.root.visible) s.update(dt, pp, this.city.buildingRects, this.player.blocking, this.signals);
     }
-    // Cold-weather breath vapor puffs for Renzo & nearby pedestrians
-    if (cold && this.interiors.indoor < 0.3) {
+    // Cold-weather / crisp-night breath vapor puffs for Renzo & nearby pedestrians
+    if ((cold || this.env.night > 0.65) && this.interiors.indoor < 0.3) {
       this.breathT -= dt;
       if (this.breathT <= 0) {
-        this.breathT = 2.6;
+        this.breathT = cold ? 2.2 : 3.4;
         const emitBreath = (pos: THREE.Vector3, yaw: number) => {
           const mp = pos.clone().add(new THREE.Vector3(Math.sin(yaw) * 0.16, 1.54, Math.cos(yaw) * 0.16));
           const mv = new THREE.Vector3(Math.sin(yaw) * 0.35, 0.25, Math.cos(yaw) * 0.35);
-          this.smoke.emit(mp, mv, 0.9, 0.08, 0.26, 0xf0f4f8, 0.22);
+          this.smoke.emit(mp, mv, 0.9, 0.08, 0.26, 0xf0f4f8, cold ? 0.22 : 0.13);
         };
         if (!this.car && !this.player.dead) emitBreath(this.player.pos, this.player.yaw);
         for (const p of this.peds) {
           if (p.mode !== 'down' && p.pos.distanceToSquared(pp) < 16 * 16 && Math.random() < 0.45) emitBreath(p.pos, p.yaw);
         }
+      }
+    }
+    // Subtle windshield wiper rubber sweep in rain/snow when driving inside a car
+    if (this.car && precip > 0.15) {
+      this.wiperAudioT -= dt;
+      if (this.wiperAudioT <= 0) {
+        this.wiperAudioT = Math.max(0.55, 1.35 - precip * 0.62);
+        this.audio.wiperTick();
+      }
+    }
+    // Occasional distant coastal freighter foghorn along Porto Vero harbor
+    if (this.focus.z > 82 && this.interiors.indoor < 0.5) {
+      this.foghornT -= dt;
+      if (this.foghornT <= 0) {
+        this.foghornT = 28 + Math.random() * 24;
+        this.audio.foghorn(this.weather.cur.fog > 0.008 ? 0.24 : 0.14);
       }
     }
     // physics
@@ -1028,14 +1059,19 @@ export class Game {
       }
     }
   }
-  /** What the ground under a point is made of, for footsteps (rooms by floor, the pier is planks, streets are setts). */
+  /** What the ground under a point is made of, for footsteps (rooms, piers, park grass, beach sand, wharf gravel, cobble, asphalt). */
   surfaceAt(p: THREE.Vector3): Surface {
     const room = this.interiors.current;
     if (room) return ['precinct', 'clothing', 'club', 'apartment', 'home', 'church', 'cinema', 'dealer', 'gunshop'].includes(room.spec.kind) ? 'wood' : 'tile';
+    const pc = this.city.expanded?.parkCenter;
+    if (pc && Math.hypot(p.x - pc.x, p.z - pc.z) < 34) return 'grass';
+    if (p.x >= 250 && p.z >= 106 && p.z <= 165) return 'dirt';
+    if (((p.x >= 160 && p.x <= 172) || (p.x >= 215 && p.x <= 227)) && p.z >= 115 && p.z <= 195) return 'wood';
+    if (p.x >= 168 && p.z >= 70 && p.z <= 129) return 'gravel';
     for (const r of this.city.mapRects) {
       if (p.x < r.x0 || p.x > r.x1 || p.z < r.z0 || p.z > r.z1) continue;
       if (r.kind === 'pier') return 'wood';
-      if (r.kind === 'road') return 'cobble';
+      if (r.kind === 'piazza' || r.kind === 'road') return 'cobble';
     }
     return 'asphalt';
   }
@@ -1164,7 +1200,11 @@ export class Game {
       }
     }
     this.audio.punch(hitAny);
-    if (hitAny) this.cam.addShake(this.weapon === 'bat' ? 0.28 : this.weapon === 'knife' ? 0.20 : this.weapon === 'knuckles' ? 0.22 : 0.16);
+    if (hitAny) {
+      const s = this.weapon === 'bat' ? 0.28 : this.weapon === 'knife' ? 0.20 : this.weapon === 'knuckles' ? 0.22 : 0.16;
+      this.cam.addShake(s);
+      this.input.rumble(this.weapon === 'bat' ? 0.72 : 0.45, 0.3, this.weapon === 'bat' ? 140 : 95);
+    }
   }
 
   explosion(p: THREE.Vector3) {
@@ -1173,6 +1213,7 @@ export class Game {
     for (let i = 0; i < 40; i++) this.fire.emit(p.clone().add(new THREE.Vector3(0, 1, 0)), new THREE.Vector3((Math.random() - 0.5) * 8, Math.random() * 7, (Math.random() - 0.5) * 8), 0.9, 1.6, 1.5, 0xff8a30, 1);
     for (let i = 0; i < 30; i++) this.smoke.emit(p.clone().add(new THREE.Vector3(0, 1.5, 0)), new THREE.Vector3((Math.random() - 0.5) * 3, 2 + Math.random() * 3, (Math.random() - 0.5) * 3), 4, 2, 2.5, 0x1a1a1a, 0.8);
     const d = this.player.pos.distanceTo(p);
+    if (d < 16) this.input.rumble(Math.min(1, (16 - d) / 12), Math.min(0.9, (16 - d) / 16), 380);
     if (d < 8) { this.player.damage((8 - d) * 12); this.cam.addShake(1); }
     for (const v of this.vehicles) { const dv = v.pos.distanceTo(p); if (dv > 0.5 && dv < 6) { v.applyDamage((6 - dv) * 12); const push = v.pos.clone().sub(p).normalize().multiplyScalar(3000); v.body.applyImpulse({ x: push.x, y: 2000, z: push.z }, true); } }
     for (const n of this.peds) if (n.pos.distanceTo(p) < 7) n.knockDown(n.pos.clone().sub(p).setY(0).normalize(), 5); else if (n.pos.distanceTo(p) < 40) n.flee(p, 8);
@@ -1268,6 +1309,7 @@ export class Game {
     this.audio.gunshot(0, w);
     this.player.model.recoil = 1.0;
     this.cam.addShake(w === 'shotgun' ? 0.36 : w === 'tommy' ? 0.08 : 0.16);
+    this.input.rumble(w === 'shotgun' ? 0.85 : w === 'tommy' ? 0.28 : 0.52, w === 'shotgun' ? 0.6 : 0.25, w === 'shotgun' ? 160 : w === 'tommy' ? 60 : 95);
     const pellets = w === 'shotgun' ? 7 : 1;
     const spread = w === 'shotgun' ? 0.075 : w === 'tommy' ? 0.032 : 0.008;
     const fallbackMuz = this.player.pos.clone().add(new THREE.Vector3(Math.sin(this.player.yaw) * 0.65, 1.38, Math.cos(this.player.yaw) * 0.65));

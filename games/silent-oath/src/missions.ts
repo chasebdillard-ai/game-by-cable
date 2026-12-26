@@ -3,7 +3,7 @@ import type { Game } from './game';
 import type { Vehicle } from './vehicle';
 import { NPC, groundHeight } from './npc';
 import type { Blip } from './ui';
-import { CAST_VARIANTS, type CharKey } from './characters';
+import { CAST_LOOKS, HAT_COLORS, MALE_SUIT_PALETTE, type CharKey, type HatStyle } from './characters';
 import { actorFromNPC } from './cutscene';
 
 // Act I missions 1-3 with in-engine cinemascope cutscenes, lip-synced character blocking,
@@ -58,6 +58,9 @@ export class Missions {
       { id: 'whoseGarage', title: 'Whose Garage?', giver: 'Gino Valli', letter: 'G', start: () => P.garage.pos, requires: 'lastCallAlabaster', reward: 750 },
       { id: 'kissTheRing', title: 'Kiss the Ring', giver: 'Don Aurelio Brancati', letter: 'B', start: () => P.club.pos, requires: 'whoseGarage', reward: 1500 },
       { id: 'ironAndAsphalt', title: 'Iron and Asphalt', giver: 'Gino Valli', letter: 'G', start: () => new THREE.Vector3(194, 0, 108), requires: 'kissTheRing', reward: 900 },
+      { id: 'docksideManifest', title: 'The Midnight Manifest', giver: 'Tavi Russo', letter: 'T', start: () => new THREE.Vector3(166, 0, 124), requires: 'ironAndAsphalt', reward: 1200 },
+      { id: 'harborRun', title: 'Run the Channel', giver: 'Nino', letter: 'N', start: () => new THREE.Vector3(222, 0.35, 146), requires: 'docksideManifest', reward: 1400 },
+      { id: 'theSyndicateOath', title: 'Porto Vero Rising', giver: 'Don Aurelio Brancati', letter: 'B', start: () => P.church.pos, requires: 'harborRun', reward: 2500 },
     ];
     for (let i = 0; i < this.defs.length; i++) this.startMarkers.push(new Marker(g.scene, 0x7fd0ff, 1.0, 2.2));
   }
@@ -95,6 +98,8 @@ export class Missions {
     this.extras = [];
     this.target = null; this.timerOn = false;
     this.g.hud.clearDialog();
+    const bn = document.getElementById('banner');
+    if (bn) bn.classList.remove('show');
   }
 
   start(id: string) {
@@ -169,7 +174,17 @@ export class Missions {
   private say(lines: [string, string][]) { for (const [w, t] of lines) this.g.hud.say(w, t); }
   private timeStr() { const s = Math.max(0, Math.ceil(this.timer)); return `${Math.floor(s / 60)}:${(s % 60).toString().padStart(2, '0')}`; }
   private story(key: CharKey, pos: THREE.Vector3, name: string, tint?: Record<string, number>, hat = true) {
-    const n = new NPC(this.g.scene, key, pos, { hat, tint, variant: CAST_VARIANTS[name] });
+    const look = CAST_LOOKS[name];
+    const hatStyle: HatStyle = look ? look.hatStyle : (hat ? 'fedora' : 'none');
+    const finalTint = look?.suitTint ? { ...tint, Black: look.suitTint } : tint;
+    const n = new NPC(this.g.scene, key, pos, {
+      hat: hatStyle !== 'none',
+      hatStyle,
+      hatColor: look?.hatColor,
+      tint: finalTint,
+      variant: look?.variant,
+      emissiveLift: look?.emissiveLift ?? 0.06,
+    });
     n.role = 'story'; n.name = name; n.health = 9999;
     this.npcs.push(n); this.g.story.push(n);
     return n;
@@ -654,7 +669,12 @@ export class Missions {
 
   // Helper to spawn an armed enemy hooked into Game.npcShoot
   private enemy(key: CharKey, pos: THREE.Vector3, name: string, hp = 60, gun: 'none' | 'revolver' | 'shotgun' | 'tommy' = 'none', tint = 0x2c362e) {
-    const e = new NPC(this.g.scene, key, pos, { hat: true, tint: { Black: tint, Shirt: 0x6a645a } });
+    const pick = Math.random();
+    const hatStyle: HatStyle = pick < 0.45 ? 'none' : pick < 0.78 ? 'flatcap' : 'fedora';
+    const hcPool = hatStyle !== 'none' ? HAT_COLORS[hatStyle] : [];
+    const hatColor = hcPool.length ? hcPool[Math.floor(Math.random() * hcPool.length)] : undefined;
+    const suitTint = Math.random() < 0.45 ? MALE_SUIT_PALETTE[Math.floor(Math.random() * MALE_SUIT_PALETTE.length)] : tint;
+    const e = new NPC(this.g.scene, key, pos, { hat: hatStyle !== 'none', hatStyle, hatColor, tint: { Black: suitTint, Shirt: 0x6a645a }, emissiveLift: 0.08 });
     e.role = 'enemy'; e.name = name; e.health = e.maxHealth = hp; e.mode = 'idle';
     e.onAttack = (_n, dmg) => { const dealt = this.g.player.damage(dmg, e.pos); this.g.audio.punch(dealt > 0); if (dealt) this.g.cam.addShake(0.22); };
     e.onShoot = (n, orig, tgt, w) => this.g.npcShoot(n, orig, tgt, w);
@@ -1398,6 +1418,237 @@ export class Missions {
     }
   }
 
+  // ======== Mission 14 (Act II): The Midnight Manifest ========
+  private docksideManifest(ev: string) {
+    const a = this.active!, g = this.g, P = g.city.pois;
+    const dock = new THREE.Vector3(166, 0, 126);
+    const ledgerSpot = new THREE.Vector3(166, 0.55, 132);
+    if (ev === 'init') {
+      const tavi = this.story('Worker_Male', new THREE.Vector3(163.8, 0, 121.5), 'Tavi', undefined, true);
+      const gino = this.story('Casual_Male', new THREE.Vector3(166.2, 0, 122.0), 'Gino', undefined, false);
+      const ledger = new THREE.Mesh(
+        new THREE.BoxGeometry(0.65, 0.42, 0.48),
+        new THREE.MeshStandardMaterial({ color: 0x6b4528, roughness: 0.72, emissive: 0xd9a846, emissiveIntensity: 0.35 }),
+      );
+      ledger.position.copy(ledgerSpot);
+      g.scene.add(ledger); this.extras.push(ledger);
+
+      const guards = [
+        this.enemy('Worker_Male', new THREE.Vector3(161.5, 0, 128.5), 'Ferrante dockhand', 65, 'revolver', 0x3b4d3e),
+        this.enemy('Suit_Male', new THREE.Vector3(169.5, 0, 130.0), 'Ferrante enforcer', 75, 'shotgun', 0x2c3c34),
+        this.enemy('Worker_Male', new THREE.Vector3(165.5, 0, 136.5), 'Ferrante lookout', 65, 'revolver', 0x4b4236),
+        this.enemy('Suit_Male', new THREE.Vector3(171.0, 0, 135.5), 'Ferrante lieutenant', 85, 'tommy', 0x222c2a),
+      ];
+      guards.forEach((e) => { e.mode = 'idle'; });
+      a.data = { ledger, guards, gotLedger: false };
+      a.data.ctx = (p: THREE.Vector3) => {
+        if (a.step === 0 && !a.data.gotLedger && p.distanceTo(ledgerSpot) < 3.4) {
+          return {
+            label: 'Seize Ferrante shipping manifest',
+            act: () => {
+              a.data.gotLedger = true;
+              a.step = 1;
+              ledger.visible = false;
+              g.audio.cash();
+              g.addHeat(1, 'Stolen shipping manifest', false);
+              this.target = P.garage.pos;
+              this.objective = 'Deliver the shipping manifest to Valli Motors';
+              g.hud.showToast('Manifest recovered — lose the heat and return to Valli Motors', 3.2);
+            },
+          };
+        }
+        return null;
+      };
+      this.target = ledgerSpot;
+      this.objective = 'Clear or bypass Pier 10 guards & seize Ferrante\'s shipping manifest';
+      g.cutscene.play({
+        id: 'docksideManifest_intro',
+        actors: { renzo: g.playerActor(), tavi: actorFromNPC(tavi), gino: actorFromNPC(gino) },
+        shots: [
+          {
+            duration: 3.8,
+            camFrom: [179, 10.5, 148],
+            camTo: [170, 5.2, 136],
+            lookFrom: [166, 1.4, 126],
+            fov: 46, fovTo: 40, ease: 'smooth', handheld: 0.012,
+            titleCard: { kicker: 'ACT II · PIER 10 WAREHOUSE', title: 'THE MIDNIGHT MANIFEST', sub: 'Porto Vero Docks' },
+            actors: {
+              renzo: { pos: [164.8, 0, 124.2], yaw: 0.3, anim: 'Idle' },
+              tavi: { pos: [163.8, 0, 121.5], yaw: 0.2, anim: 'Talk' },
+              gino: { pos: [166.2, 0, 122.0], yaw: -0.25, anim: 'Listen' },
+            },
+          },
+          {
+            duration: 4.4,
+            camFrom: [162.4, 1.65, 124.6], camTo: [163.1, 1.60, 124.1],
+            lookFrom: [163.8, 1.50, 121.5], fov: 36, handheld: 0.014,
+            line: { who: 'Tavi', text: 'Every bribe, every crate off the freighter — Ferrante locked the whole ledger in that Pier 10 lockbox.', actor: 'tavi' },
+            actors: { tavi: { pos: [163.8, 0, 121.5], yaw: 0.2, anim: 'Talk' }, renzo: { pos: [164.8, 0, 124.2], yaw: Math.PI, anim: 'Listen' } },
+          },
+          {
+            duration: 3.6,
+            camFrom: [167.8, 1.62, 124.8], lookFrom: [166.2, 1.52, 122.0], fov: 36, handheld: 0.012,
+            line: { who: 'Gino', text: 'Get it back to Valli Motors in one piece. Don Aurelio wants names, not headlines.', actor: 'gino' },
+            actors: { gino: { pos: [166.2, 0, 122.0], yaw: -0.25, anim: 'Talk' } },
+          },
+        ],
+        endRenzo: { pos: [164.8, 0, 124.2], yaw: 0.1, camYaw: Math.PI, camPitch: -0.06 },
+        onDone: () => {
+          guards.forEach((e) => { e.mode = 'fight'; });
+          g.hud.showBanner('THE MIDNIGHT MANIFEST', 'Tavi Russo · Pier 10', 2.4);
+        },
+      });
+      return;
+    }
+    if (a.step === 1 && g.focus.distanceTo(P.garage.pos) < 8.5) {
+      this.complete();
+    }
+    void dock;
+  }
+
+  // ======== Mission 15 (Act II): Run the Channel ========
+  private harborRun(ev: string) {
+    const a = this.active!, g = this.g;
+    const buoys = [
+      new THREE.Vector3(212, 0.2, 178),
+      new THREE.Vector3(260, 0.2, 224),
+      new THREE.Vector3(315, 0.2, 198),
+      new THREE.Vector3(236, 0.2, 152),
+    ];
+    if (ev === 'init') {
+      const nino = this.story('Suit_Male', new THREE.Vector3(220.5, 0.35, 145.5), 'Nino', undefined, true);
+      const ringGeo = new THREE.TorusGeometry(2.6, 0.22, 8, 24); ringGeo.rotateX(Math.PI / 2);
+      const ringMat = new THREE.MeshStandardMaterial({ color: 0xf2b844, emissive: 0xffa624, emissiveIntensity: 1.4 });
+      const rings = buoys.map((bp) => {
+        const m = new THREE.Mesh(ringGeo, ringMat);
+        m.position.set(bp.x, -0.9, bp.z);
+        g.scene.add(m); this.extras.push(m);
+        return m;
+      });
+      a.data = { rings, idx: 0 };
+      this.target = buoys[0];
+      this.objective = 'Board a boat at Pier 11 Marina & hit channel buoy 1/4';
+      g.cutscene.play({
+        id: 'harborRun_intro',
+        actors: { renzo: g.playerActor(), nino: actorFromNPC(nino) },
+        shots: [
+          {
+            duration: 3.8,
+            camFrom: [236, 9.5, 174], camTo: [228, 4.2, 156],
+            lookFrom: [220, 1.2, 146], fov: 46, fovTo: 40, ease: 'smooth', handheld: 0.012,
+            titleCard: { kicker: 'ACT II · PIER 11 MARINA', title: 'RUN THE CHANNEL', sub: 'Harbor Runabout Operation' },
+            actors: {
+              nino: { pos: [220.5, 0.35, 145.5], yaw: 0.4, anim: 'Talk' },
+              renzo: { pos: [222.2, 0.35, 147.2], yaw: -2.4, anim: 'Listen' },
+            },
+          },
+          {
+            duration: 4.5,
+            camFrom: [224.2, 1.65, 148.6], lookFrom: [220.5, 1.48, 145.5], fov: 36, handheld: 0.014,
+            line: { who: 'Nino', text: 'A freighter dropped four waterproof satchels off the Lighthouse channel. Take the runabout, sweep the buoys, and bring them back dry.', actor: 'nino' },
+            actors: { nino: { pos: [220.5, 0.35, 145.5], yaw: 0.4, anim: 'Talk' } },
+          },
+        ],
+        endRenzo: { pos: [222.2, 0.35, 147.2], yaw: 0.2, camYaw: Math.PI, camPitch: -0.06 },
+        onDone: () => g.hud.showBanner('RUN THE CHANNEL', 'Nino · Pier 11 Marina', 2.4),
+      });
+      return;
+    }
+    const idx: number = a.data.idx;
+    const rings: THREE.Mesh[] = a.data.rings;
+    const tgt = buoys[idx];
+    if (tgt && g.focus.distanceTo(tgt) < 15.5) {
+      rings[idx].visible = false;
+      g.audio.cash();
+      a.data.idx++;
+      if (a.data.idx >= buoys.length) {
+        this.complete();
+        return;
+      }
+      this.target = buoys[a.data.idx];
+      this.objective = `Pilot through channel buoy ${a.data.idx + 1}/${buoys.length} past the Lighthouse`;
+      g.hud.showToast(`Satchel ${a.data.idx}/${buoys.length} secured!`, 1.8);
+    }
+  }
+
+  // ======== Mission 16 (Act II Finale): Porto Vero Rising ========
+  private theSyndicateOath(ev: string) {
+    const a = this.active!, g = this.g, P = g.city.pois;
+    const cx = P.church.pos.x, cz = P.church.pos.z, cy = groundHeight(cx, cz);
+    if (ev === 'init') {
+      const don = this.story('OldClassy_Male', new THREE.Vector3(cx, cy, cz), 'Don Aurelio', undefined, false);
+      const fausto = this.story('OldClassy_Male', new THREE.Vector3(cx - 1.7, cy, cz + 0.8), 'Fausto', undefined, true);
+      const rosa = this.story('OldClassy_Female', new THREE.Vector3(cx + 1.7, cy, cz + 0.7), 'Rosa', undefined, false);
+      const ferrante = this.enemy('Suit_Male', new THREE.Vector3(46, 0, 118), 'Vittorio Ferrante', 150, 'tommy', 0x2c4738);
+      const crew = [
+        this.enemy('Worker_Male', new THREE.Vector3(34, 0, 116), 'Ferrante guard', 75, 'shotgun', 0x3b4d3e),
+        this.enemy('Suit_Male', new THREE.Vector3(38, 0, 120), 'Ferrante guard', 75, 'revolver', 0x2c4738),
+        this.enemy('Worker_Male', new THREE.Vector3(42, 0, 116), 'Ferrante soldier', 80, 'revolver', 0x454a3d),
+        this.enemy('Suit_Male', new THREE.Vector3(49, 0, 120), 'Ferrante capo', 95, 'shotgun', 0x22382b),
+        ferrante,
+      ];
+      crew.forEach((e) => { e.mode = 'fight'; });
+      a.data = { crew, ferrante };
+      this.target = ferrante.pos;
+      this.objective = 'Defeat Capo Vittorio Ferrante & his Pier Row crew (0/5)';
+      g.cutscene.play({
+        id: 'syndicateOath_intro',
+        actors: { renzo: g.playerActor(), don: actorFromNPC(don), fausto: actorFromNPC(fausto), rosa: actorFromNPC(rosa) },
+        shots: [
+          {
+            duration: 4.0,
+            camFrom: [cx - 5.5, cy + 3.4, cz + 7.2], camTo: [cx - 3.2, cy + 2.0, cz + 4.4],
+            lookFrom: [cx, cy + 1.5, cz], fov: 44, fovTo: 38, ease: 'smooth', handheld: 0.012,
+            titleCard: { kicker: 'ACT II FINALE · SANTA LUCELLA', title: 'PORTO VERO RISING', sub: 'Claim the Waterfront' },
+            actors: {
+              don: { pos: [cx, cy, cz], yaw: 0, anim: 'Talk' },
+              fausto: { pos: [cx - 1.7, cy, cz + 0.8], yaw: 0.3, anim: 'Listen' },
+              rosa: { pos: [cx + 1.7, cy, cz + 0.7], yaw: -0.35, anim: 'Listen' },
+              renzo: { pos: [cx - 0.2, cy, cz + 1.15], yaw: Math.PI, anim: 'Listen' },
+            },
+          },
+          {
+            duration: 4.8,
+            camFrom: [cx - 2.3, cy + 1.62, cz + 3.0], lookFrom: [cx, cy + 1.52, cz], fov: 35, handheld: 0.014,
+            line: { who: 'Don Aurelio', text: 'The manifest is out and the channel belongs to us. Only Vittorio Ferrante stands between Porto Vero and peace.', actor: 'don' },
+            actors: { don: { pos: [cx, cy, cz], yaw: 0, anim: 'Talk' } },
+          },
+          {
+            duration: 3.4,
+            camFrom: [cx - 3.1, cy + 1.60, cz + 2.6], lookFrom: [cx - 1.7, cy + 1.52, cz + 0.8], fov: 35,
+            line: { who: 'Fausto', text: 'He barricaded himself along Pier Row. Finish it tonight, Renzo.', actor: 'fausto' },
+            actors: { fausto: { pos: [cx - 1.7, cy, cz + 0.8], yaw: 0.3, anim: 'Talk' } },
+          },
+        ],
+        endRenzo: { pos: [cx - 0.2, cy, cz + 1.2], yaw: 0, camYaw: Math.PI, camPitch: -0.06 },
+        onDone: () => g.hud.showBanner('PORTO VERO RISING', 'Act II Finale · Pier Row', 2.5),
+      });
+      return;
+    }
+    const crew = a.data.crew as NPC[];
+    const left = crew.filter((e) => e.mode !== 'down').length;
+    if (a.step === 0) {
+      this.objective = `Defeat Vittorio Ferrante & his Pier Row crew (${crew.length - left}/${crew.length})`;
+      if (left === 0) {
+        a.step = 1;
+        g.cutscene.play({
+          id: 'syndicateOath_finale',
+          actors: { renzo: g.playerActor() },
+          shots: [
+            {
+              duration: 5.5,
+              camFrom: [28, 12.5, 168], camTo: [-14, 16.5, 194],
+              lookFrom: [4, 3.5, 86], fov: 48, fovTo: 42, ease: 'smooth', handheld: 0.01,
+              titleCard: { kicker: 'SILENT OATH · PORTO VERO 1954', title: 'ACT II COMPLETE', sub: 'The Waterfront Remembers' },
+              line: { who: 'Renzo', text: 'My father built a garage on honest hands. Tonight, the harbor breathes again.' },
+            },
+          ],
+          onDone: () => this.complete(),
+        });
+      }
+    }
+  }
+
   onShot(origin: THREE.Vector3, dir: THREE.Vector3, maxD: number) {
     const a = this.active;
     if (a?.id === 'shootingGallery' && a.step === 0) {
@@ -1428,7 +1679,7 @@ export class Missions {
         // Physically pop Gino's passenger door open, seat him beside Renzo, and slam it shut!
         v.setDoor(-1, true);
         this.g.audio.carDoor(true);
-        this.g.seatOccupant(v, 'Casual_Male', -1, 'passenger', true);
+        this.g.seatOccupant(v, 'Casual_Male', -1, 'passenger', false);
         setTimeout(() => { v.setDoor(-1, false); this.g.audio.carDoor(false); }, 420);
         this.target = this.g.city.pois.garage.pos;
         this.objective = 'Drive Gino home to Valli Motors';

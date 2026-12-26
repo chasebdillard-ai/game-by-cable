@@ -3,7 +3,7 @@ import { pbr, plain, canvasTex } from './materials';
 import type { Game } from './game';
 import { NPC, groundHeight } from './npc';
 import type { Vehicle } from './vehicle';
-import { CAST_VARIANTS, type CharKey } from './characters';
+import { CAST_LOOKS, HAT_COLORS, MALE_SUIT_PALETTE, type CharKey, type HatStyle } from './characters';
 import { cloneAsset } from './fleetAssets';
 import type { Blip } from './ui';
 import { IS_PHONE } from './render';
@@ -90,8 +90,8 @@ export class LivingWorld {
 
     // Sparkling translucent water-droplet fountain spray arcs (zero spiky white cones!)
     const pc = exp.parkCenter;
-    const dropGeo = new THREE.SphereGeometry(0.06, 6, 5);
-    const jetMat = new THREE.MeshBasicMaterial({ color: 0xdff4ff, transparent: true, opacity: 0.62, depthWrite: false });
+    const dropGeo = new THREE.SphereGeometry(0.048, 6, 5);
+    const jetMat = new THREE.MeshBasicMaterial({ color: 0xebf8ff, transparent: true, opacity: 0.42, depthWrite: false });
     for (let i = 0; i < 16; i++) {
       const ang = (i / 16) * Math.PI * 2;
       const m = new THREE.Mesh(dropGeo, jetMat);
@@ -101,7 +101,7 @@ export class LivingWorld {
     }
     for (let i = 0; i < 8; i++) {
       const m = new THREE.Mesh(dropGeo, jetMat);
-      m.scale.setScalar(1.15);
+      m.scale.setScalar(1.05);
       m.position.set(pc.x, pc.y + 3.6, pc.z);
       g.scene.add(m);
       this.fountainJets.push({ mesh: m, phase: i * 0.125, ang: -1 });
@@ -113,26 +113,36 @@ export class LivingWorld {
     const exp = g.city.expanded;
     if (!exp) return;
     const pc = exp.parkCenter;
-    const keys: CharKey[] = ['OldClassy_Male', 'Suit_Male', 'Casual_Male', 'Suit_Female', 'OldClassy_Female', 'Casual2_Female'];
+    const keys: CharKey[] = ['Casual_Male', 'Worker_Male', 'Casual2_Female', 'Suit_Female', 'OldClassy_Female', 'OldClassy_Male', 'Suit_Male'];
+    const parkHat = (k: CharKey): { hatStyle: HatStyle; hatColor?: number } => {
+      if (!k.includes('Male')) return { hatStyle: 'none' };
+      const r = this.R.next();
+      if (r < 0.72) return { hatStyle: 'none' };
+      const st: Exclude<HatStyle, 'none'> = r < 0.85 ? 'panama' : r < 0.94 ? 'flatcap' : 'fedora';
+      return { hatStyle: st, hatColor: this.R.pick(HAT_COLORS[st]) };
+    };
+    const parkTint = (k: CharKey) => k.includes('Male') && this.R.chance(0.75) ? { Black: this.R.pick(MALE_SUIT_PALETTE) } : undefined;
 
-    // 1. Seated adults chatting & reading on City Park benches
+    // 1. Adults chatting & admiring the fountain beside City Park benches (clear of wooden slats!)
     for (let i = 0; i < exp.benchSpots.length; i++) {
       const bs = exp.benchSpots[i];
       if (bs.pos.distanceTo(pc) > 40) continue; // park benches
       const k1 = keys[i % keys.length];
       const fwd = new THREE.Vector3(Math.sin(bs.yaw), 0, Math.cos(bs.yaw));
       const side = new THREE.Vector3(Math.cos(bs.yaw), 0, -Math.sin(bs.yaw));
-      const p1 = bs.pos.clone().addScaledVector(fwd, 0.14).addScaledVector(side, -0.45);
-      const n1 = new NPC(g.scene, k1, p1, { hat: k1.includes('Male') && this.R.chance(0.55), shadow: g.tier >= 2 });
-      n1.floorY = bs.pos.y - 0.18; n1.yaw = bs.yaw; n1.idleYaw = bs.yaw; n1.mode = 'idle'; n1.model.play('Sit', 0);
+      const p1 = bs.pos.clone().addScaledVector(fwd, 0.92).addScaledVector(side, -1.35);
+      const h1 = parkHat(k1);
+      const n1 = new NPC(g.scene, k1, p1, { hat: h1.hatStyle !== 'none', hatStyle: h1.hatStyle, hatColor: h1.hatColor, tint: parkTint(k1), emissiveLift: 0.06, shadow: g.tier >= 2 });
+      n1.floorY = bs.pos.y; n1.yaw = bs.yaw + 0.35; n1.idleYaw = bs.yaw + 0.35; n1.mode = 'idle'; n1.model.play(i % 2 === 0 ? 'Talk' : 'Idle', 0);
       this.parkPeds.push(n1);
       g.peds.push(n1);
 
       if (!IS_PHONE) {
         const k2 = keys[(i + 3) % keys.length];
-        const p2 = bs.pos.clone().addScaledVector(fwd, 0.14).addScaledVector(side, 0.48);
-        const n2 = new NPC(g.scene, k2, p2, { hat: k2.includes('Male') && this.R.chance(0.45), shadow: false });
-        n2.floorY = bs.pos.y - 0.18; n2.yaw = bs.yaw; n2.idleYaw = bs.yaw; n2.mode = 'idle'; n2.model.play('Sit', 0);
+        const p2 = bs.pos.clone().addScaledVector(fwd, 1.05).addScaledVector(side, -0.58);
+        const h2 = parkHat(k2);
+        const n2 = new NPC(g.scene, k2, p2, { hat: h2.hatStyle !== 'none', hatStyle: h2.hatStyle, hatColor: h2.hatColor, tint: parkTint(k2), emissiveLift: 0.06, shadow: false });
+        n2.floorY = bs.pos.y; n2.yaw = bs.yaw - 1.2; n2.idleYaw = bs.yaw - 1.2; n2.mode = 'idle'; n2.model.play(i % 2 === 0 ? 'Listen' : 'Look', 0);
         this.parkPeds.push(n2);
         g.peds.push(n2);
       }
@@ -162,7 +172,8 @@ export class LivingWorld {
       const idx = i % loop.length;
       const jitter = new THREE.Vector3(this.R.range(-1.8, 1.8), 0, this.R.range(-1.8, 1.8));
       const p = loop[idx].clone().add(jitter);
-      const n = new NPC(g.scene, k, p, { hat: k.includes('Male') && this.R.chance(0.5), shadow: g.tier >= 2 && i < 6 });
+      const hp = parkHat(k);
+      const n = new NPC(g.scene, k, p, { hat: hp.hatStyle !== 'none', hatStyle: hp.hatStyle, hatColor: hp.hatColor, tint: parkTint(k), emissiveLift: 0.06, shadow: g.tier >= 2 && i < 6 });
       n.walkSpeed = this.R.range(0.85, 1.4);
       n.setPath(loop, (idx + 1) % loop.length, i % 2 === 0 ? 1 : -1);
       this.parkPeds.push(n);
@@ -244,7 +255,8 @@ export class LivingWorld {
     propG.add(mount, bracket, shade, lampBulb);
     g.scene.add(propG);
 
-    this.smugglerNpc = new NPC(g.scene, 'Suit_Male', sp.clone(), { hat: true, tint: { Black: 0x28211b }, variant: CAST_VARIANTS.Nino });
+    const nl = CAST_LOOKS.Nino;
+    this.smugglerNpc = new NPC(g.scene, 'Suit_Male', sp.clone(), { hat: true, hatStyle: nl.hatStyle, hatColor: nl.hatColor, tint: { Black: nl.suitTint! }, emissiveLift: nl.emissiveLift, variant: nl.variant });
     this.smugglerNpc.role = 'story'; this.smugglerNpc.name = 'Nino'; this.smugglerNpc.health = 9999;
     this.smugglerNpc.mode = 'idle'; this.smugglerNpc.idleYaw = -Math.PI / 2; this.smugglerNpc.yaw = -Math.PI / 2;
     g.story.push(this.smugglerNpc);

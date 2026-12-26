@@ -23,8 +23,16 @@ const POOLS: Record<CharKey, string[]> = {
   Suit_Female: ['Business_Female_01', 'Business_Female_03'],
   OldClassy_Female: ['Business_Female_03', 'Female_Adult_04'],
   Casual2_Female: ['Female_Adult_11', 'Female_Adult_09', 'Female_Adult_04'],
-  Cop: ['Pilot_Male_01'],
+  Cop: ['Police_Male_03'],
 };
+export type HatStyle = 'none' | 'fedora' | 'flatcap' | 'panama';
+export interface CastLook {
+  variant: string;
+  hatStyle: HatStyle;
+  hatColor?: number;
+  suitTint?: number;
+  emissiveLift?: number;
+}
 export const CAST_VARIANTS: Record<string, string> = {
   Renzo: 'Business_Male_01',
   Gino: 'Male_Adult_02',
@@ -35,6 +43,36 @@ export const CAST_VARIANTS: Record<string, string> = {
   Tavi: 'Male_Adult_14',
   Nino: 'Business_Male_04',
   Bookkeeper: 'Male_Adult_03',
+  'Vittorio Ferrante': 'Business_Male_02',
+};
+export const CAST_LOOKS: Record<string, CastLook> = {
+  Renzo: { variant: 'Business_Male_01', hatStyle: 'fedora', hatColor: 0x3a322c },
+  Gino: { variant: 'Male_Adult_02', hatStyle: 'none' },
+  Rosa: { variant: 'Business_Female_03', hatStyle: 'none' },
+  Fausto: { variant: 'Business_Male_03', hatStyle: 'fedora', hatColor: 0x5d646b, suitTint: 0x334766, emissiveLift: 0.08 },
+  'Don Aurelio': { variant: 'Male_Adult_03', hatStyle: 'none', suitTint: 0x3f4738, emissiveLift: 0.06 },
+  'Teddy Silk': { variant: 'Business_Male_05', hatStyle: 'none', suitTint: 0x7c202c, emissiveLift: 0.14 },
+  Tavi: { variant: 'Male_Adult_14', hatStyle: 'flatcap', hatColor: 0x5c4632, suitTint: 0x5a6b54, emissiveLift: 0.08 },
+  Nino: { variant: 'Business_Male_04', hatStyle: 'flatcap', hatColor: 0x3b4032, suitTint: 0x6b5239, emissiveLift: 0.10 },
+  Bookkeeper: { variant: 'Male_Adult_03', hatStyle: 'panama', hatColor: 0xd8cba8, suitTint: 0x7a654a, emissiveLift: 0.10 },
+  'Vittorio Ferrante': { variant: 'Business_Male_02', hatStyle: 'fedora', hatColor: 0x262220, suitTint: 0x2c4738, emissiveLift: 0.10 },
+};
+export const MALE_SUIT_PALETTE = [
+  0x6b5842, // camel tweed
+  0x3b4f6b, // slate navy
+  0x4b5c42, // olive gabardine
+  0x6e2b30, // oxblood burgundy
+  0x8a7456, // warm tan wool
+  0x4c4c52, // mid charcoal grey
+  0x9a8d74, // summer linen sand
+  0x3e5958, // coastal teal-grey
+  0x6b4b38, // espresso brown
+  0x595344, // moss taupe
+];
+export const HAT_COLORS: Record<Exclude<HatStyle, 'none'>, number[]> = {
+  fedora: [0x3d352e, 0x5c5349, 0x6b563f, 0x3d4854, 0x454a3d, 0x736c62],
+  flatcap: [0x4f4030, 0x3b4636, 0x3a4352, 0x5c5448, 0x664d36, 0x423a36],
+  panama: [0xdfd3b4, 0xd4c59f, 0xcab88e],
 };
 const FEMALE = (k: CharKey) => k.includes('Female');
 const BASE = import.meta.env.BASE_URL + 'people/';
@@ -76,7 +114,18 @@ function makeMats(name: string): Record<string, THREE.Material> {
     metalness: 0,
   });
   opacity.emissiveNode = materialEmissive.add(materialColor.rgb.mul(vec3(0.015, 0.012, 0.010)));
-  return { body, head, opacity };
+  const out: Record<string, THREE.Material> = { body, head, opacity };
+  if (name === 'Police_Male_03') {
+    out.equipment = new THREE.MeshStandardNodeMaterial({
+      name: 'equipment',
+      map: tex(`${d}equipment_color.webp`, true),
+      normalMap: IS_PHONE ? null : tex(`${d}equipment_normal.webp`, false),
+      roughnessMap: tex(`${d}equipment_rough.webp`, false),
+      roughness: 0.65,
+      metalness: 0.15,
+    });
+  }
+  return out;
 }
 
 function clipFromJson(c: { key: string; d: number; tracks: { n: string; t: number[]; v: number[] }[] }) {
@@ -310,6 +359,7 @@ export class CharacterModel {
   spine: THREE.Bone | null = null;
   pelvis: THREE.Bone | null = null;
   hat: THREE.Group | null = null;
+  hatStyle: HatStyle = 'none';
   weaponMount: THREE.Group | null = null;
   weaponMesh: THREE.Group | null = null;
   weaponKind: WeaponKind = 'fists';
@@ -328,7 +378,7 @@ export class CharacterModel {
   private oneShot: Anim | null = null;
   private uniqueBodyMat = false;
 
-  constructor(key: CharKey, opts: { hat?: boolean; castShadow?: boolean; variant?: string } = {}) {
+  constructor(key: CharKey, opts: { hat?: boolean; hatStyle?: HatStyle; hatColor?: number; castShadow?: boolean; variant?: string } = {}) {
     const pool = POOLS[key].filter((a) => avatars.has(a));
     const name = opts.variant && avatars.has(opts.variant) ? opts.variant : pool[variantSeq++ % Math.max(1, pool.length)] || [...avatars.keys()][0];
     const av = avatars.get(name);
@@ -381,7 +431,11 @@ export class CharacterModel {
     this.play('Idle', 0);
     for (const a of this.actions.values()) a.time = Math.random() * a.getClip().duration;
     this.mixer.update(0);
-    if (opts.hat && this.head) this.addHat();
+    const hStyle = opts.hatStyle ?? (opts.hat ? 'fedora' : 'none');
+    if (hStyle !== 'none' && !this.avatar.startsWith('Police_') && this.head) {
+      this.hatStyle = hStyle;
+      this.addHat(opts.hatColor, hStyle);
+    }
   }
 
   /** Attach a 3D handheld weapon mesh directly to the character's right hand bone. */
@@ -415,41 +469,72 @@ export class CharacterModel {
     return fallback;
   }
 
-  addHat(color = 0x24201d) {
+  addHat(color = 0x3b352f, style: Exclude<HatStyle, 'none'> = 'fedora') {
     const hat = new THREE.Group();
-    const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.92, metalness: 0.02, side: THREE.DoubleSide });
-    const brimG = new THREE.RingGeometry(0.086, 0.156, 40, 2);
-    const bp = brimG.getAttribute('position') as THREE.BufferAttribute;
-    for (let i = 0; i < bp.count; i++) {
-      const x = bp.getX(i), y = bp.getY(i);
-      const r = Math.hypot(x, y);
-      const ang = Math.atan2(y, x);
-      const edge = (r - 0.086) / 0.070;
-      // Classic 1954 snap-brim fedora curve: gentle upward curl at rear, slight dip at brow
-      bp.setZ(i, edge * edge * (0.008 + 0.020 * Math.max(0, Math.sin(ang)) - 0.008 * Math.max(0, -Math.sin(ang))));
-      bp.setX(i, x * 1.0);
-      bp.setY(i, y * 1.12);
+    const isPanama = style === 'panama';
+    const mat = new THREE.MeshStandardMaterial({
+      color: isPanama ? (color === 0x3b352f ? 0xdfd3b4 : color) : color,
+      roughness: isPanama ? 0.86 : 0.93,
+      metalness: 0.01,
+      side: THREE.DoubleSide,
+    });
+    if (style === 'flatcap') {
+      // 1954 Italian newsboy / dockworker flat cap: low sleek crown + forward (+Z) curved stitched peak + top button
+      const domeG = new THREE.SphereGeometry(0.112, 24, 14, 0, Math.PI * 2, 0, Math.PI * 0.56);
+      domeG.scale(1.06, 0.62, 1.26);
+      const dome = new THREE.Mesh(domeG, mat);
+      dome.position.set(0, -0.002, -0.010);
+      dome.rotation.x = 0.05;
+      const visorG = new THREE.CircleGeometry(0.104, 22, Math.PI * 1.12, Math.PI * 0.76);
+      visorG.rotateX(-Math.PI / 2); // +(-Y) -> +Z (forward over the brow!)
+      visorG.scale(1.04, 1, 0.90);
+      const visorMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(color).multiplyScalar(0.74), roughness: 0.95, side: THREE.DoubleSide });
+      const visor = new THREE.Mesh(visorG, visorMat);
+      visor.position.set(0, 0.003, 0.098);
+      visor.rotation.x = 0.24;
+      const liner = new THREE.Mesh(new THREE.CircleGeometry(0.106, 20), new THREE.MeshStandardMaterial({ color: 0x0b0a0a, roughness: 0.95, side: THREE.DoubleSide }));
+      liner.rotation.x = Math.PI / 2; liner.scale.set(1.02, 1.20, 1); liner.position.y = -0.004;
+      const btn = new THREE.Mesh(new THREE.SphereGeometry(0.009, 8, 6), visorMat);
+      btn.position.set(0, 0.066, -0.010);
+      hat.add(dome, visor, liner, btn);
+    } else {
+      // Classic 1954 snap-brim fedora or coastal ivory straw panama hat
+      const brimOuter = isPanama ? 0.168 : 0.156;
+      const brimG = new THREE.RingGeometry(0.086, brimOuter, 40, 2);
+      const bp = brimG.getAttribute('position') as THREE.BufferAttribute;
+      for (let i = 0; i < bp.count; i++) {
+        const x = bp.getX(i), y = bp.getY(i);
+        const r = Math.hypot(x, y);
+        const ang = Math.atan2(y, x);
+        const edge = (r - 0.086) / (brimOuter - 0.086);
+        const curl = isPanama ? 0.012 : (0.008 + 0.020 * Math.max(0, Math.sin(ang)) - 0.008 * Math.max(0, -Math.sin(ang)));
+        bp.setZ(i, edge * edge * curl);
+        bp.setX(i, x * 1.0);
+        bp.setY(i, y * 1.12);
+      }
+      brimG.rotateX(-Math.PI / 2); brimG.computeVertexNormals();
+      const brim = new THREE.Mesh(brimG, mat);
+      const crownH = isPanama ? 0.082 : 0.088;
+      const crownG = new THREE.CylinderGeometry(0.074, 0.098, crownH, 32, 4, false);
+      const cp = crownG.getAttribute('position') as THREE.BufferAttribute;
+      for (let i = 0; i < cp.count; i++) {
+        const x = cp.getX(i), y = cp.getY(i), z = cp.getZ(i);
+        cp.setZ(i, z * 1.14);
+        if (y > crownH * 0.4) { const pinch = Math.max(0, z) / 0.098; cp.setX(i, x * (1 - 0.19 * pinch)); }
+      }
+      crownG.translate(0, crownH * 0.5, 0); crownG.computeVertexNormals();
+      const crown = new THREE.Mesh(crownG, mat);
+      const liner = new THREE.Mesh(new THREE.CircleGeometry(0.097, 24), new THREE.MeshStandardMaterial({ color: 0x0b0a0a, roughness: 0.95, side: THREE.DoubleSide }));
+      liner.rotation.x = Math.PI / 2; liner.scale.set(1, 1.14, 1); liner.position.y = 0.002;
+      const dent = new THREE.Mesh(new THREE.SphereGeometry(0.066, 20, 8, 0, Math.PI * 2, 0, 0.9), mat);
+      dent.scale.set(0.88, 0.22, 1.22); dent.position.y = crownH - 0.002; dent.rotation.x = Math.PI;
+      const topM = new THREE.Mesh(new THREE.CircleGeometry(0.075, 24), mat);
+      topM.rotation.x = -Math.PI / 2; topM.scale.set(1, 1.14, 1); topM.position.y = crownH - 0.001;
+      const bandCol = isPanama ? 0x1a2636 : 0x0e0c0b;
+      const band = new THREE.Mesh(new THREE.CylinderGeometry(0.0995, 0.0995, isPanama ? 0.026 : 0.022, 32, 1, true), new THREE.MeshStandardMaterial({ color: bandCol, roughness: 0.52, side: THREE.DoubleSide }));
+      band.scale.set(1, 1, 1.14); band.position.y = isPanama ? 0.014 : 0.012;
+      hat.add(brim, crown, liner, dent, topM, band);
     }
-    brimG.rotateX(-Math.PI / 2); brimG.computeVertexNormals();
-    const brim = new THREE.Mesh(brimG, mat);
-    const crownG = new THREE.CylinderGeometry(0.074, 0.098, 0.088, 32, 4, false);
-    const cp = crownG.getAttribute('position') as THREE.BufferAttribute;
-    for (let i = 0; i < cp.count; i++) {
-      const x = cp.getX(i), y = cp.getY(i), z = cp.getZ(i);
-      cp.setZ(i, z * 1.14);
-      if (y > 0.036) { const pinch = Math.max(0, z) / 0.098; cp.setX(i, x * (1 - 0.19 * pinch)); }
-    }
-    crownG.translate(0, 0.044, 0); crownG.computeVertexNormals();
-    const crown = new THREE.Mesh(crownG, mat);
-    const liner = new THREE.Mesh(new THREE.CircleGeometry(0.097, 24), new THREE.MeshStandardMaterial({ color: 0x0b0a0a, roughness: 0.95, side: THREE.DoubleSide }));
-    liner.rotation.x = Math.PI / 2; liner.scale.set(1, 1.14, 1); liner.position.y = 0.002;
-    const dent = new THREE.Mesh(new THREE.SphereGeometry(0.066, 20, 8, 0, Math.PI * 2, 0, 0.9), mat);
-    dent.scale.set(0.88, 0.22, 1.22); dent.position.y = 0.086; dent.rotation.x = Math.PI;
-    const topM = new THREE.Mesh(new THREE.CircleGeometry(0.075, 24), mat);
-    topM.rotation.x = -Math.PI / 2; topM.scale.set(1, 1.14, 1); topM.position.y = 0.087;
-    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.0995, 0.0995, 0.022, 32, 1, true), new THREE.MeshStandardMaterial({ color: 0x0e0c0b, roughness: 0.52, side: THREE.DoubleSide }));
-    band.scale.set(1, 1, 1.14); band.position.y = 0.012;
-    hat.add(brim, crown, liner, dent, topM, band);
     hat.traverse((o) => { if ((o as THREE.Mesh).isMesh) (o as THREE.Mesh).castShadow = true; });
     this.root.updateMatrixWorld(true);
     const head = this.head!;
@@ -478,23 +563,23 @@ export class CharacterModel {
     });
     const uc = upperBox.isEmpty() ? new THREE.Vector3(hp.x, top - 0.04, hp.z) : upperBox.getCenter(new THREE.Vector3());
     const us = upperBox.isEmpty() ? new THREE.Vector3(0.18, 0.08, 0.21) : upperBox.getSize(new THREE.Vector3());
-    // Tight tailored fit around upper cranium (never oversized top-hat silhouette)
     const fitX = THREE.MathUtils.clamp((us.x * 0.50) / 0.092, 1.03, 1.15);
     const fitZ = THREE.MathUtils.clamp((us.z * 0.50) / 0.106, 1.03, 1.15);
     const fit = Math.max(fitX, fitZ);
-    // Sweet-spot seating height: snug on upper brow/hairline with zero gap and zero forehead clipping
-    const crownP = new THREE.Vector3(uc.x, top - 0.082, uc.z);
+    const drop = style === 'flatcap' ? 0.050 : 0.082;
+    const crownP = new THREE.Vector3(uc.x, top - drop, uc.z);
     const ws = head.getWorldScale(new THREE.Vector3());
     hat.position.copy(head.worldToLocal(crownP.clone()));
     const hq = head.getWorldQuaternion(new THREE.Quaternion()).invert();
-    hat.quaternion.copy(hq.multiply(this.root.getWorldQuaternion(new THREE.Quaternion()))).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.04, 0, 0.02)));
+    const tiltX = style === 'flatcap' ? -0.04 : -0.04;
+    hat.quaternion.copy(hq.multiply(this.root.getWorldQuaternion(new THREE.Quaternion()))).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(tiltX, 0, 0.02)));
     hat.scale.set(fit / ws.x, 0.96 / ws.y, (fit * 1.01) / ws.z);
     head.add(hat);
     this.hat = hat;
   }
 
   /** Apply real suit / hair tints cleanly by cloning this character's body/head material on first customize. */
-  setColor(matName: string, color: number) {
+  setColor(matName: string, color: number, emissiveLift = 0.05) {
     if (matName !== 'Black' && matName !== 'Hair') return;
     if (!this.uniqueBodyMat) {
       this.uniqueBodyMat = true;
@@ -514,9 +599,10 @@ export class CharacterModel {
     if (matName === 'Black') {
       const bm = this.materials.get('body');
       if (bm) {
-        // Blend white with requested suit color so textures stay crisp while clearly changing outfit shade!
-        const c = new THREE.Color(color).lerp(new THREE.Color(0xffffff), 0.32);
+        // Tint albedo AND apply a subtle cloth-weave emissive lift so dark suits vividly become burgundy, olive, camel, navy & tan!
+        const c = new THREE.Color(color).lerp(new THREE.Color(0xffffff), 0.36);
         bm.color.copy(c);
+        bm.emissive.setHex(color).multiplyScalar(emissiveLift);
       }
     } else if (matName === 'Hair') {
       const op = this.materials.get('opacity');

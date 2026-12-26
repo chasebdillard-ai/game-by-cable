@@ -555,12 +555,12 @@ export function buildCarCockpit(
     addBox(root, 0.055, pillarH + 0.06, 0.065, dashPaint, px, dashY + pillarH * 0.5, dashZ + 0.08, -0.34);
   }
   if (!cabin.isOpenTop) {
-    // Windshield header bar + soft cloth headliner
-    addBox(root, W * 0.96, 0.055, 0.14, headliner, 0, cabin.roofY - 0.03, dashZ - 0.08);
-    addBox(root, W * 0.94, 0.025, cabinLen * 0.85, headliner, 0, cabin.roofY - 0.015, cabinMidZ - 0.06);
+    // Windshield header bar + soft cloth headliner (deep enough to seal curved exterior roof triangles cleanly)
+    addBox(root, W * 0.98, 0.082, 0.18, headliner, 0, cabin.roofY - 0.046, dashZ - 0.06);
+    addBox(root, W * 0.96, 0.04, cabinLen * 0.88, headliner, 0, cabin.roofY - 0.025, cabinMidZ - 0.05);
     // Twin neatly folded sun visors tucked high against the roof header
     for (const side of [-1, 1]) {
-      addBox(root, W * 0.32, 0.07, 0.016, leatherCream, side * (W * 0.25), cabin.roofY - 0.038, dashZ - 0.10, 1.15);
+      addBox(root, W * 0.32, 0.065, 0.016, leatherCream, side * (W * 0.25), cabin.roofY - 0.055, dashZ - 0.11, 1.15);
     }
   }
   // Chrome-stalk rear-view mirror centered at top of windshield
@@ -572,6 +572,25 @@ export function buildCarCockpit(
   mirFace.position.set(0, mirY, mirZ - 0.012);
   mirFace.rotation.y = Math.PI;
   root.add(mirFace);
+  // Subtle dangling coastal medallion charm hanging from the rear-view mirror stem
+  const charmPivot = new THREE.Group();
+  charmPivot.position.set(0, mirY - 0.03, mirZ - 0.004);
+  const charmCord = new THREE.Mesh(new THREE.CylinderGeometry(0.0022, 0.0022, 0.075, 5), chrome);
+  charmCord.position.set(0, -0.0375, 0);
+  const charmMedal = new THREE.Mesh(new THREE.CylinderGeometry(0.017, 0.017, 0.005, 14), chrome);
+  charmMedal.rotation.x = Math.PI / 2;
+  charmMedal.position.set(0, -0.082, 0);
+  charmPivot.add(charmCord, charmMedal);
+  root.add(charmPivot);
+  // Chrome column turn-signal stalk + passenger glovebox handle latch
+  const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.008, 0.14, 6), chrome);
+  stalk.rotation.z = Math.PI / 2 - 0.15;
+  stalk.position.set(cabin.seatX + 0.14, dashY - 0.01, dashZ - 0.15);
+  const stalkKnob = new THREE.Mesh(new THREE.SphereGeometry(0.013, 8, 6), ivory);
+  stalkKnob.position.set(cabin.seatX + 0.21, dashY + 0.01, dashZ - 0.15);
+  const gloveLatch = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.018, 0.018), chrome);
+  gloveLatch.position.set(-W * 0.24, dashY + 0.01, dashZ - 0.14);
+  root.add(stalk, stalkKnob, gloveLatch);
 
   // ---------- 7. Working Twin Chrome Windshield Wipers ----------
   const makeWiper = (x: number) => {

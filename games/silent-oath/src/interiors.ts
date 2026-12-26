@@ -3,7 +3,7 @@ import { Batch, WHITE } from './geo';
 import { pbr, plain, canvasTex } from './materials';
 import type { InteriorSpec } from './city';
 import { NPC } from './npc';
-import type { CharKey } from './characters';
+import { MALE_SUIT_PALETTE, HAT_COLORS, type CharKey, type HatStyle } from './characters';
 import type { Physics } from './physics';
 
 // Walk-in ground-floor interiors with swinging doors (no loading screens). Each room is built in its
@@ -13,7 +13,7 @@ import type { Physics } from './physics';
 export interface Interact { pos: THREE.Vector3; r: number; label: () => string; act: () => void; when?: () => boolean }
 export interface Room {
   spec: InteriorSpec; group: THREE.Group; inv: THREE.Matrix4; light: THREE.PointLight | null; door: THREE.Object3D; doorAngle: number;
-  keeper: NPC | null; interacts: Interact[]; lampMat: THREE.MeshStandardMaterial; screen?: THREE.MeshStandardMaterial;
+  keeper: NPC | null; patrons: NPC[]; interacts: Interact[]; lampMat: THREE.MeshStandardMaterial; screen?: THREE.MeshStandardMaterial;
 }
 
 const C = (h: number) => new THREE.Color(h);
@@ -51,7 +51,7 @@ export class Interiors {
   private pool: THREE.PointLight[] = [];
   constructor(private scene: THREE.Scene, private phys: Physics, specs: InteriorSpec[], private quality: number, private hooks: Hooks) {
     for (const s of specs) this.rooms.push(this.build(s));
-    const n = quality >= 2 ? 2 : 1;
+    const n = quality >= 2 ? 3 : 1;
     for (let i = 0; i < n; i++) { const l = new THREE.PointLight(0xffd8a8, 0, 16, 1.6); scene.add(l); this.pool.push(l); }
   }
 
@@ -105,7 +105,14 @@ export class Interiors {
     };
     const stool = (x: number, z: number) => { box(Mt, x, 0.38, z, 0.03, 0.38, 0.03, 0xc0c0c0); box(F, x, 0.78, z, 0.2, 0.04, 0.2, 0xb02a2a); };
     const table = (x: number, z: number, r = 0.45) => { box(Wd, x, 0.74, z, r, 0.03, r, 0x6a4a30); box(Mt, x, 0.37, z, 0.04, 0.37, 0.04, 0x222222); solid(x, 0.4, z, r, 0.4, r); };
-    const chair = (x: number, z: number, rot = 0) => { box(Wd, x, 0.45, z, 0.2, 0.03, 0.2, 0x5a3a24, rot); box(Wd, x + Math.sin(rot) * -0.18, 0.75, z + Math.cos(rot) * -0.18, 0.2, 0.3, 0.03, 0x5a3a24, rot); };
+    const chair = (x: number, z: number, rot = 0) => {
+      box(Wd, x, 0.45, z, 0.2, 0.03, 0.2, 0x5a3a24, rot);
+      box(Wd, x + Math.sin(rot) * -0.18, 0.75, z + Math.cos(rot) * -0.18, 0.2, 0.3, 0.03, 0x5a3a24, rot);
+      const cs = Math.cos(rot), sn = Math.sin(rot);
+      for (const [lx, lz] of [[-0.16, -0.16], [0.16, -0.16], [-0.16, 0.16], [0.16, 0.16]]) {
+        box(Wd, x + lx * cs + lz * sn, 0.22, z - lx * sn + lz * cs, 0.024, 0.22, 0.024, 0x422a1a, rot);
+      }
+    };
     const keeperAt = new THREE.Vector3(); let keeperKey: CharKey | null = null; let keeperYaw = Math.PI; // facing the door (-z local)
     const interacts: { p: THREE.Vector3; r: number; label: () => string; act: () => void }[] = [];
     const shopI = (x: number, z: number, label: string, r = 1.6) => interacts.push({ p: new THREE.Vector3(x, fy, z), r, label: () => label, act: () => this.hooks.shop(k, room) });
@@ -113,7 +120,10 @@ export class Interiors {
     switch (k) {
       case 'bakery': case 'driveIn': case 'gasShop': {
         counter(cz, x0 + 0.6, x1 - 1.4, k === 'driveIn' ? 0xb02a2a : 0x5a3a24);
-        box(B.paint, (x0 + x1) / 2 - 0.4, 1.25, cz, Math.min(1.4, (x1 - x0) / 2 - 1.2), 0.2, 0.3, 0xcfd8dc); // glass case
+        const caseMat = new THREE.MeshStandardMaterial({ color: 0xdcebf2, roughness: 0.12, metalness: 0.15, transparent: true, opacity: 0.28, depthWrite: false });
+        const caseMesh = new THREE.Mesh(new THREE.BoxGeometry(Math.min(2.8, x1 - x0 - 2.4), 0.40, 0.60), caseMat);
+        caseMesh.position.set((x0 + x1) / 2 - 0.4, fy + 1.25, cz);
+        g.add(caseMesh);
         shelf((x0 + x1) / 2, z1 - 0.3, Math.min(3, (x1 - x0) / 2 - 0.4), 'x');
         if (k !== 'gasShop') { table(x0 + 1.2, cz - 2.2); table(x1 - 1.2, cz - 2.2); }
         keeperAt.set((x0 + x1) / 2, fy, cz + 0.8); keeperKey = k === 'bakery' ? 'OldClassy_Female' : k === 'driveIn' ? 'Casual2_Female' : 'Worker_Male';
@@ -184,7 +194,13 @@ export class Interiors {
         break;
       }
       case 'church': {
-        for (let z = z0 + 3; z < z1 - 6; z += 1.5) for (const x of [-3.5, 3.5]) { box(Wd, x, 0.45, z, 2.6, 0.04, 0.3, 0x4a2e1c); box(Wd, x, 0.75, z + 0.3, 2.6, 0.3, 0.04, 0x4a2e1c); solid(x, 0.4, z + 0.1, 2.6, 0.4, 0.35); }
+        for (let z = z0 + 3; z < z1 - 6; z += 1.5) for (const x of [-3.5, 3.5]) {
+          box(Wd, x, 0.45, z, 2.6, 0.04, 0.3, 0x623f24);
+          box(Wd, x, 0.75, z + 0.3, 2.6, 0.3, 0.04, 0x623f24);
+          box(Wd, x - 2.52, 0.28, z + 0.04, 0.06, 0.28, 0.30, 0x52321b);
+          box(Wd, x + 2.52, 0.28, z + 0.04, 0.06, 0.28, 0.30, 0x52321b);
+          solid(x, 0.4, z + 0.1, 2.6, 0.4, 0.35);
+        }
         box(P, 0, 0.25, z1 - 3, 3.5, 0.25, 2, 0xcac2b2); solid(0, 0.25, z1 - 3, 3.5, 0.25, 2); // chancel step
         box(P, 0, 1.0, z1 - 2.2, 1.4, 0.5, 0.5, 0xe8e2d6); solid(0, 1.0, z1 - 2.2, 1.4, 0.5, 0.5); // altar
         box(Wd, 0, 4.5, z1 - 0.2, 0.08, 1.4, 0.05, 0x6a4a2a); box(Wd, 0, 5.1, z1 - 0.2, 0.6, 0.08, 0.05, 0x6a4a2a);
@@ -282,6 +298,167 @@ export class Interiors {
         g.add(lf);
       }
     }
+    if (k === 'club') {
+      // Jazz stage corner with upright piano, brass mic stand, crimson curtain & glowing table candle lamps!
+      const stageH = 0.24;
+      const stg = new THREE.Mesh(new THREE.BoxGeometry(2.8, stageH, 2.2), plain(0x3a1c14, 0.72, 0.04, {}, false));
+      stg.position.set(x1 - 1.55, fy + stageH * 0.5, z0 + 2.0);
+      const piano = new THREE.Mesh(new THREE.BoxGeometry(1.38, 1.12, 0.54), plain(0x18100d, 0.28, 0.08, {}, false));
+      piano.position.set(x1 - 1.15, fy + stageH + 0.56, z0 + 1.45);
+      const keys = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.06, 0.20), plain(0xf2ecdc, 0.35, 0, {}, false));
+      keys.position.set(x1 - 1.15, fy + stageH + 0.72, z0 + 1.72);
+      const pBench = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.44, 0.32), plain(0x3a1612, 0.65, 0, {}, false));
+      pBench.position.set(x1 - 1.15, fy + stageH + 0.22, z0 + 2.08);
+      const micStand = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.018, 1.38, 6), plain(0xd8dce0, 0.16, 0.94, {}, false));
+      micStand.position.set(x1 - 2.35, fy + stageH + 0.69, z0 + 2.55);
+      const micHead = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 6), plain(0xc8cdd2, 0.2, 0.92, {}, false));
+      micHead.position.set(x1 - 2.35, fy + stageH + 1.40, z0 + 2.55);
+      const candleMat = new THREE.MeshStandardMaterial({ color: 0xffe4aa, emissive: 0xff9e38, emissiveIntensity: 2.2, roughness: 0.3 });
+      g.add(stg, piano, keys, pBench, micStand, micHead);
+      for (let z = z0 + 1.5; z < z1 - 3.5; z += 2.2) for (const x of [x0 + 1.4, x1 - 1.4]) {
+        const lamp = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.06, 0.16, 8), candleMat);
+        lamp.position.set(x, fy + 0.85, z);
+        g.add(lamp);
+      }
+      // Back-bar backlit neon sign + mirror sheen
+      const barSign = canvasTex(320, 68, (c, w, h) => {
+        c.fillStyle = '#18080a'; c.fillRect(0, 0, w, h);
+        c.strokeStyle = '#d4a652'; c.lineWidth = 4; c.strokeRect(5, 5, w - 10, h - 10);
+        c.fillStyle = '#ff6e76'; c.font = 'bold 28px Georgia, serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.fillText('CLUB CORALLO', w / 2, h / 2 + 1);
+      });
+      const bsM = new THREE.MeshStandardMaterial({ map: barSign, emissive: 0xff6e76, emissiveMap: barSign, emissiveIntensity: 0.85, roughness: 0.35 });
+      const bs = new THREE.Mesh(new THREE.PlaneGeometry(3.0, 0.64), bsM);
+      bs.position.set(0, fy + 2.35, z1 - 0.12); bs.rotation.y = Math.PI; g.add(bs);
+    }
+    if (k === 'bakery') {
+      // Brass espresso machine, chalkboard daily menu & stacked pizza peels!
+      const brass = plain(0xc99c4a, 0.24, 0.9, {}, false);
+      const espBody = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.42, 0.38), brass);
+      espBody.position.set(x1 - 1.9, fy + 1.24, cz);
+      const espTop = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.24, 12), brass);
+      espTop.position.set(x1 - 1.9, fy + 1.54, cz);
+      const menuTex = canvasTex(256, 160, (c, w, h) => {
+        c.fillStyle = '#1c2420'; c.fillRect(0, 0, w, h);
+        c.strokeStyle = '#8a623c'; c.lineWidth = 10; c.strokeRect(5, 5, w - 10, h - 10);
+        c.fillStyle = '#f2e8cf'; c.font = 'bold 24px Georgia, serif'; c.textAlign = 'center';
+        c.fillText('FORNO VALLI', w / 2, 36);
+        c.font = '18px monospace'; c.fillText('PANE CALDO   20c', w / 2, 72);
+        c.fillText('CANNOLI      15c', w / 2, 102);
+        c.fillText('ESPRESSO     10c', w / 2, 132);
+      });
+      const menu = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 1.06), new THREE.MeshStandardMaterial({ map: menuTex, roughness: 0.85 }));
+      menu.position.set(0, fy + 2.65, z1 - 0.12); menu.rotation.y = Math.PI;
+      g.add(espBody, espTop, menu);
+    }
+    if (k === 'clothing') {
+      // Tailor oak cutting table with 4 legs + folded wool cloth bolts + bespoke suit mannequins
+      const boltCols = [0x26344a, 0x6b222a, 0x5c503e, 0x3b4d38, 0xcabca0];
+      const tblMat = plain(0x634128, 0.65, 0.04, {}, false);
+      const cutTop = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.09, 0.92), tblMat);
+      cutTop.position.set(0.5, fy + 0.78, D * 0.42);
+      g.add(cutTop);
+      for (const [lx, lz] of [[-0.8, -0.38], [0.8, -0.38], [-0.8, 0.38], [0.8, 0.38]]) {
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.74, 0.08), tblMat);
+        leg.position.set(0.5 + lx, fy + 0.37, D * 0.42 + lz);
+        g.add(leg);
+      }
+      for (let i = 0; i < 4; i++) {
+        const bolt = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.56, 10), plain(boltCols[i], 0.9, 0, {}, false));
+        bolt.rotation.z = Math.PI / 2;
+        bolt.position.set(0.1 + i * 0.25, fy + 0.90, D * 0.42);
+        g.add(bolt);
+      }
+      for (const [mx, mz, col] of [[x0 + 1.4, z0 + 2.2, 0x222c42], [x1 - 1.4, z0 + 2.2, 0x66242c]] as const) {
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.035, 1.05, 8), plain(0x9a7a3e, 0.3, 0.85, {}, false));
+        pole.position.set(mx, fy + 0.525, mz);
+        const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.14, 0.58, 12), plain(col, 0.88, 0, {}, false));
+        torso.position.set(mx, fy + 1.18, mz);
+        g.add(pole, torso);
+      }
+    }
+    if (k === 'church') {
+      // Brass altar candlesticks, glowing votive candle rack & crimson velvet altar runner
+      const brass = plain(0xd0a848, 0.22, 0.92, {}, false);
+      const flameMat = new THREE.MeshStandardMaterial({ color: 0xffeeb0, emissive: 0xffa630, emissiveIntensity: 2.8 });
+      const runner = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.02, 1.02), plain(0x7c181d, 0.9, 0, {}, false));
+      runner.position.set(0, fy + 1.51, z1 - 2.2);
+      g.add(runner);
+      for (const cx of [-0.95, -0.68, 0.68, 0.95]) {
+        const st = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.07, 0.46, 10), brass);
+        st.position.set(cx, fy + 1.73, z1 - 2.2);
+        const fl = new THREE.Mesh(new THREE.ConeGeometry(0.028, 0.09, 6), flameMat);
+        fl.position.set(cx, fy + 2.02, z1 - 2.2);
+        g.add(st, fl);
+      }
+      // Subtle votive candle flames on side rack
+      for (let i = -3; i <= 3; i++) {
+        const fl = new THREE.Mesh(new THREE.SphereGeometry(0.022, 6, 6), flameMat);
+        fl.position.set(1.8 + i * 0.12, fy + 1.08, z1 - 1.2);
+        g.add(fl);
+      }
+    }
+    if (k === 'diner' || k === 'driveIn') {
+      // Red/yellow diner condiment bottles + stainless milkshake mixers + pie glass dome
+      const redB = plain(0xc42822, 0.35, 0, {}, false);
+      const yelB = plain(0xd8b22c, 0.35, 0, {}, false);
+      for (let z = z0 + 1.2; z < cz - 0.6; z += 2.2) {
+        const k1 = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.032, 0.18, 6), redB); k1.position.set(x1 - 1.25, fy + 0.86, z - 0.12);
+        const m1 = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.032, 0.16, 6), yelB); m1.position.set(x1 - 1.35, fy + 0.85, z + 0.08);
+        g.add(k1, m1);
+      }
+      const mixer = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 0.42, 10), plain(0xdfe4e8, 0.15, 0.94, {}, false));
+      mixer.position.set(x0 + 1.1, fy + 1.24, k === 'diner' ? cz + 1.0 : cz);
+      const pieDome = new THREE.Mesh(new THREE.SphereGeometry(0.18, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.5), M.glass);
+      pieDome.position.set((x0 + x1) / 2 + 0.4, fy + 1.06, k === 'diner' ? cz + 1.0 : cz);
+      g.add(mixer, pieDome);
+    }
+    if (k === 'apartment' || k === 'home') {
+      // Woven Persian-inspired rug, warm floor lamp, vinyl turntable & potted Mediterranean fig plant!
+      const rugTex = canvasTex(256, 192, (c, w, h) => {
+        c.fillStyle = '#6c2224'; c.fillRect(0, 0, w, h);
+        c.strokeStyle = '#d4b278'; c.lineWidth = 10; c.strokeRect(12, 12, w - 24, h - 24);
+        c.strokeStyle = '#243a44'; c.lineWidth = 6; c.strokeRect(28, 28, w - 56, h - 56);
+        c.fillStyle = '#8a3228'; c.beginPath(); c.moveTo(w / 2, 48); c.lineTo(w - 58, h / 2); c.lineTo(w / 2, h - 48); c.lineTo(58, h / 2); c.closePath(); c.fill();
+      });
+      const rug = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.9), new THREE.MeshStandardMaterial({ map: rugTex, roughness: 0.95 }));
+      rug.rotation.x = -Math.PI / 2; rug.position.set(0.2, fy + 0.012, D * 0.48);
+      const flPole = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.03, 1.55, 8), plain(0x9a7a3e, 0.3, 0.85, {}, false));
+      flPole.position.set(x0 + 0.8, fy + 0.775, z1 - 2.3);
+      const flShade = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.28, 0.28, 12, 1, true), new THREE.MeshStandardMaterial({ color: 0xf6e6c4, emissive: 0xffc668, emissiveIntensity: 0.75, side: THREE.DoubleSide }));
+      flShade.position.set(x0 + 0.8, fy + 1.58, z1 - 2.3);
+      const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.13, 0.34, 10), plain(0xa05234, 0.85, 0, {}, false));
+      pot.position.set(x1 - 0.65, fy + 0.17, z0 + 1.0);
+      const plant = new THREE.Mesh(new THREE.DodecahedronGeometry(0.28, 0), plain(0x365a2e, 0.88, 0, {}, false));
+      plant.position.set(x1 - 0.65, fy + 0.56, z0 + 1.0);
+      g.add(rug, flPole, flShade, pot, plant);
+    }
+    if (k === 'precinct') {
+      // Green banker's lamp, black rotary typewriter & steel filing cabinets along wall
+      const cabMat = plain(0x3f4a44, 0.45, 0.65, {}, false);
+      for (let i = 0; i < 2; i++) {
+        const cab = new THREE.Mesh(new THREE.BoxGeometry(0.46, 1.28, 0.62), cabMat);
+        cab.position.set(x1 - 0.62, fy + 0.64, z0 + 1.4 + i * 0.68);
+        g.add(cab);
+      }
+      const bShade = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.08, 0.14), new THREE.MeshStandardMaterial({ color: 0x1c6b3a, emissive: 0x42c268, emissiveIntensity: 0.75 }));
+      bShade.position.set(-0.9, fy + 1.22, cz);
+      const tw = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.14, 0.28), plain(0x181a1d, 0.35, 0.7, {}, false));
+      tw.position.set(0.55, fy + 1.11, cz);
+      g.add(bShade, tw);
+    }
+    if (k === 'barber') {
+      // Spinning striped pole + porcelain shampoo sink + classic haircut poster
+      const poleTex = canvasTex(32, 128, (c, w, h) => {
+        c.fillStyle = '#f2f0e8'; c.fillRect(0, 0, w, h);
+        for (let y = -32; y < h + 32; y += 28) { c.fillStyle = '#b82222'; c.beginPath(); c.moveTo(0, y); c.lineTo(w, y + 14); c.lineTo(w, y + 22); c.lineTo(0, y + 8); c.fill(); c.fillStyle = '#1c428a'; c.beginPath(); c.moveTo(0, y + 14); c.lineTo(w, y + 28); c.lineTo(w, y + 34); c.lineTo(0, y + 20); c.fill(); }
+      });
+      const bp = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.65, 10), new THREE.MeshStandardMaterial({ map: poleTex, roughness: 0.25 }));
+      bp.position.set(x1 - 0.16, fy + 1.85, z0 + 0.9);
+      const sink = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.75, 0.45), plain(0xf0eeea, 0.22, 0.1, {}, false));
+      sink.position.set(x1 - 0.45, fy + 0.375, z1 - 0.55);
+      g.add(bp, sink);
+    }
     if (k !== 'church' && k !== 'cinema') {
       // Framed vintage Italian coastal art / 1950s poster on side wall
       const artTex = canvasTex(128, 96, (c, w, h) => {
@@ -316,13 +493,11 @@ export class Interiors {
       const bar = new THREE.Mesh(new THREE.BoxGeometry(DW * 1.3, 0.045, 0.04), plain(0xc8a050, 0.3, 1, {}, false)); bar.position.set(DW, 1.08, -0.055); door.add(bar);
     }
     g.add(door);
-    // light (created only on tiers that can afford it; Low uses the emissive lamps)
-    // lights come from a small shared pool (see update): a fixed light count keeps every shader cheap
     const light: THREE.PointLight | null = null;
     this.scene.add(g);
     g.updateMatrixWorld(true);
     const inv = g.matrixWorld.clone().invert();
-    const room: Room = { spec: s, group: g, inv, light, door, doorAngle: 0, keeper: null, interacts: [], lampMat, screen };
+    const room: Room = { spec: s, group: g, inv, light, door, doorAngle: 0, keeper: null, patrons: [], interacts: [], lampMat, screen };
     room.interacts = interacts.map((it) => ({ pos: it.p.clone().applyMatrix4(g.matrixWorld), r: it.r, label: it.label, act: it.act }));
     if (keeperKey) {
       const wp = keeperAt.clone().applyMatrix4(g.matrixWorld);
@@ -330,6 +505,48 @@ export class Interiors {
       n.role = 'story'; n.name = s.name; n.health = 9999; n.mode = 'idle'; n.idleYaw = s.rotY + keeperYaw; n.yaw = n.idleYaw; n.floorY = wp.y;
       room.keeper = n; this.keepers.push(n);
     }
+    // Populate public venues with living adult patrons, customers & parishioners (strictly adults)
+    const patronSpecs: { x: number; z: number; yaw: number; k: CharKey; anim: 'Sit' | 'Talk' | 'Look' | 'Idle'; dy?: number }[] = [];
+    if (k === 'club') {
+      patronSpecs.push(
+        { x: x0 + 0.75, z: z0 + 1.5, yaw: Math.PI * 0.5, k: 'Suit_Female', anim: 'Sit', dy: -0.1 },
+        { x: x0 + 2.05, z: z0 + 1.5, yaw: -Math.PI * 0.5, k: 'Suit_Male', anim: 'Sit', dy: -0.1 },
+        { x: -1.35, z: z1 - 2.35, yaw: 0, k: 'Casual_Male', anim: 'Look' },
+        { x: x1 - 1.15, z: z0 + 2.05, yaw: Math.PI * 0.7, k: 'OldClassy_Male', anim: 'Talk' }, // pianist on stage
+      );
+    } else if (k === 'diner' || k === 'driveIn') {
+      patronSpecs.push(
+        { x: x0 + 1.9, z: cz + (k === 'diner' ? 0.25 : -0.8), yaw: 0, k: 'Worker_Male', anim: k === 'diner' ? 'Sit' : 'Look', dy: k === 'diner' ? -0.1 : 0 },
+        { x: x1 - 1.9, z: z0 + 1.6, yaw: Math.PI * 0.5, k: 'Casual2_Female', anim: 'Talk' },
+      );
+    } else if (k === 'bakery') {
+      patronSpecs.push({ x: x0 + 1.25, z: cz - 2.1, yaw: 0.4, k: 'OldClassy_Female', anim: 'Look' });
+    } else if (k === 'clothing') {
+      patronSpecs.push({ x: x1 - 1.5, z: z1 - 2.0, yaw: Math.PI * 0.6, k: 'Suit_Female', anim: 'Look' });
+    } else if (k === 'church') {
+      patronSpecs.push(
+        { x: -1.8, z: z0 + 5.22, yaw: 0, k: 'OldClassy_Female', anim: 'Idle' },
+        { x: 1.8, z: z0 + 6.72, yaw: 0, k: 'Casual_Male', anim: 'Idle' },
+      );
+    } else if (k === 'cinema') {
+      patronSpecs.push(
+        { x: x0 + 1.4, z: z0 + 5.1, yaw: 0, k: 'Casual_Male', anim: 'Sit', dy: -0.1 },
+        { x: x0 + 2.05, z: z0 + 5.1, yaw: 0, k: 'Casual2_Female', anim: 'Sit', dy: -0.1 },
+      );
+    } else if (k === 'barber') {
+      patronSpecs.push({ x: x0 + 0.85, z: z0 + 1.9, yaw: Math.PI * 0.5, k: 'Casual_Male', anim: 'Sit', dy: -0.1 });
+    }
+    patronSpecs.forEach((ps, idx) => {
+      const wp = new THREE.Vector3(ps.x, fy + (ps.dy || 0), ps.z).applyMatrix4(g.matrixWorld);
+      const male = ps.k.includes('Male');
+      const hatStyle: HatStyle = male && idx % 4 === 1 ? 'flatcap' : 'none';
+      const hatColor = hatStyle !== 'none' ? HAT_COLORS.flatcap[idx % HAT_COLORS.flatcap.length] : undefined;
+      const tint = male ? { Black: MALE_SUIT_PALETTE[(idx * 3 + 1) % MALE_SUIT_PALETTE.length] } : undefined;
+      const pn = new NPC(this.scene, ps.k, wp, { hat: hatStyle !== 'none', hatStyle, hatColor, tint, emissiveLift: 0.06, shadow: false });
+      pn.role = 'civilian'; pn.mode = 'idle'; pn.idleYaw = s.rotY + ps.yaw; pn.yaw = pn.idleYaw; pn.floorY = wp.y;
+      pn.model.play(ps.anim, 0);
+      room.patrons.push(pn);
+    });
     return room;
   }
 
@@ -365,6 +582,10 @@ export class Interiors {
       r.door.rotation.y = -r.doorAngle;
       if (r.keeper && near) r.keeper.update(dt, playerPos, [], false);
       if (r.keeper) r.keeper.model.root.visible = near;
+      for (const pn of r.patrons) {
+        if (near) pn.update(dt, new THREE.Vector3(9999, 0, 9999), [], false);
+        pn.model.root.visible = near;
+      }
     }
   }
 
