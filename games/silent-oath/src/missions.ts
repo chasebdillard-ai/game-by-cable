@@ -9,17 +9,21 @@ import { actorFromNPC } from './cutscene';
 // Act I missions 1-3 with in-engine cinemascope cutscenes, lip-synced character blocking,
 // real hinged door boarding, dynamic objectives, and checkpoint retry.
 
+import { cloneAsset } from './fleetAssets';
+
 class Marker {
   mesh: THREE.Mesh;
-  constructor(scene: THREE.Scene, color = 0xf2c14e, r = 1.4, h = 2.6) {
-    const c = document.createElement('canvas'); c.width = 4; c.height = 64;
-    const g = c.getContext('2d')!; const gr = g.createLinearGradient(0, 0, 0, 64); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(255,255,255,0.9)'); g.fillStyle = gr; g.fillRect(0, 0, 4, 64);
-    const t = new THREE.CanvasTexture(c);
-    this.mesh = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 32, 1, true), new THREE.MeshBasicMaterial({ color, map: t, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, fog: false }));
+  constructor(scene: THREE.Scene, color = 0xd9ad52, r = 1.4, _h = 0.08) {
+    const geo = new THREE.RingGeometry(r * 0.72, r * 0.86, 40);
+    geo.rotateX(-Math.PI / 2);
+    this.mesh = new THREE.Mesh(
+      geo,
+      new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.48, depthWrite: false, side: THREE.DoubleSide, fog: false }),
+    );
     this.mesh.renderOrder = 4; this.mesh.visible = false;
     scene.add(this.mesh);
   }
-  at(p: THREE.Vector3 | null) { if (!p) { this.mesh.visible = false; return; } this.mesh.visible = true; this.mesh.position.set(p.x, p.y + 1.3, p.z); }
+  at(p: THREE.Vector3 | null) { if (!p) { this.mesh.visible = false; return; } this.mesh.visible = true; this.mesh.position.set(p.x, p.y + 0.06, p.z); }
 }
 
 interface MissionDef { id: string; title: string; giver: string; letter: string; start: () => THREE.Vector3; requires?: string; reward: number }
@@ -1229,25 +1233,38 @@ export class Missions {
       const yx = 194, yz = 102;
       const gino = this.story('Casual_Male', new THREE.Vector3(190, 0, 106), 'Gino', { Shirt: 0x8a7a5a }, true);
       const fausto = this.story('OldClassy_Male', new THREE.Vector3(192.2, 0, 107.2), 'Fausto', { Black: 0x26242a }, true);
-      // Spawn mission bulldozer right beside the East Wharf barricades
-      const dozer = g.heavy?.spawn('dozer', new THREE.Vector3(yx, 0, yz), 0, true);
-      // Place 4 destructible Ferrante heavy timber-and-steel barricades blocking Pier 11 Marina slipway
-      const barrMat = new THREE.MeshStandardMaterial({ color: 0x6e4726, roughness: 0.85 });
-      const stripeMat = new THREE.MeshStandardMaterial({ color: 0xc93a24, roughness: 0.6 });
+      // Reuse the East Wharf bulldozer (or spawn if missing) so two bulldozers never overlap!
+      const existingDozer = g.heavy?.units.find((u) => u.kind === 'dozer');
+      let dozer = existingDozer;
+      if (dozer) {
+        dozer.pos.set(yx, 0, yz); dozer.yaw = 0; dozer.speed = 0; dozer.mission = true;
+        dozer.group.position.copy(dozer.pos); dozer.group.rotation.set(0, 0, 0);
+      } else {
+        dozer = g.heavy?.spawn('dozer', new THREE.Vector3(yx, 0, yz), 0, true);
+      }
+      // Place 4 destructible Ferrante concrete jersey barriers & warning barricades blocking Pier 11 Marina slipway
       const spots: [number, number][] = [[194, 114], [198, 118], [192, 121], [197, 124]];
       const barricades: { mesh: THREE.Group; pos: THREE.Vector3; broken: boolean }[] = [];
-      for (const [bx, bz] of spots) {
+      spots.forEach(([bx, bz], bi) => {
         const bg = new THREE.Group();
-        const plank = new THREE.Mesh(new THREE.BoxGeometry(3.6, 1.35, 0.45), barrMat); plank.position.y = 0.72; plank.castShadow = true;
-        const stripe = new THREE.Mesh(new THREE.BoxGeometry(3.64, 0.25, 0.49), stripeMat); stripe.position.y = 1.05;
-        const l1 = new THREE.Mesh(new THREE.BoxGeometry(0.28, 1.5, 0.9), barrMat); l1.position.set(-1.35, 0.75, 0);
-        const l2 = l1.clone(); l2.position.x = 1.35;
-        bg.add(plank, stripe, l1, l2);
+        const key = bi % 2 === 0 ? 'props/concrete_road_barrier' : 'landmarks/construction-barricade';
+        const glb = cloneAsset(key, { targetHeight: bi % 2 === 0 ? 1.05 : 1.25, castShadow: true });
+        if (glb) {
+          bg.add(glb);
+          if (bi % 2 === 0) {
+            const side = cloneAsset('landmarks/construction-barricade', { targetHeight: 1.15, castShadow: true });
+            if (side) { side.position.set(1.65, 0, 0.25); bg.add(side); }
+          }
+        } else {
+          const plank = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.0, 0.5), new THREE.MeshStandardMaterial({ color: 0x767268, roughness: 0.9 }));
+          plank.position.y = 0.5; plank.castShadow = true; bg.add(plank);
+        }
         bg.position.set(bx, 0, bz);
+        bg.rotation.y = (bi - 1.5) * 0.08;
         g.scene.add(bg);
         this.extras.push(bg);
         barricades.push({ mesh: bg, pos: new THREE.Vector3(bx, 0, bz), broken: false });
-      }
+      });
       const guards = [
         this.enemy('Worker_Male', new THREE.Vector3(203, 0, 118), 'Ferrante guard', 65, 'revolver', 0x2c4636),
         this.enemy('Suit_Male', new THREE.Vector3(188, 0, 122), 'Ferrante foreman', 75, 'shotgun', 0x1a261d),

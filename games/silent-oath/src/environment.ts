@@ -22,6 +22,7 @@ import {
 } from 'three/tsl';
 import { SkyMesh } from 'three/examples/jsm/objects/SkyMesh.js';
 import { CSMShadowNode } from 'three/examples/jsm/csm/CSMShadowNode.js';
+import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
 import type { CityData } from './city';
 import { fogUniforms } from './atmosphere';
 import { IS_PHONE } from './render';
@@ -80,6 +81,14 @@ export class Environment {
   precip = 0;
   /** Cloud cover actually used for lighting (overcast, precipitation and fog combined). */
   effOvercast = 0;
+  // Photorealistic pure-sky HDRI environment maps & cloud dome (Poly Haven CC0)
+  private hdriDay: THREE.Texture | null = null;
+  private hdriGolden: THREE.Texture | null = null;
+  private hdriSunset: THREE.Texture | null = null;
+  private hdriEnvs: Partial<Record<'day' | 'golden' | 'sunset', THREE.RenderTarget>> = {};
+  private activeHdriKey: 'day' | 'golden' | 'sunset' | null = null;
+  private hdriDome: THREE.Mesh | null = null;
+  private hdriMat: THREE.MeshBasicMaterial | null = null;
 
   constructor(
     private scene: THREE.Scene,
@@ -256,6 +265,44 @@ export class Environment {
     const pmremSky = new THREE.Mesh(new THREE.SphereGeometry(20, 16, 8), this.sky.material);
     const pmremVeil = new THREE.Mesh(new THREE.SphereGeometry(18, 16, 8), this.veilMat);
     this.skyScene.add(pmremSky, pmremVeil);
+
+    // Photorealistic pure-sky HDRI dome (blended with analytic sun/fog) + real cloud IBL reflections
+    this.hdriMat = new THREE.MeshBasicNodeMaterial({
+      side: THREE.BackSide,
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+      fog: false,
+    }) as any;
+    const hdriDome = new THREE.Mesh(new THREE.SphereGeometry(4200, 40, 20), this.hdriMat!);
+    hdriDome.renderOrder = -2;
+    hdriDome.frustumCulled = false;
+    this.hdriDome = hdriDome;
+    scene.add(hdriDome);
+    this.loadHDRIs();
+  }
+
+  private loadHDRIs() {
+    const loader = new HDRLoader();
+    const base = import.meta.env.BASE_URL;
+    const loadOne = async (key: 'day' | 'golden' | 'sunset') => {
+      try {
+        const tex = await loader.loadAsync(`${base}env/${key}.hdr`);
+        tex.mapping = THREE.EquirectangularReflectionMapping;
+        if (key === 'day') this.hdriDay = tex;
+        else if (key === 'golden') this.hdriGolden = tex;
+        else this.hdriSunset = tex;
+        const rt = this.pmrem.fromEquirectangular(tex);
+        this.hdriEnvs[key] = rt;
+        // Trigger immediate environment swap if matching current sun elevation
+        this.activeHdriKey = null;
+      } catch (err) {
+        console.warn(`[Environment] HDRI ${key} unavailable:`, err);
+      }
+    };
+    void loadOne('day');
+    void loadOne('golden');
+    void loadOne('sunset');
   }
 
   get clockString() {
@@ -416,20 +463,52 @@ export class Environment {
       if (poolDirty) this.lampPool!.instanceMatrix.needsUpdate = true;
     }
 
+    // Photorealistic pure-sky HDRI dome + PMREM IBL reflections (falls back seamlessly to analytic SkyMesh)
+    const desiredKey: 'day' | 'golden' | 'sunset' = this.dusk > 0.42 ? 'sunset' : (t < 9.5 || t > 14.8 ? 'golden' : 'day');
+    const chosenMap = desiredKey === 'sunset' ? this.hdriSunset : desiredKey === 'golden' ? this.hdriGolden : this.hdriDay;
+    const chosenEnv = this.hdriEnvs[desiredKey] ?? this.hdriEnvs.golden ?? this.hdriEnvs.day;
+    if (this.hdriDome && this.hdriMat) {
+      this.hdriDome.position.copy(camera.position);
+      if (chosenMap) {
+        if (this.hdriMat.map !== chosenMap) {
+          this.hdriMat.map = chosenMap;
+          this.hdriMat.needsUpdate = true;
+        }
+        const skyVis = Math.max(0, 1 - this.night * 0.96) * (1 - oc * 0.65);
+        this.hdriMat.opacity = Math.min(0.88, skyVis * 0.88);
+        // Scale raw linear HDR down into crisp LDR blue/golden sky (eliminates bloom whiteout!)
+        const shade = Math.max(0.10, (0.42 + this.dusk * 0.08) * (1 - this.night * 0.82) * (1 - oc * 0.30));
+        this.hdriMat.color.setRGB(
+          shade * (desiredKey === 'sunset' ? 1.0 : 0.92),
+          shade * (desiredKey === 'sunset' ? 0.88 : 0.96),
+          shade * (desiredKey === 'sunset' ? 0.80 : 1.05),
+        );
+      } else {
+        this.hdriMat.opacity = 0;
+      }
+    }
+
     // Refresh WebGPU PMREM sky reflection probe when sky lighting shifts noticeably
     if (this.useEnvMap && !this.probeOwnsEnv) {
-      const key = Math.round(this.overcast * 10);
-      if ((Math.abs(t - this.lastEnvT) > 0.25 && Math.abs(t - this.lastEnvT) < 23.75) || key !== this.lastEnvWeather) {
-        this.lastEnvT = t;
-        this.lastEnvWeather = key;
-        const old = this.envRT;
-        this.envRT = this.pmrem.fromScene(this.skyScene, 0, 0.1, 100);
-        this.scene.environment = this.envRT.texture;
-        old?.dispose();
+      if (chosenEnv) {
+        if (this.activeHdriKey !== desiredKey) {
+          this.activeHdriKey = desiredKey;
+          this.scene.environment = chosenEnv.texture;
+        }
+      } else {
+        const key = Math.round(this.overcast * 10);
+        if ((Math.abs(t - this.lastEnvT) > 0.25 && Math.abs(t - this.lastEnvT) < 23.75) || key !== this.lastEnvWeather) {
+          this.lastEnvT = t;
+          this.lastEnvWeather = key;
+          const old = this.envRT;
+          this.envRT = this.pmrem.fromScene(this.skyScene, 0, 0.1, 100);
+          this.scene.environment = this.envRT.texture;
+          old?.dispose();
+        }
       }
-      this.scene.environmentIntensity = (0.2 + 0.45 * day) * (1 - oc * 0.3) + 0.12 * this.night;
+      this.scene.environmentIntensity = (0.20 + 0.26 * day) * (1 - oc * 0.24) + 0.12 * this.night;
     } else if (this.probeOwnsEnv) {
-      this.scene.environmentIntensity = 0.85;
+      this.scene.environmentIntensity = 0.62;
     }
     this.scene.environmentIntensity *= 1 - 0.55 * this.indoor;
   }
@@ -437,6 +516,10 @@ export class Environment {
   dispose() {
     this.csm?.dispose();
     this.envRT?.dispose();
+    Object.values(this.hdriEnvs).forEach((rt) => rt?.dispose());
+    this.hdriDay?.dispose();
+    this.hdriGolden?.dispose();
+    this.hdriSunset?.dispose();
     this.pmrem.dispose();
     this.sky.dispose();
   }

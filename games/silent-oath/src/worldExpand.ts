@@ -1,17 +1,32 @@
 import * as THREE from 'three/webgpu';
 import { Batch, rng, WHITE } from './geo';
-import { pbr, plain, canvasTex } from './materials';
+import { pbr, plain, canvasTex, weatherUniforms } from './materials';
+import {
+  Fn,
+  vec2,
+  vec3,
+  vec4,
+  dot,
+  cos,
+  clamp,
+  length,
+  normalize,
+  positionWorld,
+  positionView,
+  cameraViewMatrix,
+} from 'three/tsl';
 import type { Physics } from './physics';
 import type { CityData, InteriorSpec, MapRect } from './city';
 import { RW, SW, ZS } from './city';
+import { cloneAsset, getPropMeshSample } from './fleetAssets';
+import { createRealisticTree, makeFacadeMaterial } from './natureKit';
 
 // Expanded Porto Vero districts (beyond Little Calabria's x=[-150..150], z=[-140..125]):
-//   - West & North: Garment Mile, City Park (pond/fountain/trees), Civic Hall colonnade, Art Deco towers
-//   - East: Pier Row, Marina (Pier 10 & Pier 11), Sandy Cove Beach, boat slipway, rotating Lighthouse
-//   - South: Open Harbor Bay & rocky Harbor Island (reachable by boat or swimming!)
+//   - West & North: Garment Mile, City Park (sculpted fountain, rippling TSL pond, branching trees), Civic Hall GLB, Art Deco towers
+//   - East: Pier Row, Marina (Pier 10 & Pier 11), Sandy Cove Beach (Poly Haven sand PBR), boat slipway, sculpted Lighthouse GLB
+//   - South: Open Harbor Bay & rocky Harbor Island (reachable by boat or swimming!) with Boathouse GLB & branching trees
 //   - Grand Electric Streetcar loop: twin steel rails, wooden ties, traction poles & overhead catenary wires (y=5.4m)
-//   - 6 brand-new venues: Trattoria Da Marco, O'Malley's Tavern, The Blue Note Jazz Bar,
-//     Civic Pawn & Fence, Iron Saint Boxing Gym, Harbor Bait & Charter + street kiosks.
+//   - 6 brand-new venues + sculpted hot-dog cart & newsstand kiosks + harbor cargo ship & tugboat backdrop.
 
 export const EXP_WORLD = { x0: -320, x1: 310, z0: -280, z1: 125 };
 export const TRAM_BOUNDS = { x0: -210, x1: 180, z0: -180, z1: 40 };
@@ -47,20 +62,21 @@ export function expandWorld(city: CityData, phys: Physics, quality: number): Exp
   const curbH = 0.15;
 
   const M = {
-    asphalt: pbr('asphalt', { color: 0x929292, puddles: true, normalScale: 0.8 }),
-    sidewalk: pbr('sidewalk', { color: 0xc5bfb4, puddles: true }),
-    concrete: pbr('concrete', { color: 0xb0aba0, puddles: true }),
+    asphalt: pbr('asphalt', { color: 0x8e8e8e, puddles: true, normalScale: 0.85 }),
+    sidewalk: pbr('sidewalk', { color: 0xc2bbb0, puddles: true }),
+    concrete: pbr('damage', { color: 0xb0aba0, puddles: true, normalScale: 0.9 }),
     brick: pbr('brick', { vertexColors: true, archGI: true }),
     brick2: pbr('brick2', { vertexColors: true, archGI: true }),
     plaster: pbr('plaster', { vertexColors: true, archGI: true }),
-    stone: pbr('stone', { vertexColors: true, archGI: true }),
-    wood: pbr('wood', { vertexColors: true }),
-    grass: plain(0x49613a, 0.94, 0, { vertexColors: true }, true, true),
-    sand: plain(0xd0be96, 0.95, 0, { vertexColors: true }, true, true),
-    iron: plain(0x1e2124, 0.48, 0.82),
-    steel: plain(0x7c8288, 0.32, 0.92),
-    copper: plain(0x6e4b30, 0.45, 0.85),
-    trim: plain(0xdad2c2, 0.65, 0, { vertexColors: true }, true, true),
+    stone: pbr('stone', { vertexColors: true, archGI: true, normalScale: 1.0 }),
+    rock: pbr('rock', { color: 0xa6a095, rough: 0.94, normalScale: 1.25 }),
+    wood: pbr('wood', { vertexColors: true, normalScale: 1.0 }),
+    grass: pbr('grass', { color: 0xc6ceb8, rough: 0.96, normalScale: 1.15 }),
+    sand: pbr('sand', { color: 0xe6d8bd, rough: 0.94, normalScale: 1.1 }),
+    iron: plain(0x1e2124, 0.45, 0.84),
+    steel: plain(0x7c8288, 0.30, 0.92),
+    copper: plain(0x6e4b30, 0.42, 0.85),
+    trim: pbr('stone', { color: 0xd6cebe, rough: 0.72, archGI: true }),
   };
 
   const B = {
@@ -199,26 +215,35 @@ export function expandWorld(city: CityData, phys: Physics, quality: number): Exp
   g.add(beachSlope);
   mapRects.push({ kind: 'piazza', x0: 252, x1: EXP_WORLD.x1, z0: quayZ0, z1: 152, label: 'Cove Beach' });
 
-  // ---------- 3. East Headland Breakwater & Rotating Porto Vero Lighthouse ----------
+  // ---------- 3. East Headland Breakwater & Sculpted Lighthouse GLB ----------
   const lhX = 286, lhZ = 198;
-  B.stone.aabb(276, -3.5, 148, 296, 1.8, 212, new THREE.Color(0x7c766d), 'ny');
+  B.stone.aabb(276, -3.5, 148, 296, 1.8, 212, new THREE.Color(0x888175), 'ny');
   phys.addStaticBox(286, -0.8, 180, 10, 2.6, 32);
-  // Rough granite boulder rip-rap base grounding the lighthouse jetty cleanly into the bay waves
-  const rockGeo = new THREE.DodecahedronGeometry(2.4, 0);
-  const rockMat = plain(0x636058, 0.94, 0.02);
-  for (let z = 148; z <= 214; z += 7.5) {
+  // Displaced organic granite boulder rip-rap with Poly Haven rock PBR grounding the jetty
+  const rockGeo = new THREE.IcosahedronGeometry(2.35, 2);
+  {
+    const rp = rockGeo.getAttribute('position') as THREE.BufferAttribute;
+    for (let i = 0; i < rp.count; i++) {
+      const vx = rp.getX(i), vy = rp.getY(i), vz = rp.getZ(i);
+      const disp = 0.78 + Math.sin(vx * 1.4 + vz * 1.1) * 0.16 + Math.cos(vy * 2.1 - vx * 0.9) * 0.12;
+      rp.setXYZ(i, vx * disp, vy * disp * 0.78, vz * disp);
+    }
+    rockGeo.computeVertexNormals();
+  }
+  const rockMat = M.rock;
+  for (let z = 148; z <= 214; z += 7.0) {
     for (const sx of [274.5, 297.5]) {
       const rk = new THREE.Mesh(rockGeo, rockMat);
-      rk.position.set(sx + R.range(-1.4, 1.4), -0.45 + R.range(-0.4, 0.6), z + R.range(-1.2, 1.2));
-      rk.scale.set(R.range(1.1, 1.9), R.range(0.8, 1.35), R.range(1.2, 2.1));
+      rk.position.set(sx + R.range(-1.4, 1.4), -0.35 + R.range(-0.35, 0.55), z + R.range(-1.2, 1.2));
+      rk.scale.set(R.range(1.1, 1.9), R.range(0.85, 1.35), R.range(1.2, 2.1));
       rk.rotation.set(R.range(0, 3), R.range(0, 3), R.range(0, 3));
-      rk.receiveShadow = true;
+      rk.castShadow = cast; rk.receiveShadow = true;
       g.add(rk);
     }
   }
   for (let x = 276; x <= 296; x += 6) {
     const rk = new THREE.Mesh(rockGeo, rockMat);
-    rk.position.set(x, -0.35 + R.range(-0.3, 0.6), 214.5 + R.range(-1, 1.5));
+    rk.position.set(x, -0.3 + R.range(-0.3, 0.55), 214.5 + R.range(-1, 1.5));
     rk.scale.set(R.range(1.2, 1.9), R.range(0.85, 1.3), R.range(1.2, 2.0));
     rk.receiveShadow = true;
     g.add(rk);
@@ -226,30 +251,17 @@ export function expandWorld(city: CityData, phys: Physics, quality: number): Exp
   mapRects.push({ kind: 'landmark', x0: 276, x1: 296, z0: 148, z1: 212, label: 'Lighthouse' });
   const lhGroup = new THREE.Group();
   lhGroup.position.set(lhX, 1.8, lhZ);
-  const lhWhite = plain(0xeae4d6, 0.7, 0.04);
-  const lhRed = plain(0x9e2a22, 0.68, 0.05);
-  for (let i = 0; i < 4; i++) {
-    const rBot = 4.2 - i * 0.55;
-    const rTop = 4.2 - (i + 1) * 0.55;
-    const seg = new THREE.Mesh(new THREE.CylinderGeometry(rTop, rBot, 5.2, 18), i % 2 === 0 ? lhWhite : lhRed);
-    seg.position.y = i * 5.2 + 2.6;
-    seg.castShadow = cast; seg.receiveShadow = true;
-    lhGroup.add(seg);
+  const lhGLB = cloneAsset('landmarks/lighthouse', { targetHeight: 26, castShadow: cast });
+  if (lhGLB) {
+    lhGLB.rotation.y = Math.PI;
+    lhGroup.add(lhGLB);
+  } else {
+    const seg = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 4.0, 22, 16), M.stone);
+    seg.position.y = 11; lhGroup.add(seg);
   }
-  const gal = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.4, 0.6, 18), M.iron);
-  gal.position.y = 21.1;
-  const glassRoom = new THREE.Mesh(
-    new THREE.CylinderGeometry(1.7, 1.7, 2.4, 14),
-    new THREE.MeshStandardMaterial({ color: 0xffebb8, emissive: 0xffcf70, emissiveIntensity: 3.2, roughness: 0.15 }),
-  );
-  glassRoom.position.y = 22.6;
-  const cap = new THREE.Mesh(new THREE.ConeGeometry(2.3, 2.2, 16), lhRed);
-  cap.position.y = 24.9;
-  lhGroup.add(gal, glassRoom, cap);
-
   // Rotating warm lighthouse beam visible across Porto Vero harbor bay!
   const beamPivot = new THREE.Group();
-  beamPivot.position.y = 22.6;
+  beamPivot.position.y = 22.8;
   const beamGeo = new THREE.ConeGeometry(7.5, 95, 16, 1, true);
   beamGeo.rotateX(Math.PI / 2);
   beamGeo.translate(0, 0, 47.5);
@@ -265,59 +277,122 @@ export function expandWorld(city: CityData, phys: Physics, quality: number): Exp
   const b2 = new THREE.Mesh(beamGeo, beamMat);
   b2.rotation.y = Math.PI;
   beamPivot.add(b1, b2);
+  beamPivot.visible = false;
   lhGroup.add(beamPivot);
   g.add(lhGroup);
 
+  // Moored Harbor Bay backdrop vessels: 38m Cargo Freighter & Harbor Tugboat + Pier 10 Warehouse!
+  const ship = cloneAsset('fleet/cargo-ship', { targetLength: 44, castShadow: cast });
+  if (ship) { ship.position.set(-165, WATER_Y - 2.3, 255); ship.rotation.y = 1.25; g.add(ship); }
+  const tug = cloneAsset('fleet/tugboat', { targetLength: 15, castShadow: cast });
+  if (tug) { tug.position.set(-130, WATER_Y - 1.15, 212); tug.rotation.y = 0.85; g.add(tug); }
+  const pierWH = cloneAsset('landmarks/harbor-warehouse', { targetHeight: 11.5, castShadow: cast });
+  if (pierWH) { pierWH.position.set(166, 0, 114); pierWH.rotation.y = 0; g.add(pierWH); }
+
+  // Poly Haven scanned oak barrels scattered along Pier 10 & Pier 11 Marina
+  const barrelSpots: [number, number, number][] = [
+    [162.5, 0.35, 134], [163.6, 0.35, 134.5], [162.8, 0.35, 135.4],
+    [169.5, 0.35, 152], [170.4, 0.35, 152.6],
+    [217, 0.35, 144], [217.9, 0.35, 144.6], [225.2, 0.35, 178],
+  ];
+  for (const [bx, by, bz] of barrelSpots) {
+    const br = cloneAsset('props/barrel_03', { targetHeight: 0.92, castShadow: cast });
+    if (br) { br.position.set(bx, by, bz); br.rotation.y = R.range(0, Math.PI * 2); g.add(br); }
+  }
+
   // ---------- 4. Harbor Island (South Bay, reachable by boat or swimming!) ----------
   const ix = ISLAND_CENTER.x, iz = ISLAND_CENTER.z;
-  const islandGeo = new THREE.CylinderGeometry(36, 52, 4.2, 22);
+  const islandGeo = new THREE.CylinderGeometry(38, 56, 4.6, 36, 3);
   const ip = islandGeo.getAttribute('position') as THREE.BufferAttribute;
   for (let i = 0; i < ip.count; i++) {
     const x = ip.getX(i), y = ip.getY(i), z = ip.getZ(i);
-    if (y > 0) {
-      const hill = Math.cos(x * 0.05) * Math.cos(z * 0.06) * 2.8;
-      ip.setY(i, y + hill + Math.sin(x * 0.2 + z * 0.15) * 0.45);
-    }
-    const rN = 1 + Math.sin(Math.atan2(z, x) * 5) * 0.14;
+    const rN = 1 + Math.sin(Math.atan2(z, x) * 5) * 0.14 + Math.cos(Math.atan2(z, x) * 3) * 0.08;
     ip.setX(i, x * rN); ip.setZ(i, z * rN);
+    if (y > 0) {
+      const hill = Math.cos(x * 0.048) * Math.cos(z * 0.055) * 3.1;
+      ip.setY(i, y + hill + Math.sin(x * 0.18 + z * 0.14) * 0.48);
+    }
   }
   islandGeo.computeVertexNormals();
   const islandMesh = new THREE.Mesh(islandGeo, M.sand);
-  islandMesh.position.set(ix, -0.8, iz);
+  islandMesh.position.set(ix, -0.9, iz);
   islandMesh.receiveShadow = true;
   g.add(islandMesh);
-  const capIsland = new THREE.Mesh(new THREE.CylinderGeometry(27, 34, 2.2, 18), M.grass);
-  capIsland.position.set(ix, 1.3, iz);
+  const capIsland = new THREE.Mesh(new THREE.CylinderGeometry(28, 36, 2.3, 30), M.grass);
+  capIsland.position.set(ix, 1.35, iz);
   capIsland.receiveShadow = true;
   g.add(capIsland);
-  // Harbor Island wooden boathouse dock facing north toward Little Calabria
-  B.wood.aabb(ix - 4, -0.2, iz - 54, ix + 4, 0.35, iz - 28, new THREE.Color(0x8c775c));
-  B.wood.aabb(ix - 5, 2.2, iz - 28, ix + 5, 6.2, iz - 20, new THREE.Color(0x7c5c3e));
-  B.stone.aabb(ix - 5.5, 6.2, iz - 28.5, ix + 5.5, 6.7, iz - 19.5, new THREE.Color(0x4c4842));
+  // Scatter coastal boulders along Harbor Island waterline
+  for (let i = 0; i < 16; i++) {
+    const ang = (i / 16) * Math.PI * 2;
+    const rad = R.range(42, 50);
+    const rk = new THREE.Mesh(rockGeo, rockMat);
+    rk.position.set(ix + Math.cos(ang) * rad, -0.6 + R.range(-0.4, 0.5), iz + Math.sin(ang) * rad);
+    rk.scale.set(R.range(1.4, 2.5), R.range(0.8, 1.5), R.range(1.4, 2.5));
+    rk.rotation.set(R.range(0, 3), R.range(0, 3), R.range(0, 3));
+    rk.receiveShadow = true;
+    g.add(rk);
+  }
+  // Harbor Island wooden dock & sculpted Boathouse GLB!
+  B.wood.aabb(ix - 4, -0.2, iz - 54, ix + 4, 0.35, iz - 28, new THREE.Color(0x9a8266));
+  const boatHouse = cloneAsset('landmarks/harbor-boathouse', { targetHeight: 7.4, castShadow: cast });
+  if (boatHouse) {
+    boatHouse.position.set(ix, 1.9, iz - 23);
+    boatHouse.rotation.y = Math.PI;
+    g.add(boatHouse);
+  }
   phys.addStaticBox(ix, 0.05, iz - 41, 4, 0.25, 13);
   mapRects.push({ kind: 'piazza', x0: ix - 44, x1: ix + 44, z0: iz - 38, z1: iz + 38, label: 'Harbor Island' });
   mapRects.push({ kind: 'pier', x0: ix - 4, x1: ix + 4, z0: iz - 54, z1: iz - 28 });
 
-  // ---------- 5. City Park (pond, fountain, paths, benches, trees) ----------
+  // ---------- 5. City Park (rippling TSL pond, sculpted fountain GLB, Poly Haven grass/tufts & branching trees!) ----------
   const parkRect = { x0: -201.5, x1: -118.5, z0: -171.5, z1: -108.5 };
   B.sidewalk.aabb(parkRect.x0 - SW, 0, parkRect.z0 - SW, parkRect.x1 + SW, curbH, parkRect.z1 + SW, WHITE, 'ny');
-  B.grass.aabb(parkRect.x0, 0.02, parkRect.z0, parkRect.x1, curbH + 0.03, parkRect.z1, new THREE.Color(0x526b3e), 'ny');
+  B.grass.aabb(parkRect.x0, 0.02, parkRect.z0, parkRect.x1, curbH + 0.03, parkRect.z1, new THREE.Color(0xccd4b8), 'ny');
   const pcx = (parkRect.x0 + parkRect.x1) / 2, pcz = (parkRect.z0 + parkRect.z1) / 2;
   // Cross paved walkways
   B.sidewalk.aabb(pcx - 3.5, curbH, parkRect.z0, pcx + 3.5, curbH + 0.06, parkRect.z1, WHITE, 'ny');
   B.sidewalk.aabb(parkRect.x0, curbH, pcz - 3.5, parkRect.x1, curbH + 0.06, pcz + 3.5, WHITE, 'ny');
-  // Reflecting pond & central stone fountain (grounded stone curb rising solidly out of park lawn!)
-  const pondCurb = new THREE.Mesh(new THREE.CylinderGeometry(11.9, 12.1, 0.34, 40, 1, true), M.stone);
-  pondCurb.position.set(pcx, curbH + 0.17, pcz); g.add(pondCurb);
-  const pondRing = new THREE.Mesh(new THREE.RingGeometry(10.5, 11.95, 40), M.stone);
-  pondRing.rotation.x = -Math.PI / 2; pondRing.position.set(pcx, curbH + 0.34, pcz); g.add(pondRing);
-  const pondWater = new THREE.Mesh(
-    new THREE.CircleGeometry(10.65, 40),
-    new THREE.MeshStandardMaterial({ color: 0x0e3440, roughness: 0.16, metalness: 0.22 }),
-  );
-  pondWater.rotation.x = -Math.PI / 2; pondWater.position.set(pcx, curbH + 0.22, pcz); g.add(pondWater);
-  const pfBase = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.9, 2.2, 16), M.stone); pfBase.position.set(pcx, curbH + 1.1, pcz); g.add(pfBase);
-  const pfBowl = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 0.85, 0.6, 18), M.stone); pfBowl.position.set(pcx, curbH + 2.3, pcz); g.add(pfBowl);
+  // Reflecting pond: dark stone basin + grounded granite rim + TSL animated rippling blue-teal water!
+  const pondCurb = new THREE.Mesh(new THREE.CylinderGeometry(11.9, 12.15, 0.42, 48, 1, true), M.stone);
+  pondCurb.position.set(pcx, curbH + 0.21, pcz); pondCurb.receiveShadow = true; pondCurb.castShadow = cast; g.add(pondCurb);
+  const pondRing = new THREE.Mesh(new THREE.RingGeometry(10.55, 11.95, 48), M.stone);
+  pondRing.rotation.x = -Math.PI / 2; pondRing.position.set(pcx, curbH + 0.42, pcz); pondRing.receiveShadow = true; g.add(pondRing);
+  const pondBed = new THREE.Mesh(new THREE.CircleGeometry(10.7, 48), plain(0x091c24, 0.96, 0.02));
+  pondBed.rotation.x = -Math.PI / 2; pondBed.position.set(pcx, curbH + 0.08, pcz); g.add(pondBed);
+  const pondMat = new THREE.MeshPhysicalNodeMaterial({
+    color: 0x0a3c4e,
+    roughness: 0.30,
+    metalness: 0.02,
+    clearcoat: 0.14,
+    clearcoatRoughness: 0.22,
+    envMapIntensity: 0.20,
+    transparent: true,
+    opacity: 0.94,
+  });
+  const pwv = Fn(([p, d, f, sp, a]: [any, any, any, any, any]) => {
+    const dir = normalize(d);
+    const ph = dot(p, dir).mul(f).add(weatherUniforms.uTime.mul(sp));
+    return dir.mul(cos(ph)).mul(a).mul(f);
+  });
+  pondMat.normalNode = Fn(() => {
+    const p = positionWorld.xz;
+    const gr = pwv(p, vec2(1.0, 0.2), 1.4, 2.2, 0.032)
+      .add(pwv(p, vec2(-0.5, 1.0), 2.1, 2.8, 0.022))
+      .add(pwv(p, vec2(0.7, -0.8), 3.4, 3.6, 0.012));
+    const nW = normalize(vec3(gr.x.negate(), 1.0, gr.y.negate()));
+    return normalize(cameraViewMatrix.mul(vec4(nW, 0.0)).xyz);
+  })();
+  const pondWater = new THREE.Mesh(new THREE.CircleGeometry(10.65, 48), pondMat);
+  pondWater.rotation.x = -Math.PI / 2; pondWater.position.set(pcx, curbH + 0.28, pcz); pondWater.receiveShadow = true; g.add(pondWater);
+  // Sculpted Grab3D stone fountain centerpiece!
+  const fountainGLB = cloneAsset('landmarks/fountain', { targetHeight: 4.1, castShadow: cast });
+  if (fountainGLB) {
+    fountainGLB.position.set(pcx, curbH + 0.08, pcz);
+    g.add(fountainGLB);
+  } else {
+    const pfBase = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.9, 2.2, 16), M.stone); pfBase.position.set(pcx, curbH + 1.1, pcz); g.add(pfBase);
+  }
   mapRects.push({ kind: 'piazza', x0: parkRect.x0, x1: parkRect.x1, z0: parkRect.z0, z1: parkRect.z1, label: 'City Park' });
 
   const benchSpots: { pos: THREE.Vector3; yaw: number }[] = [
@@ -329,66 +404,89 @@ export function expandWorld(city: CityData, phys: Physics, quality: number): Exp
     { pos: new THREE.Vector3(242, 0, 118), yaw: Math.PI },
   ];
 
-  // Trees across City Park, waterfront promenade & Harbor Island!
-  const treeBark = plain(0x4a3827, 0.92, 0);
-  const foliageCols = [plain(0x36522e, 0.86, 0), plain(0x4c5e32, 0.86, 0), plain(0x7c5a2c, 0.86, 0), plain(0x284735, 0.86, 0)];
-  const trG = new THREE.CylinderGeometry(0.18, 0.28, 3.2, 7); trG.translate(0, 1.6, 0);
-  const crG = new THREE.IcosahedronGeometry(1.85, 1);
-  const treePositions: THREE.Vector3[] = [];
-  for (let i = 0; i < 20; i++) {
-    const tx = R.range(parkRect.x0 + 6, parkRect.x1 - 6);
-    const tz = R.range(parkRect.z0 + 6, parkRect.z1 - 6);
-    if (Math.hypot(tx - pcx, tz - pcz) < 15) continue;
-    treePositions.push(new THREE.Vector3(tx, curbH, tz));
+  // Real branching bark-textured trees with photographed alpha-cutout leaf clusters!
+  const speciesList: ('oak' | 'olive' | 'autumn')[] = ['oak', 'olive', 'oak', 'autumn'];
+  const treePositions: { pos: THREE.Vector3; s: number }[] = [];
+  for (let i = 0; i < 24; i++) {
+    const tx = R.range(parkRect.x0 + 7.5, parkRect.x1 - 9.5);
+    const tz = R.range(parkRect.z0 + 7.5, parkRect.z1 - 7.5);
+    if (Math.hypot(tx - pcx, tz - pcz) < 15.8) continue;
+    if (Math.abs(tx - pcx) < 5.0 || Math.abs(tz - pcz) < 5.0) continue;
+    treePositions.push({ pos: new THREE.Vector3(tx, curbH, tz), s: R.range(0.88, 1.24) });
   }
-  for (let i = 0; i < 12; i++) {
-    const ang = (i / 12) * Math.PI * 2;
+  for (let i = 0; i < 14; i++) {
+    const ang = (i / 14) * Math.PI * 2;
     const rad = R.range(12, 26);
-    treePositions.push(new THREE.Vector3(ix + Math.cos(ang) * rad, 2.2, iz + Math.sin(ang) * rad));
+    treePositions.push({ pos: new THREE.Vector3(ix + Math.cos(ang) * rad, 2.2, iz + Math.sin(ang) * rad), s: R.range(0.85, 1.22) });
   }
-  for (const bx of [-250, -225, 175, 240, 265]) treePositions.push(new THREE.Vector3(bx, 0, 114));
+  for (const bx of [-250, -225, 175, 240, 265]) treePositions.push({ pos: new THREE.Vector3(bx, 0, 114), s: R.range(0.92, 1.15) });
   treePositions.forEach((tp, idx) => {
-    const tg = new THREE.Group(); tg.position.copy(tp);
-    const tr = new THREE.Mesh(trG, treeBark); tr.castShadow = cast; tg.add(tr);
-    const fm = foliageCols[idx % foliageCols.length];
-    for (let k = 0; k < 3; k++) {
-      const c = new THREE.Mesh(crG, fm);
-      c.position.set(Math.cos(k * 2.1 + idx) * 0.8, 3.5 + k * 0.55, Math.sin(k * 2.1 + idx) * 0.8);
-      c.scale.setScalar(0.85 + (k === 1 ? 0.25 : 0));
-      c.castShadow = cast;
-      tg.add(c);
-    }
-    g.add(tg);
+    const tree = createRealisticTree(speciesList[idx % speciesList.length], idx, tp.s, cast);
+    tree.position.copy(tp.pos);
+    tree.rotation.y = R.range(0, Math.PI * 2);
+    g.add(tree);
   });
 
-  // ---------- 6. Grand Porto Vero Civic Hall (Neoclassical limestone colonnade!) ----------
+  // Scatter real Poly Haven instanced grass tufts & ferns clustered naturally at tree bases & pond corners!
+  const scatterProp = (key: 'grass_medium_01' | 'fern_02', spots: { x: number; y: number; z: number; s: number }[], tintHex?: number) => {
+    const parts = getPropMeshSample(key);
+    if (!parts.length || !spots.length) return;
+    const dummy = new THREE.Object3D();
+    for (const part of parts) {
+      let mat = part.material;
+      if (tintHex !== undefined && 'color' in (mat as THREE.MeshStandardMaterial)) {
+        mat = (mat as THREE.MeshStandardMaterial).clone();
+        (mat as THREE.MeshStandardMaterial).color.setHex(tintHex);
+      }
+      const im = new THREE.InstancedMesh(part.geometry, mat, spots.length);
+      im.receiveShadow = true;
+      spots.forEach((sp, i) => {
+        dummy.position.set(sp.x, sp.y, sp.z);
+        dummy.rotation.set(0, (i * 2.3999) % (Math.PI * 2), 0);
+        dummy.scale.setScalar(sp.s);
+        dummy.updateMatrix();
+        im.setMatrixAt(i, dummy.matrix);
+      });
+      im.instanceMatrix.needsUpdate = true;
+      g.add(im);
+    }
+  };
+  const tuftSpots: { x: number; y: number; z: number; s: number }[] = [];
+  for (const tp of treePositions.slice(0, 20)) {
+    for (let k = 0; k < 5; k++) {
+      const a = R.range(0, Math.PI * 2), r = R.range(0.7, 2.8);
+      tuftSpots.push({ x: tp.pos.x + Math.cos(a) * r, y: curbH + 0.02, z: tp.pos.z + Math.sin(a) * r, s: R.range(2.2, 3.2) });
+    }
+  }
+  const fernSpots: { x: number; y: number; z: number; s: number }[] = [];
+  for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * Math.PI * 2;
+    fernSpots.push({ x: pcx + Math.cos(a) * 12.6, y: curbH + 0.02, z: pcz + Math.sin(a) * 12.6, s: R.range(1.1, 1.55) });
+  }
+  scatterProp('grass_medium_01', tuftSpots, 0x9ab876);
+  scatterProp('fern_02', fernSpots, 0x92b070);
+
+  // ---------- 6. Grand Porto Vero Civic Hall (Sculpted Neoclassical City Hall GLB!) ----------
   const chX = -5, chZ = -210;
   B.sidewalk.aabb(-101.5, 0, -231.5, 91.5, curbH, -188.5, WHITE, 'ny');
-  // Grand marble plinth & staircase
-  addBld(B.stone, chX - 32, chZ - 16, chX + 32, chZ + 12, 21, new THREE.Color(0xd7d0be), 'Civic Hall', 'landmark');
-  B.stone.aabb(chX - 24, curbH, chZ + 12, chX + 24, 1.4, chZ + 16, new THREE.Color(0xdad3c3), 'ny');
-  // 8 Corinthian front columns & classical pediment cornice
-  for (let i = 0; i < 8; i++) {
-    const cx = chX - 21 + i * 6;
-    const colMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.72, 13.5, 12), M.stone);
-    colMesh.position.set(cx, 1.4 + 6.75, chZ + 14.5);
-    colMesh.castShadow = cast;
-    g.add(colMesh);
+  const chGLB = cloneAsset('landmarks/city-hall', { targetHeight: 34, castShadow: cast });
+  if (chGLB) {
+    chGLB.position.set(chX, curbH, chZ - 2);
+    g.add(chGLB);
+    phys.addStaticBox(chX, 12, chZ - 2, 22, 12, 18);
+    bRects.push({ x0: chX - 24, z0: chZ - 20, x1: chX + 24, z1: chZ + 16 });
+    mapRects.push({ kind: 'landmark', x0: chX - 24, x1: chX + 24, z0: chZ - 20, z1: chZ + 16, label: 'Civic Hall' });
+  } else {
+    addBld(B.stone, chX - 32, chZ - 16, chX + 32, chZ + 12, 21, new THREE.Color(0xd7d0be), 'Civic Hall', 'landmark');
   }
-  const pediment = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 27, 6.2, 3), M.stone);
-  pediment.scale.set(1.0, 1.0, 0.16);
-  pediment.rotation.z = Math.PI / 2;
-  pediment.rotation.y = Math.PI / 2;
-  pediment.position.set(chX, 17.8, chZ + 14.5);
-  // Simpler crisp triangular gable cornice
-  const cornice = new THREE.Mesh(new THREE.BoxGeometry(50, 1.8, 4.8), M.trim);
-  cornice.position.set(chX, 15.6, chZ + 14.5);
-  const dome = new THREE.Mesh(new THREE.SphereGeometry(11.5, 18, 12, 0, Math.PI * 2, 0, Math.PI / 2), plain(0x6e857a, 0.55, 0.35)); // oxidized copper civic dome!
-  dome.position.set(chX, 20.8, chZ - 2);
-  g.add(cornice, dome);
-  void pediment;
+  // Framing Civic Hall plaza trees
+  for (const sx of [-42, -32, 22, 32]) {
+    const t = createRealisticTree('oak', sx + 50, 1.05, cast);
+    t.position.set(chX + sx, curbH, chZ + 14);
+    g.add(t);
+  }
 
-  // ---------- 7. Outer City Blocks: Garment Mile, Art Deco Towers & East Pier Row ----------
+  // ---------- 7. Outer City Blocks: High-Res PBR Recessed-Window Facades + Art Deco Skyscraper GLBs! ----------
   const outerBlocks: { x0: number; x1: number; z0: number; z1: number; tall?: boolean; name?: string }[] = [
     // West Garment Mile
     { x0: -271.5, x1: -218.5, z0: -231.5, z1: -188.5 },
@@ -419,48 +517,81 @@ export function expandWorld(city: CityData, phys: Physics, quality: number): Exp
     { x0: 268.5, x1: 306, z0: -171.5, z1: 96.5 },
   ];
 
-  // Window stamp canvas texture for outer district buildings (super crisp + tiny draw call!)
-  const winTex = canvasTex(128, 128, (c, w, h) => {
-    c.fillStyle = '#a89f90'; c.fillRect(0, 0, w, h);
-    for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) {
-      const lit = ((x * 7 + y * 13) % 5) === 0;
-      c.fillStyle = lit ? '#e8bd7a' : '#262b30';
-      c.fillRect(x * 32 + 7, y * 32 + 6, 18, 20);
-      c.strokeStyle = '#dfd8c8'; c.lineWidth = 2; c.strokeRect(x * 32 + 7, y * 32 + 6, 18, 20);
-    }
-  });
-  winTex.wrapS = winTex.wrapT = THREE.RepeatWrapping;
   const distMats = [
-    new THREE.MeshStandardNodeMaterial({ color: 0xb8866f, map: winTex, roughness: 0.78, metalness: 0.05 }),
-    new THREE.MeshStandardNodeMaterial({ color: 0xc2b298, map: winTex, roughness: 0.78, metalness: 0.05 }),
-    new THREE.MeshStandardNodeMaterial({ color: 0x9aa29c, map: winTex, roughness: 0.75, metalness: 0.06 }),
-    new THREE.MeshStandardNodeMaterial({ color: 0xa27462, map: winTex, roughness: 0.80, metalness: 0.05 }),
+    makeFacadeMaterial(0x9a5c4a, 'brick', 'tenement'),
+    makeFacadeMaterial(0xb4a288, 'stone', 'deco'),
+    makeFacadeMaterial(0x8a928a, 'plaster', 'industrial'),
+    makeFacadeMaterial(0x8a5846, 'brick2', 'tenement'),
+    makeFacadeMaterial(0xa49480, 'mossbrick', 'tenement'),
   ];
+  const roofMat = pbr('roof', { color: 0x5c5854, rough: 0.92 });
+  const parapetMat = pbr('stone', { color: 0xbcb3a4, rough: 0.80, archGI: true });
+
+  // Scale box wall UVs proportionally to real-world meters so every building shares human-scale windows!
+  const scaleBoxUV = (geo: THREE.BoxGeometry, w: number, h: number, d: number, tile = 13.5) => {
+    const uv = geo.getAttribute('uv') as THREE.BufferAttribute;
+    const faceScales: [number, number][] = [
+      [d / tile, h / tile], [d / tile, h / tile], // +x, -x
+      [1, 1], [1, 1],                              // +y, -y
+      [w / tile, h / tile], [w / tile, h / tile], // +z, -z
+    ];
+    for (let f = 0; f < 6; f++) {
+      const [su, sv] = faceScales[f];
+      const base = f * 4;
+      for (let i = 0; i < 4; i++) uv.setXY(base + i, uv.getX(base + i) * Math.max(1, Math.round(su)), uv.getY(base + i) * Math.max(1, Math.round(sv)));
+    }
+    uv.needsUpdate = true;
+    return geo;
+  };
 
   const facadeGrp = new THREE.Group();
+  let decoPlaced = 0;
   for (const blk of outerBlocks) {
     B.sidewalk.aabb(blk.x0 - SW, 0, blk.z0 - SW, blk.x1 + SW, curbH, blk.z1 + SW, WHITE, 'ny');
     mapRects.push({ kind: 'block', x0: blk.x0 - SW, x1: blk.x1 + SW, z0: blk.z0 - SW, z1: blk.z1 + SW });
-    // Subdivide block into 2-4 varied 1950s brick/Art Deco buildings with setback crowns
     const bw = blk.x1 - blk.x0, bd = blk.z1 - blk.z0;
     const nx = bw > 36 ? 2 : 1, nz = bd > 42 ? 2 : 1;
     const cw = bw / nx, cd = bd / nz;
     for (let ix2 = 0; ix2 < nx; ix2++) for (let iz2 = 0; iz2 < nz; iz2++) {
       const bx0 = blk.x0 + ix2 * cw + 1.0, bx1 = blk.x0 + (ix2 + 1) * cw - 1.0;
       const bz0 = blk.z0 + iz2 * cd + 1.0, bz1 = blk.z0 + (iz2 + 1) * cd - 1.0;
-      const h = blk.tall ? R.range(24, 50) : R.range(11, 22);
-      const dm = distMats[R.int(0, 3)];
-      const m = new THREE.Mesh(new THREE.BoxGeometry(bx1 - bx0, h, bz1 - bz0), dm);
-      m.position.set((bx0 + bx1) / 2, h / 2 + curbH, (bz0 + bz1) / 2);
+      const cx = (bx0 + bx1) / 2, cz = (bz0 + bz1) / 2;
+      const w = bx1 - bx0, d = bz1 - bz0;
+
+      // Drop sculpted Art Deco skyscrapers onto hero North Mercantile skyline blocks!
+      if (blk.tall && decoPlaced < 4 && Math.min(w, d) >= 18) {
+        const tower = cloneAsset('landmarks/art-deco-skyscraper', { targetHeight: R.range(58, 76), castShadow: cast });
+        if (tower) {
+          tower.position.set(cx, curbH, cz);
+          tower.rotation.y = (decoPlaced % 2) * (Math.PI / 2);
+          facadeGrp.add(tower);
+          phys.addStaticBox(cx, 25, cz, w * 0.44, 25, d * 0.44);
+          bRects.push({ x0: bx0, z0: bz0, x1: bx1, z1: bz1 });
+          mapRects.push({ kind: 'building', x0: bx0, x1: bx1, z0: bz0, z1: bz1 });
+          decoPlaced++;
+          continue;
+        }
+      }
+
+      const h = blk.tall ? R.range(24, 46) : R.range(11, 22);
+      const dm = distMats[R.int(0, distMats.length - 1)];
+      const m = new THREE.Mesh(scaleBoxUV(new THREE.BoxGeometry(w, h, d), w, h, d), [dm, dm, roofMat, roofMat, dm, dm]);
+      m.position.set(cx, h / 2 + curbH, cz);
       m.castShadow = cast; m.receiveShadow = true;
       facadeGrp.add(m);
-      // Setback Art Deco crown on tall towers
+      // 3D projecting stone cornice crown + rooftop parapet molding eliminates sharp box edges
+      const cornice = new THREE.Mesh(new THREE.BoxGeometry(w + 0.7, 0.85, d + 0.7), parapetMat);
+      cornice.position.set(cx, h + curbH + 0.15, cz);
+      facadeGrp.add(cornice);
       if (h > 26) {
-        const crown = new THREE.Mesh(new THREE.BoxGeometry((bx1 - bx0) * 0.65, 8, (bz1 - bz0) * 0.65), dm);
-        crown.position.set((bx0 + bx1) / 2, h + 4, (bz0 + bz1) / 2);
+        const crown = new THREE.Mesh(scaleBoxUV(new THREE.BoxGeometry(w * 0.62, 7.5, d * 0.62), w * 0.62, 7.5, d * 0.62), [dm, dm, roofMat, roofMat, dm, dm]);
+        crown.position.set(cx, h + 4.1, cz);
         facadeGrp.add(crown);
+        const cap = new THREE.Mesh(new THREE.BoxGeometry(w * 0.66, 0.65, d * 0.66), parapetMat);
+        cap.position.set(cx, h + 8.0, cz);
+        facadeGrp.add(cap);
       }
-      phys.addStaticBox((bx0 + bx1) / 2, h / 2, (bz0 + bz1) / 2, (bx1 - bx0) / 2, h / 2, (bz1 - bz0) / 2);
+      phys.addStaticBox(cx, h / 2, cz, w / 2, h / 2, d / 2);
       bRects.push({ x0: bx0, z0: bz0, x1: bx1, z1: bz1 });
       mapRects.push({ kind: 'building', x0: bx0, x1: bx1, z0: bz0, z1: bz1 });
     }
@@ -618,16 +749,17 @@ export function expandWorld(city: CityData, phys: Physics, quality: number): Exp
     { pos: new THREE.Vector3(204, 0, 114), name: 'Marina Hot Dog Cart', kind: 'hotdog' },
   ];
   for (const ks of kiosks) {
-    const kg = new THREE.Group(); kg.position.copy(ks.pos);
-    const bodyCol = ks.kind === 'espresso' ? 0x6b2820 : ks.kind === 'hotdog' ? 0xd49a28 : 0x264838;
-    const body = new THREE.Mesh(new THREE.BoxGeometry(2.1, 1.15, 1.15), plain(bodyCol, 0.55)); body.position.y = 0.58;
-    const roof = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.18, 1.55), plain(0xebe2ce, 0.7)); roof.position.y = 2.35;
-    for (const sx of [-0.95, 0.95]) for (const sz of [-0.5, 0.5]) {
-      const p = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.25, 6), M.iron); p.position.set(sx, 1.72, sz); kg.add(p);
+    const glbKey = ks.kind === 'hotdog' ? 'landmarks/hot-dog-cart' : 'landmarks/newsstand-kiosk';
+    const kg = cloneAsset(glbKey, { targetHeight: ks.kind === 'hotdog' ? 2.4 : 2.9, castShadow: cast });
+    if (kg) {
+      kg.position.copy(ks.pos);
+      kg.rotation.y = ks.pos.z > 100 ? Math.PI : 0;
+      g.add(kg);
+    } else {
+      const fb = new THREE.Group(); fb.position.copy(ks.pos);
+      const body = new THREE.Mesh(new THREE.BoxGeometry(2.1, 1.15, 1.15), M.wood); body.position.y = 0.58;
+      fb.add(body); g.add(fb);
     }
-    const umbrella = new THREE.Mesh(new THREE.ConeGeometry(1.4, 0.5, 8), plain(ks.kind === 'hotdog' ? 0xb82420 : 0x1e4a2e, 0.8)); umbrella.position.y = 2.65;
-    kg.add(body, roof, umbrella);
-    g.add(kg);
   }
 
   // City bus loops on the wider boulevards

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { Batch, rng } from './geo';
 import { plain, canvasTex } from './materials';
 import { XS, ZS, RW, SW, WORLD, type CityData } from './city';
+import { createRealisticTree } from './natureKit';
 
 // High-craft 1950s Little Calabria urban detail layer:
 // - Crosswalks, stop lines, cast-iron manholes & storm drain grates
@@ -131,15 +132,7 @@ export function decorateCity(city: CityData, quality: number) {
     new THREE.Vector3(-48.5 - 2.0, 0.15, -55), new THREE.Vector3(38.5 + 2.0, 0.15, -55),
     new THREE.Vector3(-48.5 - 2.0, 0.15, 18), new THREE.Vector3(-101.5 + 2.0, 0.15, 12),
   ];
-  const barkMat = plain(0x4a392a, 0.92, 0);
-  const foliageMats = [
-    plain(0x3a4f2d, 0.85, 0),
-    plain(0x4c5a32, 0.85, 0),
-    plain(0x6e592d, 0.85, 0), // October autumn bronze-gold tint!
-  ];
-  const trunkG = new THREE.CylinderGeometry(0.16, 0.26, 2.8, 8); trunkG.translate(0, 1.4, 0);
-  const limbG = new THREE.CylinderGeometry(0.07, 0.13, 1.5, 6); limbG.translate(0, 0.75, 0);
-  const crownG = new THREE.IcosahedronGeometry(1.35, 1);
+  const species: ('oak' | 'olive' | 'autumn')[] = ['oak', 'olive', 'autumn'];
   const planterG = new THREE.BoxGeometry(1.6, 0.18, 1.6);
 
   treeSpots.forEach((tp, idx) => {
@@ -147,26 +140,10 @@ export function decorateCity(city: CityData, quality: number) {
     tg.position.copy(tp);
     const planter = new THREE.Mesh(planterG, graniteMat); planter.position.y = 0.09; planter.receiveShadow = true;
     const soil = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.19, 1.35), plain(0x2d241b, 0.96, 0)); soil.position.y = 0.095;
-    const tr = new THREE.Mesh(trunkG, barkMat); tr.castShadow = cast; tr.receiveShadow = true;
-    tg.add(planter, soil, tr);
-    // 3 spreading boughs + layered autumn/olive foliage clusters
-    const fm = foliageMats[idx % foliageMats.length];
-    for (let b = 0; b < 3; b++) {
-      const a = (b / 3) * Math.PI * 2 + idx * 0.7;
-      const limb = new THREE.Mesh(limbG, barkMat);
-      limb.position.set(0, 2.35, 0);
-      limb.rotation.set(Math.cos(a) * 0.55, 0, Math.sin(a) * 0.55);
-      limb.castShadow = cast;
-      tg.add(limb);
-      const cl = new THREE.Mesh(crownG, fm);
-      cl.position.set(Math.sin(a) * 0.95, 3.55 + (b % 2) * 0.45, Math.cos(a) * 0.95);
-      cl.scale.set(0.95 + (b % 2) * 0.18, 0.78, 0.95);
-      cl.castShadow = cast; cl.receiveShadow = true;
-      tg.add(cl);
-    }
-    const topCl = new THREE.Mesh(crownG, foliageMats[(idx + 1) % foliageMats.length]);
-    topCl.position.set(0, 4.35, 0); topCl.scale.set(1.15, 0.85, 1.15); topCl.castShadow = cast; topCl.receiveShadow = true;
-    tg.add(topCl);
+    const tree = createRealisticTree(species[idx % species.length], idx + 7, 0.78, cast);
+    tree.position.y = 0.14;
+    tree.rotation.y = idx * 1.9;
+    tg.add(planter, soil, tree);
     g.add(tg);
   });
 

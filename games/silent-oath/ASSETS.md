@@ -75,3 +75,58 @@ The Quaternius models in models/ are no longer shown in game; Suit_Male.glb stay
 
 - Character voice lines (play/audio/voices.json, ogg/, m4a/): rendered by the Silent Oath audio pipeline (/workspace/work/so-audio, see its AUDIO_ASSETS.md for the voice engine and licence of every line). Lines without a rendered file fall back to the browser's Web Speech API (system voices, nothing shipped).
 - Everything else (engine, horn, siren, rain, wind, thunder, footsteps, gunshots, radio) is synthesized at runtime with the Web Audio API. Any future audio file must be CC0 or properly licensed and listed here.
+
+## Heavy Machinery, Transit, Boats & Landmarks (`public/fleet/`, `public/landmarks/`)
+
+Source: Grab3D (https://grab3d.com), CC0 1.0 Universal (verified via model `LICENSE.txt` files: https://grab3d.com/dl/bulldozer/LICENSE.txt). Textures weathered/recolored to 1954 Porto Vero period palettes and packed as WebP inside `.glb`.
+
+| File | In game as | Source page | License |
+|---|---|---|---|
+| fleet/bulldozer.glb | Ironhorse D7 Bulldozer | https://grab3d.com/models/vehicles/bulldozer/ | CC0 1.0 |
+| fleet/excavator.glb | Ironhorse X20 Excavator | https://grab3d.com/models/vehicles/excavator/ | CC0 1.0 |
+| fleet/forklift.glb | Pier 10 Dock Forklift | https://grab3d.com/models/vehicles/forklift/ | CC0 1.0 |
+| fleet/dump-truck.glb | Halberd 10-Wheel Dump Truck | https://grab3d.com/models/vehicles/dump-truck/ | CC0 1.0 |
+| fleet/tow-truck.glb | Valli Service Tow Truck | https://grab3d.com/models/vehicles/tow-truck/ | CC0 1.0 |
+| fleet/motorcycle.glb | Bellini 1954 Cruiser | https://grab3d.com/models/vehicles/motorcycle/ | CC0 1.0 |
+| fleet/city-bus.glb | Porto Vero City Bus | https://grab3d.com/models/vehicles/city-bus/ | CC0 1.0 |
+| fleet/tram.glb | Electric Streetcar (PCC Loop) | https://grab3d.com/models/vehicles/tram/ | CC0 1.0 |
+| fleet/speedboat.glb | Bellini Runabout / Speedster | https://grab3d.com/models/vehicles/speedboat/ | CC0 1.0 |
+| fleet/motorboat.glb | Coastal Cruiser / Ferry | https://grab3d.com/models/vehicles/motorboat/ | CC0 1.0 |
+| fleet/fishing-boat.glb | Trawler Stella Maris | https://grab3d.com/models/vehicles/fishing-boat/ | CC0 1.0 |
+| fleet/tugboat.glb | Harbor Tugboat (Bay) | https://grab3d.com/models/vehicles/tugboat/ | CC0 1.0 |
+| fleet/cargo-ship.glb | Harbor Cargo Freighter (Bay) | https://grab3d.com/models/vehicles/cargo-ship/ | CC0 1.0 |
+| landmarks/construction-barricade.glb | Ferrante Road Barricade | https://grab3d.com/models/city/construction-barricade/ | CC0 1.0 |
+| landmarks/hot-dog-cart.glb | Street Hot Dog Cart | https://grab3d.com/models/props/hot-dog-cart/ | CC0 1.0 |
+| landmarks/newsstand-kiosk.glb | Harbor Newsstand & Espresso | https://grab3d.com/models/buildings/newsstand-kiosk/ | CC0 1.0 |
+| landmarks/fountain.glb | City Park Stone Fountain | https://grab3d.com/models/city/fountain/ | CC0 1.0 |
+| landmarks/lighthouse.glb | Porto Vero Lighthouse | https://grab3d.com/models/buildings/lighthouse/ | CC0 1.0 |
+| landmarks/harbor-warehouse.glb | Pier 10 Warehouse | https://grab3d.com/models/buildings/harbor-warehouse/ | CC0 1.0 |
+| landmarks/harbor-boathouse.glb | Harbor Island Boathouse | https://grab3d.com/models/buildings/harbor-boathouse/ | CC0 1.0 |
+| landmarks/city-hall.glb | Porto Vero Civic Hall | https://grab3d.com/models/buildings/city-hall/ | CC0 1.0 |
+| landmarks/art-deco-skyscraper.glb | North Mercantile Art Deco Towers | https://grab3d.com/models/buildings/art-deco-skyscraper/ | CC0 1.0 |
+
+## Additional PBR Maps, Foliage, Props & Pure-Sky HDRIs (`public/tex/`, `public/props/`, `public/env/`)
+
+Source: Poly Haven (https://polyhaven.com), CC0 1.0.
+
+| File | Poly Haven asset | License |
+|---|---|---|
+| tex/grass_*.webp | grass_ground | CC0 1.0 |
+| tex/grass2_*.webp | leafy_grass | CC0 1.0 |
+| tex/sand_*.webp | coast_sand_01 | CC0 1.0 |
+| tex/bark_*.webp | bark_brown_01 | CC0 1.0 |
+| tex/rock_*.webp | coast_land_rocks_01 | CC0 1.0 |
+| tex/rust_*.webp | rusty_metal_02 | CC0 1.0 |
+| tex/corr_*.webp | rusty_corrugated_iron | CC0 1.0 |
+| tex/damage_*.webp | concrete_floor_damaged_01 | CC0 1.0 |
+| tex/metal_*.webp | metal_plate_02 | CC0 1.0 |
+| tex/mossbrick_*.webp | brick_moss_001 | CC0 1.0 |
+| tex/leaf_oak.webp, leaf_olive.webp, leaf_autumn.webp | Derived from island_tree_02 photographed leaf scans | CC0 1.0 |
+| props/concrete_road_barrier.glb | concrete_road_barrier | CC0 1.0 |
+| props/barrel_03.glb | barrel_03 | CC0 1.0 |
+| props/grass_medium_01.glb | grass_medium_01 | CC0 1.0 |
+| props/fern_02.glb | fern_02 | CC0 1.0 |
+| env/day.hdr | aristea_wreck_puresky | CC0 1.0 |
+| env/golden.hdr | evening_road_01_puresky | CC0 1.0 |
+| env/sunset.hdr | belfast_sunset_puresky | CC0 1.0 |
+

@@ -19,6 +19,7 @@ import { LocalSaveProvider, type SaveData, type SaveProvider } from './save';
 import { loadSettings, saveSettings, type Settings } from './settings';
 import { loadingManager, setMaxAniso, setTexCap, weatherUniforms } from './materials';
 import { initAssetLoaders } from './assetLoader';
+import { loadFleetAssets } from './fleetAssets';
 import { Missions } from './missions';
 import { rng } from './geo';
 import { PhotoMode } from './photo';
@@ -154,13 +155,16 @@ export class Game {
     } catch { /* private mode */ }
     setMaxAniso(Math.min(this.r.getMaxAnisotropy(), IS_PHONE ? 2 : [2, 4, 8, 16][this.tier]));
     if (IS_PHONE) setTexCap(512);
-    progress(0.15, 'Building Little Calabria…');
+    progress(0.10, 'Loading Porto Vero fleet & landmarks…');
+    const charP = loadCharacters(CHAR_KEYS);
+    const carP = loadCars();
+    const fleetP = loadFleetAssets();
+    await fleetP;
+    progress(0.28, 'Building Little Calabria…');
     this.city = buildCity(this.phys, this.budget);
     this.scene.add(this.city.group);
     this.props = new BreakableProps(this.scene, this.phys, this.city.propSpecs, this.city.lamps.length, this.budget, this.city.lampGlassMat);
     this.city.lampAlive = this.props.lampAlive;
-    const charP = loadCharacters(CHAR_KEYS);
-    const carP = loadCars();
     this.cam = new CameraRig(this.phys, innerWidth / innerHeight);
     this.env = new Environment(this.scene, this.r.renderer, this.city, this.budget, this.r.clusteredEnabled);
     this.r.activeLightCount = this.env.activeLights;
@@ -543,7 +547,9 @@ export class Game {
       simDt = dt * 0.14;
     }
     if (this.city?.expanded?.lighthouseBeam) {
-      this.city.expanded.lighthouseBeam.rotation.y += dt * 0.42;
+      const bm = this.city.expanded.lighthouseBeam;
+      bm.visible = this.env.night > 0.22 || this.env.dusk > 0.45;
+      bm.rotation.y += dt * 0.42;
     }
     if (this.state === 'playing' || this.state === 'dead') this.tick(simDt);
     else if (this.state === 'title') { this.titleTick(simDt); }

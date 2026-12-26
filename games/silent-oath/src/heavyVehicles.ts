@@ -1,5 +1,6 @@
 import * as THREE from 'three/webgpu';
-import { plain, canvasTex } from './materials';
+import { plain } from './materials';
+import { cloneAsset } from './fleetAssets';
 import type { Game } from './game';
 import type { Blip } from './ui';
 import { lerpAngle } from './player';
@@ -40,7 +41,7 @@ const HSPECS: Record<HeavyKind, HeavySpec> = {
     toolLabel: 'Z/X · Raise / lower blade', heavyPush: 42000, fuelColor: '#e6b22e', color: '#e6b22e',
   },
   loader: {
-    name: 'Porto Wheel Loader L40',
+    name: 'Ironhorse X20 Excavator',
     topSpeed: 12.5, revSpeed: 5.5, accel: 5.2, turnRate: 1.55, halfW: 1.45, halfL: 2.5,
     eyeLocal: new THREE.Vector3(0, 2.52, -0.68), lookLocal: new THREE.Vector3(0, 2.15, 4.5),
     toolLabel: 'Z/X · Lift / drop scoop bucket', heavyPush: 34000, fuelColor: '#df9c24', color: '#df9c24',
@@ -199,388 +200,64 @@ export class HeavyVehicleSystem {
     let beaconMat: THREE.MeshStandardMaterial | undefined;
     let exhaustLocal = new THREE.Vector3(0.55, 2.55, 0.9);
 
-    const yellow = plain(0xdca022, 0.42, 0.14);
-    const orange = plain(0xd46224, 0.44, 0.12);
-    const darkSteel = plain(0x282c30, 0.46, 0.85);
-    const steel = plain(0x6e7680, 0.34, 0.88);
-    const chrome = plain(0xe4e8ec, 0.14, 0.96);
-    const rubber = plain(0x161618, 0.92, 0.02);
-    const red = plain(0x8e241d, 0.38, 0.18);
-    const green = plain(0x315a3b, 0.42, 0.14);
-    const cream = plain(0xebe2ce, 0.45, 0.06);
-    const glass = new THREE.MeshStandardMaterial({ color: 0x354d58, roughness: 0.08, metalness: 0.25, transparent: true, opacity: 0.38 });
     const headMat = new THREE.MeshStandardMaterial({ color: 0xfff4d0, emissive: 0xffe4a0, emissiveIntensity: 1.0 });
     const tailMat = new THREE.MeshStandardMaterial({ color: 0x601010, emissive: 0xff281e, emissiveIntensity: 0.8 });
 
     const dashLabel: [string, string] = kind === 'motorcycle' ? ['MPH', 'FUEL'] : kind === 'dozer' ? ['OIL', 'BLADE'] : kind === 'loader' ? ['OIL', 'BOOM'] : kind === 'forklift' ? ['LOAD', 'FORK'] : kind === 'dumptruck' ? ['AIR', 'BED'] : ['AIR', 'HOOK'];
     const dash = makeGaugeTex(dashLabel[0], dashLabel[1]);
-    const dashMat = new THREE.MeshStandardMaterial({ map: dash.tex, emissiveMap: dash.tex, emissive: 0xffdfa0, emissiveIntensity: 0.85, roughness: 0.35 });
+    const dashMat = new THREE.MeshStandardMaterial({ map: dash.tex, emissive: 0xfff0d0, emissiveMap: dash.tex, emissiveIntensity: 0.65, roughness: 0.28 });
 
-    const addWheel = (x: number, y: number, z: number, r: number, w: number, hubMat = steel) => {
-      const wg = new THREE.Group(); wg.position.set(x, y, z);
-      const cyl = new THREE.CylinderGeometry(r, r, w, 16); cyl.rotateZ(Math.PI / 2);
-      const tire = new THREE.Mesh(cyl, rubber); tire.castShadow = true;
-      const hub = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.48, r * 0.48, w + 0.04, 10), hubMat);
-      hub.rotation.z = Math.PI / 2;
-      wg.add(tire, hub);
-      group.add(wg);
-      wheels.push(wg);
+    const map: Record<HeavyKind, { key: string; len: number; exh: [number, number, number] }> = {
+      dozer:      { key: 'fleet/bulldozer',  len: 5.8, exh: [0.62, 2.85, 0.85] },
+      loader:     { key: 'fleet/excavator',  len: 6.4, exh: [-0.65, 2.95, -0.85] },
+      forklift:   { key: 'fleet/forklift',   len: 3.1, exh: [0.35, 1.55, -0.95] },
+      dumptruck:  { key: 'fleet/dump-truck', len: 8.6, exh: [0.85, 3.1, 1.85] },
+      towtruck:   { key: 'fleet/tow-truck',  len: 6.4, exh: [0.75, 2.2, -1.6] },
+      motorcycle: { key: 'fleet/motorcycle', len: 2.25, exh: [0.22, 0.36, -0.95] },
     };
+    const cfg = map[kind];
+    exhaustLocal = new THREE.Vector3(...cfg.exh);
 
-    if (kind === 'dozer') {
-      const hazardMat = plain(0x161618, 0.72);
-      // Twin massive steel crawler tracks with segmented grouser pads
-      for (const sx of [-1.05, 1.05]) {
-        const track = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.84, 3.92), darkSteel);
-        track.position.set(sx, 0.44, -0.05); track.castShadow = true; track.receiveShadow = true;
-        group.add(track);
-        for (let gz = -1.85; gz <= 1.85; gz += 0.34) {
-          const pad = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.05, 0.14), steel);
-          pad.position.set(sx, 0.86, gz); group.add(pad);
+    const glb = cloneAsset(cfg.key, { targetLength: cfg.len, castShadow: true });
+    if (glb) {
+      glb.traverse((o) => {
+        const nm = o.name.toLowerCase();
+        const mm = o as THREE.Mesh;
+        if (nm.includes('wheel')) wheels.push(o);
+        if (mm.isMesh && nm.includes('headlight')) mm.material = headMat;
+        if (mm.isMesh && nm.includes('taillight')) mm.material = tailMat;
+        if (mm.isMesh && nm.includes('beacon')) {
+          beaconMat = new THREE.MeshStandardMaterial({ color: 0xff9a24, emissive: 0xff8c18, emissiveIntensity: 2.4, roughness: 0.14 });
+          mm.material = beaconMat;
         }
-        for (const wz of [-1.72, -0.86, 0, 0.86, 1.72]) {
-          const roller = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.70, 12), wz === -1.72 || wz === 1.72 ? darkSteel : steel);
-          roller.rotation.z = Math.PI / 2; roller.position.set(sx, 0.38, wz); group.add(roller);
-          const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.74, 8), yellow);
-          hub.rotation.z = Math.PI / 2; hub.position.set(sx, 0.38, wz); group.add(hub);
-        }
-      }
-      // Yellow armored tractor chassis, louvered nose & radiator grille
-      const chassis = new THREE.Mesh(new THREE.BoxGeometry(1.58, 0.72, 3.5), yellow);
-      chassis.position.set(0, 0.92, -0.05); chassis.castShadow = true;
-      const rearDeck = new THREE.Mesh(new THREE.BoxGeometry(1.64, 0.16, 0.72), hazardMat);
-      rearDeck.position.set(0, 1.0, -1.72);
-      for (let i = -3; i <= 3; i++) {
-        const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.38, 0.04), yellow);
-        stripe.position.set(i * 0.22, 0.76, -1.82); stripe.rotation.z = 0.5; group.add(stripe);
-      }
-      const hood = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.86, 2.0), yellow);
-      hood.position.set(0, 1.56, 0.68); hood.castShadow = true;
-      const noseTrim = new THREE.Mesh(new THREE.BoxGeometry(1.22, 0.10, 2.04), darkSteel);
-      noseTrim.position.set(0, 1.98, 0.68);
-      const grille = new THREE.Mesh(new THREE.BoxGeometry(1.06, 0.72, 0.08), darkSteel);
-      grille.position.set(0, 1.54, 1.70);
-      for (let gy = 1.28; gy <= 1.80; gy += 0.11) {
-        const slat = new THREE.Mesh(new THREE.BoxGeometry(0.98, 0.03, 0.12), steel);
-        slat.position.set(0, gy, 1.71); group.add(slat);
-      }
-      // Exhaust stack shifted cleanly to far right side of hood so center windshield stays wide open!
-      const stack = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.068, 1.12, 8), darkSteel);
-      stack.position.set(0.56, 2.34, 0.92);
-      const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.058, 0.08, 8), steel);
-      cap.position.set(0.56, 2.92, 0.92); cap.rotation.x = 0.25;
-      exhaustLocal = new THREE.Vector3(0.56, 2.98, 0.92);
-      // Open ROPS cab frame with yellow roof
-      const seat = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.44, 0.56), plain(0x3a281e, 0.9));
-      seat.position.set(0, 1.46, -0.78);
-      const back = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.52, 0.12), plain(0x3a281e, 0.9));
-      back.position.set(0, 1.78, -1.04);
-      for (const [px, pz] of [[-0.68, -1.25], [0.68, -1.25], [-0.68, -0.02], [0.68, -0.02]] as const) {
-        const post = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.65, 0.08), darkSteel);
-        post.position.set(px, 2.1, pz); post.castShadow = true; group.add(post);
-      }
-      const roof = new THREE.Mesh(new THREE.BoxGeometry(1.58, 0.12, 1.56), yellow);
-      roof.position.set(0, 2.94, -0.64); roof.castShadow = true;
-      // Front headlamps
-      for (const sx of [-0.68, 0.68]) {
-        const hl = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.1, 10), headMat);
-        hl.rotation.x = Math.PI / 2; hl.position.set(sx, 1.56, 1.74); group.add(hl);
-      }
-      // Articulated front steel dozer blade + twin push beams + side cheek wings
-      toolPivot = new THREE.Group();
-      toolPivot.position.set(0, 0.55, 0.2);
-      for (const sx of [-1.2, 1.2]) {
-        const beam = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.22, 2.25), darkSteel);
-        beam.position.set(sx, 0.05, 1.12); toolPivot.add(beam);
-        const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.065, 1.1, 8), chrome);
-        cyl.position.set(sx * 0.55, 0.85, 1.32); cyl.rotation.x = 0.62; toolPivot.add(cyl);
-      }
-      const blade = new THREE.Mesh(new THREE.BoxGeometry(3.25, 1.15, 0.24), steel);
-      blade.position.set(0, 0.18, 2.22); blade.castShadow = true;
-      const cheekL = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.12, 0.62), darkSteel); cheekL.position.set(-1.6, 0.18, 2.48);
-      const cheekR = cheekL.clone(); cheekR.position.x = 1.6;
-      const lip = new THREE.Mesh(new THREE.BoxGeometry(3.32, 0.16, 0.28), yellow);
-      lip.position.set(0, -0.35, 2.26);
-      toolPivot.add(blade, cheekL, cheekR, lip);
-      group.add(chassis, rearDeck, hood, noseTrim, grille, stack, cap, seat, back, roof, toolPivot);
-
-      // Matched custom first-person dozer cockpit (gauges raised cleanly into center sightline above subtitle zone!)
-      const dashBox = new THREE.Mesh(new THREE.BoxGeometry(1.22, 0.36, 0.32), darkSteel);
-      dashBox.position.set(0, 2.02, -0.02);
-      const gPlane = new THREE.Mesh(new THREE.PlaneGeometry(0.76, 0.26), dashMat);
-      gPlane.position.set(0, 2.04, -0.19); gPlane.rotation.y = Math.PI;
-      steerPivot = new THREE.Group();
-      steerPivot.position.set(0, 1.88, -0.18);
-      for (const sx of [-0.36, 0.36]) {
-        const lv = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.02, 0.42, 8), darkSteel);
-        lv.position.set(sx, 0.18, 0); lv.rotation.x = -0.3;
-        const knob = new THREE.Mesh(new THREE.SphereGeometry(0.042, 8, 8), sx > 0 ? red : plain(0x181818, 0.4));
-        knob.position.set(sx, 0.38, -0.06);
-        steerPivot.add(lv, knob);
-      }
-      cockpitGroup.add(dashBox, gPlane, steerPivot);
-      group.add(cockpitGroup);
-    } else if (kind === 'loader') {
-      // Heavy lugged wheels
-      addWheel(-1.18, 0.72, 1.4, 0.72, 0.48, yellow);
-      addWheel(1.18, 0.72, 1.4, 0.72, 0.48, yellow);
-      addWheel(-1.18, 0.72, -1.5, 0.72, 0.48, yellow);
-      addWheel(1.18, 0.72, -1.5, 0.72, 0.48, yellow);
-      const body = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.05, 3.8), yellow);
-      body.position.set(0, 1.25, -0.15); body.castShadow = true;
-      const rearWt = new THREE.Mesh(new THREE.BoxGeometry(1.96, 0.72, 0.75), darkSteel);
-      rearWt.position.set(0, 1.08, -2.15);
-      const cab = new THREE.Mesh(new THREE.BoxGeometry(1.62, 1.25, 1.45), yellow);
-      cab.position.set(0, 2.38, -0.58); cab.castShadow = true;
-      const cabGlass = new THREE.Mesh(new THREE.BoxGeometry(1.66, 0.72, 1.22), glass);
-      cabGlass.position.set(0, 2.52, -0.56);
-      const stack = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.9, 8), darkSteel);
-      stack.position.set(0.68, 2.25, -1.55);
-      exhaustLocal = new THREE.Vector3(0.68, 2.75, -1.55);
-      // Articulated lift arms & wide steel scoop bucket
-      toolPivot = new THREE.Group();
-      toolPivot.position.set(0, 1.65, 0.35);
-      for (const sx of [-0.95, 0.95]) {
-        const arm = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.24, 2.45), yellow);
-        arm.position.set(sx, -0.18, 1.15); arm.rotation.x = 0.25; toolPivot.add(arm);
-      }
-      const bucket = new THREE.Mesh(new THREE.BoxGeometry(2.65, 0.88, 0.92), darkSteel);
-      bucket.position.set(0, -0.62, 2.55); bucket.castShadow = true;
-      const edge = new THREE.Mesh(new THREE.BoxGeometry(2.68, 0.14, 0.2), steel);
-      edge.position.set(0, -1.0, 2.98);
-      toolPivot.add(bucket, edge);
-      const hlL = new THREE.Mesh(new THREE.CircleGeometry(0.13, 10), headMat); hlL.position.set(-0.72, 1.68, 1.78);
-      const hlR = hlL.clone(); hlR.position.x = 0.72;
-      group.add(body, rearWt, cab, cabGlass, stack, toolPivot, hlL, hlR);
-
-      const dashBox = new THREE.Mesh(new THREE.BoxGeometry(1.38, 0.3, 0.32), darkSteel);
-      dashBox.position.set(0, 2.15, 0.08);
-      const gPlane = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.24), dashMat);
-      gPlane.position.set(0, 2.16, -0.09); gPlane.rotation.y = Math.PI;
-      steerPivot = new THREE.Group(); steerPivot.position.set(0, 2.08, -0.12);
-      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.025, 8, 20), darkSteel);
-      const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.035, 0.02), chrome);
-      steerPivot.add(rim, spoke); steerPivot.rotation.x = 0.65;
-      cockpitGroup.add(dashBox, gPlane, steerPivot);
-      group.add(cockpitGroup);
-    } else if (kind === 'forklift') {
-      addWheel(-0.68, 0.32, 0.78, 0.32, 0.22);
-      addWheel(0.68, 0.32, 0.78, 0.32, 0.22);
-      addWheel(-0.62, 0.26, -0.82, 0.26, 0.18);
-      addWheel(0.62, 0.26, -0.82, 0.26, 0.18);
-      const base = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.68, 1.95), orange);
-      base.position.set(0, 0.56, -0.2); base.castShadow = true;
-      const counter = new THREE.Mesh(new THREE.BoxGeometry(1.22, 0.88, 0.62), darkSteel);
-      counter.position.set(0, 0.78, -1.18);
-      exhaustLocal = new THREE.Vector3(-0.35, 1.28, -1.35);
-      // Overhead safety cage bars
-      for (const [px, pz] of [[-0.56, -0.95], [0.56, -0.95], [-0.56, 0.45], [0.56, 0.45]] as const) {
-        const post = new THREE.Mesh(new THREE.BoxGeometry(0.055, 1.5, 0.055), darkSteel);
-        post.position.set(px, 1.62, pz); group.add(post);
-      }
-      const cageTop = new THREE.Mesh(new THREE.BoxGeometry(1.22, 0.06, 1.52), darkSteel);
-      cageTop.position.set(0, 2.38, -0.25);
-      // Vertical steel mast
-      for (const sx of [-0.36, 0.36]) {
-        const rail = new THREE.Mesh(new THREE.BoxGeometry(0.11, 2.45, 0.14), darkSteel);
-        rail.position.set(sx, 1.48, 1.02); rail.castShadow = true; group.add(rail);
-      }
-      // Rising carriage + twin steel forks
-      toolPivot = new THREE.Group();
-      toolPivot.position.set(0, 0.25, 1.12);
-      const plate = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.42, 0.08), darkSteel);
-      plate.position.set(0, 0.22, 0);
-      for (const sx of [-0.30, 0.30]) {
-        const fork = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.06, 1.35), steel);
-        fork.position.set(sx, 0.03, 0.68); fork.castShadow = true; toolPivot.add(fork);
-      }
-      toolPivot.add(plate);
-      const hl = new THREE.Mesh(new THREE.CircleGeometry(0.09, 10), headMat); hl.position.set(0.45, 1.9, 0.50);
-      group.add(base, counter, cageTop, toolPivot, hl);
-
-      const dashBox = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.24, 0.22), darkSteel);
-      dashBox.position.set(0, 1.45, 0.36);
-      const gPlane = new THREE.Mesh(new THREE.PlaneGeometry(0.54, 0.2), dashMat);
-      gPlane.position.set(0, 1.46, 0.24); gPlane.rotation.y = Math.PI;
-      steerPivot = new THREE.Group(); steerPivot.position.set(0, 1.54, 0.16);
-      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.022, 8, 18), darkSteel);
-      const sp = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.03, 0.02), darkSteel);
-      steerPivot.add(rim, sp); steerPivot.rotation.x = 0.72;
-      cockpitGroup.add(dashBox, gPlane, steerPivot);
-      group.add(cockpitGroup);
-    } else if (kind === 'dumptruck') {
-      // Heavy 10-wheel axles
-      addWheel(-1.18, 0.56, 2.35, 0.56, 0.34);
-      addWheel(1.18, 0.56, 2.35, 0.56, 0.34);
-      for (const rz of [-1.2, -2.55]) {
-        addWheel(-1.12, 0.56, rz, 0.56, 0.56);
-        addWheel(1.12, 0.56, rz, 0.56, 0.56);
-      }
-      const frame = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.36, 7.1), darkSteel);
-      frame.position.set(0, 0.76, -0.15);
-      // Tall 1954 round-fender commercial cab
-      const cab = new THREE.Mesh(new THREE.BoxGeometry(2.15, 1.85, 1.75), red);
-      cab.position.set(0, 1.88, 1.38); cab.castShadow = true;
-      const hood = new THREE.Mesh(new THREE.BoxGeometry(1.52, 0.96, 1.48), red);
-      hood.position.set(0, 1.42, 2.86); hood.castShadow = true;
-      const grille = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.76, 0.08), chrome);
-      grille.position.set(0, 1.40, 3.62);
-      const bump = new THREE.Mesh(new THREE.BoxGeometry(2.38, 0.28, 0.24), darkSteel);
-      bump.position.set(0, 0.78, 3.65);
-      const wind = new THREE.Mesh(new THREE.BoxGeometry(1.92, 0.68, 0.08), glass);
-      wind.position.set(0, 2.3, 2.26);
-      const stack = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 2.1, 8), steel);
-      stack.position.set(-1.16, 2.25, 0.75);
-      exhaustLocal = new THREE.Vector3(-1.16, 3.3, 0.75);
-      // Hydraulic tilting steel dump bed!
-      toolPivot = new THREE.Group();
-      toolPivot.position.set(0, 0.98, -3.4);
-      const bed = new THREE.Mesh(new THREE.BoxGeometry(2.42, 1.28, 4.15), plain(0x7a6c58, 0.75, 0.35));
-      bed.position.set(0, 0.64, 2.08); bed.castShadow = true;
-      const guard = new THREE.Mesh(new THREE.BoxGeometry(2.42, 0.56, 0.16), plain(0x7a6c58, 0.75, 0.35));
-      guard.position.set(0, 1.56, 4.08);
-      const rubble = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.35, 3.6), plain(0x5a544a, 0.95));
-      rubble.position.set(0, 1.18, 2.05);
-      toolPivot.add(bed, guard, rubble);
-      for (const sx of [-0.95, 0.95]) {
-        const hl = new THREE.Mesh(new THREE.CircleGeometry(0.14, 12), headMat); hl.position.set(sx, 1.18, 3.64);
-        const tl = new THREE.Mesh(new THREE.CircleGeometry(0.11, 10), tailMat); tl.position.set(sx, 0.85, -3.55); tl.rotation.y = Math.PI;
-        group.add(hl, tl);
-      }
-      group.add(frame, cab, hood, grille, bump, wind, stack, toolPivot);
-
-      const dashBox = new THREE.Mesh(new THREE.BoxGeometry(1.92, 0.32, 0.34), red);
-      dashBox.position.set(0, 1.98, 2.04);
-      const gPlane = new THREE.Mesh(new THREE.PlaneGeometry(0.86, 0.28), dashMat);
-      gPlane.position.set(0.45, 2.02, 1.85); gPlane.rotation.y = Math.PI;
-      steerPivot = new THREE.Group(); steerPivot.position.set(0.45, 2.0, 1.72);
-      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.024, 8, 22), darkSteel);
-      const sp = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.035, 0.02), chrome);
-      steerPivot.add(rim, sp); steerPivot.rotation.x = 0.72;
-      cockpitGroup.add(dashBox, gPlane, steerPivot);
-      group.add(cockpitGroup);
-    } else if (kind === 'towtruck') {
-      addWheel(-1.05, 0.44, 1.8, 0.44, 0.28, cream);
-      addWheel(1.05, 0.44, 1.8, 0.44, 0.28, cream);
-      addWheel(-1.05, 0.44, -1.6, 0.44, 0.34, cream);
-      addWheel(1.05, 0.44, -1.6, 0.44, 0.34, cream);
-      const body = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.92, 5.4), green);
-      body.position.set(0, 0.92, -0.05); body.castShadow = true;
-      const cab = new THREE.Mesh(new THREE.BoxGeometry(1.88, 1.15, 1.7), cream);
-      cab.position.set(0, 1.76, 0.62); cab.castShadow = true;
-      const hood = new THREE.Mesh(new THREE.BoxGeometry(1.56, 0.42, 1.45), green);
-      hood.position.set(0, 1.38, 2.02);
-      const wind = new THREE.Mesh(new THREE.BoxGeometry(1.66, 0.56, 0.08), glass);
-      wind.position.set(0, 1.98, 1.48);
-      beaconMat = new THREE.MeshStandardMaterial({ color: 0xcc7a00, emissive: 0xffaa00, emissiveIntensity: 2.0, roughness: 0.2 });
-      const beacon = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.14, 0.22, 10), beaconMat);
-      beacon.position.set(0, 2.46, 0.65);
-      // Articulated rear steel A-frame tow boom + hook
-      toolPivot = new THREE.Group();
-      toolPivot.position.set(0, 1.35, -0.95);
-      for (const sx of [-0.45, 0.45]) {
-        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.12, 2.45), darkSteel);
-        leg.position.set(sx, 0.72, -1.05); leg.rotation.x = -0.58; toolPivot.add(leg);
-      }
-      const cable = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 1.1, 6), steel);
-      cable.position.set(0, 0.85, -2.05);
-      const hook = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.04, 6, 12, Math.PI * 1.4), red);
-      hook.position.set(0, 0.28, -2.05);
-      toolPivot.add(cable, hook);
-      exhaustLocal = new THREE.Vector3(-0.7, 0.42, -2.6);
-      for (const sx of [-0.78, 0.78]) {
-        const hl = new THREE.Mesh(new THREE.CircleGeometry(0.12, 12), headMat); hl.position.set(sx, 1.05, 2.74);
-        const tl = new THREE.Mesh(new THREE.CircleGeometry(0.1, 10), tailMat); tl.position.set(sx, 0.92, -2.76); tl.rotation.y = Math.PI;
-        group.add(hl, tl);
-      }
-      group.add(body, cab, hood, wind, beacon, toolPivot);
-
-      const dashBox = new THREE.Mesh(new THREE.BoxGeometry(1.66, 0.28, 0.3), green);
-      dashBox.position.set(0, 1.56, 1.24);
-      const gPlane = new THREE.Mesh(new THREE.PlaneGeometry(0.76, 0.24), dashMat);
-      gPlane.position.set(0.42, 1.58, 1.06); gPlane.rotation.y = Math.PI;
-      steerPivot = new THREE.Group(); steerPivot.position.set(0.42, 1.58, 0.94);
-      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.022, 8, 20), darkSteel);
-      const sp = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.03, 0.02), chrome);
-      steerPivot.add(rim, sp); steerPivot.rotation.x = 0.62;
-      cockpitGroup.add(dashBox, gPlane, steerPivot);
-      group.add(cockpitGroup);
+        if (kind === 'dozer' && nm.includes('blade')) toolPivot = o;
+        if (kind === 'loader' && nm.includes('boom')) toolPivot = o;
+        if (kind === 'forklift' && nm.includes('fork_carriage')) toolPivot = o;
+        if (kind === 'dumptruck' && nm.includes('tipper')) toolPivot = o;
+        if (kind === 'towtruck' && nm.includes('_boom')) toolPivot = o;
+        if (kind === 'motorcycle' && nm.includes('steering')) steerPivot = o;
+      });
+      group.add(glb);
     } else {
-      // 1954 Bellini Cruiser Motorcycle (stunning chrome & crimson cruiser + live handlebars!)
-      const fWheel = new THREE.Group(); fWheel.position.set(0, 0.38, 0.88);
-      const rWheel = new THREE.Group(); rWheel.position.set(0, 0.38, -0.78);
-      for (const wg of [fWheel, rWheel]) {
-        const tire = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.085, 10, 22), rubber);
-        tire.rotation.y = Math.PI / 2; tire.castShadow = true;
-        const rim = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.02, 8, 22), chrome);
-        rim.rotation.y = Math.PI / 2;
-        const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.16, 10), chrome);
-        hub.rotation.z = Math.PI / 2;
-        wg.add(tire, rim, hub);
-        for (let i = 0; i < 6; i++) {
-          const sp = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.46, 4), steel);
-          sp.rotation.x = (i / 6) * Math.PI;
-          wg.add(sp);
-        }
-        group.add(wg); wheels.push(wg);
-      }
-      // Teardrop crimson/black tank, finned V-twin engine block, leather saddle, twin chrome exhaust pipes
-      const tank = new THREE.Mesh(new THREE.SphereGeometry(0.26, 14, 10), red);
-      tank.scale.set(0.85, 0.72, 1.85); tank.position.set(0, 0.88, 0.22); tank.castShadow = true;
-      const eng = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.38, 0.48), darkSteel);
-      eng.position.set(0, 0.56, 0.06); eng.castShadow = true;
-      for (const cy of [-0.08, 0.08]) {
-        const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.10, 0.32, 10), steel);
-        cyl.position.set(0, 0.62, 0.08 + cy * 1.4); cyl.rotation.x = cy * 3.8; group.add(cyl);
-      }
-      const seat = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.12, 0.58), plain(0x2a1a12, 0.92));
-      seat.position.set(0, 0.78, -0.34);
-      const fenderF = new THREE.Mesh(new THREE.CylinderGeometry(0.41, 0.41, 0.18, 14, 1, true, 0.3, 1.8), red);
-      fenderF.rotation.z = Math.PI / 2; fenderF.position.set(0, 0.38, 0.88);
-      const fenderR = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.22, 14, 1, true, 0.4, 2.1), plain(0x18181a, 0.35, 0.3));
-      fenderR.rotation.z = Math.PI / 2; fenderR.position.set(0, 0.38, -0.78);
-      for (const sx of [-0.22, 0.22]) {
-        const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.036, 1.38, 8), chrome);
-        pipe.rotation.x = Math.PI / 2; pipe.position.set(sx, 0.34, -0.38); group.add(pipe);
-      }
-      exhaustLocal = new THREE.Vector3(0.22, 0.34, -1.08);
-      const tl = new THREE.Mesh(new THREE.SphereGeometry(0.065, 8, 8), tailMat);
-      tl.position.set(0, 0.64, -1.16);
-      // Steerable front forks, round chrome headlight nacelle & connected swept handlebars!
-      steerPivot = new THREE.Group();
-      steerPivot.position.set(0, 0.92, 0.46);
-      for (const sx of [-0.14, 0.14]) {
-        const fork = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.028, 0.76, 8), chrome);
-        fork.position.set(sx, -0.26, 0.24); fork.rotation.x = -0.52;
-        steerPivot.add(fork);
-      }
-      const nacelle = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.24, 12), chrome);
-      nacelle.rotation.x = Math.PI / 2; nacelle.position.set(0, 0.04, 0.30);
-      const hl = new THREE.Mesh(new THREE.CircleGeometry(0.105, 14), headMat);
-      hl.position.set(0, 0.04, 0.43);
-      // Connected swept-back chrome cruiser handlebars + risers + black rubber grips + raised dial
-      for (const sx of [-0.08, 0.08]) {
-        const riser = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.02, 0.22, 8), chrome);
-        riser.position.set(sx, 0.12, 0.06); steerPivot.add(riser);
-      }
-      const barC = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.54, 8), chrome);
-      barC.rotation.z = Math.PI / 2; barC.position.set(0, 0.22, 0.06);
-      for (const sx of [-1, 1]) {
-        const sweep = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.02, 0.22, 8), chrome);
-        sweep.rotation.z = Math.PI / 2; sweep.rotation.y = sx * -0.55; sweep.position.set(sx * 0.34, 0.215, 0.01);
-        const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.16, 8), rubber);
-        grip.rotation.z = Math.PI / 2; grip.rotation.y = sx * -0.55; grip.position.set(sx * 0.46, 0.21, -0.05);
-        const lever = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.014, 0.02), chrome);
-        lever.position.set(sx * 0.37, 0.20, 0.09);
-        steerPivot.add(sweep, grip, lever);
-      }
-      const speedPod = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.06, 16), chrome);
-      speedPod.rotation.x = Math.PI / 2 - 0.55; speedPod.position.set(0, 0.30, 0.14);
-      const gPlane = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 0.09), dashMat);
-      gPlane.position.set(0, 0.31, 0.10); gPlane.rotation.y = Math.PI; gPlane.rotation.x = -0.35;
-      steerPivot.add(nacelle, hl, barC, speedPod, gPlane);
-      group.add(tank, eng, seat, fenderF, fenderR, tl, steerPivot);
+      const fb = new THREE.Mesh(new THREE.BoxGeometry(spec.halfW * 2, 1.8, spec.halfL * 2), plain(0xc99c38, 0.48));
+      fb.position.y = 0.9; fb.castShadow = true;
+      group.add(fb);
     }
+
+    // Subtle FP instrument cluster mounted directly in sightline when pressing V (first-person view)
+    const bezel = new THREE.Mesh(new THREE.BoxGeometry(kind === 'motorcycle' ? 0.30 : 0.62, kind === 'motorcycle' ? 0.12 : 0.24, 0.04), plain(0x181a1c, 0.65, 0.5));
+    const gPlane = new THREE.Mesh(new THREE.PlaneGeometry(kind === 'motorcycle' ? 0.26 : 0.56, kind === 'motorcycle' ? 0.10 : 0.20), dashMat);
+    gPlane.position.z = -0.022;
+    gPlane.rotation.y = Math.PI;
+    cockpitGroup.add(bezel, gPlane);
+    cockpitGroup.position.set(
+      spec.eyeLocal.x,
+      spec.eyeLocal.y - (kind === 'motorcycle' ? 0.22 : 0.28),
+      spec.eyeLocal.z + (kind === 'motorcycle' ? 0.62 : 0.78),
+    );
+    cockpitGroup.rotation.x = -0.18;
+    cockpitGroup.visible = false;
+    group.add(cockpitGroup);
 
     return { group, wheels, toolPivot, steerPivot, cockpitGroup, dash, headMat, tailMat, beaconMat, exhaustLocal };
   }
@@ -636,6 +313,7 @@ export class HeavyVehicleSystem {
         u.beaconMat.emissiveIntensity = Math.sin(performance.now() * 0.012 + u.id) > 0 ? 3.2 : 0.4;
       }
       if (!isPlayer) {
+        u.cockpitGroup.visible = false;
         u.speed *= Math.max(0, 1 - dt * 4);
         u.leanAngle *= Math.max(0, 1 - dt * 5);
         continue;
@@ -730,11 +408,13 @@ export class HeavyVehicleSystem {
         else u.steerPivot.rotation.z = -u.steer * 1.9;
       }
       if (u.toolPivot) {
-        if (u.kind === 'dozer') u.toolPivot.rotation.x = -u.toolPos * 0.34;
-        else if (u.kind === 'loader') u.toolPivot.rotation.x = -u.toolPos * 0.95;
-        else if (u.kind === 'forklift') u.toolPivot.position.y = 0.25 + u.toolPos * 1.95;
-        else if (u.kind === 'dumptruck') u.toolPivot.rotation.x = u.toolPos * 0.72;
-        else if (u.kind === 'towtruck') u.toolPivot.rotation.x = -u.toolPos * 0.45;
+        const tp = u.toolPivot;
+        if (tp.userData.baseY === undefined) tp.userData.baseY = tp.position.y;
+        if (u.kind === 'dozer') tp.rotation.x = -u.toolPos * 0.22;
+        else if (u.kind === 'loader') tp.rotation.x = -u.toolPos * 0.55;
+        else if (u.kind === 'forklift') tp.position.y = (tp.userData.baseY as number) + u.toolPos * 1.35;
+        else if (u.kind === 'dumptruck') tp.rotation.x = u.toolPos * 0.65;
+        else if (u.kind === 'towtruck') tp.rotation.x = -u.toolPos * 0.42;
       }
 
       u.headMat.emissiveIntensity = u.headlights || g.env.night > 0.35 ? 3.5 : 0.8;
@@ -761,6 +441,7 @@ export class HeavyVehicleSystem {
 
       // First-person matching cockpit vs dynamic 3rd-person chase camera!
       this.fpMode = g.cam.carView === 'fp';
+      u.cockpitGroup.visible = this.fpMode;
       const cam = g.cam.camera;
       const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), u.yaw);
       if (this.fpMode) {

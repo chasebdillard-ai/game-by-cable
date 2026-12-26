@@ -223,8 +223,8 @@ export class Renderer {
         litHDR = vec4(sceneColor.rgb.mul(aoFactor), sceneColor.a);
       }
 
-      // Selective HDR Bloom: tuned threshold (1.22) so streetlamps, neon & wet specular shine cleanly
-      const bloomPass = bloom(litHDR, t >= 2 ? 0.28 : 0.18, 0.48, 1.22);
+      // Selective HDR Bloom: high threshold (1.72) so sunlit facades & water stay crisp while lamps/neon glow
+      const bloomPass = bloom(litHDR, t >= 2 ? 0.18 : 0.10, 0.42, 1.72);
       this.bloomNode = bloomPass;
       const hdrCombined = litHDR.add(bloomPass);
 

@@ -1,14 +1,15 @@
 import * as THREE from 'three/webgpu';
-import { plain, canvasTex } from './materials';
+import { plain } from './materials';
+import { cloneAsset } from './fleetAssets';
 import type { Game } from './game';
 import type { Blip } from './ui';
 import { lerpAngle } from './player';
 
 // Porto Vero Transit System:
-//  - Electric 1950s PCC-style streetcars riding twin steel rails around the city loop
+//  - Electric 1950s PCC-style streetcars (weathered sculpted CC0 tram.glb) riding twin steel rails
 //    with angled trolley poles tracking the overhead copper catenary wire at y = 5.4 m.
 //    Press F to board & ride as a passenger, F again to step off!
-//  - Drivable 1950s Art Deco City Buses cruising outer boulevards (press F to commandeer & drive!).
+//  - Drivable 1950s Art Deco City Buses (weathered sculpted CC0 city-bus.glb) cruising outer boulevards.
 
 interface Streetcar {
   group: THREE.Group;
@@ -26,7 +27,7 @@ interface Streetcar {
 
 export interface CityBus {
   group: THREE.Group;
-  wheels: THREE.Mesh[];
+  wheels: THREE.Object3D[];
   pos: THREE.Vector3;
   yaw: number;
   speed: number;
@@ -54,122 +55,58 @@ export class TransitSystem {
     this.spawnBuses();
   }
 
-  private buildTramMesh(bodyHex: number, lineName: string): { group: THREE.Group; polePivot: THREE.Group } {
+  private buildTramMesh(_bodyHex: number, _lineName: string): { group: THREE.Group; polePivot: THREE.Group } {
     const group = new THREE.Group();
-    const cream = plain(0xebe3cf, 0.42, 0.08);
-    const body = plain(bodyHex, 0.36, 0.16);
     const steel = plain(0x282c30, 0.45, 0.85);
-    const brass = plain(0xd4aa52, 0.25, 0.92);
-    const winMat = new THREE.MeshStandardMaterial({ color: 0xffe4a8, emissive: 0xffc66e, emissiveIntensity: 0.72, roughness: 0.15, transparent: true, opacity: 0.82 });
-    const headMat = new THREE.MeshStandardMaterial({ color: 0xfff4d0, emissive: 0xffe8a0, emissiveIntensity: 3.0 });
-    const tailMat = new THREE.MeshStandardMaterial({ color: 0x601010, emissive: 0xff281e, emissiveIntensity: 1.8 });
+    const brass = plain(0xc99c46, 0.25, 0.92);
 
-    // Twin steel wheel bogie trucks resting directly on rails (y=0.05..0.52)
-    for (const tz of [-3.4, 3.4]) {
-      const bogie = new THREE.Mesh(new THREE.BoxGeometry(1.72, 0.34, 2.0), steel);
-      bogie.position.set(0, 0.34, tz);
-      group.add(bogie);
-      for (const wz of [-0.65, 0.65]) for (const wx of [-0.72, 0.72]) {
-        const wh = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.12, 12), plain(0x6e7680, 0.3, 0.9));
-        wh.rotation.z = Math.PI / 2; wh.position.set(wx, 0.28, tz + wz);
-        group.add(wh);
-      }
+    const glb = cloneAsset('fleet/tram', { targetLength: 14.5, castShadow: true });
+    if (glb) {
+      // Hide baked rail track base inside tram GLB if present so wheels ride directly on our steel rails
+      glb.traverse((o) => {
+        if (/track|rail|plinth|base_ground/i.test(o.name)) o.visible = false;
+      });
+      group.add(glb);
+    } else {
+      const fb = new THREE.Mesh(new THREE.BoxGeometry(2.4, 2.8, 11.4), plain(0x6e2420, 0.45));
+      fb.position.y = 1.6; group.add(fb);
     }
-    // Lower skirt & cowcatcher fenders
-    const lower = new THREE.Mesh(new THREE.BoxGeometry(2.48, 1.05, 11.4), body);
-    lower.position.y = 1.08; lower.castShadow = true; lower.receiveShadow = true;
-    const stripe = new THREE.Mesh(new THREE.BoxGeometry(2.54, 0.14, 11.5), brass);
-    stripe.position.y = 1.62;
-    const fenderF = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.24, 0.5), steel); fenderF.position.set(0, 0.44, 5.85);
-    const fenderB = fenderF.clone(); fenderB.position.z = -5.85;
-    // Cream window belt & illuminated panoramic interior windows
-    const upper = new THREE.Mesh(new THREE.BoxGeometry(2.44, 1.08, 11.2), cream);
-    upper.position.y = 2.22; upper.castShadow = true;
-    const winBand = new THREE.Mesh(new THREE.BoxGeometry(2.49, 0.78, 9.8), winMat);
-    winBand.position.y = 2.22;
-    // Window mullions
-    for (let z = -4.2; z <= 4.2; z += 1.2) {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(2.52, 0.84, 0.11), cream);
-      m.position.set(0, 2.22, z); group.add(m);
-    }
-    // Curved clerestory roof + rooftop resistor pack
-    const roof = new THREE.Mesh(new THREE.BoxGeometry(2.52, 0.28, 11.4), plain(0x4b4a44, 0.72));
-    roof.position.y = 2.9; roof.castShadow = true;
-    const cler = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.26, 8.6), cream);
-    cler.position.y = 3.16;
-    // Illuminated route marquee sign front & back
-    const signTex = canvasTex(256, 48, (c, w, h) => {
-      c.fillStyle = '#141310'; c.fillRect(0, 0, w, h);
-      c.fillStyle = '#ffd27a'; c.font = 'bold 20px Georgia, serif'; c.textAlign = 'center';
-      c.fillText(lineName, w / 2, 31, w - 16);
-    });
-    const signMat = new THREE.MeshStandardMaterial({ map: signTex, emissive: 0xffc86a, emissiveMap: signTex, emissiveIntensity: 0.9 });
-    const signF = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.34), signMat); signF.position.set(0, 2.9, 5.72);
-    const signB = signF.clone(); signB.position.z = -5.72; signB.rotation.y = Math.PI;
-    // Headlights & ruby tail lamps
-    const hl = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.1, 12), headMat);
-    hl.rotation.x = Math.PI / 2; hl.position.set(0, 1.05, 5.74);
-    const tlL = new THREE.Mesh(new THREE.CircleGeometry(0.1, 10), tailMat); tlL.position.set(0.85, 1.05, -5.72); tlL.rotation.y = Math.PI;
-    const tlR = tlL.clone(); tlR.position.x = -0.85;
-    // Angled trolley pole & brass harp contact wheel sliding cleanly underneath overhead wire (y = 5.4 m!)
+
+    // Angled trolley pole & brass harp contact wheel reaching overhead wire (y = 5.4 m)
     const polePivot = new THREE.Group();
-    polePivot.position.set(0, 3.26, -0.4);
-    const wireReach = this.wireY - 3.26; // ~2.14 m vertical rise
-    const poleLen = Math.hypot(wireReach, 2.9);
-    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.045, poleLen, 8), steel);
-    pole.position.set(0, wireReach / 2, -1.45);
-    pole.rotation.x = -Math.atan2(2.9, wireReach);
+    polePivot.position.set(0, 3.05, -0.4);
+    const wireReach = this.wireY - 3.05;
+    const poleLen = Math.hypot(wireReach, 2.6);
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.042, poleLen, 8), steel);
+    pole.position.set(0, wireReach / 2, -1.3);
+    pole.rotation.x = -Math.atan2(2.6, wireReach);
     const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.025, 6, 12), brass);
-    wheel.position.set(0, wireReach, -2.9);
+    wheel.position.set(0, wireReach, -2.6);
     wheel.rotation.y = Math.PI / 2;
     polePivot.add(pole, wheel);
-    group.add(lower, stripe, fenderF, fenderB, upper, winBand, roof, cler, signF, signB, hl, tlL, tlR, polePivot);
+    group.add(polePivot);
     return { group, polePivot };
   }
 
-  private buildBusMesh(bodyHex: number, route: string): { group: THREE.Group; wheels: THREE.Mesh[]; headMat: THREE.MeshStandardMaterial; tailMat: THREE.MeshStandardMaterial } {
+  private buildBusMesh(_bodyHex: number, _route: string): { group: THREE.Group; wheels: THREE.Object3D[]; headMat: THREE.MeshStandardMaterial; tailMat: THREE.MeshStandardMaterial } {
     const group = new THREE.Group();
-    const cream = plain(0xefe8d6, 0.4, 0.08);
-    const silver = plain(0xbec4c8, 0.28, 0.72);
-    const body = plain(bodyHex, 0.38, 0.16);
-    const rubber = plain(0x161618, 0.9);
-    const chrome = plain(0xe2e6ea, 0.18, 0.92);
-    const glass = new THREE.MeshStandardMaterial({ color: 0x263842, emissive: 0xffd088, emissiveIntensity: 0.24, roughness: 0.08, transparent: true, opacity: 0.76 });
+    const wheels: THREE.Object3D[] = [];
     const headMat = new THREE.MeshStandardMaterial({ color: 0xfff4d0, emissive: 0xffe4a0, emissiveIntensity: 1.6 });
     const tailMat = new THREE.MeshStandardMaterial({ color: 0x621010, emissive: 0xff281e, emissiveIntensity: 1.2 });
 
-    // Classic 1954 fluted lower aluminum skirt, colored beltline, cream upper roof
-    const skirt = new THREE.Mesh(new THREE.BoxGeometry(2.44, 0.65, 9.6), silver); skirt.position.y = 0.78; skirt.castShadow = true;
-    const belt = new THREE.Mesh(new THREE.BoxGeometry(2.48, 0.56, 9.64), body); belt.position.y = 1.38; belt.castShadow = true;
-    const upper = new THREE.Mesh(new THREE.BoxGeometry(2.44, 0.98, 9.52), cream); upper.position.y = 2.15; upper.castShadow = true;
-    const glassBand = new THREE.Mesh(new THREE.BoxGeometry(2.49, 0.72, 8.85), glass); glassBand.position.y = 2.12;
-    const wind = new THREE.Mesh(new THREE.BoxGeometry(2.26, 0.78, 0.08), glass); wind.position.set(0, 2.12, 4.78);
-    const roof = new THREE.Mesh(new THREE.BoxGeometry(2.38, 0.26, 9.3), cream); roof.position.y = 2.75; roof.castShadow = true;
-    const bumpF = new THREE.Mesh(new THREE.BoxGeometry(2.54, 0.22, 0.28), chrome); bumpF.position.set(0, 0.52, 4.9);
-    const bumpB = bumpF.clone(); bumpB.position.z = -4.9;
-    // Destination marquee
-    const mqTex = canvasTex(256, 48, (c, w, h) => {
-      c.fillStyle = '#141310'; c.fillRect(0, 0, w, h);
-      c.fillStyle = '#ffd27a'; c.font = 'bold 20px sans-serif'; c.textAlign = 'center';
-      c.fillText(route, w / 2, 31, w - 12);
-    });
-    const mq = new THREE.Mesh(new THREE.PlaneGeometry(1.75, 0.34), new THREE.MeshStandardMaterial({ map: mqTex, emissive: 0xffc86a, emissiveMap: mqTex, emissiveIntensity: 0.7 }));
-    mq.position.set(0, 2.66, 4.80);
-    // Headlights & taillights
-    for (const sx of [-0.88, 0.88]) {
-      const hl = new THREE.Mesh(new THREE.CircleGeometry(0.14, 12), headMat); hl.position.set(sx, 0.92, 4.84);
-      const tl = new THREE.Mesh(new THREE.CircleGeometry(0.11, 10), tailMat); tl.position.set(sx, 0.92, -4.84); tl.rotation.y = Math.PI;
-      group.add(hl, tl);
+    const glb = cloneAsset('fleet/city-bus', { targetLength: 10.6, castShadow: true });
+    if (glb) {
+      glb.traverse((o) => {
+        if (/wheel/i.test(o.name) && o.name.includes('city-bus')) wheels.push(o);
+        const mm = o as THREE.Mesh;
+        if (mm.isMesh && /headlight/i.test(o.name)) mm.material = headMat;
+        if (mm.isMesh && /taillight/i.test(o.name)) mm.material = tailMat;
+      });
+      group.add(glb);
+    } else {
+      const fb = new THREE.Mesh(new THREE.BoxGeometry(2.4, 2.6, 9.6), plain(0x284b3a, 0.45));
+      fb.position.y = 1.4; group.add(fb);
     }
-    // 4 spinning tires
-    const wheels: THREE.Mesh[] = [];
-    const wGeo = new THREE.CylinderGeometry(0.46, 0.46, 0.28, 14); wGeo.rotateZ(Math.PI / 2);
-    for (const [wx, wz] of [[1.16, 3.0], [-1.16, 3.0], [1.16, -2.9], [-1.16, -2.9]] as const) {
-      const w = new THREE.Mesh(wGeo, rubber); w.position.set(wx, 0.46, wz); w.castShadow = true;
-      const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.30, 10), chrome); hub.rotation.z = Math.PI / 2; w.add(hub);
-      group.add(w); wheels.push(w);
-    }
-    group.add(skirt, belt, upper, glassBand, wind, roof, bumpF, bumpB, mq);
     return { group, wheels, headMat, tailMat };
   }
 

@@ -1,14 +1,14 @@
 import * as THREE from 'three/webgpu';
 import { plain } from './materials';
+import { cloneAsset } from './fleetAssets';
 import type { Game } from './game';
 import type { Blip } from './ui';
 import { WATER_Y, ISLAND_CENTER } from './worldExpand';
 
-// Ocean Swimming & Drivable 1950s Harbor Boats:
+// Ocean Swimming & Drivable 1950s Harbor Boats (weathered sculpted CC0 GLB hulls!):
 //  - Walk/jump off Pier 9, Pier 10, Pier 11 Marina, the boat slipway, quay stairs, or Sandy Cove Beach
 //    to swim smoothly across Porto Vero's harbor bay with ripples, splashes & Harbor Island landings.
-//  - 5 moored drivable boats: mahogany runabout speedboats, classic cabin cruisers & a fishing trawler!
-//    Press F to board & pilot (W/S/A/D, H foghorn), F again to disembark or dive into the waves.
+//  - 5 moored drivable boats: mahogany runabout speedboats, classic coastal cruisers & a fishing trawler!
 
 export type BoatKind = 'runabout' | 'cruiser' | 'trawler';
 
@@ -41,46 +41,17 @@ export class WaterWorld {
   }
 
   private buildBoatMesh(kind: BoatKind): THREE.Group {
-    const grp = new THREE.Group();
-    const mahog = plain(0x6e321a, 0.25, 0.12);
-    const cream = plain(0xebe3cf, 0.42, 0.08);
-    const hullWhite = plain(0xf2eee6, 0.36, 0.10);
-    const navy = plain(0x1f3550, 0.42, 0.14);
-    const trawlerGreen = plain(0x2a4e3e, 0.65, 0.18);
-    const rust = plain(0x7c3422, 0.78, 0.15);
-    const chrome = plain(0xe4e8ec, 0.16, 0.94);
-    const glass = new THREE.MeshStandardMaterial({ color: 0x3b5b66, roughness: 0.06, transparent: true, opacity: 0.52 });
-
-    if (kind === 'runabout') {
-      // Sleek 1954 mahogany Riva-style wooden runabout speedboat
-      const hull = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.72, 5.4), mahog); hull.position.y = 0.22; hull.castShadow = true;
-      const bow = new THREE.Mesh(new THREE.ConeGeometry(1.18, 2.2, 4), mahog); bow.rotation.x = Math.PI / 2; bow.rotation.y = Math.PI / 4; bow.scale.set(1.28, 1.0, 0.42); bow.position.set(0, 0.32, 3.6);
-      const stripe = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.12, 5.4), cream); stripe.position.y = 0.48;
-      const cockpit = new THREE.Mesh(new THREE.BoxGeometry(1.68, 0.32, 2.2), plain(0x181412, 0.8)); cockpit.position.set(0, 0.48, -0.4);
-      const seat = new THREE.Mesh(new THREE.BoxGeometry(1.62, 0.42, 0.65), cream); seat.position.set(0, 0.58, -1.1);
-      const wind = new THREE.Mesh(new THREE.BoxGeometry(1.78, 0.42, 0.08), glass); wind.position.set(0, 0.86, 0.72); wind.rotation.x = -0.5;
-      const motor = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.55, 0.42), chrome); motor.position.set(0, 0.46, -2.75);
-      grp.add(hull, bow, stripe, cockpit, seat, wind, motor);
-    } else if (kind === 'cruiser') {
-      // Classic 1950s cabin cruiser
-      const hull = new THREE.Mesh(new THREE.BoxGeometry(2.9, 1.05, 8.2), hullWhite); hull.position.y = 0.32; hull.castShadow = true;
-      const waterline = new THREE.Mesh(new THREE.BoxGeometry(2.94, 0.25, 8.24), navy); waterline.position.y = -0.05;
-      const bow = new THREE.Mesh(new THREE.ConeGeometry(1.6, 2.8, 4), hullWhite); bow.rotation.x = Math.PI / 2; bow.rotation.y = Math.PI / 4; bow.scale.set(1.28, 1.0, 0.46); bow.position.set(0, 0.42, 5.4);
-      const cabin = new THREE.Mesh(new THREE.BoxGeometry(2.35, 1.35, 3.6), hullWhite); cabin.position.set(0, 1.4, 0.6); cabin.castShadow = true;
-      const cabRoof = new THREE.Mesh(new THREE.BoxGeometry(2.55, 0.14, 3.9), navy); cabRoof.position.set(0, 2.12, 0.6);
-      const cWin = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.55, 2.8), glass); cWin.position.set(0, 1.65, 0.65);
-      grp.add(hull, waterline, bow, cabin, cabRoof, cWin);
-    } else {
-      // Harbor fishing trawler
-      const hull = new THREE.Mesh(new THREE.BoxGeometry(3.5, 1.35, 10.6), trawlerGreen); hull.position.y = 0.38; hull.castShadow = true;
-      const rustLine = new THREE.Mesh(new THREE.BoxGeometry(3.55, 0.35, 10.65), rust); rustLine.position.y = -0.05;
-      const deck = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.15, 10.2), plain(0x6e553c, 0.88)); deck.position.y = 1.08;
-      const wheelhouse = new THREE.Mesh(new THREE.BoxGeometry(2.2, 2.1, 2.4), cream); wheelhouse.position.set(0, 2.1, 1.6); wheelhouse.castShadow = true;
-      const whWin = new THREE.Mesh(new THREE.BoxGeometry(2.26, 0.6, 1.8), glass); whWin.position.set(0, 2.6, 1.65);
-      const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.14, 5.4, 8), rust); mast.position.set(0, 3.8, -1.6);
-      const crate = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.8, 0.9), plain(0xb28a48, 0.8)); crate.position.set(0.8, 1.5, -2.5);
-      grp.add(hull, rustLine, deck, wheelhouse, whWin, mast, crate);
+    const key = kind === 'runabout' ? 'fleet/speedboat' : kind === 'cruiser' ? 'fleet/motorboat' : 'fleet/fishing-boat';
+    const len = kind === 'runabout' ? 7.6 : kind === 'cruiser' ? 8.8 : 10.6;
+    const glb = cloneAsset(key, { targetLength: len, castShadow: true });
+    if (glb) {
+      // Sink hull waterline cleanly into the waves
+      glb.position.y = kind === 'trawler' ? -0.45 : -0.25;
+      return glb;
     }
+    const grp = new THREE.Group();
+    const hull = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.9, 6.2), plain(0x6e321a, 0.4));
+    hull.position.y = 0.2; grp.add(hull);
     return grp;
   }
 

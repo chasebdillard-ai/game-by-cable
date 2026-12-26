@@ -1,0 +1,1417 @@
+{
+  "bulldozer": {
+    "folder": "fleet",
+    "min": [
+      -1.7,
+      0,
+      -2.808
+    ],
+    "max": [
+      1.7,
+      3.25,
+      2.808
+    ],
+    "nodes": {
+      "bulldozer_beacon_lens": {
+        "t": [
+          0,
+          0,
+          0.154
+        ]
+      },
+      "bulldozer_blade": {
+        "t": [
+          0,
+          0.5,
+          0.054
+        ]
+      },
+      "bulldozer_body": {
+        "t": [
+          0,
+          0,
+          0.154
+        ]
+      },
+      "bulldozer_headlights": {
+        "t": [
+          0,
+          0,
+          0.154
+        ]
+      },
+      "bulldozer_windows": {
+        "t": [
+          0,
+          0,
+          0.154
+        ]
+      },
+      "bulldozer": {
+        "t": [
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "excavator": {
+    "folder": "fleet",
+    "min": [
+      -1.465,
+      0,
+      -4.201
+    ],
+    "max": [
+      1.465,
+      3.705,
+      4.201
+    ],
+    "nodes": {
+      "excavator_body": {
+        "t": [
+          0,
+          0,
+          -1.884
+        ]
+      },
+      "excavator_arm": {
+        "t": [
+          -0.05,
+          1.97,
+          4.95
+        ]
+      },
+      "excavator_boom": {
+        "t": [
+          -0.05,
+          0.52,
+          1
+        ]
+      },
+      "excavator_bucket": {
+        "t": [
+          -0.05,
+          0,
+          5.55
+        ]
+      },
+      "excavator_windows": {
+        "t": [
+          0,
+          -0.98,
+          0
+        ]
+      },
+      "excavator_upper": {
+        "t": [
+          0,
+          0.98,
+          -1.884
+        ]
+      },
+      "excavator": {
+        "t": [
+          0,
+          0.001,
+          0
+        ]
+      }
+    }
+  },
+  "forklift": {
+    "folder": "fleet",
+    "min": [
+      -0.631,
+      0,
+      -1.933
+    ],
+    "max": [
+      0.631,
+      2.315,
+      1.933
+    ],
+    "nodes": {
+      "forklift_body": {
+        "t": [
+          0,
+          0,
+          0.097
+        ]
+      },
+      "forklift_fork_carriage": {
+        "t": [
+          0,
+          0.02,
+          0.782
+        ]
+      },
+      "forklift_headlights": {
+        "t": [
+          0,
+          0,
+          0.097
+        ]
+      },
+      "forklift_wheel_fl": {
+        "t": [
+          0.46,
+          0.33,
+          0.097
+        ]
+      },
+      "forklift_wheel_fr": {
+        "t": [
+          -0.46,
+          0.33,
+          0.097
+        ]
+      },
+      "forklift_wheel_rl": {
+        "t": [
+          0.4,
+          0.25,
+          -1.353
+        ]
+      },
+      "forklift_wheel_rr": {
+        "t": [
+          -0.4,
+          0.25,
+          -1.353
+        ]
+      },
+      "forklift": {
+        "t": [
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "dump-truck": {
+    "folder": "fleet",
+    "min": [
+      -1.472,
+      0,
+      -4.132
+    ],
+    "max": [
+      1.473,
+      3.195,
+      4.132
+    ],
+    "nodes": {
+      "dump-truck_body": {
+        "t": [
+          0,
+          0,
+          -0.132
+        ]
+      },
+      "dump-truck_headlights": {
+        "t": [
+          0,
+          0,
+          -0.132
+        ]
+      },
+      "dump-truck_taillights": {
+        "t": [
+          0,
+          0,
+          -0.132
+        ]
+      },
+      "dump-truck_tipper": {
+        "t": [
+          0,
+          1.22,
+          -3.951
+        ]
+      },
+      "dump-truck_wheel_fl": {
+        "t": [
+          1.01,
+          0.52,
+          2.618
+        ]
+      },
+      "dump-truck_wheel_fr": {
+        "t": [
+          -1.01,
+          0.52,
+          2.618
+        ]
+      },
+      "dump-truck_wheel_r1l": {
+        "t": [
+          0.9,
+          0.52,
+          -1.582
+        ]
+      },
+      "dump-truck_wheel_r1r": {
+        "t": [
+          -0.9,
+          0.52,
+          -1.582
+        ]
+      },
+      "dump-truck_wheel_r2l": {
+        "t": [
+          0.9,
+          0.52,
+          -2.931
+        ]
+      },
+      "dump-truck_wheel_r2r": {
+        "t": [
+          -0.9,
+          0.52,
+          -2.931
+        ]
+      },
+      "dump-truck_windows": {
+        "t": [
+          0,
+          0,
+          -0.132
+        ]
+      },
+      "dump-truck": {
+        "t": [
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "tow-truck": {
+    "folder": "fleet",
+    "min": [
+      -1.344,
+      0,
+      -3.955
+    ],
+    "max": [
+      1.344,
+      3.239,
+      3.955
+    ],
+    "nodes": {
+      "tow-truck_beacon_lens": {
+        "t": [
+          0,
+          0,
+          0.665
+        ]
+      },
+      "tow-truck_body": {
+        "t": [
+          0,
+          0,
+          0.665
+        ]
+      },
+      "tow-truck_boom": {
+        "t": [
+          0,
+          1.66,
+          -0.735
+        ]
+      },
+      "tow-truck_headlights": {
+        "t": [
+          0,
+          0,
+          0.665
+        ]
+      },
+      "tow-truck_hook": {
+        "t": [
+          0,
+          2.995,
+          -3.258
+        ]
+      },
+      "tow-truck_taillights": {
+        "t": [
+          0,
+          0,
+          0.665
+        ]
+      },
+      "tow-truck_underlift": {
+        "t": [
+          0,
+          0.55,
+          -2.485
+        ]
+      },
+      "tow-truck_wheel_fl": {
+        "t": [
+          0.9,
+          0.45,
+          2.765
+        ]
+      },
+      "tow-truck_wheel_fr": {
+        "t": [
+          -0.9,
+          0.45,
+          2.765
+        ]
+      },
+      "tow-truck_wheel_rl": {
+        "t": [
+          0.77,
+          0.45,
+          -0.635
+        ]
+      },
+      "tow-truck_wheel_rr": {
+        "t": [
+          -0.77,
+          0.45,
+          -0.635
+        ]
+      },
+      "tow-truck_windows": {
+        "t": [
+          0,
+          0,
+          0.665
+        ]
+      },
+      "tow-truck": {
+        "t": [
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "motorcycle": {
+    "folder": "fleet",
+    "min": [
+      -0.398,
+      0,
+      -1.055
+    ],
+    "max": [
+      0.398,
+      1.309,
+      1.055
+    ],
+    "nodes": {
+      "motorcycle_body": {
+        "t": [
+          0,
+          0,
+          -0.03
+        ]
+      },
+      "motorcycle_steering": {
+        "t": [
+          0,
+          0.934,
+          0.352
+        ]
+      },
+      "motorcycle_wheel_front": {
+        "t": [
+          0,
+          0.32,
+          0.69
+        ]
+      },
+      "motorcycle_wheel_rear": {
+        "t": [
+          0,
+          0.325,
+          -0.73
+        ]
+      },
+      "motorcycle": {
+        "t": [
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "city-bus": {
+    "folder": "fleet",
+    "min": [
+      -1.42,
+      0,
+      -6.224
+    ],
+    "max": [
+      1.42,
+      3.215,
+      6.224
+    ],
+    "nodes": {
+      "city-bus_body": {
+        "t": [
+          0,
+          0,
+          -0.171
+        ]
+      },
+      "city-bus_destination_display": {
+        "t": [
+          0,
+          0,
+          -0.171
+        ]
+      },
+      "city-bus_door_windows": {
+        "t": [
+          0,
+          0,
+          -0.171
+        ]
+      },
+      "city-bus_headlights": {
+        "t": [
+          0,
+          0,
+          -0.171
+        ]
+      },
+      "city-bus_taillights": {
+        "t": [
+          0,
+          0,
+          -0.171
+        ]
+      },
+      "city-bus_wheel_fl": {
+        "t": [
+          1.02,
+          0.48,
+          3.129
+        ]
+      },
+      "city-bus_wheel_fr": {
+        "t": [
+          -1.02,
+          0.48,
+          3.129
+        ]
+      },
+      "city-bus_wheel_rl": {
+        "t": [
+          0.93,
+          0.48,
+          -2.721
+        ]
+      },
+      "city-bus_wheel_rr": {
+        "t": [
+          -0.93,
+          0.48,
+          -2.721
+        ]
+      },
+      "city-bus_windows": {
+        "t": [
+          0,
+          0,
+          -0.171
+        ]
+      },
+      "city-bus": {
+        "t": [
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "tram": {
+    "folder": "fleet",
+    "min": [
+      -1.65,
+      0,
+      -11.3
+    ],
+    "max": [
+      1.65,
+      5.237,
+      11.3
+    ],
+    "nodes": {
+      "tram_body": {
+        "t": [
+          0,
+          0,
+          0
+        ]
+      },
+      "tram_front_destination_display": {
+        "t": [
+          0,
+          0,
+          0
+        ]
+      },
+      "tram_front_headlights": {
+        "t": [
+          0,
+          0,
+          0
+        ]
+      },
+      "tram_front_taillights": {
+        "t": [
+          0,
+          0,
+          0
+        ]
+      },
+      "tram_front_windows": {
+        "t": [
+          0,
+          0,
+          0
+        ]
+      },
+      "tram_pantograph_arms": {
+        "t": [
+          0,
+          3.98,
+          3.1
+        ]
+      },
+      "tram_pantograph_base": {
+        "t": [
+          0,
+          0,
+          0
+        ]
+      },
+      "tram_rear_destination_display": {
+        "t": [
+          0,
+          0,
+          0
+        ]
+      },
+      "tram_rear_headlights": {
+        "t": [
+          0,
+          0,
+          0
+        ]
+      },
+      "tram_rear_taillights": {
+        "t": [
+          0,
+          0,
+          0
+        ]
+      },
+      "tram_rear_windows": {
+        "t": [
+          0,
+          0,
+          0
+        ]
+      },
+      "tram_wheel_1l": {
+        "t": [
+          0.745,
+          0.64,
+          6.7
+        ]
+      },
+      "tram_wheel_1r": {
+        "t": [
+          -0.745,
+          0.64,
+          6.7
+        ]
+      },
+      "tram_wheel_2l": {
+        "t": [
+          0.745,
+          0.64,
+          8.5
+        ]
+      },
+      "tram_wheel_2r": {
+        "t": [
+          -0.745,
+          0.64,
+          8.5
+        ]
+      },
+      "tram_wheel_3l": {
+        "t": [
+          0.745,
+          0.64,
+          -0.9
+        ]
+      },
+      "tram_wheel_3r": {
+        "t": [
+          -0.745,
+          0.64,
+          -0.9
+        ]
+      },
+      "tram_wheel_4l": {
+        "t": [
+          0.745,
+          0.64,
+          0.9
+        ]
+      },
+      "tram_wheel_4r": {
+        "t": [
+          -0.745,
+          0.64,
+          0.9
+        ]
+      },
+      "tram_wheel_5l": {
+        "t": [
+          0.745,
+          0.64,
+          -8.5
+        ]
+      },
+      "tram_wheel_5r": {
+        "t": [
+          -0.745,
+          0.64,
+          -8.5
+        ]
+      },
+      "tram_wheel_6l": {
+        "t": [
+          0.745,
+          0.64,
+          -6.7
+        ]
+      },
+      "tram_wheel_6r": {
+        "t": [
+          -0.745,
+          0.64,
+          -6.7
+        ]
+      },
+      "tram": {
+        "t": [
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "speedboat": {
+    "folder": "fleet",
+    "min": [
+      -1.2,
+      0,
+      -4.418
+    ],
+    "max": [
+      1.2,
+      1.85,
+      4.418
+    ],
+    "nodes": {
+      "speedboat_body": {
+        "t": [
+          0,
+          0,
+          0.218
+        ]
+      },
+      "speedboat_propeller_l": {
+        "t": [
+          0.42,
+          0.368,
+          -4.328
+        ]
+      },
+      "speedboat_propeller_r": {
+        "t": [
+          -0.42,
+          0.368,
+          -4.328
+        ]
+      },
+      "speedboat_steering_wheel": {
+        "t": [
+          -0.45,
+          1.092,
+          0.408
+        ]
+      },
+      "speedboat": {
+        "t": [
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "motorboat": {
+    "folder": "fleet",
+    "min": [
+      -1.23,
+      0,
+      -3.767
+    ],
+    "max": [
+      1.23,
+      1.834,
+      3.767
+    ],
+    "nodes": {
+      "motorboat_body": {
+        "t": [
+          0,
+          0,
+          0.317
+        ]
+      },
+      "motorboat_propeller": {
+        "t": [
+          0,
+          0.425,
+          -3.686
+        ]
+      },
+      "motorboat_steering_wheel": {
+        "t": [
+          -0.55,
+          1.43,
+          0.737
+        ]
+      },
+      "motorboat": {
+        "t": [
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "fishing-boat": {
+    "folder": "fleet",
+    "min": [
+      -1.56,
+      0,
+      -4.024
+    ],
+    "max": [
+      1.56,
+      6.35,
+      4.025
+    ],
+    "nodes": {
+      "fishing-boat_body": {
+        "t": [
+          0,
+          0,
+          0.044
+        ]
+      },
+      "fishing-boat_navlight_port": {
+        "t": [
+          0,
+          0,
+          0.044
+        ]
+      },
+      "fishing-boat_navlight_starboard": {
+        "t": [
+          0,
+          0,
+          0.044
+        ]
+      },
+      "fishing-boat_net_drum": {
+        "t": [
+          0,
+          2.026,
+          -3.076
+        ]
+      },
+      "fishing-boat_portholes": {
+        "t": [
+          0,
+          0,
+          0.044
+        ]
+      },
+      "fishing-boat_propeller": {
+        "t": [
+          0,
+          0.4,
+          -3.476
+        ]
+      },
+      "fishing-boat_rudder": {
+        "t": [
+          0,
+          0.45,
+          -3.656
+        ]
+      },
+      "fishing-boat_windows": {
+        "t": [
+          0,
+          0,
+          0.044
+        ]
+      },
+      "fishing-boat": {
+        "t": [
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "tugboat": {
+    "folder": "fleet",
+    "min": [
+      -3.28,
+      0,
+      -7.808
+    ],
+    "max": [
+      3.276,
+      11.147,
+      7.805
+    ],
+    "nodes": {
+      "tugboat_body": {
+        "t": [
+          0,
+          0.07,
+          -0.335
+        ]
+      },
+      "tugboat_propeller": {
+        "t": [
+          0,
+          1.12,
+          -5.785
+        ]
+      },
+      "tugboat_rudder": {
+        "t": [
+          0,
+          0.32,
+          -6.685
+        ]
+      },
+      "tugboat_winch_drum": {
+        "t": [
+          0,
+          4.79,
+          4.765
+        ]
+      },
+      "tugboat_windows": {
+        "t": [
+          0,
+          0.07,
+          -0.335
+        ]
+      },
+      "tugboat": {
+        "t": [
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "cargo-ship": {
+    "folder": "fleet",
+    "min": [
+      -5.227,
+      0,
+      -19.175
+    ],
+    "max": [
+      5.227,
+      18.174,
+      19.179
+    ],
+    "nodes": {
+      "cargo-ship_body": {
+        "t": [
+          -0.032,
+          0,
+          0.175
+        ]
+      },
+      "cargo-ship_crane_aft": {
+        "t": [
+          -0.032,
+          9.8,
+          -2.275
+        ]
+      },
+      "cargo-ship_crane_fore": {
+        "t": [
+          -0.032,
+          9.8,
+          6.025
+        ]
+      },
+      "cargo-ship_propeller": {
+        "t": [
+          -0.032,
+          1.25,
+          -17.125
+        ]
+      },
+      "cargo-ship_rudder": {
+        "t": [
+          -0.032,
+          1.5,
+          -18.225
+        ]
+      },
+      "cargo-ship_windows": {
+        "t": [
+          -0.032,
+          0,
+          0.175
+        ]
+      },
+      "cargo-ship": {
+        "t": [
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "construction-barricade": {
+    "folder": "landmarks",
+    "min": [
+      -0.6,
+      0,
+      -0.345
+    ],
+    "max": [
+      0.6,
+      1.254,
+      0.345
+    ],
+    "nodes": {
+      "construction-barricade_body": {
+        "t": [
+          0,
+          0,
+          0
+        ]
+      },
+      "construction-barricade_lamp_lens": {
+        "t": [
+          0,
+          0,
+          0
+        ]
+      },
+      "construction-barricade": {
+        "t": [
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "hot-dog-cart": {
+    "folder": "landmarks",
+    "min": [
+      -0.864,
+      0,
+      -0.864
+    ],
+    "max": [
+      0.864,
+      2.062,
+      0.864
+    ],
+    "nodes": {
+      "hot-dog-cart_body": {
+        "t": [
+          -0.12,
+          0,
+          0.2
+        ]
+      },
+      "hot-dog-cart_umbrella": {
+        "t": [
+          0,
+          0.945,
+          0
+        ]
+      },
+      "hot-dog-cart": {
+        "t": [
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "newsstand-kiosk": {
+    "folder": "landmarks",
+    "min": [
+      -1.95,
+      0,
+      -2.169
+    ],
+    "max": [
+      1.95,
+      3.84,
+      2.169
+    ],
+    "nodes": {
+      "newsstand-kiosk_body": {
+        "t": [
+          0,
+          0,
+          0
+        ]
+      },
+      "newsstand-kiosk_details": {
+        "t": [
+          0,
+          0,
+          0
+        ]
+      },
+      "newsstand-kiosk_front_flap": {
+        "t": [
+          0,
+          2.25,
+          1.035
+        ]
+      },
+      "newsstand-kiosk_rear_flap": {
+        "t": [
+          0,
+          2.25,
+          -1.035
+        ]
+      },
+      "newsstand-kiosk": {
+        "t": [
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "fountain": {
+    "folder": "landmarks",
+    "min": [
+      -1.69,
+      0,
+      -1.69
+    ],
+    "max": [
+      1.69,
+      2.182,
+      1.69
+    ],
+    "nodes": {
+      "fountain_body": {
+        "t": [
+          0,
+          0,
+          0
+        ]
+      },
+      "fountain_water": {
+        "t": [
+          0,
+          0,
+          0
+        ]
+      },
+      "fountain": {
+        "t": [
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "lighthouse": {
+    "folder": "landmarks",
+    "min": [
+      -9.245,
+      0,
+      -7.582
+    ],
+    "max": [
+      9.245,
+      27.5,
+      7.582
+    ],
+    "nodes": {
+      "lighthouse_body": {
+        "t": [
+          -3.966,
+          0,
+          -1.918
+        ]
+      },
+      "lighthouse": {
+        "t": [
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "harbor-warehouse": {
+    "folder": "landmarks",
+    "min": [
+      -3.369,
+      0,
+      -3.832
+    ],
+    "max": [
+      3.369,
+      6.411,
+      3.831
+    ],
+    "nodes": {
+      "harbor-warehouse_body": {
+        "t": [
+          0,
+          0,
+          -0.418
+        ]
+      },
+      "harbor-warehouse_door_l": {
+        "t": [
+          -1.048,
+          0.4,
+          2.601
+        ]
+      },
+      "harbor-warehouse_door_r": {
+        "t": [
+          1.048,
+          0.4,
+          2.601
+        ]
+      },
+      "harbor-warehouse_roof_cover": {
+        "t": [
+          0,
+          0,
+          -0.418
+        ]
+      },
+      "harbor-warehouse": {
+        "t": [
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "harbor-boathouse": {
+    "folder": "landmarks",
+    "min": [
+      -2.996,
+      0,
+      -4.446
+    ],
+    "max": [
+      2.996,
+      5.267,
+      4.446
+    ],
+    "nodes": {
+      "harbor-boathouse_body": {
+        "t": [
+          0,
+          0,
+          0.35
+        ]
+      },
+      "harbor-boathouse_gate_l": {
+        "t": [
+          -1.297,
+          0.35,
+          3.371
+        ]
+      },
+      "harbor-boathouse_gate_r": {
+        "t": [
+          1.297,
+          0.35,
+          3.371
+        ]
+      },
+      "harbor-boathouse_roof_cover": {
+        "t": [
+          0,
+          0,
+          0.35
+        ]
+      },
+      "harbor-boathouse": {
+        "t": [
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "city-hall": {
+    "folder": "landmarks",
+    "min": [
+      -12,
+      0,
+      -12.745
+    ],
+    "max": [
+      12,
+      26.74,
+      12.745
+    ],
+    "nodes": {
+      "city-hall_body": {
+        "t": [
+          0,
+          0,
+          -0.745
+        ]
+      },
+      "city-hall_details": {
+        "t": [
+          0,
+          0,
+          -0.745
+        ]
+      },
+      "city-hall_planters": {
+        "t": [
+          0,
+          0,
+          -0.745
+        ]
+      },
+      "city-hall_roof_items": {
+        "t": [
+          0,
+          0,
+          -0.745
+        ]
+      },
+      "city-hall_shrubs": {
+        "t": [
+          0,
+          0,
+          -0.745
+        ]
+      },
+      "city-hall_tower_details": {
+        "t": [
+          0,
+          0,
+          -0.745
+        ]
+      },
+      "city-hall_windows": {
+        "t": [
+          0,
+          0,
+          -0.745
+        ]
+      },
+      "city-hall": {
+        "t": [
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "art-deco-skyscraper": {
+    "folder": "landmarks",
+    "min": [
+      -12,
+      0,
+      -12.274
+    ],
+    "max": [
+      12,
+      106.643,
+      12.274
+    ],
+    "nodes": {
+      "art-deco-skyscraper_body": {
+        "t": [
+          0,
+          0,
+          -0.274
+        ]
+      },
+      "art-deco-skyscraper_detail_trim": {
+        "t": [
+          0,
+          0,
+          -0.274
+        ]
+      },
+      "art-deco-skyscraper_detail_windows": {
+        "t": [
+          0,
+          0,
+          -0.274
+        ]
+      },
+      "art-deco-skyscraper": {
+        "t": [
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  }
+}

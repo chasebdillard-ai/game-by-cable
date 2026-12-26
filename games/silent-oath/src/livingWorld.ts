@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu';
-import { plain, canvasTex } from './materials';
+import { pbr, plain, canvasTex } from './materials';
 import type { Game } from './game';
 import { NPC, groundHeight } from './npc';
 import type { Vehicle } from './vehicle';
@@ -59,43 +59,52 @@ export class LivingWorld {
     const exp = g.city.expanded;
     if (!exp) return;
 
-    // Physical wrought-iron & oak park benches at all expanded benchSpots!
-    const wood = plain(0x6e4a2b, 0.78, 0.04);
-    const iron = plain(0x1f2326, 0.45, 0.85);
+    // Slatted oak PBR & cast-iron Victorian park benches at all expanded benchSpots!
+    const wood = pbr('wood', { color: 0x8f6b47, rough: 0.78 });
+    const iron = plain(0x181c1e, 0.42, 0.86);
     for (const bs of exp.benchSpots) {
       const bg = new THREE.Group();
       bg.position.copy(bs.pos);
       bg.rotation.y = bs.yaw;
-      const seat = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.08, 0.56), wood);
-      seat.position.set(0, 0.46, 0); seat.castShadow = true; seat.receiveShadow = true;
-      const back = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.52, 0.08), wood);
-      back.position.set(0, 0.78, -0.26); back.rotation.x = -0.15; back.castShadow = true;
-      for (const sx of [-0.9, 0.9]) {
-        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.48, 0.5), iron);
-        leg.position.set(sx, 0.24, 0); bg.add(leg);
-        const arm = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 0.52), iron);
-        arm.position.set(sx, 0.62, -0.02); bg.add(arm);
+      for (const s of [-0.18, -0.06, 0.06, 0.18]) {
+        const slat = new THREE.Mesh(new THREE.BoxGeometry(2.08, 0.04, 0.09), wood);
+        slat.position.set(0, 0.45, s); slat.castShadow = true; slat.receiveShadow = true; bg.add(slat);
       }
-      bg.add(seat, back);
+      for (let i = 0; i < 3; i++) {
+        const bslat = new THREE.Mesh(new THREE.BoxGeometry(2.08, 0.09, 0.04), wood);
+        bslat.position.set(0, 0.62 + i * 0.13, -0.24 - i * 0.02); bslat.rotation.x = -0.16; bslat.castShadow = true; bg.add(bslat);
+      }
+      for (const sx of [-0.92, 0, 0.92]) {
+        const legF = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.036, 0.46, 6), iron);
+        legF.position.set(sx, 0.23, 0.19); bg.add(legF);
+        const legB = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.036, 0.92, 6), iron);
+        legB.position.set(sx, 0.46, -0.24); legB.rotation.x = -0.1; bg.add(legB);
+        if (sx !== 0) {
+          const arm = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.04, 0.48), iron);
+          arm.position.set(sx, 0.62, -0.02); bg.add(arm);
+        }
+      }
       g.scene.add(bg);
     }
 
-    // Animated sparkling fountain water arcs inside City Park reflecting pond
+    // Sparkling translucent water-droplet fountain spray arcs (zero spiky white cones!)
     const pc = exp.parkCenter;
-    const jetMat = new THREE.MeshBasicMaterial({ color: 0xdcf2ff, transparent: true, opacity: 0.72, depthWrite: false });
-    for (let i = 0; i < 8; i++) {
-      const ang = (i / 8) * Math.PI * 2;
-      const m = new THREE.Mesh(new THREE.ConeGeometry(0.24, 1.8, 7, 1, true), jetMat);
-      m.position.set(pc.x + Math.cos(ang) * 1.6, pc.y + 2.8, pc.z + Math.sin(ang) * 1.6);
-      m.rotation.z = -Math.cos(ang) * 0.62;
-      m.rotation.x = Math.sin(ang) * 0.62;
+    const dropGeo = new THREE.SphereGeometry(0.06, 6, 5);
+    const jetMat = new THREE.MeshBasicMaterial({ color: 0xdff4ff, transparent: true, opacity: 0.62, depthWrite: false });
+    for (let i = 0; i < 16; i++) {
+      const ang = (i / 16) * Math.PI * 2;
+      const m = new THREE.Mesh(dropGeo, jetMat);
+      m.position.set(pc.x, pc.y + 3.2, pc.z);
       g.scene.add(m);
-      this.fountainJets.push({ mesh: m, phase: i * 0.8, ang });
+      this.fountainJets.push({ mesh: m, phase: i * 0.21, ang });
     }
-    const plume = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.55, 2.2, 10, 1, true), jetMat);
-    plume.position.set(pc.x, pc.y + 3.4, pc.z);
-    g.scene.add(plume);
-    this.fountainJets.push({ mesh: plume, phase: 0, ang: -1 });
+    for (let i = 0; i < 8; i++) {
+      const m = new THREE.Mesh(dropGeo, jetMat);
+      m.scale.setScalar(1.15);
+      m.position.set(pc.x, pc.y + 3.6, pc.z);
+      g.scene.add(m);
+      this.fountainJets.push({ mesh: m, phase: i * 0.125, ang: -1 });
+    }
   }
 
   private populateCityPark() {
@@ -398,10 +407,27 @@ export class LivingWorld {
 
   update(dt: number) {
     const t = performance.now() * 0.001;
-    // Animated City Park fountain arcs
-    for (const fj of this.fountainJets) {
-      const pulse = 0.85 + Math.sin(t * 4.5 + fj.phase) * 0.16;
-      fj.mesh.scale.set(pulse, pulse, pulse);
+    // Animated City Park fountain parabolic droplet arcs
+    const pc = this.g.city.expanded?.parkCenter;
+    if (pc) {
+      for (const fj of this.fountainJets) {
+        const u = (t * 0.88 + fj.phase) % 1;
+        if (fj.ang < 0) {
+          // Central crown plume shooting up and cascading into top basin
+          const y = pc.y + 3.25 + u * 2.15 - u * u * 2.45;
+          const r = u * 0.38;
+          fj.mesh.position.set(pc.x + Math.cos(t * 2.4 + fj.phase * 12) * r, y, pc.z + Math.sin(t * 2.4 + fj.phase * 12) * r);
+          const sc = 0.7 + (1 - u) * 0.5;
+          fj.mesh.scale.set(sc, sc * 1.4, sc);
+        } else {
+          // Radial arcing jets cascading smoothly into pond water
+          const r = 0.55 + u * 3.1;
+          const y = pc.y + 2.85 + Math.sin(u * Math.PI) * 1.45 - u * 2.55;
+          fj.mesh.position.set(pc.x + Math.cos(fj.ang) * r, Math.max(pc.y + 0.28, y), pc.z + Math.sin(fj.ang) * r);
+          const sc = 0.65 + (1 - Math.abs(u - 0.5) * 1.2) * 0.55;
+          fj.mesh.scale.setScalar(Math.max(0.35, sc));
+        }
+      }
     }
     // Soaring harbor seagulls
     for (const gl of this.gulls) {

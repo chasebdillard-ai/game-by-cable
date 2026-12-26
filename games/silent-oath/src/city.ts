@@ -21,6 +21,7 @@ import type { PropSpec } from './props';
 import { decorateCity } from './cityDetail';
 import { buildArchKit } from './archKit';
 import { expandWorld, type ExpandedWorldMeta } from './worldExpand';
+import { buildCoastalHorizon } from './natureKit';
 
 // Little Calabria, Porto Vero, 1954. A procedural district slice laid out on a street grid
 // with hand-placed landmarks. +x is east, +z is south (toward the harbor), y is up.
@@ -734,14 +735,14 @@ export function buildCity(phys: Physics, quality: number): CityData {
   }
 
   // ---------- water ----------
-  // Harbor water: pure TSL multi-octave animated waves + glossy sky/city reflection on WebGPU & WebGL 2
+  // Harbor water: pure TSL multi-octave animated waves + deep Mediterranean sapphire blue
   const waterMat = new THREE.MeshPhysicalNodeMaterial({
-    color: 0x0e2328,
-    roughness: 0.09,
-    metalness: 0.05,
-    clearcoat: 0.85,
-    clearcoatRoughness: 0.06,
-    envMapIntensity: 1.45,
+    color: 0x0b3a52,
+    roughness: 0.42,
+    metalness: 0.0,
+    clearcoat: 0.06,
+    clearcoatRoughness: 0.28,
+    envMapIntensity: 0.14,
   });
   const wv = Fn(([p, d, f, sp, a]: [any, any, any, any, any]) => {
     const dir = normalize(d);
@@ -762,11 +763,8 @@ export function buildCity(phys: Physics, quality: number): CityData {
   water.rotation.x = -Math.PI / 2; water.position.set(0, -1.4, quayZ1 + 900); water.receiveShadow = true;
   group.add(water);
   mapRects.push({ kind: 'water', x0: -340, x1: 340, z0: quayZ1, z1: 450 });
-  // distant breakwater/skyline silhouettes across the open harbor bay (behind Harbor Island!)
-  const sky = new Batch(8);
-  for (let i = 0; i < 34; i++) { const x = -600 + i * 38 + R.range(-6, 6); const h = R.range(16, 68); sky.aabb(x, -1, 590, x + R.range(18, 34), h, 620, new THREE.Color(0.4, 0.42, 0.45), 'ny'); }
-  const skyM = new THREE.Mesh(sky.build(), new THREE.MeshStandardMaterial({ color: 0x5b6168, roughness: 1, vertexColors: true }));
-  group.add(skyM);
+  // Sweeping sculpted Mediterranean coastal headlands wrapping the bay horizon (zero floating skyline boxes!)
+  group.add(buildCoastalHorizon());
 
   // ---------- parked car spots ----------
   for (const x of XS) for (let z = WORLD.z0 + 20; z < ZS[3] - 10; z += R.range(14, 30)) {
