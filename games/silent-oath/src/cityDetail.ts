@@ -3,6 +3,7 @@ import { Batch, rng } from './geo';
 import { plain, canvasTex } from './materials';
 import { XS, ZS, RW, SW, WORLD, type CityData } from './city';
 import { createRealisticTree } from './natureKit';
+import { cloneAsset } from './fleetAssets';
 
 // High-craft 1950s Little Calabria urban detail layer:
 // - Crosswalks, stop lines, cast-iron manholes & storm drain grates
@@ -266,51 +267,19 @@ export function decorateCity(city: CityData, quality: number) {
     if (loc.children.length) g.add(loc);
   }
 
-  // ---------- 7. Detailed Pier 9 & 1954 Troopship Dressing ----------
+  // ---------- 7. Pier 9 Moored Freighter (real sculpted CC0 cargo-ship GLB) ----------
   const shipG = new THREE.Group();
-  const portholeMat = new THREE.MeshStandardMaterial({ color: 0xffe4aa, emissive: 0xffbe60, emissiveIntensity: 2.2, roughness: 0.2 });
-  city.neonMats.push(portholeMat);
-  const boatMat = plain(0xd9682c, 0.55, 0.1);
-  const railMat = plain(0xd8d4c8, 0.6, 0.4);
   const ropeMat = plain(0x6e5d46, 0.95, 0);
-
-  // Glowing rows of ship portholes along the hull & superstructure facing Pier 9 (x = -50)
-  const portGeo = new THREE.CircleGeometry(0.28, 12);
-  for (let z = 142; z <= 194; z += 4.2) {
-    const p1 = new THREE.Mesh(portGeo, portholeMat); p1.position.set(-50.06, 2.8, z); p1.rotation.y = -Math.PI / 2; shipG.add(p1);
-    const p2 = new THREE.Mesh(portGeo, portholeMat); p2.position.set(-50.06, 1.2, z + 2.1); p2.rotation.y = -Math.PI / 2; shipG.add(p2);
+  const freighter = cloneAsset('fleet/cargo-ship', { targetLength: 56, castShadow: cast });
+  if (freighter) {
+    // Moored east of Pier 9 (x = -41, z = 165) with bow facing north (-Z) toward the quay, hull seated deep into water (-1.4)
+    freighter.position.set(-40.5, -1.4 - 2.9, 166);
+    freighter.rotation.y = Math.PI;
+    shipG.add(freighter);
   }
-  // Bridge windows (warm cabin glow)
-  const bWin = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.2, 8.2), portholeMat);
-  bWin.position.set(-45.05, 13.6, 170.5);
-  shipG.add(bWin);
-  // Lifeboats slung on steel davits along the deck edge
-  const lifeboatG = new THREE.CapsuleGeometry(0.65, 2.8, 6, 10);
-  lifeboatG.rotateX(Math.PI / 2);
-  for (const lz of [155, 162, 184, 191]) {
-    const lb = new THREE.Mesh(lifeboatG, boatMat);
-    lb.position.set(-49.6, 5.6, lz);
-    lb.castShadow = cast;
-    shipG.add(lb);
-    for (const dz of [-1.4, 1.4]) {
-      const dav = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.8, 0.14), railMat);
-      dav.position.set(-49.1, 5.4, lz + dz);
-      shipG.add(dav);
-    }
-  }
-  // Cargo masts & derrick booms rising over the troopship
-  for (const mz of [148, 189]) {
-    const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.34, 18, 10), railMat);
-    mast.position.set(-40, 13.5, mz); mast.castShadow = cast;
-    const yard = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.12, 10, 8), railMat);
-    yard.rotation.z = Math.PI / 2; yard.position.set(-40, 18.5, mz);
-    const boom = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.14, 12, 8), darkMetal);
-    boom.position.set(-44, 10.5, mz - 2); boom.rotation.z = 0.62; boom.rotation.x = -0.35;
-    shipG.add(mast, yard, boom);
-  }
-  // Thick hemp mooring hawsers tying the ship hull to Pier 9 bollards!
-  for (const [hz, pz] of [[140, 136], [156, 152], [178, 174]] as const) {
-    const a = new THREE.Vector3(-50, 3.2, hz);
+  // Thick hemp mooring hawsers tying the ship to Pier 9 bollards
+  for (const [hz, pz] of [[146, 142], [164, 158], [182, 174]] as const) {
+    const a = new THREE.Vector3(-47.5, 2.2, hz);
     const b = new THREE.Vector3(-54.4, 0.85, pz);
     const len = a.distanceTo(b);
     const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, len, 6), ropeMat);

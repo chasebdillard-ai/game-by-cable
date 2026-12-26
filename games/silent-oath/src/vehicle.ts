@@ -76,6 +76,8 @@ export class Vehicle {
     const w = phys.world;
     const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), heading);
     this.body = w.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setTranslation(pos.x, pos.y + BODY_Y + 0.05, pos.z).setRotation(q).setLinearDamping(0.05).setAngularDamping(0.6).setCanSleep(true).setCcdEnabled(quality >= 2));
+    this.pos.set(pos.x, pos.y + BODY_Y + 0.05, pos.z);
+    this.quat.copy(q);
     const L = this.spec.length, W = this.spec.width, Hh = this.spec.height;
     const cd = RAPIER.ColliderDesc.cuboid(W / 2 - 0.05, 0.36, L / 2 - 0.05).setTranslation(0, 0.02, 0).setDensity(0).setFriction(0.4).setRestitution(0.1)
       .setCollisionGroups(groups(G_CAR, G_STATIC | G_CAR | G_NPC));

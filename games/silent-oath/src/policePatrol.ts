@@ -44,7 +44,17 @@ export class PolicePatrols {
       const a = loop[i % loop.length];
       const b = loop[(i + 1) % loop.length];
       const dir = b.clone().sub(a).normalize();
-      const pos = a.clone().lerp(b, 0.45);
+      let pos: THREE.Vector3 | null = null;
+      // Search full segment for a clear 12m gap outside Pier 9 bay; skip rather than overlapping another car
+      const pb = this.g.city.pois.pierBase.pos;
+      for (const t of [0.2, 0.35, 0.5, 0.65, 0.8, 0.9]) {
+        const cand = a.clone().lerp(b, t);
+        if (cand.distanceTo(pb) >= 22 && !this.g.vehicles.some((ev) => ev.pos.distanceToSquared(cand) < 13 * 13)) {
+          pos = cand;
+          break;
+        }
+      }
+      if (!pos) continue;
       const v = this.g.spawnVehicle('patrol', pos, Math.atan2(dir.x, dir.z), 0x161c28, 1.0);
       v.police = true;
       v.sirenOn = false;

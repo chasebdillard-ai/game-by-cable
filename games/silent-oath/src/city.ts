@@ -95,7 +95,34 @@ export function buildCity(phys: Physics, quality: number): CityData {
     roof: pbr('roof', { color: 0x777777 }),
     wood: pbr('wood', { vertexColors: true }),
     shutter: pbr('shutter', { vertexColors: true, metal: 0.4 }),
-    paint: plain(0xffffff, 0.55, 0.05, { vertexColors: true }, true, true),
+    paint: (() => {
+      const panelTex = canvasTex(256, 256, (c, w, h) => {
+        c.fillStyle = '#e6e2da'; c.fillRect(0, 0, w, h);
+        // Subtle weathered wood grain streaks
+        for (let i = 0; i < 64; i++) {
+          c.fillStyle = i % 2 ? 'rgba(0,0,0,0.025)' : 'rgba(255,255,255,0.02)';
+          c.fillRect(0, i * 4, w, 2);
+        }
+        // Molded vertical pilaster pilasters + upper frieze
+        c.fillStyle = 'rgba(0,0,0,0.16)'; c.fillRect(0, 0, w, 14);
+        c.fillStyle = 'rgba(255,255,255,0.16)'; c.fillRect(0, 14, w, 4);
+        c.fillStyle = 'rgba(0,0,0,0.18)'; c.fillRect(0, 178, w, 10);
+        // Recessed wainscoting panels along lower apron
+        for (let x = 10; x < w - 10; x += 60) {
+          c.fillStyle = 'rgba(0,0,0,0.22)'; c.fillRect(x, 198, 48, 38);
+          c.fillStyle = 'rgba(255,255,255,0.18)'; c.fillRect(x + 2, 200, 44, 34);
+          c.fillStyle = 'rgba(0,0,0,0.08)'; c.fillRect(x + 6, 204, 36, 26);
+        }
+        // Side fluted pilaster edge strips
+        c.fillStyle = 'rgba(0,0,0,0.15)'; c.fillRect(0, 0, 8, h); c.fillRect(w - 8, 0, 8, h);
+        // Bottom marble/kickboard grime gradient
+        const gr = c.createLinearGradient(0, h - 24, 0, h);
+        gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(12,10,8,0.48)');
+        c.fillStyle = gr; c.fillRect(0, h - 24, w, 24);
+      });
+      panelTex.wrapS = panelTex.wrapT = THREE.RepeatWrapping;
+      return plain(0xffffff, 0.56, 0.08, { map: panelTex, vertexColors: true }, true, true);
+    })(),
     iron: plain(0x1c1c1e, 0.52, 0.78),
     trim: plain(0xd8d0c0, 0.68, 0, { vertexColors: true }, true, true),
   };
@@ -178,22 +205,13 @@ export function buildCity(phys: Physics, quality: number): CityData {
     B.wood.aabb(x - 0.09, deckY, pierZ1 - 0.2, x + 0.09, deckY + 1.06, pierZ1 - 0.02, new THREE.Color(0x524434));
   }
   mapRects.push({ kind: 'pier', x0: pierX0, x1: pierX1, z0: quayZ1, z1: pierZ1, label: 'Pier 9' });
-  // Troopship moored east of the pier
-  const shipX0 = -50, shipX1 = -30, shipZ0 = 132, shipZ1 = 200;
-  const hullC = new THREE.Color(0x5d6466), deckC = new THREE.Color(0x7a7f80);
-  B.paint.aabb(shipX0, -3, shipZ0 + 6, shipX1, 4.5, shipZ1, hullC);
-  // bow taper
-  B.paint.quad([shipX0, -3, shipZ0 + 6], [shipX1, -3, shipZ0 + 6], [(shipX0 + shipX1) / 2 + 0.5, 4.5, shipZ0], [(shipX0 + shipX1) / 2 - 0.5, 4.5, shipZ0], hullC);
-  B.paint.quad([shipX0, 4.5, shipZ0 + 6], [shipX0, -3, shipZ0 + 6], [(shipX0 + shipX1) / 2 - 0.5, 4.5, shipZ0], [(shipX0 + shipX1) / 2 - 0.5, 4.5, shipZ0], hullC);
-  B.paint.quad([shipX1, -3, shipZ0 + 6], [shipX1, 4.5, shipZ0 + 6], [(shipX0 + shipX1) / 2 + 0.5, 4.5, shipZ0], [(shipX0 + shipX1) / 2 + 0.5, 4.5, shipZ0], hullC);
-  B.paint.aabb(shipX0 + 3, 4.5, shipZ0 + 30, shipX1 - 3, 12, shipZ0 + 48, deckC);
-  B.paint.aabb(shipX0 + 5, 12, shipZ0 + 33, shipX1 - 5, 15, shipZ0 + 44, new THREE.Color(0xe8e4dc));
-  B.paint.aabb(shipX0 + 7.5, 15, shipZ0 + 36, shipX1 - 7.5, 22, shipZ0 + 41, new THREE.Color(0x2a2a2a));
-  B.paint.aabb(shipX0 + 7.5, 21, shipZ0 + 36, shipX1 - 7.5, 22.5, shipZ0 + 41, new THREE.Color(0x8a1f1a));
-  // gangway from the ship to the pier
-  B.wood.box(-52, 2.2, 150, 2.2, 0.08, 0.7, 0, new THREE.Color(0x8a7a62));
+  // Troopship moored east of Pier 9: collision volume + gangway here; real sculpted cargo-ship.glb mounted in cityDetail.ts
+  const shipX0 = -49, shipX1 = -31, shipZ0 = 132, shipZ1 = 196;
+  B.wood.aabb(-54.2, 0.35, 148.5, -48.6, 0.55, 151.5, new THREE.Color(0x5c4a38)); // timber gangway landing stage
+  B.wood.aabb(-54.2, 1.15, 148.55, -48.6, 1.25, 148.67, new THREE.Color(0x46382b)); // north handrail
+  B.wood.aabb(-54.2, 1.15, 151.33, -48.6, 1.25, 151.45, new THREE.Color(0x46382b)); // south handrail
   phys.addStaticBox((shipX0 + shipX1) / 2, 0.75, (shipZ0 + shipZ1) / 2, (shipX1 - shipX0) / 2, 3.75, (shipZ1 - shipZ0) / 2);
-  mapRects.push({ kind: 'landmark', x0: shipX0, x1: shipX1, z0: shipZ0, z1: shipZ1, label: 'Troopship' });
+  mapRects.push({ kind: 'landmark', x0: shipX0, x1: shipX1, z0: shipZ0, z1: shipZ1, label: 'Freighter' });
 
   // ---------- lots ----------
   const lots: Lot[] = [];
@@ -375,11 +393,15 @@ export function buildCity(phys: Physics, quality: number): CityData {
         const c0 = P(0, 1.9, 0.1);
         B.paint.box(c0.x, c0.y, c0.z, horizontal ? sw / 2 : 0.1, 1.9, horizontal ? 0.1 : sw / 2, 0, paintC);
       }
-      // display windows (two panes) + door
+      // display windows (two crisp 0..1 UV-mapped interior display panes) + door
       const glassW = (sw - 1.6) / 2;
+      const vq = (p: THREE.Vector3): [number, number, number] => [p.x, p.y, p.z];
       for (const s of [-1, 1]) {
-        const g = P(s * (0.8 + glassW / 2), 1.75, 0.22);
-        B.shopGlass.box(g.x, g.y, g.z, horizontal ? glassW / 2 : 0.02, 1.15, horizontal ? 0.02 : glassW / 2, 0, WHITE);
+        const cx = s * (0.8 + glassW / 2);
+        const hw = glassW / 2;
+        const bl = P(cx - hw, 0.6, 0.23), br = P(cx + hw, 0.6, 0.23);
+        const tr = P(cx + hw, 2.9, 0.23), tl = P(cx - hw, 2.9, 0.23);
+        B.shopGlass.quad(vq(bl), vq(br), vq(tr), vq(tl), WHITE, 1, [[0, 0], [1, 0], [1, 1], [0, 1]]);
       }
       const d = P(0, 1.2, 0.21);
       if (!l.interior) B.wood.box(d.x, d.y, d.z, horizontal ? 0.55 : 0.03, 1.2, horizontal ? 0.03 : 0.55, 0, new THREE.Color(0x4a3222));
@@ -556,7 +578,53 @@ export function buildCity(phys: Physics, quality: number): CityData {
   awningTex.wrapS = awningTex.wrapT = THREE.RepeatWrapping; awningTex.repeat.set(1.2, 1);
   const awnMat = plain(0xffffff, 0.9, 0, { map: awningTex, vertexColors: true, side: THREE.DoubleSide });
   add(B.awning, awnMat);
-  const shopGlassMat = new THREE.MeshStandardNodeMaterial({ color: 0x3a4d58, roughness: 0.06, metalness: 0.45, transparent: true, opacity: 0.42, emissive: new THREE.Color(0xffb766), emissiveIntensity: 0 });
+  const shopWinTex = canvasTex(512, 256, (c, w, h) => {
+    // Deep dimly lit warm-amber interior backdrop
+    const bg = c.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, '#14171c'); bg.addColorStop(0.45, '#2b241d'); bg.addColorStop(1, '#3d2c1b');
+    c.fillStyle = bg; c.fillRect(0, 0, w, h);
+    // Soft glowing pendant lamps inside ceiling
+    for (const lx of [128, 384]) {
+      const lg = c.createRadialGradient(lx, 56, 6, lx, 56, 115);
+      lg.addColorStop(0, 'rgba(255,212,138,0.85)'); lg.addColorStop(0.35, 'rgba(220,148,72,0.32)'); lg.addColorStop(1, 'rgba(0,0,0,0)');
+      c.fillStyle = lg; c.fillRect(lx - 120, 0, 240, 200);
+      c.fillStyle = '#fff0cc'; c.fillRect(lx - 10, 48, 20, 8);
+      c.fillStyle = '#181410'; c.fillRect(lx - 1.5, 0, 3, 48);
+    }
+    // Back display shelves & merchandise silhouettes (bottles, jars, stacked boxes)
+    for (const sy of [136, 178, 214]) {
+      c.fillStyle = 'rgba(22,15,10,0.85)'; c.fillRect(24, sy, w - 48, 6);
+      for (let bx = 36; bx < w - 44; bx += 22) {
+        const bh = 16 + ((bx * 13 + sy * 7) % 18);
+        c.fillStyle = ((bx + sy) % 3 === 0) ? 'rgba(130,86,44,0.65)' : 'rgba(38,28,22,0.78)';
+        c.fillRect(bx, sy - bh, 12, bh);
+      }
+    }
+    // Side velvet drapery framing the display window
+    c.fillStyle = 'rgba(28,16,14,0.72)';
+    c.fillRect(0, 0, 32, h); c.fillRect(w - 32, 0, 32, h);
+    // Subtle diagonal glass specular sky sheen
+    const sheen = c.createLinearGradient(0, 0, w * 0.75, h);
+    sheen.addColorStop(0, 'rgba(185,205,222,0.22)'); sheen.addColorStop(0.32, 'rgba(220,232,244,0.06)');
+    sheen.addColorStop(0.45, 'rgba(255,255,255,0.16)'); sheen.addColorStop(0.55, 'rgba(160,185,205,0.02)');
+    sheen.addColorStop(1, 'rgba(10,16,22,0.18)');
+    c.fillStyle = sheen; c.fillRect(0, 0, w, h);
+    // Dark oak outer frame, mid transom rail & slim brass window bar
+    c.strokeStyle = '#1b1410'; c.lineWidth = 14; c.strokeRect(0, 0, w, h);
+    c.fillStyle = '#1b1410'; c.fillRect(w / 2 - 5, 0, 10, h); c.fillRect(0, 62, w, 8);
+    c.fillStyle = '#9c8248'; c.fillRect(0, 212, w, 4);
+  });
+  const shopGlassMat = new THREE.MeshStandardNodeMaterial({
+    map: shopWinTex,
+    roughness: 0.08,
+    metalness: 0.35,
+    transparent: true,
+    opacity: 0.94,
+    emissive: new THREE.Color(0xffbe70),
+    emissiveMap: shopWinTex,
+    emissiveIntensity: 0.16,
+    side: THREE.DoubleSide,
+  });
   patchWeather(shopGlassMat, { snow: false });
   add(B.shopGlass, shopGlassMat, false);
 
@@ -612,8 +680,8 @@ export function buildCity(phys: Physics, quality: number): CityData {
     const m = new THREE.MeshStandardMaterial({ map: t, roughness: 0.6, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0 });
     if (special) neonMats.push(m); else neonMats.push(m);
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(sw, sh), m);
-    const y = isGas ? 5.35 : (s.text.includes('MOTORS') || s.text.includes('RUSSO') ? 4.0 : 3.72);
-    const out = isGas ? 0 : 0.2;
+    const y = isGas ? 5.35 : (s.text.includes('MOTORS') || s.text.includes('RUSSO') ? 4.08 : 3.72);
+    const out = isGas ? 0 : 0.34;
     mesh.position.set(fx + fi.n[0] * out, y, fz + fi.n[1] * out);
     mesh.rotation.y = fi.rot;
     if (isGas) { mesh.position.set(53, y, 50.85); mesh.rotation.y = Math.PI; const back = mesh.clone(); back.position.z = 59.15; back.rotation.y = 0; group.add(back); }

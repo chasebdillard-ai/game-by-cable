@@ -3,7 +3,8 @@ import { pbr, plain, canvasTex } from './materials';
 import type { Game } from './game';
 import { NPC, groundHeight } from './npc';
 import type { Vehicle } from './vehicle';
-import type { CharKey } from './characters';
+import { CAST_VARIANTS, type CharKey } from './characters';
+import { cloneAsset } from './fleetAssets';
 import type { Blip } from './ui';
 import { IS_PHONE } from './render';
 import { rng } from './geo';
@@ -207,21 +208,43 @@ export class LivingWorld {
     sp.y = groundHeight(sp.x, sp.z);
     const propG = new THREE.Group();
     propG.position.copy(sp);
-    const crateMat = plain(0x6b4e2e, 0.85);
-    const drumMat = plain(0x283630, 0.65, 0.45);
-    const c1 = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.65, 0.72), crateMat); c1.position.set(-0.9, 0.32, 0.5); c1.rotation.y = 0.25; c1.castShadow = true;
-    const c2 = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.52, 0.58), crateMat); c2.position.set(-0.9, 0.9, 0.55); c2.rotation.y = -0.15;
-    const drum = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.88, 12), drumMat); drum.position.set(0.85, 0.44, 0.35);
-    const lampBulb = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffb858 }));
-    lampBulb.position.set(0, 2.75, 0.2);
-    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 2.8, 6), plain(0x1f2224, 0.5, 0.8));
-    pole.position.set(0.65, 1.4, -0.55);
-    const arm = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.04, 0.04), plain(0x1f2224, 0.5, 0.8));
-    arm.position.set(0.32, 2.82, -0.18);
-    propG.add(c1, c2, drum, lampBulb, pole, arm);
+    // Real slatted wooden shipping crate texture with corner iron straps & 1954 stencil
+    const crateTex = canvasTex(256, 256, (c, w, h) => {
+      c.fillStyle = '#5c4129'; c.fillRect(0, 0, w, h);
+      for (let i = 0; i < 6; i++) {
+        const y = i * (h / 6);
+        c.fillStyle = i % 2 ? '#66492e' : '#523924'; c.fillRect(0, y + 2, w, h / 6 - 4);
+        c.fillStyle = '#24180f'; c.fillRect(0, y, w, 3);
+      }
+      c.strokeStyle = '#382515'; c.lineWidth = 18; c.strokeRect(9, 9, w - 18, h - 18);
+      c.fillStyle = 'rgba(20,14,10,0.45)'; c.font = 'bold 28px monospace'; c.textAlign = 'center';
+      c.fillText('P.V. 1954', w / 2, h / 2 - 4); c.fillText('HANDLE CARE', w / 2, h / 2 + 26);
+      c.fillStyle = '#2c2e32'; for (const [x, y] of [[0, 0], [w - 22, 0], [0, h - 22], [w - 22, h - 22]]) c.fillRect(x, y, 22, 22);
+    });
+    const crateMat = new THREE.MeshStandardMaterial({ map: crateTex, roughness: 0.88, metalness: 0.08 });
+    const c1 = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.62, 0.68), crateMat); c1.position.set(-0.85, 0.31, 0.55); c1.rotation.y = 0.22; c1.castShadow = true; c1.receiveShadow = true;
+    const c2 = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.46, 0.52), crateMat); c2.position.set(-0.88, 0.85, 0.56); c2.rotation.y = -0.18; c2.castShadow = true; c2.receiveShadow = true;
+    propG.add(c1, c2);
+    // Scanned Poly Haven oil drum instead of plain cylinder
+    const barrel = cloneAsset('props/barrel_03', { targetHeight: 0.92, castShadow: g.tier >= 1 });
+    if (barrel) {
+      barrel.position.set(0.75, 0, 0.55); barrel.rotation.y = 0.6;
+      propG.add(barrel);
+    } else {
+      const drum = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.88, 12), plain(0x2d3832, 0.6, 0.45));
+      drum.position.set(0.75, 0.44, 0.55); propG.add(drum);
+    }
+    // Wall-mounted iron gooseneck alley lamp anchored solidly to the east brick wall (no floating pole)
+    const iron = plain(0x1b1d20, 0.45, 0.85);
+    const mount = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.32, 0.22), iron); mount.position.set(1.18, 2.75, 0.15);
+    const bracket = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.03, 0.88, 8), iron); bracket.rotation.z = Math.PI / 2; bracket.position.set(0.75, 2.86, 0.15);
+    const shade = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.14, 14, 1, true), iron); shade.position.set(0.32, 2.72, 0.15);
+    const lampBulb = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 8), new THREE.MeshStandardMaterial({ color: 0xffd28a, emissive: 0xffa63a, emissiveIntensity: 3.2 }));
+    lampBulb.position.set(0.32, 2.66, 0.15);
+    propG.add(mount, bracket, shade, lampBulb);
     g.scene.add(propG);
 
-    this.smugglerNpc = new NPC(g.scene, 'Suit_Male', sp.clone(), { hat: true, tint: { Black: 0x2a241d } });
+    this.smugglerNpc = new NPC(g.scene, 'Suit_Male', sp.clone(), { hat: true, tint: { Black: 0x28211b }, variant: CAST_VARIANTS.Nino });
     this.smugglerNpc.role = 'story'; this.smugglerNpc.name = 'Nino'; this.smugglerNpc.health = 9999;
     this.smugglerNpc.mode = 'idle'; this.smugglerNpc.idleYaw = -Math.PI / 2; this.smugglerNpc.yaw = -Math.PI / 2;
     g.story.push(this.smugglerNpc);

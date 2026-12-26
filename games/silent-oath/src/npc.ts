@@ -36,8 +36,8 @@ export class NPC {
   shootCd = 1.4;
   dead = false;
 
-  constructor(scene: THREE.Scene, key: CharKey, pos: THREE.Vector3, opts: { hat?: boolean; tint?: Record<string, number>; shadow?: boolean } = {}) {
-    this.model = new CharacterModel(key, { hat: opts.hat, castShadow: opts.shadow !== false });
+  constructor(scene: THREE.Scene, key: CharKey, pos: THREE.Vector3, opts: { hat?: boolean; tint?: Record<string, number>; shadow?: boolean; variant?: string } = {}) {
+    this.model = new CharacterModel(key, { hat: opts.hat, castShadow: opts.shadow !== false, variant: opts.variant });
     if (opts.tint) for (const [k, v] of Object.entries(opts.tint)) this.model.setColor(k, v);
     this.pos.copy(pos);
     this.model.root.position.copy(pos);

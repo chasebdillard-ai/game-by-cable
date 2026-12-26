@@ -336,17 +336,23 @@ export class Game {
   private spawnTraffic() {
     const n = IS_PHONE ? [4, 6, 8, 10][this.budget] : [6, 12, 16, 20][this.budget];
     const loops = this.city.trafficLoops;
-    for (let i = 0; i < n; i++) {
-      const loop = loops[i % loops.length];
+    const pb = this.city.pois.pierBase.pos;
+    let spawned = 0;
+    for (let tries = 0; tries < n * 6 && spawned < n; tries++) {
+      const loop = loops[tries % loops.length];
       const idx = Math.floor(this.R.next() * loop.length);
       const a = loop[idx], b = loop[(idx + 1) % loop.length];
-      const t = this.R.range(0.3, 0.7);
+      const t = this.R.range(0.25, 0.75);
       const p = a.clone().lerp(b, t);
+      // Never spawn overlapping another vehicle or crowding Pier 9 homecoming bay
+      if (p.distanceTo(pb) < 18) continue;
+      if (this.vehicles.some((ev) => ev.pos.distanceToSquared(p) < 10.5 * 10.5)) continue;
       const dir = b.clone().sub(a).normalize();
       const v = this.spawnVehicle(pickSpawnType(this.R.next), p, Math.atan2(dir.x, dir.z), undefined, this.R.range(0.5, 1));
       v.condition = 100;
       v.driver = 'ai'; v.traffic = { loop, idx: (idx + 1) % loop.length };
       this.seatOccupant(v, this.R.pick(['Suit_Male', 'Casual_Male', 'OldClassy_Male', 'Worker_Male'] as CharKey[]), 1, 'driver', this.R.chance(0.65));
+      spawned++;
     }
   }
   /** Seat a real Rocketbox character inside a vehicle (replaces the old capsule dummy!). */
@@ -595,7 +601,8 @@ export class Game {
       for (const v of this.vehicles) {
         if (v.driver === 'ai' && !v.police && v.pos.distanceToSquared(this.focus) < 220 * 220) driveLoop(v, this.phys, dt, []);
         else { v.controls.throttle = 0; v.controls.brake = 0.6; v.controls.steer = 0; }
-        v.headlights = this.env.night > 0.4 || v.mission || v.driver !== 'none';
+        const darkCut = this.env.night > 0.32 || this.env.dusk > 0.55 || (this.env.overcast > 0.85 && this.weather.cur.fog > 0.01);
+        v.headlights = darkCut && (v.mission || v.driver !== 'none');
         v.update(dt, grip, this.settings.fuelRelaxed);
         if (v.pos.distanceToSquared(this.focus) < 120 * 120) {
           v.emitEffects(dt, (p, vel, black) => this.smoke.emit(p, vel, 2.5, 0.6, 1.4, black ? 0x161616 : 0xb8b8b8, black ? 0.8 : 0.5), (p, vel) => this.fire.emit(p, vel, 0.7, 0.7, 0.4, 0xff7a20, 0.9), cold, (p, vel) => this.smoke.emit(p, vel, 1.1, 0.12, 0.7, 0xe8ecef, 0.28));
@@ -708,7 +715,8 @@ export class Game {
       if (beingJacked) { v.controls.throttle = 0; v.controls.brake = 1; }
       else if (v.driver === 'ai' && !v.police && v.traffic) { if (near) driveLoop(v, this.phys, dt, obstacles, 1, false, this.signals); else { v.controls.throttle = 0; v.controls.brake = 1; } }
       if (v !== this.car && v.driver !== 'ai' && !v.police) { v.controls.throttle = 0; v.controls.brake = 0; v.controls.steer = 0; }
-      v.headlights = v === this.car ? v.headlights : (this.env.night > 0.4 || (this.env.overcast > 0.85 && this.weather.cur.fog > 0.01) ? v.driver !== 'none' : false);
+      const dark = this.env.night > 0.32 || this.env.dusk > 0.55 || (this.env.overcast > 0.85 && this.weather.cur.fog > 0.01);
+      v.headlights = v === this.car ? v.headlights : (dark ? v.driver !== 'none' : false);
       v.update(dt, grip, this.settings.fuelRelaxed);
       if (near) v.emitEffects(dt, (p, vel, black) => this.smoke.emit(p, vel, 2.5, 0.6, 1.4, black ? 0x161616 : 0xb8b8b8, black ? 0.8 : 0.5), (p, vel) => this.fire.emit(p, vel, 0.7, 0.7, 0.4, 0xff7a20, 0.9), cold, (p, vel) => this.smoke.emit(p, vel, 1.1, 0.12, 0.7, 0xe8ecef, 0.28));
       // engine audio for nearby cars

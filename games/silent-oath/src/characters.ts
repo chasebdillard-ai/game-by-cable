@@ -25,6 +25,17 @@ const POOLS: Record<CharKey, string[]> = {
   Casual2_Female: ['Female_Adult_11', 'Female_Adult_09', 'Female_Adult_04'],
   Cop: ['Pilot_Male_01'],
 };
+export const CAST_VARIANTS: Record<string, string> = {
+  Renzo: 'Business_Male_01',
+  Gino: 'Male_Adult_02',
+  Rosa: 'Business_Female_03',
+  Fausto: 'Business_Male_03',
+  'Don Aurelio': 'Male_Adult_03',
+  'Teddy Silk': 'Business_Male_05',
+  Tavi: 'Male_Adult_14',
+  Nino: 'Business_Male_04',
+  Bookkeeper: 'Male_Adult_03',
+};
 const FEMALE = (k: CharKey) => k.includes('Female');
 const BASE = import.meta.env.BASE_URL + 'people/';
 
@@ -58,13 +69,13 @@ function makeMats(name: string): Record<string, THREE.Material> {
   const opacity = new THREE.MeshStandardNodeMaterial({
     name: 'opacity',
     map: tex(`${d}opacity.webp`, true),
-    alphaTest: 0.42,
+    alphaTest: 0.5,
     transparent: false,
     side: THREE.DoubleSide,
-    roughness: 0.48,
-    metalness: 0.12,
+    roughness: 0.92,
+    metalness: 0,
   });
-  opacity.emissiveNode = materialEmissive.add(materialColor.rgb.mul(vec3(0.032, 0.026, 0.020)));
+  opacity.emissiveNode = materialEmissive.add(materialColor.rgb.mul(vec3(0.015, 0.012, 0.010)));
   return { body, head, opacity };
 }
 
@@ -404,42 +415,80 @@ export class CharacterModel {
     return fallback;
   }
 
-  addHat(color = 0x2a2522) {
+  addHat(color = 0x24201d) {
     const hat = new THREE.Group();
-    const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.9, side: THREE.DoubleSide });
-    const brimG = new THREE.RingGeometry(0.095, 0.168, 40, 2);
+    const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.92, metalness: 0.02, side: THREE.DoubleSide });
+    const brimG = new THREE.RingGeometry(0.086, 0.156, 40, 2);
     const bp = brimG.getAttribute('position') as THREE.BufferAttribute;
-    for (let i = 0; i < bp.count; i++) { const x = bp.getX(i), y = bp.getY(i); const r = Math.hypot(x, y); const ang = Math.atan2(y, x); const edge = (r - 0.095) / 0.073; bp.setZ(i, edge * edge * (0.012 + 0.03 * Math.max(0, Math.sin(ang)) - 0.012 * Math.max(0, -Math.sin(ang)))); bp.setX(i, x * 1.0); bp.setY(i, y * 1.12); }
+    for (let i = 0; i < bp.count; i++) {
+      const x = bp.getX(i), y = bp.getY(i);
+      const r = Math.hypot(x, y);
+      const ang = Math.atan2(y, x);
+      const edge = (r - 0.086) / 0.070;
+      // Classic 1954 snap-brim fedora curve: gentle upward curl at rear, slight dip at brow
+      bp.setZ(i, edge * edge * (0.008 + 0.020 * Math.max(0, Math.sin(ang)) - 0.008 * Math.max(0, -Math.sin(ang))));
+      bp.setX(i, x * 1.0);
+      bp.setY(i, y * 1.12);
+    }
     brimG.rotateX(-Math.PI / 2); brimG.computeVertexNormals();
     const brim = new THREE.Mesh(brimG, mat);
-    const crownG = new THREE.CylinderGeometry(0.078, 0.1, 0.115, 32, 4, false);
+    const crownG = new THREE.CylinderGeometry(0.074, 0.098, 0.088, 32, 4, false);
     const cp = crownG.getAttribute('position') as THREE.BufferAttribute;
-    for (let i = 0; i < cp.count; i++) { const x = cp.getX(i), y = cp.getY(i), z = cp.getZ(i); cp.setZ(i, z * 1.14); if (y > 0.05) { const pinch = Math.max(0, z) / 0.1; cp.setX(i, x * (1 - 0.18 * pinch)); } }
-    crownG.translate(0, 0.0575, 0); crownG.computeVertexNormals();
+    for (let i = 0; i < cp.count; i++) {
+      const x = cp.getX(i), y = cp.getY(i), z = cp.getZ(i);
+      cp.setZ(i, z * 1.14);
+      if (y > 0.036) { const pinch = Math.max(0, z) / 0.098; cp.setX(i, x * (1 - 0.19 * pinch)); }
+    }
+    crownG.translate(0, 0.044, 0); crownG.computeVertexNormals();
     const crown = new THREE.Mesh(crownG, mat);
-    const dent = new THREE.Mesh(new THREE.SphereGeometry(0.07, 20, 8, 0, Math.PI * 2, 0, 0.9), mat); dent.scale.set(0.9, 0.25, 1.25); dent.position.y = 0.112; dent.rotation.x = Math.PI;
-    const topM = new THREE.Mesh(new THREE.CircleGeometry(0.08, 24), mat); topM.rotation.x = -Math.PI / 2; topM.scale.set(1, 1.14, 1); topM.position.y = 0.113;
-    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.1015, 0.1015, 0.024, 32, 1, true), new THREE.MeshStandardMaterial({ color: 0x0e0d0c, roughness: 0.55, side: THREE.DoubleSide })); band.scale.set(1, 1, 1.14); band.position.y = 0.013;
-    hat.add(brim, crown, dent, topM, band);
-    hat.rotation.z = 0.05;
+    const liner = new THREE.Mesh(new THREE.CircleGeometry(0.097, 24), new THREE.MeshStandardMaterial({ color: 0x0b0a0a, roughness: 0.95, side: THREE.DoubleSide }));
+    liner.rotation.x = Math.PI / 2; liner.scale.set(1, 1.14, 1); liner.position.y = 0.002;
+    const dent = new THREE.Mesh(new THREE.SphereGeometry(0.066, 20, 8, 0, Math.PI * 2, 0, 0.9), mat);
+    dent.scale.set(0.88, 0.22, 1.22); dent.position.y = 0.086; dent.rotation.x = Math.PI;
+    const topM = new THREE.Mesh(new THREE.CircleGeometry(0.075, 24), mat);
+    topM.rotation.x = -Math.PI / 2; topM.scale.set(1, 1.14, 1); topM.position.y = 0.087;
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.0995, 0.0995, 0.022, 32, 1, true), new THREE.MeshStandardMaterial({ color: 0x0e0c0b, roughness: 0.52, side: THREE.DoubleSide }));
+    band.scale.set(1, 1, 1.14); band.position.y = 0.012;
+    hat.add(brim, crown, liner, dent, topM, band);
     hat.traverse((o) => { if ((o as THREE.Mesh).isMesh) (o as THREE.Mesh).castShadow = true; });
     this.root.updateMatrixWorld(true);
     const head = this.head!;
     const hp = head.getWorldPosition(new THREE.Vector3());
-    const box = new THREE.Box3(); const v = new THREE.Vector3();
+    const fullBox = new THREE.Box3();
+    const v = new THREE.Vector3();
     this.model.traverse((o) => {
       const sm = o as THREE.SkinnedMesh;
       if (!sm.isSkinnedMesh) return;
       const pos = sm.geometry.getAttribute('position');
-      for (let i = 0; i < pos.count; i += 2) { sm.getVertexPosition(i, v); v.applyMatrix4(sm.matrixWorld); if (Math.abs(v.x - hp.x) < 0.14 && Math.abs(v.z - hp.z) < 0.14 && v.y > hp.y) box.expandByPoint(v); }
+      for (let i = 0; i < pos.count; i += 2) {
+        sm.getVertexPosition(i, v); v.applyMatrix4(sm.matrixWorld);
+        if (Math.abs(v.x - hp.x) < 0.16 && Math.abs(v.z - hp.z) < 0.17 && v.y > hp.y) fullBox.expandByPoint(v);
+      }
     });
-    const top = box.isEmpty() ? hp.y + 0.2 : box.max.y;
-    const crownP = new THREE.Vector3(hp.x, top - 0.102, hp.z + 0.004);
+    const top = fullBox.isEmpty() ? hp.y + 0.21 : fullBox.max.y;
+    const upperBox = new THREE.Box3();
+    this.model.traverse((o) => {
+      const sm = o as THREE.SkinnedMesh;
+      if (!sm.isSkinnedMesh) return;
+      const pos = sm.geometry.getAttribute('position');
+      for (let i = 0; i < pos.count; i += 2) {
+        sm.getVertexPosition(i, v); v.applyMatrix4(sm.matrixWorld);
+        if (Math.abs(v.x - hp.x) < 0.15 && Math.abs(v.z - hp.z) < 0.16 && v.y >= top - 0.085 && v.y <= top + 0.01) upperBox.expandByPoint(v);
+      }
+    });
+    const uc = upperBox.isEmpty() ? new THREE.Vector3(hp.x, top - 0.04, hp.z) : upperBox.getCenter(new THREE.Vector3());
+    const us = upperBox.isEmpty() ? new THREE.Vector3(0.18, 0.08, 0.21) : upperBox.getSize(new THREE.Vector3());
+    // Tight tailored fit around upper cranium (never oversized top-hat silhouette)
+    const fitX = THREE.MathUtils.clamp((us.x * 0.50) / 0.092, 1.03, 1.15);
+    const fitZ = THREE.MathUtils.clamp((us.z * 0.50) / 0.106, 1.03, 1.15);
+    const fit = Math.max(fitX, fitZ);
+    // Sweet-spot seating height: snug on upper brow/hairline with zero gap and zero forehead clipping
+    const crownP = new THREE.Vector3(uc.x, top - 0.082, uc.z);
     const ws = head.getWorldScale(new THREE.Vector3());
     hat.position.copy(head.worldToLocal(crownP.clone()));
     const hq = head.getWorldQuaternion(new THREE.Quaternion()).invert();
-    hat.quaternion.copy(hq.multiply(this.root.getWorldQuaternion(new THREE.Quaternion()))).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.06, 0, 0.04)));
-    hat.scale.setScalar(1 / ws.x);
+    hat.quaternion.copy(hq.multiply(this.root.getWorldQuaternion(new THREE.Quaternion()))).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.04, 0, 0.02)));
+    hat.scale.set(fit / ws.x, 0.96 / ws.y, (fit * 1.01) / ws.z);
     head.add(hat);
     this.hat = hat;
   }

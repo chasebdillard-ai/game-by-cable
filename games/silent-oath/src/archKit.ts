@@ -42,7 +42,7 @@ export function buildArchKit(city: CityData, lots: ArchLot[], quality: number) {
   const limestoneMat = pbr('stone', { vertexColors: true, archGI: true });
   const brickMat = pbr('brick2', { vertexColors: true, archGI: true });
   const ironMat = plain(0x191b1e, 0.42, 0.85);
-  const brassMat = plain(0xc99c46, 0.28, 0.88);
+  const brassMat = plain(0x3e3326, 0.52, 0.55);
   const bronzeMat = plain(0x4b5c4d, 0.46, 0.72); // weathered patinated piazza bronze
   const terraMat = plain(0xa64e32, 0.86, 0.04, { vertexColors: true });
   const redBoxMat = plain(0x9e1c18, 0.38, 0.45);

@@ -3,7 +3,7 @@ import type { Game } from './game';
 import type { Vehicle } from './vehicle';
 import { NPC, groundHeight } from './npc';
 import type { Blip } from './ui';
-import type { CharKey } from './characters';
+import { CAST_VARIANTS, type CharKey } from './characters';
 import { actorFromNPC } from './cutscene';
 
 // Act I missions 1-3 with in-engine cinemascope cutscenes, lip-synced character blocking,
@@ -169,7 +169,7 @@ export class Missions {
   private say(lines: [string, string][]) { for (const [w, t] of lines) this.g.hud.say(w, t); }
   private timeStr() { const s = Math.max(0, Math.ceil(this.timer)); return `${Math.floor(s / 60)}:${(s % 60).toString().padStart(2, '0')}`; }
   private story(key: CharKey, pos: THREE.Vector3, name: string, tint?: Record<string, number>, hat = true) {
-    const n = new NPC(this.g.scene, key, pos, { hat, tint });
+    const n = new NPC(this.g.scene, key, pos, { hat, tint, variant: CAST_VARIANTS[name] });
     n.role = 'story'; n.name = name; n.health = 9999;
     this.npcs.push(n); this.g.story.push(n);
     return n;
@@ -183,7 +183,7 @@ export class Missions {
       gino.idleYaw = 0; gino.yaw = 0; gino.mode = 'idle';
       a.data.gino = gino;
       const car = g.spawnVehicle('regent', P.pierBase.pos.clone(), Math.PI, 0x2c4636, 0.9);
-      car.owned = true; car.mission = true; car.headlights = true;
+      car.owned = true; car.mission = true; car.headlights = g.env.night > 0.32 || g.env.dusk > 0.55;
       // Tuck a spare jerry can & travel duffel inside Gino's trunk
       car.trunkItems.jerrycan = 1; car.trunkItems.duffel = 1; car.syncTrunk();
       this.vehicles.push(car); a.data.car = car;
@@ -1043,7 +1043,7 @@ export class Missions {
       const thugs: NPC[] = [];
       for (let i = 0; i < 5; i++) {
         const ang = (i / 5) * Math.PI * 2;
-        const pos = new THREE.Vector3(cx + Math.cos(ang) * 4.2, cy, cz - 3.5 + Math.sin(ang) * 3.2);
+        const pos = new THREE.Vector3(cx + Math.cos(ang) * 4.4, cy, cz - 7.0 + Math.sin(ang) * 2.2);
         const th = this.enemy(i % 2 === 0 ? 'Worker_Male' : 'Casual_Male', pos, 'Kilbride boy', 58, 'none', 0x3b4d3e);
         th.mode = 'idle';
         thugs.push(th);

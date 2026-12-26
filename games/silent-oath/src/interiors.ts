@@ -37,7 +37,7 @@ function materials() {
     paint: plain(0xffffff, 0.55, 0, { vertexColors: true }, false),
     metal: plain(0xffffff, 0.35, 0.85, { vertexColors: true }, false),
     fabric: plain(0xffffff, 0.95, 0, { vertexColors: true }, false),
-    glass: new THREE.MeshStandardMaterial({ color: 0x9fb8c0, roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.25, depthWrite: false }),
+    glass: new THREE.MeshStandardMaterial({ color: 0x1b1815, roughness: 0.12, metalness: 0.25, transparent: true, opacity: 0.72, depthWrite: false }),
   };
   return mats;
 }
@@ -310,7 +310,11 @@ export class Interiors {
     const slab = new THREE.Mesh(new THREE.BoxGeometry(DW * 2, DH - 0.02, 0.06), k === 'church' ? M.wood : plain(0x3a2418, 0.6, 0, {}, false));
     slab.position.set(DW, DH / 2, 0); door.add(slab);
     const knob = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 6), plain(0xc8a050, 0.3, 1, {}, false)); knob.position.set(DW * 2 - 0.12, 1.0, -0.05); door.add(knob);
-    if (k !== 'church' && k !== 'home' && k !== 'apartment') { const gl = new THREE.Mesh(new THREE.PlaneGeometry(DW * 1.2, 1.0), M.glass); gl.position.set(DW, 1.6, -0.035); gl.rotation.y = Math.PI; door.add(gl); }
+    if (k !== 'church' && k !== 'home' && k !== 'apartment') {
+      const gl = new THREE.Mesh(new THREE.PlaneGeometry(DW * 1.2, 1.0), M.glass); gl.position.set(DW, 1.6, -0.035); gl.rotation.y = Math.PI; door.add(gl);
+      const mull = new THREE.Mesh(new THREE.BoxGeometry(0.045, 1.02, 0.025), plain(0x281b12, 0.72, 0, {}, false)); mull.position.set(DW, 1.6, -0.04); door.add(mull);
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(DW * 1.3, 0.045, 0.04), plain(0xc8a050, 0.3, 1, {}, false)); bar.position.set(DW, 1.08, -0.055); door.add(bar);
+    }
     g.add(door);
     // light (created only on tiers that can afford it; Low uses the emissive lamps)
     // lights come from a small shared pool (see update): a fixed light count keeps every shader cheap

@@ -208,23 +208,23 @@ export class Renderer {
       // Ground-Truth Ambient Occlusion (GTAO) on High & Ultra tiers for grounded tires, shoes & curbs
       if (t >= 2 && !IS_PHONE) {
         const aoPass = ao(sceneDepth, null as any, camera as THREE.PerspectiveCamera);
-        aoPass.resolutionScale = t >= 3 ? 0.6 : 0.5;
+        aoPass.resolutionScale = t >= 3 ? 0.55 : 0.45;
         aoPass.radius.value = 0.72;
         aoPass.thickness.value = 1.0;
-        aoPass.scale.value = t >= 3 ? 1.18 : 1.08;
-        aoPass.samples.value = t >= 3 ? 14 : 10;
+        aoPass.scale.value = t >= 3 ? 1.2 : 1.1;
+        aoPass.samples.value = t >= 3 ? 12 : 8;
         this.aoNode = aoPass;
 
         const aoBlurred = boxBlur(aoPass.getTextureNode(), { size: int(1), separation: int(2) });
-        const aoStrength = float(t >= 3 ? 0.78 : 0.65);
+        const aoStrength = float(t >= 3 ? 0.82 : 0.68);
         const skyMask = isBackgroundDepth(sceneDepth.r);
-        const aoTerm = mix(float(1.0), clamp(aoBlurred.r, 0.25, 1.0), aoStrength);
+        const aoTerm = mix(float(1.0), clamp(aoBlurred.r, 0.22, 1.0), aoStrength);
         const aoFactor = select(skyMask, float(1.0), aoTerm);
         litHDR = vec4(sceneColor.rgb.mul(aoFactor), sceneColor.a);
       }
 
       // Selective HDR Bloom: high threshold (1.72) so sunlit facades & water stay crisp while lamps/neon glow
-      const bloomPass = bloom(litHDR, t >= 2 ? 0.18 : 0.10, 0.42, 1.72);
+      const bloomPass = bloom(litHDR, t >= 2 ? 0.16 : 0.09, 0.4, 1.78);
       this.bloomNode = bloomPass;
       const hdrCombined = litHDR.add(bloomPass);
 
@@ -236,13 +236,13 @@ export class Renderer {
         ldrNode = smaa(ldrNode);
       }
 
-      // Subtle optical edge chromatic split on High/Ultra (kept crisp with zero heavy edge fringing)
+      // Whisper-subtle optical edge chromatic split (keeps hats, text & mullions tack-sharp)
       if (t >= 2 && !IS_PHONE) {
-        ldrNode = chromaticAberration(ldrNode, float(0.04), vec2(0.5, 0.5), float(1.015));
+        ldrNode = chromaticAberration(ldrNode, float(0.018), vec2(0.5, 0.5), float(1.01));
       }
 
       // 1954 Porto Vero Noir Technicolor Filmic Color Grading TSL Node
-      this.uGrain.value = t === 1 ? 0.016 : 0.02;
+      this.uGrain.value = t === 1 ? 0.014 : 0.018;
       const uTime = this.uTime;
       const uVig = this.uVignette;
       const uGr = this.uGrain;
@@ -256,23 +256,23 @@ export class Renderer {
         const base = ldrNode;
         let rgb: any = clamp(base.rgb, 0.0, 1.0);
 
-        // Filmic S-curve for rich shadow depth & sculpted midtones
+        // Richer filmic S-curve for deeper grounded shadows & sculpted midtones
         const scurve = rgb.mul(rgb).mul(float(3.0).sub(rgb.mul(2.0)));
-        rgb = mix(rgb, scurve, 0.22);
+        rgb = mix(rgb, scurve, 0.34);
 
         // Split-tone: cool coastal blue shadows, warm 1954 amber-gold highlights
         const luma = dot(rgb, vec3(0.299, 0.587, 0.114));
-        const shadowTint = vec3(0.90, 0.96, 1.05);
-        const hiTint = vec3(1.07, 1.01, 0.91);
-        const tintMix = smoothstep(0.08, 0.85, luma).mul(uWm).add(float(1.0).sub(uWm).mul(0.45));
+        const shadowTint = vec3(0.89, 0.95, 1.05);
+        const hiTint = vec3(1.08, 1.01, 0.90);
+        const tintMix = smoothstep(0.08, 0.85, luma).mul(uWm).add(float(1.0).sub(uWm).mul(0.42));
         rgb = rgb.mul(mix(shadowTint, hiTint, tintMix));
 
-        // Clean vibrant saturation (never muddy grey)
-        rgb = mix(vec3(luma), rgb, 1.06);
+        // Crisp cinematic saturation (Mediterranean sunlit brick & sea without milky haze)
+        rgb = mix(vec3(luma), rgb, 1.1);
 
         // Soft optical vignette + combat hurt crimson edge pulse
         const vig = smoothstep(0.92, 0.28, length(d).mul(uVig));
-        rgb = rgb.mul(mix(float(0.76), float(1.0), vig));
+        rgb = rgb.mul(mix(float(0.74), float(1.0), vig));
         rgb = mix(rgb, vec3(0.65, 0.02, 0.02), uHt.mul(float(1.0).sub(vig)).mul(0.85));
 
         // Subtle 35mm film grain + lightning flash
