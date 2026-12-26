@@ -29,6 +29,13 @@ import { openVenue, junkLotMenu, ITEMS } from './shops';
 import { CityProbe, PlanarReflection, reflUniforms, LAYER_FX, probeMaterials, createHeightFogNode } from './atmosphere';
 import { BreakableProps } from './props';
 import { CutsceneDirector, type CutsceneActor } from './cutscene';
+import { BarkSystem } from './barks';
+import { SnowWorld } from './snowWorld';
+import { Hustles } from './hustles';
+import { TransitSystem } from './transit';
+import { WaterWorld } from './waterWorld';
+import { SignalSystem } from './signals';
+import { PolicePatrols } from './policePatrol';
 
 export type GameState = 'boot' | 'title' | 'playing' | 'paused' | 'menu' | 'dead';
 
@@ -60,6 +67,17 @@ export class Game {
   smoke!: Particles; fire!: Particles; dust!: Particles;
   cutscene!: CutsceneDirector;
   missions!: Missions;
+  barks!: BarkSystem;
+  snow!: SnowWorld;
+  hustles!: Hustles;
+  signals!: SignalSystem;
+  transit!: TransitSystem;
+  water!: WaterWorld;
+  patrols!: PolicePatrols;
+  private hitstopT = 0;
+  private decalMesh: THREE.InstancedMesh | null = null;
+  private decalIdx = 0;
+  private decalDummy = new THREE.Object3D();
   car: Vehicle | null = null; // vehicle the player drives
   cash = 120;
   playtime = 0;
@@ -74,9 +92,15 @@ export class Game {
   get police() { return this.law ? this.law.cars : []; }
   /** Where the player is: their car if driving. */
   get focus() { return this.car ? this.car.pos : this.player.pos; }
-  weapon: 'fists' | 'knuckles' | 'bat' | 'revolver' = 'fists';
+  weapon: 'fists' | 'knuckles' | 'bat' | 'revolver' | 'shotgun' | 'tommy' = 'fists';
   ammo = 0;
   private shotCd = 0;
+  private shellShots?: number;
+  private smgShots?: number;
+  private tonicT = 0;
+  private breathT = 0;
+  private stepRight = false;
+  private alleyDealers: THREE.Vector3[] = [];
   private camToggleCd = 0;
   private flashes: { m: THREE.Object3D; t: number }[] = [];
   private autosaveT = 60;
@@ -151,7 +175,15 @@ export class Game {
     this.restockJunk();
     this.law = new Law(this);
     this.player.onPunch = (dmg, o, d) => this.handlePunch(dmg, o, d);
-    this.player.onFootstep = (run) => this.audio.footstep(run, this.surfaceAt(this.player.pos), this.interiors.current ? 0 : weatherUniforms.uSnow.value, this.interiors.current ? 0 : weatherUniforms.uWet.value);
+    this.player.onFootstep = (run) => {
+      const sn = this.interiors.current ? 0 : weatherUniforms.uSnow.value;
+      const wt = this.interiors.current ? 0 : weatherUniforms.uWet.value;
+      this.audio.footstep(run, this.surfaceAt(this.player.pos), sn, wt);
+      if (sn > 0.15 && this.snow) {
+        this.stepRight = !this.stepRight;
+        this.snow.stampFootprint(this.player.pos, this.player.yaw, this.stepRight, sn);
+      }
+    };
     this.r.setTier(this.tier, this.scene, this.cam.camera);
     this.cam.camera.layers.enable(LAYER_FX);
     this.photo = new PhotoMode(this);
@@ -162,6 +194,34 @@ export class Game {
     this.spawnPeds();
     this.cutscene = new CutsceneDirector(this);
     this.missions = new Missions(this);
+    this.barks = new BarkSystem(this);
+    this.snow = new SnowWorld(this);
+    this.hustles = new Hustles(this);
+    this.signals = new SignalSystem(this);
+    this.transit = new TransitSystem(this);
+    this.water = new WaterWorld(this);
+    this.patrols = new PolicePatrols(this);
+    // Instanced ground decal pool (blood splatter & combat scuff marks under heavy blows/kills)
+    {
+      const dg = new THREE.CircleGeometry(0.42, 12); dg.rotateX(-Math.PI / 2);
+      const dm = new THREE.MeshBasicMaterial({ color: 0x5c0c0a, transparent: true, opacity: 0.68, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 });
+      this.decalMesh = new THREE.InstancedMesh(dg, dm, 200);
+      this.decalMesh.frustumCulled = false; this.decalMesh.renderOrder = 3;
+      const zm = new THREE.Matrix4().makeScale(0, 0, 0);
+      for (let i = 0; i < 200; i++) this.decalMesh.setMatrixAt(i, zm);
+      this.decalMesh.instanceMatrix.needsUpdate = true;
+      this.scene.add(this.decalMesh);
+    }
+    // 2 night-only shady alley dealers (17+ adult tonic encounter, zero nudity/explicit content)
+    this.alleyDealers = [
+      new THREE.Vector3(-46, groundHeight(-46, -65), -65),
+      new THREE.Vector3(36, groundHeight(36, -60), -60),
+    ];
+    for (const dp of this.alleyDealers) {
+      const d = new NPC(this.scene, 'Casual_Male', dp, { hat: true, tint: { Black: 0x1e2228 } });
+      d.role = 'story'; d.name = 'Alley dealer'; d.mode = 'idle'; d.health = 9999;
+      this.story.push(d);
+    }
     this.applySettings();
     // player headlights (shared, moved to the player's car)
     if (this.tier >= 1) for (const x of [-0.66, 0.66]) { const s = new THREE.SpotLight(0xfff0d0, 0, 45, 0.5, 0.5, 1.4); s.position.set(x, -50, 0); s.target.position.set(x, -51, 0); this.scene.add(s, s.target); this.headlights.push(s); }
@@ -259,7 +319,7 @@ export class Game {
     }
   }
   private spawnTraffic() {
-    const n = [3, 5, 8, 10][this.budget];
+    const n = IS_PHONE ? [4, 6, 8, 10][this.budget] : [6, 12, 16, 20][this.budget];
     const loops = this.city.trafficLoops;
     for (let i = 0; i < n; i++) {
       const loop = loops[i % loops.length];
@@ -306,18 +366,25 @@ export class Game {
     return this.seatOccupant(v, v.police ? 'Cop' : 'Casual_Male', 1, 'driver', !v.police);
   }
   private spawnPeds() {
-    const n = [10, 16, 26, 34][this.budget];
-    const loops = this.city.sidewalkLoops;
+    const n = IS_PHONE ? [14, 18, 24, 28][this.budget] : [18, 42, 62, 78][this.budget];
+    const loops: THREE.Vector3[][] = [
+      ...this.city.sidewalkLoops,
+      // Additional City Park, Harbor Promenade & Civic Plaza loops so Porto Vero feels vibrantly alive!
+      [new THREE.Vector3(-190, 0.15, -155), new THREE.Vector3(-130, 0.15, -155), new THREE.Vector3(-130, 0.15, -125), new THREE.Vector3(-190, 0.15, -125)],
+      [new THREE.Vector3(-90, 0, 113.5), new THREE.Vector3(140, 0, 113.5), new THREE.Vector3(140, 0, 121), new THREE.Vector3(-90, 0, 121)],
+      [new THREE.Vector3(-25, 0.15, -186), new THREE.Vector3(15, 0.15, -186), new THREE.Vector3(15, 0.15, -195), new THREE.Vector3(-25, 0.15, -195)],
+      [new THREE.Vector3(-18, 0.15, 11), new THREE.Vector3(8, 0.15, 11), new THREE.Vector3(8, 0.15, 27), new THREE.Vector3(-18, 0.15, 27)],
+    ];
     const keys: CharKey[] = ['OldClassy_Male', 'Worker_Male', 'Casual_Male', 'Suit_Female', 'OldClassy_Female', 'Casual2_Female', 'Suit_Male'];
     for (let i = 0; i < n; i++) {
       const loop = loops[i % loops.length];
-      const idx = Math.floor(this.R.next() * 4);
-      const a = loop[idx], b = loop[(idx + 1) % 4];
+      const idx = Math.floor(this.R.next() * loop.length);
+      const a = loop[idx], b = loop[(idx + 1) % loop.length];
       const p = a.clone().lerp(b, this.R.next());
       const k = keys[i % keys.length];
-      const npc = new NPC(this.scene, k, p, { hat: k.includes('Male') && this.R.chance(0.6), shadow: this.tier >= 2, tint: k === 'Suit_Male' ? { Black: this.R.pick([0x3a3530, 0x23262e, 0x4a3f33]) } : undefined });
-      npc.walkSpeed = this.R.range(1.1, 1.5);
-      npc.setPath(loop, (idx + 1) % 4, 1);
+      const npc = new NPC(this.scene, k, p, { hat: k.includes('Male') && this.R.chance(0.6), shadow: this.tier >= 2, tint: k === 'Suit_Male' ? { Black: this.R.pick([0x3a3530, 0x23262e, 0x4a3f33, 0x5c362c, 0x2d4234]) } : undefined });
+      npc.walkSpeed = this.R.range(1.1, 1.6);
+      npc.setPath(loop, (idx + 1) % loop.length, 1);
       if (this.R.chance(0.5)) { npc.pathDir = -1; npc.pathIdx = idx; }
       this.peds.push(npc);
     }
@@ -459,9 +526,17 @@ export class Game {
   /** One simulation + render step. */
   step(dt: number, render = true) {
     this.input.update(dt);
-    if (this.state === 'playing' || this.state === 'dead') this.tick(dt);
-    else if (this.state === 'title') { this.titleTick(dt); }
-    weatherUniforms.uTime.value += dt;
+    let simDt = dt;
+    if (this.hitstopT > 0) {
+      this.hitstopT = Math.max(0, this.hitstopT - dt);
+      simDt = dt * 0.14;
+    }
+    if (this.city?.expanded?.lighthouseBeam) {
+      this.city.expanded.lighthouseBeam.rotation.y += dt * 0.42;
+    }
+    if (this.state === 'playing' || this.state === 'dead') this.tick(simDt);
+    else if (this.state === 'title') { this.titleTick(simDt); }
+    weatherUniforms.uTime.value += simDt;
     const focus = this.car ? this.car.pos : this.player ? this.player.pos : new THREE.Vector3();
     if (this.photo?.on) this.photo.update(dt);
     if (this.env) { this.env.update(this.state === 'playing' ? dt : 0, this.cam.camera, focus); this.weather.update(dt, this.cam.camera, innerHeight * this.r.pixelRatio); }
@@ -523,6 +598,11 @@ export class Game {
       return;
     }
     if (inp.was('map')) { this.openMap(); return; }
+    if (inp.was('jobs')) { this.hustles?.openMenu(); return; }
+    if (inp.was('lights') && this.car) {
+      this.car.headlights = !this.car.headlights;
+      this.hud.showToast(this.car.headlights ? 'Headlights on' : 'Headlights off', 1.2);
+    }
     if (this.camToggleCd > 0) this.camToggleCd -= dt;
     if (inp.was('camera') && this.camToggleCd <= 0) {
       this.camToggleCd = 0.26;
@@ -531,19 +611,21 @@ export class Game {
       this.hud.showToast(this.car ? (fp ? 'First-person cockpit' : 'Third-person chase') : (fp ? 'First person' : 'Third person'), 1.8);
     }
     const inCar = !!this.car;
+    const inSpecialMode = !!(this.transit?.ridingTram || this.transit?.drivingBus || this.water?.piloting || this.water?.swimming);
     // ---- player / vehicle control ----
+    if (inp.was('horn') && this.car) this.barks?.onTraffic();
     if (this.carAction) {
       this.tickCarAction(dt);
     } else if (this.car) {
       const v = this.car;
-      if (this.autopilot) { v.traffic = v.traffic || { loop: this.city.trafficLoops[this.autopilot.loop % this.city.trafficLoops.length], idx: this.autopilot.idx }; driveLoop(v, this.phys, dt, [], this.autopilot.push, true); }
+      if (this.autopilot) { v.traffic = v.traffic || { loop: this.city.trafficLoops[this.autopilot.loop % this.city.trafficLoops.length], idx: this.autopilot.idx }; driveLoop(v, this.phys, dt, [], this.autopilot.push, true, this.signals); }
       else {
       v.controls.throttle = inp.throttle; v.controls.brake = inp.brake;
       v.controls.steer = -inp.moveX; v.controls.handbrake = inp.held.handbrake ? 1 : 0;
       }
       if (inp.device === 'gamepad' || inp.device === 'touch') { /* analog already */ }
       const horn = inp.held.horn;
-      if (horn !== this.hornOn) { this.hornOn = horn; this.audio.horn(horn, v.police); if (horn) this.peds.forEach((p) => { if (p.pos.distanceTo(v.pos) < 12) p.flee(v.pos, 3); }); }
+      if (horn !== this.hornOn) { this.hornOn = horn; this.audio.horn(horn, v.police); if (horn) { this.peds.forEach((p) => { if (p.pos.distanceTo(v.pos) < 12) p.flee(v.pos, 3); }); this.barks?.onTraffic(); } }
       if (inp.was('radio')) {
         const res = this.audio.cycleRadio();
         this.settings.radio = res.on;
@@ -551,18 +633,36 @@ export class Game {
       }
       if (inp.was('enter') && Math.abs(v.speed) < 12) this.startExitCar();
       this.player.pos.copy(v.pos);
-    } else if (!this.player.dead) {
-      if (inp.was('weapon')) this.cycleWeapon();
+    } else if (!this.player.dead && !inSpecialMode) {
+      if (inp.was('weapon')) {
+        this.cycleWeapon(inp.wheelDelta < 0 ? -1 : 1);
+        inp.wheelDelta = 0;
+      }
       if (inp.was('slot1')) this.selectWeapon('fists');
       if (inp.was('slot2')) this.selectWeapon('knuckles');
       if (inp.was('slot3')) this.selectWeapon('bat');
       if (inp.was('slot4')) this.selectWeapon('revolver');
+      if (inp.was('slot5')) this.selectWeapon('shotgun');
+      if (inp.was('slot6')) this.selectWeapon('tommy');
       this.player.model.setWeapon(this.weapon);
-      if (this.weapon === 'revolver' && inp.held.aim) { if (inp.was('attack')) { inp.consume('attack'); this.shoot(); } }
+      const isGun = this.weapon === 'revolver' || this.weapon === 'shotgun' || this.weapon === 'tommy';
+      if (isGun && (inp.held.aim || this.player.coverPeeking)) {
+        const fireTrigger = this.weapon === 'tommy' ? inp.held.attack : inp.was('attack');
+        if (fireTrigger) { inp.consume('attack'); this.shoot(); }
+      }
       const faceCam = this.cam.footView === 'fp' || inp.held.aim;
       this.player.update(dt, inp, this.cam.yaw, faceCam, this.cam.pitch);
-      if (inp.was('enter')) this.tryEnterCar();
-    } else this.player.update(dt, inp, this.cam.yaw, false);
+      if (inp.was('enter')) {
+        if (!this.transit?.tryBoardNearest(this.player.pos) && !this.water?.tryBoardNearest(this.player.pos)) {
+          this.tryEnterCar();
+        }
+      }
+    } else if (!this.player.dead && this.water?.swimming) {
+      if (inp.was('enter')) this.water.tryBoardNearest(this.player.pos);
+    } else if (!this.player.dead && this.transit?.ridingTram) {
+      if (inp.was('enter')) this.transit.exitTram();
+    } else if (!this.player.dead) this.player.update(dt, inp, this.cam.yaw, false);
+    if (this.tonicT > 0) { this.tonicT -= dt; this.player.stamina = Math.min(100, this.player.stamina + 25 * dt); }
     // ---- vehicles ----
     const grip = this.weather.grip;
     const obstacles = this.peds.filter((p) => p.mode !== 'down').map((p) => p.pos);
@@ -573,9 +673,9 @@ export class Game {
       const near = v.pos.distanceToSquared(this.player.pos) < 220 * 220;
       const beingJacked = this.carAction?.v === v;
       if (beingJacked) { v.controls.throttle = 0; v.controls.brake = 1; }
-      else if (v.driver === 'ai' && !v.police) { if (near) driveLoop(v, this.phys, dt, obstacles); else { v.controls.throttle = 0; v.controls.brake = 1; } }
+      else if (v.driver === 'ai' && !v.police) { if (near) driveLoop(v, this.phys, dt, obstacles, 1, false, this.signals); else { v.controls.throttle = 0; v.controls.brake = 1; } }
       if (v !== this.car && v.driver !== 'ai' && !v.police) { v.controls.throttle = 0; v.controls.brake = 0; v.controls.steer = 0; }
-      v.headlights = this.env.night > 0.4 || (this.env.overcast > 0.85 && this.weather.cur.fog > 0.01) ? v.driver !== 'none' || v === this.car : false;
+      v.headlights = v === this.car ? v.headlights : (this.env.night > 0.4 || (this.env.overcast > 0.85 && this.weather.cur.fog > 0.01) ? v.driver !== 'none' : false);
       v.update(dt, grip, this.settings.fuelRelaxed);
       if (near) v.emitEffects(dt, (p, vel, black) => this.smoke.emit(p, vel, 2.5, 0.6, 1.4, black ? 0x161616 : 0xb8b8b8, black ? 0.8 : 0.5), (p, vel) => this.fire.emit(p, vel, 0.7, 0.7, 0.4, 0xff7a20, 0.9), cold, (p, vel) => this.smoke.emit(p, vel, 1.1, 0.12, 0.7, 0xe8ecef, 0.28));
       // engine audio for nearby cars
@@ -597,17 +697,51 @@ export class Game {
     }
     // breakable street props (poles, hydrants, trash cans, meters, crates, benches, signs)
     this.props.update(dt, this.vehicles, { fire: this.fire, smoke: this.smoke, dust: this.dust }, this.audio, (s) => this.cam.addShake(s), this.car);
+    // dynamic traffic lights, streetcars/buses, swimming/boats, ambient police patrols
+    this.signals?.update(dt);
+    this.transit?.update(dt);
+    this.water?.update(dt);
+    this.patrols?.update(dt);
     // police
     this.law.update(dt);
+    // dynamic snow world (footprints, tire tracks, AI snowplows, snowbanks)
+    this.snow?.update(dt);
+    // living reactive pedestrian barks & night alley dealers visibility
+    this.barks?.update(dt);
+    this.hustles?.update(dt);
     // ---- NPCs ----
     const pp = this.player.pos;
+    const isNight = this.env.night > 0.35;
     for (const p of this.peds) {
       const d2 = p.pos.distanceToSquared(pp);
-      const vis = d2 < 140 * 140;
+      const vis = d2 < 145 * 145;
       p.model.root.visible = vis;
-      if (vis || p.mode === 'flee') p.update(dt, pp, this.city.buildingRects, this.player.blocking);
+      if (vis || p.mode === 'flee') {
+        p.update(dt, pp, this.city.buildingRects, this.player.blocking, this.signals);
+        p.model.setWinterCoat(cold);
+        if (!this.car && d2 < 0.72 * 0.72 && Math.hypot(this.player.vel.x, this.player.vel.z) > 2.8) this.barks?.onBump(p);
+      }
     }
-    for (const s of this.story) s.update(dt, pp, this.city.buildingRects, this.player.blocking);
+    for (const s of this.story) {
+      if (s.name === 'Alley dealer') s.model.root.visible = isNight;
+      if (s.model.root.visible) s.update(dt, pp, this.city.buildingRects, this.player.blocking, this.signals);
+    }
+    // Cold-weather breath vapor puffs for Renzo & nearby pedestrians
+    if (cold && this.interiors.indoor < 0.3) {
+      this.breathT -= dt;
+      if (this.breathT <= 0) {
+        this.breathT = 2.6;
+        const emitBreath = (pos: THREE.Vector3, yaw: number) => {
+          const mp = pos.clone().add(new THREE.Vector3(Math.sin(yaw) * 0.16, 1.54, Math.cos(yaw) * 0.16));
+          const mv = new THREE.Vector3(Math.sin(yaw) * 0.35, 0.25, Math.cos(yaw) * 0.35);
+          this.smoke.emit(mp, mv, 0.9, 0.08, 0.26, 0xf0f4f8, 0.22);
+        };
+        if (!this.car && !this.player.dead) emitBreath(this.player.pos, this.player.yaw);
+        for (const p of this.peds) {
+          if (p.mode !== 'down' && p.pos.distanceToSquared(pp) < 16 * 16 && Math.random() < 0.45) emitBreath(p.pos, p.yaw);
+        }
+      }
+    }
     // physics
     this.stepPhysics(dt);
     // ---- camera ----
@@ -615,7 +749,7 @@ export class Game {
       const v = this.car;
       this.cam.updateCar(dt, inp.lookX, inp.lookY, v.pos, v.quat, v.speed, v.eyeLocal(), inp.held.lookBack, v.body);
       v.updateCockpit(dt, this.cam.blend < 0.45, this.audio.radioPlaying, precip);
-    } else {
+    } else if (!this.transit?.ridingTram && !this.transit?.drivingBus && !this.water?.piloting) {
       const spd = Math.hypot(this.player.vel.x, this.player.vel.z);
       this.cam.updateFoot(dt, inp.lookX, inp.lookY, this.player.headPos, inp.held.aim, this.player.collider, spd);
     }
@@ -925,24 +1059,43 @@ export class Game {
     }
   }
 
+  private spawnDecal(pos: THREE.Vector3, scale = 1.0) {
+    if (!this.decalMesh) return;
+    this.decalDummy.position.set(pos.x + (Math.random() - 0.5) * 0.35, Math.max(0.015, groundHeight(pos.x, pos.z) + 0.015), pos.z + (Math.random() - 0.5) * 0.35);
+    this.decalDummy.rotation.set(0, Math.random() * Math.PI * 2, 0);
+    this.decalDummy.scale.setScalar(scale * (0.65 + Math.random() * 0.7));
+    this.decalDummy.updateMatrix();
+    this.decalMesh.setMatrixAt(this.decalIdx, this.decalDummy.matrix);
+    this.decalIdx = (this.decalIdx + 1) % 200;
+    this.decalMesh.instanceMatrix.needsUpdate = true;
+  }
+
   private handlePunch(dmg: number, origin: THREE.Vector3, dir: THREE.Vector3) {
     let hitAny = false;
     for (const p of [...this.peds, ...this.story]) {
       if (p.mode === 'down') continue;
       const d = p.pos.clone().add(new THREE.Vector3(0, 1.2, 0)).sub(origin);
       const dist = d.length(); d.y = 0; d.normalize();
-      if (dist < 1.7 && d.dot(dir) > 0.4) {
-        p.hit(dmg * (this.weapon === 'knuckles' ? 1.5 : this.weapon === 'bat' ? 2.0 : 1), this.player.pos); hitAny = true;
+      if (dist < 1.8 && d.dot(dir) > 0.35) {
+        const mult = this.weapon === 'knuckles' ? 1.55 : this.weapon === 'bat' ? 2.1 : 1;
+        const total = dmg * mult;
+        const heavy = total >= 22 || this.weapon === 'bat' || this.weapon === 'knuckles';
+        p.hit(total, this.player.pos); hitAny = true;
+        // Visceral combat polish: micro-freeze hitstop, flying fedora, scuff/blood decal & burst
+        if (heavy || (p.mode as string) === 'down') {
+          this.hitstopT = (p.mode as string) === 'down' ? 0.052 : 0.036;
+          p.model.popHat(this.scene, dir.clone().multiplyScalar(4.0));
+          this.spawnDecal(p.pos, (p.mode as string) === 'down' ? 1.25 : 0.75);
+        }
         if (p.role === 'cop') this.law.raise(1, 'Assaulting an officer');
-        if (p.role === 'civilian') { this.law.crime('Assault', 1, p.pos, false, p); this.peds.forEach((o) => { if (o !== p && o.pos.distanceTo(p.pos) < 20) o.flee(this.player.pos, 6); }); }
-        if ((p.mode as string) === 'down') this.missions.onNpcDown(p);
-        this.dust.emit(origin.clone().addScaledVector(dir, 0.8), new THREE.Vector3(0, 0.5, 0), 0.4, 0.25, 0.8, 0xffffff, 0.4);
+        if (p.role === 'civilian') { this.law.crime('Assault', 1, p.pos, false, p); this.peds.forEach((o) => { if (o !== p && o.pos.distanceTo(p.pos) < 22) o.flee(this.player.pos, 6); }); }
+        if ((p.mode as string) === 'down') { this.missions.onNpcDown(p); this.barks?.onPanic(); }
+        this.dust.emit(origin.clone().addScaledVector(dir, 0.85), new THREE.Vector3(dir.x * 1.4, 0.75, dir.z * 1.4), 0.48, 0.22, 0.8, heavy ? 0x8f1a14 : 0xffffff, 0.65);
         break;
       }
     }
-    // punching cars dents them a little
     this.audio.punch(hitAny);
-    if (hitAny) this.cam.addShake(0.15);
+    if (hitAny) this.cam.addShake(this.weapon === 'bat' ? 0.28 : this.weapon === 'knuckles' ? 0.22 : 0.16);
   }
 
   explosion(p: THREE.Vector3) {
@@ -962,27 +1115,37 @@ export class Game {
   clearHeat(msg = 'Heat is off') { this.law.clear(msg); }
 
   // ---------- weapons ----------
-  cycleWeapon() {
-    const order: Game['weapon'][] = ['fists', 'knuckles', 'bat', 'revolver'];
+  cycleWeapon(dir = 1) {
+    const order: Game['weapon'][] = ['fists', 'knuckles', 'bat', 'revolver', 'shotgun', 'tommy'];
     const have = order.filter((w) => w === 'fists' || this.inv[w]);
-    this.selectWeapon(have[(have.indexOf(this.weapon) + 1) % have.length]);
+    const idx = (have.indexOf(this.weapon) + dir + have.length) % have.length;
+    this.selectWeapon(have[idx]);
   }
   selectWeapon(w: Game['weapon']) {
     if (w !== 'fists' && !this.inv[w]) {
-      this.hud.showToast(`You don't have ${{ knuckles: 'brass knuckles', bat: 'a baseball bat', revolver: 'a .38 revolver' }[w]}`, 1.4);
+      const nm: Record<string, string> = { knuckles: 'brass knuckles', bat: 'a baseball bat', revolver: 'a .38 revolver', shotgun: 'a 12-gauge shotgun', tommy: 'an M1928 Tommy gun' };
+      this.hud.showToast(`You don't have ${nm[w]}`, 1.4);
       return;
     }
     this.weapon = w;
     this.player.model.setWeapon(this.weapon);
-    const rounds = this.inv.ammo ? Math.max(0, this.inv.ammo * 24 - (this.ammoShots ?? 0)) : 0;
-    this.hud.showToast({ fists: 'Fists', knuckles: 'Brass knuckles', bat: 'Baseball bat', revolver: `.38 revolver (${rounds} rounds)` }[this.weapon], 1.2);
+    const revR = this.inv.ammo ? Math.max(0, this.inv.ammo * 24 - (this.ammoShots ?? 0)) : 0;
+    const shR = this.inv.shells ? Math.max(0, this.inv.shells * 12 - (this.shellShots ?? 0)) : 0;
+    const smgR = this.inv.smgAmmo ? Math.max(0, this.inv.smgAmmo * 50 - (this.smgShots ?? 0)) : 0;
+    const labels: Record<Game['weapon'], string> = {
+      fists: 'Fists',
+      knuckles: 'Brass knuckles',
+      bat: 'Baseball bat',
+      revolver: `.38 revolver (${revR} rounds)`,
+      shotgun: `12-ga shotgun (${shR} shells)`,
+      tommy: `M1928 Tommy gun (${smgR} rounds)`,
+    };
+    this.hud.showToast(labels[this.weapon], 1.2);
   }
   muzzle(p: THREE.Vector3, to?: THREE.Vector3) {
     const m = new THREE.Mesh(new THREE.SphereGeometry(0.11, 6, 4), new THREE.MeshBasicMaterial({ color: 0xffe090, transparent: true, opacity: 0.95 }));
     m.position.copy(p); this.scene.add(m); this.flashes.push({ m, t: 0.05 });
-    // Gunpowder smoke puff at barrel
     this.smoke.emit(p, new THREE.Vector3((Math.random() - 0.5) * 0.4, 0.7, (Math.random() - 0.5) * 0.4), 0.7, 0.14, 0.65, 0xc8c4bc, 0.45);
-    // Crisp incandescent bullet tracer streak
     if (to) {
       const geo = new THREE.BufferGeometry().setFromPoints([p.clone(), to.clone()]);
       const line = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: 0xffe4a0, transparent: true, opacity: 0.85 }));
@@ -990,48 +1153,97 @@ export class Game {
       this.flashes.push({ m: line, t: 0.055 });
     }
   }
+  /** Incoming shot from an armed hostile NPC — respects tactical cover protection! */
+  npcShoot(n: NPC, origin: THREE.Vector3, target: THREE.Vector3, w: 'revolver' | 'shotgun' | 'tommy') {
+    const d = origin.distanceTo(target);
+    this.audio.gunshot(d, w);
+    const spread = w === 'shotgun' ? 0.85 : w === 'tommy' ? 0.75 : 0.45;
+    const hitPt = target.clone().add(new THREE.Vector3((Math.random() - 0.5) * spread, (Math.random() - 0.5) * 0.3, (Math.random() - 0.5) * spread));
+    this.muzzle(origin, hitPt);
+    const inCar = !!this.car;
+    const covered = !inCar && this.player.isProtectedFrom(n.pos);
+    if (covered && Math.random() < 0.88) {
+      for (let i = 0; i < 4; i++) this.fire.emit(hitPt, new THREE.Vector3((Math.random() - 0.5) * 2.5, 1.4, (Math.random() - 0.5) * 2.5), 0.2, 0.08, -0.1, 0xffd27a, 0.9);
+      return;
+    }
+    const chance = Math.max(0.12, (w === 'shotgun' ? 0.44 : w === 'tommy' ? 0.28 : 0.32) - d * 0.008);
+    if (Math.random() < chance) {
+      const dmg = w === 'shotgun' ? 14 : w === 'tommy' ? 6 : 9;
+      if (inCar) this.car!.applyDamage(dmg * 0.6); else this.player.damage(dmg, n.pos);
+      this.cam.addShake(w === 'shotgun' ? 0.35 : 0.16);
+    }
+  }
   private shoot() {
     if (this.shotCd > 0) return;
-    if (!this.inv.ammo) { this.hud.showToast('Out of ammo — Rizzo sells .38 rounds', 1.6); this.weapon = 'fists'; this.player.model.setWeapon('fists'); return; }
-    this.shotCd = 0.42;
-    this.ammoShots = (this.ammoShots ?? 0) + 1; if (this.ammoShots >= 24) { this.ammoShots = 0; this.inv.ammo--; }
-    const cam = this.cam.camera;
-    const dir = new THREE.Vector3(0, 0, -1).applyQuaternion(cam.quaternion);
-    const from = cam.position.clone();
-    this.audio.gunshot(0);
-    this.player.model.recoil = 1.0;
-    this.cam.addShake(0.16);
-    // world hit distance (walls & cars stop bullets)
-    const hit = this.phys.world.castRay(new RAPIER.Ray(from, dir), 120, true, undefined, groups(0xffff, G_STATIC | G_CAR));
-    const maxD = hit ? hit.timeOfImpact : 120;
-    let best: NPC | null = null, bd = maxD;
-    for (const p of [...this.peds, ...this.story, ...this.law.cops.map((c) => c.npc)]) {
-      if (p.mode === 'down') continue;
-      for (const h of [1.1, 1.55]) {
-        const c = p.pos.clone().add(new THREE.Vector3(0, h, 0));
-        const t = c.clone().sub(from).dot(dir); if (t < 0 || t > bd) continue;
-        const dist = from.clone().addScaledVector(dir, t).distanceTo(c);
-        if (dist < (h > 1.4 ? 0.22 : 0.35)) { bd = t; best = p; }
-      }
-    }
-    const shotAt = from.clone().addScaledVector(dir, bd);
-    const fallbackMuz = this.player.pos.clone().add(new THREE.Vector3(Math.sin(this.player.yaw) * 0.65, 1.38, Math.cos(this.player.yaw) * 0.65));
-    this.muzzle(this.player.model.muzzleWorldPos(fallbackMuz), shotAt);
-    if (best) {
-      best.hit(h2(best, from, dir) ? 120 : 55, this.player.pos);
-      for (let i = 0; i < 8; i++) this.dust.emit(shotAt, new THREE.Vector3((Math.random() - 0.5) * 2.4, Math.random() * 1.8, (Math.random() - 0.5) * 2.4), 0.65, 0.14, 0.5, 0x7a0a0a, 0.85);
-      if (best.mode === 'down') this.missions.onNpcDown(best);
-      if (best.role === 'cop') this.law.raise(2, 'Shooting a cop');
-      else if (best.role === 'civilian') this.law.crime('Shooting', 2, shotAt, true, best);
+    const w = this.weapon;
+    if (w !== 'revolver' && w !== 'shotgun' && w !== 'tommy') return;
+    if (w === 'revolver') {
+      if (!this.inv.ammo) { this.hud.showToast('Out of .38 ammo — Rizzo sells boxes', 1.6); this.weapon = 'fists'; this.player.model.setWeapon('fists'); return; }
+      this.shotCd = 0.42;
+      this.ammoShots = (this.ammoShots ?? 0) + 1; if (this.ammoShots >= 24) { this.ammoShots = 0; this.inv.ammo--; this.audio.reload(); }
+    } else if (w === 'shotgun') {
+      if (!this.inv.shells) { this.hud.showToast('Out of 12-ga shells — Rizzo sells boxes', 1.6); this.weapon = 'fists'; this.player.model.setWeapon('fists'); return; }
+      this.shotCd = 0.78;
+      this.shellShots = (this.shellShots ?? 0) + 1; if (this.shellShots >= 12) { this.shellShots = 0; this.inv.shells--; this.audio.reload(); }
     } else {
-      if (hit) {
+      if (!this.inv.smgAmmo) { this.hud.showToast('Out of .45 ACP drums — Rizzo sells drums', 1.6); this.weapon = 'fists'; this.player.model.setWeapon('fists'); return; }
+      this.shotCd = 0.095;
+      this.smgShots = (this.smgShots ?? 0) + 1; if (this.smgShots >= 50) { this.smgShots = 0; this.inv.smgAmmo--; this.audio.reload(); }
+    }
+    const cam = this.cam.camera;
+    const baseDir = new THREE.Vector3(0, 0, -1).applyQuaternion(cam.quaternion);
+    const from = cam.position.clone();
+    this.audio.gunshot(0, w);
+    this.player.model.recoil = 1.0;
+    this.cam.addShake(w === 'shotgun' ? 0.36 : w === 'tommy' ? 0.08 : 0.16);
+    const pellets = w === 'shotgun' ? 7 : 1;
+    const spread = w === 'shotgun' ? 0.075 : w === 'tommy' ? 0.032 : 0.008;
+    const fallbackMuz = this.player.pos.clone().add(new THREE.Vector3(Math.sin(this.player.yaw) * 0.65, 1.38, Math.cos(this.player.yaw) * 0.65));
+    const muz = this.player.model.muzzleWorldPos(fallbackMuz);
+    let anyHitPerson = false;
+    for (let pi = 0; pi < pellets; pi++) {
+      const dir = baseDir.clone();
+      if (spread > 0) {
+        dir.x += (Math.random() - 0.5) * spread;
+        dir.y += (Math.random() - 0.5) * spread;
+        dir.z += (Math.random() - 0.5) * spread;
+        dir.normalize();
+      }
+      const hit = this.phys.world.castRay(new RAPIER.Ray(from, dir), w === 'shotgun' ? 42 : 120, true, undefined, groups(0xffff, G_STATIC | G_CAR));
+      const maxD = hit ? hit.timeOfImpact : (w === 'shotgun' ? 42 : 120);
+      let best: NPC | null = null, bd = maxD;
+      for (const p of [...this.peds, ...this.story, ...this.law.cops.map((c) => c.npc)]) {
+        if (p.mode === 'down') continue;
+        for (const h of [1.1, 1.55]) {
+          const c = p.pos.clone().add(new THREE.Vector3(0, h, 0));
+          const t = c.clone().sub(from).dot(dir); if (t < 0 || t > bd) continue;
+          const dist = from.clone().addScaledVector(dir, t).distanceTo(c);
+          if (dist < (h > 1.4 ? 0.24 : 0.36)) { bd = t; best = p; }
+        }
+      }
+      const shotAt = from.clone().addScaledVector(dir, bd);
+      this.muzzle(muz, shotAt);
+      if (best) {
+        anyHitPerson = true;
+        const head = h2(best, from, dir);
+        const dmg = w === 'shotgun' ? (head ? 45 : 26) : w === 'tommy' ? (head ? 48 : 22) : (head ? 120 : 55);
+        if (head || w === 'shotgun') best.model.popHat(this.scene, dir.clone().multiplyScalar(w === 'shotgun' ? 5.5 : 3.5));
+        best.hit(dmg, this.player.pos);
+        this.spawnDecal(best.pos, best.mode === 'down' ? 1.3 : 0.72);
+        if (head || w === 'shotgun' || best.mode === 'down') this.hitstopT = 0.042;
+        for (let i = 0; i < (w === 'shotgun' ? 4 : 8); i++) this.dust.emit(shotAt, new THREE.Vector3((Math.random() - 0.5) * 2.4, Math.random() * 1.8, (Math.random() - 0.5) * 2.4), 0.65, 0.14, 0.5, 0x7a0a0a, 0.85);
+        if (best.mode === 'down') this.missions.onNpcDown(best);
+        if (best.role === 'cop') this.law.raise(2, 'Shooting a cop');
+        else if (best.role === 'civilian') this.law.crime('Shooting', 2, shotAt, true, best);
+      } else if (hit && pi < 2) {
         for (let i = 0; i < 6; i++) this.dust.emit(shotAt, new THREE.Vector3((Math.random() - 0.5) * 1.5, Math.random() * 1.2, (Math.random() - 0.5) * 1.5), 0.55, 0.12, 0.5, 0xc4bca8, 0.7);
         for (let i = 0; i < 5; i++) this.fire.emit(shotAt, new THREE.Vector3((Math.random() - 0.5) * 3.5, 0.8 + Math.random() * 2.2, (Math.random() - 0.5) * 3.5), 0.22, 0.08, -0.1, 0xffd27a, 0.95);
       }
-      this.law.crime('Gunfire', 1, this.player.pos);
     }
+    this.missions.onShot?.(from, baseDir, this.phys.world.castRay(new RAPIER.Ray(from, baseDir), 120, true, undefined, groups(0xffff, G_STATIC | G_CAR))?.timeOfImpact ?? 120);
+    if (!anyHitPerson) this.law.crime('Gunfire', 1, this.player.pos);
     this.peds.forEach((o) => { if (o.pos.distanceTo(this.player.pos) < 45) o.flee(this.player.pos, 8); });
-    void h2;
+    this.barks?.onPanic();
   }
   private ammoShots?: number;
 
@@ -1081,13 +1293,46 @@ export class Game {
       }
       const m = this.missions.contextFor(p);
       if (m) ctx = m;
+      if (!ctx && this.hustles) ctx = this.hustles.contextFor(p);
+      if (!ctx && this.snow) ctx = this.snow.contextFor(p);
+      // 6 new expanded venues across Garment Mile, East Wharf & Marina
+      if (!ctx) {
+        for (const key of ['trattoria', 'tavern', 'jazzbar', 'pawn', 'gym', 'marina']) {
+          const vp = this.city.pois[key];
+          if (vp && vp.pos.distanceTo(p) < 3.6) {
+            ctx = { label: `Enter ${vp.name}`, act: () => openVenue(this, key, null) };
+            break;
+          }
+        }
+      }
+      // Outdoor espresso / hot dog / newspaper street kiosks
+      if (!ctx && this.city.expanded?.kiosks) {
+        const k = this.city.expanded.kiosks.find((x) => x.pos.distanceTo(p) < 2.8);
+        if (k) ctx = { label: k.name, act: () => openVenue(this, 'kiosk', { spec: { name: k.name, kind: 'kiosk', id: k.name } } as any) };
+      }
+      if (!ctx && this.env.night > 0.35) {
+        const dp = this.alleyDealers.find((x) => x.distanceTo(p) < 2.8);
+        if (dp) ctx = {
+          label: 'Alley dealer · buy tonic ($15 · 60 s stamina boost)',
+          act: () => {
+            if (this.cash < 15) { this.hud.showToast('Not enough cash ($15)'); return; }
+            this.cash -= 15; this.audio.cash(); this.tonicT = 60;
+            this.hud.showToast('Grit tonic active for 60 seconds', 2.4);
+            this.law.crime('Shady deal', 1, dp, false);
+          },
+        };
+      }
     }
     if (this.refuelT > 0) { this.refuelT -= dt; ctx = { label: 'The attendant is filling her up…', act: () => {} }; }
     this.context = ctx;
     const btn = document.getElementById('t-use')!;
     btn.classList.toggle('hidden', !ctx || this.input.device !== 'touch');
     let prompt = ctx ? `${this.input.device === 'touch' ? 'USE' : this.input.glyph('interact')} · ${ctx.label}` : '';
-    if (!ctx && !this.car && !this.player.dead && !this.carAction) {
+    const transitPrompt = this.transit?.promptFor(p);
+    const boatPrompt = this.water?.promptFor(p);
+    if (!ctx && (transitPrompt || boatPrompt)) {
+      prompt = transitPrompt || boatPrompt || '';
+    } else if (!ctx && !this.car && !this.player.dead && !this.carAction) {
       const v = this.vehicles.find((v) => !v.exploded && Math.abs(v.speed) < 9 && (v.doorPos(1).distanceTo(p) < 2.8 || v.doorPos(-1).distanceTo(p) < 2.8));
       if (v) prompt = `${this.input.glyph('enter')} · ${v.driver === 'ai' ? 'Carjack' : v.owned || v.mission || v.stolen ? 'Open door & drive' : 'Break in & steal'} ${v.spec.name}`;
     }
@@ -1164,7 +1409,8 @@ export class Game {
       { label: v.engine < 100 ? `Repair engine and body — $${rc}` : 'Engine and body are fine', disabled: v.engine >= 100 || this.cash < rc, act: () => { this.cash -= rc; v.repair(); this.audio.cash(); this.hud.showToast('Repaired'); this.openGarage(); } },
       { label: tires ? `New tires (${tires}) — $${tires * 15}` : 'Tires are fine', disabled: !tires || this.cash < tires * 15, act: () => { this.cash -= tires * 15; v.fixTires(); this.audio.cash(); this.hud.showToast('New rubber all round'); this.openGarage(); } },
       { label: v.condition < 98 ? `Tune-up and oil change — $${sc}` : 'Tuned up and running sweet', disabled: v.condition >= 98 || this.cash < sc, act: () => { this.cash -= sc; v.service(); this.audio.cash(); this.hud.showToast('Fresh oil, new plugs, timing set'); this.openGarage(); } },
-      { label: v.owned ? 'Keep this car (already yours)' : 'Keep this car at the garage — free', disabled: v.owned || v.police, act: () => { v.owned = true; this.hud.showToast('Stored at Valli Motors'); } },
+      { label: v.owned ? 'Keep this car (already yours)' : 'Keep this car at the garage — family spot', disabled: v.owned || v.police, act: () => { v.owned = true; this.hud.showToast('Stored at Valli Motors'); } },
+      { label: 'Side jobs & Corvo\'s street race…', act: () => { this.hustles?.openMenu(); } },
       { label: 'Save game', act: () => { this.saveGame('manual', true); this.saveGame('auto'); } },
     ]);
   }
@@ -1187,8 +1433,8 @@ export class Game {
     this.openShop('Sartoria Bellini', 'Signor Bellini measures you with his eyes. "A man is his suit."', items);
   }
   /** Hooks for later systems to add their own save state (wanted, story, DLC...). */
-  extSave(): Record<string, any> { return {}; }
-  extLoad(_e: Record<string, any>) { void _e; }
+  extSave(): Record<string, any> { return { hustlesDone: this.hustles?.completedCount || 0 }; }
+  extLoad(e: Record<string, any>) { if (this.hustles && typeof e.hustlesDone === 'number') this.hustles.completedCount = e.hustlesDone; }
   reopenVenue() { const v = this.lastVenue; if (v) openVenue(this, v.kind, v.room); }
   setHair(c: number) { this.hair = c; this.player.model.setColor('Hair', c); }
   openWardrobe() {
@@ -1227,6 +1473,7 @@ export class Game {
     if (id === 'bandage') { this.player.health = Math.min(100, this.player.health + 35); }
     else if (id === 'jerrycan') { const v = this.car || this.vehicles.find((x) => x.pos.distanceTo(this.player.pos) < 4); if (!v) { this.hud.showToast('Stand next to a car to pour it in'); return; } v.fuel = Math.min(v.spec.tank, v.fuel + 2); }
     else if (id === 'cigarettes') { this.player.stamina = 100; }
+    else if (id === 'tonic') { this.tonicT = 60; }
     else { this.hud.showToast(ITEMS[id].desc); return; }
     this.inv[id]--; this.hud.showToast(`Used: ${ITEMS[id].name}`, 1.5);
   }
@@ -1255,26 +1502,52 @@ export class Game {
     if (this.law.stars > 0 && this.law.searching) b.push({ x: this.law.lastSeen.x, z: this.law.lastSeen.z, color: 'rgba(80,120,255,0.18)', kind: 'circle', r: this.law.radius });
     const icon: Record<string, [string, string]> = { bakery: ['#e0b070', 'Forno Valli (bakery)'], clothing: ['#9b7bd1', 'Sartoria Bellini (clothes)'], club: ['#c0485a', 'Club Corallo'], diner: ['#e07a50', 'Lucky Star Diner'], general: ['#8ac07a', 'Greco Grocery'], gunshop: ['#8a8a8a', 'Rizzo Sporting Goods'], barber: ['#5ab0a0', 'Barbiere Totò'], dealer: ['#d0c060', 'Moretti Motor Sales'], driveIn: ['#ff8a5a', 'Starlite Burgers'], cinema: ['#d05ad0', 'Bijou Theatre'], apartment: ['#ffffff', 'Your flat (save / sleep)'], precinct: ['#5a7aff', '12th Precinct'], church: ['#e8e2d6', 'Santa Lucella'] };
     for (const r of this.interiors.rooms) { const ic = icon[r.spec.kind]; if (!ic) continue; const d = new THREE.Vector3(0, 0, -1.5).applyAxisAngle(new THREE.Vector3(0, 1, 0), r.spec.rotY).add(r.spec.origin); b.push({ x: d.x, z: d.z, color: ic[0], kind: 'square', label: labels ? ic[1] : undefined }); }
+    const newVenues: [string, string, string][] = [
+      ['trattoria', '#d97852', 'Trattoria Da Marco'],
+      ['tavern', '#58b87a', "O'Malley's Tavern"],
+      ['jazzbar', '#5d9eff', 'Blue Note Jazz Bar'],
+      ['pawn', '#e2bd56', 'Civic Pawn & Fence'],
+      ['gym', '#e85a4a', 'Iron Saint Boxing Gym'],
+      ['marina', '#42d4c8', 'Harbor Bait & Charter'],
+    ];
+    for (const [k, col, lbl] of newVenues) {
+      const vp = P[k]; if (vp) b.push({ x: vp.pos.x, z: vp.pos.z, color: col, kind: 'square', label: labels ? lbl : undefined });
+    }
     b.push(...this.missions.blips(labels));
+    if (this.hustles) b.push(...this.hustles.blips(labels));
+    if (this.snow) b.push(...this.snow.blips(labels));
+    if (this.transit) b.push(...this.transit.blips(labels));
+    if (this.water) b.push(...this.water.blips(labels));
+    if (this.patrols) b.push(...this.patrols.blips(labels));
     return b;
   }
 
   private updateHUD(dt: number) {
     const v = this.car;
-    const extra = v ? [v.overheated ? 'OVERHEATED' : v.temp > 0.85 ? 'Running hot' : '', v.flats.some(Boolean) ? 'Flat tire' : '', v.condition < 25 ? 'Needs a service' : ''].filter(Boolean).join(' · ') : '';
+    const drivingAny = !!(v || this.transit?.drivingBus || this.water?.piloting);
+    const extra = v ? [v.snowedIn ? 'SNOWED IN' : '', v.overheated ? 'OVERHEATED' : v.temp > 0.85 ? 'Running hot' : '', v.flats.some(Boolean) ? 'Flat tire' : '', v.condition < 25 ? 'Needs a service' : ''].filter(Boolean).join(' · ') : '';
     const engineTxt0 = v ? ({ pristine: '', dented: 'Rattling', damaged: 'Engine smoking', critical: 'Engine critical!', fire: 'ENGINE FIRE — GET OUT!', wrecked: v.fuel <= 0 ? '' : 'Wrecked — won\'t start' } as Record<string, string>)[v.damageState] + (v.fuel <= 0 ? 'Out of gas' : v.fuelFrac < 0.15 ? (v.damageState === 'pristine' ? '' : ' · ') + 'Low fuel' : '') : '';
-    const order: Game['weapon'][] = ['fists', 'knuckles', 'bat', 'revolver'];
-    const rounds = this.inv.ammo ? Math.max(0, this.inv.ammo * 24 - (this.ammoShots ?? 0)) : 0;
-    const weaponLabel = { fists: 'Fists', knuckles: 'Brass Knuckles', bat: 'Baseball Bat', revolver: `.38 Revolver · ${rounds}` }[this.weapon];
+    const order: Game['weapon'][] = ['fists', 'knuckles', 'bat', 'revolver', 'shotgun', 'tommy'];
+    const revR = this.inv.ammo ? Math.max(0, this.inv.ammo * 24 - (this.ammoShots ?? 0)) : 0;
+    const shR = this.inv.shells ? Math.max(0, this.inv.shells * 12 - (this.shellShots ?? 0)) : 0;
+    const smgR = this.inv.smgAmmo ? Math.max(0, this.inv.smgAmmo * 50 - (this.smgShots ?? 0)) : 0;
+    const weaponLabel = {
+      fists: 'Fists',
+      knuckles: 'Brass Knuckles',
+      bat: 'Baseball Bat',
+      revolver: `.38 Revolver · ${revR}`,
+      shotgun: `12-ga Shotgun · ${shR}`,
+      tommy: `M1928 Tommy · ${smgR}`,
+    }[this.weapon];
     this.hud.update(dt, {
       cash: this.cash, health: this.player.health, stamina: this.player.stamina, stars: this.stars, searching: this.searching,
       clock: this.env.clockString, weather: this.weather.label, inCar: !!v, mph: v ? Math.abs(v.speed) * 2.237 : 0, fuel: v ? v.fuelFrac : 0,
       engine: [engineTxt0, extra].filter(Boolean).join(' · '), radio: v ? this.audio.radioLabel : '',
-      weaponLabel, weaponSlot: order.indexOf(this.weapon), ownedSlots: order.map((w) => w === 'fists' || !!this.inv[w]),
-      px: this.player.pos.x, pz: this.player.pos.z, heading: this.cam.yaw, blips: this.blips(), objective: this.missions.objective,
+      weaponLabel, weaponSlot: order.indexOf(this.weapon), ownedSlots: order.map((w) => w === 'fists' || !!this.inv[w]), inCover: this.player.inCover,
+      px: this.player.pos.x, pz: this.player.pos.z, heading: this.cam.yaw, blips: this.blips(), objective: this.hustles?.objective || this.missions.objective,
     });
-    document.getElementById('t-foot')!.classList.toggle('hidden', !!v);
-    document.getElementById('t-car')!.classList.toggle('hidden', !v);
+    document.getElementById('t-foot')!.classList.toggle('hidden', drivingAny);
+    document.getElementById('t-car')!.classList.toggle('hidden', !drivingAny);
   }
 }
 

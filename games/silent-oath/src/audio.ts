@@ -23,19 +23,24 @@ interface RadioManifest {
 const RADIO_DJ_LINES: Record<number, string[]> = {
   0: [
     'You are tuned to WPVR 1340 AM, the Golden Voice of Porto Vero.',
-    'WPVR 1340 — smooth swing from the boardwalk to Little Calabria. Drive easy, folks.',
-    'Harbor Authority reports late cargo liners off Pier 9 tonight. Keep your headlights bright.',
-    'From Piazza Santa Lucella to the docks, this is Benny Ross spinning the evening standards.',
+    'WPVR 1340 — smooth swing from Piazza Santa Lucella out to City Park and the East Marina.',
+    'Harbor Authority reports late cargo liners off Pier 10 and the Lighthouse beacon glowing bright tonight.',
+    'Transit note: Electric Streetcar Line 1 runs steady past Civic Hall all evening. Ride smart, folks.',
   ],
   1: [
     'KPVO 980 AM — Midnight Noir Jazz for the late shift in Porto Vero.',
-    'Low tide on the harbor, damp cobbles on Via Lucella. Stay tuned to KPVO 980.',
-    'City Hall promises peace on the waterfront, though the dockworkers tell a different story.',
+    'Low tide off Harbor Island, damp cobbles along Garment Mile. Stay tuned to KPVO 980.',
+    'Catch the brass quartet late tonight at The Blue Note Jazz Bar on West Boulevard.',
   ],
   2: [
     'WCLB 1510 AM — jumping rhythm and hot brass straight off the East Coast wire!',
     'Keep both hands on the bakelite wheel — WCLB 1510 has your late-night juke joint favorites.',
-    'Fresh coffee at the Lucky Star Diner and hot tunes right here on 1510 AM.',
+    'Fight night at Iron Saint Boxing Gym — hundred-dollar purse for any contender who lasts three rounds!',
+  ],
+  3: [
+    'WPVN 1180 AM — Italian folk classics, mandolin evenings, and harbor songs from the old country.',
+    'Fresh clams tonight at Trattoria Da Marco overlooking East Wharf Avenue!',
+    'From Forno Valli to Harbor Island, this is WPVN 1180 spinning Porto Vero\'s Sunday favorites.',
   ],
 };
 
@@ -236,19 +241,40 @@ export class Audio {
   }
 
   /** Gunshot: sharp crack + heavy low boom routed into live stone-canyon/harbor convolution reverb. */
-  gunshot(dist = 0) {
+  gunshot(dist = 0, weapon: 'revolver' | 'shotgun' | 'tommy' = 'revolver') {
     const c = this.ctx; if (!c) return;
-    const att = 1 / (1 + dist * 0.06), dull = Math.max(600, 6000 - dist * 90);
-    if (this.bank.play(pickOf(['weapons/revolver_38_shot', 'weapons/revolver_shot', 'weapons/revolver_big_shot']), this.sfx, 1.0 * att, 0.96 + Math.random() * 0.08, { lowpass: dist > 3 ? Math.max(900, 16000 - dist * 260) : 0, maxDur: 2.2 })) {
+    const att = 1 / (1 + dist * (weapon === 'shotgun' ? 0.045 : 0.06));
+    const dull = Math.max(600, (weapon === 'shotgun' ? 5200 : 6200) - dist * 90);
+    if (weapon === 'shotgun') {
+      const ok = this.bank.play('weapons/revolver_big_shot', this.sfx, 1.25 * att, 0.72 + Math.random() * 0.06, { lowpass: dist > 3 ? Math.max(850, 14000 - dist * 240) : 0, maxDur: 2.4 });
+      this.burst(110, 0.6, 0.45, 0.9 * att, 'lowpass');
+      if (dist < 15) setTimeout(() => { this.bank.play('weapons/revolver_cock', this.sfx, 0.45, 0.92); }, 230);
+      if (ok) return;
+    } else if (weapon === 'tommy') {
+      const ok = this.bank.play(pickOf(['weapons/revolver_shot', 'weapons/revolver_38_shot']), this.sfx, 0.78 * att, 1.18 + Math.random() * 0.12, { lowpass: dist > 3 ? Math.max(1100, 16000 - dist * 250) : 0, maxDur: 0.36 });
+      if (ok) return;
+    } else if (this.bank.play(pickOf(['weapons/revolver_38_shot', 'weapons/revolver_shot', 'weapons/revolver_big_shot']), this.sfx, 1.0 * att, 0.96 + Math.random() * 0.08, { lowpass: dist > 3 ? Math.max(900, 16000 - dist * 260) : 0, maxDur: 2.2 })) {
       if (dist > 25 && Math.random() < 0.3) this.bank.play('weapons/ricochet', this.sfx, 0.25 * att, 1, { delay: 0.15 });
       return;
     }
-    this.burst(dull, 0.7, 0.07, 1.3 * att, 'lowpass');
-    this.burst(160, 0.8, 0.35, 1.0 * att, 'lowpass');
+    this.burst(dull, 0.7, weapon === 'tommy' ? 0.05 : 0.07, (weapon === 'shotgun' ? 1.6 : 1.3) * att, 'lowpass');
+    this.burst(weapon === 'shotgun' ? 120 : 160, 0.8, weapon === 'shotgun' ? 0.45 : 0.35, 1.0 * att, 'lowpass');
     const o = c.createOscillator(); const g = c.createGain(); const t = c.currentTime;
-    o.type = 'square'; o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(38, t + 0.12);
+    o.type = 'square'; o.frequency.setValueAtTime(weapon === 'shotgun' ? 110 : 150, t); o.frequency.exponentialRampToValueAtTime(36, t + 0.12);
     g.gain.setValueAtTime(0.5 * att, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.14); o.connect(g).connect(this.sfx); o.start(t); o.stop(t + 0.16);
-    setTimeout(() => this.burst(Math.min(dull, 1400), 0.5, 0.6, 0.22 * att, 'lowpass'), 90 + dist * 2);
+    if (weapon !== 'tommy') setTimeout(() => this.burst(Math.min(dull, 1400), 0.5, 0.6, 0.22 * att, 'lowpass'), 90 + dist * 2);
+  }
+
+  reload() {
+    if (!this.ctx) return;
+    if (this.bank.play(pickOf(['weapons/revolver_reload', 'weapons/revolver_reload_break', 'weapons/revolver_cock']), this.sfx, 0.55)) return;
+    this.burst(1600, 2.5, 0.08, 0.25, 'bandpass');
+  }
+
+  shovelSnow() {
+    if (!this.ctx) return;
+    if (this.bank.play(pickOf(['footsteps/snow', 'footsteps/snow_2', 'footsteps/gravel']), this.sfx, 0.65, 0.85 + Math.random() * 0.15)) return;
+    this.burst(1300, 0.65, 0.28, 0.35, 'bandpass');
   }
 
   explosion() { if (!this.ctx) return; if (this.bank.play('impacts/metal_boom', this.sfx, 1.2, 0.6)) { this.burst(120, 0.5, 2.2, 1.2, 'lowpass'); return; } this.burst(120, 0.5, 2.2, 1.6, 'lowpass'); this.burst(800, 0.5, 0.8, 0.6, 'lowpass'); }
@@ -390,9 +416,10 @@ export class Audio {
   blip() { const c = this.ctx; if (!c) return; const o = c.createOscillator(); const g = c.createGain(); const t = c.currentTime; o.type = 'sine'; o.frequency.value = 880; g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.15); o.connect(g).connect(this.sfx); o.start(t); o.stop(t + 0.2); }
 
   static readonly STATIONS = [
-    { id: 'wpvr', call: 'WPVR 1340 AM', genre: 'Swing & Croon', bpm: 124, root: 174.61, minor: false, boogie: false },
-    { id: 'kpvo', call: 'KPVO 980 AM', genre: 'Midnight Noir Jazz', bpm: 84, root: 146.83, minor: true, boogie: false },
-    { id: 'wclb', call: 'WCLB 1510 AM', genre: 'Jump Blues & Rock', bpm: 152, root: 220.0, minor: false, boogie: true },
+    { id: 'wpvr', call: 'WPVR 1340 AM', genre: 'Swing & Croon', bpm: 124, root: 174.61, minor: false, boogie: false, tarantella: false },
+    { id: 'kpvo', call: 'KPVO 980 AM', genre: 'Midnight Noir Jazz', bpm: 84, root: 146.83, minor: true, boogie: false, tarantella: false },
+    { id: 'wclb', call: 'WCLB 1510 AM', genre: 'Jump Blues & Rock', bpm: 152, root: 220.0, minor: false, boogie: true, tarantella: false },
+    { id: 'wpvn', call: 'WPVN 1180 AM', genre: 'Harbor Tarantella', bpm: 138, root: 196.0, minor: true, boogie: false, tarantella: true },
   ];
   radioStationIdx = 0;
 
@@ -523,40 +550,58 @@ export class Audio {
       while (next < c.currentTime + 1.25) {
         const ch = prog[bar % prog.length];
         const hornResting = bar % 8 === 7; // breathe cleanly on turnaround bar
+        const isTar = !!(st as any).tarantella;
         for (let b = 0; b < 4; b++) {
           const t = next + b * beat;
-          // 1. Warm plucked upright bass
+          // 1. Warm plucked upright bass + subtle acoustic kick drum on 1 & 3
           const bassIv = st.boogie
             ? [0, 4, 7, 9][b] + ch[0]
-            : ch[b % 3] + (b === 3 ? (st.minor ? -2 : 2) : 0);
+            : isTar
+              ? (b % 2 === 0 ? ch[0] : ch[2] - 5)
+              : ch[b % 3] + (b === 3 ? (st.minor ? -2 : 2) : 0);
           const bf = (root / 2) * Math.pow(2, bassIv / 12);
           tone(bf, t, beat * 0.88, 'triangle', 0.34, 480);
           tone(bf * 2, t, beat * 0.22, 'sine', 0.08, 700);
+          if (b === 0 || b === 2) {
+            tone(88, t, 0.14, 'sine', st.boogie ? 0.24 : 0.14, 180);
+          }
 
-          // 2. Warm jazz guitar / vibraphone comping
-          const compHit = st.minor ? (b === 0 || b === 2) : (b === 1 || b === 3);
+          // 2. Warm jazz guitar / vibraphone / accordion comping
+          const compHit = isTar ? true : st.minor ? (b === 0 || b === 2) : (b === 1 || b === 3);
           if (compHit) {
             ch.forEach((iv, idx) => {
               const cf = root * Math.pow(2, iv / 12);
-              tone(cf, t + idx * 0.014, beat * (st.minor ? 1.55 : 0.68), 'triangle', 0.046, 1550, st.minor ? 1.8 : 0);
+              tone(cf, t + idx * 0.014, beat * (isTar ? 0.42 : st.minor ? 1.55 : 0.68), isTar ? 'sawtooth' : 'triangle', isTar ? 0.022 : 0.046, isTar ? 1250 : 1550, st.minor ? 1.8 : 0);
             });
           }
 
-          // 3. Expressive lead: smoky muted trumpet / sax with phrasing & breath rests
-          const leadChance = hornResting ? 0.15 : st.minor ? 0.56 : st.boogie ? 0.76 : 0.65;
-          if (Math.random() < leadChance) {
-            lastDeg = Math.max(0, Math.min(scale.length - 1, lastDeg + Math.floor(Math.random() * 5) - 2));
-            const lf = root * 2 * Math.pow(2, scale[lastDeg] / 12);
-            const swingOff = b % 2 === 1 ? beat * 0.14 : 0;
-            const dur = st.minor ? beat * 1.4 : st.boogie ? beat * 0.45 : beat * 0.74;
-            tone(lf, t + swingOff, dur, st.boogie ? 'sawtooth' : 'triangle', st.boogie ? 0.052 : 0.088, st.minor ? 1320 : 2050, st.minor ? 4.4 : 2.6);
+          // 3. Mandolin tremolo arpeggios for WPVN Tarantella, or expressive horn / sax lead
+          if (isTar) {
+            for (let s = 0; s < 3; s++) {
+              const mIv = ch[(b + s) % ch.length] + 12;
+              const mf = root * Math.pow(2, mIv / 12);
+              tone(mf, t + (s * beat) / 3, beat * 0.28, 'triangle', 0.072, 2600, 3.2);
+            }
+          } else {
+            const leadChance = hornResting ? 0.15 : st.minor ? 0.56 : st.boogie ? 0.76 : 0.65;
+            if (Math.random() < leadChance) {
+              lastDeg = Math.max(0, Math.min(scale.length - 1, lastDeg + Math.floor(Math.random() * 5) - 2));
+              const lf = root * 2 * Math.pow(2, scale[lastDeg] / 12);
+              const swingOff = b % 2 === 1 ? beat * 0.14 : 0;
+              const dur = st.minor ? beat * 1.4 : st.boogie ? beat * 0.45 : beat * 0.74;
+              tone(lf, t + swingOff, dur, st.boogie ? 'sawtooth' : 'triangle', st.boogie ? 0.052 : 0.088, st.minor ? 1320 : 2050, st.minor ? 4.4 : 2.6);
+              // Lush warm harmony third behind horn solo on swing & blues
+              if (!st.minor && Math.random() < 0.4) {
+                tone(lf * 1.26, t + swingOff, dur * 0.9, 'triangle', 0.032, 1600, 2.2);
+              }
+            }
           }
 
-          // 4. Brushed ride cymbal / swing snare backbeat
+          // 4. Brushed ride cymbal / swing snare backbeat / tambourine shake on Tarantella
           const n = c.createBufferSource(); n.buffer = this.noiseBuf;
-          const nf = c.createBiquadFilter(); nf.type = 'highpass'; nf.frequency.value = b % 2 === 1 ? 3400 : 5400;
+          const nf = c.createBiquadFilter(); nf.type = 'highpass'; nf.frequency.value = isTar ? 6200 : b % 2 === 1 ? 3400 : 5400;
           const ng = c.createGain();
-          ng.gain.setValueAtTime(b % 2 === 1 ? (st.boogie ? 0.088 : 0.05) : 0.022, t);
+          ng.gain.setValueAtTime(b % 2 === 1 ? (st.boogie ? 0.088 : isTar ? 0.065 : 0.05) : 0.022, t);
           ng.gain.exponentialRampToValueAtTime(0.0001, t + (st.minor ? 0.18 : 0.11));
           n.connect(nf).connect(ng).connect(hp);
           n.start(t, Math.random()); n.stop(t + 0.22);

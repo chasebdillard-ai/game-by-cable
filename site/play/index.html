@@ -15,8 +15,10 @@
 <link rel="manifest" href="/play/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/play/ui/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="/play/ui/icon-192.png">
-  <script type="module" crossorigin src="/play/assets/index-B_sxdlN4.js"></script>
-  <link rel="stylesheet" crossorigin href="/play/assets/index-wS_MsYNo.css">
+  <script type="module" crossorigin src="/play/assets/index-DK0De1KN.js"></script>
+  <link rel="modulepreload" crossorigin href="/play/assets/rapier-CJrPbA-e.js">
+  <link rel="modulepreload" crossorigin href="/play/assets/three-CEt1ZHCZ.js">
+  <link rel="stylesheet" crossorigin href="/play/assets/index-BIT3M8kq.css">
 </head>
 <body>
 <canvas id="game" tabindex="0"></canvas>
@@ -29,6 +31,7 @@
     <div id="hud-stars"></div>
     <div id="hud-clock"></div>
     <div id="hud-weapon"></div>
+    <div id="hud-cover" class="hidden">IN COVER · Aim to peek · C to exit</div>
   </div>
   <div id="hud-mapwrap"><canvas id="minimap" width="200" height="200"></canvas><div id="hud-health"><div></div></div><div id="hud-stamina"><div></div></div></div>
   <div id="hud-car" class="hidden">
@@ -64,6 +67,7 @@
     <button data-a="jump">JUMP</button>
     <button data-a="sprint">RUN</button>
     <button data-a="aim">AIM</button>
+    <button data-a="cover">COVER</button>
     <button data-a="weapon">WPN</button>
     <button class="enter" data-a="enter">ENTER</button>
   </div>
@@ -89,7 +93,7 @@
       <button id="btn-settings">Settings</button>
       <button id="btn-controls">Controls</button>
     </div>
-    <div class="title-foot"><span class="rating">M 17+</span> Early build · Phase 1 slice · <b>Game by Cable</b></div>
+    <div class="title-foot"><span class="rating">M 17+</span> Early build · Phase 3 · <b>Game by Cable</b></div>
   </div>
 </div>
 

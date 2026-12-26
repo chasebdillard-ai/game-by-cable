@@ -31,6 +31,9 @@ export class NPC {
   removable = true;
   vel = new THREE.Vector3();
   onAttack: (n: NPC, dmg: number) => void = () => {};
+  onShoot: (n: NPC, origin: THREE.Vector3, target: THREE.Vector3, weapon: 'revolver' | 'shotgun' | 'tommy') => void = () => {};
+  armed: 'none' | 'revolver' | 'shotgun' | 'tommy' = 'none';
+  shootCd = 1.4;
   dead = false;
 
   constructor(scene: THREE.Scene, key: CharKey, pos: THREE.Vector3, opts: { hat?: boolean; tint?: Record<string, number>; shadow?: boolean } = {}) {
@@ -41,6 +44,11 @@ export class NPC {
     scene.add(this.model.root);
   }
 
+  equip(w: 'none' | 'revolver' | 'shotgun' | 'tommy') {
+    this.armed = w;
+    this.model.setWeapon(w === 'none' ? 'fists' : w);
+  }
+
   setPath(path: THREE.Vector3[], startIdx: number, dir: number) { this.path = path; this.pathIdx = startIdx; this.pathDir = dir; this.mode = 'walk'; }
 
   hit(dmg: number, from: THREE.Vector3) {
@@ -48,7 +56,7 @@ export class NPC {
     this.health -= dmg;
     const away = this.pos.clone().sub(from).setY(0).normalize();
     this.vel.addScaledVector(away, 2.2);
-    if (this.health <= 0) { this.knockDown(away, 1.5); return; }
+    if (this.health <= 0) { this.knockDown(away, 1.8); return; }
     this.hitStun = 0.45;
     this.model.play('Hit', 0.05, 1.4);
     if (this.role === 'civilian') this.flee(from, 8);
@@ -58,16 +66,19 @@ export class NPC {
     if (this.child) return;
     this.mode = 'down'; this.health = Math.min(this.health, 0); this.dead = true;
     this.vel.copy(away).multiplyScalar(force);
+    this.model.setFallDir(away);
+    this.model.aimWeight = 0;
     this.model.play('Death', 0.08, 1.2);
     this.downT = 0;
   }
 
   flee(from: THREE.Vector3, t = 6) { if (this.mode === 'down' || this.role !== 'civilian') return; this.mode = 'flee'; this.fleeFrom.copy(from); this.fleeT = t; }
 
-  update(dt: number, player: THREE.Vector3, rects: Rect[], playerBlocking: boolean) {
+  update(dt: number, player: THREE.Vector3, rects: Rect[], playerBlocking: boolean, signals?: { canPedCross: (p: THREE.Vector3, d: THREE.Vector3) => boolean }) {
     let desired = new THREE.Vector3();
     let spd = 0;
     this.hitStun = Math.max(0, this.hitStun - dt);
+    if (this.mode !== 'fight') this.model.aimWeight = Math.max(0, this.model.aimWeight - dt * 6);
     switch (this.mode) {
       case 'walk': {
         if (!this.path) break;
@@ -75,6 +86,8 @@ export class NPC {
         const d = tgt.clone().sub(this.pos).setY(0);
         if (d.length() < 0.6) { this.pathIdx = (this.pathIdx + this.pathDir + this.path.length) % this.path.length; }
         desired = d.normalize(); spd = this.walkSpeed;
+        // Obey traffic lights at crosswalk curbs!
+        if (signals && !signals.canPedCross(this.pos, desired)) { spd = 0; desired.set(0, 0, 0); break; }
         // keep personal space from the player
         const pd = this.pos.distanceTo(player);
         if (pd < 1.2) desired.add(this.pos.clone().sub(player).setY(0).normalize().multiplyScalar(1.5)).normalize();
@@ -104,7 +117,22 @@ export class NPC {
         const dist = d.length();
         this.yaw = lerpAngle(this.yaw, Math.atan2(d.x, d.z), dt * 8);
         this.attackCd -= dt;
+        this.shootCd -= dt;
         if (this.hitStun > 0) break;
+        if (this.armed !== 'none' && dist > 3.2 && dist < 36) {
+          this.model.aimWeight = Math.min(1, this.model.aimWeight + dt * 8);
+          if (dist > 20) { desired = d.normalize(); spd = 2.6; }
+          else if (dist < 7.5) { desired = d.normalize().negate(); spd = 1.4; }
+          else { desired = new THREE.Vector3(-d.z, 0, d.x).normalize().multiplyScalar(Math.sin(performance.now() * 0.0012 + this.pos.z) > 0 ? 1 : -1); spd = 0.85; }
+          if (this.shootCd <= 0) {
+            this.shootCd = this.armed === 'tommy' ? 0.24 + Math.random() * 0.14 : this.armed === 'shotgun' ? 2.1 + Math.random() * 0.9 : 1.2 + Math.random() * 1.1;
+            this.model.recoil = 1.0;
+            const origin = this.model.muzzleWorldPos(this.pos.clone().add(new THREE.Vector3(Math.sin(this.yaw) * 0.55, 1.38, Math.cos(this.yaw) * 0.55)));
+            this.onShoot(this, origin, player.clone().add(new THREE.Vector3(0, 1.2, 0)), this.armed);
+          }
+          break;
+        }
+        this.model.aimWeight = Math.max(0, this.model.aimWeight - dt * 6);
         if (this.attackWind > 0) {
           this.attackWind -= dt;
           if (this.attackWind <= 0 && dist < 1.7) this.onAttack(this, 7 + Math.random() * 6);
@@ -158,12 +186,18 @@ export class NPC {
   dispose(scene: THREE.Scene) { scene.remove(this.model.root); }
 }
 
-// Simple ground lookup matching the city layout (sidewalk slabs are raised 0.15 m).
+// Simple ground lookup matching the expanded Porto Vero city layout (sidewalk slabs are raised 0.15 m).
 import { XS, ZS, RW, WORLD } from './city';
+const ALL_ROADS_X = [...XS, -280, -210, 180, 260];
+const ALL_ROADS_Z = [...ZS, -240, -180];
 export function groundHeight(x: number, z: number): number {
-  if (z > ZS[3] + RW) { if (z > WORLD.z1 && x > -66 && x < -54) return 0.35; return 0; }
-  for (const sx of XS) if (Math.abs(x - sx) < RW) return 0;
-  for (const sz of ZS) if (Math.abs(z - sz) < RW) return 0;
+  if (z > ZS[3] + RW) {
+    if (z > WORLD.z1 && x > -66 && x < -54) return 0.35;
+    if (z > WORLD.z1 && ((x > 160 && x < 172) || (x > 215 && x < 227))) return 0.35;
+    return 0;
+  }
+  for (const sx of ALL_ROADS_X) if (Math.abs(x - sx) < RW) return 0;
+  for (const sz of ALL_ROADS_Z) if (Math.abs(z - sz) < RW) return 0;
   if (x > 38.5 && x < 66 && z > 48.5 && z < 70) return 0.17;
   return 0.15;
 }

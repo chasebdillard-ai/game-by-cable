@@ -9,6 +9,7 @@ export class HUD {
   el = $('hud');
   private obj = $('hud-objective'); private cash = $('hud-cash'); private stars = $('hud-stars'); private clock = $('hud-clock');
   private weaponEl = $('hud-weapon');
+  private coverEl = document.getElementById('hud-cover');
   private health = $('hud-health').firstElementChild as HTMLElement; private stamina = $('hud-stamina').firstElementChild as HTMLElement;
   private car = $('hud-car');
   private speedo = $<HTMLCanvasElement>('hud-speedo'); private sctx = this.speedo.getContext('2d')!;
@@ -19,8 +20,8 @@ export class HUD {
   private toastT = 0; private dialogT = 0; private flashV = 0;
   private dialogQueue: { who: string; text: string; t: number }[] = [];
   private lastCash = -1; private lastStars = ''; private lastWeaponKey = '';
-  mapScale = 2; // px per metre on the pre-rendered map
-  mapBounds = { x0: -160, z0: -150, x1: 160, z1: 200 };
+  mapScale = 1.2; // px per metre on the pre-rendered expanded map
+  mapBounds = { x0: -330, z0: -290, x1: 320, z1: 420 };
 
   show(v: boolean) { this.el.classList.toggle('hidden', !v); }
 
@@ -38,7 +39,7 @@ export class HUD {
   update(dt: number, d: {
     cash: number; health: number; stamina: number; stars: number; searching: boolean; clock: string; weather: string;
     inCar: boolean; mph: number; fuel: number; engine: string; radio?: string;
-    weaponLabel?: string; weaponSlot?: number; ownedSlots?: boolean[];
+    weaponLabel?: string; weaponSlot?: number; ownedSlots?: boolean[]; inCover?: boolean;
     px: number; pz: number; heading: number; blips: Blip[]; objective: string;
   }) {
     if (d.cash !== this.lastCash) { this.cash.textContent = '$' + Math.floor(d.cash).toLocaleString('en-US'); this.lastCash = d.cash; }
@@ -55,12 +56,13 @@ export class HUD {
       this.lastWeaponKey = wKey;
       if (!wKey) this.weaponEl.innerHTML = '';
       else {
-        const slots = (d.ownedSlots || [true, false, false, false]).map((have, i) =>
+        const slots = (d.ownedSlots || [true, false, false, false, false, false]).map((have, i) =>
           `<i class="${i === (d.weaponSlot ?? 0) ? 'on' : have ? 'have' : ''}">${i + 1}</i>`
         ).join('');
         this.weaponEl.innerHTML = `<span class="wname">${d.weaponLabel}</span><span class="wslots">${slots}</span>`;
       }
     }
+    if (this.coverEl) this.coverEl.classList.toggle('hidden', !d.inCover || d.inCar);
 
     this.car.classList.toggle('hidden', !d.inCar);
     if (d.inCar) {
@@ -252,7 +254,7 @@ export class HUD {
 
     const [x, y] = toC(px, pz); g.fillStyle = '#fff'; g.beginPath(); g.arc(x, y, 8, 0, 7); g.fill(); g.strokeStyle = '#d9b46a'; g.lineWidth = 3; g.stroke();
     g.fillStyle = 'rgba(14,14,16,0.82)'; g.fillRect(14, 12, 285, 34);
-    g.fillStyle = '#d9b46a'; g.font = 'bold 20px Georgia'; g.textBaseline = 'alphabetic'; g.fillText('Little Calabria · Porto Vero', 22, 35);
+    g.fillStyle = '#d9b46a'; g.font = 'bold 20px Georgia'; g.textBaseline = 'alphabetic'; g.fillText('Porto Vero · 1954', 22, 35);
   }
 
   setPrompt(t: string) { if (this.prompt.textContent !== t) this.prompt.textContent = t; }

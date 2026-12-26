@@ -25,12 +25,15 @@ export class Voice {
   /** Called with true while a line is playing (the mixer ducks music and weather under it). */
   onSpeaking: (on: boolean) => void = () => {};
   private lines = new Map<string, VoiceLine>();
+  private allLines: VoiceLine[] = [];
+  onManifestReady: (lines: VoiceLine[]) => void = () => {};
   private base = '';
   private ctx: AudioContext | null = null;
   private out: GainNode | null = null;
   private analyser: AnalyserNode | null = null;
   private ampBuf: Uint8Array<ArrayBuffer> | null = null;
   private cur: HTMLAudioElement | null = null;
+  private barkEl: HTMLAudioElement | null = null;
   private voices: SpeechSynthesisVoice[] = [];
   private useM4a = IS_IOS || (/Safari/.test(navigator.userAgent) && !/Chrome|Chromium|Android/.test(navigator.userAgent));
 
@@ -42,10 +45,13 @@ export class Voice {
       load(); speechSynthesis.addEventListener?.('voiceschanged', load);
     }
   }
+  getAllLines(): VoiceLine[] { return this.allLines; }
   loadManifest(j: any) {
     if (!j) return;
     const arr: VoiceLine[] = Array.isArray(j) ? j : Array.isArray(j.lines) ? j.lines : Object.entries(j.lines || j).map(([id, v]: [string, any]) => ({ id, ...(typeof v === 'string' ? { file: v, text: id } : v) }));
+    this.allLines = arr;
     for (const l of arr) { if (!l || !l.text) continue; const who = l.speaker || l.character || ''; this.lines.set(norm(who) + '|' + norm(l.text), l); if (!this.lines.has('|' + norm(l.text))) this.lines.set('|' + norm(l.text), l); }
+    this.onManifestReady(arr);
   }
   attach(ctx: AudioContext, dest: AudioNode) {
     this.ctx = ctx;
@@ -102,6 +108,22 @@ export class Voice {
       return l!.duration || text.length * 0.065 + 0.4;
     }
     return this.webSpeech(who, text);
+  }
+
+  /** Play an ambient pedestrian bark on its own channel without stopping story dialogue. */
+  playBark(l: VoiceLine, volumeScale = 0.62): number {
+    if (!this.unlocked || this.volume <= 0 || this.cur) return 0;
+    const url = this.fileFor(l);
+    if (!url) return 0;
+    if (this.barkEl) { try { this.barkEl.pause(); } catch { /* */ } this.barkEl = null; }
+    const a = new window.Audio(url);
+    a.preload = 'auto';
+    (a as any).playsInline = true;
+    a.volume = Math.min(1, this.volume * volumeScale);
+    a.onended = () => { if (this.barkEl === a) this.barkEl = null; };
+    this.barkEl = a;
+    a.play().catch(() => { if (this.barkEl === a) this.barkEl = null; });
+    return l.duration || Math.max(1.2, l.text.length * 0.058 + 0.25);
   }
 
   private profile(who: string): Profile {

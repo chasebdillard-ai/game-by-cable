@@ -20,6 +20,9 @@ export class Player {
   stamina = 100; private staminaCd = 0;
   speed = 0;
   blocking = false;
+  inCover = false;
+  coverNormal = new THREE.Vector3(0, 0, 1);
+  coverPeeking = false;
   dead = false;
   inVehicle = false;
   hidden = false;
@@ -90,14 +93,21 @@ export class Player {
     this.hurtCd = Math.max(0, this.hurtCd - dt);
     this.comboT = Math.max(0, this.comboT - dt);
     if (this.dead) { this.model.update(dt); return; }
+    // tactical cover toggle (C)
+    if (input.was('cover') && !this.inVehicle && !this.blocking) {
+      if (this.inCover) { this.inCover = false; this.coverPeeking = false; }
+      else if (this.tryEnterCover()) { this.model.play('Crouch', 0.12); }
+    }
     // desired motion in camera space
     const mx = input.moveX, my = input.moveY;
     const mag = Math.min(1, Math.hypot(mx, my));
     const wantSprint = input.held.sprint && mag > 0.3 && this.stamina > 1 && !this.blocking;
+    if (this.inCover && (wantSprint || input.was('jump'))) { this.inCover = false; this.coverPeeking = false; }
     let target = 0;
     if (mag > 0.05) target = mag < 0.55 && input.device !== 'kbm' ? SPEED.walk + (SPEED.jog - SPEED.walk) * (mag / 0.55) * 0.3 : SPEED.jog;
     if (wantSprint) target = SPEED.sprint;
     if (this.blocking) target = Math.min(target, SPEED.walk);
+    if (this.inCover) target = Math.min(target, 1.3);
     if (this.punchT > 0) target *= 0.38;
     // stamina
     if (wantSprint && this.speed > 4) { this.stamina = Math.max(0, this.stamina - 12 * dt); this.staminaCd = 1; }
@@ -108,8 +118,19 @@ export class Player {
     const fwd = new THREE.Vector3(-sin, 0, -cos), right = new THREE.Vector3(cos, 0, -sin);
     const dir = new THREE.Vector3();
     if (mag > 0.05) { dir.addScaledVector(fwd, my).addScaledVector(right, mx).normalize(); }
+    if (this.inCover) {
+      this.coverPeeking = input.held.aim;
+      const tangent = new THREE.Vector3(-this.coverNormal.z, 0, this.coverNormal.x);
+      const slide = dir.dot(tangent);
+      dir.copy(tangent).multiplyScalar(slide);
+      if (Math.abs(slide) < 0.15) dir.set(0, 0, 0);
+      const probe = new RAPIER.Ray({ x: this.pos.x, y: this.pos.y + 0.9, z: this.pos.z }, { x: -this.coverNormal.x, y: 0, z: -this.coverNormal.z });
+      const stillHit = this.phys.world.castRay(probe, 1.45, true, undefined, groups(0xffff, G_STATIC | G_CAR | G_PROP));
+      if (!stillHit) { this.inCover = false; this.coverPeeking = false; }
+    }
     const prevYaw = this.yaw;
-    if (faceCamera) { this.yaw = lerpAngle(this.yaw, camYaw + Math.PI, Math.min(1, dt * 15)); }
+    if (this.inCover && !this.coverPeeking) { this.yaw = lerpAngle(this.yaw, Math.atan2(this.coverNormal.x, this.coverNormal.z), Math.min(1, dt * 12)); }
+    else if (faceCamera || this.coverPeeking) { this.yaw = lerpAngle(this.yaw, camYaw + Math.PI, Math.min(1, dt * 15)); }
     else if (mag > 0.05) { const tYaw = Math.atan2(dir.x, dir.z); this.yaw = lerpAngle(this.yaw, tYaw, Math.min(1, dt * 11)); }
     // subtle athletic body lean into sharp turns while jogging/sprinting
     let dYaw = ((this.yaw - prevYaw + Math.PI) % (Math.PI * 2)) - Math.PI;
@@ -141,8 +162,9 @@ export class Player {
     this.pos.set(nt.x, nt.y - 0.87, nt.z);
     if (this.grounded && this.pos.y > -0.5) this.lastSafe.copy(this.pos);
     if (this.pos.y < -6) { this.teleport(this.lastSafe.clone().add(new THREE.Vector3(0, 0.5, 0))); }
-    // snappy 3-hit boxing combo with subtle forward step-in lunge
-    if (input.was('attack') && this.punchT <= 0 && !this.blocking) {
+    // snappy 3-hit boxing combo with subtle forward step-in lunge (melee weapons only)
+    const isGun = this.model.weaponKind === 'revolver' || this.model.weaponKind === 'shotgun' || this.model.weaponKind === 'tommy';
+    if (!isGun && input.was('attack') && this.punchT <= 0 && !this.blocking && !this.inCover) {
       this.punchT = 0.50; this.punchHitPending = true;
       this.combo = this.comboT > 0 ? (this.combo + 1) % 3 : 0; this.comboT = 1.05;
       this.model.play('Punch', 0.05, 1.75 + this.combo * 0.12);
@@ -157,16 +179,17 @@ export class Player {
         this.onPunch([10, 18, 28][this.combo], this.pos.clone().add(new THREE.Vector3(0, 1.2, 0)), d);
       }
     }
-    this.blocking = input.held.aim && this.grounded;
+    this.blocking = input.held.aim && this.grounded && !isGun;
     // procedural weapon aim blend
-    const wantAim = input.held.aim && this.model.weaponKind === 'revolver' ? 1 : 0;
+    const wantAim = input.held.aim && isGun ? 1 : 0;
     this.model.aimWeight += (wantAim - this.model.aimWeight) * Math.min(1, dt * 14);
     this.model.aimPitch = camPitch;
     // animation
     const hs = Math.hypot(this.vel.x, this.vel.z);
     if (!this.model.busy || (this.model.current === 'Jump' && this.grounded && this.vy <= 0)) {
       if (this.model.current === 'Jump' && this.grounded) this.model.clearOneShot();
-      if (hs < 0.25) this.model.play('Idle', 0.2);
+      if (this.inCover && !this.coverPeeking) { this.model.play('Crouch', 0.15); this.model.setSpeedScale(hs > 0.2 ? 0.6 : 1); }
+      else if (hs < 0.25) this.model.play('Idle', 0.2);
       else if (hs < 2.6) { this.model.play('Walk', 0.2); this.model.setSpeedScale(hs / 1.5); }
       else { this.model.play('Run', 0.18); this.model.setSpeedScale(hs / 4.8); }
     }
@@ -176,7 +199,36 @@ export class Player {
     this.model.update(dt);
   }
 
-  get headPos() { return this.pos.clone().add(new THREE.Vector3(0, 1.62, 0)); }
+  private tryEnterCover(): boolean {
+    let bestD = 1.45;
+    let bestNormal: THREE.Vector3 | null = null;
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2;
+      const dx = Math.sin(a), dz = Math.cos(a);
+      const ray = new RAPIER.Ray({ x: this.pos.x, y: this.pos.y + 0.9, z: this.pos.z }, { x: dx, y: 0, z: dz });
+      const hit = this.phys.world.castRayAndGetNormal(ray, 1.45, true, undefined, groups(0xffff, G_STATIC | G_CAR | G_PROP));
+      if (hit && hit.timeOfImpact < bestD) {
+        bestD = hit.timeOfImpact;
+        bestNormal = new THREE.Vector3(hit.normal.x, 0, hit.normal.z).normalize();
+      }
+    }
+    if (!bestNormal) return false;
+    this.inCover = true; this.coverPeeking = false; this.coverNormal.copy(bestNormal);
+    if (bestD > 0.55) {
+      const pull = Math.min(0.45, bestD - 0.5);
+      this.teleport(this.pos.clone().addScaledVector(bestNormal, -pull), Math.atan2(bestNormal.x, bestNormal.z));
+    }
+    return true;
+  }
+
+  /** True when crouched behind cover facing the incoming shooter. */
+  isProtectedFrom(shooterPos: THREE.Vector3): boolean {
+    if (!this.inCover || this.coverPeeking) return false;
+    const toShooter = shooterPos.clone().sub(this.pos).setY(0).normalize();
+    return toShooter.dot(this.coverNormal.clone().negate()) > 0.25;
+  }
+
+  get headPos() { return this.pos.clone().add(new THREE.Vector3(0, this.inCover && !this.coverPeeking ? 1.14 : 1.62, 0)); }
 }
 
 export function lerpAngle(a: number, b: number, t: number) {
@@ -191,4 +243,7 @@ export const OUTFITS: Outfit[] = [
   { id: 'navy', name: 'Navy chalk-stripe', price: 45, suit: 0x1b2333, detail: 0x14181f, shirt: 0xe8e4da, tie: 0x8a6a2a, hat: 0x1d1f26 },
   { id: 'camel', name: 'Camel overcoat & brown felt', price: 80, suit: 0x8a6a45, detail: 0x4a3524, shirt: 0xefe8d6, tie: 0x2c3b2a, hat: 0x5a4030 },
   { id: 'cream', name: 'Cream linen (summer)', price: 60, suit: 0xd8ccb0, detail: 0xb5a88c, shirt: 0xf6f2e8, tie: 0x7a1f1c, hat: 0xcbbf9e },
+  { id: 'overcoat', name: 'Winter wool overcoat', price: 95, suit: 0x242c33, detail: 0x14191e, shirt: 0xc8c2b6, tie: 0x6a201c, hat: 0x1c2026 },
+  { id: 'tuxedo', name: 'Alabaster dinner jacket', price: 140, suit: 0xf0ece0, detail: 0x141416, shirt: 0xffffff, tie: 0x111111, hat: 0x141416 },
+  { id: 'mechanic', name: 'Valli garage jacket', price: 35, suit: 0x3b4d3e, detail: 0x252e27, shirt: 0xd6d2c6, tie: 0x3b352c, hat: 0x2d382f },
 ];

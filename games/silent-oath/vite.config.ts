@@ -6,8 +6,16 @@ export default defineConfig({
     outDir: '../../site/play',
     emptyOutDir: true,
     target: 'es2020',
-    chunkSizeWarningLimit: 4000,
+    chunkSizeWarningLimit: 2500,
     assetsInlineLimit: 0,
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('node_modules/three')) return 'three';
+          if (id.includes('@dimforge/rapier3d-compat')) return 'rapier';
+        },
+      },
+    },
   },
   server: { host: true },
 });

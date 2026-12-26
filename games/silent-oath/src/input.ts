@@ -5,11 +5,11 @@ export type Device = 'kbm' | 'gamepad' | 'touch';
 export type PadStyle = 'xbox' | 'playstation' | 'generic';
 
 export type Button =
-  | 'jump' | 'sprint' | 'enter' | 'interact' | 'attack' | 'aim' | 'camera' | 'map' | 'pause'
-  | 'handbrake' | 'horn' | 'radio' | 'lookBack' | 'weapon'
-  | 'slot1' | 'slot2' | 'slot3' | 'slot4';
+  | 'jump' | 'sprint' | 'enter' | 'interact' | 'attack' | 'aim' | 'camera' | 'cover' | 'map' | 'pause'
+  | 'handbrake' | 'horn' | 'radio' | 'lookBack' | 'weapon' | 'jobs' | 'lights'
+  | 'slot1' | 'slot2' | 'slot3' | 'slot4' | 'slot5' | 'slot6';
 
-const BUTTONS: Button[] = ['jump', 'sprint', 'enter', 'interact', 'attack', 'aim', 'camera', 'map', 'pause', 'handbrake', 'horn', 'radio', 'lookBack', 'weapon', 'slot1', 'slot2', 'slot3', 'slot4'];
+const BUTTONS: Button[] = ['jump', 'sprint', 'enter', 'interact', 'attack', 'aim', 'camera', 'cover', 'map', 'pause', 'handbrake', 'horn', 'radio', 'lookBack', 'weapon', 'jobs', 'lights', 'slot1', 'slot2', 'slot3', 'slot4', 'slot5', 'slot6'];
 
 export class Input {
   device: Device = 'kbm';
@@ -20,6 +20,7 @@ export class Input {
   moveX = 0; moveY = 0; // -1..1, moveY + = forward
   lookX = 0; lookY = 0; // radians this frame
   throttle = 0; brake = 0; // 0..1
+  wheelDelta = 0;
   held: Record<Button, boolean> = Object.fromEntries(BUTTONS.map((b) => [b, false])) as Record<Button, boolean>;
   private pressedQ = new Set<Button>();
   private pressed = new Set<Button>();
@@ -86,7 +87,7 @@ export class Input {
     window.addEventListener('keyup', (e) => this.keys.delete(e.code));
     window.addEventListener('blur', () => { this.keys.clear(); this.mouseL = this.mouseR = false; });
   }
-  clearPressed() { this.pressedQ.clear(); this.pressed.clear(); }
+  clearPressed() { this.pressedQ.clear(); this.pressed.clear(); this.wheelDelta = 0; }
 
   private keyToButton(code: string): Button | null {
     switch (code) {
@@ -94,17 +95,22 @@ export class Input {
       case 'ShiftLeft': case 'ShiftRight': return 'sprint';
       case 'KeyF': return 'enter';
       case 'KeyE': return 'interact';
-      case 'KeyV': case 'KeyC': return 'camera';
+      case 'KeyV': return 'camera';
+      case 'KeyC': return 'cover';
       case 'KeyM': return 'map';
+      case 'KeyJ': return 'jobs';
+      case 'KeyB': return 'lights';
       case 'Escape': case 'KeyP': return 'pause';
       case 'KeyH': return 'horn';
-      case 'Period': return 'radio';
+      case 'Period': case 'KeyN': return 'radio';
       case 'KeyQ': return 'aim';
       case 'Tab': case 'KeyR': return 'weapon';
       case 'Digit1': return 'slot1';
       case 'Digit2': return 'slot2';
       case 'Digit3': return 'slot3';
       case 'Digit4': return 'slot4';
+      case 'Digit5': return 'slot5';
+      case 'Digit6': return 'slot6';
     }
     return null;
   }
@@ -120,6 +126,12 @@ export class Input {
       if (e.button === 1) this.pressedQ.add('lookBack');
     });
     window.addEventListener('mouseup', (e) => { if (e.button === 0) this.mouseL = false; if (e.button === 2) this.mouseR = false; });
+    window.addEventListener('wheel', (e) => {
+      if (this.enabled && Math.abs(e.deltaY) > 4) {
+        this.wheelDelta = Math.sign(e.deltaY);
+        this.pressedQ.add('weapon');
+      }
+    }, { passive: true });
     c.addEventListener('contextmenu', (e) => e.preventDefault());
     window.addEventListener('mousemove', (e) => {
       if (document.pointerLockElement === c) { this.mouseDX += e.movementX; this.mouseDY += e.movementY; }
@@ -237,7 +249,7 @@ export class Input {
       const curve = (x: number) => Math.sign(x) * x * x;
       lx += curve(glx) * this.stickSens * dt; ly += curve(gly) * this.stickSens * dt * 0.8;
       thr = Math.max(thr, v(7)); brk = Math.max(brk, v(6));
-      const map: [number, Button][] = [[0, 'sprint'], [2, 'jump'], [3, 'enter'], [1, 'interact'], [7, 'attack'], [6, 'aim'], [11, 'camera'], [8, 'map'], [9, 'pause'], [10, 'horn'], [15, 'radio'], [5, 'lookBack'], [4, 'weapon']];
+      const map: [number, Button][] = [[0, 'sprint'], [2, 'jump'], [3, 'enter'], [1, 'interact'], [7, 'attack'], [6, 'aim'], [11, 'camera'], [14, 'cover'], [8, 'map'], [9, 'pause'], [10, 'horn'], [15, 'radio'], [5, 'lookBack'], [4, 'weapon']];
       for (const [i, name] of map) {
         if (b[i]) held[name] = true;
         if (b[i] && !this.prevPad[i]) this.pressed.add(name);
@@ -270,17 +282,17 @@ export class Input {
 
   glyph(b: Button): string {
     if (this.device === 'touch') {
-      const t: Partial<Record<Button, string>> = { enter: 'ENTER', interact: 'USE', attack: 'PUNCH', jump: 'JUMP', horn: 'HORN', weapon: 'WPN' };
+      const t: Partial<Record<Button, string>> = { enter: 'ENTER', interact: 'USE', attack: 'PUNCH', jump: 'JUMP', horn: 'HORN', weapon: 'WPN', cover: 'COVER', jobs: 'JOBS', lights: 'LTS' };
       return t[b] || b.toUpperCase();
     }
     if (this.device === 'gamepad') {
       const ps = this.padStyle === 'playstation';
       const g: Partial<Record<Button, string>> = ps
-        ? { jump: '□', sprint: '✕', enter: '△', interact: '○', attack: 'R2', aim: 'L2', camera: 'R3', map: 'Share', pause: 'Options', handbrake: '✕', horn: 'L3', weapon: 'L1' }
-        : { jump: 'X', sprint: 'A', enter: 'Y', interact: 'B', attack: 'RT', aim: 'LT', camera: 'R3', map: 'View', pause: 'Menu', handbrake: 'A', horn: 'L3', weapon: 'LB' };
+        ? { jump: '□', sprint: '✕', enter: '△', interact: '○', attack: 'R2', aim: 'L2', camera: 'R3', cover: '←', map: 'Share', pause: 'Options', handbrake: '✕', horn: 'L3', weapon: 'L1' }
+        : { jump: 'X', sprint: 'A', enter: 'Y', interact: 'B', attack: 'RT', aim: 'LT', camera: 'R3', cover: '←', map: 'View', pause: 'Menu', handbrake: 'A', horn: 'L3', weapon: 'LB' };
       return g[b] || b;
     }
-    const kb: Partial<Record<Button, string>> = { jump: 'Space', sprint: 'Shift', enter: 'F', interact: 'E', attack: 'Left click', aim: 'Right click', camera: 'V', map: 'M', pause: 'Esc', handbrake: 'Space', horn: 'H', weapon: 'Tab / R' };
+    const kb: Partial<Record<Button, string>> = { jump: 'Space', sprint: 'Shift', enter: 'F', interact: 'E', attack: 'Left click', aim: 'Right click', camera: 'V', cover: 'C', map: 'M', pause: 'Esc', handbrake: 'Space', horn: 'H', weapon: 'Tab / R' };
     return kb[b] || b;
   }
 }

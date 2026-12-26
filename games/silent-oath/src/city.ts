@@ -20,6 +20,7 @@ import type { Physics } from './physics';
 import type { PropSpec } from './props';
 import { decorateCity } from './cityDetail';
 import { buildArchKit } from './archKit';
+import { expandWorld, type ExpandedWorldMeta } from './worldExpand';
 
 // Little Calabria, Porto Vero, 1954. A procedural district slice laid out on a street grid
 // with hand-placed landmarks. +x is east, +z is south (toward the harbor), y is up.
@@ -55,6 +56,7 @@ export interface CityData {
   water: THREE.Mesh;
   buildingRects: Rect[];
   interiors: InteriorSpec[];
+  expanded: ExpandedWorldMeta;
 }
 
 const xBlocks: [number, number][] = [[-150, -118.5], [-101.5, -48.5], [-31.5, 21.5], [38.5, 91.5], [108.5, 150]];
@@ -148,9 +150,7 @@ export function buildCity(phys: Physics, quality: number): CityData {
   // bollards and chains along the quay
   const bollards: THREE.Vector3[] = [];
   for (let x = WORLD.x0 + 4; x < WORLD.x1; x += 7) if (x < pierX0 - 1 || x > pierX1 + 1) bollards.push(new THREE.Vector3(x, 0, quayZ1 - 0.9));
-  // world boundary walls
-  phys.addStaticBox(WORLD.x0 - 1, 10, 0, 1, 20, 200); phys.addStaticBox(WORLD.x1 + 1, 10, 0, 1, 20, 200);
-  phys.addStaticBox(0, 10, WORLD.z0 - 1, 200, 20, 1);
+  // world boundary walls moved outward by expandWorld() so Garment Mile, Civic Hall, Marina & Harbor Island are open!
 
   // Pier 9: timber deck on piles
   const deckY = 0.35;
@@ -360,10 +360,10 @@ export function buildCity(phys: Physics, quality: number): CityData {
     }
     // ground floor: shopfront or residential door + windows
     if (l.shop && l.special !== 'garage' && l.special !== 'chop') {
-      const paintC = new THREE.Color(R.pick(PAINT));
-      if (l.special === 'bakery') paintC.setHex(0x3a2418);
-      if (l.special === 'tailor') paintC.setHex(0x1c2433);
-      if (l.special === 'club') paintC.setHex(0x3a0f12);
+      const paintC = new THREE.Color(R.pick([0x435847, 0x623b2c, 0x354760, 0x5c4f3b, 0x732d28, 0x3b4d38]));
+      if (l.special === 'bakery') paintC.setHex(0x6e4228);
+      if (l.special === 'tailor') paintC.setHex(0x2f4362);
+      if (l.special === 'club') paintC.setHex(0x6e2024);
       const sw = Math.min(width - 1.0, 9);
       if (l.interior) {
         // shopfront panel split around the walk-in doorway (0.75 m either side of centre)
@@ -555,7 +555,7 @@ export function buildCity(phys: Physics, quality: number): CityData {
   awningTex.wrapS = awningTex.wrapT = THREE.RepeatWrapping; awningTex.repeat.set(1.2, 1);
   const awnMat = plain(0xffffff, 0.9, 0, { map: awningTex, vertexColors: true, side: THREE.DoubleSide });
   add(B.awning, awnMat);
-  const shopGlassMat = new THREE.MeshStandardNodeMaterial({ color: 0x1a1c1f, roughness: 0.06, metalness: 0.2, emissive: new THREE.Color(0xffb766), emissiveIntensity: 0 });
+  const shopGlassMat = new THREE.MeshStandardNodeMaterial({ color: 0x3a4d58, roughness: 0.06, metalness: 0.45, transparent: true, opacity: 0.42, emissive: new THREE.Color(0xffb766), emissiveIntensity: 0 });
   patchWeather(shopGlassMat, { snow: false });
   add(B.shopGlass, shopGlassMat, false);
 
@@ -758,13 +758,13 @@ export function buildCity(phys: Physics, quality: number): CityData {
     const nW = normalize(vec3(g.x.negate().mul(fade), 1.0, g.y.negate().mul(fade)));
     return normalize(cameraViewMatrix.mul(vec4(nW, 0.0)).xyz);
   })();
-  const water = new THREE.Mesh(new THREE.PlaneGeometry(900, 500, 1, 1), waterMat);
-  water.rotation.x = -Math.PI / 2; water.position.set(0, -1.4, quayZ1 + 250); water.receiveShadow = true;
+  const water = new THREE.Mesh(new THREE.PlaneGeometry(3600, 2400, 1, 1), waterMat);
+  water.rotation.x = -Math.PI / 2; water.position.set(0, -1.4, quayZ1 + 900); water.receiveShadow = true;
   group.add(water);
-  mapRects.push({ kind: 'water', x0: WORLD.x0 - 50, x1: WORLD.x1 + 50, z0: quayZ1, z1: quayZ1 + 120 });
-  // distant breakwater/skyline silhouettes across the harbor
+  mapRects.push({ kind: 'water', x0: -340, x1: 340, z0: quayZ1, z1: 450 });
+  // distant breakwater/skyline silhouettes across the open harbor bay (behind Harbor Island!)
   const sky = new Batch(8);
-  for (let i = 0; i < 26; i++) { const x = -420 + i * 34 + R.range(-6, 6); const h = R.range(14, 60); sky.aabb(x, -1, 330, x + R.range(16, 30), h, 350, new THREE.Color(0.4, 0.42, 0.45), 'ny'); }
+  for (let i = 0; i < 34; i++) { const x = -600 + i * 38 + R.range(-6, 6); const h = R.range(16, 68); sky.aabb(x, -1, 590, x + R.range(18, 34), h, 620, new THREE.Color(0.4, 0.42, 0.45), 'ny'); }
   const skyM = new THREE.Mesh(sky.build(), new THREE.MeshStandardMaterial({ color: 0x5b6168, roughness: 1, vertexColors: true }));
   group.add(skyM);
 
@@ -799,9 +799,12 @@ export function buildCity(phys: Physics, quality: number): CityData {
   }
 
   const lampAlive = new Array(lamps.length).fill(true);
-  const city: CityData = { group, pois, parkSpots, lamps, lampAlive, propSpecs, sidewalkLoops, trafficLoops, mapRects, litWindowMat, shopGlassMat, lampGlassMat, roseMat, neonMats, water, buildingRects, interiors };
+  const city: CityData = { group, pois, parkSpots, lamps, lampAlive, propSpecs, sidewalkLoops, trafficLoops, mapRects, litWindowMat, shopGlassMat, lampGlassMat, roseMat, neonMats, water, buildingRects, interiors, expanded: null as any };
   decorateCity(city, quality);
   buildArchKit(city, lots, quality);
+  city.expanded = expandWorld(city, phys, quality);
+  // Keep lampAlive sized to include expanded park/avenue lamps
+  while (city.lampAlive.length < city.lamps.length) city.lampAlive.push(true);
   return city;
 }
 

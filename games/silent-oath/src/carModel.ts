@@ -135,6 +135,7 @@ export interface CarModel {
   body: THREE.Mesh;
   paint: THREE.MeshStandardNodeMaterial;
   glassMat: THREE.MeshPhysicalNodeMaterial;
+  glassOpacity: { value: number };
   wheels: THREE.Object3D[];
   steering: THREE.Object3D;
   doorL: THREE.Group;
@@ -228,6 +229,7 @@ export function buildCar(type: CarType, color: number, quality: number, second?:
   const sec2 = second ?? (type === 'patrol' ? 0xf1efe8 : SECOND_TONES[Math.floor(Math.abs(Math.sin(color * 7.13)) * SECOND_TONES.length)]);
   let body: THREE.Mesh | null = null;
   let paint: THREE.MeshStandardNodeMaterial | null = null;
+  const glassOp = uniform(0.44);
   const glassMat = new THREE.MeshPhysicalNodeMaterial({
     color: 0x1d2c32,
     roughness: 0.04,
@@ -238,6 +240,7 @@ export function buildCar(type: CarType, color: number, quality: number, second?:
     depthWrite: false,
     side: THREE.DoubleSide,
   });
+  glassMat.opacityNode = glassOp;
   patchWeather(glassMat, { snow: false });
   probeMaterials.add(glassMat);
 
@@ -361,7 +364,7 @@ export function buildCar(type: CarType, color: number, quality: number, second?:
 
   const basePositions = new Float32Array((b.geometry.getAttribute('position') as THREE.BufferAttribute).array);
   return {
-    group: g, body: b, paint: pm, glassMat, wheels, steering, doorL, doorR, trunk, cockpit, cabin: sl.cabin,
+    group: g, body: b, paint: pm, glassMat, glassOpacity: glassOp, wheels, steering, doorL, doorR, trunk, cockpit, cabin: sl.cabin,
     headMat, tailMat, beamL, beamR, beacon,
     hoodPoint: new THREE.Vector3(0, ly + 0.25, mx[2] - 0.7), basePositions,
     exhaust: new THREE.Vector3(-lx + 0.1, 0.25, mn[2] - 0.05),

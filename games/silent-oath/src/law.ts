@@ -149,22 +149,25 @@ export class Law {
     const chase = this.searching ? this.lastSeen : target;
     // squad cars
     const tvel = inCar ? new THREE.Vector3().copy(g.car!.body.linvel() as any) : g.player.vel.clone();
-    for (const c of [...this.cars]) {
+    for (let ci = 0; ci < this.cars.length; ci++) {
+      const c = this.cars[ci];
       const v = c.v;
-      if (v.exploded || v.engine <= 0) { this.cars.splice(this.cars.indexOf(c), 1); continue; }
+      if (v.exploded || v.engine <= 0) { this.cars.splice(ci, 1); ci--; continue; }
       v.sirenOn = true; v.driver = 'ai';
       const d = v.pos.distanceTo(target);
       if (!inCar && d < 14 && Math.abs(v.speed) < 3) {
-        // officers bail out and chase on foot
         c.dropT += dt; v.controls.throttle = 0; v.controls.brake = 1;
         if (c.dropT > 0.8 && !this.cops.some((k) => k.car === v)) { this.spawnCop(v.doorPos(1), v); if (this.stars >= 2) this.spawnCop(v.doorPos(-1), v); }
-      } else drivePursuit(v, chase, this.searching ? new THREE.Vector3() : tvel, dt, c.stuck);
-      if (d > 230) { v.dispose(g.scene); g.vehicles.splice(g.vehicles.indexOf(v), 1); this.cars.splice(this.cars.indexOf(c), 1); }
+      } else drivePursuit(v, chase, this.searching ? new THREE.Vector3() : tvel, dt, c.stuck, ci);
+      if (d > 230) { v.dispose(g.scene); g.vehicles.splice(g.vehicles.indexOf(v), 1); this.cars.splice(ci, 1); ci--; }
     }
     // foot cops
     for (const c of [...this.cops]) {
       const n = c.npc;
       if (n.mode === 'down') { if (n.downT > 25) { n.dispose(g.scene); g.story.splice(g.story.indexOf(n), 1); this.cops.splice(this.cops.indexOf(c), 1); } continue; }
+      // Equip visible firearm at 3+ stars (shotgun at 4+)
+      const wantGun = this.stars >= 4 ? 'shotgun' : this.stars >= 3 ? 'revolver' : 'none';
+      if (n.armed !== wantGun) n.equip(wantGun);
       if (inCar) { n.mode = 'goto'; n.target = target.clone(); n.walkSpeed = 4; }
       else if (this.searching) { n.mode = 'goto'; n.target = this.lastSeen.clone(); n.walkSpeed = 3.2; }
       else n.mode = 'fight';
@@ -172,10 +175,19 @@ export class Law {
       c.shootCd -= dt;
       const d = n.pos.distanceTo(target);
       if (this.stars >= 3 && !this.searching && d > 5 && d < 28 && c.shootCd <= 0) {
-        c.shootCd = 1.6 + Math.random() * 1.8;
-        g.audio.gunshot(d);
-        g.muzzle(n.pos.clone().add(new THREE.Vector3(0, 1.35, 0)));
-        if (Math.random() < 0.3 - d * 0.006) { if (inCar) g.car!.applyDamage(4); else g.player.damage(9); g.cam.addShake(0.25); }
+        const w = wantGun === 'shotgun' ? 'shotgun' : 'revolver';
+        c.shootCd = w === 'shotgun' ? 2.1 + Math.random() * 1.4 : 1.5 + Math.random() * 1.6;
+        g.audio.gunshot(d, w);
+        const muz = n.model.muzzleWorldPos(n.pos.clone().add(new THREE.Vector3(0, 1.35, 0)));
+        const hitPt = target.clone().add(new THREE.Vector3((Math.random() - 0.5) * 0.5, 1.25, (Math.random() - 0.5) * 0.5));
+        g.muzzle(muz, hitPt);
+        const covered = !inCar && g.player.isProtectedFrom(n.pos);
+        if (covered && Math.random() < 0.88) {
+          g.fire.emit(hitPt, new THREE.Vector3((Math.random() - 0.5) * 2.5, 1.4, (Math.random() - 0.5) * 2.5), 0.2, 0.08, -0.1, 0xffd27a, 0.9);
+        } else if (Math.random() < (w === 'shotgun' ? 0.36 : 0.3) - d * 0.006) {
+          if (inCar) g.car!.applyDamage(w === 'shotgun' ? 8 : 4); else g.player.damage(w === 'shotgun' ? 14 : 9);
+          g.cam.addShake(w === 'shotgun' ? 0.38 : 0.25);
+        }
       }
       if (d > 140) { n.dispose(g.scene); g.story.splice(g.story.indexOf(n), 1); this.cops.splice(this.cops.indexOf(c), 1); }
     }

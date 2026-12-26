@@ -72,8 +72,8 @@ export class CameraRig {
     this.blend += (target - this.blend) * Math.min(1, dt / 0.12);
     if (Math.abs(this.blend - target) < 0.01) this.blend = target;
     const carYaw = new THREE.Euler().setFromQuaternion(carQuat, 'YXZ').y;
-    if (Math.abs(lookX) + Math.abs(lookY) > 0.0005) { this.carLookT = 1.6; this.carYawOff -= lookX; this.pitch -= lookY; }
-    else { this.carLookT -= dt; if (this.carLookT <= 0) { this.carYawOff *= Math.max(0, 1 - dt * 3.2); this.pitch += (-0.09 - this.pitch) * Math.min(1, dt * 2.4); } }
+    if (Math.abs(lookX) + Math.abs(lookY) > 0.0005) { this.carLookT = 2.0; this.carYawOff -= lookX; this.pitch -= lookY; }
+    else { this.carLookT -= dt; if (this.carLookT <= 0) { this.carYawOff *= Math.max(0, 1 - dt * 2.2); this.pitch += (-0.09 - this.pitch) * Math.min(1, dt * 1.9); } }
     this.carYawOff = THREE.MathUtils.clamp(this.carYawOff, -2.5, 2.5);
     this.pitch = THREE.MathUtils.clamp(this.pitch, -0.75, 0.65);
     const yaw = carYaw + Math.PI + this.carYawOff + (lookBack ? Math.PI : 0);
@@ -92,21 +92,22 @@ export class CameraRig {
     ).applyQuaternion(carQuat);
     const fpLook = fpPos.clone().add(localDir.multiplyScalar(6));
 
-    // TP chase: weighty GTA-style dynamic follow that pulls back and widens FOV at speed
-    const pull = 1 + Math.min(1, Math.abs(speed) / 28) * 0.16;
-    const pivot = carPos.clone().add(new THREE.Vector3(0, 1.45, 0));
-    let tpTarget = pivot.clone().addScaledVector(fwd, -5.9 * pull).add(new THREE.Vector3(0, 0.52, 0));
+    // TP chase: weighty dynamic follow that pulls back, looks slightly ahead & widens FOV at speed
+    const pull = 1 + Math.min(1, Math.abs(speed) / 28) * 0.18;
+    const aheadLead = Math.min(1.8, Math.max(0, speed * 0.07));
+    const pivot = carPos.clone().add(new THREE.Vector3(0, 1.48, 0)).addScaledVector(fwd, aheadLead);
+    let tpTarget = pivot.clone().addScaledVector(fwd, -6.0 * pull).add(new THREE.Vector3(0, 0.56, 0));
     tpTarget = this.collideBody(pivot, tpTarget, exclude);
     if (!this.tpSmoothInit || this.tpSmoothPos.distanceToSquared(tpTarget) > 40) {
       this.tpSmoothPos.copy(tpTarget); this.tpSmoothInit = true;
     } else {
-      this.tpSmoothPos.lerp(tpTarget, Math.min(1, dt * 11));
+      this.tpSmoothPos.lerp(tpTarget, Math.min(1, dt * 10));
     }
     this.pos.lerpVectors(fpPos, this.tpSmoothPos, this.blend);
     this.camera.position.copy(this.pos);
-    const look = new THREE.Vector3().lerpVectors(fpLook, pivot.clone().add(new THREE.Vector3(0, 0.12, 0)).addScaledVector(fwd, 4.5), this.blend);
+    const look = new THREE.Vector3().lerpVectors(fpLook, pivot.clone().add(new THREE.Vector3(0, 0.14, 0)).addScaledVector(fwd, 5.2), this.blend);
     this.camera.lookAt(look);
-    this.camera.fov = THREE.MathUtils.lerp(this.fovFP + 4, this.fovTP, this.blend) + Math.min(10, Math.abs(speed) * 0.25);
+    this.camera.fov = THREE.MathUtils.lerp(this.fovFP + 4, this.fovTP, this.blend) + Math.min(11, Math.abs(speed) * 0.26);
     this.applyShake(dt);
     this.camera.updateProjectionMatrix();
   }

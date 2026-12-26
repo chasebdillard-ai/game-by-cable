@@ -51,7 +51,7 @@ kbd{display:inline-block;min-width:22px;padding:1px 6px;border-radius:5px;backgr
 #hud-stars .off{color:rgba(255,255,255,.18)}
 #hud-stars.flash{animation:blink .6s steps(2) infinite}
 @keyframes blink{50%{opacity:.35}}
-#hud-clock{font-size:13px;color:#d8d0c0;letter-spacing:.06em}
+#hud-clock{font-size:12px;color:#ede6d8;letter-spacing:.06em;background:rgba(12,12,14,.58);border:1px solid rgba(217,180,106,.22);border-radius:6px;padding:2px 8px;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
 #hud-weapon{margin-top:6px;background:rgba(12,12,14,.65);border:1px solid rgba(217,180,106,.32);border-radius:8px;padding:5px 10px;font-size:12px;letter-spacing:.06em;color:#f3ede2;display:inline-flex;align-items:center;gap:8px;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
 #hud-weapon:empty{display:none}
 #hud-weapon .wname{font-family:Georgia,serif;color:var(--amber);font-size:13px;font-weight:700}
@@ -59,6 +59,7 @@ kbd{display:inline-block;min-width:22px;padding:1px 6px;border-radius:5px;backgr
 #hud-weapon .wslots i{font-style:normal;display:inline-block;width:16px;height:16px;line-height:16px;text-align:center;border-radius:4px;font-size:10px;background:rgba(255,255,255,.08);color:rgba(255,255,255,.32)}
 #hud-weapon .wslots i.have{color:#d8d0c0;background:rgba(255,255,255,.14)}
 #hud-weapon .wslots i.on{color:#111;background:var(--amber);font-weight:800}
+#hud-cover{margin-top:4px;background:rgba(28,38,24,.78);border:1px solid rgba(127,191,95,.55);color:#cde8b9;border-radius:6px;padding:3px 9px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
 #hud-mapwrap{position:absolute;left:calc(16px + var(--sal));bottom:calc(16px + var(--sab));width:170px}
 #minimap{width:170px;height:170px;border-radius:50%;border:2px solid rgba(217,180,106,.65);background:#1b1c1e;box-shadow:0 6px 22px rgba(0,0,0,.65)}
 #hud-health,#hud-stamina{height:6px;background:rgba(0,0,0,.65);border-radius:3px;margin-top:6px;overflow:hidden;border:1px solid rgba(255,255,255,.08)}
@@ -93,7 +94,7 @@ kbd{display:inline-block;min-width:22px;padding:1px 6px;border-radius:5px;backgr
 #t-top button{width:48px!important;height:44px!important;border-radius:10px!important;font-size:11px!important}
 .t-cluster{position:absolute;right:calc(14px + var(--sar));bottom:calc(14px + var(--sab));width:230px;height:220px;pointer-events:none}
 .t-cluster button{position:absolute!important}
-#t-foot .big{right:0;bottom:0}#t-foot [data-a=jump]{right:96px;bottom:4px}#t-foot [data-a=sprint]{right:6px;bottom:96px}#t-foot [data-a=aim]{right:84px;bottom:78px}#t-foot .enter{right:150px;bottom:110px}
+#t-foot .big{right:0;bottom:0}#t-foot [data-a=jump]{right:96px;bottom:4px}#t-foot [data-a=sprint]{right:6px;bottom:96px}#t-foot [data-a=aim]{right:84px;bottom:78px}#t-foot [data-a=cover]{right:164px;bottom:48px;width:48px;height:48px;font-size:10px}#t-foot [data-a=weapon]{right:6px;bottom:164px;width:48px;height:48px;font-size:10px}#t-foot .enter{right:150px;bottom:110px}
 #t-car .big{right:0;bottom:0}#t-car .mid{right:96px;bottom:0}#t-car [data-a=handbrake]{right:6px;bottom:96px}#t-car [data-a=horn]{right:78px;bottom:84px}#t-car .enter{right:150px;bottom:130px}
 #t-use{position:absolute!important;right:calc(250px + var(--sar));bottom:calc(30px + var(--sab));width:70px!important;height:70px!important;background:rgba(217,180,106,.5)!important}
 body.touch #hud-mapwrap{left:auto;right:calc(16px + var(--sar));top:calc(110px + var(--sat));bottom:auto;width:110px}
@@ -124,7 +125,7 @@ body.touch #hud-prompt{bottom:calc(34% + var(--sab))}
 #cutscene-bars.on #cutscene-skip{opacity:.82}
 #cutscene-skip:hover{opacity:1;background:rgba(217,180,106,.2);color:#fff}
 #cutscene-skip kbd{margin-left:5px;font-size:11px;padding:1px 5px}
-body.in-cutscene #hud>*:not(#hud-dialog):not(#hud-banner):not(#hud-flash){opacity:0!important;transition:opacity .3s}
+body.in-cutscene #hud>*:not(#hud-dialog):not(#hud-banner):not(#hud-flash){opacity:0!important;visibility:hidden!important;transition:none!important}
 body.in-cutscene #touch{opacity:0!important;pointer-events:none!important}
 body.in-cutscene #hud-dialog{z-index:16;bottom:calc(12.2vh + var(--sab));background:rgba(8,8,10,.78);border:1px solid rgba(217,180,106,.24);box-shadow:0 8px 28px rgba(0,0,0,.65);font-size:17px}
 

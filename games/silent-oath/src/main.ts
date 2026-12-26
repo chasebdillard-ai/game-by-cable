@@ -131,28 +131,31 @@ function renderControls() {
   const dev = game.input.device; const ps = game.input.padStyle === 'playstation';
   const g = (x: string, p: string) => (ps ? p : x);
   const rows: [string, string, string, string][] = [
-    ['Move / steer', 'W A S D', 'Left stick', 'Left joystick'],
+    ['Move / steer / swim / boat', 'W A S D', 'Left stick', 'Left joystick'],
     ['Look / camera orbit', 'Mouse', 'Right stick', 'Drag on the right side'],
-    ['Sprint', 'Shift (hold)', g('A', '✕') + ' (hold)', 'RUN, or push the stick to the edge'],
+    ['Sprint / swim faster', 'Shift (hold)', g('A', '✕') + ' (hold)', 'RUN, or push the stick to the edge'],
     ['Jump', 'Space', g('X', '□'), 'JUMP'],
     ['Punch / fire weapon', 'Left click', g('RT', 'R2'), 'PUNCH'],
-    ['Block / aim .38 revolver', 'Right click or Q', g('LT', 'L2'), 'AIM'],
-    ['Switch weapons', '1–4, Tab, or R', g('LB', 'L1'), 'WPN'],
-    ['Open door / enter / exit / carjack', 'F', g('Y', '△'), 'ENTER / EXIT'],
-    ['Use (trunk stash, gas, shops, missions)', 'E', g('B', '○'), 'USE (appears when available)'],
+    ['Block / aim firearm (peek in cover)', 'Right click or Q', g('LT', 'L2'), 'AIM'],
+    ['Take cover / crouch', 'C', 'D-pad ←', 'COVER'],
+    ['Switch weapons', '1–6, Wheel, Tab, or R', g('LB', 'L1'), 'WPN'],
+    ['Board car / bus / streetcar / boat', 'F', g('Y', '△'), 'ENTER / EXIT'],
+    ['Use (trunk, snow, gas, shops, venues)', 'E', g('B', '○'), 'USE (appears when available)'],
+    ['Side jobs & harbor gigs', 'J', '—', '—'],
     ['Throttle / brake & reverse', 'W / S', g('RT / LT', 'R2 / L2'), 'GAS / BRAKE'],
     ['Handbrake', 'Space', g('A', '✕'), 'HAND'],
-    ['Horn', 'H', 'L3', 'HORN'],
-    ['Cycle AM radio stations / off', '.', 'D-pad right', '—'],
+    ['Horn / boat foghorn', 'H', 'L3', 'HORN'],
+    ['Headlights toggle', 'B', '—', '—'],
+    ['Cycle AM radio stations / off', 'N or .', 'D-pad right', '—'],
     ['First-person cockpit / third-person', 'V', 'R3', 'CAM'],
     ['Skip cutscene', 'Space or Enter', g('A', '✕'), 'Skip button'],
-    ['Map', 'M', g('View', 'Share'), 'MAP'],
+    ['Map (full Porto Vero)', 'M', g('View', 'Share'), 'MAP'],
     ['Pause', 'Esc or P', g('Menu', 'Options'), 'II'],
   ];
   const col = dev === 'gamepad' ? 2 : dev === 'touch' ? 3 : 1;
   b.innerHTML = `<p class="small">Showing ${dev === 'gamepad' ? (ps ? 'PlayStation' : 'Xbox / standard') + ' controller' : dev === 'touch' ? 'touch' : 'keyboard and mouse'} controls. Prompts switch to whatever you last touched.</p>
   <table class="ctable"><tr><th>Action</th><th>${dev === 'gamepad' ? 'Controller' : dev === 'touch' ? 'Touch' : 'Keyboard / mouse'}</th></tr>${rows.map((r) => `<tr><td>${r[0]}</td><td><kbd>${r[col]}</kbd></td></tr>`).join('')}</table>
-  <p class="small">Tips: stand behind any car and press Use to pop the trunk and stash hot weapons or gear. Press V inside a car for full 1950s first-person cockpit view. Cars burn gas — fill up at Halo Gasoline. Street poles, hydrants, and street props shear away cleanly on impact.</p>`;
+  <p class="small">Tips: ride Electric Streetcars around the city, commandeer City Buses, or walk down the East Marina slipway and Cove Beach to swim and pilot boats out to Harbor Island. Press J anytime for Taxi, Fishing, Boxing, Race, and odd jobs.</p>`;
 }
 
 // ---------- shops & map ----------

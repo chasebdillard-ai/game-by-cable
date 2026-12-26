@@ -187,7 +187,7 @@ export function sliceCarTemplate(
   const dashZ = windZ - 0.04;
   const seatZ = windZ - (isTruckOrVan ? 0.68 : 0.78);
   const seatX = Math.min(0.36, cabinHalfW * 0.46);
-  const seatY = THREE.MathUtils.lerp(frontWindMinY, frontWindMaxY, isOpenTop ? 0.58 : 0.50);
+  const seatY = THREE.MathUtils.lerp(frontWindMinY, frontWindMaxY, isOpenTop ? 0.60 : 0.56);
 
   const doorZFront = Math.min(wheelZ - wheelR * 1.02, windZ + 0.24);
   const doorZRear = Math.max(wheelZr + wheelR * 0.82, seatZ - 0.54);
@@ -228,21 +228,32 @@ export function sliceCarTemplate(
   const zero = new THREE.Vector3();
   const offsets = [zero, doorHingeL, doorHingeR, trunkHinge];
 
-  // Bucket 0 = static body, 1 = left (+x driver) door, 2 = right (-x pass) door, 3 = trunk lid, -1 = hollowed cabin wall
+  // Bucket 0 = static body, 1 = left (+x driver) door, 2 = right (-x pass) door, 3 = trunk lid, -1 = hollowed cabin wall/deck
   const doorInnerX = halfW * 0.68;
   const doorMinY = Math.max(0.28, wheelR * 0.88);
   const doorMaxY = roofY - 0.04;
 
   const classifyBody = (cx: number, cy: number, cz: number, sx: number, sy: number, sz: number): number => {
-    // Hollow out opaque inner-shell body triangles sitting inside the greenhouse/windshield cavity
-    // so looking out through the glass from the first-person cockpit is 100% crystal-clear!
+    // Hollow out opaque inner-shell body & cowl/deck triangles sitting inside the cockpit box
+    // (between floorY and roofY, rearZ and windZ) so gauges, wheel & windshield are 100% unobstructed.
     if (
-      Math.abs(cx) < cabinHalfW * 0.92
-      && cy > frontWindMinY + 0.015
-      && cy < frontWindMaxY + 0.04
-      && cz > rearZ + 0.06
-      && cz < windZ + 0.42
-      && sy < 0.75
+      Math.abs(cx) < cabinHalfW * 0.96
+      && cy > floorY + 0.08
+      && cy < roofY - 0.07
+      && cz > rearZ + 0.05
+      && cz < windZ + 0.04
+      && sy < 0.62
+    ) {
+      return -1;
+    }
+    // Also remove any thin horizontal upper-cowl shelf protruding behind the windshield base into the dash area
+    if (
+      Math.abs(cx) < cabinHalfW * 0.98
+      && cy > frontWindMinY - 0.24
+      && cy < frontWindMaxY + 0.02
+      && cz > seatZ - 0.35
+      && cz < windZ + 0.08
+      && sy < 0.26
     ) {
       return -1;
     }
@@ -329,7 +340,7 @@ export function buildCarCockpit(
   const cuffMat = IM('fpCuff', () => new THREE.MeshStandardMaterial({ color: 0xe3dfd4, roughness: 0.75, metalness: 0.0 }));
 
   const W = cabin.halfW * 2;
-  const dashY = cabin.sillY + 0.01;
+  const dashY = cabin.sillY + 0.045;
   const dashZ = cabin.dashZ;
   const flY = cabin.floorY;
 
@@ -391,7 +402,7 @@ export function buildCarCockpit(
     metalness: 0.1,
   });
   const gaugePanel = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 0.145), gaugeMat);
-  gaugePanel.position.set(cabin.seatX, dashY - 0.095, dashZ - 0.106);
+  gaugePanel.position.set(cabin.seatX, dashY - 0.032, dashZ - 0.106);
   gaugePanel.rotation.y = Math.PI;
   dashGroup.add(gaugePanel);
 
@@ -399,11 +410,11 @@ export function buildCarCockpit(
   const bezelGeo = new THREE.TorusGeometry(0.058, 0.006, 8, 20);
   const smBezelGeo = new THREE.TorusGeometry(0.041, 0.005, 8, 16);
   const centerBez = new THREE.Mesh(bezelGeo, chrome);
-  centerBez.position.set(cabin.seatX, dashY - 0.095, dashZ - 0.109);
+  centerBez.position.set(cabin.seatX, dashY - 0.032, dashZ - 0.109);
   const leftBez = new THREE.Mesh(smBezelGeo, chrome);
-  leftBez.position.set(cabin.seatX + 0.145, dashY - 0.098, dashZ - 0.109);
+  leftBez.position.set(cabin.seatX + 0.145, dashY - 0.035, dashZ - 0.109);
   const rightBez = new THREE.Mesh(smBezelGeo, chrome);
-  rightBez.position.set(cabin.seatX - 0.145, dashY - 0.098, dashZ - 0.109);
+  rightBez.position.set(cabin.seatX - 0.145, dashY - 0.035, dashZ - 0.109);
   dashGroup.add(centerBez, leftBez, rightBez);
 
   // ---------- 4. Center 1950s AM Radio, Speaker Grille, Ashtray & Glovebox ----------
@@ -493,29 +504,46 @@ export function buildCarCockpit(
     wheelPivot.add(sp);
   }
 
-  // First-person Renzo forearms & hands gripping the steering wheel at 10-and-2!
+  // First-person Renzo forearms & sculpted hands gripping the steering wheel at 10-and-2!
   const fpHands = new THREE.Group();
   fpHands.visible = false;
+  const knuckleMat = IM('fpKnuckle', () => new THREE.MeshStandardMaterial({ color: 0xb98b6c, roughness: 0.65, metalness: 0.0 }));
   for (const side of [-1, 1]) {
-    const handAngle = side > 0 ? Math.PI * 0.18 : Math.PI * 0.82;
+    const handAngle = side > 0 ? Math.PI * 0.16 : Math.PI * 0.84;
     const hx = Math.cos(handAngle) * rimR;
     const hy = Math.sin(handAngle) * rimR;
     const hGroup = new THREE.Group();
-    hGroup.position.set(hx, hy, -0.015);
-    // Gripping hand + curled fingers
-    const palm = new THREE.Mesh(new THREE.BoxGeometry(0.068, 0.052, 0.056), skinMat);
-    const thumb = new THREE.Mesh(new THREE.CapsuleGeometry(0.012, 0.026, 4, 6), skinMat);
-    thumb.position.set(-side * 0.028, -0.008, -0.015);
-    thumb.rotation.z = side * 0.55;
-    // White shirt cuff + charcoal wool suit forearm angling toward driver's shoulders
-    const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.036, 0.042, 10), cuffMat);
+    hGroup.position.set(hx, hy, -0.012);
+    hGroup.rotation.z = side * -0.45;
+    // Rounded sculpted palm wrapping over the outside of the rim
+    const palm = new THREE.Mesh(new THREE.SphereGeometry(0.036, 12, 10), skinMat);
+    palm.scale.set(1.05, 0.78, 1.18);
+    palm.position.set(side * 0.010, 0.005, -0.018);
+    // 4 individually wrapped capsule fingers curving over the rim top
+    for (let f = 0; f < 4; f++) {
+      const fx = -0.022 + f * 0.0145;
+      const flen = f === 1 || f === 2 ? 0.032 : 0.026;
+      const finger = new THREE.Mesh(new THREE.CapsuleGeometry(0.0072, flen, 4, 6), f % 2 === 0 ? skinMat : knuckleMat);
+      finger.position.set(fx * side + side * 0.004, 0.021 - f * 0.001, 0.012);
+      finger.rotation.x = Math.PI * 0.42;
+      hGroup.add(finger);
+    }
+    // Articulated opposable thumb tucked cleanly behind rim
+    const thumb = new THREE.Mesh(new THREE.CapsuleGeometry(0.009, 0.026, 4, 6), skinMat);
+    thumb.position.set(-side * 0.024, -0.006, -0.010);
+    thumb.rotation.set(0.3, 0, side * 0.85);
+    // Tapered wrist + crisp white shirt cuff + charcoal wool suit forearm angling toward shoulders
+    const wrist = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.029, 0.045, 10), skinMat);
+    wrist.rotation.x = Math.PI / 2;
+    wrist.position.set(side * 0.016, -0.012, -0.046);
+    const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.038, 0.042, 12), cuffMat);
     cuff.rotation.x = Math.PI / 2;
-    cuff.position.set(side * 0.025, -0.03, -0.055);
-    const forearm = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.05, 0.34, 10), sleeveMat);
-    forearm.rotation.x = Math.PI / 2 + 0.22;
-    forearm.rotation.z = -side * 0.25;
-    forearm.position.set(side * 0.065, -0.09, -0.22);
-    hGroup.add(palm, thumb, cuff, forearm);
+    cuff.position.set(side * 0.022, -0.020, -0.072);
+    const forearm = new THREE.Mesh(new THREE.CylinderGeometry(0.037, 0.054, 0.36, 12), sleeveMat);
+    forearm.rotation.x = Math.PI / 2 + 0.16;
+    forearm.rotation.z = -side * 0.14;
+    forearm.position.set(side * 0.042, -0.056, -0.235);
+    hGroup.add(palm, thumb, wrist, cuff, forearm);
     fpHands.add(hGroup);
   }
   wheelPivot.add(fpHands);
@@ -802,6 +830,31 @@ export function buildCarCockpit(
       sh.rotation.y = -0.15;
       sh.position.set(0, 0.03, -0.14);
       trunkProps.add(sh);
+    }
+    if ((items.shotgun || 0) > 0) {
+      const sg = new THREE.Group();
+      addBox(sg, 0.24, 0.05, 0.036, walnut, -0.26, 0.02, 0, 0, 0, -0.14); // stock
+      addBox(sg, 0.16, 0.055, 0.04, steel, -0.06, 0.032, 0); // receiver
+      addBox(sg, 0.48, 0.022, 0.022, steel, 0.24, 0.048, 0); // barrel
+      addBox(sg, 0.36, 0.02, 0.02, steel, 0.18, 0.026, 0); // mag tube
+      addBox(sg, 0.14, 0.034, 0.034, walnut, 0.18, 0.022, 0); // pump forend
+      sg.position.set(-0.02, 0.03, 0.02);
+      sg.rotation.set(Math.PI / 2, -0.18, 0);
+      trunkProps.add(sg);
+    }
+    if ((items.tommy || 0) > 0) {
+      const smg = new THREE.Group();
+      addBox(smg, 0.22, 0.055, 0.038, walnut, -0.24, 0.015, 0, 0, 0, -0.12); // stock
+      addBox(smg, 0.22, 0.055, 0.042, steel, -0.02, 0.035, 0); // receiver
+      addBox(smg, 0.24, 0.024, 0.024, steel, 0.21, 0.042, 0); // finned barrel
+      const drum = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.068, 0.036, 14), steel);
+      drum.rotation.x = Math.PI / 2;
+      drum.position.set(0.04, -0.025, 0);
+      smg.add(drum);
+      addBox(smg, 0.032, 0.085, 0.03, walnut, 0.14, -0.01, 0, 0, 0, 0.2); // foregrip
+      smg.position.set(0.05, 0.04, -0.08);
+      smg.rotation.set(Math.PI / 2, 0.28, 0);
+      trunkProps.add(smg);
     }
   };
 

@@ -32,6 +32,7 @@ export class Missions {
   private failRetry: { id: string; t: number } | null = null;
   private npcs: NPC[] = [];
   private vehicles: Vehicle[] = [];
+  private extras: THREE.Object3D[] = [];
   private defs: MissionDef[];
   private target: THREE.Vector3 | null = null;
   private timer = 0; private timerOn = false;
@@ -43,8 +44,27 @@ export class Missions {
       { id: 'offTheBoat', title: 'Off the Boat', giver: 'Gino Valli', letter: 'G', start: () => P.pier.pos, reward: 50 },
       { id: 'breadAndButter', title: 'Bread and Butter', giver: 'Rosa Valli', letter: 'R', start: () => P.bakery.pos, requires: 'offTheBoat', reward: 40 },
       { id: 'protectionMoney', title: 'Protection Money', giver: 'Rosa Valli', letter: 'R', start: () => P.bakery.pos, requires: 'breadAndButter', reward: 60 },
+      { id: 'uncleFausto', title: 'Uncle Fausto', giver: 'Fausto Ricci', letter: 'F', start: () => P.club.pos, requires: 'protectionMoney', reward: 150 },
+      { id: 'ginosMarker', title: "Gino's Marker", giver: 'Fausto Ricci', letter: 'F', start: () => P.club.pos, requires: 'uncleFausto', reward: 300 },
+      { id: 'hotIron', title: 'Hot Iron', giver: 'Tavi Russo', letter: 'T', start: () => P.chop.pos, requires: 'ginosMarker', reward: 350 },
+      { id: 'paperRoute', title: 'Paper Route', giver: 'Fausto Ricci', letter: 'F', start: () => P.club.pos, requires: 'hotIron', reward: 250 },
+      { id: 'shootingGallery', title: 'The Shooting Gallery', giver: 'Fausto Ricci', letter: 'F', start: () => P.club.pos, requires: 'paperRoute', reward: 400 },
+      { id: 'rainCheck', title: 'Rain Check', giver: 'Don Aurelio Brancati', letter: 'B', start: () => P.church.pos, requires: 'shootingGallery', reward: 600 },
+      { id: 'lastCallAlabaster', title: 'Last Call at the Alabaster', giver: 'Teddy Silk', letter: 'S', start: () => P.club.pos, requires: 'rainCheck', reward: 500 },
+      { id: 'whoseGarage', title: 'Whose Garage?', giver: 'Gino Valli', letter: 'G', start: () => P.garage.pos, requires: 'lastCallAlabaster', reward: 750 },
+      { id: 'kissTheRing', title: 'Kiss the Ring', giver: 'Don Aurelio Brancati', letter: 'B', start: () => P.club.pos, requires: 'whoseGarage', reward: 1500 },
     ];
     for (let i = 0; i < this.defs.length; i++) this.startMarkers.push(new Marker(g.scene, 0x7fd0ff, 1.0, 2.2));
+  }
+
+  /** QA/playtest helper: mark prerequisites complete and jump directly into any Act I mission. */
+  jumpTo(id: string) {
+    const idx = this.defs.findIndex((d) => d.id === id);
+    if (idx < 0) return;
+    this.done.clear();
+    for (let i = 0; i < idx; i++) this.done.add(this.defs[i].id);
+    if (this.g.car) this.g.exitCar(true);
+    this.start(id);
   }
 
   reset() { this.cleanup(); this.done.clear(); this.active = null; this.failRetry = null; this.objective = ''; }
@@ -66,6 +86,8 @@ export class Missions {
       else v.mission = false;
     }
     this.vehicles = [];
+    for (const e of this.extras) this.g.scene.remove(e);
+    this.extras = [];
     this.target = null; this.timerOn = false;
     this.g.hud.clearDialog();
   }
@@ -75,7 +97,7 @@ export class Missions {
     this.failRetry = null;
     this.active = { id, step: 0, t: 0, data: {} };
     this.g.audio.blip();
-    this[id as 'offTheBoat']?.call(this, 'init');
+    (this as any)[id]?.call(this, 'init');
     this.g.saveGame('auto');
   }
 
@@ -95,13 +117,16 @@ export class Missions {
     this.cleanup();
     this.active = null; this.objective = '';
     const next = this.available()[0];
-    this.g.hud.showBanner('MISSION PASSED', `${d.title} · +$${d.reward}${next ? ` · Next: ${next.title} (${next.giver})` : ' · All Act I slice missions complete'}`, 4);
+    this.g.hud.showBanner('MISSION PASSED', `${d.title} · +$${d.reward}${next ? ` · Next: ${next.title} (${next.giver})` : ' · Act I Homecoming Complete!'}`, 4.5);
     this.g.saveGame('auto');
   }
 
   contextFor(p: THREE.Vector3): { label: string; act: () => void } | null {
     if (this.failRetry) return { label: `Retry ${this.def(this.failRetry.id).title}`, act: () => this.retry() };
-    if (this.active) return null;
+    if (this.active) {
+      const fn = this.active.data.ctx as ((pos: THREE.Vector3) => { label: string; act: () => void } | null) | undefined;
+      return fn ? fn(p) : null;
+    }
     for (const d of this.available()) if (d.start().distanceTo(p) < 2.8) return { label: `Start mission: ${d.title} (${d.giver})`, act: () => this.start(d.id) };
     return null;
   }
@@ -589,6 +614,598 @@ export class Missions {
         endRenzo: { pos: [bx - 1.4, by, bz + 0.5], yaw: -Math.PI / 2, camYaw: Math.PI / 2, camPitch: -0.07 },
         onDone: () => this.complete(),
       });
+    }
+  }
+
+  // Helper to spawn an armed enemy hooked into Game.npcShoot
+  private enemy(key: CharKey, pos: THREE.Vector3, name: string, hp = 60, gun: 'none' | 'revolver' | 'shotgun' | 'tommy' = 'none', tint = 0x2c362e) {
+    const e = new NPC(this.g.scene, key, pos, { hat: true, tint: { Black: tint, Shirt: 0x6a645a } });
+    e.role = 'enemy'; e.name = name; e.health = e.maxHealth = hp; e.mode = 'idle';
+    e.onAttack = (_n, dmg) => { const dealt = this.g.player.damage(dmg, e.pos); this.g.audio.punch(dealt > 0); if (dealt) this.g.cam.addShake(0.22); };
+    e.onShoot = (n, orig, tgt, w) => this.g.npcShoot(n, orig, tgt, w);
+    if (gun !== 'none') e.equip(gun);
+    this.npcs.push(e); this.g.story.push(e);
+    return e;
+  }
+
+  // ======== Mission 4: Uncle Fausto ========
+  private uncleFausto(ev: string) {
+    const a = this.active!, g = this.g, P = g.city.pois;
+    const cx = P.club.pos.x, cz = P.club.pos.z, cy = groundHeight(cx, cz);
+    const court = new THREE.Vector3(-40, 0, -64);
+    if (ev === 'init') {
+      const fausto = this.story('OldClassy_Male', new THREE.Vector3(cx, cy, cz), 'Fausto', { Black: 0x1e1f24 }, true);
+      fausto.idleYaw = Math.PI; fausto.mode = 'idle';
+      const car = g.spawnVehicle('regent', new THREE.Vector3(cx + 4.5, 0, cz - 3.5), Math.PI / 2, 0x121316, 0.9);
+      car.mission = true; car.owned = true;
+      this.vehicles.push(car);
+      const debtor = this.story('Worker_Male', new THREE.Vector3(-45.5, groundHeight(-45.5, -64), -64), 'Debtor', { Black: 0x4c4033 }, true);
+      debtor.idleYaw = Math.PI / 2; debtor.mode = 'idle';
+      a.data = { fausto, car, debtor };
+      this.objective = 'Drive Uncle Fausto to Mulberry Court';
+      g.cutscene.play({
+        id: 'uncleFausto_intro',
+        actors: { renzo: g.playerActor(), fausto: actorFromNPC(fausto) },
+        shots: [
+          { duration: 4.5, camFrom: [cx - 2.4, cy + 1.62, cz - 2.8], camTo: [cx - 1.6, cy + 1.6, cz - 2.2], lookFrom: [cx, cy + 1.54, cz], fov: 36, line: { who: 'Fausto', text: "Renzo Valli. Come here, let me look at you. You got your father's shoulders and your mother's worry.", actor: 'fausto' }, actors: { renzo: { pos: [cx, cy, cz - 2.0], yaw: 0, anim: 'Listen' }, fausto: { pos: [cx, cy, cz], yaw: Math.PI, anim: 'Talk' } } },
+          { duration: 2.2, camFrom: [cx + 1.4, cy + 1.6, cz + 0.5], lookFrom: [cx, cy + 1.54, cz - 2.0], fov: 34, line: { who: 'Renzo', text: 'Uncle Fausto. You carried him.', actor: 'renzo' }, actors: { renzo: { pos: [cx, cy, cz - 2.0], yaw: 0, anim: 'Talk' } } },
+          { duration: 4.2, camFrom: [cx - 2.0, cy + 1.62, cz - 2.4], lookFrom: [cx, cy + 1.55, cz], fov: 35, line: { who: 'Fausto', text: 'I carried him, I buried him, and I paid the priest. Sit. Have a coffee. Nobody talks business without coffee.', actor: 'fausto' }, actors: { fausto: { pos: [cx, cy, cz], yaw: Math.PI, anim: 'Talk' } } },
+          { duration: 4.2, camFrom: [cx + 1.8, cy + 1.62, cz - 2.6], lookFrom: [cx, cy + 1.54, cz], fov: 35, line: { who: 'Fausto', text: "With what, your army pension? No. You'll work it off. Drive me to Mulberry Court. A gentleman there forgot what day it is.", actor: 'fausto' }, actors: { fausto: { pos: [cx, cy, cz], yaw: Math.PI, anim: 'Talk' } } },
+        ],
+        endRenzo: { pos: [cx + 2.2, cy, cz - 2.4], yaw: Math.PI / 2, camYaw: -Math.PI / 2, camPitch: -0.06 },
+        onDone: () => {
+          fausto.model.root.visible = false;
+          g.seatOccupant(car, 'OldClassy_Male', -1, 'passenger', true);
+          this.target = court;
+          g.hud.showBanner('UNCLE FAUSTO', 'Take the black Albrecht Regent to Mulberry Court', 2.4);
+          this.say([['Fausto', "Slow down. A man in my position doesn't arrive, he appears."]]);
+        },
+      });
+      return;
+    }
+    const { fausto, car, debtor } = a.data as { fausto: NPC; car: Vehicle; debtor: NPC };
+    if (car.exploded || car.engine <= 0) { this.fail("Fausto's sedan was wrecked"); return; }
+    if (a.step === 0 && g.car === car && car.pos.distanceTo(court) < 10) {
+      a.step = 1;
+      this.target = null;
+      g.exitCar(true);
+      fausto.model.root.visible = true;
+      g.cutscene.play({
+        id: 'uncleFausto_debtor',
+        actors: { renzo: g.playerActor(), fausto: actorFromNPC(fausto), debtor: actorFromNPC(debtor) },
+        shots: [
+          { duration: 3.1, camFrom: [-41.8, 1.6, -61.8], lookFrom: [-45.5, 1.5, -64], fov: 36, line: { who: 'Debtor', text: "Mister Ricci, I swear, Friday, I'll have it all Friday!", actor: 'debtor' }, actors: { debtor: { pos: [-45.5, 0.15, -64], yaw: Math.PI / 2, anim: 'Angry' }, fausto: { pos: [-43.4, 0.15, -64], yaw: -Math.PI / 2, anim: 'Listen' }, renzo: { pos: [-42.2, 0.15, -62.8], yaw: -Math.PI * 0.65, anim: 'Idle' } } },
+          { duration: 4.8, camFrom: [-46.2, 1.62, -62.0], lookFrom: [-43.4, 1.55, -64], fov: 35, line: { who: 'Fausto', text: "You said Friday last Friday, Carmine. Today is the Friday after Friday. Look at my driver. He's been to Korea. He's very bored.", actor: 'fausto' }, actors: { fausto: { pos: [-43.4, 0.15, -64], yaw: -Math.PI / 2, anim: 'Talk' } } },
+          { duration: 3.0, camFrom: [-41.2, 1.65, -61.8], lookFrom: [-43.4, 1.5, -64], fov: 38, line: { who: 'Fausto', text: "See? Nobody bled. That's the art of it. Your father understood. Mostly.", actor: 'fausto' }, actors: { fausto: { pos: [-43.4, 0.15, -64], yaw: Math.PI / 2, anim: 'Talk' } } },
+        ],
+        endRenzo: { pos: [-42.0, 0.15, -62.8], yaw: 0, camYaw: Math.PI, camPitch: -0.06 },
+        onDone: () => {
+          fausto.model.root.visible = false;
+          this.target = P.club.pos;
+          this.objective = 'Drive Uncle Fausto back to Club Corallo';
+        },
+      });
+    } else if (a.step === 1 && g.car === car && car.pos.distanceTo(P.club.pos) < 11) {
+      this.complete();
+    }
+  }
+
+  // ======== Mission 5: Gino's Marker ========
+  private ginosMarker(ev: string) {
+    const a = this.active!, g = this.g, P = g.city.pois;
+    const drops = [
+      new THREE.Vector3(-40, 0, -24),
+      new THREE.Vector3(30, 0, -24),
+      new THREE.Vector3(30, 0, 36),
+      new THREE.Vector3(96, 0, 36),
+      new THREE.Vector3(96, 0, -96),
+      new THREE.Vector3(-36, 0, -96),
+    ];
+    if (ev === 'init') {
+      const cx = P.club.pos.x, cz = P.club.pos.z, cy = groundHeight(cx, cz);
+      const fausto = this.story('OldClassy_Male', new THREE.Vector3(cx, cy, cz), 'Fausto', { Black: 0x1e1f24 }, true);
+      a.data = { idx: 0, fausto };
+      this.target = drops[0];
+      this.objective = 'Collect numbers drops (0/6)';
+      g.cutscene.play({
+        id: 'ginosMarker_intro',
+        actors: { renzo: g.playerActor(), fausto: actorFromNPC(fausto) },
+        shots: [
+          { duration: 4.4, camFrom: [cx - 2.2, cy + 1.6, cz - 2.6], lookFrom: [cx, cy + 1.54, cz], fov: 36, line: { who: 'Fausto', text: "Six drops, six envelopes. Slips go in, money comes out. Don't read them, don't lose them, don't stop for anybody in a blue hat.", actor: 'fausto' }, actors: { renzo: { pos: [cx, cy, cz - 2.0], yaw: 0, anim: 'Listen' }, fausto: { pos: [cx, cy, cz], yaw: Math.PI, anim: 'Talk' } } },
+          { duration: 2.3, camFrom: [cx + 1.4, cy + 1.6, cz + 0.3], lookFrom: [cx, cy + 1.54, cz - 2.0], fov: 35, line: { who: 'Renzo', text: 'And if somebody in a blue hat stops for me?', actor: 'renzo' }, actors: { renzo: { pos: [cx, cy, cz - 2.0], yaw: 0, anim: 'Talk' } } },
+          { duration: 2.8, camFrom: [cx - 1.8, cy + 1.6, cz - 2.2], lookFrom: [cx, cy + 1.54, cz], fov: 35, line: { who: 'Fausto', text: "Then you run like your mother's calling you for supper.", actor: 'fausto' }, actors: { fausto: { pos: [cx, cy, cz], yaw: Math.PI, anim: 'Talk' } } },
+        ],
+        endRenzo: { pos: [cx, cy, cz - 2.2], yaw: Math.PI, camYaw: 0, camPitch: -0.06 },
+        onDone: () => { fausto.dispose(g.scene); },
+      });
+      return;
+    }
+    if (a.step === 0) {
+      const pt = drops[a.data.idx];
+      if (pt && g.focus.distanceTo(pt) < 4.5) {
+        a.data.idx++;
+        g.audio.cash();
+        if (a.data.idx === 3) {
+          this.say([['Beat Cop', 'Hey! You with the satchel! Hold it right there!'], ['Renzo', 'Not today, officer.']]);
+          g.law.raise(2, 'Numbers running');
+        }
+        if (a.data.idx >= drops.length) {
+          a.step = 1;
+          this.target = P.garage.pos;
+          this.objective = g.stars > 0 ? 'Lose the police heat, then meet Gino at Valli Motors' : 'Bring the envelopes to Gino at Valli Motors';
+        } else {
+          this.target = drops[a.data.idx];
+          this.objective = `Collect numbers drops (${a.data.idx}/6)`;
+        }
+      }
+    } else if (a.step === 1 && g.stars === 0 && g.focus.distanceTo(P.garage.pos) < 6) {
+      this.say([['Gino', "Five, six... You did all six? Ren, that's the whole marker. I'm square. I'm actually square!"], ['Renzo', "You're square with them. You're not square with me."]]);
+      this.complete();
+    }
+  }
+
+  // ======== Mission 6: Hot Iron ========
+  private hotIron(ev: string) {
+    const a = this.active!, g = this.g, P = g.city.pois;
+    if (ev === 'init') {
+      const spot = new THREE.Vector3(100, 0, -48);
+      const targetCar = g.spawnVehicle('regent', spot, Math.PI, 0x3f9c9a, 0.85);
+      targetCar.mission = true; targetCar.owned = false;
+      this.vehicles.push(targetCar);
+      a.data = { car: targetCar, picked: false, sprT: 0 };
+      a.data.ctx = (p: THREE.Vector3) => {
+        if (!a.data.picked && p.distanceTo(targetCar.pos) < 4.5 && !g.car) {
+          return {
+            label: 'Pick lock & hotwire Albrecht Regent',
+            act: () => {
+              a.data.picked = true;
+              targetCar.owned = true;
+              g.audio.blip();
+              g.hud.showToast('Engine turned over — deliver it to Tavi at Russo Auto Wrecking!', 3.0);
+              this.say([['Tavi', "She purrs! Bring her to Southfield. If anybody asks, you're the new valet."]]);
+              this.target = P.chop.pos;
+              this.objective = 'Deliver the hotwired Albrecht Regent to Tavi';
+            },
+          };
+        }
+        return null;
+      };
+      this.target = targetCar.pos;
+      this.objective = 'Find the two-tone Albrecht Regent on East Avenue';
+      const chX = P.chop.pos.x, chZ = P.chop.pos.z, chY = groundHeight(chX, chZ);
+      const tavi = this.story('Worker_Male', new THREE.Vector3(chX, chY, chZ), 'Tavi', { Black: 0x3b352c }, true);
+      g.cutscene.play({
+        id: 'hotIron_intro',
+        actors: { renzo: g.playerActor(), tavi: actorFromNPC(tavi) },
+        shots: [
+          { duration: 4.8, camFrom: [chX - 3.2, chY + 1.65, chZ - 3.4], camTo: [chX - 2.1, chY + 1.62, chZ - 2.2], lookFrom: [chX, chY + 1.54, chZ], fov: 36, line: { who: 'Tavi', text: "Sergeant Valli! They let you off the boat without a parade? I'd have brought a trombone.", actor: 'tavi' }, actors: { tavi: { pos: [chX, chY, chZ], yaw: Math.PI, anim: 'Talk' }, renzo: { pos: [chX, chY, chZ - 2.1], yaw: 0, anim: 'Listen' } } },
+          { duration: 2.3, camFrom: [chX + 1.5, chY + 1.58, chZ + 0.4], lookFrom: [chX, chY + 1.54, chZ - 2.1], fov: 35, line: { who: 'Renzo', text: 'Tavi Russo. Still stealing hubcaps?', actor: 'renzo' }, actors: { renzo: { pos: [chX, chY, chZ - 2.1], yaw: 0, anim: 'Talk' } } },
+          { duration: 5.4, camFrom: [chX - 2.2, chY + 1.62, chZ - 2.4], camTo: [chX - 1.5, chY + 1.60, chZ - 1.9], lookFrom: [chX, chY + 1.54, chZ], fov: 35, line: { who: 'Tavi', text: 'Hubcaps are for children. I steal the whole car now. Albrecht Regent, two-tone, Bayside Heights. Garage on Linden. Buyer pays three-fifty.', actor: 'tavi' }, actors: { tavi: { pos: [chX, chY, chZ], yaw: Math.PI, anim: 'Talk' } } },
+          { duration: 4.4, camFrom: [spot.x - 4.2, 1.8, spot.z + 3.8], camTo: [spot.x - 3.0, 1.55, spot.z - 2.5], lookFrom: [spot.x, 0.9, spot.z], fov: 40, line: { who: 'Tavi', text: "Lock's a pin tumbler. You learned picks in the motor pool, same as me. Quiet, quick, and don't pet the dog.", actor: 'tavi' } },
+        ],
+        endRenzo: { pos: [chX, chY, chZ - 2.4], yaw: Math.PI, camYaw: 0, camPitch: -0.06 },
+        onDone: () => { tavi.dispose(g.scene); },
+      });
+      return;
+    }
+    const car: Vehicle = a.data.car;
+    if (car.exploded || car.engine <= 0) { this.fail('The Regent was wrecked'); return; }
+    // Lawn sprinkler spray particles around parked target car
+    if (!a.data.picked) {
+      a.data.sprT -= 0.016;
+      if (a.data.sprT <= 0) {
+        a.data.sprT = 0.14;
+        const sp = car.pos.clone().add(new THREE.Vector3(3.2, 0.2, -1.2));
+        g.dust.emit(sp, new THREE.Vector3((Math.random() - 0.5) * 3, 2.2, (Math.random() - 0.5) * 3), 0.7, 0.14, 1.2, 0xd8ecfa, 0.5);
+      }
+      if (g.player.pos.distanceTo(car.pos) < 8 && !a.data.warned) {
+        a.data.warned = true;
+        this.say([['Renzo', 'Nobody said anything about sprinklers.']]);
+      }
+    }
+    if (a.data.picked && g.car === car && car.pos.distanceTo(P.chop.pos) < 6) {
+      this.complete();
+    }
+  }
+
+  // ======== Mission 7: Paper Route ========
+  private paperRoute(ev: string) {
+    const a = this.active!, g = this.g, P = g.city.pois;
+    if (ev === 'init') {
+      const bookkeeper = this.story('OldClassy_Male', new THREE.Vector3(-42, 0, 114), 'Bookkeeper', { Black: 0x3a322c }, true);
+      bookkeeper.walkSpeed = 1.6;
+      bookkeeper.setPath([new THREE.Vector3(-42, 0, 114), new THREE.Vector3(-60, 0.35, 130), new THREE.Vector3(-60, 0.35, 168)], 1, 1);
+      a.data = { bk: bookkeeper, lifted: false };
+      a.data.ctx = (p: THREE.Vector3) => {
+        if (!a.data.lifted && p.distanceTo(bookkeeper.pos) < 2.8) {
+          return {
+            label: 'Lift ledger key from watch chain',
+            act: () => {
+              a.data.lifted = true;
+              g.audio.blip();
+              this.say([['Renzo', "Got it. He's still counting the stars."]]);
+              this.target = P.club.pos;
+              this.objective = 'Return the ledger key to Fausto at Club Corallo';
+            },
+          };
+        }
+        return null;
+      };
+      this.target = bookkeeper.pos;
+      this.objective = 'Tail Ferrante\'s bookkeeper along the harborfront (don\'t crowd him)';
+      const cx = P.club.pos.x, cz = P.club.pos.z, cy = groundHeight(cx, cz);
+      const fausto = this.story('OldClassy_Male', new THREE.Vector3(cx, cy, cz), 'Fausto', { Black: 0x1e1f24 }, true);
+      g.cutscene.play({
+        id: 'paperRoute_intro',
+        actors: { renzo: g.playerActor(), fausto: actorFromNPC(fausto) },
+        shots: [
+          { duration: 4.8, camFrom: [cx - 2.6, cy + 1.62, cz - 3.0], camTo: [cx - 1.8, cy + 1.60, cz - 2.2], lookFrom: [cx, cy + 1.54, cz], fov: 36, line: { who: 'Fausto', text: "Ferrante's bookkeeper. Little man, big hat, walks the boardwalk every night like a poet. He carries a key on his watch chain. I want it.", actor: 'fausto' }, actors: { fausto: { pos: [cx, cy, cz], yaw: Math.PI, anim: 'Talk' }, renzo: { pos: [cx, cy, cz - 2.1], yaw: 0, anim: 'Listen' } } },
+          { duration: 2.6, camFrom: [cx + 1.4, cy + 1.6, cz + 0.3], lookFrom: [cx, cy + 1.54, cz - 2.1], fov: 35, line: { who: 'Renzo', text: "A pickpocket job. I'm a mechanic.", actor: 'renzo' }, actors: { renzo: { pos: [cx, cy, cz - 2.1], yaw: 0, anim: 'Talk' } } },
+          { duration: 4.2, camFrom: [-46, 2.2, 118], camTo: [-43, 1.8, 115], lookFrom: [-42, 1.4, 114], fov: 38, line: { who: 'Fausto', text: "A watch chain is just a very small engine. Don't let him see your face.", actor: 'fausto' } },
+        ],
+        endRenzo: { pos: [cx, cy, cz - 2.4], yaw: Math.PI, camYaw: 0, camPitch: -0.06 },
+        onDone: () => { fausto.dispose(g.scene); },
+      });
+      return;
+    }
+    const bk: NPC = a.data.bk;
+    if (!a.data.lifted) {
+      if (bk.pos.z > 165) { bk.mode = 'idle'; bk.idleYaw = Math.PI; }
+      this.target = bk.pos;
+      if (g.player.pos.distanceTo(bk.pos) < 3.5 && !a.data.nearMsg) {
+        a.data.nearMsg = true;
+        g.hud.showToast(`Press ${g.input.glyph('interact')} behind him to lift the key`, 2.8);
+      }
+    } else if (g.focus.distanceTo(P.club.pos) < 5.5) {
+      this.complete();
+    }
+  }
+
+  // ======== Mission 8: The Shooting Gallery ========
+  private shootingGallery(ev: string) {
+    const a = this.active!, g = this.g, P = g.city.pois;
+    const cx = P.club.pos.x, cz = P.club.pos.z;
+    if (ev === 'init') {
+      if (!g.inv.revolver) { g.inv.revolver = 1; }
+      g.inv.ammo = Math.max(g.inv.ammo || 0, 3);
+      g.selectWeapon('revolver');
+      const targets: { mesh: THREE.Mesh; hit: boolean }[] = [];
+      for (let i = 0; i < 5; i++) {
+        const m = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.38, 0.38, 0.08, 14),
+          new THREE.MeshStandardMaterial({ color: 0xe8483c, roughness: 0.7 }),
+        );
+        m.rotation.x = Math.PI / 2;
+        m.position.set(cx - 5 + i * 2.5, 1.45, cz - 11.5);
+        g.scene.add(m); this.extras.push(m);
+        targets.push({ mesh: m, hit: false });
+      }
+      a.data = { targets, wave: [] as NPC[] };
+      this.target = new THREE.Vector3(cx, 0, cz - 10);
+      this.objective = 'Shoot the 5 wooden targets behind the club (0/5)';
+      const cy = groundHeight(cx, cz);
+      const fausto = this.story('OldClassy_Male', new THREE.Vector3(cx, cy, cz), 'Fausto', { Black: 0x1e1f24 }, true);
+      g.cutscene.play({
+        id: 'shootingGallery_intro',
+        actors: { renzo: g.playerActor(), fausto: actorFromNPC(fausto) },
+        shots: [
+          { duration: 4.5, camFrom: [cx - 2.4, cy + 1.62, cz - 2.8], camTo: [cx - 1.6, cy + 1.60, cz - 2.1], lookFrom: [cx, cy + 1.54, cz], fov: 36, line: { who: 'Fausto', text: "A Sorrento thirty-eight. Six in the wheel. You don't wave it, you don't name it, and you don't show it to your mother.", actor: 'fausto' }, actors: { fausto: { pos: [cx, cy, cz], yaw: Math.PI, anim: 'Talk' }, renzo: { pos: [cx, cy, cz - 2.0], yaw: 0, anim: 'Listen' } } },
+          { duration: 2.6, camFrom: [cx + 1.5, cy + 1.58, cz + 0.4], lookFrom: [cx, cy + 1.54, cz - 2.0], fov: 34, line: { who: 'Renzo', text: 'I qualified marksman. I know which end goes bang.', actor: 'renzo' }, actors: { renzo: { pos: [cx, cy, cz - 2.0], yaw: 0, anim: 'Talk' } } },
+          { duration: 3.4, camFrom: [cx - 1.6, cy + 1.65, cz - 3.6], camTo: [cx + 1.2, cy + 1.6, cz - 6.0], lookFrom: [cx, 1.45, cz - 11.5], fov: 42, line: { who: 'Fausto', text: "Paper doesn't shoot back. Breathe out, then squeeze.", actor: 'fausto' } },
+        ],
+        endRenzo: { pos: [cx, cy, cz - 2.2], yaw: Math.PI, camYaw: 0, camPitch: -0.05 },
+        onDone: () => { fausto.dispose(g.scene); g.hud.showBanner('THE SHOOTING GALLERY', 'Aim (Right Click) & Fire (Left Click) · Take cover with C', 3.0); },
+      });
+      return;
+    }
+    if (a.step === 0) {
+      const left = (a.data.targets as { hit: boolean }[]).filter((t) => !t.hit).length;
+      if (left === 0) {
+        a.step = 1;
+        this.target = null;
+        this.say([
+          ['Fausto', 'Cars out front! Get down! Down!'],
+          ['Renzo', 'Two sedans, green fenders. Ferrante.'],
+          ['Fausto', 'Keep that pillar between you and them. Make every round count, bullets cost money!'],
+        ]);
+        g.hud.showToast('Press C beside a car or wall to take cover!', 3.6);
+        const s1 = g.spawnVehicle('regent', new THREE.Vector3(cx - 7, 0, cz - 14), 0, 0x2c4636, 0.8);
+        const s2 = g.spawnVehicle('regent', new THREE.Vector3(cx + 7, 0, cz - 14), 0, 0x2c4636, 0.8);
+        this.vehicles.push(s1, s2);
+        const spots = [
+          new THREE.Vector3(cx - 6, 0, cz - 12),
+          new THREE.Vector3(cx - 3, 0, cz - 13),
+          new THREE.Vector3(cx + 4, 0, cz - 12),
+          new THREE.Vector3(cx + 8, 0, cz - 13),
+        ];
+        a.data.wave = spots.map((sp, i) => {
+          const e = this.enemy(i === 0 ? 'Suit_Male' : 'Worker_Male', sp, 'Ferrante gunman', 55, i === 3 ? 'shotgun' : 'revolver', 0x2b3a2e);
+          e.mode = 'fight';
+          return e;
+        });
+      }
+    } else if (a.step === 1) {
+      const left = (a.data.wave as NPC[]).filter((e) => e.mode !== 'down').length;
+      this.objective = `Repel the Ferrante drive-by (${4 - left}/4) · Press C for cover`;
+      if (left === 0) {
+        this.say([['Fausto', 'They ruined my awning. That awning came from Genoa.']]);
+        this.complete();
+      }
+    }
+  }
+
+  // ======== Mission 9: Rain Check ========
+  private rainCheck(ev: string) {
+    const a = this.active!, g = this.g, P = g.city.pois;
+    if (ev === 'init') {
+      g.weather.set('heavyRain', true);
+      g.env.timeOfDay = 21.5;
+      const car = g.spawnVehicle('regent', P.church.pos.clone().add(new THREE.Vector3(6, 0, 6)), 0, 0x1e2944, 1.0);
+      car.mission = true; car.owned = true; car.headlights = true;
+      this.vehicles.push(car);
+      a.data = { car, chasers: [] as Vehicle[] };
+      a.data.ctx = (p: THREE.Vector3) => {
+        if (a.step === 0 && p.distanceTo(P.pier.pos) < 6) {
+          return {
+            label: 'Grab fishing-fleet payout satchel',
+            act: () => {
+              a.step = 1;
+              g.audio.cash();
+              this.target = P.church.pos;
+              this.objective = 'Rush the payout back to Don Aurelio at Santa Lucella!';
+              this.say([['Renzo', "Kilbride trucks behind us. They know what we're carrying."]]);
+              const c1 = g.spawnVehicle('hauler', new THREE.Vector3(-56, 0, 108), Math.PI, 0x4a221c, 1);
+              const c2 = g.spawnVehicle('hauler', new THREE.Vector3(-42, 0, 108), Math.PI, 0x4a221c, 1);
+              c1.driver = 'ai'; c2.driver = 'ai'; c1.mission = true; c2.mission = true;
+              this.vehicles.push(c1, c2);
+              a.data.chasers = [c1, c2];
+            },
+          };
+        }
+        return null;
+      };
+      this.target = P.pier.pos;
+      this.objective = 'Collect the fishing-fleet payout at Pier 9 in the storm';
+      const chX = P.church.pos.x, chZ = P.church.pos.z, chY = groundHeight(chX, chZ);
+      const don = this.story('OldClassy_Male', new THREE.Vector3(chX, chY, chZ), 'Don Aurelio', { Black: 0x18181c }, true);
+      g.cutscene.play({
+        id: 'rainCheck_intro',
+        actors: { renzo: g.playerActor(), don: actorFromNPC(don) },
+        shots: [
+          { duration: 4.8, camFrom: [chX - 3.0, chY + 1.65, chZ + 3.2], camTo: [chX - 1.9, chY + 1.62, chZ + 2.4], lookFrom: [chX, chY + 1.54, chZ], fov: 36, line: { who: 'Don Aurelio', text: "You are Aldo's boy. He fixed my first car. He never charged me, and I never forgot it.", actor: 'don' }, actors: { don: { pos: [chX, chY, chZ], yaw: 0, anim: 'Talk' }, renzo: { pos: [chX, chY, chZ + 2.2], yaw: Math.PI, anim: 'Listen' } } },
+          { duration: 4.6, camFrom: [chX + 2.1, chY + 1.62, chZ + 2.8], lookFrom: [chX, chY + 1.54, chZ], fov: 35, line: { who: 'Don Aurelio', text: "The fleet's money comes in tonight. The storm will keep honest men indoors. Bring it to my house. All of it.", actor: 'don' }, actors: { don: { pos: [chX, chY, chZ], yaw: 0, anim: 'Talk' } } },
+          { duration: 2.0, camFrom: [chX - 1.2, chY + 1.58, chZ + 0.6], lookFrom: [chX, chY + 1.54, chZ + 2.2], fov: 34, line: { who: 'Renzo', text: 'Yes, Don Aurelio.', actor: 'renzo' }, actors: { renzo: { pos: [chX, chY, chZ + 2.2], yaw: Math.PI, anim: 'Talk' } } },
+        ],
+        endRenzo: { pos: [chX, chY, chZ + 2.4], yaw: 0, camYaw: Math.PI, camPitch: -0.06 },
+        onDone: () => { don.dispose(g.scene); },
+      });
+      return;
+    }
+    if (a.step === 1) {
+      for (const ch of (a.data.chasers as Vehicle[])) {
+        if (!ch.exploded && ch.engine > 0) {
+          ch.headlights = true;
+          // Aggressive pursuit toward player
+          const fwd = ch.forward;
+          const to = g.focus.clone().sub(ch.pos).setY(0).normalize();
+          ch.controls.steer = THREE.MathUtils.clamp((fwd.z * to.x - fwd.x * to.z) * 2.2, -1, 1);
+          ch.controls.throttle = 0.85;
+          ch.controls.brake = 0;
+        }
+      }
+      if (g.focus.distanceTo(P.church.pos) < 10) {
+        this.say([['Don Aurelio', 'Every dollar. In this weather. Fausto said you were steady. Fausto undersold you.']]);
+        this.complete();
+      }
+    }
+  }
+
+  // ======== Mission 10: Last Call at the Alabaster ========
+  private lastCallAlabaster(ev: string) {
+    const a = this.active!, g = this.g, P = g.city.pois;
+    const cx = P.club.pos.x, cz = P.club.pos.z, cy = groundHeight(cx, cz);
+    if (ev === 'init') {
+      const thugs: NPC[] = [];
+      for (let i = 0; i < 5; i++) {
+        const ang = (i / 5) * Math.PI * 2;
+        const pos = new THREE.Vector3(cx + Math.cos(ang) * 4.2, cy, cz - 3.5 + Math.sin(ang) * 3.2);
+        const th = this.enemy(i % 2 === 0 ? 'Worker_Male' : 'Casual_Male', pos, 'Kilbride boy', 58, 'none', 0x3b4d3e);
+        th.mode = 'idle';
+        thugs.push(th);
+      }
+      a.data = { thugs };
+      this.objective = 'Clear the 5 Kilbride Boys out of Club Alabaster (0/5)';
+      const teddy = this.story('Suit_Male', new THREE.Vector3(cx, cy, cz), 'Teddy Silk', { Black: 0x5c1f28 }, true);
+      g.cutscene.play({
+        id: 'lastCall_intro',
+        actors: { renzo: g.playerActor(), teddy: actorFromNPC(teddy) },
+        shots: [
+          { duration: 3.6, camFrom: [cx - 2.4, cy + 1.62, cz - 2.6], lookFrom: [cx, cy + 1.54, cz], fov: 36, line: { who: 'Teddy Silk', text: "You're the mechanic? I pictured grease. Nice suit. Borrowed?", actor: 'teddy' }, actors: { teddy: { pos: [cx, cy, cz], yaw: Math.PI, anim: 'Talk' }, renzo: { pos: [cx, cy, cz - 2.1], yaw: 0, anim: 'Listen' } } },
+          { duration: 4.8, camFrom: [cx + 2.0, cy + 1.62, cz - 2.5], lookFrom: [cx, cy + 1.54, cz], fov: 37, line: { who: 'Teddy Silk', text: 'The Kilbride boys are drinking my liquor and pinching my waitresses. Clear them out. The band does not stop. Not for a punch, not for a fire.', actor: 'teddy' }, actors: { teddy: { pos: [cx, cy, cz], yaw: Math.PI, anim: 'Talk' } } },
+          { duration: 2.8, camFrom: [cx - 4.2, cy + 1.8, cz - 6.8], lookFrom: [cx, cy + 1.4, cz - 3.0], fov: 40, line: { who: 'Kilbride Thug', text: 'Look at this, lads. The Brancati sent us a choirboy.', actor: 'teddy' } },
+        ],
+        endRenzo: { pos: [cx, cy, cz - 2.4], yaw: Math.PI, camYaw: 0, camPitch: -0.06 },
+        onDone: () => {
+          teddy.dispose(g.scene);
+          thugs.forEach((t) => { t.mode = 'fight'; });
+        },
+      });
+      return;
+    }
+    const left = (a.data.thugs as NPC[]).filter((e) => e.mode !== 'down').length;
+    this.objective = `Clear the Kilbride Boys (${5 - left}/5)`;
+    if (left === 0) {
+      this.say([
+        ['Pearl', "Keep it away from the piano, sugar. That's a Steinway, and so am I."],
+        ['Vivian', 'Vivian Hale, Porto Vero Ledger. That was quite a waltz. Do you have a name, or should I make one up?'],
+        ['Renzo', "Make one up. You'll be wrong either way."],
+      ]);
+      this.complete();
+    }
+  }
+
+  // ======== Mission 11: Whose Garage? ========
+  private whoseGarage(ev: string) {
+    const a = this.active!, g = this.g, P = g.city.pois;
+    const gp = P.garage.pos;
+    if (ev === 'init') {
+      const gino = this.story('Casual_Male', gp.clone().add(new THREE.Vector3(0, 0, -2.5)), 'Gino', { Shirt: 0x8a7a5a }, true);
+      gino.mode = 'down';
+      const getaway = g.spawnVehicle('regent', new THREE.Vector3(gp.x + 18, 0, gp.z + 8), Math.PI / 2, 0x2c4636, 1.0);
+      getaway.mission = true;
+      this.vehicles.push(getaway);
+      const arsonists = [
+        this.enemy('Suit_Male', new THREE.Vector3(gp.x + 14, 0, gp.z + 6), 'Ferrante arsonist', 65, 'revolver', 0x2c4636),
+        this.enemy('Worker_Male', new THREE.Vector3(gp.x + 16, 0, gp.z + 10), 'Ferrante arsonist', 65, 'revolver', 0x2c4636),
+      ];
+      a.data = { gino, rescued: false, arsonists, fireT: 0 };
+      a.data.ctx = (p: THREE.Vector3) => {
+        if (!a.data.rescued && p.distanceTo(gino.pos) < 3.6) {
+          return {
+            label: 'Pull Gino clear of the burning garage',
+            act: () => {
+              a.data.rescued = true;
+              a.step = 1;
+              gino.model.standUp(); gino.mode = 'idle';
+              this.say([
+                ['Renzo', "I got you. Breathe through your sleeve. We're going."],
+                ['Gino', 'The drums are gonna go! Move, move!'],
+                ['Renzo', 'Green Packard heading for Garment Mile. Not this time.'],
+              ]);
+              g.explosion(gp.clone().add(new THREE.Vector3(0, 0.5, 2)));
+              arsonists.forEach((e) => { e.mode = 'fight'; });
+              this.target = arsonists[0].pos;
+              this.objective = 'Take out the 2 Ferrante arsonists (0/2)';
+            },
+          };
+        }
+        return null;
+      };
+      this.target = gino.pos;
+      this.objective = 'Pull Gino out of burning Valli Motors!';
+      g.cutscene.play({
+        id: 'whoseGarage_intro',
+        actors: { renzo: g.playerActor(), gino: actorFromNPC(gino) },
+        shots: [
+          { duration: 3.4, camFrom: [gp.x - 8, 3.2, gp.z - 8], camTo: [gp.x - 4, 2.1, gp.z - 5], lookFrom: [gp.x, 1.8, gp.z], fov: 44, line: { who: 'Gino', text: 'Renzo! Renzo, the shop! They poured gas through the window!', actor: 'gino' } },
+          { duration: 2.2, camFrom: [gp.x - 2.6, 1.65, gp.z - 4.8], lookFrom: [gp.x, 1.2, gp.z - 2.5], fov: 36, line: { who: 'Renzo', text: 'Where are you? Gino!', actor: 'renzo' }, actors: { renzo: { pos: [gp.x - 1.5, 0.15, gp.z - 4.0], yaw: 0.4, anim: 'Talk' } } },
+          { duration: 2.8, camFrom: [gp.x + 2.8, 1.4, gp.z - 5.2], lookFrom: [gp.x, 0.8, gp.z - 2.5], fov: 35, line: { who: 'Gino', text: "Under the lift! My leg, I can't get out!", actor: 'gino' } },
+        ],
+        endRenzo: { pos: [gp.x - 1.8, 0.15, gp.z - 5.2], yaw: 0, camYaw: Math.PI, camPitch: -0.06 },
+      });
+      return;
+    }
+    // Live fire & thick black smoke on the garage
+    a.data.fireT -= 0.016;
+    if (a.data.fireT <= 0) {
+      a.data.fireT = 0.09;
+      g.fire.emit(gp.clone().add(new THREE.Vector3((Math.random() - 0.5) * 4, 0.6, (Math.random() - 0.5) * 2)), new THREE.Vector3(0, 2.5, 0), 1.0, 1.2, 1.2, 0xff7a20, 0.9);
+      g.smoke.emit(gp.clone().add(new THREE.Vector3((Math.random() - 0.5) * 4, 2.0, 0)), new THREE.Vector3(0.4, 3.2, 0.2), 2.8, 1.6, 2.0, 0x1a1a1a, 0.75);
+    }
+    if (a.step === 1) {
+      const left = (a.data.arsonists as NPC[]).filter((e) => e.mode !== 'down').length;
+      this.objective = `Take out the Ferrante arsonists (${2 - left}/2)`;
+      if (left === 0) {
+        this.say([['Gino', "Pop's sign. Ren, they burned Pop's sign."]]);
+        this.complete();
+      }
+    }
+  }
+
+  // ======== Mission 12: Kiss the Ring (Act I Finale) ========
+  private kissTheRing(ev: string) {
+    const a = this.active!, g = this.g, P = g.city.pois;
+    const wh = new THREE.Vector3(35, 0, 118);
+    if (ev === 'init') {
+      g.weather.set('lightSnow', true);
+      g.env.timeOfDay = 20.5;
+      if (!g.inv.shotgun) { g.inv.shotgun = 1; g.inv.shells = Math.max(g.inv.shells || 0, 3); }
+      const crate = new THREE.Mesh(
+        new THREE.BoxGeometry(1.1, 0.8, 0.9),
+        new THREE.MeshStandardMaterial({ color: 0xb08a42, roughness: 0.7 }),
+      );
+      crate.position.set(wh.x, 0.4, wh.z);
+      g.scene.add(crate); this.extras.push(crate);
+      const soldiers = [
+        this.enemy('Worker_Male', new THREE.Vector3(24, 0, 118), 'Ferrante soldier', 60, 'revolver', 0x2c4636),
+        this.enemy('Suit_Male', new THREE.Vector3(29, 0, 116), 'Ferrante soldier', 65, 'revolver', 0x2c4636),
+        this.enemy('Worker_Male', new THREE.Vector3(32, 0, 120), 'Ferrante soldier', 70, 'shotgun', 0x2c4636),
+        this.enemy('Suit_Male', new THREE.Vector3(38, 0, 117), 'Ferrante soldier', 65, 'revolver', 0x2c4636),
+        this.enemy('Worker_Male', new THREE.Vector3(41, 0, 120), 'Ferrante soldier', 65, 'revolver', 0x2c4636),
+        this.enemy('Suit_Male', new THREE.Vector3(45, 0, 118), 'Ferrante capo', 95, 'tommy', 0x1a261d),
+      ];
+      soldiers.forEach((e) => { e.mode = 'fight'; });
+      a.data = { crate, soldiers, gotDeed: false };
+      a.data.ctx = (p: THREE.Vector3) => {
+        if (a.step === 1 && p.distanceTo(wh) < 3.6) {
+          return {
+            label: 'Recover Valli Motors deed from olive-oil crate',
+            act: () => {
+              a.data.gotDeed = true;
+              a.step = 2;
+              g.audio.cash();
+              crate.visible = false;
+              this.target = P.church.pos;
+              this.objective = 'Bring the garage deed to Don Aurelio at Santa Lucella';
+            },
+          };
+        }
+        return null;
+      };
+      this.target = wh;
+      this.objective = 'Storm the Pier Row warehouse & defeat the 6 Ferrante guards (0/6)';
+      this.say([
+        ['Fausto', 'The deed to Valli Motors is in a Ferrante warehouse on Cooper Street, in a crate of olive oil. Ironic, no?'],
+        ['Renzo', "I'm bringing it home."],
+        ['Ferrante Soldier', "Valli! You should've stayed in Korea!"],
+        ['Renzo', 'I hear that a lot.'],
+      ]);
+      return;
+    }
+    const left = (a.data.soldiers as NPC[]).filter((e) => e.mode !== 'down').length;
+    if (a.step === 0) {
+      this.objective = `Clear the Ferrante warehouse guards (${6 - left}/6)`;
+      if (left === 0) {
+        a.step = 1;
+        this.target = wh;
+        this.objective = 'Grab the garage deed from the olive-oil crate';
+      }
+    } else if (a.step === 2 && g.focus.distanceTo(P.church.pos) < 8) {
+      a.step = 3;
+      const cx = P.church.pos.x, cz = P.church.pos.z, cy = groundHeight(cx, cz);
+      const don = this.story('OldClassy_Male', new THREE.Vector3(cx, cy, cz), 'Don Aurelio', { Black: 0x1a1a1e }, true);
+      const rosa = this.story('OldClassy_Female', new THREE.Vector3(cx + 1.6, cy, cz + 0.6), 'Rosa', { Shirt: 0xe8dcc0 }, false);
+      g.cutscene.play({
+        id: 'kissTheRing_finale',
+        actors: { renzo: g.playerActor(), don: actorFromNPC(don), rosa: actorFromNPC(rosa) },
+        shots: [
+          { duration: 5.0, camFrom: [cx - 2.6, cy + 1.62, cz + 3.2], camTo: [cx - 1.8, cy + 1.62, cz + 2.4], lookFrom: [cx, cy + 1.54, cz], fov: 36, line: { who: 'Don Aurelio', text: "On Christmas Eve, the son of Aldo Valli returns what was stolen. Sit with us, Renzo. From tonight, you're with us.", actor: 'don' }, actors: { don: { pos: [cx, cy, cz], yaw: 0, anim: 'Talk' }, renzo: { pos: [cx, cy, cz + 2.0], yaw: Math.PI, anim: 'Listen' }, rosa: { pos: [cx + 1.6, cy, cz + 0.6], yaw: -Math.PI * 0.3, anim: 'Listen' } } },
+          { duration: 2.5, camFrom: [cx + 1.4, cy + 1.6, cz - 0.2], lookFrom: [cx, cy + 1.54, cz + 2.0], fov: 35, line: { who: 'Renzo', text: 'Thank you, Don Aurelio. For my father.', actor: 'renzo' }, actors: { renzo: { pos: [cx, cy, cz + 2.0], yaw: Math.PI, anim: 'Talk' } } },
+          { duration: 4.5, camFrom: [cx + 0.4, cy + 1.65, cz + 3.4], lookFrom: [cx + 1.6, cy + 1.52, cz + 0.6], fov: 38, line: { who: 'Rosa', text: "Merry Christmas, Renzo. Your father would be... I don't know what he'd be. Come inside, it's cold.", actor: 'rosa' }, actors: { rosa: { pos: [cx + 1.6, cy, cz + 0.6], yaw: 0, anim: 'Talk' } } },
+        ],
+        endRenzo: { pos: [cx, cy, cz + 2.2], yaw: 0, camYaw: Math.PI, camPitch: -0.06 },
+        onDone: () => this.complete(),
+      });
+    }
+  }
+
+  onShot(origin: THREE.Vector3, dir: THREE.Vector3, maxD: number) {
+    const a = this.active;
+    if (a?.id === 'shootingGallery' && a.step === 0) {
+      const targets = a.data.targets as { mesh: THREE.Mesh; hit: boolean }[];
+      for (const tg of targets) {
+        if (tg.hit) continue;
+        const c = tg.mesh.position;
+        const t = c.clone().sub(origin).dot(dir);
+        if (t > 0 && t < maxD && origin.clone().addScaledVector(dir, t).distanceTo(c) < 0.55) {
+          tg.hit = true;
+          tg.mesh.visible = false;
+          this.g.audio.blip();
+          for (let i = 0; i < 8; i++) this.g.dust.emit(c, new THREE.Vector3((Math.random() - 0.5) * 3, 1.5, (Math.random() - 0.5) * 3), 0.5, 0.14, 1.0, 0xd8b88a, 0.7);
+          const left = targets.filter((x) => !x.hit).length;
+          this.objective = `Shoot the 5 wooden targets behind the club (${5 - left}/5)`;
+        }
+      }
     }
   }
 

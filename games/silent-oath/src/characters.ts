@@ -46,22 +46,25 @@ function makeMats(name: string): Record<string, THREE.Material> {
     map: tex(`${d}${p}_color.webp`, true),
     normalMap: IS_PHONE ? null : tex(`${d}${p}_normal.webp`, false),
     roughnessMap: tex(`${d}${p}_rough.webp`, false),
-    roughness: 1,
+    roughness: p === 'head' ? 0.92 : 0.96,
     metalness: 0,
   });
   const body = part('body');
   const head = part('head');
-  // Pure TSL skin subsurface warmth in shadows (works on WebGPU & WebGL 2)
-  head.emissiveNode = materialEmissive.add(materialColor.rgb.mul(vec3(0.048, 0.014, 0.005)));
+  // Pure TSL skin subsurface warmth & soft brow/cheek wrap light (works on WebGPU & WebGL 2)
+  head.emissiveNode = materialEmissive.add(materialColor.rgb.mul(vec3(0.072, 0.024, 0.011)));
+  // Subtle wool/fabric micro-lift so dark suits keep tailoring folds visible in shadow
+  body.emissiveNode = materialEmissive.add(materialColor.rgb.mul(vec3(0.018, 0.018, 0.022)));
   const opacity = new THREE.MeshStandardNodeMaterial({
     name: 'opacity',
     map: tex(`${d}opacity.webp`, true),
-    alphaTest: 0.45,
+    alphaTest: 0.42,
     transparent: false,
     side: THREE.DoubleSide,
-    roughness: 0.7,
-    metalness: 0,
+    roughness: 0.48,
+    metalness: 0.12,
   });
+  opacity.emissiveNode = materialEmissive.add(materialColor.rgb.mul(vec3(0.032, 0.026, 0.020)));
   return { body, head, opacity };
 }
 
@@ -162,7 +165,7 @@ export type Anim = 'Idle' | 'Walk' | 'Run' | 'Jump' | 'Punch' | 'Hit' | 'Death' 
 const ONE_SHOT: Anim[] = ['Jump', 'Punch', 'Hit', 'Death'];
 let variantSeq = 0;
 
-export type WeaponKind = 'fists' | 'knuckles' | 'bat' | 'revolver';
+export type WeaponKind = 'fists' | 'knuckles' | 'bat' | 'revolver' | 'shotgun' | 'tommy';
 
 function makeWeaponMesh(kind: WeaponKind): THREE.Group | null {
   if (kind === 'fists') return null;
@@ -186,6 +189,40 @@ function makeWeaponMesh(kind: WeaponKind): THREE.Group | null {
     sight.position.set(0, 0.056, 0.145);
     const muzzle = new THREE.Object3D(); muzzle.name = 'muzzle'; muzzle.position.set(0, 0.042, 0.17);
     g.add(barrel, frame, cyl, grip, sight, muzzle);
+  } else if (kind === 'shotgun') {
+    // 1950s 12-gauge trench/riot pump shotgun
+    const stock = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.068, 0.28), walnut);
+    stock.position.set(0, 0.002, -0.18); stock.rotation.x = 0.16;
+    const recv = new THREE.Mesh(new THREE.BoxGeometry(0.042, 0.058, 0.19), steel);
+    recv.position.set(0, 0.035, 0.02);
+    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.014, 0.56, 10), steel);
+    barrel.rotation.x = Math.PI / 2; barrel.position.set(0, 0.052, 0.35);
+    const magTube = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.42, 10), steel);
+    magTube.rotation.x = Math.PI / 2; magTube.position.set(0, 0.026, 0.28);
+    const pump = new THREE.Mesh(new THREE.CylinderGeometry(0.021, 0.021, 0.15, 10), walnut);
+    pump.rotation.x = Math.PI / 2; pump.position.set(0, 0.024, 0.29);
+    const bead = new THREE.Mesh(new THREE.SphereGeometry(0.005, 6, 6), brass);
+    bead.position.set(0, 0.068, 0.61);
+    const muzzle = new THREE.Object3D(); muzzle.name = 'muzzle'; muzzle.position.set(0, 0.052, 0.65);
+    g.add(stock, recv, barrel, magTube, pump, bead, muzzle);
+  } else if (kind === 'tommy') {
+    // M1928 drum-magazine submachine gun
+    const stock = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.066, 0.26), walnut);
+    stock.position.set(0, 0.005, -0.19); stock.rotation.x = 0.14;
+    const recv = new THREE.Mesh(new THREE.BoxGeometry(0.044, 0.058, 0.25), steel);
+    recv.position.set(0, 0.036, 0.01);
+    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.014, 0.30, 10), steel);
+    barrel.rotation.x = Math.PI / 2; barrel.position.set(0, 0.044, 0.26);
+    const comp = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.06, 10), steel);
+    comp.rotation.x = Math.PI / 2; comp.position.set(0, 0.044, 0.42);
+    const drum = new THREE.Mesh(new THREE.CylinderGeometry(0.078, 0.078, 0.042, 16), steel);
+    drum.rotation.z = Math.PI / 2; drum.position.set(0, -0.028, 0.075);
+    const gripRear = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.095, 0.036), walnut);
+    gripRear.position.set(0, -0.025, -0.045); gripRear.rotation.x = 0.26;
+    const gripFwd = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.092, 0.032), walnut);
+    gripFwd.position.set(0, -0.022, 0.20); gripFwd.rotation.x = -0.14;
+    const muzzle = new THREE.Object3D(); muzzle.name = 'muzzle'; muzzle.position.set(0, 0.044, 0.46);
+    g.add(stock, recv, barrel, comp, drum, gripRear, gripFwd, muzzle);
   } else if (kind === 'bat') {
     const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.031, 0.014, 0.78, 12), ash);
     shaft.position.set(0, 0.34, 0);
@@ -305,8 +342,11 @@ export class CharacterModel {
     if (this.weaponMesh) { this.weaponMount.remove(this.weaponMesh); this.weaponMesh = null; }
     const mesh = makeWeaponMesh(kind);
     if (mesh) {
-      if (kind === 'revolver') mesh.rotation.set(0.2, -Math.PI / 2, -Math.PI / 2);
-      else if (kind === 'bat') mesh.rotation.set(0, 0, -Math.PI / 2 + 0.35);
+      if (kind === 'revolver') mesh.rotation.set(0.18, -Math.PI / 2, -Math.PI / 2);
+      else if (kind === 'shotgun' || kind === 'tommy') {
+        mesh.rotation.set(-0.28, -Math.PI / 2, -Math.PI / 2 + 0.22);
+        mesh.position.set(0.02, 0.02, -0.02);
+      } else if (kind === 'bat') mesh.rotation.set(0, 0, -Math.PI / 2 + 0.35);
       this.weaponMount.add(mesh);
       this.weaponMesh = mesh;
     }
@@ -352,7 +392,7 @@ export class CharacterModel {
       for (let i = 0; i < pos.count; i += 2) { sm.getVertexPosition(i, v); v.applyMatrix4(sm.matrixWorld); if (Math.abs(v.x - hp.x) < 0.14 && Math.abs(v.z - hp.z) < 0.14 && v.y > hp.y) box.expandByPoint(v); }
     });
     const top = box.isEmpty() ? hp.y + 0.2 : box.max.y;
-    const crownP = new THREE.Vector3(hp.x, top - 0.075, hp.z + 0.006);
+    const crownP = new THREE.Vector3(hp.x, top - 0.102, hp.z + 0.004);
     const ws = head.getWorldScale(new THREE.Vector3());
     hat.position.copy(head.worldToLocal(crownP.clone()));
     const hq = head.getWorldQuaternion(new THREE.Quaternion()).invert();
@@ -407,9 +447,61 @@ export class CharacterModel {
     if (ONE_SHOT.includes(a)) this.oneShot = a;
     if (a === 'Death') { this.fallT = 0; act.timeScale = 0.7; }
   }
-  /** Articulated knockdown crumple: drop hips & buckle torso while falling onto back/side instead of stiff plank pivot. */
+  /** Articulated directional knockdown crumple: drop hips & buckle torso along impact vector. */
   private fallT = -1;
   private fallSide = 1;
+  private fallDir = new THREE.Vector3(0, 0, -1);
+  private winterOn = false;
+  setFallDir(worldAway: THREE.Vector3) {
+    this.fallDir.copy(worldAway).setY(0);
+    if (this.fallDir.lengthSq() > 0.001) this.fallDir.normalize();
+    this.fallSide = this.fallDir.x >= 0 ? 1 : -1;
+  }
+  /** Knock the character's fedora flying off on a heavy shotgun or headshot impact! */
+  popHat(scene: THREE.Scene, impulse: THREE.Vector3) {
+    if (!this.hat || !this.head) return;
+    const h = this.hat;
+    this.hat = null;
+    this.root.updateMatrixWorld(true);
+    const wp = h.getWorldPosition(new THREE.Vector3());
+    const wq = h.getWorldQuaternion(new THREE.Quaternion());
+    h.parent?.remove(h);
+    h.position.copy(wp);
+    h.quaternion.copy(wq);
+    h.scale.setScalar(1);
+    scene.add(h);
+    const vel = impulse.clone().add(new THREE.Vector3((Math.random() - 0.5) * 1.4, 3.2, (Math.random() - 0.5) * 1.4));
+    const spin = new THREE.Vector3((Math.random() - 0.5) * 10, (Math.random() - 0.5) * 8, (Math.random() - 0.5) * 10);
+    let t = 0;
+    let last = performance.now();
+    const step = () => {
+      const now = performance.now();
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      t += dt;
+      vel.y -= 11 * dt;
+      h.position.addScaledVector(vel, dt);
+      h.rotation.x += spin.x * dt; h.rotation.y += spin.y * dt; h.rotation.z += spin.z * dt;
+      if (h.position.y < wp.y - 1.55) {
+        h.position.y = wp.y - 1.55;
+        vel.set(0, 0, 0);
+        spin.set(0, 0, 0);
+      }
+      if (t < 8) requestAnimationFrame(step);
+      else scene.remove(h);
+    };
+    requestAnimationFrame(step);
+  }
+  /** Darken/cool pedestrian outer clothing subtly in winter snow without touching custom hero outfits. */
+  setWinterCoat(cold: boolean) {
+    if (this.winterOn === cold) return;
+    this.winterOn = cold;
+    const bm = this.materials.get('body');
+    if (bm && this.uniqueBodyMat) {
+      if (cold) bm.color.multiplyScalar(0.76);
+      else bm.color.multiplyScalar(1 / 0.76);
+    }
+  }
   standUp() { this.fallT = -1; this.model.rotation.set(0, 0, 0); this.model.position.set(0, 0, 0); }
 
   setSpeedScale(s: number) { if (this.current) { const a = this.actions.get(this.current); if (a && !this.oneShot) a.timeScale = s; } }
@@ -417,31 +509,45 @@ export class CharacterModel {
   clearOneShot() { this.oneShot = null; this.standUp(); }
   update(dt: number) {
     this.mixer.update(dt);
-    // Articulated collapse on knockdown/death
+    // Articulated directional collapse on knockdown/death
     if (this.fallT >= 0) {
-      if (this.fallT === 0) this.fallSide = Math.random() < 0.5 ? 1 : -1;
-      this.fallT = Math.min(1, this.fallT + dt / 0.58);
+      this.fallT = Math.min(1, this.fallT + dt / 0.56);
       const t = this.fallT;
-      // Two-stage collapse: knees buckle first (0..0.35), then body crumples cleanly to asphalt (0.35..1)
       const buckle = Math.min(1, t / 0.35);
       const drop = t * t * (3 - 2 * t);
       this.model.rotation.x = -drop * (Math.PI / 2) * 0.96;
-      this.model.rotation.z = this.fallSide * drop * 0.24;
+      this.model.rotation.z = this.fallSide * drop * 0.28;
       this.model.position.y = -0.18 * buckle * (1 - drop) + 0.14 * drop;
-      this.model.position.z = -0.22 * drop;
-      if (this.spine) { this.spine.rotateZ(drop * 0.35); }
-      if (this.rightUpperArm) { this.rightUpperArm.rotateZ(-drop * 0.65); }
+      this.model.position.z = -0.24 * drop;
+      if (this.spine) { this.spine.rotateZ(drop * 0.38); }
+      if (this.rightUpperArm) { this.rightUpperArm.rotateZ(-drop * 0.72); }
     }
-    // Procedural gun-aim pose + recoil kick on right arm & spine
-    this.recoil = Math.max(0, this.recoil - dt * 6.5);
-    if (this.aimWeight > 0.01 && this.weaponKind === 'revolver') {
-      const w = this.aimWeight;
+    // Procedural gun-aim pose + recoil kick on right arm & spine (revolver / shotgun / tommy)
+    const decay = this.weaponKind === 'tommy' ? 14 : this.weaponKind === 'shotgun' ? 4.8 : 6.5;
+    this.recoil = Math.max(0, this.recoil - dt * decay);
+    const isGun = this.weaponKind === 'revolver' || this.weaponKind === 'shotgun' || this.weaponKind === 'tommy';
+    const isLong = this.weaponKind === 'shotgun' || this.weaponKind === 'tommy';
+    if (isLong && this.aimWeight < 0.8 && this.fallT < 0) {
+      // Natural low-ready hip carry tucked close against waist, barrel angled slightly forward/down
+      const cw = 1 - Math.min(1, this.aimWeight * 1.25);
       if (this.rightUpperArm) {
-        this.rightUpperArm.rotateZ(-w * (1.28 + this.aimPitch * 0.55 - this.recoil * 0.22));
-        this.rightUpperArm.rotateY(w * 0.25);
+        this.rightUpperArm.rotateZ(-cw * 0.22);
+        this.rightUpperArm.rotateY(-cw * 0.14);
       }
       if (this.rightForearm) {
-        this.rightForearm.rotateZ(w * (0.18 + this.recoil * 0.32));
+        this.rightForearm.rotateZ(-cw * 0.55);
+      }
+    }
+    if (this.aimWeight > 0.01 && isGun) {
+      const w = this.aimWeight;
+      const kick = this.weaponKind === 'shotgun' ? 0.34 : this.weaponKind === 'tommy' ? 0.14 : 0.22;
+      const pitchBase = this.weaponKind === 'revolver' ? 1.28 : 1.18;
+      if (this.rightUpperArm) {
+        this.rightUpperArm.rotateZ(-w * (pitchBase + this.aimPitch * 0.55 - this.recoil * kick));
+        this.rightUpperArm.rotateY(w * (this.weaponKind === 'revolver' ? 0.25 : 0.18));
+      }
+      if (this.rightForearm) {
+        this.rightForearm.rotateZ(w * (0.18 + this.recoil * (kick + 0.1)));
       }
       if (this.spine) {
         this.spine.rotateY(-w * 0.16);

@@ -371,9 +371,9 @@ export function buildArchKit(city: CityData, lots: ArchLot[], quality: number) {
     const top = new THREE.Mesh(tableTopG, clothMat); top.position.y = 0.74; top.castShadow = cast; top.receiveShadow = true;
     cg.add(ped, top);
     for (const sgn of [-1, 1]) {
-      const seat = new THREE.Mesh(chairSeatG, woodMat); seat.position.set(sgn * 0.64, 0.44, 0); seat.castShadow = cast;
-      const back = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.42, 0.34), ironMat); back.position.set(sgn * 0.82, 0.66, 0);
-      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.16, 0.44, 8), ironMat); leg.position.set(sgn * 0.64, 0.22, 0);
+      const seat = new THREE.Mesh(chairSeatG, woodMat); seat.position.set(sgn * 0.78, 0.44, 0); seat.castShadow = cast;
+      const back = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.42, 0.34), ironMat); back.position.set(sgn * 0.96, 0.66, 0);
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.16, 0.44, 8), ironMat); leg.position.set(sgn * 0.78, 0.22, 0);
       cg.add(seat, back, leg);
     }
     g.add(cg);

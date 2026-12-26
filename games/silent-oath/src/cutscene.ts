@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { Game } from './game';
 import type { Anim, CharacterModel } from './characters';
 import type { NPC } from './npc';
+import { RAPIER, groups, G_STATIC } from './physics';
 
 export interface CutsceneActor {
   model: CharacterModel;
@@ -212,6 +213,18 @@ export class CutsceneDirector {
       this.tmpLook.x += Math.sin(t * 0.72 + 1.3) * hh * 0.5;
       this.tmpLook.y += Math.cos(t * 0.94 + 0.5) * hh * 0.4;
     }
+
+    // Automatic obstacle-clearance check: pull camera forward if a wall sits between look target and camera
+    const rayDir = this.tmpCam.clone().sub(this.tmpLook);
+    const rayLen = rayDir.length();
+    if (rayLen > 0.4) {
+      rayDir.multiplyScalar(1 / rayLen);
+      const hit = this.g.phys.world.castRay(new RAPIER.Ray(this.tmpLook, rayDir), rayLen, true, undefined, groups(0xffff, G_STATIC));
+      if (hit && hit.timeOfImpact > 0.45 && hit.timeOfImpact < rayLen - 0.15) {
+        this.tmpCam.copy(this.tmpLook).addScaledVector(rayDir, Math.max(0.55, hit.timeOfImpact - 0.28));
+      }
+    }
+    this.tmpCam.y = Math.max(0.55, this.tmpCam.y);
 
     const cam = this.g.cam.camera;
     cam.position.copy(this.tmpCam);

@@ -58,6 +58,7 @@ export class Vehicle {
   temp = 0.3;               // engine temperature 0 (cold) .. 1 (boiling)
   overheated = false;
   flats = [false, false, false, false];
+  snowedIn = false;
   odometer = 0;             // metres driven
   private breakT = 0;
   onBreakdown: (v: Vehicle, what: string) => void = () => {};
@@ -136,6 +137,7 @@ export class Vehicle {
       this.isFP = inFP;
       this.model.cockpit.setFirstPerson(inFP);
       this.model.glassMat.opacity = inFP ? 0.14 : 0.44;
+      this.model.glassOpacity.value = inFP ? 0.14 : 0.44;
       if (this.seatDriver) this.seatDriver.visible = !inFP;
     }
     const mph = Math.abs(this.speed) * 2.237;
@@ -210,11 +212,15 @@ export class Vehicle {
     let engineF = 0, brakeF = 0;
     const maxF = this.spec.mass * 5.6 * this.spec.engine * powerMul; // N
     const live = this.engineOn && this.sputterT <= 0;
-    if (c.throttle > 0.02 && live) {
+    if (this.snowedIn) {
+      if (abs < 0.8) brakeF = Math.max(brakeF, 260);
+      engineF *= 0.08;
+    }
+    if (c.throttle > 0.02 && live && !this.snowedIn) {
       if (this.speed < -0.5 && c.throttle > 0) brakeF = 240 * c.throttle * (this.spec.mass / 1450);
       else engineF = maxF * c.throttle * Math.max(0, 1 - Math.pow(Math.max(0, this.speed) / top, 3));
     }
-    if (c.brake > 0.02) {
+    if (c.brake > 0.02 && !this.snowedIn) {
       if (this.speed > 1.0) brakeF = Math.max(brakeF, 240 * c.brake * this.spec.brake * (this.spec.mass / 1450));
       else if (live) engineF = -maxF * 0.52 * c.brake * Math.max(0, 1 - Math.max(0, -this.speed) / 9);
     }
