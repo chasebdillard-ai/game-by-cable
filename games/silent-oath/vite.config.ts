@@ -1,9 +1,9 @@
 import { defineConfig } from 'vite';
 
 export default defineConfig({
-  base: '/play/',
+  base: '/',
   build: {
-    outDir: '../../site/play',
+    outDir: 'dist',
     emptyOutDir: true,
     target: 'es2020',
     chunkSizeWarningLimit: 2500,
