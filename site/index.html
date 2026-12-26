@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Silent Oath — Official Announcement | Game by Cable</title>
-<meta name="description" content="Silent Oath, a Game by Cable original developed with Google Antigravity and Hark. Step into Porto Vero, 1954. Official 4K announcement trailer, story dossier, and first-look stills. Now in development.">
+<meta name="description" content="Silent Oath, a Game by Cable original developed with Google Antigravity and Hark. Step into Porto Vero, 1954. Story dossier, world overview, and first-look stills. Now in development.">
 <meta name="theme-color" content="#070709">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=1">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=1">
@@ -13,8 +13,8 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Game by Cable">
 <meta property="og:title" content="Silent Oath — Official Announcement | Game by Cable">
-<meta property="og:description" content="Porto Vero, 1954. A Game by Cable original developed with Google Antigravity and Hark. Watch the 4K announcement trailer and explore the story dossier.">
-<meta property="og:image" content="/assets/trailer-poster.webp">
+<meta property="og:description" content="Porto Vero, 1954. A Game by Cable original developed with Google Antigravity and Hark. Explore the story dossier and first-look stills.">
+<meta property="og:image" content="/assets/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <style>
   :root{
@@ -336,48 +336,6 @@
     text-transform:uppercase;
     color:var(--muted);
   }
-
-  /* Trailer */
-  .trailer-frame{
-    background:#050506;
-    border:1px solid var(--line-gold);
-    border-radius:10px;
-    overflow:hidden;
-    box-shadow:0 36px 90px -30px rgba(0,0,0,.85);
-  }
-  .trailer-frame video{
-    display:block;
-    width:100%;
-    aspect-ratio:16/9;
-    background:#000;
-  }
-  .trailer-bar{
-    padding:20px 26px;
-    background:#0c0d11;
-    border-top:1px solid var(--line);
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    flex-wrap:wrap;
-    gap:16px;
-  }
-  .trailer-bar strong{display:block;font-size:16px;color:var(--ink);font-weight:700;letter-spacing:.02em}
-  .trailer-bar span{display:block;font-size:13px;color:var(--muted);margin-top:4px}
-  .btn-dl{
-    display:inline-flex;align-items:center;gap:8px;
-    background:transparent;
-    color:var(--gold);
-    border:1px solid var(--line-gold);
-    font-size:12px;
-    font-weight:700;
-    letter-spacing:.14em;
-    text-transform:uppercase;
-    text-decoration:none;
-    padding:11px 18px;
-    border-radius:4px;
-    transition:background .2s ease,color .2s ease;
-  }
-  .btn-dl:hover{background:var(--gold);color:#110f0b}
 
   /* Story editorial spread */
   .story-grid{
@@ -769,7 +727,6 @@
     .ribbon-sep{display:none}
     .ribbon-inner{gap:16px 26px}
     .notice-box{padding:22px}
-    .trailer-bar{padding:16px 18px}
     .partner-card{padding:28px 20px 24px}
     .partner-stage img.ag-mark{max-height:32px}
     .hark-lockup img.hk-icon{height:28px}
@@ -785,7 +742,6 @@
       <img src="/assets/logo.webp?v=1" alt="Game by Cable" width="900" height="586">
     </a>
     <nav class="nav-links" aria-label="Primary">
-      <a href="#trailer">Trailer</a>
       <a href="#story">Story</a>
       <a class="hide-sm" href="#world">Porto Vero</a>
       <a href="#gallery">Gallery</a>
@@ -815,11 +771,8 @@
         <p class="hero-hook">Porto Vero, 1954. A harbor city faced with marble, run from the back rooms of social clubs. Every family has a code. Break it and bleed.</p>
         <p class="hero-credit">A <strong>Game by Cable</strong> Original · Developed with <strong>Google Antigravity</strong> &amp; <strong>Hark</strong></p>
         <div class="hero-actions">
-          <a class="btn-gold" href="#trailer">
-            <svg viewBox="0 0 12 12" aria-hidden="true"><polygon points="2,1 11,6 2,11"/></svg>
-            Watch 4K Trailer
-          </a>
-          <a class="btn-outline" href="#story">Read the Story</a>
+          <a class="btn-gold" href="#story">Read the Story</a>
+          <a class="btn-outline" href="#gallery">First Look Stills</a>
         </div>
         <p class="hero-note">Public play is closed during development · Work in progress, not final product</p>
       </div>
@@ -845,38 +798,12 @@
     </div>
   </div>
 
-  <!-- 01 · Official 4K Announcement Trailer -->
-  <section class="band" id="trailer" aria-label="Official 4K announcement trailer">
+  <!-- 01 · Story Dossier & Cast -->
+  <section class="band" id="story" aria-label="The story of Silent Oath">
     <div class="wrap">
       <div class="sec-head">
         <div>
-          <span class="sec-kicker">01 · Official Reveal</span>
-          <h2>Announcement Trailer</h2>
-        </div>
-        <span class="sec-meta">3840×2160 UHD · 30 Seconds</span>
-      </div>
-      <div class="trailer-frame">
-        <video id="so-video" controls playsinline preload="metadata" poster="/assets/trailer-poster.webp">
-          <source src="/assets/silent-oath-trailer-4k.mp4" type="video/mp4">
-          Your browser does not support HTML5 video.
-        </video>
-        <div class="trailer-bar">
-          <div>
-            <strong>Silent Oath — Official Announcement Trailer</strong>
-            <span>4K UHD H.264 · Work in progress, not final product · Game by Cable Original</span>
-          </div>
-          <a class="btn-dl" href="/assets/silent-oath-trailer-4k.mp4" download="Silent-Oath-Announcement-Trailer-4K.mp4">Download 4K MP4</a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 02 · Story Dossier & Cast -->
-  <section class="band alt" id="story" aria-label="The story of Silent Oath">
-    <div class="wrap">
-      <div class="sec-head">
-        <div>
-          <span class="sec-kicker">02 · The Story</span>
+          <span class="sec-kicker">01 · The Story</span>
           <h2>Porto Vero, October 1954</h2>
         </div>
         <span class="sec-meta">Story Dossier · No Spoilers</span>
@@ -944,12 +871,12 @@
     </div>
   </section>
 
-  <!-- 03 · Porto Vero World & Pillars -->
-  <section class="band" id="world" aria-label="The world of Porto Vero">
+  <!-- 02 · Porto Vero World & Pillars -->
+  <section class="band alt" id="world" aria-label="The world of Porto Vero">
     <div class="wrap">
       <div class="sec-head">
         <div>
-          <span class="sec-kicker">03 · The World</span>
+          <span class="sec-kicker">02 · The World</span>
           <h2>Welcome to Porto Vero</h2>
         </div>
         <span class="sec-meta">Open-World Coastal City</span>
@@ -1003,12 +930,12 @@
     </div>
   </section>
 
-  <!-- 04 · First Look Stills -->
-  <section class="band alt" id="gallery" aria-label="First look in-engine screenshots">
+  <!-- 03 · First Look Stills -->
+  <section class="band" id="gallery" aria-label="First look in-engine screenshots">
     <div class="wrap">
       <div class="sec-head">
         <div>
-          <span class="sec-kicker">04 · In-Engine Captures</span>
+          <span class="sec-kicker">03 · In-Engine Captures</span>
           <h2>First Look Stills</h2>
         </div>
         <span class="sec-meta">1920×1080 · Click to Enlarge</span>
@@ -1050,12 +977,12 @@
     </div>
   </section>
 
-  <!-- 05 · Official Development Partners -->
-  <section class="band" id="partners" aria-label="Development partners">
+  <!-- 04 · Official Development Partners -->
+  <section class="band alt" id="partners" aria-label="Development partners">
     <div class="wrap">
       <div class="sec-head">
         <div>
-          <span class="sec-kicker">05 · Partners</span>
+          <span class="sec-kicker">04 · Partners</span>
           <h2>Created &amp; Developed With</h2>
         </div>
         <span class="sec-meta">Official Credits</span>
