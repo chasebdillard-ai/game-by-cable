@@ -138,9 +138,10 @@ function renderControls() {
     ['Punch / fire weapon', 'Left click', g('RT', 'R2'), 'PUNCH'],
     ['Block / aim firearm (peek in cover)', 'Right click or Q', g('LT', 'L2'), 'AIM'],
     ['Take cover / crouch', 'C', 'D-pad ←', 'COVER'],
-    ['Switch weapons', '1–6, Wheel, Tab, or R', g('LB', 'L1'), 'WPN'],
-    ['Board car / bus / streetcar / boat', 'F', g('Y', '△'), 'ENTER / EXIT'],
-    ['Use (trunk, snow, gas, shops, venues)', 'E', g('B', '○'), 'USE (appears when available)'],
+    ['Switch weapons', '1–9, Wheel, Tab, or R', g('LB', 'L1'), 'WPN'],
+    ['Board car / machinery / bike / bus / boat', 'F', g('Y', '△'), 'ENTER / EXIT'],
+    ['Machinery blade / bucket / forks / bed', 'Z / X', '—', '—'],
+    ['Use (trunk, closet, snow, gas, shops, alley)', 'E', g('B', '○'), 'USE (appears when available)'],
     ['Side jobs & harbor gigs', 'J', '—', '—'],
     ['Throttle / brake & reverse', 'W / S', g('RT / LT', 'R2 / L2'), 'GAS / BRAKE'],
     ['Handbrake', 'Space', g('A', '✕'), 'HAND'],
@@ -155,7 +156,7 @@ function renderControls() {
   const col = dev === 'gamepad' ? 2 : dev === 'touch' ? 3 : 1;
   b.innerHTML = `<p class="small">Showing ${dev === 'gamepad' ? (ps ? 'PlayStation' : 'Xbox / standard') + ' controller' : dev === 'touch' ? 'touch' : 'keyboard and mouse'} controls. Prompts switch to whatever you last touched.</p>
   <table class="ctable"><tr><th>Action</th><th>${dev === 'gamepad' ? 'Controller' : dev === 'touch' ? 'Touch' : 'Keyboard / mouse'}</th></tr>${rows.map((r) => `<tr><td>${r[0]}</td><td><kbd>${r[col]}</kbd></td></tr>`).join('')}</table>
-  <p class="small">Tips: ride Electric Streetcars around the city, commandeer City Buses, or walk down the East Marina slipway and Cove Beach to swim and pilot boats out to Harbor Island. Press J anytime for Taxi, Fishing, Boxing, Race, and odd jobs.</p>`;
+  <p class="small">Tips: drive Bulldozers, Wheel Loaders, Forklifts, Dump Trucks, Tow Trucks, and Cruiser Motorcycles (press V for custom cockpits, Z/X for blades &amp; booms). Meet Nino behind Club Corallo for chloroform rags, Molotov cocktails &amp; Tommy drums. Buy outfits at Sartoria Bellini or Garment Mile Clothiers and switch anytime in your home closet.</p>`;
 }
 
 // ---------- shops & map ----------

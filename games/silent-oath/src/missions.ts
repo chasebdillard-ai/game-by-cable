@@ -53,6 +53,7 @@ export class Missions {
       { id: 'lastCallAlabaster', title: 'Last Call at the Alabaster', giver: 'Teddy Silk', letter: 'S', start: () => P.club.pos, requires: 'rainCheck', reward: 500 },
       { id: 'whoseGarage', title: 'Whose Garage?', giver: 'Gino Valli', letter: 'G', start: () => P.garage.pos, requires: 'lastCallAlabaster', reward: 750 },
       { id: 'kissTheRing', title: 'Kiss the Ring', giver: 'Don Aurelio Brancati', letter: 'B', start: () => P.club.pos, requires: 'whoseGarage', reward: 1500 },
+      { id: 'ironAndAsphalt', title: 'Iron and Asphalt', giver: 'Gino Valli', letter: 'G', start: () => new THREE.Vector3(194, 0, 108), requires: 'kissTheRing', reward: 900 },
     ];
     for (let i = 0; i < this.defs.length; i++) this.startMarkers.push(new Marker(g.scene, 0x7fd0ff, 1.0, 2.2));
   }
@@ -185,21 +186,38 @@ export class Missions {
       this.target = gino.pos;
       this.objective = 'Walk down Pier 9 and meet your brother Gino';
 
-      // Opening Cinematics: sweeping crane down Pier 9 past the illuminated 1954 troopship -> cut to Gino waiting
+      // Opening Cinematics: 4-shot movie opening — aerial harbor bay title card -> troopship crane -> Renzo stepping ashore -> Gino waiting
       g.cutscene.play({
         id: 'offTheBoat_intro',
         actors: { renzo: g.playerActor(), gino: actorFromNPC(gino) },
         shots: [
           {
-            duration: 6.4,
+            duration: 4.2,
+            camFrom: [-88, 16.5, 198],
+            camTo: [-69, 9.2, 174],
+            lookFrom: [-38, 4.5, 118],
+            lookTo: [-52, 4.2, 146],
+            fov: 50,
+            fovTo: 45,
+            ease: 'smooth',
+            handheld: 0.012,
+            titleCard: { kicker: 'A GAME BY CABLE ORIGINAL', title: 'SILENT OATH', sub: 'Porto Vero · October 1954' },
+            actors: {
+              renzo: { pos: [-56.0, 0.35, 150.6], yaw: Math.PI, anim: 'Idle' },
+              gino: { pos: [-58.5, 0.35, 134.0], yaw: 0, anim: 'Look' },
+            },
+          },
+          {
+            duration: 6.2,
             camFrom: [-62.4, 4.4, 162.2],
             camTo: [-61.8, 1.85, 150.8],
             lookFrom: [-47.5, 5.2, 152.5],
             lookTo: [-58.8, 1.48, 147.2],
-            fov: 48,
-            fovTo: 42,
+            fov: 46,
+            fovTo: 40,
             ease: 'smooth',
             handheld: 0.022,
+            followActor: 'renzo',
             line: { who: 'Narrator', text: 'October 1954. Porto Vero. The troopship is three days late and the rain never stopped.' },
             actors: {
               renzo: { pos: [-56.0, 0.35, 150.6], walkTo: [-59.0, 0.35, 146.5], anim: 'Walk' },
@@ -207,17 +225,30 @@ export class Missions {
             },
           },
           {
-            duration: 2.3,
+            duration: 2.8,
             camFrom: [-56.9, 1.56, 137.4],
             camTo: [-57.2, 1.56, 136.5],
             lookFrom: [-58.5, 1.52, 134.0],
             lookTo: [-58.5, 1.55, 134.0],
-            fov: 36,
+            fov: 35,
             ease: 'out',
-            handheld: 0.015,
+            handheld: 0.014,
             actors: {
               renzo: { pos: [-59.0, 0.35, 146.5], yaw: Math.PI, anim: 'Idle' },
-              gino: { pos: [-58.5, 0.35, 134.0], yaw: 0, anim: 'Look', lookYaw: 0.12 },
+              gino: { pos: [-58.5, 0.35, 134.0], yaw: 0, anim: 'Look', lookYaw: 0.14 },
+            },
+          },
+          {
+            duration: 2.0,
+            camFrom: [-60.5, 2.2, 151.0],
+            camTo: [-59.0, 1.9, 149.8],
+            lookFrom: [-58.8, 1.4, 140.0],
+            fov: 48,
+            fovTo: 60,
+            ease: 'out',
+            handheld: 0.008,
+            actors: {
+              renzo: { pos: [-59.0, 0.35, 146.5], yaw: Math.PI, anim: 'Idle' },
             },
           },
         ],
@@ -1186,6 +1217,167 @@ export class Missions {
         endRenzo: { pos: [cx, cy, cz + 2.2], yaw: 0, camYaw: Math.PI, camPitch: -0.06 },
         onDone: () => this.complete(),
       });
+    }
+  }
+
+  /** Mission 13: Heavy Machinery Mission — smash Ferrante timber barricades with the Ironhorse D7 Bulldozer! */
+  ironAndAsphalt(ev: 'init' | 'tick') {
+    const a = this.active!, g = this.g;
+    if (ev === 'init') {
+      g.env.timeOfDay = 16.4;
+      g.weather.set('overcast', true);
+      const yx = 194, yz = 102;
+      const gino = this.story('Casual_Male', new THREE.Vector3(190, 0, 106), 'Gino', { Shirt: 0x8a7a5a }, true);
+      const fausto = this.story('OldClassy_Male', new THREE.Vector3(192.2, 0, 107.2), 'Fausto', { Black: 0x26242a }, true);
+      // Spawn mission bulldozer right beside the East Wharf barricades
+      const dozer = g.heavy?.spawn('dozer', new THREE.Vector3(yx, 0, yz), 0, true);
+      // Place 4 destructible Ferrante heavy timber-and-steel barricades blocking Pier 11 Marina slipway
+      const barrMat = new THREE.MeshStandardMaterial({ color: 0x6e4726, roughness: 0.85 });
+      const stripeMat = new THREE.MeshStandardMaterial({ color: 0xc93a24, roughness: 0.6 });
+      const spots: [number, number][] = [[194, 114], [198, 118], [192, 121], [197, 124]];
+      const barricades: { mesh: THREE.Group; pos: THREE.Vector3; broken: boolean }[] = [];
+      for (const [bx, bz] of spots) {
+        const bg = new THREE.Group();
+        const plank = new THREE.Mesh(new THREE.BoxGeometry(3.6, 1.35, 0.45), barrMat); plank.position.y = 0.72; plank.castShadow = true;
+        const stripe = new THREE.Mesh(new THREE.BoxGeometry(3.64, 0.25, 0.49), stripeMat); stripe.position.y = 1.05;
+        const l1 = new THREE.Mesh(new THREE.BoxGeometry(0.28, 1.5, 0.9), barrMat); l1.position.set(-1.35, 0.75, 0);
+        const l2 = l1.clone(); l2.position.x = 1.35;
+        bg.add(plank, stripe, l1, l2);
+        bg.position.set(bx, 0, bz);
+        g.scene.add(bg);
+        this.extras.push(bg);
+        barricades.push({ mesh: bg, pos: new THREE.Vector3(bx, 0, bz), broken: false });
+      }
+      const guards = [
+        this.enemy('Worker_Male', new THREE.Vector3(203, 0, 118), 'Ferrante guard', 65, 'revolver', 0x2c4636),
+        this.enemy('Suit_Male', new THREE.Vector3(188, 0, 122), 'Ferrante foreman', 75, 'shotgun', 0x1a261d),
+      ];
+      guards.forEach((e) => { e.mode = 'idle'; });
+      a.data = { dozer, barricades, guards, smashed: 0, alerted: false };
+      this.target = new THREE.Vector3(yx, 0, yz);
+      this.objective = 'Climb into the Ironhorse D7 Bulldozer (F) — smash the 4 Ferrante barricades (0/4)';
+
+      // Movie-grade 6-shot establishing sequence gliding directly behind the bulldozer!
+      g.cutscene.play({
+        id: 'ironAndAsphalt_intro',
+        actors: { renzo: g.playerActor(), gino: actorFromNPC(gino), fausto: actorFromNPC(fausto) },
+        shots: [
+          {
+            duration: 3.8,
+            camFrom: [228, 18.5, 134],
+            camTo: [212, 9.0, 116],
+            lookFrom: [195, 1.5, 110],
+            fov: 48, fovTo: 42, ease: 'smooth',
+            titleCard: { kicker: 'PORTO VERO · EAST WHARF', title: 'IRON & ASPHALT', sub: 'Heavy Machinery Operation' },
+            actors: {
+              renzo: { pos: [191.2, 0, 104.2], yaw: 0.4, anim: 'Idle' },
+              gino: { pos: [190, 0, 106], yaw: 0.8, anim: 'Look' },
+              fausto: { pos: [192.2, 0, 107.2], yaw: -0.6, anim: 'Talk' },
+            },
+          },
+          {
+            duration: 3.6,
+            camFrom: [186.5, 1.85, 104.2],
+            camTo: [188.0, 1.72, 105.0],
+            lookFrom: [191.8, 1.52, 106.5],
+            fov: 38,
+            line: { who: 'Gino', text: 'Ferrante walled off the Marina slipway last night. Nobody moves timber or fuel past his crew.', actor: 'gino' },
+            actors: { gino: { pos: [190, 0, 106], yaw: 0.6, anim: 'Talk' }, renzo: { pos: [191.2, 0, 104.2], yaw: -2.2, anim: 'Listen' } },
+          },
+          {
+            duration: 3.4,
+            camFrom: [194.2, 1.68, 109.6],
+            lookFrom: [192.2, 1.52, 107.2],
+            fov: 36, roll: -0.03,
+            line: { who: 'Fausto', text: "So we brought an Ironhorse D7 from the freight yard. Put the steel blade down and tear every stick off our pier.", actor: 'fausto' },
+            actors: { fausto: { pos: [192.2, 0, 107.2], yaw: -0.8, anim: 'Talk' } },
+          },
+          {
+            duration: 2.8,
+            camFrom: [198.5, 2.2, 106.8],
+            camTo: [196.2, 1.65, 104.5],
+            lookFrom: [194, 1.4, 102],
+            fov: 42, roll: 0.025,
+            line: { who: 'Renzo', text: 'Consider it clear. Tell the boats to fire up.', actor: 'renzo' },
+            actors: { renzo: { pos: [191.2, 0, 104.2], walkTo: [193.0, 0, 103.5], anim: 'Walk' } },
+          },
+          {
+            duration: 2.6,
+            camFrom: [201.5, 3.8, 129.0],
+            camTo: [196.5, 2.6, 125.0],
+            lookFrom: [195, 1.1, 118],
+            fov: 44, ease: 'out',
+            actors: { renzo: { pos: [193.0, 0, 103.5], yaw: 0, anim: 'Idle' } },
+          },
+          {
+            duration: 1.9,
+            camFrom: [193.5, 2.5, 96.5],
+            camTo: [194.0, 2.0, 98.8],
+            lookFrom: [194, 1.5, 106],
+            fov: 50, fovTo: 62, ease: 'out',
+            actors: { renzo: { pos: [193.0, 0, 103.5], yaw: 0, anim: 'Idle' } },
+          },
+        ],
+        endRenzo: { pos: [191.4, 0, 102.2], yaw: Math.PI / 2, camYaw: Math.PI, camPitch: -0.06 },
+        onDone: () => {
+          g.hud.showBanner('IRON & ASPHALT', 'Press F to drive the Ironhorse D7 · Z/X for blade', 3.0);
+        },
+      });
+      return;
+    }
+
+    const bars = a.data.barricades as { mesh: THREE.Group; pos: THREE.Vector3; broken: boolean }[];
+    const guards = a.data.guards as NPC[];
+    const drivingDozer = g.heavy?.driving?.kind === 'dozer';
+    if (drivingDozer && !a.data.alerted) {
+      a.data.alerted = true;
+      guards.forEach((e) => { e.mode = 'fight'; });
+      g.hud.say('Ferrante Foreman', 'He’s in the dozer! Stop him before he flattens the barricade!');
+    }
+
+    // Check heavy bulldozer blade / body smashing through Ferrante barricades!
+    if (g.heavy?.driving) {
+      const u = g.heavy.driving;
+      for (const b of bars) {
+        if (b.broken) continue;
+        if (u.pos.distanceTo(b.pos) < 3.6 && Math.abs(u.speed) > 0.8) {
+          b.broken = true;
+          b.mesh.visible = false;
+          a.data.smashed++;
+          g.audio.crash(0.92);
+          g.cam.addShake(0.45);
+          for (let i = 0; i < 18; i++) g.dust.emit(b.pos.clone().add(new THREE.Vector3(0, 0.9, 0)), new THREE.Vector3((Math.random() - 0.5) * 6, 1.5 + Math.random() * 3.5, (Math.random() - 0.5) * 6), 0.9, 0.25, 1.1, 0x9b6d3c, 0.88);
+          for (let i = 0; i < 8; i++) g.fire.emit(b.pos.clone().add(new THREE.Vector3(0, 0.7, 0)), new THREE.Vector3((Math.random() - 0.5) * 4, 2, (Math.random() - 0.5) * 4), 0.3, 0.14, -0.1, 0xffd27a, 0.95);
+          g.hud.showToast(`Barricade crushed (${a.data.smashed}/4)!`, 1.8);
+          if (a.data.smashed === 2 && !a.data.alerted) {
+            a.data.alerted = true; guards.forEach((e) => { e.mode = 'fight'; });
+          }
+        }
+      }
+      // Also allow bulldozer to flatten the Ferrante guards cleanly!
+      for (const e of guards) {
+        if (e.mode !== 'down' && u.pos.distanceTo(e.pos) < 2.8 && Math.abs(u.speed) > 1.2) {
+          e.knockDown(e.pos.clone().sub(u.pos).setY(0).normalize(), 6.5);
+          g.audio.punch(true);
+        }
+      }
+    }
+
+    const leftB = bars.filter((x) => !x.broken).length;
+    const nextB = bars.find((x) => !x.broken);
+    if (leftB > 0) {
+      this.target = nextB ? nextB.pos : null;
+      this.objective = drivingDozer
+        ? `Smash the Ferrante barricades with the bulldozer (${4 - leftB}/4) · Z/X for blade`
+        : `Board the yellow Ironhorse D7 Bulldozer (F) to smash the barricades (${4 - leftB}/4)`;
+    } else {
+      const leftG = guards.filter((e) => e.mode !== 'down').length;
+      if (leftG > 0) {
+        this.target = guards.find((e) => e.mode !== 'down')?.pos || null;
+        this.objective = `Clear remaining Ferrante guards (${2 - leftG}/2) — run 'em down or shoot`;
+      } else {
+        this.complete();
+      }
     }
   }
 

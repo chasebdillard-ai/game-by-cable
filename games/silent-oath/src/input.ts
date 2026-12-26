@@ -6,10 +6,10 @@ export type PadStyle = 'xbox' | 'playstation' | 'generic';
 
 export type Button =
   | 'jump' | 'sprint' | 'enter' | 'interact' | 'attack' | 'aim' | 'camera' | 'cover' | 'map' | 'pause'
-  | 'handbrake' | 'horn' | 'radio' | 'lookBack' | 'weapon' | 'jobs' | 'lights'
-  | 'slot1' | 'slot2' | 'slot3' | 'slot4' | 'slot5' | 'slot6';
+  | 'handbrake' | 'horn' | 'radio' | 'lookBack' | 'weapon' | 'jobs' | 'lights' | 'toolUp' | 'toolDown'
+  | 'slot1' | 'slot2' | 'slot3' | 'slot4' | 'slot5' | 'slot6' | 'slot7' | 'slot8' | 'slot9';
 
-const BUTTONS: Button[] = ['jump', 'sprint', 'enter', 'interact', 'attack', 'aim', 'camera', 'cover', 'map', 'pause', 'handbrake', 'horn', 'radio', 'lookBack', 'weapon', 'jobs', 'lights', 'slot1', 'slot2', 'slot3', 'slot4', 'slot5', 'slot6'];
+const BUTTONS: Button[] = ['jump', 'sprint', 'enter', 'interact', 'attack', 'aim', 'camera', 'cover', 'map', 'pause', 'handbrake', 'horn', 'radio', 'lookBack', 'weapon', 'jobs', 'lights', 'toolUp', 'toolDown', 'slot1', 'slot2', 'slot3', 'slot4', 'slot5', 'slot6', 'slot7', 'slot8', 'slot9'];
 
 export class Input {
   device: Device = 'kbm';
@@ -100,6 +100,8 @@ export class Input {
       case 'KeyM': return 'map';
       case 'KeyJ': return 'jobs';
       case 'KeyB': return 'lights';
+      case 'KeyZ': return 'toolUp';
+      case 'KeyX': return 'toolDown';
       case 'Escape': case 'KeyP': return 'pause';
       case 'KeyH': return 'horn';
       case 'Period': case 'KeyN': return 'radio';
@@ -111,6 +113,9 @@ export class Input {
       case 'Digit4': return 'slot4';
       case 'Digit5': return 'slot5';
       case 'Digit6': return 'slot6';
+      case 'Digit7': return 'slot7';
+      case 'Digit8': return 'slot8';
+      case 'Digit9': return 'slot9';
     }
     return null;
   }
@@ -219,6 +224,8 @@ export class Input {
     if (k.has('ShiftLeft') || k.has('ShiftRight')) held.sprint = true;
     if (k.has('Space')) { held.jump = true; held.handbrake = true; }
     if (k.has('KeyH')) held.horn = true;
+    if (k.has('KeyZ')) held.toolUp = true;
+    if (k.has('KeyX')) held.toolDown = true;
     if (k.has('KeyQ')) held.aim = true;
     if (this.mouseR) held.aim = true;
     if (this.mouseL) held.attack = true;

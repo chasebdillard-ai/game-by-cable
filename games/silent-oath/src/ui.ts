@@ -56,7 +56,7 @@ export class HUD {
       this.lastWeaponKey = wKey;
       if (!wKey) this.weaponEl.innerHTML = '';
       else {
-        const slots = (d.ownedSlots || [true, false, false, false, false, false]).map((have, i) =>
+        const slots = (d.ownedSlots || [true, false, false, false, false, false, false, false, false]).map((have, i) =>
           `<i class="${i === (d.weaponSlot ?? 0) ? 'on' : have ? 'have' : ''}">${i + 1}</i>`
         ).join('');
         this.weaponEl.innerHTML = `<span class="wname">${d.weaponLabel}</span><span class="wslots">${slots}</span>`;

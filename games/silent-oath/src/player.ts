@@ -162,26 +162,32 @@ export class Player {
     this.pos.set(nt.x, nt.y - 0.87, nt.z);
     if (this.grounded && this.pos.y > -0.5) this.lastSafe.copy(this.pos);
     if (this.pos.y < -6) { this.teleport(this.lastSafe.clone().add(new THREE.Vector3(0, 0.5, 0))); }
-    // snappy 3-hit boxing combo with subtle forward step-in lunge (melee weapons only)
-    const isGun = this.model.weaponKind === 'revolver' || this.model.weaponKind === 'shotgun' || this.model.weaponKind === 'tommy';
-    if (!isGun && input.was('attack') && this.punchT <= 0 && !this.blocking && !this.inCover) {
-      this.punchT = 0.50; this.punchHitPending = true;
+    // snappy 3-hit boxing / knife combo with subtle forward step-in lunge (melee & close tools)
+    const wk = this.model.weaponKind;
+    const isGun = wk === 'revolver' || wk === 'shotgun' || wk === 'tommy';
+    const isThrow = wk === 'molotov';
+    if (!isGun && !isThrow && input.was('attack') && this.punchT <= 0 && !this.blocking && !this.inCover) {
+      const isKnife = wk === 'knife';
+      const isChloro = wk === 'chloroform';
+      this.punchT = isKnife ? 0.34 : isChloro ? 0.56 : 0.50;
+      this.punchHitPending = true;
       this.combo = this.comboT > 0 ? (this.combo + 1) % 3 : 0; this.comboT = 1.05;
-      this.model.play('Punch', 0.05, 1.75 + this.combo * 0.12);
-      const lunge = new THREE.Vector3(Math.sin(this.yaw), 0, Math.cos(this.yaw)).multiplyScalar(2.4);
+      this.model.play('Punch', 0.04, isKnife ? 2.15 + this.combo * 0.14 : isChloro ? 1.45 : 1.75 + this.combo * 0.12);
+      const lunge = new THREE.Vector3(Math.sin(this.yaw), 0, Math.cos(this.yaw)).multiplyScalar(isKnife ? 3.0 : isChloro ? 1.4 : 2.4);
       this.vel.x += lunge.x; this.vel.z += lunge.z;
     }
     if (this.punchT > 0) {
       this.punchT -= dt;
-      if (this.punchHitPending && this.punchT < 0.30) {
+      const hitThreshold = wk === 'knife' ? 0.22 : 0.30;
+      if (this.punchHitPending && this.punchT < hitThreshold) {
         this.punchHitPending = false;
         const d = new THREE.Vector3(Math.sin(this.yaw), 0, Math.cos(this.yaw));
         this.onPunch([10, 18, 28][this.combo], this.pos.clone().add(new THREE.Vector3(0, 1.2, 0)), d);
       }
     }
-    this.blocking = input.held.aim && this.grounded && !isGun;
+    this.blocking = input.held.aim && this.grounded && !isGun && !isThrow;
     // procedural weapon aim blend
-    const wantAim = input.held.aim && isGun ? 1 : 0;
+    const wantAim = input.held.aim && (isGun || isThrow) ? 1 : 0;
     this.model.aimWeight += (wantAim - this.model.aimWeight) * Math.min(1, dt * 14);
     this.model.aimPitch = camPitch;
     // animation
@@ -237,13 +243,18 @@ export function lerpAngle(a: number, b: number, t: number) {
   return a + d * t;
 }
 
-export interface Outfit { id: string; name: string; price: number; suit: number; detail: number; shirt: number; tie: number; hat: number }
+export interface Outfit { id: string; name: string; price: number; suit: number; detail: number; shirt: number; tie: number; hat: number; shop?: 'bellini' | 'garment' | 'harbor' }
 export const OUTFITS: Outfit[] = [
-  { id: 'charcoal', name: 'Charcoal demob suit', price: 0, suit: 0x2b2c2f, detail: 0x1c1c1e, shirt: 0xd9d4c8, tie: 0x5a1a17, hat: 0x2a2522 },
-  { id: 'navy', name: 'Navy chalk-stripe', price: 45, suit: 0x1b2333, detail: 0x14181f, shirt: 0xe8e4da, tie: 0x8a6a2a, hat: 0x1d1f26 },
-  { id: 'camel', name: 'Camel overcoat & brown felt', price: 80, suit: 0x8a6a45, detail: 0x4a3524, shirt: 0xefe8d6, tie: 0x2c3b2a, hat: 0x5a4030 },
-  { id: 'cream', name: 'Cream linen (summer)', price: 60, suit: 0xd8ccb0, detail: 0xb5a88c, shirt: 0xf6f2e8, tie: 0x7a1f1c, hat: 0xcbbf9e },
-  { id: 'overcoat', name: 'Winter wool overcoat', price: 95, suit: 0x242c33, detail: 0x14191e, shirt: 0xc8c2b6, tie: 0x6a201c, hat: 0x1c2026 },
-  { id: 'tuxedo', name: 'Alabaster dinner jacket', price: 140, suit: 0xf0ece0, detail: 0x141416, shirt: 0xffffff, tie: 0x111111, hat: 0x141416 },
-  { id: 'mechanic', name: 'Valli garage jacket', price: 35, suit: 0x3b4d3e, detail: 0x252e27, shirt: 0xd6d2c6, tie: 0x3b352c, hat: 0x2d382f },
+  { id: 'charcoal', name: 'Charcoal demob suit', price: 0, suit: 0x2b2c2f, detail: 0x1c1c1e, shirt: 0xd9d4c8, tie: 0x5a1a17, hat: 0x2a2522, shop: 'bellini' },
+  { id: 'navy', name: 'Navy chalk-stripe', price: 45, suit: 0x1b2333, detail: 0x14181f, shirt: 0xe8e4da, tie: 0x8a6a2a, hat: 0x1d1f26, shop: 'bellini' },
+  { id: 'camel', name: 'Camel overcoat & brown felt', price: 80, suit: 0x8a6a45, detail: 0x4a3524, shirt: 0xefe8d6, tie: 0x2c3b2a, hat: 0x5a4030, shop: 'bellini' },
+  { id: 'cream', name: 'Cream linen (summer)', price: 60, suit: 0xd8ccb0, detail: 0xb5a88c, shirt: 0xf6f2e8, tie: 0x7a1f1c, hat: 0xcbbf9e, shop: 'bellini' },
+  { id: 'overcoat', name: 'Winter wool overcoat', price: 95, suit: 0x242c33, detail: 0x14191e, shirt: 0xc8c2b6, tie: 0x6a201c, hat: 0x1c2026, shop: 'bellini' },
+  { id: 'tuxedo', name: 'Alabaster dinner jacket', price: 140, suit: 0xf0ece0, detail: 0x141416, shirt: 0xffffff, tie: 0x111111, hat: 0x141416, shop: 'bellini' },
+  { id: 'mechanic', name: 'Valli garage jacket', price: 35, suit: 0x3b4d3e, detail: 0x252e27, shirt: 0xd6d2c6, tie: 0x3b352c, hat: 0x2d382f, shop: 'harbor' },
+  { id: 'burgundy', name: 'Garment Mile oxblood tweed', price: 72, suit: 0x4e1f24, detail: 0x261012, shirt: 0xeae2d2, tie: 0xcaa24c, hat: 0x30181a, shop: 'garment' },
+  { id: 'olive', name: 'Harbor olive gabardine', price: 68, suit: 0x3f4730, detail: 0x25291c, shirt: 0xede6d5, tie: 0x6e3a20, hat: 0x333824, shop: 'harbor' },
+  { id: 'slate', name: 'Midnight slate double-breasted', price: 110, suit: 0x2b3440, detail: 0x171b22, shirt: 0xf4f2ec, tie: 0x821d1a, hat: 0x1e2228, shop: 'garment' },
+  { id: 'harbor', name: 'Dockworker peacoat & wool', price: 42, suit: 0x1d2630, detail: 0x10151b, shirt: 0xbcb6aa, tie: 0x242424, hat: 0x1a1e24, shop: 'harbor' },
+  { id: 'evening', name: 'Blue Note midnight velvet', price: 165, suit: 0x191624, detail: 0x0e0c14, shirt: 0xfaf8f2, tie: 0xa32638, hat: 0x12101a, shop: 'bellini' },
 ];

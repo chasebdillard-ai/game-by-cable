@@ -12,14 +12,17 @@ export const ITEMS: Record<string, Item> = {
   cigarettes: { id: 'cigarettes', name: 'Pack of smokes', price: 0.25, desc: 'Calms the nerves: stamina refills faster for a while' },
   flashlight: { id: 'flashlight', name: 'Flashlight', price: 1.5, desc: 'Handy at night (and for burglaries later)' },
   shovel: { id: 'shovel', name: 'Snow shovel', price: 3.0, desc: 'Dig a car out of a snowbank' },
-  knuckles: { id: 'knuckles', name: 'Brass knuckles', price: 8, desc: 'Punches hit 50% harder' },
-  bat: { id: 'bat', name: 'Louisville-style bat', price: 5, desc: 'Melee weapon: heavy swings' },
+  knuckles: { id: 'knuckles', name: 'Brass knuckles', price: 8, desc: 'Punches hit 55% harder' },
+  knife: { id: 'knife', name: 'Italian stiletto switchblade', price: 14, desc: 'Fast lethal blade. Sneak close for swift silent slashes.' },
+  bat: { id: 'bat', name: 'Louisville-style bat', price: 5, desc: 'Melee weapon: heavy swings & knockback' },
   revolver: { id: 'revolver', name: '.38 revolver', price: 45, desc: 'Six shots. Aim with right click, fire with left click.' },
   ammo: { id: 'ammo', name: 'Box of .38 rounds (24)', price: 2, desc: 'Ammunition for the .38 revolver' },
   shotgun: { id: 'shotgun', name: '12-gauge pump shotgun', price: 85, desc: 'Heavy spread. Devastating up close.' },
   shells: { id: 'shells', name: 'Box of 12-gauge shells (12)', price: 3, desc: 'Ammunition for the pump shotgun' },
   tommy: { id: 'tommy', name: 'M1928 submachine gun', price: 180, desc: '50-round drum. Hold fire for full-auto bursts.' },
   smgAmmo: { id: 'smgAmmo', name: 'Drum of .45 ACP (50)', price: 5, desc: 'Ammunition for the M1928' },
+  chloroform: { id: 'chloroform', name: 'Chloroform rag & vial (×3)', price: 22, desc: 'Silent close-range knockout. No gunfire, no heat if unseen.' },
+  molotov: { id: 'molotov', name: 'Molotov cocktail (×2)', price: 18, desc: 'Aim & throw to shatter spreading fire across streets or cars.' },
   tonic: { id: 'tonic', name: 'Alley tonic', price: 15, desc: 'Temporary grit & stamina surge (60 s)' },
 };
 
@@ -31,6 +34,7 @@ export function openVenue(g: Game, kind: string, room: Room | null) {
   const pay = (p: number) => { g.cash = Math.max(0, Math.round((g.cash - p) * 100) / 100); g.audio.cash(); };
   const eat = (name: string, price: number, heal: number, stamina = 0): Opt => ({ label: `${name} — ${money(price)}${heal ? ` (+${heal} health)` : ''}`, disabled: !can(price), act: () => { pay(price); g.player.health = Math.min(g.player.maxHealth, g.player.health + heal); g.player.stamina = Math.min(100, g.player.stamina + stamina); g.hud.showToast(`${name}. ${heal >= 60 ? 'You feel like a new man.' : 'Hits the spot.'}`, 2); g.reopenVenue(); } });
   const buy = (id: string, max = 9): Opt => { const it = ITEMS[id]; const have = g.inv[id] || 0; return { label: `${it.name} — ${money(it.price)}${have ? ` · have ${have}` : ''}`, disabled: !can(it.price) || have >= max, act: () => { pay(it.price); g.inv[id] = have + 1; g.hud.showToast(`${it.name}: ${it.desc}`, 3); g.reopenVenue(); } }; };
+  const buyQty = (id: string, qty: number, max = 12): Opt => { const it = ITEMS[id]; const have = g.inv[id] || 0; return { label: `${it.name} — ${money(it.price)}${have ? ` · have ${have}` : ''}`, disabled: !can(it.price) || have >= max, act: () => { pay(it.price); g.inv[id] = Math.min(max, have + qty); g.hud.showToast(`${it.name}: ${it.desc}`, 3.2); g.reopenVenue(); } }; };
   const say = (who: string, lines: string[]) => g.hud.say(who, lines[Math.floor(Math.random() * lines.length)]);
   const name = room?.spec.name || kind;
   g.lastVenue = { kind, room };
@@ -60,8 +64,21 @@ export function openVenue(g: Game, kind: string, room: Room | null) {
       say('Signor Greco', ['Greco\'s has everything. If we don\'t, you don\'t need it.', 'Snow shovels are on special — the radio says a storm is coming.']);
       return g.openShop(name, 'Groceries, hardware and sundries.', [buy('bandage', 5), buy('jerrycan', 3), buy('cigarettes', 5), buy('flashlight', 1), buy('shovel', 1), eat('Apple', 0.05, 6), eat('Salami sandwich', 0.3, 35), ...robOpt(room?.spec.id || 'general')]);
     case 'gunshop': {
-      say('Rizzo', ['Sporting goods. For sport.', 'Keep it out of sight and we never met.']);
-      return g.openShop(name, 'Rizzo Sporting Goods. "For hunting and self-defense."', [buy('knuckles', 1), buy('bat', 1), buy('revolver', 1), buy('ammo', 10), buy('shotgun', 1), buy('shells', 10), buy('tommy', 1), buy('smgAmmo', 10), ...robOpt(room?.spec.id || 'gunshop')]);
+      say('Rizzo', ['Sporting goods. For sport. Anything quieter or hotter? Ask Nino in the alley behind Club Corallo.', 'Keep it out of sight and we never met.']);
+      return g.openShop(name, 'Rizzo Sporting Goods — front counter hardware. (Alley contact Nino handles quiet chemicals & fire bottles.)', [
+        buy('knuckles', 1), buy('knife', 1), buy('bat', 1), buy('revolver', 1), buy('ammo', 10), buy('shotgun', 1), buy('shells', 10), buy('smgAmmo', 10), ...robOpt(room?.spec.id || 'gunshop'),
+      ]);
+    }
+    case 'smuggler': {
+      say('Nino', ['No serials, no paperwork. Straight off the freighter from Napoli.', 'Keep the rags corked tight, Renzo. Breathe it yourself and you miss supper.']);
+      return g.openShop(name || 'Nino · Back-Alley Smuggler', 'Alley behind Club Corallo. Quiet work, heavy drums, and glass fire.', [
+        buy('knife', 1),
+        buy('tommy', 1),
+        buy('smgAmmo', 10),
+        buyQty('chloroform', 3, 9),
+        buyQty('molotov', 2, 8),
+        buy('tonic', 4),
+      ]);
     }
     case 'barber': {
       say('Totò', ['Sit, sit. A man is judged by his neck.', 'Short back and sides? Or you want to look like a movie star?']);
@@ -79,9 +96,10 @@ export function openVenue(g: Game, kind: string, room: Room | null) {
         ...robOpt(room?.spec.id || 'barber'),
       ]);
     }
-    case 'clothing': return g.openTailorMenu();
+    case 'clothing': return g.openTailorMenu('bellini');
+    case 'garment': return g.openTailorMenu('garment');
     case 'club': {
-      say('Bartender', ['Corallo\'s pours honest. Mostly.', 'There\'s a game in the back if your wallet\'s feeling brave.']);
+      say('Bartender', ['Corallo\'s pours honest. Mostly.', 'Need heavy toys? Nino sets up in the back alley after dark—or whenever the dock whistle blows.']);
       return g.openShop(name, 'Club Corallo. Members and friends of members.', [
         eat('Rye, neat', 0.35, 5, 0), eat('Negroni', 0.5, 5, 0),
         { label: 'Private lounge (17+ · morale & full health) — $10', disabled: !can(10), act: () => { pay(10); g.closeShop(); g.fadeSkip(1, 'An hour upstairs away from the rain and the rackets. You come back down steady.', () => { g.player.health = g.player.maxHealth; g.player.stamina = 100; g.hud.showToast('Health & stamina restored', 2.2); }); } },
@@ -134,9 +152,9 @@ export function openVenue(g: Game, kind: string, room: Room | null) {
         ...robOpt(room?.spec.id || 'jazzbar'),
       ]);
     case 'pawn':
-      say('Sal', ['Cash for watches, heirlooms, quiet goods. Don\'t tell me where you found it.', 'Looking for a cheap crowbar or tonic?']);
+      say('Sal', ['Cash for watches, heirlooms, quiet goods. Don\'t tell me where you found it.', 'Looking for a stiletto, crowbar, or tonic?']);
       return g.openShop(name, 'Civic Pawn & Fence — discreet trades since 1938.', [
-        buy('knuckles', 1), buy('bat', 1), buy('tonic', 4), buy('flashlight', 1),
+        buy('knuckles', 1), buy('knife', 1), buy('bat', 1), buyQty('molotov', 2, 8), buy('tonic', 4), buy('flashlight', 1),
         { label: 'Fence found pocket watch — +$35', act: () => { g.cash += 35; g.audio.cash(); g.hud.showToast('Sold watch for $35 — no receipt.', 2.2); g.closeShop(); } },
         { label: 'Side jobs & Harbor gigs…', act: () => { g.hustles?.openMenu(); } },
         ...robOpt(room?.spec.id || 'pawn'),
@@ -158,7 +176,7 @@ export function openVenue(g: Game, kind: string, room: Room | null) {
       return g.openShop(name, 'Quick curb stop — cash on the counter.', [
         eat('Hot espresso', 0.10, 8, 100),
         eat('Street hot dog', 0.20, 28, 30),
-        { label: 'Porto Vero Chronicle (news) — $0.05', disabled: !can(0.05), act: () => { pay(0.05); g.hud.say('Headline', 'Dock strike talks stall; new Electric Streetcar Line 1 opens Civic Hall loop; Lighthouse lamp upgraded.'); g.closeShop(); } },
+        { label: 'Porto Vero Chronicle (news) — $0.05', disabled: !can(0.05), act: () => { pay(0.05); g.hud.say('Headline', 'East Wharf construction crew brings in Ironhorse bulldozers; Line 1 streetcars roll past Civic Hall; police investigate fender-benders near Halo Gasoline.'); g.closeShop(); } },
       ]);
     default:
       return;

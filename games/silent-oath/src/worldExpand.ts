@@ -306,16 +306,18 @@ export function expandWorld(city: CityData, phys: Physics, quality: number): Exp
   // Cross paved walkways
   B.sidewalk.aabb(pcx - 3.5, curbH, parkRect.z0, pcx + 3.5, curbH + 0.06, parkRect.z1, WHITE, 'ny');
   B.sidewalk.aabb(parkRect.x0, curbH, pcz - 3.5, parkRect.x1, curbH + 0.06, pcz + 3.5, WHITE, 'ny');
-  // Reflecting pond & central stone fountain
-  const pondRing = new THREE.Mesh(new THREE.RingGeometry(10.5, 11.8, 36), M.stone);
-  pondRing.rotation.x = -Math.PI / 2; pondRing.position.set(pcx, curbH + 0.14, pcz); g.add(pondRing);
+  // Reflecting pond & central stone fountain (grounded stone curb rising solidly out of park lawn!)
+  const pondCurb = new THREE.Mesh(new THREE.CylinderGeometry(11.9, 12.1, 0.34, 40, 1, true), M.stone);
+  pondCurb.position.set(pcx, curbH + 0.17, pcz); g.add(pondCurb);
+  const pondRing = new THREE.Mesh(new THREE.RingGeometry(10.5, 11.95, 40), M.stone);
+  pondRing.rotation.x = -Math.PI / 2; pondRing.position.set(pcx, curbH + 0.34, pcz); g.add(pondRing);
   const pondWater = new THREE.Mesh(
-    new THREE.CircleGeometry(10.6, 36),
-    new THREE.MeshPhysicalNodeMaterial({ color: 0x16444e, roughness: 0.06, metalness: 0.08, clearcoat: 0.9 }),
+    new THREE.CircleGeometry(10.65, 40),
+    new THREE.MeshStandardMaterial({ color: 0x0e3440, roughness: 0.16, metalness: 0.22 }),
   );
-  pondWater.rotation.x = -Math.PI / 2; pondWater.position.set(pcx, curbH + 0.11, pcz); g.add(pondWater);
-  const pfBase = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.8, 2.2, 14), M.stone); pfBase.position.set(pcx, curbH + 1.1, pcz); g.add(pfBase);
-  const pfBowl = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 0.8, 0.6, 18), M.stone); pfBowl.position.set(pcx, curbH + 2.3, pcz); g.add(pfBowl);
+  pondWater.rotation.x = -Math.PI / 2; pondWater.position.set(pcx, curbH + 0.22, pcz); g.add(pondWater);
+  const pfBase = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.9, 2.2, 16), M.stone); pfBase.position.set(pcx, curbH + 1.1, pcz); g.add(pfBase);
+  const pfBowl = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 0.85, 0.6, 18), M.stone); pfBowl.position.set(pcx, curbH + 2.3, pcz); g.add(pfBowl);
   mapRects.push({ kind: 'piazza', x0: parkRect.x0, x1: parkRect.x1, z0: parkRect.z0, z1: parkRect.z1, label: 'City Park' });
 
   const benchSpots: { pos: THREE.Vector3; yaw: number }[] = [

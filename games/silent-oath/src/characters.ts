@@ -165,12 +165,13 @@ export type Anim = 'Idle' | 'Walk' | 'Run' | 'Jump' | 'Punch' | 'Hit' | 'Death' 
 const ONE_SHOT: Anim[] = ['Jump', 'Punch', 'Hit', 'Death'];
 let variantSeq = 0;
 
-export type WeaponKind = 'fists' | 'knuckles' | 'bat' | 'revolver' | 'shotgun' | 'tommy';
+export type WeaponKind = 'fists' | 'knuckles' | 'knife' | 'bat' | 'revolver' | 'shotgun' | 'tommy' | 'chloroform' | 'molotov';
 
 function makeWeaponMesh(kind: WeaponKind): THREE.Group | null {
   if (kind === 'fists') return null;
   const g = new THREE.Group();
   const steel = new THREE.MeshStandardMaterial({ color: 0x2a2d32, roughness: 0.28, metalness: 0.9 });
+  const chrome = new THREE.MeshStandardMaterial({ color: 0xdce2e8, roughness: 0.14, metalness: 0.96 });
   const walnut = new THREE.MeshStandardMaterial({ color: 0x5c361e, roughness: 0.7, metalness: 0.05 });
   const brass = new THREE.MeshStandardMaterial({ color: 0xd4a64a, roughness: 0.24, metalness: 0.92 });
   const ash = new THREE.MeshStandardMaterial({ color: 0xc29864, roughness: 0.52, metalness: 0.04 });
@@ -223,6 +224,44 @@ function makeWeaponMesh(kind: WeaponKind): THREE.Group | null {
     gripFwd.position.set(0, -0.022, 0.20); gripFwd.rotation.x = -0.14;
     const muzzle = new THREE.Object3D(); muzzle.name = 'muzzle'; muzzle.position.set(0, 0.044, 0.46);
     g.add(stock, recv, barrel, comp, drum, gripRear, gripFwd, muzzle);
+  } else if (kind === 'knife') {
+    // Italian stiletto switchblade with pearl handle, brass guard & chrome blade
+    const handle = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.13, 0.03), new THREE.MeshStandardMaterial({ color: 0xe6dfd2, roughness: 0.25, metalness: 0.15 }));
+    handle.position.set(0, 0.01, 0);
+    const bolster = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.018, 0.056), brass);
+    bolster.position.set(0, 0.078, 0);
+    const blade = new THREE.Mesh(new THREE.ConeGeometry(0.016, 0.17, 4), chrome);
+    blade.scale.set(0.32, 1.0, 1.25);
+    blade.position.set(0, 0.165, 0);
+    const pommel = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.018, 8), brass);
+    pommel.position.set(0, -0.06, 0);
+    g.add(handle, bolster, blade, pommel);
+  } else if (kind === 'chloroform') {
+    // Dampened white linen rag wrapped over small hand + corked amber chemical vial hint
+    const clothMat = new THREE.MeshStandardMaterial({ color: 0xdce4e8, roughness: 0.96, metalness: 0.0 });
+    const rag = new THREE.Mesh(new THREE.SphereGeometry(0.068, 10, 8), clothMat);
+    rag.scale.set(1.15, 0.72, 1.3); rag.position.set(0, 0.03, 0.02);
+    const fold = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.095, 0.028), clothMat);
+    fold.position.set(0.02, -0.03, 0.05); fold.rotation.z = 0.28;
+    const vial = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.018, 0.068, 10), new THREE.MeshStandardMaterial({ color: 0x6a3c16, roughness: 0.18, transparent: true, opacity: 0.85 }));
+    vial.position.set(-0.025, 0.01, -0.025);
+    g.add(rag, fold, vial);
+  } else if (kind === 'molotov') {
+    // Lit amber glass bottle with burning cloth rag wick
+    const glassMat = new THREE.MeshStandardMaterial({ color: 0x7c3b14, roughness: 0.14, metalness: 0.12, transparent: true, opacity: 0.88 });
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.046, 0.18, 12), glassMat);
+    body.position.set(0, 0.05, 0);
+    const shoulder = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.042, 0.06, 12), glassMat);
+    shoulder.position.set(0, 0.17, 0);
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.018, 0.06, 10), glassMat);
+    neck.position.set(0, 0.23, 0);
+    const wick = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.075, 0.02), new THREE.MeshStandardMaterial({ color: 0xe6dac4, roughness: 0.95 }));
+    wick.position.set(0.008, 0.275, 0); wick.rotation.z = -0.35;
+    const flame = new THREE.Mesh(new THREE.SphereGeometry(0.032, 8, 6), new THREE.MeshBasicMaterial({ color: 0xff8a22 }));
+    flame.scale.set(0.85, 1.45, 0.85); flame.position.set(0.02, 0.31, 0);
+    const core = new THREE.Mesh(new THREE.SphereGeometry(0.018, 6, 6), new THREE.MeshBasicMaterial({ color: 0xfff0aa }));
+    core.position.set(0.02, 0.305, 0);
+    g.add(body, shoulder, neck, wick, flame, core);
   } else if (kind === 'bat') {
     const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.031, 0.014, 0.78, 12), ash);
     shaft.position.set(0, 0.34, 0);
@@ -347,6 +386,9 @@ export class CharacterModel {
         mesh.rotation.set(-0.28, -Math.PI / 2, -Math.PI / 2 + 0.22);
         mesh.position.set(0.02, 0.02, -0.02);
       } else if (kind === 'bat') mesh.rotation.set(0, 0, -Math.PI / 2 + 0.35);
+      else if (kind === 'knife') { mesh.rotation.set(0.25, 0, -Math.PI / 2 + 0.1); mesh.position.set(0.02, 0, 0.01); }
+      else if (kind === 'chloroform') { mesh.position.set(0.01, 0, 0.03); }
+      else if (kind === 'molotov') { mesh.rotation.set(0, 0, -Math.PI / 2 + 0.18); mesh.position.set(0.02, 0.01, 0); }
       this.weaponMount.add(mesh);
       this.weaponMesh = mesh;
     }

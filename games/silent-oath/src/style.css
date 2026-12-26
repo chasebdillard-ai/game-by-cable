@@ -55,8 +55,8 @@ kbd{display:inline-block;min-width:22px;padding:1px 6px;border-radius:5px;backgr
 #hud-weapon{margin-top:6px;background:rgba(12,12,14,.65);border:1px solid rgba(217,180,106,.32);border-radius:8px;padding:5px 10px;font-size:12px;letter-spacing:.06em;color:#f3ede2;display:inline-flex;align-items:center;gap:8px;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
 #hud-weapon:empty{display:none}
 #hud-weapon .wname{font-family:Georgia,serif;color:var(--amber);font-size:13px;font-weight:700}
-#hud-weapon .wslots{display:inline-flex;gap:3px}
-#hud-weapon .wslots i{font-style:normal;display:inline-block;width:16px;height:16px;line-height:16px;text-align:center;border-radius:4px;font-size:10px;background:rgba(255,255,255,.08);color:rgba(255,255,255,.32)}
+#hud-weapon .wslots{display:inline-flex;gap:2px;flex-wrap:nowrap}
+#hud-weapon .wslots i{font-style:normal;display:inline-block;width:15px;height:15px;line-height:15px;text-align:center;border-radius:3px;font-size:9px;background:rgba(255,255,255,.08);color:rgba(255,255,255,.32)}
 #hud-weapon .wslots i.have{color:#d8d0c0;background:rgba(255,255,255,.14)}
 #hud-weapon .wslots i.on{color:#111;background:var(--amber);font-weight:800}
 #hud-cover{margin-top:4px;background:rgba(28,38,24,.78);border:1px solid rgba(127,191,95,.55);color:#cde8b9;border-radius:6px;padding:3px 9px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
@@ -128,4 +128,9 @@ body.touch #hud-prompt{bottom:calc(34% + var(--sab))}
 body.in-cutscene #hud>*:not(#hud-dialog):not(#hud-banner):not(#hud-flash){opacity:0!important;visibility:hidden!important;transition:none!important}
 body.in-cutscene #touch{opacity:0!important;pointer-events:none!important}
 body.in-cutscene #hud-dialog{z-index:16;bottom:calc(12.2vh + var(--sab));background:rgba(8,8,10,.78);border:1px solid rgba(217,180,106,.24);box-shadow:0 8px 28px rgba(0,0,0,.65);font-size:17px}
+#cutscene-card{position:fixed;inset:0;z-index:15;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;opacity:0;transition:opacity .7s ease;background:radial-gradient(ellipse at center,rgba(0,0,0,.38),rgba(0,0,0,.04) 68%)}
+#cutscene-card.on{opacity:1}
+#cutscene-card .cc-kicker{font-size:13px;letter-spacing:.34em;text-transform:uppercase;color:rgba(243,237,226,.85);text-shadow:0 2px 10px #000;margin-bottom:10px}
+#cutscene-card .cc-title{font-family:Georgia,"Times New Roman",serif;font-size:clamp(34px,6vw,74px);letter-spacing:.18em;color:#e6c072;text-shadow:0 6px 28px rgba(0,0,0,.92);line-height:1.05}
+#cutscene-card .cc-sub{margin-top:12px;font-size:14px;letter-spacing:.22em;text-transform:uppercase;color:rgba(243,237,226,.76);text-shadow:0 2px 10px #000}
 

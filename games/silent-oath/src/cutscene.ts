@@ -27,6 +27,12 @@ export interface CutsceneShot {
   lookTo?: [number, number, number];
   fov?: number;
   fovTo?: number;
+  /** Subtle cinema dutch-angle camera roll in radians (e.g. -0.05..0.05). */
+  roll?: number;
+  /** Optional widescreen movie title card shown over establishing crane shots. */
+  titleCard?: { kicker?: string; title: string; sub?: string };
+  /** Smoothly offset look target toward a moving actor. */
+  followActor?: string;
   ease?: 'linear' | 'smooth' | 'out';
   handheld?: number;
   line?: { who: string; text: string; actor?: string };
@@ -80,6 +86,7 @@ export class CutsceneDirector {
   private walkStarts = new Map<string, THREE.Vector3>();
   private barsEl = document.getElementById('cutscene-bars');
   private skipEl = document.getElementById('cutscene-skip');
+  private cardEl: HTMLElement | null = null;
   private tmpCam = new THREE.Vector3();
   private tmpLook = new THREE.Vector3();
   private tmpPos = new THREE.Vector3();
@@ -87,6 +94,15 @@ export class CutsceneDirector {
   private savedPlayerCollider = true;
 
   constructor(private g: Game) {
+    if (!document.getElementById('cutscene-card')) {
+      const c = document.createElement('div');
+      c.id = 'cutscene-card';
+      c.innerHTML = '<div class="cc-kicker"></div><div class="cc-title"></div><div class="cc-sub"></div>';
+      document.body.appendChild(c);
+      this.cardEl = c;
+    } else {
+      this.cardEl = document.getElementById('cutscene-card');
+    }
     if (this.skipEl) {
       const doSkip = (e: Event) => {
         e.preventDefault();
@@ -136,6 +152,15 @@ export class CutsceneDirector {
     if (this.active) this.finish();
   }
 
+  private setCard(card?: CutsceneShot['titleCard']) {
+    if (!this.cardEl) return;
+    if (!card) { this.cardEl.classList.remove('on'); return; }
+    this.cardEl.querySelector('.cc-kicker')!.textContent = card.kicker || '';
+    this.cardEl.querySelector('.cc-title')!.textContent = card.title;
+    this.cardEl.querySelector('.cc-sub')!.textContent = card.sub || '';
+    this.cardEl.classList.add('on');
+  }
+
   private advanceShot() {
     const def = this.cur;
     if (!def) return;
@@ -149,6 +174,7 @@ export class CutsceneDirector {
     this.shotDur = Math.max(0.5, shot.duration);
     this.walkStarts.clear();
     this.activeSpeaker = shot.line?.actor ?? null;
+    this.setCard(shot.titleCard);
 
     // Reset all actors' talking/lookYaw before applying shot cues
     for (const a of Object.values(def.actors)) {
@@ -203,6 +229,10 @@ export class CutsceneDirector {
     if (shot.camTo) this.tmpCam.lerp(this.tmpTo.set(...shot.camTo), e);
     this.tmpLook.set(...shot.lookFrom);
     if (shot.lookTo) this.tmpLook.lerp(this.tmpPos.set(...shot.lookTo), e);
+    if (shot.followActor && def.actors[shot.followActor]) {
+      const fp = def.actors[shot.followActor].getPos();
+      this.tmpLook.lerp(this.tmpPos.set(fp.x, fp.y + 1.48, fp.z), 0.55);
+    }
 
     // Subtle handheld film camera breathing so shots feel alive, never static tripods
     const hh = shot.handheld ?? 0.018;
@@ -229,6 +259,7 @@ export class CutsceneDirector {
     const cam = this.g.cam.camera;
     cam.position.copy(this.tmpCam);
     cam.lookAt(this.tmpLook);
+    if (shot.roll) cam.rotateZ(shot.roll);
     const fov0 = shot.fov ?? 42;
     const fov1 = shot.fovTo ?? fov0;
     cam.fov = THREE.MathUtils.lerp(fov0, fov1, e);
@@ -262,6 +293,7 @@ export class CutsceneDirector {
     if (!def) return;
     this.cur = null;
     this.activeSpeaker = null;
+    this.setCard(undefined);
 
     for (const a of Object.values(def.actors)) {
       a.model.talking = false;
