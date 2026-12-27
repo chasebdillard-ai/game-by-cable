@@ -120,9 +120,10 @@ func snap(p: Vector3) -> Array:
 		var a: Vector3 = nodes[edges[i][0]]
 		var b: Vector3 = nodes[edges[i][1]]
 		var ab := b - a
-		var t := clampf((q - a).dot(ab) / maxf(ab.length_squared(), 0.001), 0.0, 1.0)
+		var ab2 := Vector3(ab.x, 0, ab.z)
+		var t := clampf((q - Vector3(a.x, 0, a.z)).dot(ab2) / maxf(ab2.length_squared(), 0.001), 0.0, 1.0)
 		var c := a + ab * t
-		var d := c.distance_to(q)
+		var d := Vector2(c.x, c.z).distance_to(Vector2(q.x, q.z))
 		if d < bd:
 			bd = d
 			best = [c, i, t]
