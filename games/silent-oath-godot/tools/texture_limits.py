@@ -5,7 +5,7 @@
     python3 tools/texture_limits.py 1024 [project_dir] --android  # Android build (ETC2/ASTC)
 
 1. Size cap (`process/size_limit`): the given limit, with per-folder caps on top
-   (desktop: Rocketbox normal/roughness maps, car normal + metal/rough maps <= 1k, prop ARM/roughness <= 512;
+   (desktop: Rocketbox normal/roughness maps, car normal + metal/rough maps <= 1k, prop normal/ARM/roughness <= 512;
    Android: props in assets/models <= 512,
    Rocketbox roughness <= 512). Scanned street surfaces, cars and Rocketbox colour maps keep the limit.
 2. VRAM compression + mipmaps for every 3D texture (`compress/mode=2`, `mipmaps/generate=true`),
@@ -79,7 +79,8 @@ def cap_for(rel, name, is_normal, is_mr=False):
         elif is_normal:
             c = min(c, 1024)
     elif rel.startswith("assets/models/"):
-        c = min(c, 512 if android or "_arm" in name or "_rough" in name else 1024)
+        # props: colour maps 1k on desktop, their normal / ARM / roughness maps 512 (all 512 on Android)
+        c = min(c, 512 if android or is_normal or "_arm" in name or "_rough" in name else 1024)
     return c
 
 
