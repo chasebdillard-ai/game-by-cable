@@ -1063,6 +1063,48 @@
           <span id="preorder-slot-notice" class="preorder-slot" data-preorder-slot="notice" data-price="15.99" data-release="2027-02-14T00:00:00-05:00"></span>
         </div>
       </div>
+
+      <!-- OATH-KEEPER-PACK (silent-oath-pack agent, 2026-12-27): pre-order bonus block + post-launch add-ons slot (store.js fills
+           [data-addons-slot] only in live mode, from launch on). Separate from the pre-order slot above. -->
+      <style>
+        .okp{margin-top:28px;border:1px solid var(--line-gold);border-radius:8px;padding:28px 32px;background:linear-gradient(160deg,rgba(217,180,106,.07),rgba(7,7,9,0) 60%)}
+        .okp .okp-kicker{font-size:11px;font-weight:800;letter-spacing:.24em;text-transform:uppercase;color:var(--gold)}
+        .okp h3{font-family:var(--serif);font-size:26px;font-weight:400;color:var(--ink);margin:6px 0 8px}
+        .okp p.okp-lead{font-size:14px;line-height:1.6;color:var(--ink-soft);max-width:760px}
+        .okp ul{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px 26px;margin:20px 0 0;padding:0}
+        .okp li{font-size:14px;line-height:1.5;color:var(--ink-soft);padding-left:16px;position:relative}
+        .okp li::before{content:"";position:absolute;left:0;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--gold)}
+        .okp li strong{color:var(--ink);font-weight:700}
+        .okp .okp-note{font-size:12px;line-height:1.6;color:var(--muted);margin-top:18px}
+        .okp-addons[hidden]{display:none}
+        .okp-addons{margin-top:22px}
+        .okp-addons .okp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:14px}
+        .okp-addons a{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--line-gold);border-radius:6px;padding:11px 14px;color:var(--ink);text-decoration:none;font-size:14px}
+        .okp-addons a span{color:var(--gold-hi);font-weight:800;white-space:nowrap}
+        .okp-addons a:hover{background:rgba(217,180,106,.08)}
+      </style>
+      <div class="okp" id="oath-keeper-pack" aria-label="Pre-order bonus: Oath Keeper Pack">
+        <span class="okp-kicker">Pre-order bonus</span>
+        <h3>Oath Keeper Pack</h3>
+        <p class="okp-lead">Every Silent Oath pre-order comes with the Oath Keeper Pack.</p>
+        <ul>
+          <li><strong>48-hour early access.</strong> Download and play from Friday, February 12, 2027 at 12&nbsp;AM&nbsp;ET.</li>
+          <li><strong>The First Favor.</strong> A 1953 prologue mission: Renzo's first job for his brother Gino, fully voiced.</li>
+          <li><strong>Brancati Black Sedan.</strong> A gloss-black '54 sedan with gold trim and whitewalls, waiting in your hideout.</li>
+          <li><strong>Sunday Best.</strong> Charcoal pinstripe suit, silver tie bar, pearl-gray fedora and a gold pocket watch.</li>
+          <li><strong>Engraved .38.</strong> Nickel finish, ivory grips and the family crest, in the hideout weapon locker.</li>
+          <li><strong>Hideout extras.</strong> A working jukebox, a pool table and a bar cart for the apartment upstairs.</li>
+          <li><strong>Noir Mode.</strong> A black-and-white film look with grain, switchable in Settings.</li>
+          <li><strong>$5,000 starting stake.</strong> Start a new game with a fatter wallet.</li>
+          <li><strong>Soundtrack and digital art book.</strong> The game's music as MP3s and a PDF of Porto Vero art, characters and the city map.</li>
+        </ul>
+        <p class="okp-note">Your Oath Keeper code and the soundtrack and art book downloads appear on <a href="/purchase/">My purchase</a>. In the game, open Extras &gt; Redeem code.</p>
+        <div class="okp-addons" id="addons" data-addons-slot hidden>
+          <span class="okp-kicker">Add-ons</span>
+          <p class="okp-lead">Missed the pre-order? Each bonus is also available on its own, card only.</p>
+          <div class="okp-grid"></div>
+        </div>
+      </div>
     </div>
   </section>
 </main>
