@@ -8,6 +8,8 @@ const WEAPONS := {
 	"revolver": {"name": "Revolver", "dmg": 34.0, "range": 60.0, "rate": 0.45, "spread": 0.012, "pellets": 1, "mag": 6},
 	"shotgun":  {"name": "Pump shotgun", "dmg": 13.0, "range": 22.0, "rate": 0.95, "spread": 0.06, "pellets": 8, "mag": 6},
 	"tommy":    {"name": "Drum-fed SMG", "dmg": 17.0, "range": 45.0, "rate": 0.09, "spread": 0.03, "pellets": 1, "mag": 50},
+	# Oath Keeper Pack: nickel .38 with ivory grips and the family crest (hideout weapon locker, scripts/oath_pack.gd)
+	"engraved38": {"name": "Engraved .38", "dmg": 36.0, "range": 62.0, "rate": 0.42, "spread": 0.009, "pellets": 1, "mag": 6, "sfx": "revolver"},
 }
 
 ## Fire one shot from `from` toward `dir`. `shooter` is excluded. Returns the first collider hit (or null).
@@ -32,7 +34,7 @@ static func fire(world: Node3D, shooter: CollisionObject3D, weapon: String, from
 				first = c
 		if k == 0 or randf() < 0.3:
 			_tracer(world, from, end)
-	Sfx.play(world, weapon, from)
+	Sfx.play(world, String(w.get("sfx", weapon)), from)
 	_flash(world, from + dir * 0.4)
 	world.call("danger", from, 30.0)
 	return first
@@ -129,6 +131,14 @@ static func gun_mesh(kind: String) -> Node3D:
 			parts = [[steel, Vector3(0, 0.03, 0.3), Vector3(0.028, 0.028, 0.6)], [wood, Vector3(0, 0.0, 0.2), Vector3(0.04, 0.04, 0.18)], [wood, Vector3(0, -0.01, -0.2), Vector3(0.04, 0.08, 0.3)]]
 		"tommy":
 			parts = [[steel, Vector3(0, 0.03, 0.2), Vector3(0.03, 0.03, 0.36)], [steel, Vector3(0, -0.04, 0.1), Vector3(0.11, 0.11, 0.04)], [wood, Vector3(0, -0.01, -0.18), Vector3(0.04, 0.07, 0.28)], [wood, Vector3(0, -0.05, 0.26), Vector3(0.03, 0.07, 0.04)]]
+		"engraved38":
+			var nickel := Mats.plain(Color(0.78, 0.78, 0.76), 0.16, 1.0, "gunnickel")
+			var ivory := Mats.plain(Color(0.92, 0.88, 0.78), 0.35, 0.0, "gunivory")
+			var gold := Mats.plain(Color(0.86, 0.68, 0.3), 0.25, 1.0, "guncrest")
+			parts = [[nickel, Vector3(0, 0.03, 0.09), Vector3(0.022, 0.022, 0.16)], [nickel, Vector3(0, 0.03, 0.015), Vector3(0.034, 0.012, 0.03)], [nickel, Vector3(0, 0.025, 0.0), Vector3(0.042, 0.046, 0.05)],
+				[nickel, Vector3(0, -0.005, 0.02), Vector3(0.012, 0.02, 0.04)], [ivory, Vector3(0, -0.03, -0.04), Vector3(0.032, 0.08, 0.036)],
+				[gold, Vector3(0.0175, -0.025, -0.04), Vector3(0.002, 0.022, 0.018)], [gold, Vector3(-0.0175, -0.025, -0.04), Vector3(0.002, 0.022, 0.018)],
+				[gold, Vector3(0.0215, 0.025, 0.0), Vector3(0.002, 0.03, 0.036)], [gold, Vector3(-0.0215, 0.025, 0.0), Vector3(0.002, 0.03, 0.036)]]
 	for p in parts:
 		var m := MeshInstance3D.new()
 		var b := BoxMesh.new()

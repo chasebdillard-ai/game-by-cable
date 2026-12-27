@@ -104,6 +104,7 @@ func _ready() -> void:
 	player.died.connect(_on_player_died)
 	SaveGame.snapshot_fn = snapshot
 	_restore()
+	Extras.attach(self)          # Oath Keeper Pack / add-ons in the world (scripts/oath_pack.gd)
 	Settings.changed.connect(_apply_settings)
 	_apply_settings()
 	_update_sky(0.0)
@@ -570,6 +571,8 @@ func _interactions(gino_dist: float) -> void:
 		ui.prompt("[E / X]  Sleep (8 hours, saves the game)")
 		if Input.is_action_just_pressed("interact"):
 			sleep()
+	elif Extras.pack and Extras.pack.interact():
+		pass
 	elif near_car:
 		ui.prompt("[F / Y]  Get in" if near_car.get_meta("owned", false) else "[F / Y]  Steal the car")
 		if Input.is_action_just_pressed("enter_vehicle"):
@@ -1041,6 +1044,8 @@ var _mt_wait := 0
 var _mt_frames := 0
 var _mt_last := ""
 var _mt_fails := 0
+var _mt_bonus := false
+var _mt_fails_bonus := 0
 func _mtest() -> void:
 	_st_frame += 1
 	if _st_frame == 2:
@@ -1064,7 +1069,14 @@ func _mtest() -> void:
 			return
 		_mt_wait = 0
 		var nd: Array = missions.next_def()
-		if nd.is_empty() or _mt_fails > 2:
+		if nd.is_empty() and _mt_fails <= 2 and not missions.is_done(FirstFavor.ID) and not _mt_bonus:
+			# Oath Keeper Pack bonus mission after the story (unlocked in memory only for the test)
+			_mt_bonus = true
+			_mt_fails_bonus = _mt_fails
+			Extras.unlock_all_for_test()
+			nd = FirstFavor.DEF
+		if nd.is_empty() or _mt_fails > 2 or (_mt_bonus and nd != FirstFavor.DEF and missions.is_done(FirstFavor.ID)):
+			print("MTEST bonus %s %s" % [FirstFavor.ID, "PASS" if missions.is_done(FirstFavor.ID) and _mt_bonus and _mt_fails == _mt_fails_bonus else "FAIL"])
 			print("MTEST done %d/%d missions passed, cash %d" % [missions.done_count(), Missions.DEFS.size(), cash])
 			get_tree().quit()
 			return

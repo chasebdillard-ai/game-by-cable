@@ -13,6 +13,7 @@ boot_splash/show_image=false
 [autoload]
 Settings="*res://scripts/settings.gd"
 SaveGame="*res://scripts/save_game.gd"
+Extras="*res://scripts/extras.gd"
 
 [display]
 window/size/viewport_width=1920

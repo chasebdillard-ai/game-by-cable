@@ -79,7 +79,7 @@ func revive() -> void:
 
 func _cycle_weapon(step: int) -> void:
 	var owned: Array = []
-	for w in ["fists", "revolver", "shotgun", "tommy"]:
+	for w in ["fists", "revolver", "engraved38", "shotgun", "tommy"]:
 		if w == "fists" or int(ammo.get(w, 0)) > 0:
 			owned.append(w)
 	var i := owned.find(weapon)

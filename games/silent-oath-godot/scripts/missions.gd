@@ -257,14 +257,15 @@ func _process(dt: float) -> void:
 	_tick(_steps[_si], dt)
 
 func _title(id: String) -> String:
-	for d in DEFS:
+	for d in DEFS + [FirstFavor.DEF]:
 		if d[0] == id:
 			return d[1]
 	return id
 
 # ------------------------------------------------------------------------------------------------ start / end
 func start(id: String, retry := false) -> void:
-	for d in DEFS:
+	_def = []
+	for d in DEFS + [FirstFavor.DEF]:      # + Oath Keeper Pack bonus mission (scripts/first_favor.gd)
 		if d[0] == id:
 			_def = d
 	if _def.is_empty():
@@ -1275,6 +1276,9 @@ func _geo_root(nm: String) -> Node3D:
 
 # ================================================================================================ missions
 # Places used below come from the facades the districts build (see Street.places / District.places).
+
+func _m_firstFavor() -> Array:
+	return FirstFavor.steps(self)
 
 func _m_offTheBoat() -> Array:
 	var pier := P("Pier 9", Vector3(36, 0.2, 112))

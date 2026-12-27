@@ -340,6 +340,7 @@ func show_title() -> void:
 	else:
 		first = _btn(v, "Start", _close_menu)
 	_btn(v, "Settings", show_settings.bind(true))
+	_btn(v, "Extras", show_extras.bind(true))
 	_btn(v, "Credits", show_credits.bind(true))
 	if not OS.has_feature("mobile"):
 		_btn(v, "Quit", _quit)
@@ -365,6 +366,7 @@ func show_pause() -> void:
 		prompt("Saved."))
 	_btn(v, "Map", open_map)
 	_btn(v, "Settings", show_settings.bind(false))
+	_btn(v, "Extras", show_extras.bind(false))
 	_btn(v, "Credits", show_credits.bind(false))
 	_btn(v, "Quit to Desktop" if not OS.has_feature("mobile") else "Save & Exit", _quit)
 	first.grab_focus()
@@ -439,10 +441,51 @@ func show_settings(from_title: bool) -> void:
 	gr.button_pressed = Settings.gps_road
 	gr.toggled.connect(func(b): Settings.gps_road = b)
 	add_row.call("GPS arrows on the road", gr)
+	if Extras.has("noir"):
+		var nm := CheckBox.new()
+		nm.button_pressed = Extras.noir_on
+		nm.toggled.connect(func(b): Extras.set_noir(b))
+		add_row.call("Noir Mode (black & white film)", nm)
 	var first := _btn(v, "Apply", func(): Settings.set_and_apply())
 	_btn(v, "Back", show_title if from_title else show_pause)
 	pre.grab_focus()
 	first.focus_neighbor_top = first.get_path_to(gr)
+
+## Extras: the Oath Keeper Pack / add-on items and Redeem code (checked offline, scripts/extras.gd).
+func show_extras(from_title: bool, msg := "") -> void:
+	var v := _panel()
+	v.add_child(_lbl("Extras", 36, AMBER, true))
+	for it in Extras.ITEMS:
+		var row := _lbl(("•  " if Extras.has(it[0]) else "–  ") + String(it[1]), 22, Color.WHITE if Extras.has(it[0]) else Color(1, 1, 1, 0.5))
+		v.add_child(row)
+		if Extras.has(it[0]):
+			var d := _lbl("     " + String(it[2]), 16, Color(1, 1, 1, 0.65))
+			d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			d.custom_minimum_size = Vector2(820, 0)
+			v.add_child(d)
+	v.add_child(_lbl("Redeem code", 22, AMBER))
+	var le := LineEdit.new()
+	le.placeholder_text = "OATH-XXXX-XXXX-XXXX"
+	le.add_theme_font_override("font", font_ui)
+	le.add_theme_font_size_override("font_size", 24)
+	le.custom_minimum_size = Vector2(820, 52)
+	le.max_length = 32
+	v.add_child(le)
+	var out := _lbl(msg if msg != "" else "Your code is on your purchase page (game.cable-tv.workers.dev/purchase).", 18, Color(1, 1, 1, 0.75))
+	out.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	out.custom_minimum_size = Vector2(820, 0)
+	v.add_child(out)
+	var go := func():
+		var r: Dictionary = Extras.redeem(le.text)
+		Sfx.play_ui(world, "cash" if r["ok"] else "blip")
+		show_extras(from_title, String(r["msg"]))
+	le.text_submitted.connect(func(_t): go.call())
+	_btn(v, "Redeem", go)
+	var back := _btn(v, "Back", show_title if from_title else show_pause)
+	if msg == "":
+		le.grab_focus()
+	else:
+		back.grab_focus()
 
 func show_credits(from_title: bool) -> void:
 	var v := _panel()

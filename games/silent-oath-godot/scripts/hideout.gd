@@ -397,6 +397,8 @@ func entry_for(c: Car) -> Dictionary:
 
 ## Called when Renzo gets out of a car. Returns a message for the HUD or "".
 func on_exit_car(c: Car) -> String:
+	if c.has_meta("reserved"):
+		return ""          # Oath Keeper Pack sedan: has its own spot, never takes a bay (scripts/oath_pack.gd)
 	var e := entry_for(c)
 	if inside(c.global_position):
 		if e.is_empty():
