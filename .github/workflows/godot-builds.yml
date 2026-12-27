@@ -1,0 +1,166 @@
+# Builds the Godot version of Silent Oath (games/silent-oath-godot) for Windows and Android
+# and attaches both files to a GitHub prerelease. Never link these releases publicly.
+#
+# Runs:
+#   - by hand (Actions > "Godot builds" > Run workflow), with the release tag to build
+#   - automatically when a tag named godot-* is pushed
+#
+# Android signing: if the repo secrets ANDROID_KEYSTORE_B64 (base64 of the release keystore),
+# ANDROID_KEYSTORE_PASS and ANDROID_KEY_ALIAS exist, the APK is signed with the owner's release key
+# (installs as updates over each other). Without them the APK is signed with a throwaway CI key
+# and the file name says "ci-signed": it installs fine, but a later owner-signed APK will need
+# an uninstall first.
+name: Godot builds
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to build and attach to (e.g. godot-g1-2026-12-27)"
+        required: true
+  push:
+    tags:
+      - "godot-*"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: godot-builds-${{ github.event.inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+env:
+  GODOT_VERSION: "4.8"
+  GODOT_URL: https://github.com/godotengine/godot-builds/releases/download/4.8-stable
+  PROJ: games/silent-oath-godot
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    steps:
+      - name: Pick tag
+        id: t
+        run: |
+          TAG="${{ github.event.inputs.tag }}"
+          [ -z "$TAG" ] && TAG="${GITHUB_REF_NAME}"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "Building $TAG"
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.t.outputs.tag }}
+          lfs: false
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL || true
+          df -h /
+
+      - name: Cache Godot + templates
+        uses: actions/cache@v4
+        with:
+          path: ~/godot
+          key: godot-${{ env.GODOT_VERSION }}-stable-v1
+
+      - name: Install Godot ${{ env.GODOT_VERSION }} + export templates
+        run: |
+          mkdir -p ~/godot && cd ~/godot
+          if [ ! -x godot ]; then
+            curl -fsSL -o g.zip "$GODOT_URL/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+            unzip -q g.zip && mv Godot_v${GODOT_VERSION}-stable_linux.x86_64 godot && rm g.zip
+          fi
+          if [ ! -f templates/version.txt ]; then
+            curl -fsSL -o t.tpz "$GODOT_URL/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+            unzip -q -o t.tpz 'templates/windows_release_x86_64.exe' 'templates/android_release.apk' \
+              'templates/android_debug.apk' 'templates/android_source.zip' 'templates/version.txt'
+            rm t.tpz
+          fi
+          V=$(cat templates/version.txt)
+          mkdir -p ~/.local/share/godot/export_templates/$V
+          cp templates/* ~/.local/share/godot/export_templates/$V/
+          ./godot --version
+
+      - name: Cache imported assets
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.PROJ }}/.godot
+          key: godot-import-${{ hashFiles('games/silent-oath-godot/assets/**', 'games/silent-oath-godot/project.godot') }}
+          restore-keys: godot-import-
+
+      - name: Android SDK / Java / keystore
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          KS_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          SDK="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          JAVA="${JAVA_HOME_17_X64}"
+          yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" "build-tools;35.0.0" "platform-tools" > /dev/null || true
+          for f in editor_settings-4.tres editor_settings-${GODOT_VERSION}.tres; do
+            mkdir -p ~/.config/godot
+            printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\nexport/android/android_sdk_path = "%s"\nexport/android/java_sdk_path = "%s"\n' "$SDK" "$JAVA" > ~/.config/godot/$f
+          done
+          mkdir -p ~/keys
+          if [ -n "$KS_B64" ] && [ -n "$KS_PASS" ] && [ -n "$KS_ALIAS" ]; then
+            echo "$KS_B64" | base64 -d > ~/keys/release.keystore
+            echo "GODOT_ANDROID_KEYSTORE_RELEASE_PATH=$HOME/keys/release.keystore" >> "$GITHUB_ENV"
+            echo "GODOT_ANDROID_KEYSTORE_RELEASE_USER=$KS_ALIAS" >> "$GITHUB_ENV"
+            echo "GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=$KS_PASS" >> "$GITHUB_ENV"
+            echo "APK_SUFFIX=" >> "$GITHUB_ENV"
+            echo "Signing with the owner's release key"
+          else
+            P=$(openssl rand -hex 16)
+            echo "::add-mask::$P"
+            "$JAVA/bin/keytool" -genkeypair -v -keystore ~/keys/ci.keystore -alias ci -keyalg RSA -keysize 2048 \
+              -validity 10000 -storepass "$P" -keypass "$P" -dname "CN=Game by Cable CI" > /dev/null 2>&1
+            echo "GODOT_ANDROID_KEYSTORE_RELEASE_PATH=$HOME/keys/ci.keystore" >> "$GITHUB_ENV"
+            echo "GODOT_ANDROID_KEYSTORE_RELEASE_USER=ci" >> "$GITHUB_ENV"
+            echo "GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=$P" >> "$GITHUB_ENV"
+            echo "APK_SUFFIX=-ci-signed" >> "$GITHUB_ENV"
+            echo "No owner keystore secrets: signing with a throwaway CI key"
+          fi
+
+      - name: Import assets
+        working-directory: ${{ env.PROJ }}
+        run: |
+          ~/godot/godot --headless --path . --import || true
+          ~/godot/godot --headless --path . --import
+
+      - name: Export Windows
+        working-directory: ${{ env.PROJ }}
+        run: |
+          mkdir -p build/windows
+          ~/godot/godot --headless --path . --export-release "Windows Desktop" build/windows/SilentOath.exe
+          ls -la build/windows
+
+      - name: Export Android
+        working-directory: ${{ env.PROJ }}
+        run: |
+          mkdir -p build/android
+          ~/godot/godot --headless --path . --export-release "Android" build/android/SilentOath.apk
+          ls -la build/android
+
+      - name: Package
+        id: pkg
+        working-directory: ${{ env.PROJ }}
+        run: |
+          TAG="${{ steps.t.outputs.tag }}"
+          N=$(echo "$TAG" | sed 's/^godot-//' | tr 'a-z' 'A-Z' | cut -d- -f1)
+          mkdir -p out
+          (cd build/windows && zip -q -9 -r "../../out/SilentOath-$N-Windows-x64.zip" .)
+          cp build/android/SilentOath.apk "out/SilentOath-$N-Android${APK_SUFFIX}.apk"
+          ls -la out
+
+      - name: Attach to prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        working-directory: ${{ env.PROJ }}
+        run: |
+          TAG="${{ steps.t.outputs.tag }}"
+          if ! gh release view "$TAG" -R "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release create "$TAG" -R "$GITHUB_REPOSITORY" --prerelease --title "Silent Oath (Godot) $TAG" \
+              --notes "Private test build. Do not share publicly."
+          fi
+          gh release upload "$TAG" out/* -R "$GITHUB_REPOSITORY" --clobber
+          gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json assets --jq '.assets[].url'
