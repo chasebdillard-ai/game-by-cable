@@ -2,6 +2,9 @@
 # (Xvfb + Mesa lavapipe software Vulkan, Forward+), because the build sandbox has too little RAM.
 # Manual only (Actions > "Godot shots" > Run workflow). The PNGs, logs and a per-shot memory trace
 # are uploaded as the "godot-shots" workflow artifact. Nothing is published.
+# Movie mode (movie_fps set, e.g. 30): each shot is also recorded with Godot Movie Maker
+# (--write-movie, fixed fps, game audio as WAV) and encoded on the runner to <label>.mp4 (H.264 CRF 14 +
+# PCM->AAC 320k), PNG frames deleted. Used for the trailer clips (t_* shots in scripts/trailer.gd).
 name: Godot shots
 
 on:
@@ -31,6 +34,14 @@ on:
         description: "Pass --verbose to Godot (shader compile log)"
         required: false
         default: "false"
+      movie_fps:
+        description: "Movie mode: record each shot with Movie Maker at this fps (empty = stills only)"
+        required: false
+        default: ""
+      resolution:
+        description: "Window / capture resolution"
+        required: false
+        default: "1280x720"
 
 permissions:
   contents: read
@@ -41,9 +52,30 @@ env:
   PROJ: games/silent-oath-godot
 
 jobs:
-  shots:
+  plan:
     runs-on: ubuntu-latest
-    timeout-minutes: 300
+    outputs:
+      shots: ${{ steps.p.outputs.shots }}
+    steps:
+      - id: p
+        env:
+          SHOTS_IN: ${{ github.event.inputs.shots }}
+        run: |
+          DEF="v_street:wet_street:16.5:1:24;v_trattoria_ext:ext_trattoria:17.3:0:24;v_trattoria_int:int_trattoria:19.6:0:24;v_renzo:renzo:16.8:0:24;v_car:car:17.0:0:24;v_apartment:g4_apartment:21.0:0:30;v_rain_night:night_street:21.6:1:24:--weather_storm;v_chase_cam:g5_chase:21.4:1:20:--weather_storm;v_piazza:g5_piazza:17.2:0:24;v_diner:g5_diner:17.5:0:24;v_map:g5_map:18.0:0:16:--no3d_1;v_gps_drive:g5_gps:19.6:0:24"
+          S="${SHOTS_IN:-$DEF}"
+          J=$(echo "$S" | tr ';' '\n' | grep -v '^$' | python3 -c 'import sys,json; print(json.dumps([l.strip() for l in sys.stdin]))')
+          echo "shots=$J" >> "$GITHUB_OUTPUT"
+          echo "$J"
+
+  shots:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        spec: ${{ fromJson(needs.plan.outputs.shots) }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -60,6 +92,7 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq mesa-vulkan-drivers libvulkan1 vulkan-tools xvfb libxkbcommon0 libasound2t64 libpulse0 > /dev/null || \
           sudo apt-get install -y -qq mesa-vulkan-drivers libvulkan1 vulkan-tools xvfb libxkbcommon0 > /dev/null
+          [ -n "${{ github.event.inputs.movie_fps }}" ] && (which ffmpeg || sudo apt-get install -y -qq ffmpeg > /dev/null) || true
           mkdir -p ~/godot && cd ~/godot
           curl -fsSL -o g.zip "$GODOT_URL/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
           unzip -q g.zip && mv Godot_v${GODOT_VERSION}-stable_linux.x86_64 godot && rm g.zip
@@ -77,10 +110,12 @@ jobs:
       - name: Render shots
         working-directory: ${{ env.PROJ }}
         env:
-          SHOTS_IN: ${{ github.event.inputs.shots }}
+          SHOTS_IN: ${{ matrix.spec }}
           PRESET: ${{ github.event.inputs.preset }}
           SUFFIX: ${{ github.event.inputs.suffix }}
           VERBOSE: ${{ github.event.inputs.verbose }}
+          MOVIE_FPS: ${{ github.event.inputs.movie_fps }}
+          RES: ${{ github.event.inputs.resolution }}
         run: |
           export VK_ICD_FILENAMES=$(ls /usr/share/vulkan/icd.d/lvp_icd*.json | head -1)
           export DISPLAY=:99
@@ -88,8 +123,7 @@ jobs:
           Xvfb :99 -screen 0 1920x1080x24 -nolisten tcp > /tmp/xvfb.log 2>&1 &
           sleep 3
           vulkaninfo --summary 2>/dev/null | grep -E "deviceName|apiVersion" || true
-          DEF="v_street:wet_street:16.5:1:24;v_trattoria_ext:ext_trattoria:17.3:0:24;v_trattoria_int:int_trattoria:19.6:0:24;v_renzo:renzo:16.8:0:24;v_car:car:17.0:0:24;v_apartment:g4_apartment:21.0:0:30;v_rain_night:night_street:21.6:1:24:--weather_storm;v_chase_cam:g5_chase:21.4:1:20:--weather_storm;v_piazza:g5_piazza:17.2:0:24;v_diner:g5_diner:17.5:0:24;v_map:g5_map:18.0:0:16:--no3d_1;v_gps_drive:g5_gps:19.6:0:24"
-          S="${SHOTS_IN:-$DEF}"
+          S="$SHOTS_IN"
           mkdir -p "$GITHUB_WORKSPACE/shots"
           OUTD="$GITHUB_WORKSPACE/shots"
           V=""; [ "$VERBOSE" = "true" ] && V="--verbose"
@@ -99,8 +133,10 @@ jobs:
             X=$(echo "$EXTRA" | tr '_' ' ')
             echo "=== $NAME ($SHOT tod $TOD rain $RAIN preset $PRESET $X)"
             T0=$(date +%s)
-            ( /usr/bin/time -v timeout 2400 ~/godot/godot $V --path . --rendering-driver vulkan --audio-driver Dummy \
-                --resolution 1280x720 --position 0,0 -- --shot $SHOT --tod $TOD --rain $RAIN --preset $PRESET \
+            M=""
+            if [ -n "$MOVIE_FPS" ]; then mkdir -p "$OUTD/$NAME.frames"; M="--write-movie $OUTD/$NAME.frames/f.png --fixed-fps $MOVIE_FPS"; fi
+            ( /usr/bin/time -v timeout 4800 ~/godot/godot $V $M --path . --rendering-driver vulkan --audio-driver Dummy \
+                --resolution ${RES:-1280x720} --position 0,0 -- --shot $SHOT --tod $TOD --rain $RAIN --preset $PRESET \
                 --frames $FR --out "$OUTD/$NAME.png" $X > "$OUTD/$NAME.log" 2>&1 ; echo "exit $?" >> "$OUTD/$NAME.log" ) &
             P=$!
             : > "$OUTD/$NAME.mem"
@@ -111,6 +147,11 @@ jobs:
             done
             wait $P || true
             grep -E "SHOT_SAVED|Maximum resident|exit |Elapsed" "$OUTD/$NAME.log" || tail -5 "$OUTD/$NAME.log"
+            if [ -n "$MOVIE_FPS" ] && ls "$OUTD/$NAME.frames"/f*.png > /dev/null 2>&1; then
+              A=""; [ -f "$OUTD/$NAME.frames/f.wav" ] && A="-i $OUTD/$NAME.frames/f.wav -c:a aac -b:a 320k"
+              ffmpeg -v error -y -framerate $MOVIE_FPS -i "$OUTD/$NAME.frames/f%08d.png" $A -c:v libx264 -preset slow -crf 14 \
+                -pix_fmt yuv420p "$OUTD/$NAME.mp4" && echo "MOVIE $NAME.mp4 $(ls "$OUTD/$NAME.frames" | wc -l) files" && rm -rf "$OUTD/$NAME.frames"
+            fi
             free -m | head -2
           done
           ls -la "$OUTD"
@@ -118,6 +159,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: godot-shots
+          name: godot-shot-${{ strategy.job-index }}
           path: shots/
           retention-days: 14
