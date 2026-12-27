@@ -27,6 +27,112 @@ var _cam_vel := Vector3.ZERO
 var _facing := 0.0
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity", 9.8)
 
+signal died
+var health := 100.0
+var dead := false
+var ammo := {"fists": 0}          # weapon -> rounds carried (fists always available)
+var weapon := "fists"
+var aiming := false
+var _fire_cd := 0.0
+var _hurt_t := 10.0
+var _gun: Node3D
+
+func give_weapon(w: String, rounds: int) -> void:
+	ammo[w] = int(ammo.get(w, 0)) + rounds
+	weapon = w
+	_refresh_gun()
+
+func _refresh_gun() -> void:
+	if _gun:
+		_gun.queue_free()
+		_gun = null
+	if weapon != "fists":
+		_gun = Combat.gun_mesh(weapon)
+		add_child(_gun)
+		_gun.top_level = true
+
+func hurt(dmg: float, from: Vector3) -> void:
+	if dead or input_locked:
+		return
+	if vehicle:
+		dmg *= 0.4                    # the car body stops most of it
+	health -= dmg
+	_hurt_t = 0.0
+	var ui = get_parent().get("ui")
+	if ui:
+		ui.hurt_flash()
+	if health <= 0.0:
+		health = 0.0
+		dead = true
+		died.emit()
+
+func revive() -> void:
+	dead = false
+	health = 100.0
+	person.down = false
+	person.model.rotation = Vector3.ZERO
+	person.model.position = Vector3.ZERO
+
+func _cycle_weapon(step: int) -> void:
+	var owned: Array = []
+	for w in ["fists", "revolver", "shotgun", "tommy"]:
+		if w == "fists" or int(ammo.get(w, 0)) > 0:
+			owned.append(w)
+	var i := owned.find(weapon)
+	weapon = owned[(i + step + owned.size()) % owned.size()]
+	_refresh_gun()
+
+func _combat(dt: float) -> void:
+	_fire_cd -= dt
+	_hurt_t += dt
+	if _hurt_t > 5.0 and health < 100.0:
+		health = minf(100.0, health + 7.0 * dt)
+	if Input.is_action_just_pressed("weapon_next"):
+		_cycle_weapon(1)
+	elif Input.is_action_just_pressed("weapon_prev"):
+		_cycle_weapon(-1)
+	aiming = Input.is_action_pressed("aim") and weapon != "fists" and not input_locked
+	var fwd := Vector3(sin(_facing), 0, cos(_facing))
+	var cam_fwd := -cam.global_basis.z
+	if aiming:
+		_facing = lerp_angle(_facing, atan2(cam_fwd.x, cam_fwd.z), clampf(dt * 14.0, 0, 1))
+		fwd = Vector3(sin(_facing), 0, cos(_facing))
+	var w: Dictionary = Combat.WEAPONS[weapon]
+	var want_fire := Input.is_action_pressed("fire") if weapon == "tommy" else Input.is_action_just_pressed("fire")
+	if want_fire and _fire_cd <= 0.0 and not input_locked:
+		_fire_cd = float(w["rate"])
+		if weapon == "fists":
+			if person.rig:
+				person.rig.arm_target = global_position + Vector3(0, 1.45, 0) + fwd * 0.9
+				var tw := create_tween()
+				tw.tween_property(person.rig, "arm_weight", 1.0, 0.07)
+				tw.tween_property(person.rig, "arm_weight", 0.0, 0.22)
+			Combat.punch(get_parent(), self, fwd, float(w["dmg"]))
+		elif int(ammo.get(weapon, 0)) > 0:
+			ammo[weapon] = int(ammo[weapon]) - 1
+			var origin := cam.global_position
+			var space := get_world_3d().direct_space_state
+			var q := PhysicsRayQueryParameters3D.create(origin, origin + cam_fwd * 150.0, 0xFFFFFFFF, [get_rid()])
+			var hit := space.intersect_ray(q)
+			var aim_pt: Vector3 = hit["position"] if hit else origin + cam_fwd * 150.0
+			var muzzle := global_position + Vector3(0, 1.42, 0) + fwd * 0.55
+			Combat.fire(get_parent(), self, weapon, muzzle, (aim_pt - muzzle).normalized(), 0.0 if aiming else 0.05)
+			get_parent().call("player_fired", muzzle)
+			if int(ammo[weapon]) <= 0:
+				_cycle_weapon(-1)
+		else:
+			_cycle_weapon(-1)
+	# arm + gun pose
+	if person.rig and weapon != "fists":
+		person.rig.arm_weight = move_toward(person.rig.arm_weight, 1.0 if aiming else 0.0, dt * 6.0)
+		person.rig.arm_target = global_position + Vector3(0, 1.4, 0) + (cam_fwd if aiming else fwd) * 1.0
+	if _gun:
+		_gun.visible = vehicle == null
+		var sk := person.skel
+		var hp := (sk.global_transform * sk.get_bone_global_pose(sk.find_bone("Bip01_R_Hand"))).origin
+		var gd := cam_fwd if aiming else (fwd + Vector3(0, -0.8, 0)).normalized()
+		_gun.global_transform = Transform3D(Basis.looking_at(-gd, Vector3.UP if absf(gd.y) < 0.95 else Vector3.FORWARD), hp)
+
 func _ready() -> void:
 	var cs := CollisionShape3D.new()
 	var cap := CapsuleShape3D.new()
@@ -103,7 +209,7 @@ func _physics_process(dt: float) -> void:
 	var basis_y := Basis(Vector3.UP, yaw)
 	var dir := basis_y * Vector3(stick.x, 0, stick.y)
 	var target := WALK
-	if Input.is_action_pressed("sprint") or touch_run:
+	if (Input.is_action_pressed("sprint") or touch_run) and not aiming:
 		target = RUN
 	var want := dir * target * clampf(stick.length() * 1.15, 0.0, 1.0)
 	var hv := Vector3(velocity.x, 0, velocity.z)
@@ -122,12 +228,20 @@ func _physics_process(dt: float) -> void:
 		_facing = lerp_angle(_facing, face, clampf(TURN * dt, 0, 1))
 	person.rotation.y = _facing
 	person.visible = true
+	if dead:
+		return
+	_combat(dt)
 	person.locomote(sp, _facing, dt)
 
 func _process(dt: float) -> void:
 	if vehicle != null:
 		return
-	update_camera(global_position + Vector3(0, cam_target_height(), 0), dt, 3.4)
+	if aiming:
+		update_camera(global_position + Vector3(0, cam_target_height(), 0), dt, 1.7, 0.62)
+		cam.fov = lerpf(cam.fov, Settings.fov - 16.0, clampf(dt * 10.0, 0, 1))
+	else:
+		update_camera(global_position + Vector3(0, cam_target_height(), 0), dt, 3.4)
+		cam.fov = lerpf(cam.fov, Settings.fov, clampf(dt * 10.0, 0, 1))
 
 ## Shared by the car: critically damped follow of `focus`, orbit by yaw/pitch.
 func update_camera(focus: Vector3, dt: float, length: float, shoulder := 0.45) -> void:

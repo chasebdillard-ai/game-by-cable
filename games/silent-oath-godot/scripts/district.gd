@@ -8,9 +8,9 @@ extends Street
 
 
 
-const GARMENT_NAMES := ["Bellini Textiles", "Porto Vero Garment Co.", "Sorelle Marino Dresses", "Union Hall Local 54", "Buttons & Trims", "Gallo Shirt Works", "Singer Sewing Machines", "Wool Exchange", "Moda Ferraro", "Cutting Room", "Pressing & Cleaning", "Hat Blocks · Caputo", "Thread & Needle", "Fur Storage", "Coats · Wholesale Only", "Diner 24 Hrs"]
-const PIER_NAMES := ["Pier Row Fish Market", "Harbor Bar", "Ship Chandler", "Porto Vero Ice Co.", "Seamen's Hall", "Customs Broker", "Rope & Canvas", "Bait & Tackle", "Stevedores Union", "Coffee · Open Early", "Marine Engines", "Cold Storage"]
-const PORTO_NAMES := ["Hotel Esperia", "Valli Motors", "Halo Gasoline", "Western Union", "Pharmacy", "Barber", "Shoe Repair", "Cigars", "Delicatessen", "Bank of Porto Vero", "Cinema Odeon", "Hardware"]
+const GARMENT_NAMES := ["Mulberry Court Lofts", "Bellini Textiles", "Porto Vero Garment Co.", "Sorelle Marino Dresses", "Union Hall Local 54", "Buttons & Trims", "Gallo Shirt Works", "Singer Sewing Machines", "Wool Exchange", "Moda Ferraro", "Cutting Room", "Pressing & Cleaning", "Hat Blocks · Caputo", "Thread & Needle", "Fur Storage", "Coats · Wholesale Only", "Diner 24 Hrs"]
+const PIER_NAMES := ["Russo Auto Wrecking", "Pier Row Fish Market", "Harbor Bar", "Ship Chandler", "Porto Vero Ice Co.", "Seamen's Hall", "Customs Broker", "Rope & Canvas", "Bait & Tackle", "Stevedores Union", "Coffee · Open Early", "Marine Engines", "Cold Storage"]
+const PORTO_NAMES := ["Valli Motors", "Club Corallo", "Halo Gasoline", "9th Precinct", "The Alabaster Room", "Hotel Esperia", "Western Union", "Pharmacy", "Barber", "Shoe Repair", "Cigars", "Delicatessen", "Bank of Porto Vero", "Cinema Odeon", "Hardware"]
 
 var walk_extra: Array = []      # pedestrian lanes added by the districts
 var park_extra: Array = []      # parking spots [pos, yaw]
@@ -141,7 +141,9 @@ func _garment_mile() -> void:
 	var nz0 := CityLayout.N_Z - CityLayout.WIDE_HALF - WALK      # north building line
 	var nz1 := CityLayout.N_Z + CityLayout.WIDE_HALF + WALK      # south building line
 	var idx := 100
-	idx = _row(CityLayout.STUB_X, CityLayout.AVE_X1 + WALK + 12.0, nz0, true, idx)
+	idx = _row(CityLayout.STUB_X, 54.0, nz0, true, idx)
+	_church(54.0, 18.0, nz0)
+	idx = _row(72.0, CityLayout.AVE_X1 + WALK + 12.0, nz0, true, idx)
 	idx = _row(CityLayout.STUB_X, CROSS_X0 - WALK - 13.5, nz1, false, idx)
 	idx = _row(CROSS_X1 + WALK + 13.5, CityLayout.AVE_X0 - WALK - 13.0, nz1, false, idx)
 	# the west end of the street is closed by a loft facing east
@@ -157,6 +159,60 @@ func _garment_mile() -> void:
 	world.call("place_model", "fire_hydrant", Transform3D(Basis.IDENTITY, Vector3(88.0, CURB_H, CityLayout.N_Z - CityLayout.WIDE_HALF - 0.6)), 1.0)
 	for fx in [44.0, 100.0]:
 		world.call("place_model", "modular_fire_escape", Transform3D(Basis(Vector3.UP, 0.0), Vector3(fx, H0 + 3.65, nz0 + 0.75)), 1.0)
+
+## Santa Lucella: stone church closing the view up Via Sant'Anna (original geometry, scanned stone).
+func _church(x: float, w: float, z: float) -> void:
+	var xf := Transform3D(Basis(Vector3.UP, PI), Vector3(x + w, 0, z))   # facade faces south
+	var stone := Mats.surface("plaster_stone_wall_01", 2.2, Color(0.92, 0.88, 0.82))
+	var trim := Mats.surface("concrete_floor_02", 1.5, Color(0.88, 0.85, 0.8), 1.0)
+	var wood := Mats.painted(Color(0.22, 0.12, 0.07))
+	var dark := Mats.plain(Color(0.02, 0.02, 0.02), 0.9, 0.0, "churchdark")
+	var H := 14.0
+	var D := 22.0
+	var nave_w := 12.0
+	var tw := w - nave_w
+	# nave front, pediment, tower
+	batch.box("cstone", stone, xf, Vector3(nave_w * 0.5, H * 0.5, D * 0.5), Vector3(nave_w, H, D))
+	for s in [-1.0, 1.0]:
+		var pxf := xf * Transform3D(Basis(Vector3.FORWARD, s * 0.52), Vector3(nave_w * 0.5 - s * nave_w * 0.25, H + 1.6, -0.1))
+		batch.box("ctrim", trim, pxf, Vector3.ZERO, Vector3(nave_w * 0.56, 0.5, 0.6))
+	batch.box("cstone", stone, xf, Vector3(nave_w * 0.5, H + 1.2, 0.3), Vector3(nave_w * 0.9, 2.2, 0.4))
+	batch.box("cstone", stone, xf, Vector3(nave_w + tw * 0.5, 12.0, 3.0), Vector3(tw, 24.0, 6.0))
+	batch.box("ctrim", trim, xf, Vector3(nave_w + tw * 0.5, 24.4, 3.0), Vector3(tw + 0.5, 0.8, 6.5))
+	batch.box("cdark", dark, xf, Vector3(nave_w + tw * 0.5, 20.5, -0.02), Vector3(1.6, 3.0, 0.1))
+	# cross on the tower
+	batch.box("ctrim", trim, xf, Vector3(nave_w + tw * 0.5, 26.2, 3.0), Vector3(0.25, 2.6, 0.25))
+	batch.box("ctrim", trim, xf, Vector3(nave_w + tw * 0.5, 26.7, 3.0), Vector3(1.3, 0.25, 0.25))
+	# steps, portal with columns, double doors
+	for k in 3:
+		batch.box("ctrim", trim, xf, Vector3(nave_w * 0.5, CURB_H + 0.08 + k * 0.16, -0.9 + k * 0.3), Vector3(6.0 - k * 0.6, 0.16 + k * 0.32, 0.6 + k * 0.6))
+	for s in [-1.0, 1.0]:
+		batch.box("ctrim", trim, xf, Vector3(nave_w * 0.5 + s * 1.9, 2.9, -0.2), Vector3(0.45, 5.0, 0.45))
+	batch.box("ctrim", trim, xf, Vector3(nave_w * 0.5, 5.6, -0.25), Vector3(4.6, 0.5, 0.6))
+	batch.box("cwood", wood, xf, Vector3(nave_w * 0.5, 2.7, 0.05), Vector3(2.8, 4.2, 0.12))
+	batch.box("cdark", dark, xf, Vector3(nave_w * 0.5, 2.7, -0.02), Vector3(0.05, 4.2, 0.02))
+	# rose window (lit warm at night by the World's lit-room material)
+	var rose := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = 1.5
+	cm.bottom_radius = 1.5
+	cm.height = 0.1
+	cm.radial_segments = 32
+	rose.mesh = cm
+	rose.material_override = Mats.room(true, 2)
+	rose.transform = xf * Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(nave_w * 0.5, 9.0, -0.02))
+	root.add_child(rose)
+	var ring := MeshInstance3D.new()
+	var tm := TorusMesh.new()
+	tm.inner_radius = 1.45
+	tm.outer_radius = 1.75
+	ring.mesh = tm
+	ring.material_override = trim
+	ring.transform = xf * Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(nave_w * 0.5, 9.0, -0.05))
+	root.add_child(ring)
+	_col_box(xf * Vector3(w * 0.5, 12.0, D * 0.5), Vector3(w, 24.0, D), PI)
+	_label(xf, Vector3(nave_w * 0.5, 6.15, -0.56), "SANTA LUCELLA", 0.006, Color(0.3, 0.28, 0.25))
+	places["Santa Lucella"] = [xf * Vector3(nave_w * 0.5, CURB_H, -2.6), atan2((xf.basis * Vector3(0, 0, 1)).x, (xf.basis * Vector3(0, 0, 1)).z)]
 
 func _row(x0: float, x1: float, z: float, facing_south: bool, idx: int) -> int:
 	var x := x0
@@ -182,7 +238,7 @@ func _pier_row() -> void:
 	floors_range = Vector2i(3, 3)
 	_facade(Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(CityLayout.STUB_X, 0, line)), 0.0 + 15.5, 3, idx, "", false)
 	# quay sheds (corrugated iron, open loading doors) on the apron between the piers
-	_shed(Vector3(56, CURB_H, 94.0), 18.0, 8.0, "PORTO VERO STEVEDORING")
+	_shed(Vector3(56, CURB_H, 94.0), 18.0, 8.0, "SALERNO'S BOXING CLUB")
 	_shed(Vector3(84, CURB_H, 94.0), 14.0, 8.0, "COLD STORAGE · ICE")
 
 func _shed(c: Vector3, w: float, d: float, label: String) -> void:

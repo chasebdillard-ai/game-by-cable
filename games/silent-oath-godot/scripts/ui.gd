@@ -40,6 +40,7 @@ func _ready() -> void:
 		_lines[l["id"]] = l
 	_build_hud()
 	_build_hud2()
+	_build_hud3()
 	menu_layer = Control.new()
 	menu_layer.set_anchors_preset(Control.PRESET_FULL_RECT)
 	menu_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -228,7 +229,8 @@ func dialogue(ids: Array, speakers: Dictionary) -> void:
 		var who: String = l.get("character", "")
 		sub_label.text = "[color=#eeb85c]%s[/color]   %s" % [who.to_upper(), l.get("text", "")] if Settings.subtitles else ""
 		for k in speakers:
-			(speakers[k] as Person).talking = (k == who)
+			if is_instance_valid(speakers[k]):
+				(speakers[k] as Person).talking = (k == who)
 		var path := "res://assets/audio/voice/%s.ogg" % id
 		_skip = false
 		if ResourceLoader.exists(path):
@@ -246,7 +248,8 @@ func dialogue(ids: Array, speakers: Dictionary) -> void:
 				await get_tree().process_frame
 		await get_tree().create_timer(0.25).timeout
 	for k in speakers:
-		(speakers[k] as Person).talking = false
+		if is_instance_valid(speakers[k]):
+			(speakers[k] as Person).talking = false
 	sub_panel.visible = false
 
 func _unhandled_input(e: InputEvent) -> void:
@@ -466,7 +469,7 @@ func _build_touch() -> void:
 	_touch.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_touch.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_touch)
-	var names := [["RUN", "sprint"], ["TALK", "interact"], ["CAR", "enter_vehicle"], ["❚❚", "pause"]]
+	var names := [["RUN", "sprint"], ["TALK", "interact"], ["CAR", "enter_vehicle"], ["❚❚", "pause"], ["FIRE", "fire"], ["AIM", "aim"], ["GUN", "weapon_next"]]
 	var i := 0
 	for n in names:
 		var b := Button.new()
@@ -515,3 +518,81 @@ func _input(e: InputEvent) -> void:
 		elif d.index == _look_id:
 			world.player.yaw -= d.relative.x * 0.006
 			world.player.pitch = clampf(world.player.pitch - d.relative.y * 0.004, -1.2, 0.75)
+
+# ------------------------------------------------------------------------------- G3: health, weapon, minimap
+var health_bar: ProgressBar
+var weapon_label: Label
+var hurt_rect: ColorRect
+var minimap: Minimap
+var title_card: VBoxContainer
+
+func _build_hud3() -> void:
+	health_bar = ProgressBar.new()
+	health_bar.show_percentage = false
+	health_bar.max_value = 100.0
+	health_bar.value = 100.0
+	health_bar.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	health_bar.position = Vector2(36, -44)
+	health_bar.size = Vector2(240, 12)
+	var bg := StyleBoxFlat.new()
+	bg.bg_color = Color(0, 0, 0, 0.5)
+	var fg := StyleBoxFlat.new()
+	fg.bg_color = Color(0.62, 0.16, 0.13, 0.9)
+	health_bar.add_theme_stylebox_override("background", bg)
+	health_bar.add_theme_stylebox_override("fill", fg)
+	hud.add_child(health_bar)
+	weapon_label = _lbl("", 22, Color(1, 1, 1, 0.85))
+	weapon_label.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	weapon_label.position = Vector2(290, -56)
+	weapon_label.size = Vector2(300, 30)
+	hud.add_child(weapon_label)
+	minimap = Minimap.new()
+	minimap.world = world
+	minimap.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	minimap.position = Vector2(36, -284)
+	minimap.size = Vector2(240, 230)
+	minimap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(minimap)
+	hurt_rect = ColorRect.new()
+	hurt_rect.color = Color(0.6, 0.0, 0.0, 0.0)
+	hurt_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	hurt_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(hurt_rect)
+	title_card = VBoxContainer.new()
+	title_card.set_anchors_preset(Control.PRESET_CENTER)
+	title_card.position = Vector2(-600, -140)
+	title_card.size = Vector2(1200, 220)
+	title_card.alignment = BoxContainer.ALIGNMENT_CENTER
+	title_card.visible = false
+	for k in [["kicker", 22, AMBER, false], ["title", 72, Color.WHITE, true], ["sub", 26, Color(1, 1, 1, 0.8), false]]:
+		var l := _lbl("", k[1], k[2], k[3])
+		l.name = k[0]
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		title_card.add_child(l)
+	hud.add_child(title_card)
+
+func set_health(h: float, weapon: String, ammo: int) -> void:
+	health_bar.value = h
+	if weapon == "fists":
+		weapon_label.text = "Fists"
+	else:
+		weapon_label.text = "%s  ·  %d" % [Combat.WEAPONS[weapon]["name"], ammo]
+
+func hurt_flash() -> void:
+	hurt_rect.color.a = 0.35
+	var tw := create_tween()
+	tw.tween_property(hurt_rect, "color:a", 0.0, 0.5)
+
+## Mission title card: kicker / title / sub, fades in and out.
+func show_title_card(kicker: String, title: String, sub: String, secs := 3.0) -> void:
+	(title_card.get_node("kicker") as Label).text = kicker
+	(title_card.get_node("title") as Label).text = title
+	(title_card.get_node("sub") as Label).text = sub
+	title_card.visible = true
+	title_card.modulate.a = 0.0
+	var tw := create_tween()
+	tw.tween_property(title_card, "modulate:a", 1.0, 0.5)
+	tw.tween_interval(secs)
+	tw.tween_property(title_card, "modulate:a", 0.0, 0.7)
+	await tw.finished
+	title_card.visible = false

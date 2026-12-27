@@ -30,7 +30,7 @@ func _ready() -> void:
 	apply_window()
 
 # ---------------------------------------------------------------- input map (keyboard/mouse + gamepad)
-func _key(action: String, keys: Array, pads: Array = [], axes: Array = []) -> void:
+func _key(action: String, keys: Array, pads: Array = [], axes: Array = [], mouse: Array = []) -> void:
 	if not InputMap.has_action(action):
 		InputMap.add_action(action, 0.2)
 	for k in keys:
@@ -39,6 +39,8 @@ func _key(action: String, keys: Array, pads: Array = [], axes: Array = []) -> vo
 		var j := InputEventJoypadButton.new(); j.button_index = b; InputMap.action_add_event(action, j)
 	for a in axes:
 		var m := InputEventJoypadMotion.new(); m.axis = a[0]; m.axis_value = a[1]; InputMap.action_add_event(action, m)
+	for mb in mouse:
+		var e := InputEventMouseButton.new(); e.button_index = mb; InputMap.action_add_event(action, e)
 
 func _setup_input() -> void:
 	_key("move_forward", [KEY_W, KEY_UP], [], [[JOY_AXIS_LEFT_Y, -1.0]])
@@ -58,7 +60,11 @@ func _setup_input() -> void:
 	_key("brake", [KEY_S, KEY_DOWN], [], [[JOY_AXIS_TRIGGER_LEFT, 1.0]])
 	_key("handbrake", [KEY_SPACE], [JOY_BUTTON_A])
 	_key("headlights", [KEY_L], [JOY_BUTTON_DPAD_UP])
-	_key("weather", [KEY_R], [JOY_BUTTON_DPAD_DOWN])
+	_key("weather", [KEY_F8], [JOY_BUTTON_DPAD_DOWN])
+	_key("aim", [], [], [[JOY_AXIS_TRIGGER_LEFT, 1.0]], [MOUSE_BUTTON_RIGHT])
+	_key("fire", [], [], [[JOY_AXIS_TRIGGER_RIGHT, 1.0]], [MOUSE_BUTTON_LEFT])
+	_key("weapon_next", [KEY_Q], [JOY_BUTTON_RIGHT_SHOULDER], [], [MOUSE_BUTTON_WHEEL_UP])
+	_key("weapon_prev", [], [JOY_BUTTON_LEFT_SHOULDER], [], [MOUSE_BUTTON_WHEEL_DOWN])
 	_key("camera_toggle", [KEY_V], [JOY_BUTTON_RIGHT_STICK])
 	_key("time_skip", [KEY_T], [JOY_BUTTON_DPAD_RIGHT])
 	_key("pause", [KEY_ESCAPE, KEY_P], [JOY_BUTTON_START])

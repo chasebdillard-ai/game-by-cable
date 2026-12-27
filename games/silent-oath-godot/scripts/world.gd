@@ -86,6 +86,13 @@ func _ready() -> void:
 	ui = GameUI.new()
 	ui.world = self
 	add_child(ui)
+	missions = Missions.new()
+	missions.name = "Missions"
+	add_child(missions)
+	missions.setup(self)
+	if _shot.is_empty() or String(_shot.get("shot", "")).begins_with("g3") or _shot.get("shot", "") == "mtest":
+		gino.visible = false      # Gino now meets Renzo at Pier 9 (mission 1)
+	player.died.connect(_on_player_died)
 	SaveGame.snapshot_fn = snapshot
 	_restore()
 	Settings.changed.connect(_apply_settings)
@@ -477,8 +484,12 @@ func _process(dt: float) -> void:
 	if not _shot.is_empty():
 		_shot_tick()
 		return
-	_interactions(gd)
+	if missions.blocks_interactions():
+		ui.prompt(missions.prompt_text)
+	else:
+		_interactions(gd)
 	_hazards(dt)
+	ui.set_health(player.health, player.weapon, int(player.ammo.get(player.weapon, 0)))
 	ui.set_clock(hour, weather.label())
 	var ar := CityLayout.area_at(player.vehicle.global_position if player.vehicle else player.global_position)
 	var an := "%s — %s" % [ar[0], ar[1]] if ar[1] != "" else String(ar[0])
@@ -502,7 +513,7 @@ func _interactions(gino_dist: float) -> void:
 		if (c as Car).global_position.distance_to(player.global_position) < 3.2 and (c as Car).health > 0.0:
 			near_car = c
 	var near_tc: TrafficCar = traffic.nearest(player.global_position, 3.4) if traffic else null
-	if gino_dist < 2.3 and not _shot.has("nogino"):
+	if gino.visible and gino_dist < 2.3 and not _shot.has("nogino"):
 		ui.prompt("[E / X]  Talk to Gino")
 		if Input.is_action_just_pressed("interact"):
 			_talk_gino()
@@ -555,6 +566,79 @@ func danger(pos: Vector3, radius: float) -> void:
 	for p in peds:
 		if is_instance_valid(p) and (p as Node3D).global_position.distance_to(pos) < radius:
 			(p as Pedestrian).scare(pos)
+
+# -------------------------------------------------------------------------- combat glue (G3)
+var npcs: Array = []              # StoryNPCs alive in the world (missions add them)
+var missions: Missions
+var _dying := false
+
+func hittables() -> Array:
+	var out: Array = [player]
+	for n in npcs:
+		if is_instance_valid(n) and (n as StoryNPC).alive():
+			out.append(n)
+	for p in peds:
+		if is_instance_valid(p) and (p as Node3D).global_position.distance_to(player.global_position) < 6.0:
+			out.append(p)
+	return out
+
+func _lenient() -> bool:
+	return missions != null and missions.police_lenient()
+
+func ped_shot(_p: Object, shooter: Object) -> void:
+	if shooter == player:
+		police.crime("shooting", player.global_position, 2)
+
+func ped_punched(_p: Object) -> void:
+	if not _lenient():
+		police.crime("assault", player.global_position, 1)
+
+func officer_shot(o: Object, shooter: Object) -> void:
+	var off := o as Officer
+	if off and not off.person.down:
+		off.person.knock_down(off.global_position - player.global_position, 1.0e6)
+		off.set_physics_process(false)
+		off.collision_layer = 0
+		police.officers.erase(off)
+	if shooter == player:
+		police.crime("assault_police", player.global_position, 3, true)
+
+func npc_attacked(n: Object) -> void:
+	if not _lenient():
+		police.crime("assault", (n as Node3D).global_position, 1)
+
+func player_fired(p: Vector3) -> void:
+	danger(p, 30.0)
+	if not _lenient():
+		police.crime("shooting", p, 2)
+
+## A named spot: [sidewalk point in front of the door, yaw facing the door] or [] if unknown.
+func place(n: String) -> Array:
+	if street.places.has(n):
+		return street.places[n]
+	if district.places.has(n):
+		return district.places[n]
+	return []
+
+func _on_player_died() -> void:
+	if _dying:
+		return
+	_dying = true
+	if missions and missions.active != "":
+		missions.fail("Renzo went down")
+	await ui.banner("DOWN", "Patched up at St. Benedetta's. The doctor kept $%d." % mini(cash, 100), 2.2)
+	await ui.fade_out(0.6)
+	if player.vehicle:
+		_exit_car()
+	cash -= mini(cash, 100)
+	police.clear()
+	player.revive()
+	var vm := place("Valli Motors")
+	player.global_position = (vm[0] as Vector3) + Vector3(0, 0.1, 0) if vm.size() > 0 else Vector3(3.5, 0.2, -6.6)
+	player.velocity = Vector3.ZERO
+	player.snap_camera()
+	await ui.fade_in(0.6)
+	_dying = false
 
 func police_cars() -> Array:
 	return police.all_cars() if police else []
@@ -796,6 +880,12 @@ func _shot_tick() -> void:
 	if _shot["shot"] == "selftest":
 		_selftest()
 		return
+	if _shot["shot"] == "mtest":
+		_mtest()
+		return
+	if _shot["shot"] == "ctest":
+		_ctest()
+		return
 	_shot_frames -= 1
 	if _shot_frames % 5 == 0:
 		_mem("frame%d t=%.1f" % [_shot_frames, _time])
@@ -804,4 +894,99 @@ func _shot_tick() -> void:
 		var out: String = _shot.get("out", "/workspace/work/so-godot/shot_%s.png" % _shot["shot"])
 		img.save_png(out)
 		print("SHOT_SAVED ", out)
+		get_tree().quit()
+
+## Headless mission test: plays every mission with Missions.autoplay (each step satisfied automatically)
+## and prints the step trail, failures and script errors. godot --headless -- --shot mtest
+var _mt_i := -1
+var _mt_wait := 0
+var _mt_frames := 0
+var _mt_last := ""
+var _mt_fails := 0
+func _mtest() -> void:
+	_st_frame += 1
+	if _st_frame == 2:
+		SaveGame.data = {}
+		missions.autoplay = true
+		var names: Array = []
+		for k in street.places:
+			names.append(k)
+		for k in district.places:
+			names.append(k)
+		print("MTEST places ", names)
+		for n in ["Forno Valli", "Club Corallo", "Valli Motors", "Russo Auto Wrecking", "Santa Lucella", "The Alabaster Room", "Mulberry Court Lofts", "Halo Gasoline", "Harbor Bar", "Customs Broker", "Bait & Tackle"]:
+			print("MTEST place ", n, " ", place(n))
+	if _st_frame < 4:
+		return
+	if missions.active == "":
+		if missions._retry_t > 0.0:
+			return
+		_mt_wait += 1
+		if _mt_wait < 15:
+			return
+		_mt_wait = 0
+		var nd: Array = missions.next_def()
+		if nd.is_empty() or _mt_fails > 2:
+			print("MTEST done %d/%d missions passed, cash %d" % [missions.done_count(), Missions.DEFS.size(), cash])
+			get_tree().quit()
+			return
+		_mt_frames = 0
+		print("MTEST start ", nd[0])
+		player.health = 100.0
+		player.dead = false
+		missions.start(nd[0])
+		return
+	_mt_frames += 1
+	var key := "%s:%d" % [missions.active, missions._si]
+	if key != _mt_last:
+		_mt_last = key
+		var st: Dictionary = missions._steps[missions._si] if missions._si < missions._steps.size() else {"t": "end"}
+		print("MTEST step ", key, " ", st["t"], " f=", _mt_frames)
+	if _mt_frames > 2400:
+		print("MTEST STUCK ", key)
+		_mt_fails += 1
+		SaveGame.set_flag("m_" + missions.active, true)
+		missions.fail("stuck")
+		missions._retry_t = 0.0
+
+## Headless combat probe: an armed hostile engages Renzo, then Renzo shoots and punches back.
+var _ct_npc: StoryNPC
+var _ct_npc2: StoryNPC
+func _ctest() -> void:
+	_st_frame += 1
+	var f := _st_frame
+	if f == 5:
+		player.global_position = Vector3(60, 0.2, 40)
+		player.set_facing(0.0)
+		_ct_npc = StoryNPC.new()
+		add_child(_ct_npc)
+		_ct_npc.setup(self, "Male_Adult_03", "Gunman", "fedora")
+		_ct_npc.place(Vector3(60, 0.2, 49), PI)
+		_ct_npc.hostile = true
+		_ct_npc.arm("revolver")
+		_ct_npc.target = player
+		_ct_npc.mode = "fight"
+		npcs.append(_ct_npc)
+		print("CTEST spawned; player hp ", player.health)
+	if f == 400:
+		print("CTEST after 400f: player hp %.1f  npc pos %s mode %s" % [player.health, _ct_npc.global_position, _ct_npc.mode])
+		player.give_weapon("revolver", 12)
+		for k in 4:
+			var mz := player.global_position + Vector3(0, 1.42, 0)
+			var to := _ct_npc.global_position + Vector3(0, 1.1, 0) - mz
+			Combat.fire(self, player, "revolver", mz, to.normalized(), 0.0)
+		print("CTEST after 4 shots: npc hp %.1f mode %s" % [_ct_npc.health, _ct_npc.mode])
+		_ct_npc2 = StoryNPC.new()
+		add_child(_ct_npc2)
+		_ct_npc2.setup(self, "Male_Adult_14", "Brawler", "")
+		_ct_npc2.place(player.global_position + Vector3(0, 0, 1.0), PI)
+		_ct_npc2.hostile = true
+		_ct_npc2.ko_only = true
+		_ct_npc2.health = 30.0
+		npcs.append(_ct_npc2)
+		for k in 3:
+			Combat.punch(self, player, Vector3(0, 0, 1), 14.0)
+		print("CTEST after 3 punches: brawler hp %.1f mode %s" % [_ct_npc2.health, _ct_npc2.mode])
+	if f == 460:
+		print("CTEST wanted level ", police.level, " health ", player.health, " dead ", player.dead)
 		get_tree().quit()

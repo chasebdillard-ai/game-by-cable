@@ -19,7 +19,8 @@ const WALL_T := 0.45
 const H0 := 4.4                           # ground-floor height
 const HF := 3.3                           # upper-floor height
 
-const SHOP_NAMES := ["Salumeria Greco", "Barbiere Totò", "Farmacia Santa Lucella", "Caffè Napoli", "Macelleria Conti", "Tabacchi", "Pasticceria Esposito", "Ferramenta Rizzo", "Lavanderia", "Frutta e Verdura", "Banco di Porto Vero", "Calzolaio", "Libreria Dante", "Vini e Olio", "Gioielleria Amato", "Pizzeria Vesuvio", "Radio & TV Repair", "Sartoria Bellini", "Latteria", "Panificio Valli"]
+const SHOP_NAMES := ["Salumeria Greco", "Barbiere Totò", "Farmacia Santa Lucella", "Caffè Napoli", "Macelleria Conti", "Tabacchi", "Pasticceria Esposito", "Ferramenta Rizzo", "Lavanderia", "Frutta e Verdura", "Banco di Porto Vero", "Calzolaio", "Libreria Dante", "Vini e Olio", "Gioielleria Amato", "Pizzeria Vesuvio", "Radio & TV Repair", "Sartoria Bellini", "Latteria", "Forno Valli"]
+const GENERIC := ["Rooms to Let", "Groceries", "Notions", "Shoe Shine", "Wines", "Bar", "Dry Goods", "Barber", "Bakery", "Cafe", "Newsstand", "Lunch Counter"]
 const AWNINGS := [[Color(0.48, 0.10, 0.09), Color(0.86, 0.82, 0.72)], [Color(0.12, 0.29, 0.17), Color(0.86, 0.82, 0.72)], [Color(0.14, 0.21, 0.37), Color(0.84, 0.80, 0.70)], [Color(0.54, 0.40, 0.16), Color(0.25, 0.18, 0.10)], [Color(0.35, 0.16, 0.28), Color(0.86, 0.82, 0.72)]]
 const PAINTS := [Color(0.16, 0.23, 0.18), Color(0.23, 0.14, 0.12), Color(0.12, 0.16, 0.23), Color(0.22, 0.20, 0.16), Color(0.36, 0.11, 0.09), Color(0.82, 0.79, 0.70)]
 const PLASTER_TINTS := [Color(0.92, 0.80, 0.62), Color(0.86, 0.68, 0.52), Color(0.95, 0.88, 0.74), Color(0.84, 0.64, 0.55), Color(0.80, 0.76, 0.66), Color(0.90, 0.74, 0.56)]
@@ -35,6 +36,8 @@ var park_spots: Array = []       # [Vector3, heading]
 var trattoria := {}              # frame + door info for the interior builder
 var font: Font
 var shop_names: Array = SHOP_NAMES
+var places := {}                 # shop name -> [world point on the sidewalk in front of the door, yaw facing the door]
+var _used := {}
 var style_walls: Array = []      # district override: [[set, metres, tint], ...]
 var awning_chance := 0.65
 var floors_range := Vector2i(3, 5)
@@ -352,7 +355,7 @@ func _shopfront(xf: Transform3D, w: float, wall: Material, wall_key: String, tri
 	batch.box(wall_key, wall, xf, Vector3(w * 0.5, H0 - 0.5, T * 0.5), Vector3(w, 1.0, T), 1.0, ["pz"])
 	var sign_mat := Mats.painted(paint.darkened(0.35))
 	batch.box("sign_%d" % sign_mat.get_instance_id(), sign_mat, xf, Vector3(w * 0.5, H0 - 0.52, -0.05), Vector3(w - 1.5, 0.74, 0.1))
-	var shop_name: String = shop_names[idx % shop_names.size()]
+	var shop_name: String = _pick_name(idx)
 	_label(xf, Vector3(w * 0.5, H0 - 0.52, -0.105), shop_name, 0.0045, Color(0.86, 0.68, 0.32))
 	var x0 := 0.6
 	var x1 := w - 0.6
@@ -376,6 +379,7 @@ func _shopfront(xf: Transform3D, w: float, wall: Material, wall_key: String, tri
 		var mulls: int = maxi(1, int(gw / 1.6))
 		for m in range(1, mulls):
 			batch.box(pk, pm, xf, Vector3(a + gw * m / mulls, (gy0 + top) * 0.5, 0.12), Vector3(0.06, top - gy0, 0.1))
+	places[shop_name] = [xf * Vector3(door_x, CURB_H, -1.3), atan2((xf.basis * Vector3(0, 0, 1)).x, (xf.basis * Vector3(0, 0, 1)).z)]
 	# door (recessed), door frame, transom
 	batch.box(pk, pm, xf, Vector3(door_x, 0.15 + 1.15, 0.55), Vector3(door_w - 0.1, 2.3, 0.06))
 	batch.quad("glass", Mats.glass(), xf, Vector3(door_x, 0.15 + 1.6, 0.515), Vector3(-(door_w - 0.4) * 0.5, 0, 0), Vector3(0, 0.55, 0))
@@ -400,6 +404,13 @@ func _shopfront(xf: Transform3D, w: float, wall: Material, wall_key: String, tri
 	# wall sconce over the door
 	if rng.randf() < 0.5:
 		world.call("place_model", "street_lamp_02", xf * Transform3D(Basis(Vector3.UP, PI), Vector3(door_x, top + 0.75, -0.02)), 0.6)
+
+func _pick_name(idx: int) -> String:
+	for n in shop_names:
+		if not _used.has(n):
+			_used[n] = true
+			return n
+	return GENERIC[idx % GENERIC.size()]
 
 func _awning(xf: Transform3D, x0: float, x1: float, y_top: float, a: Color, b: Color) -> void:
 	var m := Mats.awning(a, b)
