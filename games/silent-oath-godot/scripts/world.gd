@@ -870,6 +870,15 @@ const SHOTS := {
 }
 
 func _setup_shot() -> void:
+	if String(_shot["shot"]).begins_with("t_"):
+		# trailer shots (scripts/trailer.gd), recorded with Movie Maker (--write-movie)
+		var tr: Node = load("res://scripts/trailer.gd").new()
+		tr.name = "Trailer"
+		tr.process_mode = Node.PROCESS_MODE_ALWAYS
+		add_child(tr)
+		tr.setup(self, String(_shot["shot"]), _shot)
+		_shot_frames = int(_shot.get("frames", "150"))
+		return
 	if String(_shot["shot"]).begins_with("g3_") or String(_shot["shot"]).begins_with("g4_") or String(_shot["shot"]).begins_with("g5_"):
 		_stage_g3(String(_shot["shot"]))
 		_shot_frames = int(_shot.get("frames", "40"))
@@ -998,8 +1007,9 @@ func _shot_tick() -> void:
 	if _shot_frames == 0:
 		var img := get_viewport().get_texture().get_image()
 		var out: String = _shot.get("out", "/workspace/work/so-godot/shot_%s.png" % _shot["shot"])
-		img.save_png(out)
-		print("SHOT_SAVED ", out)
+		if img:
+			img.save_png(out)
+			print("SHOT_SAVED ", out)
 		get_tree().quit()
 
 ## Headless mission test: plays every mission with Missions.autoplay (each step satisfied automatically)
