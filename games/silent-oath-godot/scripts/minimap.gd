@@ -1,7 +1,7 @@
 class_name Minimap
 extends Control
-## Bottom-left radar: streets from CityLayout, the player arrow (map turns with the camera), the current
-## objective (amber dot, clamped to the rim when far) and mission start letters.
+## Bottom-left radar: streets from CityLayout, the player arrow (map turns with the camera), the GPS route
+## and the map emblems (objective, mission giver, waypoint and hideout stay pinned to the rim when far).
 
 var world: Node
 const SCALE := 0.75          # pixels per metre
@@ -38,19 +38,28 @@ func _draw() -> void:
 	draw_line(q0, q1, wq, 3.0)
 	var r := minf(size.x, size.y) * 0.5 - 8.0
 	var ctr := size * 0.5
-	if world.missions:
-		for m in world.missions.markers():
-			var mp := _w2m(m[0], c, yaw)
+	# GPS route (A* over the street graph, see gps.gd) and the map emblems in range
+	var gps: Gps = world.gps
+	if gps and gps.route.size() >= 2:
+		var rp := PackedVector2Array()
+		for q in gps.route:
+			rp.append(_w2m(q, c, yaw))
+		draw_polyline(rp, Color(0.05, 0.05, 0.05, 0.7), 6.0, true)
+		draw_polyline(rp, Color(0.98, 0.62, 0.25, 0.95), 3.5, true)
+	if gps:
+		var f := get_theme_default_font()
+		for p in gps.live_pois():
+			var k: String = p["kind"]
+			var mp := _w2m(p["pos"], c, yaw)
+			var pinned: bool = k in ["giver", "objective", "waypoint", "hideout"]
+			if k == "shop" and (p["pos"] as Vector3).distance_to(Vector3(c.x, 0, c.z)) > 45.0:
+				continue
 			if mp.distance_to(ctr) > r:
+				if not pinned:
+					continue
 				mp = ctr + (mp - ctr).normalized() * r
-			draw_circle(mp, 9.0, Color(0.1, 0.1, 0.1, 0.9))
-			draw_string(get_theme_default_font(), mp + Vector2(-5, 6), String(m[1]), HORIZONTAL_ALIGNMENT_CENTER, 10, 15, Color(0.95, 0.75, 0.35))
-		var t = world.missions.target_pos()
-		if t != null:
-			var tp := _w2m(t, c, yaw)
-			if tp.distance_to(ctr) > r:
-				tp = ctr + (tp - ctr).normalized() * r
-			draw_circle(tp, 6.0, Color(0.95, 0.76, 0.3))
+			Emblems.draw(self, k, mp, 5.5 if k == "shop" else (8.5 if pinned else 7.0), p["label"], f)
+	if world.missions:
 		for n in world.npcs:
 			if is_instance_valid(n) and (n as StoryNPC).hostile and (n as StoryNPC).alive() and (n as StoryNPC).visible:
 				var np := _w2m((n as Node3D).global_position, c, yaw)

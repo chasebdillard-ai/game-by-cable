@@ -11,6 +11,7 @@ var hud: Control
 var loc_label: Label
 var clock_label: Label
 var obj_label: Label
+var speedo: Control
 var prompt_label: Label
 var sub_panel: PanelContainer
 var sub_label: RichTextLabel
@@ -76,12 +77,22 @@ func _build_hud() -> void:
 	clock_label.position = Vector2(-260, 30)
 	clock_label.size = Vector2(224, 30)
 	hud.add_child(clock_label)
-	obj_label = _lbl("Meet your brother Gino outside Trattoria Da Marco.", 22)
-	obj_label.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	obj_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	obj_label.position = Vector2(-500, 26)
-	obj_label.size = Vector2(1000, 34)
+	# V1: small objective text top-left under the location line (clean modern HUD)
+	obj_label = _lbl("Meet your brother Gino outside Trattoria Da Marco.", 17)
+	obj_label.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	obj_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	obj_label.position = Vector2(26, 76)
+	obj_label.size = Vector2(620, 28)
+	obj_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hud.add_child(obj_label)
+	# V1: speedometer while driving (bottom right), km/h with a thin arc
+	speedo = Speedo.new()
+	speedo.ui = self
+	speedo.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	speedo.position = Vector2(-230, -200)
+	speedo.size = Vector2(190, 170)
+	speedo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(speedo)
 	prompt_label = _lbl("", 24, AMBER)
 	prompt_label.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	prompt_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -255,7 +266,9 @@ func dialogue(ids: Array, speakers: Dictionary) -> void:
 func _unhandled_input(e: InputEvent) -> void:
 	if sub_panel.visible and (e.is_action_pressed("ui_skip") or e.is_action_pressed("interact")):
 		_skip = true
-	if e.is_action_pressed("pause") and not _in_menu:
+	if e.is_action_pressed("map") and not _in_menu and world and world.gps and not world.player.input_locked:
+		open_map()
+	elif e.is_action_pressed("pause") and not _in_menu:
 		show_pause()
 	elif e.is_action_pressed("pause") and _in_menu and get_tree().paused:
 		_close_menu()
@@ -350,6 +363,7 @@ func show_pause() -> void:
 	_btn(v, "Save", func():
 		SaveGame.save_slot()
 		prompt("Saved."))
+	_btn(v, "Map", open_map)
 	_btn(v, "Settings", show_settings.bind(false))
 	_btn(v, "Credits", show_credits.bind(false))
 	_btn(v, "Quit to Desktop" if not OS.has_feature("mobile") else "Save & Exit", _quit)
@@ -421,10 +435,14 @@ func show_settings(from_title: bool) -> void:
 	subs.button_pressed = Settings.subtitles
 	subs.toggled.connect(func(b): Settings.subtitles = b)
 	add_row.call("Subtitles", subs)
+	var gr := CheckBox.new()
+	gr.button_pressed = Settings.gps_road
+	gr.toggled.connect(func(b): Settings.gps_road = b)
+	add_row.call("GPS arrows on the road", gr)
 	var first := _btn(v, "Apply", func(): Settings.set_and_apply())
 	_btn(v, "Back", show_title if from_title else show_pause)
 	pre.grab_focus()
-	first.focus_neighbor_top = first.get_path_to(subs)
+	first.focus_neighbor_top = first.get_path_to(gr)
 
 func show_credits(from_title: bool) -> void:
 	var v := _panel()
@@ -448,8 +466,10 @@ static func credits_bbcode() -> String:
 	var f := FileAccess.open("res://ASSETS.md", FileAccess.READ)
 	if f == null:
 		return out
+	# links show as their site only (full source URLs stay in ASSETS.md)
+	var url := RegEx.create_from_string("https?://(?:www\\.)?([^/\\s|)]+)[^\\s|)]*")
 	for raw in f.get_as_text().split("\n"):
-		var line := raw.strip_edges()
+		var line := url.sub(raw.strip_edges(), "$1", true)
 		if line.begins_with("## "):
 			out += "\n[b]%s[/b]\n" % line.substr(3)
 		elif line.begins_with("|") and not line.begins_with("|---") and not line.begins_with("| File") and not line.begins_with("| Asset"):
@@ -469,7 +489,7 @@ func _build_touch() -> void:
 	_touch.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_touch.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_touch)
-	var names := [["RUN", "sprint"], ["TALK", "interact"], ["CAR", "enter_vehicle"], ["❚❚", "pause"], ["FIRE", "fire"], ["AIM", "aim"], ["GUN", "weapon_next"]]
+	var names := [["RUN", "sprint"], ["TALK", "interact"], ["CAR", "enter_vehicle"], ["❚❚", "pause"], ["FIRE", "fire"], ["AIM", "aim"], ["GUN", "weapon_next"], ["MAP", "map"]]
 	var i := 0
 	for n in names:
 		var b := Button.new()
@@ -482,6 +502,13 @@ func _build_touch() -> void:
 		b.modulate = Color(1, 1, 1, 0.55)
 		var act: String = n[1]
 		b.button_down.connect(func():
+			# menu buttons open their screen directly (Input.action_press sends no InputEvent)
+			if act == "pause":
+				if not _in_menu: show_pause()
+				return
+			if act == "map":
+				if not _in_menu: open_map()
+				return
 			Input.action_press(act)
 			if act == "sprint":
 				world.player.touch_run = true)
@@ -597,3 +624,54 @@ func show_title_card(kicker: String, title: String, sub: String, secs := 3.0) ->
 	tw.tween_property(title_card, "modulate:a", 0.0, 0.7)
 	await tw.finished
 	title_card.visible = false
+
+
+## V1: round speedometer shown only while driving.
+class Speedo extends Control:
+	var ui: Node
+	func _process(_dt: float) -> void:
+		queue_redraw()
+	func _draw() -> void:
+		var w = ui.get("world")
+		if w == null or w.player == null or w.player.vehicle == null:
+			return
+		var kmh: float = w.player.vehicle.kmh()
+		var c := Vector2(size.x * 0.5, size.y * 0.62)
+		var r := 64.0
+		var a0 := PI * 0.8
+		var a1 := PI * 2.2
+		draw_arc(c, r, a0, a1, 48, Color(1, 1, 1, 0.18), 5.0, true)
+		var f := clampf(kmh / 160.0, 0.0, 1.0)
+		draw_arc(c, r, a0, lerpf(a0, a1, f), 48, Color(0.35, 0.9, 0.95, 0.9), 5.0, true)
+		var na := lerpf(a0, a1, f)
+		draw_line(c, c + Vector2(cos(na), sin(na)) * (r - 10.0), Color(0.95, 0.3, 0.25), 2.5, true)
+		var font := get_theme_default_font()
+		draw_string(font, c + Vector2(-40, 14), "%d" % int(kmh), HORIZONTAL_ALIGNMENT_CENTER, 80, 30, Color(1, 1, 1, 0.95))
+		draw_string(font, c + Vector2(-40, 32), "km/h", HORIZONTAL_ALIGNMENT_CENTER, 80, 12, Color(1, 1, 1, 0.6))
+
+# ------------------------------------------------------------------------------- map + GPS (2026-12-27)
+var map_screen: MapScreen
+
+## Full-screen pause map (M / Select / MAP button / pause menu). Pauses the game while open.
+func open_map() -> void:
+	if world == null or world.gps == null:
+		return
+	for c in menu_layer.get_children():
+		c.queue_free()
+	if map_screen == null:
+		map_screen = MapScreen.new()
+		map_screen.name = "Map"
+		add_child(map_screen)
+		map_screen.setup(world, font_ui, font_title)
+		map_screen.closed.connect(_on_map_closed)
+	_in_menu = true
+	hud.visible = false
+	if _touch:
+		_touch.visible = false
+	get_tree().paused = true
+	map_screen.open()
+
+func _on_map_closed() -> void:
+	if _touch:
+		_touch.visible = true
+	_close_menu()

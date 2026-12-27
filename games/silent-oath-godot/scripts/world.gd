@@ -39,6 +39,7 @@ var cash := 0
 var _area := ""
 var venues := {}               # name -> Venue (walk-in mission venues, G4)
 var hideout: Hideout
+var gps: Gps                   # map + GPS route (gps.gd, map_screen.gd)
 
 func _mem(tag: String) -> void:
 	if _shot.is_empty():
@@ -87,6 +88,10 @@ func _ready() -> void:
 	add_child(police)
 	police.setup(self)
 	police.busted.connect(_on_busted)
+	gps = Gps.new()
+	gps.name = "Gps"
+	add_child(gps)
+	gps.setup(self)
 	ui = GameUI.new()
 	ui.world = self
 	add_child(ui)
@@ -160,7 +165,8 @@ func _restore() -> void:
 # -------------------------------------------------------------------------- model cache
 func place_model(name: String, xf: Transform3D, _scale := 1.0) -> Node3D:
 	if not _scenes.has(name):
-		_scenes[name] = load("res://assets/models/%s/%s.gltf" % [name, name])
+		var glb := "res://assets/models/%s/%s.glb" % [name, name]
+		_scenes[name] = load(glb) if ResourceLoader.exists(glb) else load("res://assets/models/%s/%s.gltf" % [name, name])
 	var ps: PackedScene = _scenes[name]
 	if ps == null:
 		return null
@@ -232,8 +238,12 @@ func _environment() -> void:
 	env.sdfgi_y_scale = Environment.SDFGI_Y_SCALE_75_PERCENT
 	env.sdfgi_energy = 1.0
 	env.adjustment_enabled = true
-	env.adjustment_saturation = 0.94
-	env.adjustment_contrast = 1.04
+	env.adjustment_saturation = 1.0
+	env.adjustment_contrast = 1.03
+	# V1: 1950s colour-film grade (generated LUT) + vignette/grain overlay
+	env.adjustment_color_correction = FilmLook.lut()
+	if Settings.preset >= 1:
+		FilmLook.overlay(self)
 	we.environment = env
 	cam_attr = CameraAttributesPractical.new()
 	cam_attr.auto_exposure_enabled = true
@@ -313,6 +323,9 @@ func _update_sky(dt: float) -> void:
 		(l as OmniLight3D).visible = dim > 0.01
 	if lamp_glass:
 		lamp_glass.emission_energy_multiplier = 6.0 * dim
+	for sl in street.spill_lights + district.spill_lights:
+		(sl as OmniLight3D).light_energy = 1.1 * dim
+		(sl as OmniLight3D).visible = dim > 0.02 and Settings.preset >= 1
 	for m in Mats.lit_rooms():
 		if String(m.resource_name) == "shop":
 			var bc: Color = m.get_meta("base", Color(0.5, 0.45, 0.4))
@@ -421,7 +434,7 @@ func _player() -> void:
 	player.snap_camera()
 
 func _cars() -> void:
-	var models := ["1950s-sedan", "classic-car", "1950s-pickup-truck", "classic-car"]
+	var models := ["1950s-sedan", "tailfin-convertible", "two-tone-hardtop", "lead-sled", "1950s-roadster", "classic-car", "luxury-coupe", "1950s-pickup-truck", "1950s-station-wagon", "scooter", "cinquina", "forties-convertible", "motocarro", "scooter"]
 	var i := 0
 	for spot in street.park_spots + district.park_extra:
 		if hideout and (spot[0] as Vector3).distance_to(hideout.door_center) < 10.0:
@@ -440,7 +453,7 @@ func _cars() -> void:
 		i += 1
 
 func _people() -> void:
-	var avatars := ["Business_Male_02", "Female_Adult_04", "Male_Adult_02", "Business_Female_01", "Business_Male_02", "Female_Adult_04"]
+	var avatars := ["Business_Male_02", "Business_Female_03:polka", "Male_Adult_02", "Business_Female_01", "Business_Male_03:pinstripe", "Female_Adult_09", "Male_Adult_03", "Business_Female_03:polka_red", "Business_Male_04", "Business_Female_01", "Business_Male_02:houndstooth", "Male_Adult_14"]
 	var lanes: Array = street.walk_lanes
 	for k in avatars.size():
 		var p := Pedestrian.new()
@@ -754,6 +767,7 @@ func _enter_car(c: Car) -> void:
 	player.visible = false
 	player.collision_layer = 0
 	player.collision_mask = 0
+	c.set_rider(true)
 	c.start_engine()
 	if hour < 6.5 or hour > 18.8:
 		c.set_lights(true)
@@ -761,6 +775,7 @@ func _enter_car(c: Car) -> void:
 func _exit_car() -> void:
 	var c: Car = player.vehicle
 	c.driver = null
+	c.set_rider(false)
 	c.stop_engine()
 	player.vehicle = null
 	var side := c.global_transform.basis.x * 1.6
@@ -837,7 +852,7 @@ const SHOTS := {
 }
 
 func _setup_shot() -> void:
-	if String(_shot["shot"]).begins_with("g3_") or String(_shot["shot"]).begins_with("g4_"):
+	if String(_shot["shot"]).begins_with("g3_") or String(_shot["shot"]).begins_with("g4_") or String(_shot["shot"]).begins_with("g5_"):
 		_stage_g3(String(_shot["shot"]))
 		_shot_frames = int(_shot.get("frames", "40"))
 		return
@@ -953,6 +968,9 @@ func _shot_tick() -> void:
 		return
 	if _shot["shot"] == "ctest":
 		_ctest()
+		return
+	if _shot["shot"] == "gpstest":
+		_gpstest()
 		return
 	_shot_frames -= 1
 	if _shot["shot"] == "g4_aimdbg" and _shot_frames % 5 == 0:
@@ -1135,6 +1153,9 @@ func _stage_g3(n: String) -> void:
 				(sh as Node3D).rotation.z = 0.9
 		ui.objective("Catch the thief before he reaches the far ladder (run: Shift / B)")
 		ui.hud.visible = true
+	elif n.begins_with("g5_"):
+		_stage_v1(n)
+		return
 	elif n == "g4_aim" or n == "g4_aimdbg":
 		var at := Vector3(3.5, 0.16, -6.6)
 		player.global_position = at
@@ -1153,6 +1174,102 @@ func _stage_g3(n: String) -> void:
 		scam.make_current()
 	player.snap_camera()
 
+
+## V1 visual-pass screenshots: landmarks on Via del Porto, the piazza, a scooter, the in-car dash.
+func _stage_v1(n: String) -> void:
+	var lot := func(nm: String) -> Dictionary:
+		if district.facades.has(nm):
+			return district.facades[nm]
+		return street.facades.get(nm, {})
+	if n == "g5_diner" or n == "g5_gas":
+		var f: Dictionary = lot.call("Silver Star Diner" if n == "g5_diner" else "Halo Gasoline")
+		if f.is_empty():
+			return
+		var xf: Transform3D = f["xf"]
+		var w: float = f["w"]
+		player.global_position = xf * Vector3(w * 0.35, 0.2, -1.2)
+		player.set_facing(xf.basis.get_euler().y + PI * 0.9)
+		_shot_cam(xf * Vector3(w * 0.5 - 7.0, 1.6, -8.5), xf * Vector3(w * 0.5, 3.0, 2.5), 62.0)
+	elif n == "g5_moderne":
+		var nm: String = street.get_meta("moderne", "")
+		var f: Dictionary = lot.call(nm)
+		if f.is_empty():
+			return
+		var xf: Transform3D = f["xf"]
+		var w: float = f["w"]
+		player.global_position = xf * Vector3(w - 2.0, 0.2, -1.5)
+		_shot_cam(xf * Vector3(w + 6.0, 1.7, -9.5), xf * Vector3(w - 4.0, 7.0, 3.0), 64.0)
+	elif n == "g5_home" and venues.has("Pensione Lucia"):
+		var v: Venue = venues["Pensione Lucia"]
+		player.global_position = v.lp(v.w * 0.5 + 0.6, Venue.FLOOR_Y + 0.05, 4.2)
+		player.set_facing(v.xf.basis.get_euler().y + PI)
+		_shot_cam(v.lp(v.w - 1.0, 1.6, 0.9), v.lp(v.w * 0.35, 1.0, v.D * 0.75), 66.0)
+	elif n == "g5_piazza":
+		player.global_position = Vector3(30.0, 0.2, 12.0)
+		player.set_facing(PI * 0.1)
+		_shot_cam(Vector3(23.0, 1.75, 9.6), Vector3(35.0, 3.0, 26.0), 66.0)
+	elif n == "g5_chase":
+		var c := Car.new()
+		c.model_name = "1950s-sedan"
+		add_child(c)
+		c.global_transform = Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(30.0, 0.3, -2.4))
+		cars.append(c)
+		player.global_position = Vector3(30.0, 1.0, -2.4)
+		_enter_car(c)
+		c.set_lights(true)
+		c.linear_velocity = c.global_transform.basis.z * 13.0
+		player.yaw = c.global_rotation.y + PI
+		player.pitch = -0.11
+		player.snap_camera()
+		ui.hud.visible = true
+		ui.objective("Drive to Halo Gasoline on Via del Porto")
+	elif n == "g5_map":
+		# full-screen map with a route set to Halo Gasoline from Via Lucella
+		player.global_position = Vector3(-12.0, 0.2, -6.5)
+		player.set_facing(PI * 0.5)
+		player.snap_camera()
+		ui.hud.visible = true
+		var hp: Array = place("Halo Gasoline")
+		gps.toggle_waypoint(hp[0] if hp.size() > 0 else Vector3(160, 0, -55), "Halo Gasoline")
+		ui.open_map()
+		ui.map_screen.zoom = 3.2
+		ui.map_screen.center = Vector2(50, 5)
+		ui.map_screen.cursor = ui.map_screen.w2s(hp[0] if hp.size() > 0 else Vector3(160, 0, -55))
+		ui.map_screen._hover = "Halo Gasoline"
+		ui.map_screen._flash("Route set: Halo Gasoline")
+	elif n == "g5_gps":
+		# driving on Via Lucella with the route on the minimap and chevrons on the road
+		var c := Car.new()
+		c.model_name = "1950s-sedan"
+		add_child(c)
+		c.global_transform = Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(-20.0, 0.3, 2.4))
+		cars.append(c)
+		player.global_position = Vector3(-20.0, 1.0, 2.4)
+		_enter_car(c)
+		c.set_lights(true)
+		player.yaw = c.global_rotation.y + PI
+		player.pitch = -0.16
+		player.snap_camera()
+		ui.hud.visible = true
+		var hp: Array = place("Halo Gasoline")
+		gps.toggle_waypoint(hp[0] if hp.size() > 0 else Vector3(160, 0, -55), "Halo Gasoline")
+		ui.objective("Drive to Halo Gasoline on Via del Porto")
+	elif n == "g5_scooter" or n == "g5_dash":
+		var c := Car.new()
+		c.model_name = "scooter" if n == "g5_scooter" else "tailfin-convertible"
+		add_child(c)
+		c.global_transform = Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(-6.0, 0.3, 2.2))
+		cars.append(c)
+		player.global_position = Vector3(-6.0, 1.0, 2.2)
+		_enter_car(c)
+		if n == "g5_dash":
+			player.first_person = true
+			player.pitch = -0.05
+		player.yaw = c.global_rotation.y + PI
+		player.snap_camera()
+		ui.hud.visible = false
+		if n == "g5_scooter":
+			_shot_cam(Vector3(-9.5, 1.3, 4.6), Vector3(-6.0, 0.9, 2.2), 50.0)
 
 func _shot_cam(from: Vector3, at: Vector3, fov: float) -> void:
 	ui.hud.visible = false
@@ -1180,3 +1297,105 @@ func _aim_debug() -> void:
 		out += " gun=%s" % player._gun.global_position
 	out += " root=%s" % player.global_position
 	print(out)
+
+## Headless map/GPS test: graph + A*, waypoint toggle, full map open/close and activation, stray
+## recompute, mission auto-route, road chevrons while driving. godot --headless -- --shot gpstest
+var _gt_ok := true
+func _gt(cond: bool, what: String) -> void:
+	print("GPSTEST %s %s" % ["ok  " if cond else "FAIL", what])
+	if not cond:
+		_gt_ok = false
+
+func _gpstest() -> void:
+	_st_frame += 1
+	var f := _st_frame
+	if f == 5:
+		var kinds := {}
+		for p in gps.pois:
+			kinds[p["kind"]] = int(kinds.get(p["kind"], 0)) + 1
+		print("GPSTEST graph nodes=%d edges=%d pois=%d kinds=%s" % [gps.nodes.size(), gps.edges.size(), gps.pois.size(), kinds])
+		for k in ["hideout", "home", "trattoria", "gym", "club", "diner", "gas", "church", "police", "shop", "landmark"]:
+			_gt(kinds.has(k), "poi kind " + k)
+		var hp: Array = place("Halo Gasoline")
+		var r: PackedVector3Array = gps.compute(Vector3(-50, 0, -2), hp[0])
+		var on_graph := true
+		for i in range(1, r.size() - 1):
+			if (gps.snap(r[i])[0] as Vector3).distance_to(r[i]) > 0.6:
+				on_graph = false
+		var L := 0.0
+		for i in r.size() - 1:
+			L += r[i].distance_to(r[i + 1])
+		print("GPSTEST route Via Lucella -> Halo Gasoline: %d pts, %.0f m: %s" % [r.size(), L, r])
+		_gt(on_graph and r.size() >= 4 and L < 400.0, "A* route follows the streets")
+		var r2: PackedVector3Array = gps.compute(Vector3(36, 0, 140), Vector3(-80, 0, 0))
+		print("GPSTEST route Pier 9 end -> west Via Lucella: ", r2)
+		_gt(r2.size() >= 5, "route from the pier to Via Lucella")
+		player.global_position = Vector3(-50, 0.2, -6.5)
+		_gt(gps.toggle_waypoint(hp[0], "Halo Gasoline") and gps.dest_source == "player" and gps.route.size() >= 3, "waypoint sets a route")
+		_gt(not gps.toggle_waypoint(hp[0] + Vector3(1, 0, 1), "") and gps.dest == null, "same spot again clears it")
+	if f == 6:
+		var cr := GameUI.credits_bbcode()
+		var bad := RegEx.create_from_string("(?i)\\bfree\\b|free-|-free").search(cr)
+		_gt(bad == null and cr.contains("mint.gg"), "credits list sources by site, never say free")
+	if f == 8:
+		# mission 22: the Lavanderia row's plank walk must be clear end to end at chest height
+		var course: Dictionary = missions._rooftops("Lavanderia")
+		var pts: Array = course["path"]
+		var lav: Dictionary = street.facades.get("Lavanderia", {})
+		print("GPSTEST roof: Lavanderia at %s, %d path points %s .. %s" % [(lav["xf"] as Transform3D).origin if not lav.is_empty() else "?", pts.size(), pts[0], pts[pts.size() - 1]])
+		var space := get_world_3d().direct_space_state
+		var blocked := []
+		for i in pts.size() - 1:
+			for hgt in [0.5, 1.2]:
+				var q := PhysicsRayQueryParameters3D.create((pts[i] as Vector3) + Vector3(0, hgt, 0), (pts[i + 1] as Vector3) + Vector3(0, hgt, 0))
+				var hit := space.intersect_ray(q)
+				if not hit.is_empty():
+					blocked.append([i, hgt, hit["position"], (hit["collider"] as Node).name])
+		print("GPSTEST roof hits ", blocked)
+		_gt(blocked.is_empty(), "mission 22 rooftop walk is clear")
+	if f == 10:
+		ui.open_map()
+		var ms: MapScreen = ui.map_screen
+		_gt(ms.visible and get_tree().paused, "map opens and pauses")
+		var dp: Array = place("Silver Star Diner")
+		ms.activate(ms.w2s(dp[0]))
+		_gt(gps.waypoint != null and gps.waypoint_name == "Silver Star Diner", "click on the diner emblem routes there")
+		ms.activate(ms.w2s(dp[0]))
+		_gt(gps.waypoint == null, "clicking it again clears the route")
+		for row in ms._legend_rows:
+			if row[1] == "gas":
+				ms.activate((row[0] as Rect2).get_center())
+		_gt(gps.waypoint_name == "Halo Gasoline", "legend row routes to the nearest gas station")
+		var ev := InputEventAction.new()
+		ev.action = "map"
+		ev.pressed = true
+		Input.parse_input_event(ev)
+	if f == 14:
+		_gt(not ui.map_screen.visible and not get_tree().paused, "M closes the map and unpauses")
+		var p0: Vector3 = gps.route[0] if gps.route.size() > 0 else Vector3.ZERO
+		player.global_position = Vector3(63.0, 0.2, 50.0)     # stray onto Via Sant'Anna
+		print("GPSTEST stray from ", p0)
+	if f == 20:
+		_gt(gps.route.size() > 1 and gps.route[0].distance_to(Vector3(63, 0, 50)) < 1.0, "route recomputed after straying")
+		missions.active = "gpstest"
+		missions._busy = true
+		missions._target = Vector3(116, 0.2, 120)
+	if f == 24:
+		_gt(gps.dest_source == "mission" and gps.dest.distance_to(Vector3(116, 0.2, 120)) < 1.0, "mission objective sets the route")
+		missions._target = null
+		missions.active = ""
+		missions._busy = false
+	if f == 28:
+		_gt(gps.dest_source == "player" and gps.waypoint_name == "Halo Gasoline", "mission end returns to the player's waypoint")
+		var c: Car = cars[0]
+		c.global_transform = Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(-20.0, 0.3, 2.4))
+		player.global_position = Vector3(-20.0, 1.0, 2.4)
+		_enter_car(c)
+	if f == 40:
+		_gt(player.vehicle != null and gps.road_visible(), "chevrons on the road while driving")
+		Settings.gps_road = false
+	if f == 48:
+		_gt(not gps.road_visible(), "settings toggle hides the road chevrons")
+		Settings.gps_road = true
+		print("GPSTEST %s" % ("PASS" if _gt_ok else "FAILED"))
+		get_tree().quit()

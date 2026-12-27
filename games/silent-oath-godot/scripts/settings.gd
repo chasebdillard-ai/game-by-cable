@@ -13,13 +13,14 @@ var preset := 2
 var resolution := Vector2i(1920, 1080)
 var fullscreen := false
 var vsync := true
-var fov := 70.0
+var fov := 64.0
 var render_scale := 1.0
 var mouse_sens := 0.25
 var invert_y := false
 var master_volume := 0.9
 var voice_volume := 1.0
 var subtitles := true
+var gps_road := true          # GPS chevrons on the road while driving
 
 func _ready() -> void:
 	_setup_input()
@@ -68,6 +69,7 @@ func _setup_input() -> void:
 	_key("camera_toggle", [KEY_V], [JOY_BUTTON_RIGHT_STICK])
 	_key("time_skip", [KEY_T], [JOY_BUTTON_DPAD_RIGHT])
 	_key("pause", [KEY_ESCAPE, KEY_P], [JOY_BUTTON_START])
+	_key("map", [KEY_M], [JOY_BUTTON_BACK])
 	_key("ui_skip", [KEY_ENTER], [JOY_BUTTON_A])
 
 # ---------------------------------------------------------------- persistence
@@ -86,6 +88,7 @@ func load_cfg() -> void:
 	master_volume = c.get_value("audio", "master", master_volume)
 	voice_volume = c.get_value("audio", "voice", voice_volume)
 	subtitles = c.get_value("audio", "subtitles", subtitles)
+	gps_road = c.get_value("hud", "gps_road", gps_road)
 
 func save_cfg() -> void:
 	var c := ConfigFile.new()
@@ -100,6 +103,7 @@ func save_cfg() -> void:
 	c.set_value("audio", "master", master_volume)
 	c.set_value("audio", "voice", voice_volume)
 	c.set_value("audio", "subtitles", subtitles)
+	c.set_value("hud", "gps_road", gps_road)
 	c.save(PATH)
 
 func set_and_apply() -> void:
