@@ -20,6 +20,7 @@ import type { CityData, InteriorSpec, MapRect } from './city';
 import { RW, SW, ZS } from './city';
 import { cloneAsset, getPropMeshSample } from './fleetAssets';
 import { createRealisticTree, makeFacadeMaterial } from './natureKit';
+import { VENUE_SITES, outsideDoor, siteRect, siteToWorld } from './venueSites';
 
 // Expanded Porto Vero districts (beyond Little Calabria's x=[-150..150], z=[-140..125]):
 //   - West & North: Garment Mile, City Park (sculpted fountain, rippling TSL pond, branching trees), Civic Hall GLB, Art Deco towers
@@ -575,6 +576,37 @@ export function expandWorld(city: CityData, phys: Physics, quality: number): Exp
 
       const h = blk.tall ? R.range(24, 46) : R.range(11, 22);
       const dm = distMats[R.int(0, distMats.length - 1)];
+      // Phase 11: a walk-in venue on this cell's face -> carve its ground storey around the room
+      const site = VENUE_SITES.find((vs) => !vs.freestanding && vs.door.x >= bx0 - 0.6 && vs.door.x <= bx1 + 0.6 && vs.door.z >= bz0 - 0.6 && vs.door.z <= bz1 + 0.6);
+      if (site) {
+        const gh = site.height + 0.55; // ground storey height above the curb
+        const uh = h - gh;
+        const up = new THREE.Mesh(scaleBoxUV(new THREE.BoxGeometry(w, uh, d), w, uh, d), [dm, dm, roofMat, roofMat, dm, dm]);
+        up.position.set(cx, curbH + gh + uh / 2, cz);
+        up.castShadow = cast; up.receiveShadow = true;
+        facadeGrp.add(up);
+        phys.addStaticBox(cx, curbH + gh + uh / 2, cz, w / 2, uh / 2, d / 2);
+        // rusticated limestone base storey around the room (footprint minus room rect)
+        const rr = siteRect(site);
+        const pieces: [number, number, number, number][] = [];
+        if (rr.x0 > bx0 + 0.01) pieces.push([bx0, bz0, rr.x0, bz1]);
+        if (rr.x1 < bx1 - 0.01) pieces.push([rr.x1, bz0, bx1, bz1]);
+        const ix0 = Math.max(bx0, rr.x0), ix1 = Math.min(bx1, rr.x1);
+        if (rr.z0 > bz0 + 0.01) pieces.push([ix0, bz0, ix1, rr.z0]);
+        if (rr.z1 < bz1 - 0.01) pieces.push([ix0, rr.z1, ix1, bz1]);
+        for (const [px0, pz0, px1, pz1] of pieces) {
+          B.stone.aabb(px0, curbH, pz0, px1, curbH + gh, pz1, new THREE.Color(0xc9bfae), 'ny');
+          phys.addStaticBox((px0 + px1) / 2, curbH + gh / 2, (pz0 + pz1) / 2, (px1 - px0) / 2, gh / 2, (pz1 - pz0) / 2);
+        }
+        // projecting belt course between the shop storey and the floors above
+        B.trim.aabb(bx0 - 0.12, curbH + gh - 0.05, bz0 - 0.12, bx1 + 0.12, curbH + gh + 0.28, bz1 + 0.12, new THREE.Color(0xd8d0c0));
+        const cornice = new THREE.Mesh(new THREE.BoxGeometry(w + 0.7, 0.85, d + 0.7), parapetMat);
+        cornice.position.set(cx, h + curbH + 0.15, cz);
+        facadeGrp.add(cornice);
+        bRects.push({ x0: bx0, z0: bz0, x1: bx1, z1: bz1 });
+        mapRects.push({ kind: 'building', x0: bx0, x1: bx1, z0: bz0, z1: bz1 });
+        continue;
+      }
       const m = new THREE.Mesh(scaleBoxUV(new THREE.BoxGeometry(w, h, d), w, h, d), [dm, dm, roofMat, roofMat, dm, dm]);
       m.position.set(cx, h / 2 + curbH, cz);
       m.castShadow = cast; m.receiveShadow = true;
@@ -701,44 +733,70 @@ export function expandWorld(city: CityData, phys: Physics, quality: number): Exp
     g.add(sg);
   }
 
-  // ---------- 9. 6 New Walk-In / Interactive Venues & Street Kiosks ----------
-  const newVenues: { kind: string; name: string; pos: THREE.Vector3; rotY: number; color: string }[] = [
-    { kind: 'trattoria', name: 'Trattoria Da Marco', pos: new THREE.Vector3(172, 0, 12), rotY: -Math.PI / 2, color: '#d97852' },
-    { kind: 'tavern', name: "O'Malley's Tavern", pos: new THREE.Vector3(-172, 0, 16), rotY: Math.PI / 2, color: '#58b87a' },
-    { kind: 'jazzbar', name: 'The Blue Note Jazz Bar', pos: new THREE.Vector3(-218.5, 0, -56), rotY: Math.PI / 2, color: '#5d9eff' },
-    { kind: 'pawn', name: 'Civic Pawn & Fence', pos: new THREE.Vector3(172, 0, -64), rotY: -Math.PI / 2, color: '#e2bd56' },
-    { kind: 'gym', name: 'Iron Saint Boxing Gym', pos: new THREE.Vector3(-172, 0, -58), rotY: Math.PI / 2, color: '#e85a4a' },
-    { kind: 'marina', name: 'Harbor Bait & Charter', pos: new THREE.Vector3(228, 0, 118), rotY: Math.PI, color: '#42d4c8' },
-  ];
-  for (const nv of newVenues) {
-    // Storefront awning + illuminated sign kiosk right at the street entrance
-    const kiosk = new THREE.Group();
-    kiosk.position.copy(nv.pos); kiosk.rotation.y = nv.rotY;
-    const faceMat = new THREE.MeshStandardMaterial({
-      map: canvasTex(256, 64, (c, w, h) => {
-        c.fillStyle = '#181412'; c.fillRect(0, 0, w, h);
-        c.strokeStyle = nv.color; c.lineWidth = 4; c.strokeRect(4, 4, w - 8, h - 8);
-        c.fillStyle = '#f8f0de'; c.font = 'bold 20px Georgia, serif'; c.textAlign = 'center';
-        c.fillText(nv.name.toUpperCase(), w / 2, 39, w - 20);
-      }),
-      emissive: new THREE.Color(nv.color), emissiveIntensity: 0.45,
-    });
-    const sign = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.95, 0.25), faceMat);
-    sign.position.set(0, 3.6, -1.6);
-    const door = new THREE.Mesh(new THREE.BoxGeometry(1.4, 2.3, 0.16), plain(0x523422, 0.65));
-    door.position.set(0, 1.15, -1.6);
-    kiosk.add(sign, door);
-    g.add(kiosk);
-    city.pois[nv.kind] = { id: nv.kind, name: nv.name, pos: nv.pos.clone(), radius: 3.2, kind: nv.kind };
+  // ---------- 9. Walk-in venues (Phase 11): real carved storefronts + the East Wharf bait shack ----------
+  for (const vs of VENUE_SITES) {
+    const fy = curbH;
+    const t = 0.18;
+    const wall = (lx: number, ly: number, lz: number, hx: number, hy: number, hz: number) => { const c = siteToWorld(vs, lx, ly, lz); phys.addStaticBox(c.x, c.y, c.z, hx, hy, hz, vs.rotY); };
+    const W = vs.width, D = vs.depth, DW = 0.8, DH = 2.5, H = vs.height;
+    // shop front: solid either side of the door (display glass is visual only), lintel above
+    wall((-W / 2 + -DW) / 2, (fy + H) / 2, t, (W / 2 - DW) / 2, (fy + H) / 2, t);
+    wall((W / 2 + DW) / 2, (fy + H) / 2, t, (W / 2 - DW) / 2, (fy + H) / 2, t);
+    wall(0, fy + (DH + H) / 2, t, DW, (H - DH) / 2, t);
+    // inner side and back walls so nobody clips into the shell
+    wall(0, fy + H / 2, D - t, W / 2, H / 2, t);
+    wall(-W / 2 + t, fy + H / 2, D / 2, t, H / 2, D / 2);
+    wall(W / 2 - t, fy + H / 2, D / 2, t, H / 2, D / 2);
+    if (vs.freestanding) {
+      // Weathered clapboard bait shack with a tin gable roof, corner posts and a plank stoop
+      const sg = new THREE.Group();
+      sg.position.copy(vs.door); sg.rotation.y = vs.rotY;
+      const clap = canvasTex(256, 256, (c, w2, h2) => {
+        c.fillStyle = '#6f8a86'; c.fillRect(0, 0, w2, h2);
+        for (let y = 0; y < h2; y += 16) {
+          const gr = c.createLinearGradient(0, y, 0, y + 16); gr.addColorStop(0, '#87a29c'); gr.addColorStop(0.8, '#5e7874'); gr.addColorStop(1, '#2e3a38');
+          c.fillStyle = gr; c.fillRect(0, y, w2, 16);
+        }
+        c.globalAlpha = 0.18; for (let i = 0; i < 900; i++) { c.fillStyle = i % 3 ? '#e8e2d2' : '#3a2a1a'; c.fillRect(Math.random() * w2, Math.random() * h2, 1 + Math.random() * 5, 1); }
+      });
+      clap.wrapS = clap.wrapT = THREE.RepeatWrapping; clap.repeat.set(2.5, 1.2);
+      const clapM = new THREE.MeshStandardMaterial({ map: clap, roughness: 0.88 });
+      const ow = W + 0.5, od = D + 0.25, wh = H + 0.55;
+      const sideL = new THREE.Mesh(new THREE.BoxGeometry(0.22, wh, od), clapM); sideL.position.set(-ow / 2 + 0.11, fy + wh / 2, od / 2 - 0.05);
+      const sideR = sideL.clone(); sideR.position.x = ow / 2 - 0.11;
+      const back = new THREE.Mesh(new THREE.BoxGeometry(ow, wh, 0.22), clapM); back.position.set(0, fy + wh / 2, od - 0.11);
+      const tin = new THREE.MeshStandardMaterial({ color: 0x8c8f8a, roughness: 0.55, metalness: 0.7, side: THREE.DoubleSide });
+      const slope = Math.atan2(1.3, od / 2 + 0.5);
+      const rl = Math.hypot(1.3, od / 2 + 0.5);
+      const roofA = new THREE.Mesh(new THREE.BoxGeometry(ow + 0.9, 0.06, rl), tin); roofA.position.set(0, fy + wh + 0.65, od / 4 - 0.25); roofA.rotation.x = -slope;
+      const roofB = roofA.clone(); roofB.position.z = od * 0.75 + 0.25; roofB.rotation.x = slope;
+      const gableShape = new THREE.Shape(); gableShape.moveTo(-0.5, 0); gableShape.lineTo(od / 2, 1.3); gableShape.lineTo(od + 0.5, 0); gableShape.lineTo(-0.5, 0);
+      const gGeo = new THREE.ShapeGeometry(gableShape); 
+      const gab1 = new THREE.Mesh(gGeo, clapM); gab1.rotation.y = -Math.PI / 2; gab1.position.set(-ow / 2, fy + wh, 0);
+      const gab2 = new THREE.Mesh(gGeo, clapM); gab2.rotation.y = Math.PI / 2; gab2.position.set(ow / 2, fy + wh, od);
+      const front = new THREE.Mesh(new THREE.BoxGeometry(ow, 0.6, 0.2), clapM); front.position.set(0, fy + wh - 0.3 + 0.02, -0.02);
+      const stoop = new THREE.Mesh(new THREE.BoxGeometry(ow + 0.6, 0.16, 1.5), M.wood); stoop.position.set(0, 0.08, -0.75);
+      for (const s2 of [sideL, sideR, back, roofA, roofB, gab1, gab2, front, stoop]) { s2.castShadow = cast; s2.receiveShadow = true; sg.add(s2); }
+      for (const px of [-ow / 2 - 0.1, ow / 2 + 0.1]) { const post = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.1, wh + 0.4, 8), M.wood); post.position.set(px, (wh + 0.4) / 2, -1.35); post.castShadow = cast; sg.add(post); }
+      const awn = new THREE.Mesh(new THREE.BoxGeometry(ow + 0.5, 0.05, 1.6), tin); awn.position.set(0, wh + 0.32, -0.75); awn.rotation.x = -0.12; sg.add(awn);
+      // stacked lobster pots, coiled hawser and a life ring on the front wall
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.075, 8, 18), new THREE.MeshStandardMaterial({ color: 0xe8e2d4, roughness: 0.6 }));
+      ring.position.set(-W / 2 + 0.7, 2.1, -0.16); sg.add(ring);
+      const potM = new THREE.MeshStandardMaterial({ color: 0x6a5233, roughness: 0.9, wireframe: false });
+      for (let i = 0; i < 3; i++) { const pot = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.42, 0.5), potM); pot.position.set(W / 2 + 0.15 - (i % 2) * 0.75, 0.37 + Math.floor(i / 2) * 0.44, -0.9); pot.castShadow = cast; sg.add(pot); }
+      const coil = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.07, 6, 16), new THREE.MeshStandardMaterial({ color: 0xa48c62, roughness: 0.95 })); coil.rotation.x = Math.PI / 2; coil.position.set(-W / 2 - 0.2, 0.24, -0.95); sg.add(coil);
+      g.add(sg);
+      const rr = siteRect(vs);
+      bRects.push({ x0: rr.x0 - 0.25, z0: rr.z0, x1: rr.x1 + 0.25, z1: rr.z1 + 0.25 });
+      mapRects.push({ kind: 'building', x0: rr.x0 - 0.25, x1: rr.x1 + 0.25, z0: rr.z0, z1: rr.z1 + 0.25 });
+    }
+    city.pois[vs.kind] = { id: vs.kind, name: vs.name, pos: outsideDoor(vs), radius: 3.2, kind: vs.kind };
     const spec: InteriorSpec = {
-      id: `${nv.kind}@${Math.round(nv.pos.x)},${Math.round(nv.pos.z)}`,
-      kind: nv.kind,
-      name: nv.name,
-      origin: nv.pos.clone().add(new THREE.Vector3(0, 0, 0)),
-      rotY: nv.rotY,
-      width: 9, depth: 8, height: 3.6, floorY: 0.15,
+      id: `${vs.kind}@${Math.round(vs.door.x)},${Math.round(vs.door.z)}`,
+      kind: vs.kind, name: vs.name, origin: vs.door.clone(), rotY: vs.rotY,
+      width: W, depth: D, height: H, floorY: fy, storefront: true, signColor: vs.color,
     };
-    void spec; // POI-based interactive menus open seamlessly right at the lit storefront door!
+    city.interiors.push(spec);
   }
 
   // Outdoor Newsstand / Espresso / Hot Dog Street Kiosks

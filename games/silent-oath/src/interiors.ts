@@ -5,6 +5,7 @@ import type { InteriorSpec } from './city';
 import { NPC } from './npc';
 import { MALE_SUIT_PALETTE, HAT_COLORS, type CharKey, type HatStyle } from './characters';
 import type { Physics } from './physics';
+import { furnishVenue, buildStorefront, VENUE_LOOK, type PatronSpec } from './venueFurnish';
 
 // Walk-in ground-floor interiors with swinging doors (no loading screens). Each room is built in its
 // own local frame (origin = centre of the doorway wall at street level, +x along the facade, +z inward),
@@ -14,6 +15,8 @@ export interface Interact { pos: THREE.Vector3; r: number; label: () => string; 
 export interface Room {
   spec: InteriorSpec; group: THREE.Group; inv: THREE.Matrix4; light: THREE.PointLight | null; door: THREE.Object3D; doorAngle: number;
   keeper: NPC | null; patrons: NPC[]; interacts: Interact[]; lampMat: THREE.MeshStandardMaterial; screen?: THREE.MeshStandardMaterial;
+  punchers?: { n: NPC; t: number }[];
+  farBacking?: THREE.Mesh | null;
 }
 
 const C = (h: number) => new THREE.Color(h);
@@ -62,11 +65,12 @@ export class Interiors {
     const x0 = -W / 2 + 0.3, x1 = W / 2 - 0.3, z0 = 0.3, z1 = D - 0.3;
     const B = { wood: new Batch(1.6), tile: new Batch(1.2), wall: new Batch(2.5), paint: new Batch(2), metal: new Batch(1), fabric: new Batch(1) };
     const k = s.kind;
+    const VL = VENUE_LOOK[k];
     // ---- shell ----
-    const floorWood = ['precinct', 'clothing', 'club', 'apartment', 'home', 'church', 'cinema', 'dealer', 'gunshop'].includes(k);
-    const floorC = k === 'church' ? C(0xbdb4a4) : k === 'club' ? C(0x6a3a2a) : WHITE;
+    const floorWood = VL ? VL.floor === 'wood' : ['precinct', 'clothing', 'club', 'apartment', 'home', 'church', 'cinema', 'dealer', 'gunshop'].includes(k);
+    const floorC = VL ? C(VL.floorTint) : k === 'church' ? C(0xbdb4a4) : k === 'club' ? C(0x6a3a2a) : WHITE;
     (floorWood ? B.wood : B.tile).quad([x0, fy + 0.003, z1], [x1, fy + 0.003, z1], [x1, fy + 0.003, z0], [x0, fy + 0.003, z0], floorC);
-    const wallC = ({ bakery: 0xf1e6cf, clothing: 0xd9cdb6, club: 0x5a1d22, diner: 0xf0e8d8, general: 0xe6dcc6, gunshop: 0xb9a888, barber: 0xe9efe9, dealer: 0xeeeae2, driveIn: 0xfaf3e6, cinema: 0x6a2020, gasShop: 0xf4f1ea, apartment: 0xd8c8a8, home: 0xcbbf9f, church: 0xe8e0cf, precinct: 0xb9c2b4 } as Record<string, number>)[k] ?? 0xe0d6c0;
+    const wallC = ({ bakery: 0xf1e6cf, clothing: 0xd9cdb6, club: 0x5a1d22, diner: 0xf0e8d8, general: 0xe6dcc6, gunshop: 0xb9a888, barber: 0xe9efe9, dealer: 0xeeeae2, driveIn: 0xfaf3e6, cinema: 0x6a2020, gasShop: 0xf4f1ea, apartment: 0xd8c8a8, home: 0xcbbf9f, church: 0xe8e0cf, precinct: 0xb9c2b4 } as Record<string, number>)[k] ?? VL?.wall ?? 0xe0d6c0;
     const wc = C(wallC), lowC = C(wallC).multiplyScalar(0.62);
     const wq = (a: number[], b: number[], c: number[], d: number[], col = wc) => B.wall.quad(a as any, b as any, c as any, d as any, col);
     // back wall (faces -z), side walls (face inward), front wall inner face with doorway gap (faces +z)
@@ -74,8 +78,26 @@ export class Interiors {
     wq([x0, fy, z1], [x0, fy, z0], [x0, fy + H, z0], [x0, fy + H, z1]);
     wq([x1, fy, z0], [x1, fy, z1], [x1, fy + H, z1], [x1, fy + H, z0]);
     const doorX = k === 'gasShop' ? -1.6 : 0, DW = k === 'church' ? 1.4 : 0.8, DH = k === 'church' ? 5 : 2.5;
+    if (s.storefront) {
+      // display windows either side of the door: sill, head and piers on the inner face
+      const sill = 0.78, head = Math.min(2.75, H - 0.35);
+      for (const [a, b] of [[-W / 2 + 0.35, doorX - DW - 0.12], [doorX + DW + 0.12, W / 2 - 0.35]] as [number, number][]) {
+        const ia = Math.max(a, x0), ib = Math.min(b, x1);
+        wq([ia, fy, z0], [ib, fy, z0], [ib, fy + sill, z0], [ia, fy + sill, z0]);
+        wq([ia, fy + head, z0], [ib, fy + head, z0], [ib, fy + H, z0], [ia, fy + H, z0]);
+        B.wood.box((ia + ib) / 2, fy + sill + 0.02, z0 - 0.12, (ib - ia) / 2 + 0.04, 0.025, 0.16, 0, C(0x5a3a24)); // inner sill board
+        B.wall.quad([ia, fy + sill, z0], [ia, fy + sill, 0], [ia, fy + head, 0], [ia, fy + head, z0], lowC);
+        B.wall.quad([ib, fy + sill, 0], [ib, fy + sill, z0], [ib, fy + head, z0], [ib, fy + head, 0], lowC);
+        B.wall.quad([ib, fy + head, z0], [ia, fy + head, z0], [ia, fy + head, 0], [ib, fy + head, 0], lowC);
+      }
+      wq([x0, fy, z0], [Math.max(x0, -W / 2 + 0.35), fy, z0], [Math.max(x0, -W / 2 + 0.35), fy + H, z0], [x0, fy + H, z0]);
+      wq([doorX - DW - 0.12, fy, z0], [doorX - DW, fy, z0], [doorX - DW, fy + H, z0], [doorX - DW - 0.12, fy + H, z0]);
+      wq([doorX + DW, fy, z0], [doorX + DW + 0.12, fy, z0], [doorX + DW + 0.12, fy + H, z0], [doorX + DW, fy + H, z0]);
+      wq([Math.min(x1, W / 2 - 0.35), fy, z0], [x1, fy, z0], [x1, fy + H, z0], [Math.min(x1, W / 2 - 0.35), fy + H, z0]);
+    } else {
     wq([x0, fy, z0], [doorX - DW, fy, z0], [doorX - DW, fy + H, z0], [x0, fy + H, z0]);
     wq([doorX + DW, fy, z0], [x1, fy, z0], [x1, fy + H, z0], [doorX + DW, fy + H, z0]);
+    }
     wq([doorX - DW, Math.max(fy + DH, fy), z0], [doorX + DW, Math.max(fy + DH, fy), z0], [doorX + DW, fy + H, z0], [doorX - DW, fy + H, z0]);
     // door reveal (wall thickness) so the opening doesn't look paper thin
     B.wall.quad([doorX - DW, 0, z0], [doorX - DW, 0, 0], [doorX - DW, fy + DH, 0], [doorX - DW, fy + DH, z0], lowC);
@@ -86,8 +108,8 @@ export class Interiors {
     B.paint.quad([x0, fy + H, z0], [x1, fy + H, z0], [x1, fy + H, z1], [x0, fy + H, z1], C(k === 'club' || k === 'cinema' ? 0x2a1416 : 0xf2efe6));
     // wainscot / baseboard
     if (k !== 'church') {
-      const wh = ['diner', 'bakery', 'driveIn', 'barber'].includes(k) ? 1.1 : 0.12;
-      const wcol = ['diner', 'driveIn'].includes(k) ? C(0x8a1f1c) : k === 'barber' ? C(0x2c5a4a) : C(0x5a4030);
+      const wh = VL ? VL.wainH : ['diner', 'bakery', 'driveIn', 'barber'].includes(k) ? 1.1 : 0.12;
+      const wcol = VL ? C(VL.wain) : ['diner', 'driveIn'].includes(k) ? C(0x8a1f1c) : k === 'barber' ? C(0x2c5a4a) : C(0x5a4030);
       B.paint.box(0, fy + wh / 2, z1 - 0.02, W / 2 - 0.3, wh / 2, 0.02, 0, wcol);
       B.paint.box(x0 + 0.02, fy + wh / 2, D / 2, 0.02, wh / 2, D / 2 - 0.3, 0, wcol);
       B.paint.box(x1 - 0.02, fy + wh / 2, D / 2, 0.02, wh / 2, D / 2 - 0.3, 0, wcol);
@@ -114,9 +136,32 @@ export class Interiors {
       }
     };
     const keeperAt = new THREE.Vector3(); let keeperKey: CharKey | null = null; let keeperYaw = Math.PI; // facing the door (-z local)
+    const patronSpecs: PatronSpec[] = [];
     const interacts: { p: THREE.Vector3; r: number; label: () => string; act: () => void }[] = [];
     const shopI = (x: number, z: number, label: string, r = 1.6) => interacts.push({ p: new THREE.Vector3(x, fy, z), r, label: () => label, act: () => this.hooks.shop(k, room) });
     const cz = Math.min(D * 0.45, 5.5); // counter depth
+    let farBacking: THREE.Mesh | null = null;
+    if (VL) {
+      const bm = { wood: B.wood, paint: B.paint, metal: B.metal, fabric: B.fabric };
+      const fctx = {
+        g, fy, W, D, H, x0, x1, z0, z1, quality: this.quality,
+        box: (b: 'wood' | 'paint' | 'metal' | 'fabric', x: number, y: number, z: number, hx: number, hy: number, hz: number, col: number = 0xffffff, rot = 0) => box(bm[b], x, y, z, hx, hy, hz, col, rot),
+        solid, counter, shelf, stool, table, chair,
+        shopI: (x: number, z: number, label: string, r = 1.6) => shopI(x, z, label, r),
+        keeper: (x: number, z: number, key: CharKey, yaw = Math.PI) => { keeperAt.set(x, fy, z); keeperKey = key; keeperYaw = yaw; },
+        patron: (p: PatronSpec) => { patronSpecs.push(p); },
+      };
+      furnishVenue(k, fctx);
+      if (s.storefront) {
+        // the street front lives in its own always-visible group (the room group culls past 140 m)
+        const ext = new THREE.Group(); ext.position.copy(g.position); ext.rotation.copy(g.rotation); this.scene.add(ext);
+        const backing = new THREE.Mesh(new THREE.PlaneGeometry(W - 0.6, H), new THREE.MeshStandardMaterial({ color: 0x2a221a, roughness: 0.9, emissive: 0x3a2410, emissiveIntensity: 0.6 }));
+        backing.position.set(0, fy + H / 2, 0.45); backing.rotation.y = Math.PI; backing.visible = false; ext.add(backing);
+        farBacking = backing;
+        const dispGlass = new THREE.MeshStandardMaterial({ color: 0x8fa6ae, roughness: 0.04, metalness: 0.35, transparent: true, opacity: 0.26, depthWrite: false, side: THREE.DoubleSide });
+        buildStorefront({ ...fctx, g: ext }, k, s.signColor || '#d4a652', DW, DH, dispGlass);
+      }
+    }
     switch (k) {
       case 'bakery': case 'driveIn': case 'gasShop': {
         counter(cz, x0 + 0.6, x1 - 1.4, k === 'driveIn' ? 0xb02a2a : 0x5a3a24);
@@ -250,7 +295,7 @@ export class Interiors {
     // ceiling hanging brass-corded pendant lamps with warm glowing globes
     const lampMat = new THREE.MeshStandardMaterial({ color: 0xfff3dc, emissive: 0xffd28a, emissiveIntensity: 0.9, roughness: 0.35 });
     const brassCord = plain(0x9a7a3e, 0.35, 0.85, {}, false);
-    for (let z = z0 + 2; z < z1; z += 3.6) {
+    for (let z = z0 + 2; z < z1 && !VL; z += 3.6) {
       const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.55, 6), brassCord);
       cord.position.set(0, fy + H - 0.275, z);
       const shade = new THREE.Mesh(new THREE.ConeGeometry(0.30, 0.20, 14, 1, true), brassCord);
@@ -459,7 +504,7 @@ export class Interiors {
       sink.position.set(x1 - 0.45, fy + 0.375, z1 - 0.55);
       g.add(bp, sink);
     }
-    if (k !== 'church' && k !== 'cinema') {
+    if (k !== 'church' && k !== 'cinema' && !VL) {
       // Framed vintage Italian coastal art / 1950s poster on side wall
       const artTex = canvasTex(128, 96, (c, w, h) => {
         c.fillStyle = '#3a2c1e'; c.fillRect(0, 0, w, h);
@@ -484,7 +529,7 @@ export class Interiors {
     }
     // door: hinged on the -x side of the opening, swings inward
     const door = new THREE.Group(); door.position.set(doorX - DW, fy, 0.16);
-    const slab = new THREE.Mesh(new THREE.BoxGeometry(DW * 2, DH - 0.02, 0.06), k === 'church' ? M.wood : plain(0x3a2418, 0.6, 0, {}, false));
+    const slab = new THREE.Mesh(new THREE.BoxGeometry(DW * 2, DH - 0.02, 0.06), k === 'church' ? M.wood : plain(VL ? VL.frame : 0x3a2418, 0.6, 0, {}, false));
     slab.position.set(DW, DH / 2, 0); door.add(slab);
     const knob = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 6), plain(0xc8a050, 0.3, 1, {}, false)); knob.position.set(DW * 2 - 0.12, 1.0, -0.05); door.add(knob);
     if (k !== 'church' && k !== 'home' && k !== 'apartment') {
@@ -497,7 +542,7 @@ export class Interiors {
     this.scene.add(g);
     g.updateMatrixWorld(true);
     const inv = g.matrixWorld.clone().invert();
-    const room: Room = { spec: s, group: g, inv, light, door, doorAngle: 0, keeper: null, patrons: [], interacts: [], lampMat, screen };
+    const room: Room = { spec: s, group: g, inv, light, door, doorAngle: 0, keeper: null, patrons: [], interacts: [], lampMat, screen, farBacking };
     room.interacts = interacts.map((it) => ({ pos: it.p.clone().applyMatrix4(g.matrixWorld), r: it.r, label: it.label, act: it.act }));
     if (keeperKey) {
       const wp = keeperAt.clone().applyMatrix4(g.matrixWorld);
@@ -506,7 +551,6 @@ export class Interiors {
       room.keeper = n; this.keepers.push(n);
     }
     // Populate public venues with living adult patrons, customers & parishioners (strictly adults)
-    const patronSpecs: { x: number; z: number; yaw: number; k: CharKey; anim: 'Sit' | 'Talk' | 'Look' | 'Idle'; dy?: number }[] = [];
     if (k === 'club') {
       patronSpecs.push(
         { x: x0 + 0.75, z: z0 + 1.5, yaw: Math.PI * 0.5, k: 'Suit_Female', anim: 'Sit', dy: -0.1 },
@@ -544,7 +588,9 @@ export class Interiors {
       const tint = male ? { Black: MALE_SUIT_PALETTE[(idx * 3 + 1) % MALE_SUIT_PALETTE.length] } : undefined;
       const pn = new NPC(this.scene, ps.k, wp, { hat: hatStyle !== 'none', hatStyle, hatColor, tint, emissiveLift: 0.06, shadow: false });
       pn.role = 'civilian'; pn.mode = 'idle'; pn.idleYaw = s.rotY + ps.yaw; pn.yaw = pn.idleYaw; pn.floorY = wp.y;
-      pn.model.play(ps.anim, 0);
+      pn.model.play(ps.anim === 'Punch' ? 'Idle' : ps.anim, 0);
+      if (ps.anim !== 'Punch') pn.holdAnim = ps.anim;
+      else (room.punchers ||= []).push({ n: pn, t: idx * 0.37 });
       room.patrons.push(pn);
     });
     return room;
@@ -573,6 +619,7 @@ export class Interiors {
       const d = r.spec.origin.distanceTo(playerPos);
       const near = d < 30;
       r.group.visible = d < 140;
+      if (r.farBacking) r.farBacking.visible = !r.group.visible;
       r.lampMat.emissiveIntensity = 0.6 + night * 1.2;
       // doors open for anyone close to the doorway
       const doorW = r.door.getWorldPosition(new THREE.Vector3());
@@ -582,6 +629,7 @@ export class Interiors {
       r.door.rotation.y = -r.doorAngle;
       if (r.keeper && near) r.keeper.update(dt, playerPos, [], false);
       if (r.keeper) r.keeper.model.root.visible = near;
+      if (near && r.punchers) for (const pu of r.punchers) { pu.t -= dt; if (pu.t <= 0) { pu.t = 0.55 + Math.random() * 0.5; pu.n.model.play('Punch', 0.08, 1.15); } }
       for (const pn of r.patrons) {
         if (near) pn.update(dt, new THREE.Vector3(9999, 0, 9999), [], false);
         pn.model.root.visible = near;

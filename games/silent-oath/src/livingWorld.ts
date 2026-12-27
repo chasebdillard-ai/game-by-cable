@@ -262,23 +262,8 @@ export class LivingWorld {
     g.story.push(this.smugglerNpc);
     g.city.pois.smuggler = { id: 'smuggler', name: 'Nino · Back-Alley Smuggler', pos: sp.clone(), radius: 3.0, kind: 'smuggler' };
 
-    // Garment Mile Clothiers boutique kiosk
-    const gp = this.garmentPos;
-    gp.y = groundHeight(gp.x, gp.z);
-    const gk = new THREE.Group(); gk.position.copy(gp); gk.rotation.y = Math.PI / 2;
-    const fTex = canvasTex(256, 64, (c, w, h) => {
-      c.fillStyle = '#18141a'; c.fillRect(0, 0, w, h);
-      c.strokeStyle = '#c292d4'; c.lineWidth = 4; c.strokeRect(4, 4, w - 8, h - 8);
-      c.fillStyle = '#f6eff8'; c.font = 'bold 20px Georgia, serif'; c.textAlign = 'center';
-      c.fillText('GARMENT MILE CLOTHIERS', w / 2, 39, w - 18);
-    });
-    const gSign = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.9, 0.24), new THREE.MeshStandardMaterial({ map: fTex, emissive: 0xb282c8, emissiveIntensity: 0.42 }));
-    gSign.position.set(0, 3.6, -1.5);
-    const gDoor = new THREE.Mesh(new THREE.BoxGeometry(1.4, 2.3, 0.16), plain(0x4a3238, 0.65));
-    gDoor.position.set(0, 1.15, -1.5);
-    gk.add(gSign, gDoor);
-    g.scene.add(gk);
-    g.city.pois.garment = { id: 'garment', name: 'Garment Mile Clothiers', pos: gp.clone(), radius: 3.2, kind: 'garment' };
+    // Garment Mile Clothiers is a real walk-in storefront now (venueSites.ts / interiors.ts)
+    if (g.city.pois.garment) this.garmentPos.copy(g.city.pois.garment.pos);
   }
 
   private trySpawnGasVisitor() {

@@ -70,7 +70,7 @@ const PAINT = [0x2b3a2e, 0x3b2420, 0x1e2a3a, 0x3a3328, 0x5a1c18, 0x223322];
 
 interface Lot { x0: number; z0: number; x1: number; z1: number; face: 'n' | 's' | 'e' | 'w'; floors: number; mat: number; tint: THREE.Color; shop?: string; special?: string; fire: boolean; exposed: string; interior?: string }
 /** A walk-in ground-floor room. Local frame: origin at the centre of the front wall at street level, +x along the facade, +z into the building. */
-export interface InteriorSpec { id: string; kind: string; name: string; origin: THREE.Vector3; rotY: number; width: number; depth: number; height: number; floorY: number }
+export interface InteriorSpec { id: string; kind: string; name: string; origin: THREE.Vector3; rotY: number; width: number; depth: number; height: number; floorY: number; storefront?: boolean; signColor?: string }
 
 export function buildCity(phys: Physics, quality: number): CityData {
   const R = rng(1954);
@@ -874,13 +874,25 @@ export function buildCity(phys: Physics, quality: number): CityData {
   });
   waterMat.normalNode = Fn(() => {
     const p = positionWorld.xz;
-    const g = wv(p, vec2(1.0, 0.3), 0.35, 1.1, 0.14)
-      .add(wv(p, vec2(-0.4, 1.0), 0.68, 1.6, 0.085))
+    const sea = float(1.0).add(weatherUniforms.uSea.mul(2.6));
+    const g = wv(p, vec2(1.0, 0.3), 0.35, 1.1, float(0.14).mul(sea))
+      .add(wv(p, vec2(-0.4, 1.0), 0.68, 1.6, float(0.085).mul(sea)))
+      .add(wv(p, vec2(0.6, 0.8), 0.12, 0.7, weatherUniforms.uSea.mul(0.22)))
       .add(wv(p, vec2(0.8, -0.7), 1.45, 2.3, 0.045))
       .add(wv(p, vec2(-1.0, -0.2), 2.9, 3.1, float(0.022).add(weatherUniforms.uRain.mul(0.026))));
     const fade = clamp(float(1.0).sub(length(positionView).div(420.0)), 0.18, 1.0);
     const nW = normalize(vec3(g.x.negate().mul(fade), 1.0, g.y.negate().mul(fade)));
     return normalize(cameraViewMatrix.mul(vec4(nW, 0.0)).xyz);
+  })();
+  // Phase 11: storm whitecaps — wind-blown foam streaks on the crests when the sea state rises
+  waterMat.emissiveNode = Fn(() => {
+    const p = positionWorld.xz;
+    const crest = cos(dot(p, normalize(vec2(1.0, 0.3))).mul(0.35).add(weatherUniforms.uTime.mul(1.1)))
+      .add(cos(dot(p, normalize(vec2(0.6, 0.8))).mul(0.12).add(weatherUniforms.uTime.mul(0.7))).mul(0.8))
+      .add(cos(dot(p, normalize(vec2(-0.4, 1.0))).mul(0.68).add(weatherUniforms.uTime.mul(1.6))).mul(0.5));
+    const streak = cos(p.x.mul(2.3).add(p.y.mul(0.9)).add(cos(p.y.mul(1.7)).mul(1.5))).mul(0.5).add(0.5);
+    const foam = clamp(crest.sub(1.35).mul(1.6), 0.0, 1.0).mul(streak.mul(0.6).add(0.4)).mul(weatherUniforms.uSea);
+    return vec3(0.42, 0.46, 0.48).mul(foam);
   })();
   const water = new THREE.Mesh(new THREE.PlaneGeometry(3600, 2400, 1, 1), waterMat);
   water.rotation.x = -Math.PI / 2; water.position.set(0, -1.4, quayZ1 + 900); water.receiveShadow = true;
