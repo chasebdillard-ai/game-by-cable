@@ -344,6 +344,25 @@ func _s_scooter() -> void:
 	look_node = s
 	look_off = Vector3(0, 0.6, 0)
 
+## Scooter down Via Lucella at night (the piazza renders as a void in V1 CI captures), side tracking shot.
+func _s_scooter2() -> void:
+	var y := 0.05
+	var path := [Vector3(10.0, y, -2.2), Vector3(-80.0, y, -2.2)]
+	var s := _car("scooter", path[0], -PI * 0.5)
+	s.health = 1.0e9
+	s.set_rider(true)
+	s.start_engine()
+	s.set_lights(true)
+	s.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
+	s.freeze = true
+	kin.append([s, path, 7.5, 0.0, -PI * 0.5])
+	_clear_lane(Vector3(-30, 0, -2.2), 60.0)
+	world.player.global_position = Vector3(30.0, 0.2, 7.0)
+	follow = s
+	f_off = Vector3(-3.4, 0.95, 2.6)
+	f_look = Vector3(0.2, 0.85, 0.6)
+	cam.fov = 50.0
+
 func _facade(nm: String) -> Dictionary:
 	if world.district.facades.has(nm):
 		return world.district.facades[nm]
