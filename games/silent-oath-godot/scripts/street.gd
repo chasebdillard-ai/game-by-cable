@@ -19,7 +19,7 @@ const WALL_T := 0.45
 const H0 := 4.4                           # ground-floor height
 const HF := 3.3                           # upper-floor height
 
-const SHOP_NAMES := ["Salumeria Greco", "Barbiere Totò", "Farmacia Santa Lucella", "Caffè Napoli", "Macelleria Conti", "Tabacchi", "Pasticceria Esposito", "Ferramenta Rizzo", "Lavanderia", "Frutta e Verdura", "Banco di Porto Vero", "Calzolaio", "Libreria Dante", "Vini e Olio", "Gioielleria Amato", "Pizzeria Vesuvio", "Radio & TV Repair", "Sartoria Bellini", "Latteria", "Forno Valli"]
+const SHOP_NAMES := ["Salumeria Greco", "Barbiere Totò", "Farmacia Santa Lucella", "Caffè Napoli", "Macelleria Conti", "Tabacchi", "Pasticceria Esposito", "Ferramenta Rizzo", "Lavanderia", "Frutta e Verdura", "Banco di Porto Vero", "Drogheria Ferri", "Libreria Dante", "Vini e Olio", "Gioielleria Amato", "Pizzeria Vesuvio", "Pensione Lucia", "Sartoria Bellini", "Latteria", "Forno Valli"]
 const GENERIC := ["Rooms to Let", "Groceries", "Notions", "Shoe Shine", "Wines", "Bar", "Dry Goods", "Barber", "Bakery", "Cafe", "Newsstand", "Lunch Counter"]
 const AWNINGS := [[Color(0.48, 0.10, 0.09), Color(0.86, 0.82, 0.72)], [Color(0.12, 0.29, 0.17), Color(0.86, 0.82, 0.72)], [Color(0.14, 0.21, 0.37), Color(0.84, 0.80, 0.70)], [Color(0.54, 0.40, 0.16), Color(0.25, 0.18, 0.10)], [Color(0.35, 0.16, 0.28), Color(0.86, 0.82, 0.72)]]
 const PAINTS := [Color(0.16, 0.23, 0.18), Color(0.23, 0.14, 0.12), Color(0.12, 0.16, 0.23), Color(0.22, 0.20, 0.16), Color(0.36, 0.11, 0.09), Color(0.82, 0.79, 0.70)]
@@ -42,12 +42,15 @@ var style_walls: Array = []      # district override: [[set, metres, tint], ...]
 var awning_chance := 0.65
 var floors_range := Vector2i(3, 5)
 # G4: facade info by shop name (frame, width, floors, roof height), walk-in venues, the hideout
-const VENUES := {"Club Corallo": "club", "The Alabaster Room": "jazz"}
+const VENUES := {"Club Corallo": "club", "The Alabaster Room": "jazz", "Pensione Lucia": "home"}
 var facades := {}
 var venues: Array = []
 var hideout := {}
 var _cur := {}
 var _skip_room_floor := -1
+var spill_lights: Array = []    # V1: shop-window light on the sidewalk at night
+var palazzo_next := false        # V1: the next _facade is an ornate palazzo (piazza sides)
+var palazzo_chance := 0.25       # share of Little Calabria facades built as cream/ochre palazzi
 
 func build(parent: Node3D) -> void:
 	world = parent
@@ -169,6 +172,22 @@ func _rows() -> void:
 			if x_end - (x + w) < 7.0:
 				w = x_end - x
 			var special := ""
+			# V1: the piazza opens off the south side of Via Lucella between x 20 and 44
+			if r == rows[1]:
+				if x >= Landmarks.PIAZZA_X0 - 0.01 and x < Landmarks.PIAZZA_X1:
+					x = Landmarks.PIAZZA_X1
+					continue
+				if x < Landmarks.PIAZZA_X0 and x + w > Landmarks.PIAZZA_X0:
+					w = Landmarks.PIAZZA_X0 - x
+					if w < 4.0:
+						x = Landmarks.PIAZZA_X0
+						continue
+			# V1: the last lot before Via del Porto on the south side is a streamline moderne corner block
+			if r == rows[3] and x + w >= x_end - 0.01:
+				Landmarks.streamline(self, Transform3D(Basis.IDENTITY, Vector3(x, 0, r[2])), w, 5, name_i)
+				name_i += 1
+				x += w
+				continue
 			if r[3] and x < -7.0 and x + w > -7.0 and r[0] == X_WEST:
 				# make the trattoria lot exactly x in [-7, 7]
 				if x < -7.0:
@@ -204,6 +223,7 @@ func _rows() -> void:
 				_facade(xf, w, floors, name_i, "", true)
 				name_i += 1
 				z += w
+	Landmarks.piazza(self)
 	# closing buildings at the west end of Via Lucella and the east end
 	_facade(Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(X_WEST - 8.0, 0, -FRONT)), FRONT * 2.0, 5, name_i, "", false)
 	# far skyline massing so the sky never shows between roofs
@@ -241,6 +261,11 @@ func _facade(xf: Transform3D, w: float, floors: int, idx: int, special: String, 
 		var sw: Array = style_walls[rng.randi() % style_walls.size()]
 		wall = Mats.surface(sw[0], sw[1], sw[2])
 		style = rng.randi_range(0, 1)
+	var palazzo := palazzo_next or (style_walls.is_empty() and special == "" and rng.randf() < palazzo_chance)
+	palazzo_next = false
+	if palazzo:
+		wall = Mats.surface("plastered_wall_04", 2.4, [Color(0.96, 0.88, 0.7), Color(0.93, 0.78, 0.52), Color(0.97, 0.92, 0.8), Color(0.9, 0.72, 0.5)][idx % 4])
+		style = 2
 	var wall_key := "wall%d_%d" % [style, wall.get_instance_id()]
 	var trim := Mats.surface("concrete_floor_02", 1.5, Color(0.86, 0.83, 0.77), 1.0)
 	var base_stone := Mats.surface("plaster_stone_wall_01", 2.0, Color(0.85, 0.82, 0.78))
@@ -286,6 +311,8 @@ func _facade(xf: Transform3D, w: float, floors: int, idx: int, special: String, 
 	batch.box("trim", trim, xf, Vector3(w * 0.5, H + 0.42, -0.08), Vector3(w, 0.14, 0.24))
 	batch.box(wall_key, wall, xf, Vector3(w * 0.5, H + 0.95, T * 0.5), Vector3(w, 1.1, T), 1.0, ["pz"])
 	batch.box("trim", trim, xf, Vector3(w * 0.5, H + 1.55, T * 0.5), Vector3(w + 0.04, 0.1, T + 0.1))
+	if palazzo:
+		_palazzo_dress(xf, w, floors, H, ncol, sp, ww, wh, sill, idx)
 	# roof slab + body behind the fake rooms (side walls show where neighbours are lower)
 	var roof := Mats.surface("roof_3", 3.0, Color(0.6, 0.58, 0.56))
 	batch.box("roof", roof, xf, Vector3(w * 0.5, H + 0.35, D * 0.5), Vector3(w, 0.3, D), 1.0, ["ny"])
@@ -325,6 +352,53 @@ func _facade(xf: Transform3D, w: float, floors: int, idx: int, special: String, 
 	else:
 		batch.box(wall_key, wall, xf, Vector3(w * 0.5, H0 * 0.5, T * 0.5), Vector3(w, H0, T), 1.0, ["pz"])
 
+## Ornate cream/ochre palazzo: stone quoins, a deep modillion cornice, rusticated ground-floor bands,
+## triangular/segmental pediments over the piano nobile, a wrought-iron balcony or two.
+func _palazzo_dress(xf: Transform3D, w: float, floors: int, H: float, ncol: int, sp: float, ww: float, wh: float, sill: float, idx: int) -> void:
+	var stone := Mats.surface("concrete_floor_02", 1.4, Color(0.94, 0.9, 0.82), 0.85)
+	var k := "pal_stone"
+	# quoins up both corners
+	for qx in [0.25, w - 0.25]:
+		var yq := H0
+		var j := 0
+		while yq < H - 0.2:
+			var wq := 0.62 if j % 2 == 0 else 0.42
+			batch.box(k, stone, xf, Vector3(qx + (0.0 if qx < 1.0 else 0.0), yq + 0.22, -0.04), Vector3(wq, 0.4, 0.12))
+			yq += 0.46
+			j += 1
+	# rusticated bands over the ground floor pilasters/fascia
+	for yb in [0.9, 1.6, 2.3, 3.0, 3.7]:
+		batch.box(k, stone, xf, Vector3(0.3, yb, -0.09), Vector3(0.66, 0.06, 0.05))
+		batch.box(k, stone, xf, Vector3(w - 0.3, yb, -0.09), Vector3(0.66, 0.06, 0.05))
+	# string course over the piano nobile + deep cornice with modillions
+	batch.box(k, stone, xf, Vector3(w * 0.5, H0 + HF - 0.05, -0.08), Vector3(w, 0.18, 0.2))
+	batch.box(k, stone, xf, Vector3(w * 0.5, H + 0.05, -0.45), Vector3(w + 0.3, 0.22, 0.9))
+	batch.box(k, stone, xf, Vector3(w * 0.5, H + 0.26, -0.55), Vector3(w + 0.4, 0.16, 1.1))
+	var mx := 0.3
+	while mx < w - 0.2:
+		batch.box(k, stone, xf, Vector3(mx, H - 0.14, -0.3), Vector3(0.12, 0.2, 0.5))
+		mx += 0.55
+	# pediments over the first upper floor windows (alternating triangular / segmental), keystones above
+	for c in ncol:
+		var cx := sp * (c + 0.5)
+		var top := H0 + sill + wh
+		if c % 2 == 0:
+			for sgn in [-1.0, 1.0]:
+				var px := Transform3D(Basis(Vector3.FORWARD, sgn * 0.32), Vector3(cx + sgn * (ww * 0.32), top + 0.38, -0.1))
+				batch.box(k, stone, xf * px, Vector3.ZERO, Vector3(ww * 0.72, 0.1, 0.22))
+		else:
+			batch.box(k, stone, xf, Vector3(cx, top + 0.3, -0.1), Vector3(ww + 0.5, 0.12, 0.24))
+			batch.box(k, stone, xf, Vector3(cx, top + 0.42, -0.08), Vector3(ww * 0.6, 0.12, 0.18))
+		batch.box(k, stone, xf, Vector3(cx - ww * 0.5 - 0.09, top - wh * 0.5, -0.05), Vector3(0.14, wh, 0.1))
+		batch.box(k, stone, xf, Vector3(cx + ww * 0.5 + 0.09, top - wh * 0.5, -0.05), Vector3(0.14, wh, 0.1))
+		for f in range(1, floors):
+			batch.box(k, stone, xf, Vector3(cx, H0 + f * HF + sill + wh + 0.14, -0.06), Vector3(0.22, 0.3, 0.1))
+	# wrought-iron balcony on the middle window of the piano nobile (and the next floor on wide fronts)
+	var mid := ncol / 2
+	for f in ([0, 2] if ncol >= 4 and floors >= 3 else [0]):
+		var bx := sp * (mid + 0.5)
+		world.call("place_model", "house-balcony", xf * Transform3D(Basis(Vector3.UP, PI), Vector3(bx, H0 + f * HF + 0.05, -0.55)), 1.0)
+
 func _window(xf: Transform3D, cx: float, y: float, ww: float, wh: float, frame_mat: Material, fk: String, trim: Material, style: int, shutters: bool, shutter_mat: Material, floor_i: int, seed_i: int) -> void:
 	var r := RandomNumberGenerator.new()
 	r.seed = seed_i * 7919 + floor_i
@@ -341,7 +415,7 @@ func _window(xf: Transform3D, cx: float, y: float, ww: float, wh: float, frame_m
 		batch.box(fk, frame_mat, xf, Vector3(cx, cy + wh * 0.25, z + 0.01), Vector3(0.035, wh * 0.5, 0.04))
 	batch.quad("glass", Mats.glass(), xf, Vector3(cx, cy, z + 0.02), Vector3(-ww * 0.5, 0, 0), Vector3(0, wh * 0.5, 0))
 	# room behind: closed box seen from inside, warm when lit
-	var lit := r.randf() < 0.42
+	var lit := r.randf() < 0.6
 	var room := Mats.room(lit, r.randi_range(0, 3))
 	room.cull_mode = BaseMaterial3D.CULL_DISABLED
 	if floor_i != _skip_room_floor:
@@ -424,6 +498,18 @@ func _shopfront(xf: Transform3D, w: float, wall: Material, wall_key: String, tri
 	batch.box("wood", wood, xf, Vector3(w * 0.5, 1.6, 4.45), Vector3(w - 1.6, 2.4, 0.3))
 	for k in 4:
 		batch.box("goods", Mats.plain([Color(0.6, 0.2, 0.15), Color(0.8, 0.7, 0.5), Color(0.3, 0.4, 0.3), Color(0.7, 0.55, 0.3)][(idx + k) % 4], 0.7), xf, Vector3(w * 0.5, 0.95 + k * 0.5, 4.25), Vector3(w - 2.0, 0.18, 0.2))
+	# V1: warm light spilling from the shop glass onto the sidewalk at night (World drives the energy)
+	if spill_lights.size() < 70:
+		var sl := OmniLight3D.new()
+		sl.light_color = Color(1.0, 0.78, 0.5).lerp(paint.lightened(0.5), 0.15)
+		sl.light_energy = 0.0
+		sl.omni_range = 5.5
+		sl.omni_attenuation = 1.4
+		sl.shadow_enabled = false
+		sl.light_volumetric_fog_energy = 0.4
+		sl.position = xf * Vector3(w * 0.5, 2.0, -0.4)
+		root.add_child(sl)
+		spill_lights.append(sl)
 	# awning on most shops
 	if rng.randf() < awning_chance:
 		var ac: Array = AWNINGS[rng.randi() % AWNINGS.size()]
@@ -638,8 +724,9 @@ func _lamps_and_props() -> void:
 	# fire escapes on a few tall facades (north side)
 	for fx in [-60.0, -26.0, 26.0]:
 		world.call("place_model", "modular_fire_escape", Transform3D(Basis(Vector3.UP, 0.0), Vector3(fx, H0 + 3.65, -FRONT + 0.75)), 1.0)
+	Landmarks.dress_lucella(self)
 	# sidewalk lanes for pedestrians (centre of each sidewalk)
-	walk_lanes = [
+	walk_lanes += [
 		[Vector3(X_WEST + 4, CURB_H, -ROAD_HALF - 1.9), Vector3(CROSS_X0 - WALK - 1, CURB_H, -ROAD_HALF - 1.9)],
 		[Vector3(X_WEST + 4, CURB_H, ROAD_HALF + 1.9), Vector3(CROSS_X0 - WALK - 1, CURB_H, ROAD_HALF + 1.9)],
 	]

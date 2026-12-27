@@ -17,6 +17,8 @@ var cam: Camera3D
 var yaw := 0.0
 var pitch := -0.12
 var first_person := false
+## V1: closer, lower over-the-shoulder camera so Renzo reads at a real person's size on screen
+const CAM_DIST := 2.6
 var vehicle: Node = null
 var input_locked := false
 var touch_move := Vector2.ZERO
@@ -157,7 +159,7 @@ func _ready() -> void:
 	rig.top_level = true
 	add_child(rig)
 	arm = SpringArm3D.new()
-	arm.spring_length = 3.4
+	arm.spring_length = CAM_DIST
 	arm.margin = 0.15
 	arm.collision_mask = 1
 	var sph := SphereShape3D.new()
@@ -193,7 +195,7 @@ func _unhandled_input(e: InputEvent) -> void:
 		first_person = not first_person
 
 func cam_target_height() -> float:
-	return 1.62 if not first_person else 1.66
+	return 1.48 if not first_person else 1.66
 
 func _physics_process(dt: float) -> void:
 	if vehicle != null:
@@ -237,11 +239,13 @@ func _physics_process(dt: float) -> void:
 func _process(dt: float) -> void:
 	if vehicle != null:
 		return
+	cam.h_offset = 0.0
+	cam.v_offset = 0.0
 	if aiming:
 		update_camera(global_position + Vector3(0, cam_target_height(), 0), dt, 1.7, 0.62)
 		cam.fov = lerpf(cam.fov, Settings.fov - 16.0, clampf(dt * 10.0, 0, 1))
 	else:
-		update_camera(global_position + Vector3(0, cam_target_height(), 0), dt, 3.4)
+		update_camera(global_position + Vector3(0, cam_target_height(), 0), dt, CAM_DIST)
 		cam.fov = lerpf(cam.fov, Settings.fov, clampf(dt * 10.0, 0, 1))
 
 ## Shared by the car: critically damped follow of `focus`, orbit by yaw/pitch.
@@ -271,8 +275,8 @@ func set_view(p_yaw: float, p_pitch: float) -> void:
 func snap_camera() -> void:
 	_cam_pos = global_position + Vector3(0, cam_target_height(), 0)
 	_cam_vel = Vector3.ZERO
-	arm.spring_length = 3.4
-	update_camera(_cam_pos, 0.016, 3.4)
+	arm.spring_length = CAM_DIST
+	update_camera(_cam_pos, 0.016, CAM_DIST)
 
 func facing() -> float:
 	return _facing

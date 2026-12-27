@@ -101,6 +101,8 @@ func build(p_world: Node3D, info: Dictionary) -> void:
 		_shell(info)
 		if kind == "club":
 			_build_club()
+		elif kind == "home":
+			_build_home()
 		else:
 			_build_jazz()
 		_door(info)
@@ -116,7 +118,17 @@ func _shell(info: Dictionary) -> void:
 	var wall_m: Material
 	var wains: Material
 	var ceil_m := Mats.surface("plastered_wall_04", 2.2, Color(0.75, 0.68, 0.6))
-	if kind == "club":
+	if kind == "home":
+		floor_m = Mats.surface("old_wood_floor", 1.6, Color(0.78, 0.6, 0.42), 0.7)
+		var wp := StandardMaterial3D.new()
+		wp.albedo_texture = FilmLook.wallpaper("atomic")
+		wp.roughness = 0.85
+		wp.uv1_triplanar = true
+		wp.uv1_world_triplanar = true
+		wp.uv1_scale = Vector3.ONE * 1.4
+		wall_m = wp
+		wains = Mats.surface("wood_planks", 1.2, Color(0.55, 0.32, 0.18), 0.6)
+	elif kind == "club":
 		floor_m = Mats.surface("old_wood_floor", 2.0, Color(0.7, 0.55, 0.42), 0.8)
 		wall_m = Mats.surface("plastered_wall_04", 2.2, Color(0.55, 0.2, 0.16))
 		wains = Mats.surface("wood_planks", 1.4, Color(0.36, 0.22, 0.14), 0.8)
@@ -169,6 +181,177 @@ func _door(info: Dictionary) -> void:
 	door_col.position = Vector3(dw * 0.5, 1.22, 0)
 	dbody.add_child(door_col)
 	door_center = lp(dx, FLOOR_Y, 0.2)
+
+# ----------------------------------------------------------------------------------------- Pensione Lucia
+## V1 mid-century home (walk-in): living room at the front (green sofa, lounge chair, teak sideboard with
+## a console TV and radio, patterned rug, sputnik light), wood-panelled dining corner with a round table
+## under a pendant globe, and a 1950s Italian kitchen (pale blue cabinets, patterned cement tiles,
+## blue checked tablecloth). Mint (CC0) / Poly Haven (CC0) furniture; the rest original.
+func _build_home() -> void:
+	var y := FLOOR_Y
+	var x0 := 0.45
+	var x1 := w - 0.45
+	var z1 := D - 0.4
+	var zm := D * 0.48
+	# living room
+	_box("vrug", _rug_mat(), Vector3(w * 0.5, y + 0.006, 3.4), Vector3(3.4, 0.012, 2.4))
+	world.call("place_model", "mid-century-sofa-green", lxf(w * 0.5, y, zm - 0.55, PI), 1.0)
+	_col(lp(w * 0.5, y + 0.4, zm - 0.55), Vector3(1.6, 0.8, 0.8))
+	world.call("place_model", "mid-century-lounge-chair", lxf(x1 - 1.1, y, 2.6, -PI * 0.6), 1.0)
+	world.call("place_model", "vintage-wooden-sideboard", lxf(x0 + 0.35, y, 3.2, PI * 0.5), 1.0)
+	_col(lp(x0 + 0.35, y + 0.42, 3.2), Vector3(0.6, 0.85, 1.4))
+	world.call("place_model", "vintage-crt-television", lxf(x0 + 0.35, y + 0.86, 3.0, PI * 0.5), 1.0)
+	world.call("place_model", "vintage-wooden-radio", lxf(x0 + 0.3, y + 0.86, 3.75, PI * 0.5), 1.0)
+	world.call("place_model", "WoodenTable_01", lxf(w * 0.5, y, 3.3, 0.0, 0.7), 1.0)
+	world.call("place_model", "potted_plant_02", lxf(x1 - 0.5, y, 0.9), 1.0)
+	_sputnik(lp(w * 0.5, CEIL_Y - 0.55, 3.2))
+	_lamp(lp(w * 0.5, CEIL_Y - 0.7, 3.2), Color(1.0, 0.84, 0.62), 1.3, 7.0, true)
+	# wood-panelled dining corner (left back): round table, four chairs, pendant globe
+	var teak := Mats.surface("wood_planks", 1.0, Color(0.5, 0.28, 0.15), 0.6)
+	_box("vteak", teak, Vector3(x0 + 0.02, (y + CEIL_Y) * 0.5, (zm + z1) * 0.5), Vector3(0.04, CEIL_Y - y, z1 - zm))
+	_box("vteak", teak, Vector3((x0 + w * 0.5) * 0.5, (y + CEIL_Y) * 0.5, z1 - 0.02), Vector3(w * 0.5 - x0, CEIL_Y - y, 0.04))
+	var tx := x0 + 2.0
+	var tz := zm + 2.6
+	world.call("place_model", "round_wooden_table_01", lxf(tx, y, tz, 0.0, 0.95), 1.0)
+	_col(lp(tx, y + 0.38, tz), Vector3(1.1, 0.76, 1.1))
+	for k in 4:
+		var a := k * PI * 0.5 + 0.4
+		world.call("place_model", "dining_chair_02", lxf(tx + cos(a) * 0.85, y, tz + sin(a) * 0.85, -a - PI * 0.5), 1.0)
+	world.call("place_model", "white-porcelain-dinner-plate", lxf(tx - 0.25, y + 0.77, tz), 1.0)
+	world.call("place_model", "glass-of-red-wine", lxf(tx + 0.2, y + 0.77, tz + 0.1), 1.0)
+	world.call("place_model", "globe-ceiling-lamp", lxf(tx, CEIL_Y - 0.9, tz), 1.0)
+	_lamp(lp(tx, CEIL_Y - 1.0, tz), Color(1.0, 0.86, 0.66), 1.0, 5.5)
+	# Italian kitchen (right back): cement tiles, pale blue cabinets with a white top, stove, ice box
+	_box("vtiles", _tile_mat(), Vector3((w * 0.5 + x1) * 0.5, y + 0.008, (zm + z1) * 0.5), Vector3(x1 - w * 0.5, 0.012, z1 - zm))
+	var blue := Mats.painted(Color(0.6, 0.76, 0.82))
+	var top := Mats.plain(Color(0.93, 0.92, 0.88), 0.25, 0.0, "worktop")
+	var kx0 := w * 0.5 + 0.6
+	_box("vblue", blue, Vector3((kx0 + x1) * 0.5, y + 0.43, z1 - 0.32), Vector3(x1 - kx0, 0.86, 0.6), true)
+	_box("vtop", top, Vector3((kx0 + x1) * 0.5, y + 0.89, z1 - 0.32), Vector3(x1 - kx0 + 0.04, 0.04, 0.64))
+	_box("vblue", blue, Vector3((kx0 + x1) * 0.5, y + 1.95, z1 - 0.2), Vector3(x1 - kx0, 0.7, 0.36))
+	var door_line := kx0 + 0.6
+	while door_line < x1 - 0.1:
+		_box("vchrome", Mats.plain(Color(0.85, 0.85, 0.87), 0.15, 1.0, "chrome"), Vector3(door_line, y + 0.7, z1 - 0.63), Vector3(0.12, 0.02, 0.02))
+		door_line += 0.6
+	world.call("place_model", "electric_stove", lxf(x1 - 0.4, y, zm + 1.4, -PI * 0.5), 1.0)
+	_col(lp(x1 - 0.4, y + 0.45, zm + 1.4), Vector3(0.7, 0.9, 0.7))
+	_box("vfridge", Mats.plain(Color(0.94, 0.94, 0.92), 0.2, 0.0, "fridge"), Vector3(x1 - 0.4, y + 0.85, zm + 0.5), Vector3(0.7, 1.7, 0.7), true)
+	var kt := Vector3(w * 0.5 + 1.8, 0, zm + 2.2)
+	world.call("place_model", "WoodenTable_01", lxf(kt.x, y, kt.z, 0.0, 0.8), 1.0)
+	_box("vcheck", _blue_check(), Vector3(kt.x, y + 0.64, kt.z), Vector3(1.15, 0.01, 0.85))
+	world.call("place_model", "crusty-bread-loaf", lxf(kt.x - 0.1, y + 0.65, kt.z), 1.0)
+	world.call("place_model", "green-wine-bottle", lxf(kt.x + 0.3, y + 0.65, kt.z - 0.2), 1.0)
+	world.call("place_model", "pot_enamel_01", lxf(x1 - 0.42, y + 0.9, zm + 1.3, 0.3), 1.0)
+	_lamp(lp(kt.x, CEIL_Y - 0.5, kt.z), Color(0.98, 0.95, 0.88), 0.9, 5.0)
+	spots["center"] = lp(w * 0.5, y, 2.4)
+
+func _sputnik(p: Vector3) -> void:
+	var brass := Mats.plain(Color(0.8, 0.62, 0.3), 0.25, 1.0, "brass")
+	var bulb := StandardMaterial3D.new()
+	bulb.albedo_color = Color(1, 0.95, 0.85)
+	bulb.emission_enabled = true
+	bulb.emission = Color(1.0, 0.85, 0.6)
+	bulb.emission_energy_multiplier = 3.0
+	var hub := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = 0.08
+	sm.height = 0.16
+	hub.mesh = sm
+	hub.material_override = brass
+	hub.position = p
+	root.add_child(hub)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 33
+	for k in 18:
+		var d := Vector3(rng.randf_range(-1, 1), rng.randf_range(-0.7, 0.7), rng.randf_range(-1, 1)).normalized()
+		var rod := MeshInstance3D.new()
+		var cm := CylinderMesh.new()
+		cm.top_radius = 0.006
+		cm.bottom_radius = 0.006
+		cm.height = 0.42
+		rod.mesh = cm
+		rod.material_override = brass
+		var b := Basis.looking_at(d, Vector3.UP if absf(d.y) < 0.95 else Vector3.RIGHT) * Basis(Vector3.RIGHT, PI * 0.5)
+		rod.transform = Transform3D(b, p + d * 0.21)
+		root.add_child(rod)
+		var bl := MeshInstance3D.new()
+		var bs := SphereMesh.new()
+		bs.radius = 0.03
+		bs.height = 0.06
+		bl.mesh = bs
+		bl.material_override = bulb
+		bl.position = p + d * 0.44
+		root.add_child(bl)
+	var cord := MeshInstance3D.new()
+	var cc := CylinderMesh.new()
+	cc.top_radius = 0.01
+	cc.bottom_radius = 0.01
+	cc.height = 0.55
+	cord.mesh = cc
+	cord.material_override = brass
+	cord.position = p + Vector3(0, 0.3, 0)
+	root.add_child(cord)
+
+func _gen_tex(key: String, N: int, f: Callable) -> ImageTexture:
+	if Mats._cache.has(key):
+		return Mats._cache[key]
+	var img := Image.create(N, N, true, Image.FORMAT_RGB8)
+	for yy in N:
+		for xx in N:
+			img.set_pixel(xx, yy, f.call(xx, yy))
+	img.generate_mipmaps()
+	var t := ImageTexture.create_from_image(img)
+	Mats._cache[key] = t
+	return t
+
+func _tile_mat() -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = _gen_tex("cementtile", 128, func(x: int, yv: int) -> Color:
+		var u := float(x % 64) - 31.5
+		var v := float(yv % 64) - 31.5
+		var r := sqrt(u * u + v * v)
+		if r > 14.0 and r < 20.0:
+			return Color(0.18, 0.32, 0.42)
+		if absf(u) + absf(v) < 9.0:
+			return Color(0.75, 0.35, 0.2)
+		if absf(u) > 30.0 or absf(v) > 30.0:
+			return Color(0.55, 0.55, 0.52)
+		return Color(0.9, 0.88, 0.82))
+	m.roughness = 0.35
+	m.uv1_triplanar = true
+	m.uv1_world_triplanar = true
+	m.uv1_scale = Vector3.ONE * 2.5
+	return m
+
+func _blue_check() -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = _gen_tex("bluecheck", 64, func(x: int, yv: int) -> Color:
+		var a := (x / 8) % 2 == 0
+		var b := (yv / 8) % 2 == 0
+		if a and b:
+			return Color(0.2, 0.32, 0.6)
+		if a or b:
+			return Color(0.58, 0.66, 0.84)
+		return Color(0.95, 0.95, 0.93))
+	m.roughness = 0.9
+	m.uv1_scale = Vector3(3, 3, 1)
+	return m
+
+func _rug_mat() -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = _gen_tex("mcrug", 128, func(x: int, yv: int) -> Color:
+		var u := float(x) / 128.0
+		var v := float(yv) / 128.0
+		if u < 0.06 or u > 0.94 or v < 0.06 or v > 0.94:
+			return Color(0.25, 0.3, 0.22)
+		var t := fposmod(u * 3.0 + v * 2.0, 1.0)
+		if t < 0.18:
+			return Color(0.78, 0.35, 0.22)
+		if absf(u - 0.5) + absf(v - 0.5) < 0.12:
+			return Color(0.85, 0.75, 0.45)
+		return Color(0.55, 0.5, 0.4))
+	m.roughness = 0.95
+	return m
 
 # ----------------------------------------------------------------------------------------- Club Corallo
 func _build_club() -> void:

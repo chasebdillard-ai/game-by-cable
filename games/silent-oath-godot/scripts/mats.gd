@@ -132,6 +132,10 @@ static func room(lit: bool, hue: int) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.albedo_color = cols[hue % cols.size()]
 	m.roughness = 0.9
+	if hue % 2 == 0:
+		# V1: mid-century patterned wallpaper in some of the apartments seen through the windows
+		m.albedo_texture = FilmLook.wallpaper("atomic")
+		m.albedo_color = (cols[hue % cols.size()] as Color).lightened(0.35)
 	if lit:
 		m.emission_enabled = true
 		m.emission = Color(1.0, 0.68, 0.38)

@@ -37,7 +37,12 @@ var _fore_b := -1
 var _head_b := -1
 var _pending_hats: Array = []   # [attachment, hat, frames to wait]
 
+var variant := ""     # V1: clothing texture variant ("Avatar:polka" -> assets/people/Avatar/polka/body_color.webp)
+
 func setup(p_avatar: String) -> void:
+	if p_avatar.contains(":"):
+		variant = p_avatar.get_slice(":", 1)
+		p_avatar = p_avatar.get_slice(":", 0)
 	avatar = p_avatar
 	sex = "f" if FEMALE.has(avatar) else "m"
 	var scene: PackedScene = load("res://assets/people/%s/%s.glb" % [avatar, avatar])
@@ -116,7 +121,10 @@ func _apply_materials() -> void:
 				m.roughness = 0.9
 			else:
 				var part := "head" if n.begins_with("head") else "body"
-				m.albedo_texture = load(dir + part + "_color.webp")
+				if part == "body" and variant != "" and ResourceLoader.exists(dir + variant + "/body_color.webp"):
+					m.albedo_texture = load(dir + variant + "/body_color.webp")
+				else:
+					m.albedo_texture = load(dir + part + "_color.webp")
 				m.normal_enabled = true
 				m.normal_texture = load(dir + part + "_normal.webp")
 				m.roughness_texture = load(dir + part + "_rough.webp")
@@ -125,7 +133,10 @@ func _apply_materials() -> void:
 				if part == "head":
 					# skin: subsurface scattering + a little back-light transmittance (Forward+)
 					m.subsurf_scatter_enabled = true
-					m.subsurf_scatter_strength = 0.35
+					m.subsurf_scatter_strength = 0.5
+					m.subsurf_scatter_transmittance_enabled = true
+					m.subsurf_scatter_transmittance_color = Color(0.9, 0.35, 0.25)
+					m.subsurf_scatter_transmittance_depth = 0.12
 					m.subsurf_scatter_skin_mode = true
 					m.rim_enabled = true
 					m.rim = 0.12

@@ -47,6 +47,9 @@ func setup(avatar: String, p_lane: Array, start_t: float, p_player: Node3D) -> v
 	person.use_rig = false
 	add_child(person)
 	person.setup(avatar)
+	# 1954: most men wear a hat in town
+	if person.sex == "m" and randf() < 0.75:
+		person.add_hat([Color(0.16, 0.14, 0.12), Color(0.32, 0.27, 0.22), Color(0.22, 0.24, 0.26), Color(0.45, 0.4, 0.33)][randi() % 4])
 	speed = randf_range(1.15, 1.5)
 	position = (lane[0] as Vector3).lerp(lane[1], start_t)
 	_pick()

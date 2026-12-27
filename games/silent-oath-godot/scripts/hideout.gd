@@ -191,8 +191,16 @@ func _apartment() -> void:
 	var y := H0
 	var ceil := y + HF
 	var boards := Mats.surface("old_wood_floor", 1.8, Color(0.62, 0.5, 0.4), 0.9)
-	var paper := Mats.surface("plastered_wall_04", 1.6, Color(0.76, 0.7, 0.56))
-	var stain := Mats.surface("plastered_wall_04", 1.3, Color(0.66, 0.62, 0.5))
+	# V1: faded striped wallpaper with water stains and torn patches (generated), on the plaster normal
+	var paper := StandardMaterial3D.new()
+	paper.albedo_texture = FilmLook.wallpaper("rundown")
+	paper.normal_enabled = true
+	paper.normal_texture = Mats.tex("plastered_wall_04", "nor")
+	paper.roughness = 0.9
+	paper.uv1_triplanar = true
+	paper.uv1_world_triplanar = true
+	paper.uv1_scale = Vector3.ONE * 0.9
+	var stain := paper
 	var ceil_m := Mats.surface("plastered_wall_04", 2.5, Color(0.72, 0.7, 0.66))
 	var tiles := Mats.surface("terracotta_floor_tiles", 0.9, Color(0.75, 0.74, 0.7), 0.8)
 	var trim := Mats.painted(Color(0.42, 0.38, 0.3))
@@ -242,9 +250,18 @@ func _apartment() -> void:
 	model("ArmChair_01", 7.2, y, 3.2, -PI * 0.55)
 	model("WoodenTable_01", 4.2, y, 3.8, 0.0, 0.8)
 	model("wooden_crate_01", 1.0, y, 5.3, 0.2, 0.8)
-	var radio := Mats.plain(Color(0.32, 0.2, 0.1), 0.4, 0.0, "hradio")
-	_box("hradio", radio, Vector3(1.0, y + 0.62, 5.3), Vector3(0.45, 0.28, 0.25))
-	_box("hdial", Mats.plain(Color(0.85, 0.75, 0.5), 0.3, 0.0, "hdial"), Vector3(1.0, y + 0.64, 5.17), Vector3(0.2, 0.08, 0.01))
+	model("vintage-wooden-radio", 1.0, y + 0.48, 5.3, PI)
+	# V1 run-down dressing: a spare mattress on the floor, empties, newspapers, a bin bag, a box
+	model("mattress", 1.6, y, 1.6, 0.3, 1.0)
+	model("trashbag", 8.9, y, 5.4, 0.0)
+	model("cardboard_box_01", 0.8, y, 3.6, 0.5)
+	model("green-wine-bottle", 4.0, y + 0.0, 3.0, 1.2)
+	model("green-wine-bottle", 4.5, y + 0.52, 3.85, 0.0)
+	model("glass-of-red-wine", 4.1, y + 0.52, 3.7, 0.0)
+	model("vintage-rotary-telephone", 1.0, y + 0.48, 4.9, 0.2)
+	var news := Mats.plain(Color(0.82, 0.8, 0.72), 0.95, 0.0, "newsprint")
+	for k in 4:
+		_box("hnews", news, Vector3(2.4 + k * 0.5, y + 0.012, 1.2 + (k % 2) * 0.4), Vector3(0.42, 0.006, 0.58))
 	model("fancy_picture_frame_01", 0.32, y + 1.8, 2.5, PI * 0.5)
 	model("potted_plant_02", 8.9, y, 1.0, 0.0, 0.7)
 	_bulb(Vector3(4.5, ceil - 0.65, 3.4), 0.85, 7.0, true)

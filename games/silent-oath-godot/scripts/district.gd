@@ -10,7 +10,7 @@ extends Street
 
 const GARMENT_NAMES := ["Mulberry Court Lofts", "Bellini Textiles", "Porto Vero Garment Co.", "Sorelle Marino Dresses", "Union Hall Local 54", "Buttons & Trims", "Gallo Shirt Works", "Singer Sewing Machines", "Wool Exchange", "Moda Ferraro", "Cutting Room", "Pressing & Cleaning", "Hat Blocks · Caputo", "Thread & Needle", "Fur Storage", "Coats · Wholesale Only", "Diner 24 Hrs"]
 const PIER_NAMES := ["Russo Auto Wrecking", "Pier Row Fish Market", "Harbor Bar", "Ship Chandler", "Porto Vero Ice Co.", "Seamen's Hall", "Customs Broker", "Rope & Canvas", "Bait & Tackle", "Stevedores Union", "Coffee · Open Early", "Marine Engines", "Cold Storage"]
-const PORTO_NAMES := ["Valli Motors", "Club Corallo", "Halo Gasoline", "9th Precinct", "The Alabaster Room", "Hotel Esperia", "Western Union", "Pharmacy", "Barber", "Shoe Repair", "Cigars", "Delicatessen", "Bank of Porto Vero", "Cinema Odeon", "Hardware"]
+const PORTO_NAMES := ["Valli Motors", "Club Corallo", "Halo Gasoline", "9th Precinct", "The Alabaster Room", "Hotel Esperia", "Western Union", "Pharmacy", "Barber", "Silver Star Diner", "Cigars", "Delicatessen", "Bank of Porto Vero", "Cinema Odeon", "Hardware"]
 
 var walk_extra: Array = []      # pedestrian lanes added by the districts
 var park_extra: Array = []      # parking spots [pos, yaw]
@@ -184,14 +184,23 @@ func _church(x: float, w: float, z: float) -> void:
 	# cross on the tower
 	batch.box("ctrim", trim, xf, Vector3(nave_w + tw * 0.5, 26.2, 3.0), Vector3(0.25, 2.6, 0.25))
 	batch.box("ctrim", trim, xf, Vector3(nave_w + tw * 0.5, 26.7, 3.0), Vector3(1.3, 0.25, 0.25))
-	# steps, portal with columns, double doors
-	for k in 3:
-		batch.box("ctrim", trim, xf, Vector3(nave_w * 0.5, CURB_H + 0.08 + k * 0.16, -0.9 + k * 0.3), Vector3(6.0 - k * 0.6, 0.16 + k * 0.32, 0.6 + k * 0.6))
+	# V1: broad stone steps across the whole front up to a raised porch, portal and doors on top
+	var porch := 0.96
+	for k in 6:
+		var top := CURB_H + 0.16 * (k + 1)
+		var depth := 3.0 - k * 0.5
+		var sw := nave_w + 2.4 - k * 0.35
+		var c := Vector3(nave_w * 0.5, (CURB_H - 0.05 + top) * 0.5, -depth * 0.5)
+		var sz := Vector3(sw, top - CURB_H + 0.05, depth)
+		batch.box("ctrim", trim, xf, c, sz)
+		_col_box(xf * c, sz, PI)
 	for s in [-1.0, 1.0]:
-		batch.box("ctrim", trim, xf, Vector3(nave_w * 0.5 + s * 1.9, 2.9, -0.2), Vector3(0.45, 5.0, 0.45))
-	batch.box("ctrim", trim, xf, Vector3(nave_w * 0.5, 5.6, -0.25), Vector3(4.6, 0.5, 0.6))
-	batch.box("cwood", wood, xf, Vector3(nave_w * 0.5, 2.7, 0.05), Vector3(2.8, 4.2, 0.12))
-	batch.box("cdark", dark, xf, Vector3(nave_w * 0.5, 2.7, -0.02), Vector3(0.05, 4.2, 0.02))
+		batch.box("ctrim", trim, xf, Vector3(nave_w * 0.5 + s * 1.9, 2.9 + porch, -0.2), Vector3(0.45, 5.0, 0.45))
+		# stone parapets flanking the flight
+		batch.box("ctrim", trim, xf, Vector3(nave_w * 0.5 + s * (nave_w * 0.5 + 1.05), CURB_H + 0.55, -1.5), Vector3(0.5, 1.1, 3.0))
+	batch.box("ctrim", trim, xf, Vector3(nave_w * 0.5, 5.6 + porch, -0.25), Vector3(4.6, 0.5, 0.6))
+	batch.box("cwood", wood, xf, Vector3(nave_w * 0.5, 2.7 + porch, 0.05), Vector3(2.8, 4.2, 0.12))
+	batch.box("cdark", dark, xf, Vector3(nave_w * 0.5, 2.7 + porch, -0.02), Vector3(0.05, 4.2, 0.02))
 	# rose window (lit warm at night by the World's lit-room material)
 	var rose := MeshInstance3D.new()
 	var cm := CylinderMesh.new()
@@ -212,7 +221,7 @@ func _church(x: float, w: float, z: float) -> void:
 	ring.transform = xf * Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(nave_w * 0.5, 9.0, -0.05))
 	root.add_child(ring)
 	_col_box(xf * Vector3(w * 0.5, 12.0, D * 0.5), Vector3(w, 24.0, D), PI)
-	_label(xf, Vector3(nave_w * 0.5, 6.15, -0.56), "SANTA LUCELLA", 0.006, Color(0.3, 0.28, 0.25))
+	_label(xf, Vector3(nave_w * 0.5, 7.1, -0.56), "SANTA LUCELLA", 0.006, Color(0.3, 0.28, 0.25))
 	places["Santa Lucella"] = [xf * Vector3(nave_w * 0.5, CURB_H, -2.6), atan2((xf.basis * Vector3(0, 0, 1)).x, (xf.basis * Vector3(0, 0, 1)).z)]
 
 func _row(x0: float, x1: float, z: float, facing_south: bool, idx: int) -> int:
@@ -294,7 +303,7 @@ func _via_del_porto() -> void:
 			var w := rng.randf_range(10.0, 14.0)
 			if zr[1] - (z + w) < 7.0:
 				w = zr[1] - z
-			_facade(Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(wx, 0, z)), w, rng.randi_range(3, 5), idx, "", true)
+			_porto_lot(Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(wx, 0, z)), w, rng.randi_range(3, 5), idx)
 			idx += 1
 			z += w
 	var z2 := CityLayout.N_Z - CityLayout.WIDE_HALF - WALK
@@ -302,10 +311,20 @@ func _via_del_porto() -> void:
 		var w := rng.randf_range(11.0, 15.0)
 		if CityLayout.S_Z + CityLayout.WIDE_HALF - (z2 + w) < 7.0:
 			w = CityLayout.S_Z + CityLayout.WIDE_HALF - z2
-		_facade(Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(ex, 0, z2 + w)), w, rng.randi_range(3, 6), idx, "", true)
+		_porto_lot(Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(ex, 0, z2 + w)), w, rng.randi_range(3, 6), idx)
 		idx += 1
 		z2 += w
 	# Via Lucella's east end: the corner buildings meet the avenue's sidewalk (Street rows end at x = 138)
+
+## V1: Halo Gasoline becomes a Googie filling station, the Silver Star a chrome diner; the rest stay facades.
+func _porto_lot(xf: Transform3D, w: float, floors: int, idx: int) -> void:
+	var nm := _peek_name()
+	if nm == "Halo Gasoline":
+		Landmarks.gas_station(self, xf, w, idx)
+	elif nm == "Silver Star Diner":
+		Landmarks.diner(self, xf, w, idx)
+	else:
+		_facade(xf, w, floors, idx, "", true)
 
 # ----------------------------------------------------------------------------------------- lamps + signs
 func _street_lamps() -> void:

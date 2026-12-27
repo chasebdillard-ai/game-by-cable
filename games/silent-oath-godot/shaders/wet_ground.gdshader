@@ -31,7 +31,8 @@ void fragment() {
 	float n = texture(puddle_noise, wpos.xz * 0.035).r;
 	float n2 = texture(puddle_noise, wpos.xz * 0.21 + 0.37).r;
 	float cav = 1.0 - arm.r;
-	float pa = 1.0 - puddle_amount;
+	// V1: in rain the puddles spread and join (night-rain look: long streaks of lamp and neon light)
+	float pa = 1.0 - clamp(puddle_amount + rain * 0.28, 0.0, 0.95);
 	float p = smoothstep(pa, pa + 0.06, n * 0.85 + n2 * 0.15 + cav * 0.35 * wetness) * wetness;
 	// thin film of water in crevices even outside puddles
 	float film = clamp(cav * 1.6, 0.0, 1.0) * wetness;
@@ -41,6 +42,7 @@ void fragment() {
 	float rough = arm.g;
 	rough = mix(rough, rough * 0.38, wet);
 	rough = mix(rough, 0.025, max(p, film * 0.5));
+	rough = mix(rough, min(rough, 0.06), rain * wetness * 0.6);
 	// rain ripples: small animated rings flatten/perturb the puddle normal
 	vec3 flat_n = vec3(0.5, 0.5, 1.0);
 	if (rain > 0.01) {

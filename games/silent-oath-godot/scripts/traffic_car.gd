@@ -25,12 +25,15 @@ func _ready() -> void:
 	sync_to_physics = false
 	var inst: Node3D = load("res://assets/cars/%s.glb" % model_name).instantiate()
 	add_child(inst)
-	var wh := Car.dress_model(inst, paint)
+	var wh := Car.dress_model(inst, paint, model_name)
 	for k in wh:
 		_wheels.append(wh[k])
+	if model_name == "trolleybus":
+		_trolley_poles()
 	var cs := CollisionShape3D.new()
 	var bx := BoxShape3D.new()
-	bx.size = Vector3(1.95, 1.0, 5.3)
+	var bb: Array = Car.meta(model_name).get("bounds", [[-0.98, 0, -2.65], [0.98, 1.5, 2.65]])
+	bx.size = Vector3(float(bb[1][0]) * 2.0, 1.0, float(bb[1][2]) * 2.0)
 	cs.shape = bx
 	cs.position = Vector3(0, 0.85, 0.03)
 	add_child(cs)
@@ -43,6 +46,21 @@ func _ready() -> void:
 		tl.light_energy = 0.0
 		add_child(tl)
 		_brake_lights.append(tl)
+
+## Trolley poles up to the (implied) overhead wires: two sprung booms on the roof.
+func _trolley_poles() -> void:
+	var m := Mats.plain(Color(0.08, 0.08, 0.08), 0.5, 0.6, "pole")
+	for sx in [-0.28, 0.28]:
+		var p := MeshInstance3D.new()
+		var cm := CylinderMesh.new()
+		cm.top_radius = 0.025
+		cm.bottom_radius = 0.035
+		cm.height = 5.4
+		p.mesh = cm
+		p.material_override = m
+		p.position = Vector3(sx, 3.55 + 1.15, -1.0 - 2.2)
+		p.rotation.x = deg_to_rad(-65)
+		add_child(p)
 
 func place(li: int, ss: float) -> void:
 	lane = li

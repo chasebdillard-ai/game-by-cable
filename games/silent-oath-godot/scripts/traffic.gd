@@ -5,7 +5,7 @@ extends Node3D
 ## and honk for the player and pedestrians. When the player carjacks one, or rams it hard, it is swapped
 ## for a full physics Car on the spot.
 
-const MODELS := ["1950s-sedan", "classic-car", "1950s-pickup-truck", "1950s-station-wagon", "classic-car", "delivery-truck", "1950s-sedan", "1950s-roadster"]
+const MODELS := ["1950s-sedan", "two-tone-hardtop", "1950s-pickup-truck", "1950s-station-wagon", "classic-car", "delivery-truck", "tailfin-convertible", "luxury-coupe", "1950s-sedan", "lead-sled", "1950s-roadster", "forties-convertible", "trolleybus", "cinquina", "scooter", "motocarro"]
 
 var world: Node
 var net: RoadNet
