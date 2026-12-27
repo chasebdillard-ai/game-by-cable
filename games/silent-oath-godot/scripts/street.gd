@@ -291,7 +291,7 @@ func _facade(xf: Transform3D, w: float, floors: int, idx: int, special: String, 
 	batch.box("roof", roof, xf, Vector3(w * 0.5, H + 0.35, D * 0.5), Vector3(w, 0.3, D), 1.0, ["ny"])
 	if hide:
 		# the garage + apartment floors are real rooms (Hideout builds them); only the upper floors are mass
-		batch.box(wall_key, wall, xf, Vector3(w * 0.5, (H0 + HF + H) * 0.5, 2.0 + (D - 2.0) * 0.5), Vector3(w, H - H0 - HF, D - 2.0), 1.0, ["nz"])
+		batch.box(wall_key, wall, xf, Vector3(w * 0.5, (H0 + HF + H) * 0.5, 2.0 + (D - 2.0) * 0.5), Vector3(w, H - H0 - HF, D - 2.0), 1.0, ["ny", "nz"])
 	else:
 		batch.box(wall_key, wall, xf, Vector3(w * 0.5, H * 0.5, 2.0 + (D - 2.0) * 0.5), Vector3(w, H, D - 2.0), 1.0, ["ny", "nz"])
 	for sx in [0.0, w]:

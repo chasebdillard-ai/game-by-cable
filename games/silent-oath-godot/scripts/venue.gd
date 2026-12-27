@@ -262,7 +262,7 @@ func _build_jazz() -> void:
 		for c in 2:
 			var a := PI * c + 0.6
 			world.call("place_model", "dining_chair_02", lxf(t.x + sin(a) * 0.7, FLOOR_Y, t.z + cos(a) * 0.7, a + PI), 1.0)
-		_lamp(Vector3(t.x, FLOOR_Y + 0.95, t.z), Color(1.0, 0.62, 0.36), 0.35, 2.2)
+		_lamp(Vector3(t.x, FLOOR_Y + 1.15, t.z), Color(1.0, 0.62, 0.36), 0.16, 2.0)
 	# a long mirror over the bar, framed photographs of the band on the left wall
 	var mirror := Mats.plain(Color(0.7, 0.72, 0.75), 0.02, 1.0, "mirror")
 	_box("mirror", mirror, Vector3(w - 0.47, 2.4, 4.2), Vector3(0.02, 1.0, 4.0))

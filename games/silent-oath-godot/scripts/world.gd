@@ -1091,6 +1091,50 @@ func _stage_g3(n: String) -> void:
 			e.accuracy = 0.1
 		ui.objective("Repel the Ferrante drive-by (1/4)")
 		ui.set_health(82.0, "revolver", 29)
+	elif n == "g4_garage" and hideout:
+		var h := hideout
+		for c in h.restore([{"model": "1950s-sedan", "paint": [0.55, 0.12, 0.1], "repaint": true, "pos": SaveGame.vec3_to(h.bay_world(0).origin), "yaw": h.bay_world(0).basis.get_euler().y}, {"model": "classic-car", "paint": [0.75, 0.78, 0.8], "repaint": true, "pos": SaveGame.vec3_to(h.bay_world(1).origin), "yaw": h.bay_world(1).basis.get_euler().y}]):
+			cars.append(c)
+		player.global_position = h.lp(8.4, 0.05, 4.2)
+		player.set_facing(h.xf.basis.get_euler().y + PI * 0.8)
+		_shot_cam(h.lp(14.4, 2.3, 10.6), h.lp(7.0, 1.0, 1.0), 66.0)
+	elif n == "g4_apartment" and hideout:
+		var h := hideout
+		player.global_position = h.lp(6.6, Hideout.H0 + 0.05, 2.2)
+		player.set_facing(h.xf.basis.get_euler().y + PI * 0.75)
+		_shot_cam(h.lp(9.1, Hideout.H0 + 1.65, 0.9), h.lp(2.6, Hideout.H0 + 0.8, 5.6), 64.0)
+	elif n == "g4_bedroom" and hideout:
+		var h := hideout
+		player.global_position = h.lp(10.0, Hideout.H0 + 0.05, 8.0)
+		_shot_cam(h.lp(8.4, Hideout.H0 + 1.7, 6.6), h.lp(14.0, Hideout.H0 + 0.6, 9.8), 64.0)
+	elif n == "g4_venue" and venues.has("The Alabaster Room"):
+		var v: Venue = venues["The Alabaster Room"]
+		player.global_position = v.lp(v.w - 2.6, Venue.FLOOR_Y + 0.05, 3.2)
+		player.set_facing(v.xf.basis.get_euler().y)
+		_shot_cam(v.lp(1.2, 1.65, 1.0), v.lp(v.w * 0.55, 1.1, v.D - 2.2), 64.0)
+	elif n == "g4_gym" and venues.has("Salerno's Boxing Club"):
+		var v: Venue = venues["Salerno's Boxing Club"]
+		player.global_position = v.spots["ring"] + Vector3(-1.0, 0.1, 0)
+		player.set_facing(PI * 0.5)
+		_shot_cam(v.lp(2.0, 1.8, 1.0), v.spots["ring"] + Vector3(0, 0.6, 0), 62.0)
+	elif n == "g4_roof":
+		var course: Dictionary = missions._rooftops("Lavanderia")
+		var pts: Array = course["path"]
+		player.global_position = (pts[2] as Vector3) + Vector3(0, 0.05, 0)
+		player.set_facing(float(course["yaw"]))
+		player.yaw = float(course["yaw"]) + PI
+		player.pitch = -0.12
+		var th := missions._npc("thief", "Kilbride Thug", "Male_Adult_14", pts[4], float(course["yaw"]), false, "fists", "flatcap")
+		th.person.tint_clothes(Color(0.5, 0.42, 0.32))
+		th.path = pts.slice(5)
+		th.run = true
+		th.run_speed = 2.6
+		th.mode = "path"
+		for sh in course["sheets"]:
+			if (sh as Node3D).global_position.distance_to(pts[4]) < 4.0:
+				(sh as Node3D).rotation.z = 0.9
+		ui.objective("Catch the thief before he reaches the far ladder (run: Shift / B)")
+		ui.hud.visible = true
 	elif n == "g4_aim" or n == "g4_aimdbg":
 		var at := Vector3(3.5, 0.16, -6.6)
 		player.global_position = at
@@ -1109,6 +1153,16 @@ func _stage_g3(n: String) -> void:
 		scam.make_current()
 	player.snap_camera()
 
+
+func _shot_cam(from: Vector3, at: Vector3, fov: float) -> void:
+	ui.hud.visible = false
+	var scam := Camera3D.new()
+	scam.name = "ShotCam"
+	scam.fov = fov
+	scam.near = 0.05
+	add_child(scam)
+	scam.look_at_from_position(from, at, Vector3.UP)
+	scam.make_current()
 
 func _aim_debug() -> void:
 	var sk: Skeleton3D = player.person.skel

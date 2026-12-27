@@ -107,7 +107,7 @@ func _shell() -> void:
 	var z0 := 0.45
 	var z1 := D - 0.3
 	var brick := Mats.surface("brick_wall_001", 2.0, Color(0.8, 0.72, 0.66))
-	var garage_wall := Mats.surface("worn_plaster_wall", 2.4, Color(0.62, 0.6, 0.56))
+	var garage_wall := Mats.surface("plastered_wall_04", 2.6, Color(0.58, 0.56, 0.52))
 	var concrete := Mats.surface("concrete_floor_02", 2.0, Color(0.55, 0.53, 0.5), 1.0)
 	var top := H0 + HF
 	# outer skin on the three walls the street does not build (seen from the quay and the stub)
@@ -158,7 +158,7 @@ func _garage() -> void:
 	model("wall_clock", w * 0.5, 3.4, D - 0.32, PI)
 	for p in [Vector3(4.0, 0, 5.0), Vector3(12.0, 0, 5.0)]:
 		model("hanging_industrial_lamp", p.x, H0 - 0.45, p.z)
-		_bulb(Vector3(p.x, H0 - 1.6, p.z), 1.6, 8.0, lights.is_empty())
+		_bulb(Vector3(p.x, H0 - 1.6, p.z), 2.4, 9.0, lights.is_empty())
 
 # ------------------------------------------------------------------------------------------------ stairs
 ## 24 steps along the back wall, bottom at x = 0.5, top landing at x = 7.2 on the apartment floor.
@@ -191,8 +191,8 @@ func _apartment() -> void:
 	var y := H0
 	var ceil := y + HF
 	var boards := Mats.surface("old_wood_floor", 1.8, Color(0.62, 0.5, 0.4), 0.9)
-	var paper := Mats.surface("worn_plaster_wall", 2.0, Color(0.78, 0.72, 0.6))
-	var stain := Mats.surface("worn_plaster_wall", 1.4, Color(0.6, 0.55, 0.46))
+	var paper := Mats.surface("plastered_wall_04", 1.6, Color(0.76, 0.7, 0.56))
+	var stain := Mats.surface("plastered_wall_04", 1.3, Color(0.66, 0.62, 0.5))
 	var ceil_m := Mats.surface("plastered_wall_04", 2.5, Color(0.72, 0.7, 0.66))
 	var tiles := Mats.surface("terracotta_floor_tiles", 0.9, Color(0.75, 0.74, 0.7), 0.8)
 	var trim := Mats.painted(Color(0.42, 0.38, 0.3))
@@ -205,7 +205,19 @@ func _apartment() -> void:
 	_box("hboards", boards, Vector3(w * 0.5, y - 0.08, (z0 + 10.4) * 0.5), Vector3(x1 - x0, 0.16, 10.4 - z0), true)
 	_box("hboards", boards, Vector3((hole_x + x1) * 0.5, y - 0.08, (10.4 + z1) * 0.5), Vector3(x1 - hole_x, 0.16, z1 - 10.4), true)
 	_box("htiles", tiles, Vector3((9.5 + x1) * 0.5, y + 0.005, (z0 + 6.0) * 0.5), Vector3(x1 - 9.5, 0.01, 6.0 - z0))
-	_box("hceil", ceil_m, Vector3(w * 0.5, ceil + 0.05, D * 0.5), Vector3(w, 0.1, D))
+	_box("hceil", ceil_m, Vector3(w * 0.5, ceil - 0.04, D * 0.5), Vector3(w, 0.06, D))
+	# plaster skin on the inside of the front wall, with the window openings left clear
+	var ncol: int = maxi(2, int(w / 2.75))
+	var spc := w / ncol
+	var prev := 0.0
+	for c in ncol:
+		var cx := spc * (c + 0.5)
+		var l := cx - 0.56
+		_box("hpaper", paper, Vector3((prev + l) * 0.5, y + HF * 0.5, 0.48), Vector3(l - prev, HF, 0.04))
+		_box("hpaper", paper, Vector3(cx, y + 0.42, 0.48), Vector3(1.12, 0.84, 0.04))
+		_box("hpaper", paper, Vector3(cx, y + (2.77 + HF) * 0.5, 0.48), Vector3(1.12, HF - 2.77, 0.04))
+		prev = cx + 0.56
+	_box("hpaper", paper, Vector3((prev + w) * 0.5, y + HF * 0.5, 0.48), Vector3(w - prev, HF, 0.04))
 	# outer walls (inside faces) + the facade's inner face (windows are glass: keep Renzo in)
 	for s in [[Vector3(x0 - 0.15, y + HF * 0.5, D * 0.5), Vector3(0.3, HF, D)], [Vector3(x1 + 0.15, y + HF * 0.5, D * 0.5), Vector3(0.3, HF, D)], [Vector3(w * 0.5, y + HF * 0.5, z1 + 0.15), Vector3(w, HF, 0.3)]]:
 		_box("hpaper", paper, s[0], s[1], true)

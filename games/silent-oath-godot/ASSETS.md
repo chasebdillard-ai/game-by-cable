@@ -131,6 +131,8 @@ Microsoft Rocketbox Avatar Library (https://github.com/microsoft/Microsoft-Rocke
 
 539 dialogue lines generated with ElevenLabs (model eleven_multilingual_v2) under the commercial licence of the owner's paid plan; the same takes as the browser build (games/silent-oath/public/audio/voice_manifest.json), re-encoded from the original MP3 masters to Ogg Vorbis (-16 LUFS, 0.18 s tail). Cast in data/cast.json.
 
+43 more lines for missions 20-22 (G4, 2026-12-27, files g4_m2x_*.ogg) generated the same way (ElevenLabs eleven_multilingual_v2, owner's commercial plan, same voices for Renzo, Fausto, Teddy Silk and the Kilbride Thug; new cast: Ottavia = "Tosca", Pasquale = "Luigi" from the ElevenLabs voice library), Ogg Vorbis -16 LUFS.
+
 ## Brand (assets/ui/)
 
 | Asset | Source | Licence |
