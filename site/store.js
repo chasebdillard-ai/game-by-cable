@@ -36,7 +36,8 @@
     var d = document.createElement("div"); d.className = "so-buy"; d.setAttribute("data-so-mode", mode);
     var label = mode === "preorder" ? "Pre-order · " + cfg.price : "Buy · " + cfg.price;
     var note = mode === "preorder"
-      ? "Card only. Charged today. Downloads (" + cfg.platforms + ") unlock " + cfg.launch_label + ". Full refund any time before launch."
+      ? "Card only. Charged today. Includes the Oath Keeper Pack and 48-hour early access: downloads (" + cfg.platforms + ") unlock " +
+        (cfg.early_access_label || cfg.launch_label) + ". Full refund any time before launch."
       : "Card only. " + cfg.platforms + " downloads right after checkout.";
     d.innerHTML = '<a class="so-buy-btn" rel="nofollow" href="' + esc(cfg.checkout_url) + '">' + esc(label) + "</a>" +
       '<span class="so-buy-note">' + esc(note) + ' Already ordered? <a href="/purchase/">My purchase</a></span>';
@@ -61,9 +62,27 @@
     }
     Array.prototype.forEach.call(slots, function (s) { s.innerHTML = ""; s.appendChild(block(cfg, mode)); });
     setPills(mode === "preorder" ? cfg.price + " · Pre-order now · Launches Feb 14, 2027" : cfg.price + " · Available now");
+    if (mode === "live") addons(cfg);
     return mode;
   }
-  window.SilentOathStore = { effectiveMode: effectiveMode, apply: apply };
+  // Post-launch add-ons (Oath Keeper bonuses sold alone, card only). Only in live mode; the Square links are fetched
+  // from cfg.addons_url at that point, so they never sit in the page before launch.
+  function addons(cfg) {
+    var slot = document.querySelector("[data-addons-slot]");
+    if (!slot || !cfg.addons_url || slot.getAttribute("data-filled")) return;
+    fetch(cfg.addons_url + "?t=" + Math.floor(Date.now() / 600000), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (sc) {
+      var grid = slot.querySelector(".okp-grid") || slot, h = "";
+      (sc.addons || []).forEach(function (a) {
+        if (!a.url) return;
+        h += '<a rel="nofollow" href="' + esc(a.url) + '">' + esc(a.name) + "<span>" + esc(cfg.addon_price || "$1.50") + "</span></a>";
+      });
+      if (!h) return;
+      grid.innerHTML = h;
+      slot.setAttribute("data-filled", "1");
+      slot.hidden = false;
+    }).catch(function () {});
+  }
+  window.SilentOathStore = { effectiveMode: effectiveMode, apply: apply, addons: addons };
   function load() {
     fetch("/store.json", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (cfg) {
       apply(cfg);

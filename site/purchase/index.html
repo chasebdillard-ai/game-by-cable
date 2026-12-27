@@ -37,6 +37,7 @@
   .notice{border:1px solid var(--line-gold);background:linear-gradient(135deg,rgba(217,180,106,.06),rgba(142,42,37,.05))}
   .count{font-family:var(--serif);font-size:24px;color:var(--gold-hi);margin-top:8px}
   .hide{display:none}
+  .code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:24px;letter-spacing:.08em;color:var(--gold-hi);margin:10px 0 6px;user-select:all}
   a{color:var(--gold)}
 </style>
 </head>
@@ -46,7 +47,7 @@
   <span class="eyebrow">Card purchases</span>
   <h1>My purchase</h1>
   <p id="paid" class="hide"><strong>Thank you.</strong> Your payment went through. Square emails you a receipt from <em>GbC SILENT OATH</em>; your order shows up here within about 15 minutes.</p>
-  <p>Enter the email you used at checkout and the receipt number from your Square receipt to get your Silent Oath downloads for Windows PC and Android.</p>
+  <p>Enter the email you used at checkout and the receipt number from your Square receipt to get your Silent Oath downloads for Windows PC and Android, your redeem codes and your add-ons. Each add-on has its own receipt number.</p>
 
   <form class="card" id="f" autocomplete="on">
     <label for="email">Checkout email</label>
@@ -60,7 +61,7 @@
 
   <div class="card notice" id="policy">
     <span class="eyebrow">Pre-orders &amp; refunds</span>
-    <p style="margin-top:8px">Silent Oath launches <strong id="launchLabel">Sunday, February 14, 2027 at 12:00 AM ET</strong>. Pre-orders are charged at checkout, and downloads unlock here automatically at launch.</p>
+    <p style="margin-top:8px">Silent Oath launches <strong id="launchLabel">Sunday, February 14, 2027 at 12:00 AM ET</strong>. Pre-orders are charged at checkout and include the <strong>Oath Keeper Pack</strong>: downloads unlock here <strong id="eaLabel">Friday, February 12, 2027 at 12:00 AM ET</strong>, 48 hours before launch, and your Oath Keeper code, soundtrack and art book appear here right after your order is recorded.</p>
     <p style="margin-top:10px"><strong>Changed your mind? Pre-orders get a full refund any time before launch.</strong> Email <a id="mail" href="mailto:officialcable@protonmail.com">officialcable@protonmail.com</a> with your receipt number.</p>
     <p class="small" style="margin-top:10px">$15.99 one-time, card only. Your card statement shows <strong id="stmt">SQ *GBC SILENT OATH</strong>. Only completed payments unlock; a refunded order is removed.</p>
   </div>
@@ -94,34 +95,63 @@
     }).then(function (pt) { return JSON.parse(new TextDecoder().decode(pt)); });
   }
   function mb(n) { return n ? " · " + Math.round(n / 1048576) + " MB" : ""; }
-  function countdown(el, t) {
+  function countdown(el, t, what) {
     function tick() {
       var s = Math.max(0, Math.floor((t - Date.now()) / 1000));
       var d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
-      el.textContent = s ? d + "d " + h + "h " + m + "m until launch" : "Unlocking now";
+      el.textContent = s ? d + "d " + h + "h " + m + "m " + (what || "until launch") : "Unlocking now";
       if (s) setTimeout(tick, 30000);
     }
     tick();
   }
+  // Oath Keeper Pack (pre-orders) and add-ons: redeem code + digital extras (soundtrack zip, art book PDF)
+  function packHtml(res) {
+    var h = "";
+    if (res.code || res.code_pending) {
+      h += "<div class='card notice' style='margin-top:16px'><span class='eyebrow'>" + esc(res.pack || res.name || "Redeem code") + "</span>";
+      h += res.code
+        ? "<div class='code'>" + esc(res.code) + "</div><p class='small'>In Silent Oath open <strong>Extras &gt; Redeem code</strong> and type this code" +
+          (res.pack ? " to unlock The First Favor mission, the Brancati Black Sedan, Sunday Best, Noir Mode, the Engraved .38, the hideout extras and the $5,000 starting stake." : ".") +
+          " It works offline on each device you play on. It&rsquo;s for your purchase; please don&rsquo;t share it.</p>"
+        : "<p class='small' style='margin-top:8px'>Your redeem code is being prepared and appears here soon. Check back later with the same email and receipt number.</p>";
+      h += "</div>";
+    }
+    var ex = (res.extras || []).concat(res.files && res.status === "addon" ? res.files : []);
+    if (ex.length) {
+      h += "<div class='dl'>";
+      ex.forEach(function (f) { h += "<a class='btn' rel='nofollow noreferrer' href='" + esc(f.url) + "'>Download " + esc(f.title || f.name) + mb(f.size) + "</a>"; });
+      h += "</div>";
+    } else if (res.files_pending) {
+      h += "<p class='small' style='margin-top:12px'>Your download is being prepared and appears here soon.</p>";
+    }
+    return h;
+  }
   function show(res) {
     var out = $("out"); out.className = "msg"; $("f").classList.add("ok");
+    if (res.status === "addon") {
+      out.innerHTML = "<strong>Thank you for buying " + esc(res.name || "your add-on") + ".</strong>" + packHtml(res); return;
+    }
     if (res.status === "ready" && res.files) {
-      var h = "<strong>You own Silent Oath.</strong> Build " + esc(res.build || "") + ".<div class='dl'>";
+      var h = "<strong>You own Silent Oath.</strong> Build " + esc(res.build || "") + ".";
+      if (res.preorder && CFG && CFG.launch && Date.now() < Date.parse(CFG.launch)) h += " <span class='small'>Pre-order early access: you&rsquo;re in 48 hours before launch.</span>";
+      h += "<div class='dl'>";
       res.files.forEach(function (f) {
         h += "<a class='btn' rel='nofollow noreferrer' href='" + esc(f.url) + "'>Download for " + esc(f.platform) + " (." + esc(f.kind) + mb(f.size) + ")</a>";
       });
       h += "</div><p class='small' style='margin-top:14px'>Windows: unzip, then run SilentOath.exe. Android: open the .apk on your phone and allow installs from your browser when asked. Please don&rsquo;t share these links; they&rsquo;re for your purchase.</p>";
+      if (res.preorder) h += packHtml(res);
       out.innerHTML = h; return;
     }
     if (res.status === "preorder") {
-      var t = Date.parse(res.unlocks || (CFG && CFG.launch) || "");
+      var t = Date.parse(res.unlocks || (CFG && (CFG.early_access || CFG.launch)) || "");
+      var when = res.preorder ? ((CFG && CFG.early_access_label) || "Friday, February 12, 2027 at 12:00 AM ET") + " (48-hour early access)" : ((CFG && CFG.launch_label) || "launch day");
       out.innerHTML = "<strong>Pre-order confirmed.</strong> Your downloads for Windows PC and Android unlock here on " +
-        esc((CFG && CFG.launch_label) || "launch day") + ". Come back then with the same email and receipt number." +
+        esc(when) + ". Come back then with the same email and receipt number." +
         "<div class='count' id='cd'></div><p class='small' style='margin-top:8px'>Full refund any time before launch: email " +
-        esc((CFG && CFG.support_email) || "officialcable@protonmail.com") + " with your receipt number.</p>";
+        esc((CFG && CFG.support_email) || "officialcable@protonmail.com") + " with your receipt number.</p>" + (res.preorder ? packHtml(res) : "");
       if (!isNaN(t)) {
-        countdown($("cd"), t);
-        if (Date.now() >= t) $("cd").insertAdjacentHTML("afterend", "<p class='small'>Launch has started; your downloads appear here within about 15 minutes. Refresh this page.</p>");
+        countdown($("cd"), t, res.preorder ? "until early access" : "until launch");
+        if (Date.now() >= t) $("cd").insertAdjacentHTML("afterend", "<p class='small'>It&rsquo;s time: your downloads appear here within about 15 minutes. Refresh this page.</p>");
       }
       return;
     }
@@ -150,6 +180,7 @@
   var ready = fetch("/store.json", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (c) {
     CFG = c;
     if (c.launch_label) $("launchLabel").textContent = c.launch_label;
+    if (c.early_access_label) $("eaLabel").textContent = c.early_access_label;
     if (c.statement) $("stmt").textContent = c.statement;
     if (c.support_email) { $("mail").textContent = c.support_email; $("mail").href = "mailto:" + c.support_email; }
     return c;

@@ -12,5 +12,10 @@
   "square_link_id": "ZCZFL4PM2QVK3MKB",
   "statement": "SQ *GBC SILENT OATH",
   "purchases_url": "https://raw.githubusercontent.com/chasebdillard-ai/cable/main/store/silent-oath-purchases.json",
-  "support_email": "officialcable@protonmail.com"
+  "support_email": "officialcable@protonmail.com",
+  "early_access": "2027-02-12T05:00:00Z",
+  "early_access_label": "Friday, February 12, 2027 at 12:00 AM ET",
+  "pack_note": "Oath Keeper Pack (2026-12-27, Chase): pre-orders download from early_access (48 h before launch) and get an Oath Keeper code + soundtrack/art book on /purchase/. Post-launch add-ons ($1.50 each, card only) show in #addons only in live mode; their Square links are read at that point from addons_url (chasebdillard-ai/cable store/silent-oath.json), so they are not on the page before launch.",
+  "addon_price": "$1.50",
+  "addons_url": "https://raw.githubusercontent.com/chasebdillard-ai/cable/main/store/silent-oath.json"
 }
