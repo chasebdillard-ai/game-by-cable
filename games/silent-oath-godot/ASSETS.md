@@ -1,0 +1,111 @@
+# ASSETS.md — Silent Oath (Godot build)
+
+Every third-party file shipped in the Godot build, with its source and licence. Only commercially usable licences are allowed (CC0, CC-BY with credit, MIT, SIL OFL, owner-licensed); no NonCommercial, no editorial-only. The in-game Credits screen is generated from this file. Everything not listed is original to Game by Cable (code, procedural geometry such as facades, windows, awnings, the trattoria shell and the fedora, generated awning textures, UI, writing).
+
+## Surfaces (assets/tex/)
+
+Poly Haven (https://polyhaven.com) scanned PBR sets, CC0 1.0. Diffuse, OpenGL normal and ARM maps, 1K/2K JPG as downloaded by tools/fetch_polyhaven.py.
+
+| Asset | Source | Licence |
+|---|---|---|
+| tex/cobblestone_floor_08/ (2k) | https://polyhaven.com/a/cobblestone_floor_08 | CC0 1.0 |
+| tex/asphalt_02/ (2k) | https://polyhaven.com/a/asphalt_02 | CC0 1.0 |
+| tex/concrete_pavement/ (2k) | https://polyhaven.com/a/concrete_pavement | CC0 1.0 |
+| tex/brick_wall_001/ (2k) | https://polyhaven.com/a/brick_wall_001 | CC0 1.0 |
+| tex/red_brick_plaster_patch_02/ (1k) | https://polyhaven.com/a/red_brick_plaster_patch_02 | CC0 1.0 |
+| tex/plastered_wall_04/ (1k) | https://polyhaven.com/a/plastered_wall_04 | CC0 1.0 |
+| tex/plaster_stone_wall_01/ (1k) | https://polyhaven.com/a/plaster_stone_wall_01 | CC0 1.0 |
+| tex/stone_wall/ (1k) | https://polyhaven.com/a/stone_wall | CC0 1.0 |
+| tex/painted_metal_shutter/ (1k) | https://polyhaven.com/a/painted_metal_shutter | CC0 1.0 |
+| tex/terracotta_floor_tiles/ (1k) | https://polyhaven.com/a/terracotta_floor_tiles | CC0 1.0 |
+| tex/old_wood_floor/ (1k) | https://polyhaven.com/a/old_wood_floor | CC0 1.0 |
+| tex/gingham_check/ (1k) | https://polyhaven.com/a/gingham_check | CC0 1.0 |
+| tex/wood_planks/ (1k) | https://polyhaven.com/a/wood_planks | CC0 1.0 |
+| tex/concrete_floor_02/ (1k) | https://polyhaven.com/a/concrete_floor_02 | CC0 1.0 |
+| tex/roof_3/ (1k) | https://polyhaven.com/a/roof_3 | CC0 1.0 |
+| tex/worn_plaster_wall/ (1k) | https://polyhaven.com/a/worn_plaster_wall | CC0 1.0 |
+
+## Scanned props (assets/models/)
+
+Poly Haven models, CC0 1.0, 1K glTF.
+
+| Asset | Source | Licence |
+|---|---|---|
+| models/street_lamp_01/ | https://polyhaven.com/a/street_lamp_01 | CC0 1.0 |
+| models/street_lamp_02/ | https://polyhaven.com/a/street_lamp_02 | CC0 1.0 |
+| models/fire_hydrant/ | https://polyhaven.com/a/fire_hydrant | CC0 1.0 |
+| models/metal_trash_can/ | https://polyhaven.com/a/metal_trash_can | CC0 1.0 |
+| models/wooden_crate_01/ | https://polyhaven.com/a/wooden_crate_01 | CC0 1.0 |
+| models/wooden_barrels_01/ | https://polyhaven.com/a/wooden_barrels_01 | CC0 1.0 |
+| models/painted_wooden_bench/ | https://polyhaven.com/a/painted_wooden_bench | CC0 1.0 |
+| models/water_manhole_cover/ | https://polyhaven.com/a/water_manhole_cover | CC0 1.0 |
+| models/round_wooden_table_01/ | https://polyhaven.com/a/round_wooden_table_01 | CC0 1.0 |
+| models/dining_chair_02/ | https://polyhaven.com/a/dining_chair_02 | CC0 1.0 |
+| models/wine_bottles_01/ | https://polyhaven.com/a/wine_bottles_01 | CC0 1.0 |
+| models/wine_barrel_01/ | https://polyhaven.com/a/wine_barrel_01 | CC0 1.0 |
+| models/CashRegister_01/ | https://polyhaven.com/a/CashRegister_01 | CC0 1.0 |
+| models/hanging_industrial_lamp/ | https://polyhaven.com/a/hanging_industrial_lamp | CC0 1.0 |
+| models/standing_chalkboard_01/ | https://polyhaven.com/a/standing_chalkboard_01 | CC0 1.0 |
+| models/potted_plant_02/ | https://polyhaven.com/a/potted_plant_02 | CC0 1.0 |
+| models/wall_clock/ | https://polyhaven.com/a/wall_clock | CC0 1.0 |
+| models/fancy_picture_frame_01/ | https://polyhaven.com/a/fancy_picture_frame_01 | CC0 1.0 |
+| models/bar_chair_round_01/ | https://polyhaven.com/a/bar_chair_round_01 | CC0 1.0 |
+| models/ceiling_fan/ | https://polyhaven.com/a/ceiling_fan | CC0 1.0 |
+| models/modular_fire_escape/ | https://polyhaven.com/a/modular_fire_escape | CC0 1.0 |
+| models/planter_box_01/ | https://polyhaven.com/a/planter_box_01 | CC0 1.0 |
+| models/industrial_wall_lamp/ | https://polyhaven.com/a/industrial_wall_lamp | CC0 1.0 |
+| models/brass_candleholders/ | https://polyhaven.com/a/brass_candleholders | CC0 1.0 |
+| models/wooden_display_shelves_01/ | https://polyhaven.com/a/wooden_display_shelves_01 | CC0 1.0 |
+| models/outdoor_table_chair_set_01/ | https://polyhaven.com/a/outdoor_table_chair_set_01 | CC0 1.0 |
+| models/Lantern_01/ | https://polyhaven.com/a/Lantern_01 | CC0 1.0 |
+
+## Sky (assets/hdri/)
+
+| Asset | Source | Licence |
+|---|---|---|
+| hdri/kloppenheim_02_puresky_2k.hdr (night sky) | https://polyhaven.com/a/kloppenheim_02_puresky | CC0 1.0 |
+| hdri/aristea_wreck_puresky_2k.hdr | https://polyhaven.com/a/aristea_wreck_puresky | CC0 1.0 |
+| hdri/belfast_sunset_puresky_2k.hdr | https://polyhaven.com/a/belfast_sunset_puresky | CC0 1.0 |
+
+## Vehicles (assets/cars/)
+
+Grab3D (https://grab3d.com), CC0 1.0 (LICENSE.txt with every download, e.g. https://grab3d.com/dl/1950s-sedan/LICENSE.txt). Copied from the browser build (textures already WebP). Shown in game under invented, brand-free names.
+
+| Asset | In game as | Source | Licence |
+|---|---|---|---|
+| cars/1950s-sedan.glb | Albrecht Regent | https://grab3d.com/models/vehicles/1950s-sedan/ | CC0 1.0 |
+| cars/classic-car.glb | Fenwick Belle | https://grab3d.com/models/vehicles/classic-car/ | CC0 1.0 |
+| cars/1950s-pickup-truck.glb | Vanterpool Hauler | https://grab3d.com/models/vehicles/1950s-pickup-truck/ | CC0 1.0 |
+
+## People (assets/people/)
+
+Microsoft Rocketbox Avatar Library (https://github.com/microsoft/Microsoft-Rocketbox), MIT License, Copyright (c) 2020 Microsoft. Full-body rigged avatars (body modelled under the clothing). Converted FBX to GLB for the browser build, then de-quantized to float GLB for Godot by tools/dequantize_glb.py. Motion clips anims_m.json / anims_f.json are Rocketbox animations (MIT) resampled by the browser build and converted to Godot animations at load.
+
+| Asset | Used as | Licence |
+|---|---|---|
+| people/Business_Male_01 | Renzo Valli | MIT (Microsoft Rocketbox) |
+| people/Male_Adult_02 | Gino, bar regular | MIT (Microsoft Rocketbox) |
+| people/Business_Male_02 | Marco (trattoria owner), locals | MIT (Microsoft Rocketbox) |
+| people/Female_Adult_04, people/Business_Female_01 | locals | MIT (Microsoft Rocketbox) |
+| people/anims_m.json, anims_f.json | walk, run, idle, talk, listen, look clips | MIT (Microsoft Rocketbox) |
+
+## Fonts (assets/fonts/)
+
+| Asset | Source | Licence |
+|---|---|---|
+| fonts/PlayfairDisplay.ttf | Playfair Display, Claus Eggers Sørensen, https://github.com/google/fonts/tree/main/ofl/playfairdisplay | SIL Open Font License 1.1 (OFL-PlayfairDisplay.txt) |
+| fonts/Oswald.ttf | Oswald, Vernon Adams et al., https://github.com/google/fonts/tree/main/ofl/oswald | SIL Open Font License 1.1 (OFL-Oswald.txt) |
+
+## Voices (assets/audio/voice/)
+
+539 dialogue lines generated with ElevenLabs (model eleven_multilingual_v2) under the commercial licence of the owner's paid plan; the same takes as the browser build (games/silent-oath/public/audio/voice_manifest.json), re-encoded from the original MP3 masters to Ogg Vorbis (-16 LUFS, 0.18 s tail). Cast in data/cast.json.
+
+## Brand (assets/ui/)
+
+| Asset | Source | Licence |
+|---|---|---|
+| ui/logo.jpg, ui/icon.png | Official Silent Oath logo and icon supplied by the owner | Owned by Game by Cable |
+
+## Engine
+
+Built with Godot Engine 4.8 (https://godotengine.org), MIT License, Copyright (c) 2014-present Godot Engine contributors; Juan Linietsky, Ariel Manzur. Physics: Jolt Physics, MIT License. Third-party engine notices: https://godotengine.org/license.

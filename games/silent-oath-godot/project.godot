@@ -1,0 +1,45 @@
+; Silent Oath (Godot 4 build) — Game by Cable original
+config_version=5
+
+[application]
+config/name="Silent Oath"
+config/description="Silent Oath, a Game by Cable original."
+run/main_scene="res://scenes/main.tscn"
+config/features=PackedStringArray("4.8", "Forward Plus")
+config/icon="res://assets/ui/icon.png"
+boot_splash/bg_color=Color(0.067, 0.067, 0.067, 1)
+boot_splash/show_image=false
+
+[autoload]
+Settings="*res://scripts/settings.gd"
+SaveGame="*res://scripts/save_game.gd"
+
+[display]
+window/size/viewport_width=1920
+window/size/viewport_height=1080
+window/size/mode=0
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=4
+
+[input_devices]
+pointing/emulate_touch_from_mouse=false
+
+[physics]
+3d/physics_engine="Jolt Physics"
+common/physics_interpolation=true
+common/physics_ticks_per_second=60
+
+[rendering]
+renderer/rendering_method="forward_plus"
+renderer/rendering_method.mobile="mobile"
+textures/vram_compression/import_etc2_astc=true
+textures/vram_compression/import_s3tc_bptc=true
+lights_and_shadows/directional_shadow/size=4096
+lights_and_shadows/directional_shadow/soft_shadow_filter_quality=3
+lights_and_shadows/positional_shadow/soft_shadow_filter_quality=3
+global_illumination/sdfgi/probe_ray_count=1
+environment/defaults/default_clear_color=Color(0.05, 0.05, 0.06, 1)
+anti_aliasing/quality/use_taa=false
+anti_aliasing/quality/screen_space_aa=1
+textures/default_filters/anisotropic_filtering_level=3

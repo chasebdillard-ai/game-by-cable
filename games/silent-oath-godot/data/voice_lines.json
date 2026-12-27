@@ -1,0 +1,2697 @@
+[
+{
+"id": "game_narrator_000",
+"character": "Narrator",
+"text": "October 1954. Porto Vero. The troopship is three days late and the rain never stopped."
+},
+{
+"id": "game_gino_001",
+"character": "Gino",
+"text": "Renzo! Look at you — the army fed you better than Ma ever did."
+},
+{
+"id": "game_renzo_002",
+"character": "Renzo",
+"text": "Gino. Where's Pop?"
+},
+{
+"id": "game_gino_003",
+"character": "Gino",
+"text": "...Not here. Come on, I'll tell you on the way. The car's at the end of the pier. You drive — my hands are shaking."
+},
+{
+"id": "game_gino_004",
+"character": "Gino",
+"text": "Left at the harbor road, then up Via Lucella. Valli Motors — the sign's still crooked."
+},
+{
+"id": "game_gino_005",
+"character": "Gino",
+"text": "Pop had a heart attack in August. That's what the paper said."
+},
+{
+"id": "game_renzo_006",
+"character": "Renzo",
+"text": "What do you say?"
+},
+{
+"id": "game_gino_007",
+"character": "Gino",
+"text": "I say men in good coats came to the shop the week before. I say I owe them money now. Fausto says don't talk about it in the car."
+},
+{
+"id": "game_gino_008",
+"character": "Gino",
+"text": "Home sweet home. Rosa's been baking since four. Go see her at Forno Valli when you're ready."
+},
+{
+"id": "game_rosa_009",
+"character": "Rosa",
+"text": "Renzo! Thank God. Six orders and Tito quit on me. Take the truck — and fill it first, the needle's on empty."
+},
+{
+"id": "game_rosa_010",
+"character": "Rosa",
+"text": "Halo Gasoline is right up the street. Then the club, the Fiorellos, the harbor café and Father Amato's rectory."
+},
+{
+"id": "game_rosa_011",
+"character": "Rosa",
+"text": "All of them? Before seven? You're hired. Here — and don't tell Gino I pay better than he does."
+},
+{
+"id": "game_rosa_012",
+"character": "Rosa",
+"text": "They came back. Ferrante's collectors. They want twenty a week \"for protection\" — from them!"
+},
+{
+"id": "game_collector_013",
+"character": "Collector",
+"text": "Hey, soldier boy. This is grown-up business. Walk away."
+},
+{
+"id": "game_renzo_014",
+"character": "Renzo",
+"text": "Get out of my sister's shop."
+},
+{
+"id": "game_rosa_015",
+"character": "Rosa",
+"text": "Madonna... Renzo, they'll be back with more. But thank you."
+},
+{
+"id": "game_renzo_016",
+"character": "Renzo",
+"text": "Let them come."
+},
+{
+"id": "game_attendant_017",
+"character": "Attendant",
+"text": "Fill her up? You got it, mister. Check the oil too."
+},
+{
+"id": "game_attendant_018",
+"character": "Attendant",
+"text": "Regular, all the way. Nice machine."
+},
+{
+"id": "game_attendant_019",
+"character": "Attendant",
+"text": "Wiped the windshield for you. Drive safe in this weather."
+},
+{
+"id": "game_concetta_020",
+"character": "Concetta",
+"text": "Fresh out of the oven, Renzo. Your sister's recipe."
+},
+{
+"id": "game_concetta_021",
+"character": "Concetta",
+"text": "Take two, you look thin."
+},
+{
+"id": "game_concetta_022",
+"character": "Concetta",
+"text": "The sfogliatelle sell out by ten."
+},
+{
+"id": "game_lou_023",
+"character": "Lou",
+"text": "What'll it be, pal?"
+},
+{
+"id": "game_lou_024",
+"character": "Lou",
+"text": "Blue plate special's meatloaf. Same as yesterday."
+},
+{
+"id": "game_lou_025",
+"character": "Lou",
+"text": "Coffee's fresh. Ish."
+},
+{
+"id": "game_carhop_026",
+"character": "Carhop",
+"text": "Welcome to the Starlite! Burgers are a quarter."
+},
+{
+"id": "game_carhop_027",
+"character": "Carhop",
+"text": "You want fries with that, honey?"
+},
+{
+"id": "game_signor_greco_028",
+"character": "Signor Greco",
+"text": "Greco's has everything. If we don't, you don't need it."
+},
+{
+"id": "game_signor_greco_029",
+"character": "Signor Greco",
+"text": "Snow shovels are on special — the radio says a storm is coming."
+},
+{
+"id": "game_rizzo_030",
+"character": "Rizzo",
+"text": "Sporting goods. For sport."
+},
+{
+"id": "game_rizzo_031",
+"character": "Rizzo",
+"text": "Keep it out of sight and we never met."
+},
+{
+"id": "game_tot_032",
+"character": "Totò",
+"text": "Sit, sit. A man is judged by his neck."
+},
+{
+"id": "game_tot_033",
+"character": "Totò",
+"text": "Short back and sides? Or you want to look like a movie star?"
+},
+{
+"id": "game_bartender_034",
+"character": "Bartender",
+"text": "Corallo's pours honest. Mostly."
+},
+{
+"id": "game_bartender_035",
+"character": "Bartender",
+"text": "There's a game in the back if your wallet's feeling brave."
+},
+{
+"id": "game_father_amato_036",
+"character": "Father Amato",
+"text": "Go in peace, Renzo. And maybe go to Mass once in a while."
+},
+{
+"id": "game_sgt_halloran_037",
+"character": "Sgt. Halloran",
+"text": "Something I can do for you, citizen?"
+},
+{
+"id": "game_sgt_halloran_038",
+"character": "Sgt. Halloran",
+"text": "You again. Wipe your feet."
+},
+{
+"id": "game_sgt_halloran_039",
+"character": "Sgt. Halloran",
+"text": "If you're here to confess, the line forms behind nobody."
+},
+{
+"id": "game_sgt_halloran_040",
+"character": "Sgt. Halloran",
+"text": "Quiet week. Which makes me nervous."
+},
+{
+"id": "game_moretti_041",
+"character": "Moretti",
+"text": "That's my final price. Take it or walk."
+},
+{
+"id": "game_moretti_042",
+"character": "Moretti",
+"text": "Ha! My kids gotta eat too. Try again."
+},
+{
+"id": "act1_m04_000_fausto",
+"character": "Fausto",
+"text": "Renzo Valli. Come here, let me look at you. You got your father's shoulders and your mother's worry."
+},
+{
+"id": "act1_m04_001_renzo",
+"character": "Renzo",
+"text": "Uncle Fausto. You carried him."
+},
+{
+"id": "act1_m04_002_fausto",
+"character": "Fausto",
+"text": "I carried him, I buried him, and I paid the priest. Sit. Have a coffee. Nobody talks business without coffee."
+},
+{
+"id": "act1_m04_003_fausto",
+"character": "Fausto",
+"text": "Your brother owes two thousand to a man named Sallie. Sallie works for me. So, in a way, Gino owes me."
+},
+{
+"id": "act1_m04_004_renzo",
+"character": "Renzo",
+"text": "Then I'll pay it."
+},
+{
+"id": "act1_m04_005_fausto",
+"character": "Fausto",
+"text": "With what, your army pension? No. You'll work it off. Drive me to Mulberry Court. A gentleman there forgot what day it is."
+},
+{
+"id": "act1_m04_006_fausto",
+"character": "Fausto",
+"text": "Slow down. A man in my position doesn't arrive, he appears."
+},
+{
+"id": "act1_m04_007_fausto",
+"character": "Fausto",
+"text": "Stay by the car. Look tired. Tired men scare people more than angry ones."
+},
+{
+"id": "act1_m04_008_debtor",
+"character": "Debtor",
+"text": "Mister Ricci, I swear, Friday, I'll have it all Friday!"
+},
+{
+"id": "act1_m04_009_fausto",
+"character": "Fausto",
+"text": "You said Friday last Friday, Carmine. Today is the Friday after Friday. Look at my driver. He's been to Korea. He's very bored."
+},
+{
+"id": "act1_m04_010_fausto",
+"character": "Fausto",
+"text": "See? Nobody bled. That's the art of it. Your father understood. Mostly."
+},
+{
+"id": "act1_m05_011_fausto",
+"character": "Fausto",
+"text": "Six drops, six envelopes. Slips go in, money comes out. Don't read them, don't lose them, don't stop for anybody in a blue hat."
+},
+{
+"id": "act1_m05_012_renzo",
+"character": "Renzo",
+"text": "And if somebody in a blue hat stops for me?"
+},
+{
+"id": "act1_m05_013_fausto",
+"character": "Fausto",
+"text": "Then you run like your mother's calling you for supper."
+},
+{
+"id": "act1_m05_014_beat_cop",
+"character": "Beat Cop",
+"text": "Hey! You with the satchel! Hold it right there!"
+},
+{
+"id": "act1_m05_015_renzo",
+"character": "Renzo",
+"text": "Not today, officer."
+},
+{
+"id": "act1_m05_016_gino",
+"character": "Gino",
+"text": "Five, six... You did all six? Ren, that's the whole marker. I'm square. I'm actually square!"
+},
+{
+"id": "act1_m05_017_renzo",
+"character": "Renzo",
+"text": "You're square with them. You're not square with me."
+},
+{
+"id": "act1_m06_018_tavi",
+"character": "Tavi",
+"text": "Sergeant Valli! They let you off the boat without a parade? I'd have brought a trombone."
+},
+{
+"id": "act1_m06_019_renzo",
+"character": "Renzo",
+"text": "Tavi Russo. Still stealing hubcaps?"
+},
+{
+"id": "act1_m06_020_tavi",
+"character": "Tavi",
+"text": "Hubcaps are for children. I steal the whole car now. Albrecht Regent, two-tone, Bayside Heights. Garage on Linden. Buyer pays three-fifty."
+},
+{
+"id": "act1_m06_021_tavi",
+"character": "Tavi",
+"text": "Lock's a pin tumbler. You learned picks in the motor pool, same as me. Quiet, quick, and don't pet the dog."
+},
+{
+"id": "act1_m06_022_renzo",
+"character": "Renzo",
+"text": "Nobody said anything about sprinklers."
+},
+{
+"id": "act1_m06_023_tavi",
+"character": "Tavi",
+"text": "She purrs! Bring her to Southfield. If anybody asks, you're the new valet."
+},
+{
+"id": "act1_m07_024_fausto",
+"character": "Fausto",
+"text": "Ferrante's bookkeeper. Little man, big hat, walks the boardwalk every night like a poet. He carries a key on his watch chain. I want it."
+},
+{
+"id": "act1_m07_025_renzo",
+"character": "Renzo",
+"text": "A pickpocket job. I'm a mechanic."
+},
+{
+"id": "act1_m07_026_fausto",
+"character": "Fausto",
+"text": "A watch chain is just a very small engine. Don't let him see your face."
+},
+{
+"id": "act1_m07_027_renzo",
+"character": "Renzo",
+"text": "He's getting on the Ferris wheel."
+},
+{
+"id": "act1_m07_028_fausto",
+"character": "Fausto",
+"text": "Then so are you. Take the next car. Enjoy the view, it's on me."
+},
+{
+"id": "act1_m07_029_renzo",
+"character": "Renzo",
+"text": "Got it. He's still counting the stars."
+},
+{
+"id": "act1_m08_030_fausto",
+"character": "Fausto",
+"text": "Downstairs. Mind the step, my nephew broke his nose on it in forty-nine."
+},
+{
+"id": "act1_m08_031_fausto",
+"character": "Fausto",
+"text": "A Sorrento thirty-eight. Six in the wheel. You don't wave it, you don't name it, and you don't show it to your mother."
+},
+{
+"id": "act1_m08_032_renzo",
+"character": "Renzo",
+"text": "I qualified marksman. I know which end goes bang."
+},
+{
+"id": "act1_m08_033_fausto",
+"character": "Fausto",
+"text": "Paper doesn't shoot back. Breathe out, then squeeze."
+},
+{
+"id": "act1_m08_034_fausto",
+"character": "Fausto",
+"text": "Cars out front! Get down! Down!"
+},
+{
+"id": "act1_m08_035_renzo",
+"character": "Renzo",
+"text": "Two sedans, green fenders. Ferrante."
+},
+{
+"id": "act1_m08_036_fausto",
+"character": "Fausto",
+"text": "Keep that pillar between you and them. Make every round count, bullets cost money!"
+},
+{
+"id": "act1_m08_037_fausto",
+"character": "Fausto",
+"text": "They ruined my awning. That awning came from Genoa."
+},
+{
+"id": "act1_m09_038_don_aurelio",
+"character": "Don Aurelio",
+"text": "You are Aldo's boy. He fixed my first car. He never charged me, and I never forgot it."
+},
+{
+"id": "act1_m09_039_don_aurelio",
+"character": "Don Aurelio",
+"text": "The fleet's money comes in tonight. The storm will keep honest men indoors. Bring it to my house. All of it."
+},
+{
+"id": "act1_m09_040_renzo",
+"character": "Renzo",
+"text": "Yes, Don Aurelio."
+},
+{
+"id": "act1_m09_041_renzo",
+"character": "Renzo",
+"text": "Kilbride trucks behind us. They know what we're carrying."
+},
+{
+"id": "act1_m09_042_renzo",
+"character": "Renzo",
+"text": "The bridge is going up. Hold on to something."
+},
+{
+"id": "act1_m09_043_don_aurelio",
+"character": "Don Aurelio",
+"text": "Every dollar. In this weather. Fausto said you were steady. Fausto undersold you."
+},
+{
+"id": "act1_m10_044_teddy_silk",
+"character": "Teddy Silk",
+"text": "You're the mechanic? I pictured grease. Nice suit. Borrowed?"
+},
+{
+"id": "act1_m10_045_teddy_silk",
+"character": "Teddy Silk",
+"text": "The Kilbride boys are drinking my liquor and pinching my waitresses. Clear them out. The band does not stop. Not for a punch, not for a fire."
+},
+{
+"id": "act1_m10_046_kilbride_thug",
+"character": "Kilbride Thug",
+"text": "Look at this, lads. The Brancati sent us a choirboy."
+},
+{
+"id": "act1_m10_047_pearl",
+"character": "Pearl",
+"text": "Keep it away from the piano, sugar. That's a Steinway, and so am I."
+},
+{
+"id": "act1_m10_048_vivian",
+"character": "Vivian",
+"text": "Vivian Hale, Porto Vero Ledger. That was quite a waltz. Do you have a name, or should I make one up?"
+},
+{
+"id": "act1_m10_049_renzo",
+"character": "Renzo",
+"text": "Make one up. You'll be wrong either way."
+},
+{
+"id": "act1_m11_050_gino",
+"character": "Gino",
+"text": "Renzo! Renzo, the shop! They poured gas through the window!"
+},
+{
+"id": "act1_m11_051_renzo",
+"character": "Renzo",
+"text": "Where are you? Gino!"
+},
+{
+"id": "act1_m11_052_gino",
+"character": "Gino",
+"text": "Under the lift! My leg, I can't get out!"
+},
+{
+"id": "act1_m11_053_renzo",
+"character": "Renzo",
+"text": "I got you. Breathe through your sleeve. We're going."
+},
+{
+"id": "act1_m11_054_gino",
+"character": "Gino",
+"text": "The drums are gonna go! Move, move!"
+},
+{
+"id": "act1_m11_055_renzo",
+"character": "Renzo",
+"text": "Green Packard heading for Garment Mile. Not this time."
+},
+{
+"id": "act1_m11_056_gino",
+"character": "Gino",
+"text": "Pop's sign. Ren, they burned Pop's sign."
+},
+{
+"id": "act1_m12_057_fausto",
+"character": "Fausto",
+"text": "The deed to Valli Motors is in a Ferrante warehouse on Cooper Street, in a crate of olive oil. Ironic, no?"
+},
+{
+"id": "act1_m12_058_renzo",
+"character": "Renzo",
+"text": "I'm bringing it home."
+},
+{
+"id": "act1_m12_059_ferrante_soldier",
+"character": "Ferrante Soldier",
+"text": "Valli! You should've stayed in Korea!"
+},
+{
+"id": "act1_m12_060_renzo",
+"character": "Renzo",
+"text": "I hear that a lot."
+},
+{
+"id": "act1_m12_061_don_aurelio",
+"character": "Don Aurelio",
+"text": "On Christmas Eve, the son of Aldo Valli returns what was stolen. Sit with us, Renzo. From tonight, you're with us."
+},
+{
+"id": "act1_m12_062_renzo",
+"character": "Renzo",
+"text": "Thank you, Don Aurelio. For my father."
+},
+{
+"id": "act1_m12_063_rosa",
+"character": "Rosa",
+"text": "Merry Christmas, Renzo. Your father would be... I don't know what he'd be. Come inside, it's cold."
+},
+{
+"id": "bark_greet_000",
+"character": "ped_man_1",
+"text": "Evening."
+},
+{
+"id": "bark_greet_001",
+"character": "ped_man_2",
+"text": "Morning. Some weather, huh?"
+},
+{
+"id": "bark_greet_002",
+"character": "ped_man_3",
+"text": "How's it going, pal?"
+},
+{
+"id": "bark_greet_003",
+"character": "ped_woman_1",
+"text": "Afternoon, mister."
+},
+{
+"id": "bark_greet_004",
+"character": "ped_man_4",
+"text": "Hey, Valli! Good to see you home."
+},
+{
+"id": "bark_greet_005",
+"character": "ped_woman_2",
+"text": "Renzo Valli, is that you? Your mother must be over the moon."
+},
+{
+"id": "bark_greet_006",
+"character": "ped_oldman_1",
+"text": "Welcome back, son. Korea, wasn't it?"
+},
+{
+"id": "bark_greet_007",
+"character": "ped_oldwoman_1",
+"text": "Look at you. Rosa's boy, all grown up."
+},
+{
+"id": "bark_greet_008",
+"character": "ped_man_5",
+"text": "Nice hat. Where'd you get it?"
+},
+{
+"id": "bark_greet_009",
+"character": "ped_woman_3",
+"text": "Lovely day for it."
+},
+{
+"id": "bark_greet_010",
+"character": "ped_man_1",
+"text": "Go Pelicans."
+},
+{
+"id": "bark_greet_011",
+"character": "ped_greaser_1",
+"text": "Hey, Daddy-o. What's buzzin'?"
+},
+{
+"id": "bark_greet_012",
+"character": "ped_youngwoman_1",
+"text": "Hi there, handsome."
+},
+{
+"id": "bark_greet_013",
+"character": "ped_man_2",
+"text": "Say, you got the time?"
+},
+{
+"id": "bark_greet_014",
+"character": "ped_woman_4",
+"text": "Excuse me, which way to the tram?"
+},
+{
+"id": "bark_greet_015",
+"character": "ped_oldman_2",
+"text": "In my day, this street had horses."
+},
+{
+"id": "bark_greet_016",
+"character": "ped_man_3",
+"text": "Don't work too hard."
+},
+{
+"id": "bark_greet_017",
+"character": "ped_man_4",
+"text": "Keep your nose clean, friend."
+},
+{
+"id": "bark_greet_018",
+"character": "ped_woman_5",
+"text": "Give my best to your mother."
+},
+{
+"id": "bark_greet_019",
+"character": "ped_woman_1",
+"text": "Take it easy."
+},
+{
+"id": "bark_chatty_000",
+"character": "ped_man_5",
+"text": "Did you hear? The Pelicans traded their whole infield for a bus."
+},
+{
+"id": "bark_chatty_001",
+"character": "ped_woman_2",
+"text": "My sister got one of them television sets. Now nobody talks at dinner."
+},
+{
+"id": "bark_chatty_002",
+"character": "ped_man_1",
+"text": "Gas went up to twenty-nine cents. Highway robbery."
+},
+{
+"id": "bark_chatty_003",
+"character": "ped_woman_3",
+"text": "They say the new Buick's got power steering. Steering itself, can you imagine?"
+},
+{
+"id": "bark_chatty_004",
+"character": "ped_man_2",
+"text": "My cousin's on the docks. Says something's going on down there. Says nothing else."
+},
+{
+"id": "bark_chatty_005",
+"character": "ped_woman_4",
+"text": "I'm telling you, that Perry Como's a dreamboat."
+},
+{
+"id": "bark_chatty_006",
+"character": "ped_man_3",
+"text": "The council wants to put a highway through here. Over my dead body."
+},
+{
+"id": "bark_chatty_007",
+"character": "ped_oldwoman_2",
+"text": "Sixty years I've lived on this block. Sixty years and they still can't fix that hydrant."
+},
+{
+"id": "bark_chatty_008",
+"character": "ped_man_4",
+"text": "My wife wants a dishwasher. I told her, honey, you married one."
+},
+{
+"id": "bark_chatty_009",
+"character": "ped_woman_5",
+"text": "I made a Jell-O salad for the church supper. Lime. With little marshmallows."
+},
+{
+"id": "bark_chatty_010",
+"character": "ped_man_5",
+"text": "You see the fight last night? Bum went down in the third. Bought and paid for."
+},
+{
+"id": "bark_chatty_011",
+"character": "ped_greaser_2",
+"text": "I'm saving up for a Comet. Chrome everywhere. You'll see me coming a mile off."
+},
+{
+"id": "bark_chatty_012",
+"character": "ped_woman_1",
+"text": "The butcher shorted me again. I'm counting the meatballs from now on."
+},
+{
+"id": "bark_chatty_013",
+"character": "ped_oldman_1",
+"text": "Coffee was a nickel when I came over. A nickel!"
+},
+{
+"id": "bark_chatty_014",
+"character": "ped_man_1",
+"text": "Feds were at the courthouse again. Suits and sunglasses, in October."
+},
+{
+"id": "bark_chatty_015",
+"character": "ped_woman_2",
+"text": "Did you see the new picture at the Rialto? I cried through the whole newsreel."
+},
+{
+"id": "bark_chatty_016",
+"character": "ped_man_2",
+"text": "Radio says rain. Radio always says rain."
+},
+{
+"id": "bark_chatty_017",
+"character": "ped_man_3",
+"text": "The boss says I'll get a raise. Next year. He's said that four years running."
+},
+{
+"id": "bark_chatty_018",
+"character": "ped_woman_3",
+"text": "Carmela's getting married. To the dentist! She's set for life."
+},
+{
+"id": "bark_chatty_019",
+"character": "ped_oldman_2",
+"text": "These kids and their rock and roll. Sounds like a cat in a mixer."
+},
+{
+"id": "bark_weather_000",
+"character": "ped_man_4",
+"text": "Brr. Cold enough to freeze the harbor."
+},
+{
+"id": "bark_weather_001",
+"character": "ped_woman_4",
+"text": "Rain again. Figures."
+},
+{
+"id": "bark_weather_002",
+"character": "ped_man_5",
+"text": "Lousy weather for a walk."
+},
+{
+"id": "bark_weather_003",
+"character": "ped_woman_5",
+"text": "My hair! I just had it set!"
+},
+{
+"id": "bark_weather_004",
+"character": "ped_oldman_1",
+"text": "My knee said rain this morning. My knee's never wrong."
+},
+{
+"id": "bark_weather_005",
+"character": "ped_man_1",
+"text": "Get under the awning, you'll catch your death."
+},
+{
+"id": "bark_weather_006",
+"character": "ped_woman_1",
+"text": "Oh, look, it's snowing. Isn't it pretty?"
+},
+{
+"id": "bark_weather_007",
+"character": "ped_man_2",
+"text": "Wind off the water'll cut you in half."
+},
+{
+"id": "bark_weather_008",
+"character": "ped_woman_2",
+"text": "Somebody turn off the sky."
+},
+{
+"id": "bark_weather_009",
+"character": "ped_greaser_1",
+"text": "Who ordered the flood?"
+},
+{
+"id": "bark_weather_010",
+"character": "ped_woman_3",
+"text": "I forgot my umbrella again, of course."
+},
+{
+"id": "bark_weather_011",
+"character": "ped_man_3",
+"text": "Fog's so thick you could slice it."
+},
+{
+"id": "bark_weather_012",
+"character": "ped_man_4",
+"text": "Finally, some sun."
+},
+{
+"id": "bark_weather_013",
+"character": "ped_oldwoman_1",
+"text": "Wear a scarf. Everybody wear a scarf."
+},
+{
+"id": "bark_weather_014",
+"character": "ped_man_5",
+"text": "Roads are slick tonight. Watch yourself."
+},
+{
+"id": "bark_funny_000",
+"character": "ped_man_1",
+"text": "I'm not lost. I'm exploring."
+},
+{
+"id": "bark_funny_001",
+"character": "ped_woman_4",
+"text": "If my husband asks, I was at church."
+},
+{
+"id": "bark_funny_002",
+"character": "ped_man_2",
+"text": "I've been married twenty years. Feels like twenty minutes. Underwater."
+},
+{
+"id": "bark_funny_003",
+"character": "ped_oldman_2",
+"text": "I'm not old. I'm vintage."
+},
+{
+"id": "bark_funny_004",
+"character": "ped_man_3",
+"text": "My doctor told me to quit smoking. So I quit the doctor."
+},
+{
+"id": "bark_funny_005",
+"character": "ped_woman_5",
+"text": "My mother-in-law is visiting. I'm taking the long way home. Through Ohio."
+},
+{
+"id": "bark_funny_006",
+"character": "ped_man_4",
+"text": "I bet on a horse called Sure Thing. It's still running."
+},
+{
+"id": "bark_funny_007",
+"character": "ped_greaser_2",
+"text": "I combed my hair for forty minutes, and the wind did this."
+},
+{
+"id": "bark_funny_008",
+"character": "ped_man_5",
+"text": "The diet starts Monday. Which Monday, I couldn't tell you."
+},
+{
+"id": "bark_funny_009",
+"character": "ped_woman_1",
+"text": "I told him I wanted diamonds. He got me a deck of cards."
+},
+{
+"id": "bark_funny_010",
+"character": "ped_man_1",
+"text": "Spaghetti on a Tuesday? What am I, a king?"
+},
+{
+"id": "bark_funny_011",
+"character": "ped_oldman_1",
+"text": "I fought in the first war. The second one I just complained about."
+},
+{
+"id": "bark_funny_012",
+"character": "ped_man_2",
+"text": "My car only stalls when somebody's watching."
+},
+{
+"id": "bark_funny_013",
+"character": "ped_woman_2",
+"text": "I'm on my third husband. This one can cook, so I'm keeping him."
+},
+{
+"id": "bark_funny_014",
+"character": "ped_man_3",
+"text": "They say money talks. Mine just says goodbye."
+},
+{
+"id": "bark_funny_015",
+"character": "ped_woman_3",
+"text": "Is it lunchtime? It feels like lunchtime."
+},
+{
+"id": "bark_funny_016",
+"character": "ped_man_4",
+"text": "My boss called me a genius. Sarcastically. But still."
+},
+{
+"id": "bark_funny_017",
+"character": "ped_woman_4",
+"text": "I'm not gossiping. I'm sharing concerns."
+},
+{
+"id": "bark_funny_018",
+"character": "ped_greaser_1",
+"text": "I'd ask her to the dance, but she's got a brother. A big brother."
+},
+{
+"id": "bark_funny_019",
+"character": "ped_man_5",
+"text": "I could've been a contender. In bowling."
+},
+{
+"id": "bark_funny_020",
+"character": "ped_oldman_2",
+"text": "Sixty-two years old and I still can't fold a road map."
+},
+{
+"id": "bark_funny_021",
+"character": "ped_woman_5",
+"text": "I bought a girdle. Now I can't breathe, but I look marvelous."
+},
+{
+"id": "bark_funny_022",
+"character": "ped_man_1",
+"text": "My kid wants to be a cowboy. In this town. On a bicycle."
+},
+{
+"id": "bark_funny_023",
+"character": "ped_man_2",
+"text": "I'm not cheap. I'm financially careful."
+},
+{
+"id": "bark_funny_024",
+"character": "ped_woman_1",
+"text": "Lord, give me patience. And a cigarette."
+},
+{
+"id": "bark_funny_025",
+"character": "ped_man_3",
+"text": "I left the house to get milk. That was Thursday."
+},
+{
+"id": "bark_funny_026",
+"character": "ped_oldman_1",
+"text": "Nobody fixes anything anymore. They just throw it out and buy a new one."
+},
+{
+"id": "bark_funny_027",
+"character": "ped_youngwoman_2",
+"text": "If he doesn't call by Friday, I'm dating his cousin."
+},
+{
+"id": "bark_funny_028",
+"character": "ped_man_4",
+"text": "I'm a simple man. Meatball, ballgame, nap."
+},
+{
+"id": "bark_funny_029",
+"character": "ped_man_5",
+"text": "Whoever invented Mondays should be arrested."
+},
+{
+"id": "bark_funny_030",
+"character": "ped_man_1",
+"text": "I asked for a raise. They gave me a bigger desk."
+},
+{
+"id": "bark_funny_031",
+"character": "ped_woman_2",
+"text": "The baker winked at me. I got an extra cannoli. That's love."
+},
+{
+"id": "bark_funny_032",
+"character": "ped_man_2",
+"text": "I tried the new frozen dinner. Tasted like the box."
+},
+{
+"id": "bark_funny_033",
+"character": "ped_oldman_2",
+"text": "Back home, we had one radio for the whole village. And we liked it."
+},
+{
+"id": "bark_funny_034",
+"character": "ped_man_3",
+"text": "Every time I wash the car, it rains. You're welcome."
+},
+{
+"id": "bark_rude_000",
+"character": "ped_man_4",
+"text": "Watch where you're going, pal!"
+},
+{
+"id": "bark_rude_001",
+"character": "ped_man_5",
+"text": "Beat it, mac."
+},
+{
+"id": "bark_rude_002",
+"character": "ped_woman_3",
+"text": "Do you mind?"
+},
+{
+"id": "bark_rude_003",
+"character": "ped_man_1",
+"text": "Who raised you, wolves?"
+},
+{
+"id": "bark_rude_004",
+"character": "ped_greaser_2",
+"text": "Go fly a kite, square."
+},
+{
+"id": "bark_rude_005",
+"character": "ped_man_2",
+"text": "Hey, big shot, the sidewalk ain't yours."
+},
+{
+"id": "bark_rude_006",
+"character": "ped_woman_4",
+"text": "Some people have no manners at all."
+},
+{
+"id": "bark_rude_007",
+"character": "ped_man_3",
+"text": "Get lost."
+},
+{
+"id": "bark_rude_008",
+"character": "ped_man_4",
+"text": "Scram, will ya?"
+},
+{
+"id": "bark_rude_009",
+"character": "ped_greaser_1",
+"text": "Make like a tree and leave."
+},
+{
+"id": "bark_rude_010",
+"character": "ped_woman_5",
+"text": "Well, I never!"
+},
+{
+"id": "bark_rude_011",
+"character": "ped_man_5",
+"text": "What are you looking at?"
+},
+{
+"id": "bark_rude_012",
+"character": "ped_man_1",
+"text": "Mind your own business."
+},
+{
+"id": "bark_rude_013",
+"character": "ped_oldman_1",
+"text": "Kids today. No respect."
+},
+{
+"id": "bark_rude_014",
+"character": "ped_woman_1",
+"text": "Honestly. Animals."
+},
+{
+"id": "bark_rude_015",
+"character": "ped_man_2",
+"text": "Take a picture, it'll last longer."
+},
+{
+"id": "bark_rude_016",
+"character": "ped_greaser_2",
+"text": "Drop dead, Daddy-o."
+},
+{
+"id": "bark_rude_017",
+"character": "ped_man_3",
+"text": "Nuts to you."
+},
+{
+"id": "bark_rude_018",
+"character": "ped_man_4",
+"text": "Keep walking, wise guy."
+},
+{
+"id": "bark_rude_019",
+"character": "ped_woman_2",
+"text": "Hands to yourself, buster!"
+},
+{
+"id": "bark_rude_020",
+"character": "ped_man_5",
+"text": "You got a problem? 'Cause I got two fists."
+},
+{
+"id": "bark_rude_021",
+"character": "ped_oldwoman_2",
+"text": "Shameless. Simply shameless."
+},
+{
+"id": "bark_rude_022",
+"character": "ped_man_1",
+"text": "Learn to drive, you bum!"
+},
+{
+"id": "bark_rude_023",
+"character": "ped_woman_3",
+"text": "Get a move on, we haven't got all day."
+},
+{
+"id": "bark_rude_024",
+"character": "ped_man_2",
+"text": "Go back to the motor pool, soldier."
+},
+{
+"id": "bark_rude_025",
+"character": "ped_greaser_1",
+"text": "Nice suit. Did it come with a parachute?"
+},
+{
+"id": "bark_rude_026",
+"character": "ped_man_3",
+"text": "You smell like a fish market."
+},
+{
+"id": "bark_rude_027",
+"character": "ped_woman_4",
+"text": "Don't you dare touch my groceries."
+},
+{
+"id": "bark_rude_028",
+"character": "ped_man_4",
+"text": "Go peddle it somewhere else."
+},
+{
+"id": "bark_rude_029",
+"character": "ped_man_5",
+"text": "Clear off, I'm busy."
+},
+{
+"id": "bark_rude_030",
+"character": "ped_youngwoman_1",
+"text": "In your dreams, buddy."
+},
+{
+"id": "bark_rude_031",
+"character": "ped_man_1",
+"text": "Hey, knucklehead! Eyes front!"
+},
+{
+"id": "bark_rude_032",
+"character": "ped_oldman_2",
+"text": "Get off my stoop."
+},
+{
+"id": "bark_rude_033",
+"character": "ped_man_2",
+"text": "Some nerve on this guy."
+},
+{
+"id": "bark_rude_034",
+"character": "ped_woman_5",
+"text": "Is your mother proud of you? Because she shouldn't be."
+},
+{
+"id": "bark_sweet_000",
+"character": "ped_woman_1",
+"text": "You look like you could use a smile. Here's one."
+},
+{
+"id": "bark_sweet_001",
+"character": "ped_oldwoman_1",
+"text": "Eat something, you're skin and bones."
+},
+{
+"id": "bark_sweet_002",
+"character": "ped_man_3",
+"text": "Thanks for your service, soldier."
+},
+{
+"id": "bark_sweet_003",
+"character": "ped_woman_2",
+"text": "Have a blessed day, dear."
+},
+{
+"id": "bark_sweet_004",
+"character": "ped_oldman_1",
+"text": "Your father was a good man. The best."
+},
+{
+"id": "bark_sweet_005",
+"character": "ped_woman_3",
+"text": "Oh, what a gentleman."
+},
+{
+"id": "bark_sweet_006",
+"character": "ped_man_4",
+"text": "Hey, God bless."
+},
+{
+"id": "bark_sweet_007",
+"character": "ped_youngwoman_2",
+"text": "You've got kind eyes, mister."
+},
+{
+"id": "bark_sweet_008",
+"character": "ped_oldwoman_2",
+"text": "Come by the house Sunday, I'm making gnocchi."
+},
+{
+"id": "bark_sweet_009",
+"character": "ped_man_5",
+"text": "Anything you need, Valli, you just ask."
+},
+{
+"id": "bark_sweet_010",
+"character": "ped_woman_4",
+"text": "Mind the puddle, sweetheart."
+},
+{
+"id": "bark_sweet_011",
+"character": "ped_oldman_2",
+"text": "Good to have you home, son. Really good."
+},
+{
+"id": "bark_sweet_012",
+"character": "ped_woman_5",
+"text": "I'll light a candle for your papa."
+},
+{
+"id": "bark_sweet_013",
+"character": "ped_man_1",
+"text": "Here, take my paper, I'm done with it."
+},
+{
+"id": "bark_sweet_014",
+"character": "ped_man_2",
+"text": "Stay warm out there."
+},
+{
+"id": "bark_sweet_015",
+"character": "ped_oldwoman_1",
+"text": "Such a handsome boy. Are you seeing anybody?"
+},
+{
+"id": "bark_sweet_016",
+"character": "ped_woman_1",
+"text": "The kids on this block all look up to you, you know."
+},
+{
+"id": "bark_sweet_017",
+"character": "ped_man_3",
+"text": "Drinks are on me next time, Renzo."
+},
+{
+"id": "bark_sweet_018",
+"character": "ped_oldman_1",
+"text": "You fixed my truck for nothing back in forty-nine. I remember."
+},
+{
+"id": "bark_sweet_019",
+"character": "ped_youngwoman_1",
+"text": "Thanks, mister. You're a peach."
+},
+{
+"id": "bark_sweet_020",
+"character": "ped_woman_2",
+"text": "Your mother's bread is the best in Porto Vero, and that's the truth."
+},
+{
+"id": "bark_sweet_021",
+"character": "ped_woman_3",
+"text": "Take care of yourself."
+},
+{
+"id": "bark_sweet_022",
+"character": "ped_man_4",
+"text": "Hold the door? Thanks, friend."
+},
+{
+"id": "bark_sweet_023",
+"character": "ped_oldwoman_2",
+"text": "Wear a hat, it's cold."
+},
+{
+"id": "bark_sweet_024",
+"character": "ped_woman_4",
+"text": "You're a good egg, Renzo Valli."
+},
+{
+"id": "bark_creepy_000",
+"character": "ped_man_5",
+"text": "I know what you did. Everybody knows."
+},
+{
+"id": "bark_creepy_001",
+"character": "ped_oldman_2",
+"text": "The harbor gives back what you put in it. Sooner or later."
+},
+{
+"id": "bark_creepy_002",
+"character": "ped_man_1",
+"text": "Nice night for a disappearance."
+},
+{
+"id": "bark_creepy_003",
+"character": "ped_woman_5",
+"text": "I see you. Every night. Walking by."
+},
+{
+"id": "bark_creepy_004",
+"character": "ped_man_2",
+"text": "Your father had that same walk. Right up to the end."
+},
+{
+"id": "bark_creepy_005",
+"character": "ped_oldman_1",
+"text": "The rain washes the streets, son. Not the people."
+},
+{
+"id": "bark_creepy_006",
+"character": "ped_man_3",
+"text": "You ever wonder who's sleeping in your bed while you're out?"
+},
+{
+"id": "bark_creepy_007",
+"character": "ped_woman_1",
+"text": "Psst. Somebody's been asking about you."
+},
+{
+"id": "bark_creepy_008",
+"character": "ped_man_4",
+"text": "I've got a shovel in my trunk. Just saying."
+},
+{
+"id": "bark_creepy_009",
+"character": "ped_man_5",
+"text": "Lovely shoes. Be a shame if they got wet."
+},
+{
+"id": "bark_creepy_010",
+"character": "ped_oldwoman_1",
+"text": "The saints are watching. Some of them don't like what they see."
+},
+{
+"id": "bark_creepy_011",
+"character": "ped_man_1",
+"text": "Don't go down Cooper Street tonight. Trust me."
+},
+{
+"id": "bark_creepy_012",
+"character": "ped_man_2",
+"text": "Heh. Heh heh. You'll see."
+},
+{
+"id": "bark_creepy_013",
+"character": "ped_woman_2",
+"text": "My husband went out for cigarettes in nineteen forty-eight."
+},
+{
+"id": "bark_creepy_014",
+"character": "ped_man_3",
+"text": "I count the windows on this street. One of them is new."
+},
+{
+"id": "bark_creepy_015",
+"character": "ped_oldman_2",
+"text": "Men in good coats. Always the men in good coats."
+},
+{
+"id": "bark_creepy_016",
+"character": "ped_man_4",
+"text": "Funny thing about fires. They always start at night."
+},
+{
+"id": "bark_creepy_017",
+"character": "ped_woman_3",
+"text": "Do you hear the bells? Nobody's ringing them."
+},
+{
+"id": "bark_creepy_018",
+"character": "ped_man_5",
+"text": "I'd stay out of the water if I were you."
+},
+{
+"id": "bark_creepy_019",
+"character": "ped_man_1",
+"text": "Smile. Somebody's taking your picture."
+},
+{
+"id": "bark_bump_000",
+"character": "ped_man_2",
+"text": "Hey!"
+},
+{
+"id": "bark_bump_001",
+"character": "ped_man_3",
+"text": "Oof! Watch it!"
+},
+{
+"id": "bark_bump_002",
+"character": "ped_woman_4",
+"text": "Oh! Excuse you!"
+},
+{
+"id": "bark_bump_003",
+"character": "ped_man_4",
+"text": "Easy, pal!"
+},
+{
+"id": "bark_bump_004",
+"character": "ped_woman_5",
+"text": "Watch it, mister!"
+},
+{
+"id": "bark_bump_005",
+"character": "ped_man_5",
+"text": "Whoa, whoa!"
+},
+{
+"id": "bark_bump_006",
+"character": "ped_oldman_1",
+"text": "My hip! Careful!"
+},
+{
+"id": "bark_bump_007",
+"character": "ped_oldwoman_2",
+"text": "Young man!"
+},
+{
+"id": "bark_bump_008",
+"character": "ped_greaser_2",
+"text": "Hey, cool it!"
+},
+{
+"id": "bark_bump_009",
+"character": "ped_youngwoman_2",
+"text": "Ow! Some gentleman you are."
+},
+{
+"id": "bark_bump_010",
+"character": "ped_man_1",
+"text": "Look where you're walking!"
+},
+{
+"id": "bark_bump_011",
+"character": "ped_woman_1",
+"text": "My hat!"
+},
+{
+"id": "bark_bump_012",
+"character": "ped_man_2",
+"text": "What's the big idea?"
+},
+{
+"id": "bark_bump_013",
+"character": "ped_man_3",
+"text": "You blind or something?"
+},
+{
+"id": "bark_bump_014",
+"character": "ped_woman_2",
+"text": "Honestly, the nerve!"
+},
+{
+"id": "bark_bump_015",
+"character": "ped_man_4",
+"text": "Pardon me. Not."
+},
+{
+"id": "bark_bump_016",
+"character": "ped_man_5",
+"text": "Hey, I'm walking here!"
+},
+{
+"id": "bark_bump_017",
+"character": "ped_woman_3",
+"text": "Ooh! You stepped on my foot!"
+},
+{
+"id": "bark_bump_018",
+"character": "ped_man_1",
+"text": "Do that again and see what happens."
+},
+{
+"id": "bark_bump_019",
+"character": "ped_greaser_1",
+"text": "Back off, man."
+},
+{
+"id": "bark_bump_020",
+"character": "ped_man_2",
+"text": "Sorry! Oh, it's you."
+},
+{
+"id": "bark_bump_021",
+"character": "ped_man_3",
+"text": "Excuse me, coming through."
+},
+{
+"id": "bark_bump_022",
+"character": "ped_woman_4",
+"text": "Mind the stockings!"
+},
+{
+"id": "bark_bump_023",
+"character": "ped_man_4",
+"text": "You spilled my coffee! That was my good coffee!"
+},
+{
+"id": "bark_bump_024",
+"character": "ped_oldman_2",
+"text": "Watch it, I'm old, not furniture."
+},
+{
+"id": "bark_bump_025",
+"character": "ped_man_5",
+"text": "Hey, soldier boy, this ain't a parade ground."
+},
+{
+"id": "bark_bump_026",
+"character": "ped_woman_5",
+"text": "Ah! Don't push!"
+},
+{
+"id": "bark_bump_027",
+"character": "ped_man_1",
+"text": "Ow! My bad shoulder!"
+},
+{
+"id": "bark_bump_028",
+"character": "ped_youngwoman_1",
+"text": "Hey, slow down, Romeo."
+},
+{
+"id": "bark_bump_029",
+"character": "ped_man_2",
+"text": "Sorry, pal. My fault."
+},
+{
+"id": "bark_bump_030",
+"character": "ped_woman_1",
+"text": "Oh! I didn't see you there."
+},
+{
+"id": "bark_bump_031",
+"character": "ped_man_3",
+"text": "You lookin' for a fight?"
+},
+{
+"id": "bark_bump_032",
+"character": "ped_man_4",
+"text": "Hands off the merchandise, buddy."
+},
+{
+"id": "bark_bump_033",
+"character": "ped_oldwoman_1",
+"text": "Oh, my groceries!"
+},
+{
+"id": "bark_bump_034",
+"character": "ped_man_5",
+"text": "Excuse me, did you lose something? Your manners?"
+},
+{
+"id": "bark_bump_035",
+"character": "ped_greaser_2",
+"text": "Hey, watch the threads!"
+},
+{
+"id": "bark_bump_036",
+"character": "ped_man_1",
+"text": "Careful, careful!"
+},
+{
+"id": "bark_bump_037",
+"character": "ped_woman_2",
+"text": "Goodness!"
+},
+{
+"id": "bark_bump_038",
+"character": "ped_man_2",
+"text": "You got a license for those elbows?"
+},
+{
+"id": "bark_bump_039",
+"character": "ped_man_3",
+"text": "Ow!"
+},
+{
+"id": "bark_traffic_000",
+"character": "ped_man_4",
+"text": "Hey! Slow down, you maniac!"
+},
+{
+"id": "bark_traffic_001",
+"character": "ped_woman_3",
+"text": "He almost hit me!"
+},
+{
+"id": "bark_traffic_002",
+"character": "ped_man_5",
+"text": "Learn to drive!"
+},
+{
+"id": "bark_traffic_003",
+"character": "ped_man_1",
+"text": "Watch the road, will ya?"
+},
+{
+"id": "bark_traffic_004",
+"character": "ped_woman_4",
+"text": "Somebody get his plate number!"
+},
+{
+"id": "bark_traffic_005",
+"character": "ped_man_2",
+"text": "That's a sidewalk, not a speedway!"
+},
+{
+"id": "bark_traffic_006",
+"character": "ped_oldman_1",
+"text": "In my day we had horses. Horses had sense."
+},
+{
+"id": "bark_traffic_007",
+"character": "ped_man_3",
+"text": "Whoa, nice wheels. Terrible driver."
+},
+{
+"id": "bark_traffic_008",
+"character": "ped_woman_5",
+"text": "There are children on this street!"
+},
+{
+"id": "bark_traffic_009",
+"character": "ped_man_4",
+"text": "Call a cop! Hit and run!"
+},
+{
+"id": "bark_traffic_010",
+"character": "ped_man_5",
+"text": "Is everybody all right?"
+},
+{
+"id": "bark_traffic_011",
+"character": "ped_woman_1",
+"text": "Oh my God, the car's on fire!"
+},
+{
+"id": "bark_traffic_012",
+"character": "ped_man_1",
+"text": "Get back! It's gonna blow!"
+},
+{
+"id": "bark_traffic_013",
+"character": "ped_greaser_1",
+"text": "Wow, did you see that crash?"
+},
+{
+"id": "bark_traffic_014",
+"character": "ped_man_2",
+"text": "My car! That's my car!"
+},
+{
+"id": "bark_traffic_015",
+"character": "ped_woman_2",
+"text": "Somebody call an ambulance!"
+},
+{
+"id": "bark_traffic_016",
+"character": "ped_man_3",
+"text": "You just took my fender off, you bum!"
+},
+{
+"id": "bark_traffic_017",
+"character": "ped_man_4",
+"text": "Green means go, pal, not fly."
+},
+{
+"id": "bark_traffic_018",
+"character": "ped_greaser_2",
+"text": "Drag race! Drag race!"
+},
+{
+"id": "bark_traffic_019",
+"character": "ped_oldwoman_2",
+"text": "Lord have mercy, these drivers."
+},
+{
+"id": "bark_panic_000",
+"character": "ped_man_5",
+"text": "Gun! He's got a gun!"
+},
+{
+"id": "bark_panic_001",
+"character": "ped_woman_3",
+"text": "Help! Somebody help!"
+},
+{
+"id": "bark_panic_002",
+"character": "ped_man_1",
+"text": "Everybody down!"
+},
+{
+"id": "bark_panic_003",
+"character": "ped_woman_4",
+"text": "Run! Run!"
+},
+{
+"id": "bark_panic_004",
+"character": "ped_man_2",
+"text": "Call the police!"
+},
+{
+"id": "bark_panic_005",
+"character": "ped_woman_5",
+"text": "Oh my God, oh my God!"
+},
+{
+"id": "bark_panic_006",
+"character": "ped_man_3",
+"text": "Get inside! Get inside!"
+},
+{
+"id": "bark_panic_007",
+"character": "ped_oldman_2",
+"text": "Holy Mother of God!"
+},
+{
+"id": "bark_panic_008",
+"character": "ped_woman_1",
+"text": "Don't shoot! Please!"
+},
+{
+"id": "bark_panic_009",
+"character": "ped_man_4",
+"text": "Somebody's shooting!"
+},
+{
+"id": "bark_panic_010",
+"character": "ped_greaser_1",
+"text": "I'm outta here!"
+},
+{
+"id": "bark_panic_011",
+"character": "ped_woman_2",
+"text": "My baby's in the car!"
+},
+{
+"id": "bark_panic_012",
+"character": "ped_man_5",
+"text": "Hit the deck!"
+},
+{
+"id": "bark_panic_013",
+"character": "ped_oldwoman_1",
+"text": "Saints preserve us!"
+},
+{
+"id": "bark_panic_014",
+"character": "ped_man_1",
+"text": "Is it the Ferrantes? It's the Ferrantes!"
+},
+{
+"id": "bark_panic_015",
+"character": "ped_woman_3",
+"text": "I didn't see anything! I swear!"
+},
+{
+"id": "bark_panic_016",
+"character": "ped_man_2",
+"text": "Get away from the window!"
+},
+{
+"id": "bark_panic_017",
+"character": "ped_man_3",
+"text": "Help!"
+},
+{
+"id": "bark_panic_018",
+"character": "ped_man_4",
+"text": "Somebody find a cop!"
+},
+{
+"id": "bark_panic_019",
+"character": "ped_woman_4",
+"text": "Not again, not on this street!"
+},
+{
+"id": "bark_fight_000",
+"character": "ped_man_5",
+"text": "Fight! Fight!"
+},
+{
+"id": "bark_fight_001",
+"character": "ped_greaser_2",
+"text": "Hit him! Hit him!"
+},
+{
+"id": "bark_fight_002",
+"character": "ped_man_1",
+"text": "Five bucks on the soldier!"
+},
+{
+"id": "bark_fight_003",
+"character": "ped_woman_5",
+"text": "Stop it! Stop it, both of you!"
+},
+{
+"id": "bark_fight_004",
+"character": "ped_man_2",
+"text": "Go on, give it to him!"
+},
+{
+"id": "bark_fight_005",
+"character": "ped_oldman_1",
+"text": "Break it up, you hooligans!"
+},
+{
+"id": "bark_fight_006",
+"character": "ped_man_3",
+"text": "Ooh, right in the kisser!"
+},
+{
+"id": "bark_fight_007",
+"character": "ped_greaser_1",
+"text": "He's out cold!"
+},
+{
+"id": "bark_fight_008",
+"character": "ped_woman_1",
+"text": "Somebody stop them!"
+},
+{
+"id": "bark_fight_009",
+"character": "ped_man_4",
+"text": "Keep your guard up, kid!"
+},
+{
+"id": "bark_fight_010",
+"character": "ped_man_5",
+"text": "That's gonna leave a mark."
+},
+{
+"id": "bark_fight_011",
+"character": "ped_youngwoman_2",
+"text": "Get him, Renzo!"
+},
+{
+"id": "bark_fight_012",
+"character": "ped_man_1",
+"text": "Ten says he doesn't get up."
+},
+{
+"id": "bark_fight_013",
+"character": "ped_woman_2",
+"text": "Not in front of the bakery!"
+},
+{
+"id": "bark_fight_014",
+"character": "ped_man_2",
+"text": "Atta boy!"
+},
+{
+"id": "bark_addict_000",
+"character": "addict_1",
+"text": "Hey, mister. Mister. Got a dime? Just a dime."
+},
+{
+"id": "bark_addict_001",
+"character": "addict_2",
+"text": "Please, I just need a little, I'm good for it, I swear."
+},
+{
+"id": "bark_addict_002",
+"character": "addict_1",
+"text": "You know where a guy can get fixed up around here?"
+},
+{
+"id": "bark_addict_003",
+"character": "addict_2",
+"text": "Spare some change for a sick man? I'm real sick."
+},
+{
+"id": "bark_addict_004",
+"character": "addict_1",
+"text": "Don't look at me like that. I used to be somebody."
+},
+{
+"id": "bark_addict_005",
+"character": "addict_2",
+"text": "Two bits. Two bits and I'll go away."
+},
+{
+"id": "bark_addict_006",
+"character": "addict_1",
+"text": "Cold. So cold. Got a coat? Got a dollar?"
+},
+{
+"id": "bark_addict_007",
+"character": "addict_2",
+"text": "Ferrante's man said Tuesday. It's Thursday. Where is he?"
+},
+{
+"id": "bark_addict_008",
+"character": "addict_1",
+"text": "I'll wash your car. I'll wash anything. Just a quarter."
+},
+{
+"id": "bark_addict_009",
+"character": "addict_2",
+"text": "Hey, hey, buddy, I'll tell you a secret for a buck. A good one."
+},
+{
+"id": "bark_addict_010",
+"character": "addict_1",
+"text": "My hands won't stop shaking. Help me out, huh?"
+},
+{
+"id": "bark_addict_011",
+"character": "addict_2",
+"text": "I got a watch. It's a real watch. Five bucks."
+},
+{
+"id": "bark_addict_012",
+"character": "addict_1",
+"text": "Just tonight. I'll quit tomorrow, honest."
+},
+{
+"id": "bark_addict_013",
+"character": "addict_2",
+"text": "Mister, please. I got a kid."
+},
+{
+"id": "bark_addict_014",
+"character": "addict_1",
+"text": "They took my shoes. Can you believe that? My shoes."
+},
+{
+"id": "bark_addict_015",
+"character": "addict_2",
+"text": "Gimme a nickel, I'll call my ma. I'll call her, swear to God."
+},
+{
+"id": "bark_addict_016",
+"character": "addict_1",
+"text": "Don't tell the priest you saw me."
+},
+{
+"id": "bark_addict_017",
+"character": "addict_2",
+"text": "You got a light? You got a dollar? You got anything?"
+},
+{
+"id": "bark_addict_018",
+"character": "addict_1",
+"text": "Mercy, mister. A little mercy."
+},
+{
+"id": "bark_addict_019",
+"character": "addict_2",
+"text": "Somebody's following me. Are you following me?"
+},
+{
+"id": "bark_drunk_000",
+"character": "drunk_1",
+"text": "Hey... hey, you. You're my best friend. Who are you?"
+},
+{
+"id": "bark_drunk_001",
+"character": "drunk_2",
+"text": "I'm not drunk. The street's moving."
+},
+{
+"id": "bark_drunk_002",
+"character": "drunk_1",
+"text": "Ohhh, Marie... Marieee..."
+},
+{
+"id": "bark_drunk_003",
+"character": "drunk_2",
+"text": "One more round! For everybody! On him!"
+},
+{
+"id": "bark_drunk_004",
+"character": "drunk_1",
+"text": "Which one of these is my house?"
+},
+{
+"id": "bark_drunk_005",
+"character": "drunk_2",
+"text": "I love this city. I love it. Hate the hills."
+},
+{
+"id": "bark_drunk_006",
+"character": "drunk_1",
+"text": "Officer, I can explain. No I can't."
+},
+{
+"id": "bark_drunk_007",
+"character": "drunk_2",
+"text": "Who moved the lamppost?"
+},
+{
+"id": "bark_drunk_008",
+"character": "drunk_1",
+"text": "My wife's gonna kill me. Good. I'm tired."
+},
+{
+"id": "bark_drunk_009",
+"character": "drunk_2",
+"text": "I could lick any man in this town. Not you. Somebody else."
+},
+{
+"id": "bark_drunk_010",
+"character": "drunk_1",
+"text": "Shh. Shh. The moon's listening."
+},
+{
+"id": "bark_drunk_011",
+"character": "drunk_2",
+"text": "Taxi! Taxi! That's a mailbox."
+},
+{
+"id": "bark_drunk_012",
+"character": "drunk_1",
+"text": "I'm gonna sing. Nobody stop me."
+},
+{
+"id": "bark_drunk_013",
+"character": "drunk_2",
+"text": "Pal, lend me a fin, I'll pay you back in nineteen sixty."
+},
+{
+"id": "bark_drunk_014",
+"character": "drunk_1",
+"text": "I been to Korea too. In a movie."
+},
+{
+"id": "bark_cop_000",
+"character": "cop_1",
+"text": "Hey! Stop right there!"
+},
+{
+"id": "bark_cop_001",
+"character": "cop_2",
+"text": "Police! Hands where I can see 'em!"
+},
+{
+"id": "bark_cop_002",
+"character": "cop_3",
+"text": "Freeze!"
+},
+{
+"id": "bark_cop_003",
+"character": "cop_1",
+"text": "Don't make me chase you, I just ate!"
+},
+{
+"id": "bark_cop_004",
+"character": "cop_2",
+"text": "You're under arrest!"
+},
+{
+"id": "bark_cop_005",
+"character": "cop_3",
+"text": "Drop the gun! Drop it!"
+},
+{
+"id": "bark_cop_006",
+"character": "cop_1",
+"text": "Get down on the ground! Now!"
+},
+{
+"id": "bark_cop_007",
+"character": "cop_2",
+"text": "Pull over! Pull over!"
+},
+{
+"id": "bark_cop_008",
+"character": "cop_3",
+"text": "Stop in the name of the law!"
+},
+{
+"id": "bark_cop_009",
+"character": "cop_1",
+"text": "All units, suspect heading east on Harbor Road!"
+},
+{
+"id": "bark_cop_010",
+"character": "cop_2",
+"text": "I need backup on Via Lucella!"
+},
+{
+"id": "bark_cop_011",
+"character": "cop_3",
+"text": "Get back, folks, police business."
+},
+{
+"id": "bark_cop_012",
+"character": "cop_1",
+"text": "Move along. Nothing to see here."
+},
+{
+"id": "bark_cop_013",
+"character": "cop_2",
+"text": "Hey you, out of the car!"
+},
+{
+"id": "bark_cop_014",
+"character": "cop_3",
+"text": "You're coming downtown, wise guy."
+},
+{
+"id": "bark_cop_015",
+"character": "cop_1",
+"text": "He's getting away!"
+},
+{
+"id": "bark_cop_016",
+"character": "cop_2",
+"text": "Cut him off at the bridge!"
+},
+{
+"id": "bark_cop_017",
+"character": "cop_3",
+"text": "Last warning! Stop or I shoot!"
+},
+{
+"id": "bark_cop_018",
+"character": "cop_1",
+"text": "Officer down! Officer down!"
+},
+{
+"id": "bark_cop_019",
+"character": "cop_2",
+"text": "Easy now. Nobody needs to get hurt."
+},
+{
+"id": "bark_cop_020",
+"character": "cop_3",
+"text": "I know your face, Valli."
+},
+{
+"id": "bark_cop_021",
+"character": "cop_1",
+"text": "Wipe that grin off your face."
+},
+{
+"id": "bark_cop_022",
+"character": "cop_2",
+"text": "Keep it moving, citizen."
+},
+{
+"id": "bark_cop_023",
+"character": "cop_3",
+"text": "Lost him! Where'd he go?"
+},
+{
+"id": "bark_cop_024",
+"character": "cop_1",
+"text": "Somebody call it in! Use the call box!"
+},
+{
+"id": "bark_cop_025",
+"character": "cop_2",
+"text": "That's him! That's the guy!"
+},
+{
+"id": "bark_cop_026",
+"character": "cop_3",
+"text": "Clear the street! Clear the street!"
+},
+{
+"id": "bark_cop_027",
+"character": "cop_1",
+"text": "Hold it, buster!"
+},
+{
+"id": "bark_cop_028",
+"character": "cop_2",
+"text": "You're making this harder than it has to be."
+},
+{
+"id": "bark_cop_029",
+"character": "cop_3",
+"text": "I'm writing you up, pal."
+},
+{
+"id": "bark_cop_030",
+"character": "cop_1",
+"text": "Halt!"
+},
+{
+"id": "bark_cop_031",
+"character": "cop_2",
+"text": "Put your hands on the hood!"
+},
+{
+"id": "bark_cop_032",
+"character": "cop_3",
+"text": "Okay, tough guy. Let's go."
+},
+{
+"id": "bark_cop_033",
+"character": "cop_1",
+"text": "Shots fired! Shots fired!"
+},
+{
+"id": "bark_cop_034",
+"character": "cop_2",
+"text": "Get the wagon down here!"
+},
+{
+"id": "bark_cop_035",
+"character": "cop_3",
+"text": "Evening. Keep your nose clean."
+},
+{
+"id": "bark_cop_036",
+"character": "cop_1",
+"text": "Nice night. Stay out of trouble."
+},
+{
+"id": "bark_cop_037",
+"character": "cop_2",
+"text": "Whose car is this?"
+},
+{
+"id": "bark_news_000",
+"character": "newsboy_1",
+"text": "Extra! Extra! Read all about it!"
+},
+{
+"id": "bark_news_001",
+"character": "newsboy_1",
+"text": "Ledger! Get your Ledger! Two cents!"
+},
+{
+"id": "bark_news_002",
+"character": "newsboy_1",
+"text": "Fire on Via Lucella! Read all about it!"
+},
+{
+"id": "bark_news_003",
+"character": "newsboy_1",
+"text": "Council fights over Bayline Expressway! Extra!"
+},
+{
+"id": "bark_news_004",
+"character": "newsboy_1",
+"text": "Pelicans lose again! Get your paper!"
+},
+{
+"id": "bark_news_005",
+"character": "newsboy_1",
+"text": "Gang war on the waterfront? Read it here!"
+},
+{
+"id": "bark_news_006",
+"character": "newsboy_1",
+"text": "Mystery shooting at social club! Extra!"
+},
+{
+"id": "bark_news_007",
+"character": "newsboy_1",
+"text": "Paper, mister? All the news that fits!"
+},
+{
+"id": "bark_news_008",
+"character": "newsboy_1",
+"text": "Feds in Porto Vero! Read all about it!"
+},
+{
+"id": "bark_news_009",
+"character": "newsboy_1",
+"text": "Storm warning for the harbor! Get your Ledger!"
+},
+{
+"id": "bark_news_010",
+"character": "newsboy_1",
+"text": "Whitcombe for mayor? Read it here!"
+},
+{
+"id": "bark_news_011",
+"character": "newsboy_1",
+"text": "Evening edition! Hot off the press!"
+},
+{
+"id": "bark_vendor_000",
+"character": "vendor_1",
+"text": "Hot chestnuts! Get 'em while they're hot!"
+},
+{
+"id": "bark_vendor_001",
+"character": "vendor_2",
+"text": "Shoeshine! Shine 'em up, mister? A nickel!"
+},
+{
+"id": "bark_vendor_002",
+"character": "vendor_1",
+"text": "Flowers for the lady? Fresh roses!"
+},
+{
+"id": "bark_vendor_003",
+"character": "vendor_2",
+"text": "Hot dogs! Hot dogs here!"
+},
+{
+"id": "bark_vendor_004",
+"character": "vendor_1",
+"text": "Peanuts! Fresh roasted peanuts!"
+},
+{
+"id": "bark_vendor_005",
+"character": "vendor_2",
+"text": "Ice cold soda! Five cents!"
+},
+{
+"id": "bark_vendor_006",
+"character": "vendor_1",
+"text": "Fresh fish! Caught this morning!"
+},
+{
+"id": "bark_vendor_007",
+"character": "vendor_2",
+"text": "Lemon ice! Lemon ice!"
+},
+{
+"id": "bark_vendor_008",
+"character": "vendor_1",
+"text": "Pretzels! Get your pretzels!"
+},
+{
+"id": "bark_vendor_009",
+"character": "vendor_2",
+"text": "Knives sharpened! Scissors sharpened!"
+},
+{
+"id": "bark_vendor_010",
+"character": "vendor_1",
+"text": "Tomatoes, beautiful tomatoes!"
+},
+{
+"id": "bark_vendor_011",
+"character": "vendor_2",
+"text": "Balloons! Balloons for the bambini!"
+},
+{
+"id": "bark_dock_000",
+"character": "dockworker_1",
+"text": "Heave! Heave!"
+},
+{
+"id": "bark_dock_001",
+"character": "dockworker_2",
+"text": "Watch the hook! Watch the hook!"
+},
+{
+"id": "bark_dock_002",
+"character": "dockworker_1",
+"text": "Shift's over when the boss says it's over."
+},
+{
+"id": "bark_dock_003",
+"character": "dockworker_2",
+"text": "Union rules, pal. Union rules."
+},
+{
+"id": "bark_dock_004",
+"character": "dockworker_1",
+"text": "Who's hiring today? Anybody hiring?"
+},
+{
+"id": "bark_dock_005",
+"character": "dockworker_2",
+"text": "Kilbride's boys are on Pier Six again."
+},
+{
+"id": "bark_dock_006",
+"character": "dockworker_1",
+"text": "That crate fell off the truck. Get it? Fell off."
+},
+{
+"id": "bark_dock_007",
+"character": "dockworker_2",
+"text": "Forty bucks a week and my back's shot."
+},
+{
+"id": "bark_dock_008",
+"character": "dockworker_1",
+"text": "Fog's rolling in. Light the lamps."
+},
+{
+"id": "bark_dock_009",
+"character": "dockworker_2",
+"text": "Keep your mouth shut on the waterfront, it stays healthy."
+},
+{
+"id": "bark_mob_000",
+"character": "mob_soldier_1",
+"text": "You lost, soldier?"
+},
+{
+"id": "bark_mob_001",
+"character": "mob_soldier_2",
+"text": "This is Brancati territory. Show some respect."
+},
+{
+"id": "bark_mob_002",
+"character": "mob_soldier_1",
+"text": "Mister Ricci says hello."
+},
+{
+"id": "bark_mob_003",
+"character": "mob_soldier_2",
+"text": "Walk on by, friend. Walk on by."
+},
+{
+"id": "bark_mob_004",
+"character": "mob_soldier_1",
+"text": "Nice garage your family's got. Shame if something happened."
+},
+{
+"id": "bark_mob_005",
+"character": "mob_soldier_2",
+"text": "Ferrante's boys were sniffing around. We handled it."
+},
+{
+"id": "bark_mob_006",
+"character": "mob_soldier_1",
+"text": "Wrong neighborhood, pal."
+},
+{
+"id": "bark_mob_007",
+"character": "mob_soldier_2",
+"text": "The Don sends his regards."
+},
+{
+"id": "bark_mob_008",
+"character": "mob_soldier_1",
+"text": "You didn't see me. I wasn't here."
+},
+{
+"id": "bark_mob_009",
+"character": "mob_soldier_2",
+"text": "Keep your eyes down and your envelope ready."
+},
+{
+"id": "bark_mob_010",
+"character": "mob_soldier_1",
+"text": "Renzo. Fausto's looking for you."
+},
+{
+"id": "bark_mob_011",
+"character": "mob_soldier_2",
+"text": "Nobody talks, nobody walks."
+},
+{
+"id": "bark_mob_012",
+"character": "mob_soldier_1",
+"text": "Heard you're handy with a wrench. And other things."
+},
+{
+"id": "bark_mob_013",
+"character": "mob_soldier_2",
+"text": "Stay out of Ironworks, Valli. Friendly advice."
+},
+{
+"id": "bark_mob_014",
+"character": "mob_soldier_1",
+"text": "Everybody pays. Even the priest."
+},
+{
+"id": "p13_driver_001",
+"character": "Driver",
+"text": "Hey! Get out of my car, you punk!"
+},
+{
+"id": "p13_driver_002",
+"character": "Driver",
+"text": "My car! You son of a—"
+},
+{
+"id": "p13_driver_003",
+"character": "Driver",
+"text": "What the hell do you think you're doing?!"
+},
+{
+"id": "p13_driver_004",
+"character": "Driver",
+"text": "Take it! Just don't hurt me!"
+},
+{
+"id": "p13_driver_005",
+"character": "Driver",
+"text": "Help! Somebody call the cops!"
+},
+{
+"id": "p13_driver_006",
+"character": "Driver",
+"text": "My car! Stop him!"
+},
+{
+"id": "p13_clerk_001",
+"character": "Clerk",
+"text": "Take it! Take it all — just don't shoot!"
+},
+{
+"id": "p13_passenger_001",
+"character": "Passenger",
+"text": "Step on it, driver — I got a train to catch!"
+},
+{
+"id": "p13_gino_001",
+"character": "Gino",
+"text": "Ferrante walled off the Marina slipway last night. Nobody moves timber or fuel past his crew."
+},
+{
+"id": "p13_fausto_001",
+"character": "Fausto",
+"text": "So we brought an Ironhorse D7 from the freight yard. Put the steel blade down and tear every stick off our pier."
+},
+{
+"id": "p13_renzo_001",
+"character": "Renzo",
+"text": "Consider it clear. Tell the boats to fire up."
+},
+{
+"id": "p13_ferrante_foreman_001",
+"character": "Ferrante Foreman",
+"text": "He’s in the dozer! Stop him before he flattens the barricade!"
+},
+{
+"id": "p13_tavi_001",
+"character": "Tavi",
+"text": "Every bribe, every crate off the freighter — Ferrante locked the whole ledger in that Pier 10 lockbox."
+},
+{
+"id": "p13_gino_002",
+"character": "Gino",
+"text": "Get it back to Valli Motors in one piece. Don Aurelio wants names, not headlines."
+},
+{
+"id": "p13_nino_001",
+"character": "Nino",
+"text": "A freighter dropped four waterproof satchels off the Lighthouse channel. Take the runabout, sweep the buoys, and bring them back dry."
+},
+{
+"id": "p13_don_aurelio_001",
+"character": "Don Aurelio",
+"text": "The manifest is out and the channel belongs to us. Only Vittorio Ferrante stands between Porto Vero and peace."
+},
+{
+"id": "p13_fausto_002",
+"character": "Fausto",
+"text": "He barricaded himself along Pier Row. Finish it tonight, Renzo."
+},
+{
+"id": "p13_renzo_002",
+"character": "Renzo",
+"text": "My father built a garage on honest hands. Tonight, the harbor breathes again."
+},
+{
+"id": "p13_fausto_003",
+"character": "Fausto",
+"text": "Ferrante put every dollar he has on Dutch Malone tonight. Our boy Salerno was supposed to put him on the canvas."
+},
+{
+"id": "p13_kid_salerno_001",
+"character": "Kid Salerno",
+"text": "They know where my sister sleeps, Mr. Ricci. I climb in that ring, I don't come home."
+},
+{
+"id": "p13_fausto_004",
+"character": "Fausto",
+"text": "So the card says Salerno, and the man under the lights is you. Three rounds. Fists only. Ferrante's book sinks with Malone."
+},
+{
+"id": "p13_renzo_003",
+"character": "Renzo",
+"text": "Tape my hands."
+},
+{
+"id": "p13_fausto_005",
+"character": "Fausto",
+"text": "Listen to that. That is the sound of Ferrante's book going to the bottom of the bay. Salerno's purse is yours."
+},
+{
+"id": "p13_tavi_002",
+"character": "Tavi",
+"text": "Duquesne Security runs the Garment Mile payroll every Friday. One Halberd Strongbox, two guards, the same avenue every week."
+},
+{
+"id": "p13_gino_003",
+"character": "Gino",
+"text": "I stiffened the Belle's springs and packed the bumper with plate. She'll take three good hits and keep her teeth."
+},
+{
+"id": "p13_tavi_003",
+"character": "Tavi",
+"text": "Wait at the Via Lucella crossing. When the Strongbox rolls past, ram it until the axle breaks, take the sacks, and lose the cops before you come home."
+},
+{
+"id": "p13_renzo_004",
+"character": "Renzo",
+"text": "Six thousand for an afternoon drive. Start the clock."
+},
+{
+"id": "p13_rocco_corvo_001",
+"character": "Rocco Corvo",
+"text": "So the war hero wants to race. Quarter mile, pink slips. My Spyder against that tired Ondine of yours."
+},
+{
+"id": "p13_renzo_005",
+"character": "Renzo",
+"text": "Hope you said goodbye to her."
+},
+{
+"id": "p13_rocco_corvo_002",
+"character": "Rocco Corvo",
+"text": "Two ambers, then green. Jump the light and the slip is mine anyway."
+},
+{
+"id": "p13_rizzo_001",
+"character": "Rizzo",
+"text": "Sporting goods. For sport. Anything quieter or hotter? Ask Nino in the alley behind Club Corallo."
+},
+{
+"id": "p13_nino_002",
+"character": "Nino",
+"text": "No serials, no paperwork. Straight off the freighter from Napoli."
+},
+{
+"id": "p13_nino_003",
+"character": "Nino",
+"text": "Keep the rags corked tight, Renzo. Breathe it yourself and you miss supper."
+},
+{
+"id": "p13_bartender_001",
+"character": "Bartender",
+"text": "Need heavy toys? Nino sets up in the back alley after dark—or whenever the dock whistle blows."
+},
+{
+"id": "p13_marco_001",
+"character": "Marco",
+"text": "Fresh clams from the marina, Renzo. Sit by the window."
+},
+{
+"id": "p13_marco_002",
+"character": "Marco",
+"text": "Chef made the osso buco special tonight."
+},
+{
+"id": "p13_liam_001",
+"character": "Liam",
+"text": "Draft is cold, stew is hot. Keep the fists in your pockets tonight."
+},
+{
+"id": "p13_liam_002",
+"character": "Liam",
+"text": "Heard the Blue Note got a new trumpet man."
+},
+{
+"id": "p13_slick_001",
+"character": "Slick",
+"text": "Smooth notes till three in the morning, friend. Mind the brass section."
+},
+{
+"id": "p13_slick_002",
+"character": "Slick",
+"text": "Want to sit in on the back-room table?"
+},
+{
+"id": "p13_sal_001",
+"character": "Sal",
+"text": "Cash for watches, heirlooms, quiet goods. Don't tell me where you found it."
+},
+{
+"id": "p13_sal_002",
+"character": "Sal",
+"text": "Looking for a stiletto, crowbar, or tonic?"
+},
+{
+"id": "p13_coach_bruno_001",
+"character": "Coach Bruno",
+"text": "Hands up, chin tucked! Think you can last three rounds for a hundred bucks?"
+},
+{
+"id": "p13_capt_enzo_001",
+"character": "Capt. Enzo",
+"text": "Runabouts are gassed, trawler's ready. Bay's calm out by Harbor Island."
+},
+{
+"id": "p13_moretti_001",
+"character": "Moretti",
+"text": "You're killing me. Fine — ten percent off, and you never heard it from me."
+}
+]

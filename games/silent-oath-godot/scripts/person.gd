@@ -1,0 +1,246 @@
+class_name Person
+extends Node3D
+## A Rocketbox avatar (MIT, full body under the clothes) driven by Rocketbox motion clips that the
+## browser build already ships as JSON. Locomotion is speed-matched: each gait clip's own stride speed
+## is measured from its root track, and playback rate = ground speed / stride speed, so feet stay
+## planted (no skating). Gaits cross-fade; turning leans the body slightly.
+
+const FEMALE := ["Business_Female_01", "Female_Adult_04"]
+
+static var _libs := {}        # "m"/"f" -> AnimationLibrary
+static var _stride := {}      # "m"/"f" -> {clip: metres per second}
+
+var avatar := ""
+var sex := "m"
+var model: Node3D
+var skel: Skeleton3D
+var anim: AnimationPlayer
+var ground_speed := 0.0
+var talking := false
+var mood := "Idle"
+var _gait := ""
+var _lean := 0.0
+var _last_yaw := 0.0
+
+func setup(p_avatar: String) -> void:
+	avatar = p_avatar
+	sex = "f" if FEMALE.has(avatar) else "m"
+	var scene: PackedScene = load("res://assets/people/%s/%s.glb" % [avatar, avatar])
+	model = scene.instantiate()
+	add_child(model)
+	# Rocketbox faces -Z in glTF; turn it to face +Z like every other actor in the game
+	model.rotation.y = 0.0
+	skel = model.find_children("*", "Skeleton3D", true, false)[0]
+	_apply_materials()
+	var anim_root: Node = skel.get_parent().get_parent()   # the scaled "Node" above Bip01
+	anim = AnimationPlayer.new()
+	anim.name = "Anim"
+	anim_root.add_child(anim)
+	anim.root_node = NodePath("..")
+	anim.add_animation_library("", _library(sex, anim_root))
+	anim.playback_default_blend_time = 0.25
+	anim.play("Idle")
+	anim.seek(randf() * 4.0, true)
+	for mi in model.find_children("*", "MeshInstance3D", true, false):
+		(mi as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+
+func _apply_materials() -> void:
+	var dir := "res://assets/people/%s/" % avatar
+	for mi in model.find_children("*", "MeshInstance3D", true, false):
+		var m3: MeshInstance3D = mi
+		for s in m3.mesh.get_surface_count():
+			var src: Material = m3.mesh.surface_get_material(s)
+			var n := String(src.resource_name) if src else "body"
+			var m := StandardMaterial3D.new()
+			if n.begins_with("opacity"):
+				m.albedo_texture = load(dir + "opacity.webp")
+				m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+				m.alpha_scissor_threshold = 0.5
+				m.cull_mode = BaseMaterial3D.CULL_DISABLED
+				m.roughness = 0.9
+			else:
+				var part := "head" if n.begins_with("head") else "body"
+				m.albedo_texture = load(dir + part + "_color.webp")
+				m.normal_enabled = true
+				m.normal_texture = load(dir + part + "_normal.webp")
+				m.roughness_texture = load(dir + part + "_rough.webp")
+				m.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GRAYSCALE
+				m.roughness = 0.75 if part == "head" else 1.0
+				if part == "head":
+					# skin: subsurface scattering + a little back-light transmittance (Forward+)
+					m.subsurf_scatter_enabled = true
+					m.subsurf_scatter_strength = 0.35
+					m.subsurf_scatter_skin_mode = true
+					m.rim_enabled = true
+					m.rim = 0.12
+					m.rim_tint = 0.6
+				else:
+					# wool / cotton: soft sheen at grazing angles
+					m.rim_enabled = true
+					m.rim = 0.25
+					m.rim_tint = 0.9
+			m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+			# the browser build's avatars are UV-mapped for flipped-Y textures
+			m.uv1_scale = Vector3(1, -1, 1)
+			m.uv1_offset = Vector3(0, 1, 0)
+			m3.set_surface_override_material(s, m)
+
+## Convert the browser build's three.js clip JSON into a Godot AnimationLibrary (once per sex).
+static func _library(sx: String, anim_root: Node) -> AnimationLibrary:
+	if _libs.has(sx):
+		return _libs[sx]
+	var lib := AnimationLibrary.new()
+	var strides := {}
+	var f := FileAccess.open("res://assets/people/anims_%s.json" % sx, FileAccess.READ)
+	var clips: Array = JSON.parse_string(f.get_as_text())
+	var bip: Node3D = anim_root.find_child("Bip01", true, false)
+	var sk: Skeleton3D = bip.find_children("*", "Skeleton3D", true, false)[0]
+	var bip_path := String(anim_root.get_path_to(bip))
+	var sk_path := String(anim_root.get_path_to(sk))
+	var scale_m := 0.01   # Rocketbox root track is in centimetres under a 0.01 node
+	for c in clips:
+		var a := Animation.new()
+		a.length = float(c["d"])
+		var loop := ["Idle", "Breathe", "Walk", "Stroll", "Run", "Sprint", "Talk", "Listen", "Sit", "Look"].has(c["key"])
+		a.loop_mode = Animation.LOOP_LINEAR if loop else Animation.LOOP_NONE
+		for tr in c["tracks"]:
+			var nm: String = tr["n"]
+			var parts := nm.split(".")
+			var node_name := parts[0]
+			var prop := parts[1]
+			var times: Array = tr["t"]
+			var vals: Array = tr["v"]
+			var path := ""
+			if node_name == "Bip01":
+				path = bip_path
+			elif sk.find_bone(node_name) >= 0:
+				path = sk_path + ":" + node_name
+			else:
+				continue
+			if prop == "quaternion":
+				var ti := a.add_track(Animation.TYPE_ROTATION_3D)
+				a.track_set_path(ti, NodePath(path))
+				for k in times.size():
+					a.rotation_track_insert_key(ti, times[k], Quaternion(vals[k * 4], vals[k * 4 + 1], vals[k * 4 + 2], vals[k * 4 + 3]).normalized())
+			elif prop == "position":
+				var n := times.size()
+				var first := Vector3(vals[0], vals[1], vals[2])
+				var last := Vector3(vals[(n - 1) * 3], vals[(n - 1) * 3 + 1], vals[(n - 1) * 3 + 2])
+				var travel := Vector2(last.x - first.x, last.z - first.z).length() * scale_m
+				if a.length > 0.0:
+					strides[c["key"]] = travel / a.length
+				var ti := a.add_track(Animation.TYPE_POSITION_3D)
+				a.track_set_path(ti, NodePath(path))
+				for k in n:
+					var v := Vector3(vals[k * 3], vals[k * 3 + 1], vals[k * 3 + 2])
+					# in-place: remove forward travel (linear), keep bob and sway
+					var t := float(k) / maxf(1.0, float(n - 1))
+					v.x -= first.x + (last.x - first.x) * t - first.x * 0.0
+					v.z -= first.z + (last.z - first.z) * t
+					v.x += 0.0
+					a.position_track_insert_key(ti, times[k], v)
+		lib.add_animation(c["key"], a)
+	_libs[sx] = lib
+	_stride[sx] = strides
+	return lib
+
+func stride(clip: String) -> float:
+	var s: Dictionary = _stride.get(sex, {})
+	var d := {"Walk": 1.35, "Stroll": 1.1, "Run": 3.6, "Sprint": 5.6}
+	var v: float = s.get(clip, d.get(clip, 1.3))
+	return v if v > 0.3 else d.get(clip, 1.3)
+
+func has_clip(n: String) -> bool:
+	return anim.has_animation(n)
+
+## Call every frame with the actor's horizontal ground speed (m/s) and yaw.
+func locomote(speed: float, yaw: float, dt: float) -> void:
+	ground_speed = speed
+	var want := ""
+	if speed < 0.12:
+		want = mood if not talking else "Talk"
+		if not has_clip(want):
+			want = "Idle"
+	elif speed < 2.3:
+		want = "Walk"
+	elif speed < 4.6 or not has_clip("Sprint"):
+		want = "Run"
+	else:
+		want = "Sprint"
+	if want != _gait:
+		var blend := 0.3 if (_gait == "" or want in ["Idle", "Talk", "Listen"] or _gait in ["Idle", "Talk", "Listen"]) else 0.22
+		anim.play(want, blend)
+		_gait = want
+	if want in ["Walk", "Run", "Sprint"]:
+		anim.speed_scale = clampf(speed / stride(want), 0.55, 1.6)
+	else:
+		anim.speed_scale = 1.0
+	# lean into turns (body roll proportional to yaw rate * speed)
+	var yaw_rate := wrapf(yaw - _last_yaw, -PI, PI) / maxf(dt, 0.001)
+	_last_yaw = yaw
+	_lean = lerpf(_lean, clampf(-yaw_rate * speed * 0.015, -0.12, 0.12), clampf(dt * 6.0, 0.0, 1.0))
+	model.rotation.z = _lean
+
+func play_once(clip: String) -> void:
+	if has_clip(clip):
+		anim.play(clip, 0.3)
+		_gait = clip
+
+## Fedora for Renzo (original geometry), fitted to the head bone at runtime.
+func add_hat(col: Color) -> void:
+	var hb := skel.find_bone("Bip01_Head")
+	if hb < 0:
+		return
+	var att := BoneAttachment3D.new()
+	att.bone_name = "Bip01_Head"
+	skel.add_child(att)
+	var hat := Node3D.new()
+	var felt := StandardMaterial3D.new()
+	felt.albedo_color = col
+	felt.roughness = 0.85
+	felt.rim_enabled = true
+	felt.rim = 0.3
+	var brim := MeshInstance3D.new()
+	var bm := CylinderMesh.new()
+	bm.top_radius = 0.175
+	bm.bottom_radius = 0.18
+	bm.height = 0.012
+	bm.radial_segments = 32
+	brim.mesh = bm
+	brim.material_override = felt
+	hat.add_child(brim)
+	var crown := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = 0.085
+	cm.bottom_radius = 0.105
+	cm.height = 0.13
+	cm.radial_segments = 24
+	crown.mesh = cm
+	crown.position.y = 0.065
+	crown.scale = Vector3(1.0, 1.0, 1.18)
+	crown.material_override = felt
+	hat.add_child(crown)
+	var band := MeshInstance3D.new()
+	var bandm := CylinderMesh.new()
+	bandm.top_radius = 0.104
+	bandm.bottom_radius = 0.106
+	bandm.height = 0.025
+	band.mesh = bandm
+	band.position.y = 0.017
+	band.scale = Vector3(1.0, 1.0, 1.18)
+	band.material_override = Mats.plain(Color(0.08, 0.06, 0.05), 0.6)
+	hat.add_child(band)
+	att.add_child(hat)
+	hat.set_meta("pending_fit", true)
+	_fit_hat.call_deferred(att, hat)
+
+func _fit_hat(att: BoneAttachment3D, hat: Node3D) -> void:
+	await get_tree().process_frame
+	await get_tree().process_frame
+	# place in world space: on top of the skull, level with the ground, facing the actor's forward
+	var head_g := skel.global_transform * skel.get_bone_global_pose(skel.find_bone("Bip01_Head"))
+	var top := head_g.origin + Vector3.UP * 0.085 + global_transform.basis.z * 0.01
+	var want := Transform3D(global_transform.basis.orthonormalized(), top)
+	hat.global_transform = want
+	for mi in hat.find_children("*", "MeshInstance3D", true, false):
+		(mi as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
