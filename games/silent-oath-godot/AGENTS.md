@@ -80,7 +80,7 @@ Sandbox note: the build sandbox has no GPU; shots render on Mesa lavapipe (needs
 
 ## Status
 
-- 2026-12-27 G3a: combat + missions 1-19 playable start to finish (headless autoplay 19/19, combat probe OK); not yet played by a human on hardware. Builds: godot-g2-2026-12-27 and godot-g3-2026-12-27-a prereleases (Windows zip + Android apk). Police avatar retextured to a 1954 navy uniform with a brass badge.
+- 2026-12-27 G3a: combat + missions 1-19 playable start to finish (headless autoplay 19/19, combat probe OK); not yet played by a human on hardware. Builds: godot-g2-2026-12-27, godot-g3-2026-12-27-a and -b (latest) prereleases (Windows zip + Android apk). Police avatar retextured to a 1954 navy uniform with a brass badge. Known: when aiming, the hat floats and the gun is not in the hand (player.gd/story_npc.gd read the hand bone before BodyRig IK; move the gun to a BoneAttachment3D and refit the hat after the modifier).
 - 2026-12-27 G2: districts, traffic, police/wanted, weather (prerelease godot-g2-2026-12-27).
 - 2026-12-27 G1 slice built; see the repo root `AGENTS.md` status block for links and known issues.
 - Next (G4): missions 20-22 (Union Dues, A Rat on Pier 9, Silk Sheets), hideout roll-up garage with the run-down apartment upstairs, venue interiors for mission fights, boats + bulldozer, voices for every remaining line, hand-play QA of all missions on PC + Android.
