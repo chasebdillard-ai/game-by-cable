@@ -27,6 +27,15 @@ var down := false             # knocked down (lying on the ground)
 var _down_t := 0.0
 var _seated := false
 var _body_mats: Array = []
+# Held weapon: placed in the right palm from the FINAL pose (after BodyRig's arm IK) on every
+# skeleton_updated, so it sits in the hand while aiming instead of at the un-IK'd hip position.
+var held: Node3D
+var held_dir := Vector3.FORWARD
+var held_grip := Vector3.ZERO
+var _hand_b := -1
+var _fore_b := -1
+var _head_b := -1
+var _pending_hats: Array = []   # [attachment, hat, frames to wait]
 
 func setup(p_avatar: String) -> void:
 	avatar = p_avatar
@@ -51,6 +60,45 @@ func setup(p_avatar: String) -> void:
 		(mi as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	if use_rig:
 		rig = BodyRig.attach(self, skel)
+	_hand_b = skel.find_bone("Bip01_R_Hand")
+	_fore_b = skel.find_bone("Bip01_R_Forearm")
+	_head_b = skel.find_bone("Bip01_Head")
+	skel.skeleton_updated.connect(_on_skel_updated)
+
+## Put a weapon mesh in the right hand; `grip` is the point of the mesh (its own space) that sits in the palm.
+func hold(item: Node3D, grip: Vector3) -> void:
+	held = item
+	held_grip = grip
+	if item:
+		item.top_level = true
+		item.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+
+func _on_skel_updated() -> void:
+	# final pose of this frame (animation + foot/arm IK) is readable here
+	if held and is_instance_valid(held) and held.is_visible_in_tree() and _hand_b >= 0:
+		var skx := skel.get_global_transform_interpolated()
+		var hp := skx * skel.get_bone_global_pose(_hand_b).origin
+		var fp := skx * skel.get_bone_global_pose(_fore_b).origin
+		var palm := hp + (hp - fp).normalized() * 0.07
+		var d := held_dir.normalized() if held_dir.length() > 0.01 else global_transform.basis.z
+		var b := Basis.looking_at(-d, Vector3.UP if absf(d.y) < 0.95 else Vector3.FORWARD)
+		held.global_transform = Transform3D(b, palm - b * held_grip)
+	if not _pending_hats.is_empty() and _head_b >= 0:
+		for e in _pending_hats.duplicate():
+			e[2] -= 1
+			if e[2] > 0:
+				continue
+			_pending_hats.erase(e)
+			var hat: Node3D = e[1]
+			if not is_instance_valid(hat):
+				continue
+			# hat placed level on the skull facing forward, expressed relative to the head bone's
+			# final pose, so it is correct whatever the attachment had cached
+			var head_w := skel.global_transform * skel.get_bone_global_pose(_head_b)
+			var top := head_w.origin + Vector3.UP * float(hat.get_meta("lift", 0.125)) - global_transform.basis.z * 0.012
+			var want := Transform3D(global_transform.basis.orthonormalized(), top)
+			hat.transform = head_w.affine_inverse() * want
+
 
 func _apply_materials() -> void:
 	var dir := "res://assets/people/%s/" % avatar
@@ -255,19 +303,12 @@ func add_hat(col: Color) -> void:
 	band.material_override = Mats.plain(Color(0.08, 0.06, 0.05), 0.6)
 	hat.add_child(band)
 	att.add_child(hat)
-	hat.set_meta("pending_fit", true)
-	_fit_hat.call_deferred(att, hat)
+	_queue_fit(att, hat)
 
-func _fit_hat(att: BoneAttachment3D, hat: Node3D) -> void:
-	await get_tree().process_frame
-	await get_tree().process_frame
-	# place in world space: on top of the skull, level with the ground, facing the actor's forward
-	var head_g := skel.global_transform * skel.get_bone_global_pose(skel.find_bone("Bip01_Head"))
-	var top := head_g.origin + Vector3.UP * float(hat.get_meta("lift", 0.125)) - global_transform.basis.z * 0.012
-	var want := Transform3D(global_transform.basis.orthonormalized(), top)
-	hat.global_transform = want
+func _queue_fit(att: BoneAttachment3D, hat: Node3D) -> void:
 	for mi in hat.find_children("*", "MeshInstance3D", true, false):
 		(mi as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	_pending_hats.append([att, hat, 2])
 
 ## Peaked patrolman's cap (original geometry).
 func add_cap(col: Color) -> void:
@@ -305,7 +346,7 @@ func add_cap(col: Color) -> void:
 	cap.add_child(badge)
 	att.add_child(cap)
 	cap.set_meta("lift", 0.115)
-	_fit_hat.call_deferred(att, cap)
+	_queue_fit(att, cap)
 
 ## Multiply the clothing texture (not skin) by a colour — uniforms, period suits.
 func tint_clothes(c: Color) -> void:

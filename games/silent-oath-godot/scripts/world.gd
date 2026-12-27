@@ -773,7 +773,7 @@ const SHOTS := {
 }
 
 func _setup_shot() -> void:
-	if String(_shot["shot"]).begins_with("g3_"):
+	if String(_shot["shot"]).begins_with("g3_") or String(_shot["shot"]).begins_with("g4_"):
 		_stage_g3(String(_shot["shot"]))
 		_shot_frames = int(_shot.get("frames", "40"))
 		return
@@ -891,6 +891,8 @@ func _shot_tick() -> void:
 		_ctest()
 		return
 	_shot_frames -= 1
+	if _shot["shot"] == "g4_aimdbg" and _shot_frames % 5 == 0:
+		_aim_debug()
 	if _shot_frames % 5 == 0:
 		_mem("frame%d t=%.1f" % [_shot_frames, _time])
 	if _shot_frames == 0:
@@ -1025,4 +1027,38 @@ func _stage_g3(n: String) -> void:
 			e.accuracy = 0.1
 		ui.objective("Repel the Ferrante drive-by (1/4)")
 		ui.set_health(82.0, "revolver", 29)
+	elif n == "g4_aim" or n == "g4_aimdbg":
+		var at := Vector3(3.5, 0.16, -6.6)
+		player.global_position = at
+		player.give_weapon("revolver", 30)
+		player.set_facing(-PI * 0.5)
+		player.yaw = -PI * 0.5 + PI
+		player.pitch = -0.02
+		Input.action_press("aim")
+		ui.hud.visible = false
+		var scam := Camera3D.new()
+		scam.name = "ShotCam"
+		scam.fov = 40.0
+		scam.near = 0.05
+		add_child(scam)
+		scam.look_at_from_position(at + Vector3(-1.2, 1.55, 2.6), at + Vector3(-0.35, 1.3, 0.0), Vector3.UP)
+		scam.make_current()
 	player.snap_camera()
+
+
+func _aim_debug() -> void:
+	var sk: Skeleton3D = player.person.skel
+	var hb := sk.find_bone("Bip01_Head")
+	var rb := sk.find_bone("Bip01_R_Hand")
+	var hpose := sk.global_transform * sk.get_bone_global_pose(hb)
+	var rpose := sk.global_transform * sk.get_bone_global_pose(rb)
+	var out := "AIMDBG f=%d aiming=%s w=%.2f headpose=%s handpose=%s" % [_shot_frames, player.aiming, player.person.rig.arm_weight if player.person.rig else -1.0, hpose.origin, rpose.origin]
+	for a in sk.get_children():
+		if a is BoneAttachment3D:
+			out += " att[%s]=%s" % [(a as BoneAttachment3D).bone_name, (a as Node3D).global_position]
+			for c in a.get_children():
+				out += " child=%s" % (c as Node3D).global_position
+	if player._gun:
+		out += " gun=%s" % player._gun.global_position
+	out += " root=%s" % player.global_position
+	print(out)

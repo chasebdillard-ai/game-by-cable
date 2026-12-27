@@ -49,7 +49,7 @@ func _refresh_gun() -> void:
 	if weapon != "fists":
 		_gun = Combat.gun_mesh(weapon)
 		add_child(_gun)
-		_gun.top_level = true
+		person.hold(_gun, Combat.grip(weapon))
 
 func hurt(dmg: float, from: Vector3) -> void:
 	if dead or input_locked:
@@ -128,10 +128,8 @@ func _combat(dt: float) -> void:
 		person.rig.arm_target = global_position + Vector3(0, 1.4, 0) + (cam_fwd if aiming else fwd) * 1.0
 	if _gun:
 		_gun.visible = vehicle == null
-		var sk := person.skel
-		var hp := (sk.global_transform * sk.get_bone_global_pose(sk.find_bone("Bip01_R_Hand"))).origin
-		var gd := cam_fwd if aiming else (fwd + Vector3(0, -0.8, 0)).normalized()
-		_gun.global_transform = Transform3D(Basis.looking_at(-gd, Vector3.UP if absf(gd.y) < 0.95 else Vector3.FORWARD), hp)
+		# placed in the palm by Person after the arm IK (skeleton_updated)
+		person.held_dir = cam_fwd if aiming else (fwd + Vector3(0, -0.8, 0)).normalized()
 
 func _ready() -> void:
 	var cs := CollisionShape3D.new()

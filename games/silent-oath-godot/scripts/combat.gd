@@ -108,6 +108,15 @@ static func _tracer(world: Node3D, a: Vector3, b: Vector3) -> void:
 	tw.tween_callback(m.queue_free)
 
 ## A small period revolver / shotgun / SMG built from boxes and cylinders (original geometry).
+## Point of each gun mesh that sits in the right palm.
+static func grip(kind: String) -> Vector3:
+	match kind:
+		"shotgun":
+			return Vector3(0, -0.01, -0.1)
+		"tommy":
+			return Vector3(0, -0.02, -0.08)
+	return Vector3(0, -0.03, -0.04)
+
 static func gun_mesh(kind: String) -> Node3D:
 	var root := Node3D.new()
 	var steel := Mats.plain(Color(0.08, 0.08, 0.09), 0.35, 0.9, "gunsteel")

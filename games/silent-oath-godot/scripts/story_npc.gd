@@ -61,6 +61,7 @@ func arm(kind: String) -> void:
 	if kind != "fists":
 		_gun = Combat.gun_mesh(kind)
 		add_child(_gun)
+		person.hold(_gun, Combat.grip(kind))
 
 func place(p: Vector3, yaw: float) -> void:
 	global_position = p
@@ -229,10 +230,7 @@ func _update_gun() -> void:
 		person.rig.arm_weight = move_toward(person.rig.arm_weight, 1.0 if armed_pose else 0.0, 0.1)
 		if armed_pose and target:
 			person.rig.arm_target = target.global_position + Vector3(0, 1.3, 0)
-	var sk := person.skel
-	var hb := sk.find_bone("Bip01_R_Hand")
-	var hp := (sk.global_transform * sk.get_bone_global_pose(hb)).origin
-	var dir := Vector3(sin(_yaw), 0, cos(_yaw))
+	var dir := (Vector3(sin(_yaw), 0, cos(_yaw)) + Vector3(0, -0.8, 0)).normalized()
 	if armed_pose and target:
-		dir = (target.global_position + Vector3(0, 1.2, 0) - hp).normalized()
-	_gun.global_transform = Transform3D(Basis.looking_at(-dir, Vector3.UP), hp)
+		dir = (target.global_position + Vector3(0, 1.2, 0) - (global_position + Vector3(0, 1.4, 0))).normalized()
+	person.held_dir = dir
