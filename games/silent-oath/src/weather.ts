@@ -212,6 +212,7 @@ export class Weather {
     weatherUniforms.uWet.value = this.wet;
     weatherUniforms.uSnow.value = this.cover;
     weatherUniforms.uRain.value = this.cur.rain;
+    weatherUniforms.uSea.value += (Math.max(0, (this.cur.wind ?? 0) - 0.35) / 0.65 - weatherUniforms.uSea.value) * 0.01;
 
     const env = this.env;
     env.overcast = c.overcast;

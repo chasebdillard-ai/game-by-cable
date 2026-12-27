@@ -63,7 +63,7 @@ export interface CarCockpit {
   setFirstPerson: (fp: boolean) => void;
   setPaintColor: (hex: number) => void;
   updateDashboard: (mph: number, fuelFrac: number, temp: number, engine: number, lightsOn: boolean, radioOn: boolean, gear: 'P' | 'R' | 'D') => void;
-  updateWipers: (dt: number, precip: number) => void;
+  updateWipers: (dt: number, precip: number) => number;
   syncTrunkItems: (items: Record<string, number>) => void;
   dispose: () => void;
 }
@@ -1157,6 +1157,7 @@ export function buildCarCockpit(
       wiperL.rotation.z += (-1.16 - wiperL.rotation.z) * Math.min(1, dt * 6);
       wiperR.rotation.z += (-1.16 - wiperR.rotation.z) * Math.min(1, dt * 6);
     }
+    return wiperL.rotation.z;
   };
 
   const syncTrunkItems = (items: Record<string, number>) => {

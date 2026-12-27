@@ -225,6 +225,36 @@ export class Audio {
     this.burst(180, 1, 0.06, run ? 0.25 : 0.15, 'lowpass');
   }
 
+  /** Phase 11: procedural tire-on-surface roll bed (generated audio, no samples): a filtered noise
+   *  loop whose band, level and texture follow the surface under the car, plus gravel crackle,
+   *  plank thumps on wooden piers, cobble patter and a wet-road hiss that rises with speed. */
+  private tireBed: { src: AudioBufferSourceNode; f: BiquadFilterNode; g: GainNode; hiss: BiquadFilterNode; hg: GainNode } | null = null;
+  private tireTick = 0;
+  tireRoll(dt: number, speed: number, surface: Surface, wet: number, inCabin: boolean) {
+    const c = this.ctx; if (!c) return;
+    if (!this.tireBed) {
+      const src = this.noiseSrc(); const f = c.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 0.7; const g = c.createGain(); g.gain.value = 0;
+      const hiss = c.createBiquadFilter(); hiss.type = 'highpass'; hiss.frequency.value = 2400; const hg = c.createGain(); hg.gain.value = 0;
+      src.connect(f).connect(g).connect(this.sfx); src.connect(hiss).connect(hg).connect(this.sfx); src.start();
+      this.tireBed = { src, f, g, hiss, hg };
+    }
+    const b = this.tireBed, t = c.currentTime, v = Math.min(1, Math.abs(speed) / 30);
+    const prof: Record<Surface, [number, number]> = { asphalt: [420, 0.05], cobble: [650, 0.09], wood: [300, 0.08], tile: [900, 0.03], gravel: [1500, 0.16], dirt: [260, 0.14], grass: [900, 0.06] };
+    const [freq, lvl] = prof[surface] || prof.asphalt;
+    const muff = inCabin ? 0.7 : 1;
+    b.f.frequency.setTargetAtTime(freq * (0.7 + v * 0.6), t, 0.1);
+    b.g.gain.setTargetAtTime(Math.abs(speed) < 0.8 ? 0 : lvl * (0.25 + v) * muff, t, 0.12);
+    b.hg.gain.setTargetAtTime(Math.abs(speed) < 2 ? 0 : wet * 0.11 * (0.2 + v) * muff, t, 0.15);
+    // texture events: gravel crackle, cobble patter, pier plank thumps
+    this.tireTick -= dt * Math.abs(speed);
+    if (Math.abs(speed) > 1.5 && this.tireTick <= 0) {
+      if (surface === 'gravel') { this.burst(2600 + Math.random() * 2000, 3, 0.03, 0.06 * (0.4 + v) * muff); this.tireTick = 0.25 + Math.random() * 0.35; }
+      else if (surface === 'cobble') { this.burst(500, 1.2, 0.05, 0.05 * (0.4 + v) * muff, 'lowpass'); this.tireTick = 0.55; }
+      else if (surface === 'wood') { this.burst(140, 1, 0.08, 0.13 * (0.4 + v) * muff, 'lowpass'); this.burst(900, 2, 0.04, 0.03 * muff); this.tireTick = 1.1; }
+      else this.tireTick = 0.5;
+    }
+  }
+
   punch(hit: boolean) {
     const c = this.ctx; if (!c) return;
     if (this.bank.play(hit ? pickOf(['combat/punch_set', 'combat/punches_fight_old', 'combat/punch_face', 'combat/punch_body']) : pickOf(['combat/whoosh', 'combat/whoosh_2']), this.sfx, hit ? 0.9 : 0.45, 0.95 + Math.random() * 0.1)) return;

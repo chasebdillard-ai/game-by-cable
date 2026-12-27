@@ -43,6 +43,7 @@ export const weatherUniforms = {
   uSnow: uniform(0),     // 0..1 snow cover
   uTime: uniform(0),
   uRain: uniform(0),     // 0..1 rainfall (ripples in puddles)
+  uSea: uniform(0),      // 0..1 sea state (storm swell, whitecaps)
 };
 
 const BASE = import.meta.env.BASE_URL;

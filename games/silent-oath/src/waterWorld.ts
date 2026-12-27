@@ -1,3 +1,4 @@
+import { weatherUniforms } from './materials';
 import * as THREE from 'three/webgpu';
 import { plain } from './materials';
 import { cloneAsset } from './fleetAssets';
@@ -154,7 +155,8 @@ export class WaterWorld {
 
     // 1) Update all boats (gentle harbor bobbing + player piloting + V-wake spray)
     for (const bt of this.boats) {
-      const wave = Math.sin(now * 1.45 + bt.pos.x * 0.08) * 0.14 + Math.cos(now * 1.1 + bt.pos.z * 0.09) * 0.08;
+      const sea = weatherUniforms.uSea.value;
+      const wave = (Math.sin(now * 1.45 + bt.pos.x * 0.08) * 0.14 + Math.cos(now * 1.1 + bt.pos.z * 0.09) * 0.08) * (1 + sea * 3.2) + Math.sin(now * 0.7 + bt.pos.x * 0.012 + bt.pos.z * 0.009) * sea * 0.55;
       if (this.piloting === bt) {
         const inp = g.input;
         const thrust = inp.throttle * 12.5 - inp.brake * 8.0;
@@ -188,7 +190,12 @@ export class WaterWorld {
         bt.pitch *= Math.max(0, 1 - dt * 4);
       }
       bt.group.position.set(bt.pos.x, WATER_Y + wave, bt.pos.z);
-      bt.group.rotation.set(bt.pitch + Math.cos(now * 1.2 + bt.pos.x) * 0.02, bt.yaw, bt.roll + Math.sin(now * 1.5 + bt.pos.z) * 0.03);
+      bt.group.rotation.set(bt.pitch + Math.cos(now * 1.2 + bt.pos.x) * (0.02 + sea * 0.11), bt.yaw, bt.roll + Math.sin(now * 1.5 + bt.pos.z) * (0.03 + sea * 0.09));
+      // storm: green water over the bow and wind-torn spray when the boat slams into a swell
+      if (sea > 0.45 && this.piloting === bt && Math.random() < dt * 9 * sea) {
+        const bow = new THREE.Vector3(0, 0.6, bt.kind === 'runabout' ? 2.6 : 4.0).applyAxisAngle(new THREE.Vector3(0, 1, 0), bt.yaw).add(bt.pos); bow.y = WATER_Y + wave + 0.6;
+        for (let i = 0; i < 4; i++) g.smoke.emit(bow, new THREE.Vector3((Math.random() - 0.5) * 3.5, 1.5 + Math.random() * 2.5, (Math.random() - 0.5) * 3.5), 0.9, 0.35, 1.9, 0xe8eef0, 0.5);
+      }
 
       // White foam wake spray & expanding ripple rings when moving!
       if (Math.abs(bt.speed) > 1.8) {

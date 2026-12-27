@@ -26,6 +26,8 @@ export class Vehicle {
   driver: 'player' | 'ai' | 'none' = 'none';
   owned = false; // player bought/given (no wanted level for using it)
   stolen = false;
+  /** Cockpit wiper blade angle (rest -1.16), read by the first-person rain-on-glass layer. */
+  wiperSweep = -1.16;
   mission = false;
   police = false;
   color: number;
@@ -147,7 +149,7 @@ export class Vehicle {
     const gear: 'P' | 'R' | 'D' = !this.engineOn ? 'P' : this.speed < -0.4 ? 'R' : 'D';
     if (inFP || this.driver === 'player') {
       this.model.cockpit.updateDashboard(mph, this.fuelFrac, this.temp, this.engine, this.headlights, radioOn, gear);
-      this.model.cockpit.updateWipers(dt, this.engineOn ? precip : 0);
+      this.wiperSweep = this.model.cockpit.updateWipers(dt, this.engineOn ? precip : 0);
     }
   }
 

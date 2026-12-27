@@ -39,6 +39,8 @@ import { SignalSystem } from './signals';
 import { PolicePatrols } from './policePatrol';
 import { HeavyVehicleSystem } from './heavyVehicles';
 import { LivingWorld } from './livingWorld';
+import { RainGlass } from './rainGlass';
+import { buildStreetClutter, type ClutterHandle } from './streetClutter';
 import { MolotovSystem } from './molotov';
 
 export type GameState = 'boot' | 'title' | 'playing' | 'paused' | 'menu' | 'dead';
@@ -82,7 +84,9 @@ export class Game {
   living!: LivingWorld;
   molotov!: MolotovSystem;
   hatOn = true;
-  private hitstopT = 0;
+  hitstopT = 0;
+  rainGlass: RainGlass | null = null;
+  clutter: ClutterHandle | null = null;
   private decalMesh: THREE.InstancedMesh | null = null;
   private decalIdx = 0;
   private decalDummy = new THREE.Object3D();
@@ -165,6 +169,7 @@ export class Game {
     await fleetP;
     progress(0.28, 'Building Little Calabria…');
     this.city = buildCity(this.phys, this.budget);
+    this.clutter = buildStreetClutter(this.city, this.scene, this.tier);
     this.scene.add(this.city.group);
     this.props = new BreakableProps(this.scene, this.phys, this.city.propSpecs, this.city.lamps.length, this.budget, this.city.lampGlassMat);
     this.city.lampAlive = this.props.lampAlive;
@@ -218,6 +223,7 @@ export class Game {
     this.patrols = new PolicePatrols(this);
     this.heavy = new HeavyVehicleSystem(this);
     this.living = new LivingWorld(this);
+    this.rainGlass = new RainGlass(this.tier);
     this.molotov = new MolotovSystem(this);
     // Instanced ground decal pool (blood splatter & combat scuff marks under heavy blows/kills)
     {
@@ -620,6 +626,7 @@ export class Game {
         this.car.model.cockpit.mirrorMat.needsUpdate = true;
       }
     }
+    this.clutter?.setWet(weatherUniforms.uWet.value);
     if (this.refl && weatherUniforms.uWet.value > 0.04) { this.refl.render(this.r.renderer, this.scene, this.cam.camera, 0.0); reflUniforms.uReflOn.value = 1; } else reflUniforms.uReflOn.value = 0;
     this.r.render(this.scene, this.cam.camera, dt);
     this.debugFrame++;
@@ -852,6 +859,24 @@ export class Game {
         this.audio.wiperTick();
       }
     }
+    // Phase 11: tire-on-surface roll audio + tire dust (dirt/gravel/grass) and wet-road spray particles
+    if (this.car) {
+      const v = this.car, sp = Math.abs(v.speed);
+      const surf = this.surfaceAt(v.pos);
+      const wetR = this.interiors.current ? 0 : weatherUniforms.uWet.value;
+      this.audio.tireRoll(dt, v.speed, surf, wetR, this.cam.blend < 0.45);
+      if (sp > 5) {
+        const back = v.forward.clone().multiplyScalar(-(v.spec.length * 0.36));
+        const right = new THREE.Vector3(v.forward.z, 0, -v.forward.x).multiplyScalar(v.spec.width * 0.42);
+        const k = Math.min(1, sp / 25);
+        const dusty = surf === 'dirt' || surf === 'gravel' || surf === 'grass';
+        for (const s of [-1, 1]) {
+          const wp = v.pos.clone().add(back).addScaledVector(right, s); wp.y = groundHeight(wp.x, wp.z) + 0.12;
+          if (dusty && Math.random() < dt * 22 * k * (this.tier >= 2 ? 1 : 0.5)) this.dust.emit(wp, new THREE.Vector3((Math.random() - 0.5) * 1.6, 0.4 + Math.random() * 1.1, (Math.random() - 0.5) * 1.6).addScaledVector(v.forward, -sp * 0.12), 1.3 + k, 0.35, 1.8, surf === 'grass' ? 0x7a6a48 : surf === 'gravel' ? 0xa89a82 : 0x9b7a52, 0.5);
+          else if (!dusty && wetR > 0.35 && Math.random() < dt * 26 * k * wetR * (this.tier >= 2 ? 1 : 0.5)) this.smoke.emit(wp, new THREE.Vector3((Math.random() - 0.5) * 1.2, 0.5 + Math.random() * 0.9, (Math.random() - 0.5) * 1.2).addScaledVector(v.forward, -sp * 0.18), 0.55 + k * 0.4, 0.22, 1.4, 0xdfe6ea, 0.32);
+        }
+      }
+    } else this.audio.tireRoll(dt, 0, 'asphalt', 0, false);
     // Occasional distant coastal freighter foghorn along Porto Vero harbor
     if (this.focus.z > 82 && this.interiors.indoor < 0.5) {
       this.foghornT -= dt;
@@ -867,7 +892,10 @@ export class Game {
       const v = this.car;
       this.cam.updateCar(dt, inp.lookX, inp.lookY, v.pos, v.quat, v.speed, v.eyeLocal(), inp.held.lookBack, v.body);
       v.updateCockpit(dt, this.cam.blend < 0.45, this.audio.radioPlaying, precip);
-    } else if (!this.transit?.ridingTram && !this.transit?.drivingBus && !this.water?.piloting && !this.heavy?.driving) {
+      { const sb = THREE.MathUtils.clamp((Math.abs(v.speed) - 21) / 17, 0, 1); this.r.speedBlur = sb; if (sb > 0.3) this.cam.addShake(dt * 0.12 * sb); }
+      this.rainGlass?.update(dt, this.cam.blend < 0.45 && this.interiors.indoor < 0.5 && !this.capture, this.weather.cur.rain + this.weather.cur.snow * 0.3, v.speed, v.wiperSweep);
+    } else { this.r.speedBlur = 0; this.rainGlass?.update(dt, false, 0, 0, -1.16); }
+    if (!this.car && !this.transit?.ridingTram && !this.transit?.drivingBus && !this.water?.piloting && !this.heavy?.driving) {
       const spd = Math.hypot(this.player.vel.x, this.player.vel.z);
       this.cam.updateFoot(dt, inp.lookX, inp.lookY, this.player.headPos, inp.held.aim, this.player.collider, spd);
     }
@@ -1101,7 +1129,7 @@ export class Game {
   /** What the ground under a point is made of, for footsteps (rooms, piers, park grass, beach sand, wharf gravel, cobble, asphalt). */
   surfaceAt(p: THREE.Vector3): Surface {
     const room = this.interiors.current;
-    if (room) return ['precinct', 'clothing', 'club', 'apartment', 'home', 'church', 'cinema', 'dealer', 'gunshop'].includes(room.spec.kind) ? 'wood' : 'tile';
+    if (room) return ['precinct', 'clothing', 'club', 'apartment', 'home', 'church', 'cinema', 'dealer', 'gunshop', 'tavern', 'jazzbar', 'pawn', 'gym', 'garment', 'marina'].includes(room.spec.kind) ? 'wood' : 'tile';
     const pc = this.city.expanded?.parkCenter;
     if (pc && Math.hypot(p.x - pc.x, p.z - pc.z) < 34) return 'grass';
     if (p.x >= 250 && p.z >= 106 && p.z <= 165) return 'dirt';
@@ -1452,7 +1480,7 @@ export class Game {
       if (!ctx && this.snow) ctx = this.snow.contextFor(p);
       // 6 new expanded venues + Nino Back-Alley Smuggler + Garment Mile Clothiers
       if (!ctx) {
-        for (const key of ['trattoria', 'tavern', 'jazzbar', 'pawn', 'gym', 'marina', 'smuggler', 'garment']) {
+        for (const key of ['smuggler']) { // venues are walk-in rooms now (Phase 11): their counters open the menus
           const vp = this.city.pois[key];
           if (vp && vp.pos.distanceTo(p) < 3.6) {
             ctx = { label: key === 'smuggler' ? 'Talk to Nino (back-alley goods)' : `Enter ${vp.name}`, act: () => openVenue(this, key, null) };

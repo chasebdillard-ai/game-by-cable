@@ -101,6 +101,7 @@ export class Renderer {
   private uFlash = uniform(0);
   private uWarm = uniform(0.72);
   private uHurt = uniform(0);
+  private uSpeedBlur = uniform(0);
   private uSunScreen = uniform(new THREE.Vector2(0.5, 0.25));
   private uSunShaft = uniform(0);
   private uSunColor = uniform(new THREE.Color(1.0, 0.78, 0.44));
@@ -250,6 +251,20 @@ export class Renderer {
         return vec4(uSunCol.mul(glow), 0.0);
       })();
 
+      // Phase 11: radial speed blur at the frame edges when driving fast (High/Ultra desktop only)
+      if (t >= 2 && !IS_PHONE) {
+        const uSB = this.uSpeedBlur;
+        const baseHDR = litHDR;
+        litHDR = Fn(() => {
+          const st = uv();
+          const dir = st.sub(0.5);
+          let acc: any = vec3(0.0);
+          for (let i = 1; i <= 6; i++) acc = acc.add(sceneColor.sample(clamp(st.sub(dir.mul(float(i * 0.011).mul(uSB))), vec2(0.002), vec2(0.998))).rgb);
+          const m = smoothstep(0.16, 0.62, length(dir)).mul(clamp(uSB, 0.0, 1.0));
+          return vec4(mix(baseHDR.rgb, acc.div(6.0), m), baseHDR.a);
+        })();
+      }
+
       // Selective HDR Bloom: warm halation around street lanterns, tail-lamps, neon & golden highlights
       const bloomPass = bloom(litHDR, t >= 2 ? 0.21 : 0.13, 0.46, 1.52);
       this.bloomNode = bloomPass;
@@ -360,6 +375,7 @@ export class Renderer {
 
   set flash(v: number) { this.uFlash.value = v; }
   set hurt(v: number) { this.uHurt.value = v; }
+  set speedBlur(v: number) { this.uSpeedBlur.value = v; }
   set warm(v: number) { this.uWarm.value = v; }
 
   setSunShafts(u: number, v: number, amount: number, color: THREE.Color) {
