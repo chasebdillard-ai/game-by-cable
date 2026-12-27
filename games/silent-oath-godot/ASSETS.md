@@ -28,6 +28,21 @@ Poly Haven (https://polyhaven.com) scanned PBR sets, CC0 1.0. Diffuse, OpenGL no
 | tex/dark_brick_wall/ (1k) — Garment Mile lofts | https://polyhaven.com/a/dark_brick_wall | CC0 1.0 |
 | tex/corrugated_iron/ (1k) — Pier Row sheds | https://polyhaven.com/a/corrugated_iron | CC0 1.0 |
 | tex/weathered_planks/ (1k) — pier decks | https://polyhaven.com/a/weathered_planks | CC0 1.0 |
+| tex/coast_sand_01/ (1k) — Lido beach (city expansion) | https://polyhaven.com/a/coast_sand_01 | CC0 1.0 |
+| tex/aerial_grass_rock/ (1k) — Monte Sereno hillsides | https://polyhaven.com/a/aerial_grass_rock | CC0 1.0 |
+| tex/leafy_grass/ (1k) — lawns, parks, Borgo Fiore gardens | https://polyhaven.com/a/leafy_grass | CC0 1.0 |
+| tex/gravel/ (1k) — rail ballast, freight yards | https://polyhaven.com/a/gravel | CC0 1.0 |
+| tex/granite_tile/ (1k) — piazza and civic paving | https://polyhaven.com/a/granite_tile | CC0 1.0 |
+
+ambientCG (https://ambientcg.com) facade sets, CC0 1.0, 1K JPG (colour, OpenGL normal, AO/roughness/metal packed to ARM, emission), used for the tall downtown blocks of the city expansion:
+
+| Asset | Source | Licence |
+|---|---|---|
+| tex/city/tower_brick_* (Facade018A) | https://ambientcg.com/view?id=Facade018A | CC0 1.0 |
+| tex/city/tower_stone_* (Facade019A) | https://ambientcg.com/view?id=Facade019A | CC0 1.0 |
+| tex/city/tower_pier_* (Facade020A) | https://ambientcg.com/view?id=Facade020A | CC0 1.0 |
+
+Generated city facades (original work, tools/gen_city_facades.py): tex/city/{palazzo, oldtown, tenement, warehouse, stucco, villa, shops}_{diff, nor, arm, emit}.png — windows, frames, shutters, balconies and shopfronts drawn over the CC0 Poly Haven wall scans listed above (plastered_wall_04, worn_plaster_wall, brick_wall_001, factory_brick, plaster_stone_wall_01).
 
 ## Scanned props (assets/models/)
 
