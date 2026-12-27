@@ -165,6 +165,7 @@ export class Game {
     } catch { /* private mode */ }
     setMaxAniso(Math.min(this.r.getMaxAnisotropy(), IS_PHONE ? 2 : [2, 4, 8, 16][this.tier]));
     if (IS_PHONE) setTexCap(512);
+    { const tc = Number(new URLSearchParams(location.search).get('texcap') || 0); if (tc >= 256) setTexCap(tc); } // low-memory / QA override
     progress(0.10, 'Loading Porto Vero fleet & landmarks…');
     const charP = loadCharacters(CHAR_KEYS);
     const carP = loadCars();

@@ -17,6 +17,7 @@ export class BarkSystem {
   private eventCd = 0;
   private speakerT = new Map<NPC, number>();
   private ready = false;
+  private recent: string[] = [];
 
   constructor(private g: Game) {
     g.voice.onManifestReady = (lines) => this.index(lines);
@@ -47,7 +48,9 @@ export class BarkSystem {
     const gendered = this.buckets.get(`${cat}_${fem ? 'f' : 'm'}`);
     const pool = gendered?.length ? gendered : this.buckets.get(cat);
     if (!pool || !pool.length) return null;
-    return pool[Math.floor(Math.random() * pool.length)];
+    // never repeat one of the last few barks, so no phrase loops over and over
+    for (let i = 0; i < 6; i++) { const l = pool[Math.floor(Math.random() * pool.length)]; if (!this.recent.includes(l.id || '')) { this.recent.push(l.id || ''); if (this.recent.length > Math.min(8, pool.length - 1)) this.recent.shift(); return l; } }
+    return null;
   }
 
   private sayFrom(npc: NPC | null, cat: BarkCategory, force = false): boolean {
