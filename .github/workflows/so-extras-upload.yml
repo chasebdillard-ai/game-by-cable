@@ -1,0 +1,33 @@
+name: Silent Oath extras upload
+
+# 2026-12-27: uploads the Oath Keeper Pack digital extras (soundtrack zip + art book PDF) from the so-extras branch to a
+# prerelease (default so-extras-2026-12-27) so the purchase page can hand them out. Run by hand; never linked publicly.
+# The chasebdillard-ai/cable store config "extras_files" holds the resulting asset URLs.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "release tag to upload to"
+        required: true
+        default: "so-extras-2026-12-27"
+
+permissions:
+  contents: write
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: so-extras
+      - name: Upload
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.event.inputs.tag }}
+        run: |
+          ls -la
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --prerelease --title "Silent Oath extras" --notes "Digital extras for Silent Oath buyers."
+          gh release upload "$TAG" Silent-Oath-Soundtrack.zip Silent-Oath-Art-Book.pdf --repo "$GITHUB_REPOSITORY" --clobber
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[] | [.name, .size, .url] | @tsv'
