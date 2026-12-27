@@ -25,6 +25,7 @@ Read this first. It is the single source of truth for how this project is organi
 
 - **The owner announces; we never do.** Every HTML page carries `<meta name="robots" content="noindex,nofollow">` (site pages and the /play/ build), and `site/robots.txt` disallows everything; keep both until the owner says otherwise. Don't post, announce or share anything anywhere. On 2026-12-23 the owner made the repo public and removed the Cloudflare Access lock so the site is reachable; don't change `wrangler.jsonc` or the Worker settings.
 - Because the repo is public: never commit secrets, tokens, `.env` files or personal data.
+- **Private owner test build (owner, 2026-12-27):** `site/test-b8l96d02mxap4vyn/` = https://game.cable-tv.workers.dev/test-b8l96d02mxap4vyn/ — private owner test build; never link it publicly (no link from any site page, doc meant for players, or anywhere else); update it on every checkpoint push (`npm --prefix games/silent-oath run build` writes it; commit the output with the checkpoint so Workers Builds deploys it). It keeps `noindex,nofollow`, sits behind a passcode gate (`src/boot.ts`, SHA-256 hash only, remembered per device in localStorage), and `/play/` stays absent (404).
 
 ## Repo layout
 
@@ -43,7 +44,7 @@ games/silent-oath/
   docs/Silent-Oath-GDD.pdf     rendered GDD, 76 pages
   docs/Silent-Oath-GDD.md      all chapters in one file (easy to paste into another AI)
   docs/SAVES.md                how saves work now (IndexedDB + localStorage) and the planned D1/R2 cloud saves
-  src/                         the game (TypeScript, three.js, Rapier); `npm run build` writes site/play/
+  src/                         the game (TypeScript, three.js, Rapier); `npm run build` writes site/test-b8l96d02mxap4vyn/ (private owner test build, see below)
   ASSETS.md                    every third-party asset with source and license (audio in AUDIO_ASSETS.md)
   art/                         concept and key art
   (engine code goes in games/silent-oath/ as the build starts; see GDD "Production roadmap")
