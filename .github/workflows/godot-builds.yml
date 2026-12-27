@@ -125,6 +125,8 @@ jobs:
         working-directory: ${{ env.PROJ }}
         run: |
           ~/godot/godot --headless --path . --import || true
+          # desktop texture cap (<= 2k), also on textures extracted from GLB models by the first import
+          python3 tools/texture_limits.py 2048 .
           ~/godot/godot --headless --path . --import
 
       - name: Export Windows
@@ -138,6 +140,9 @@ jobs:
         working-directory: ${{ env.PROJ }}
         run: |
           mkdir -p build/android
+          # Android texture cap (<= 1k, ETC2/ASTC VRAM compression from project.godot)
+          python3 tools/texture_limits.py 1024 .
+          ~/godot/godot --headless --path . --import
           ~/godot/godot --headless --path . --export-release "Android" build/android/SilentOath.apk
           ls -la build/android
 
