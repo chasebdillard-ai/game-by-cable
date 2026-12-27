@@ -329,19 +329,20 @@ func _s_scooter() -> void:
 	var cx := (Landmarks.PIAZZA_X0 + Landmarks.PIAZZA_X1) * 0.5
 	var cz := (Street.FRONT + Landmarks.PIAZZA_Z1) * 0.5 + 1.5
 	y = Street.CURB_H
-	var path := [Vector3(cx - 6.5, y, Street.FRONT + 0.5), Vector3(cx - 6.8, y, cz - 3.5), Vector3(cx - 6.0, y, cz + 2.5), Vector3(cx - 2.5, y, cz + 6.6), Vector3(cx + 3.5, y, cz + 6.8), Vector3(cx + 7.5, y, cz + 9.5)]
-	var s := _car("scooter", path[0], 0.0)
+	# across the front of the square, then round the east side of the fountain
+	var path := [Vector3(cx - 11.0, y, Street.FRONT + 3.0), Vector3(cx - 4.0, y, Street.FRONT + 3.2), Vector3(cx + 2.0, y, Street.FRONT + 4.0), Vector3(cx + 6.5, y, cz - 3.0), Vector3(cx + 7.0, y, cz + 3.0), Vector3(cx + 4.0, y, cz + 8.0)]
+	var s := _car("scooter", path[0], PI * 0.5)
+	s.health = 1.0e9          # kinematic moves must never read as crash damage (no smoke)
 	s.set_rider(true)
 	s.start_engine()
 	s.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
 	s.freeze = true
-	kin.append([s, _smooth(path), 6.5, 0.0, 0.0])
-	world.player.global_position = Vector3(cx + 10.0, 0.2, Street.FRONT + 1.0)
-	# tracking camera behind and to the right of the rider; the fountain slides through the frame
-	follow = s
-	f_off = Vector3(1.3, 1.25, -3.4)
-	f_look = Vector3(-0.5, 0.9, 5.0)
-	cam.fov = 60.0
+	kin.append([s, _smooth(path), 6.0, 0.0, PI * 0.5])
+	world.player.global_position = Vector3(cx - 14.0, 0.2, Street.FRONT + 1.0)
+	# high wide from the square's north-east corner, panning with the rider; fountain behind
+	key(0.0, Vector3(cx + 10.0, 3.6, Street.FRONT + 0.6), Vector3(cx - 8.0, 0.8, Street.FRONT + 4.0), 50.0)
+	look_node = s
+	look_off = Vector3(0, 0.6, 0)
 
 func _facade(nm: String) -> Dictionary:
 	if world.district.facades.has(nm):
