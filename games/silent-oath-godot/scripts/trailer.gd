@@ -47,6 +47,7 @@ func setup(w: Node3D, name: String, args: Dictionary) -> void:
 	var ui: GameUI = world.ui
 	ui.hud.visible = false
 	world.player.input_locked = false
+	_v2_look_setup(args)
 	call("_s_" + shot.substr(2))
 	if keys.size() > 0 or follow:
 		cam.make_current()
@@ -198,6 +199,12 @@ func _drive(dt: float) -> void:
 	var go := frame > warm - 10
 	_press("move_left", clampf(ang * 2.2, 0, 1) if go else 0.0)
 	_press("move_right", clampf(-ang * 2.2, 0, 1) if go else 0.0)
+	if drive_speed <= 0.0:
+		_press("accelerate", 0.0)
+		_press("brake", 0.0)
+		Input.action_press("handbrake")
+		return
+	Input.action_release("handbrake")
 	_press("accelerate", (1.0 if sp < drive_speed - 1.0 else 0.25) if go else 0.0)
 	_press("brake", 0.5 if go and sp > drive_speed + 3.0 else 0.0)
 
@@ -217,6 +224,7 @@ func _kick() -> void:
 
 func _process(dt: float) -> void:
 	frame += 1
+	_run_events()
 	if frame == warm - 10 and kick > 0.0:
 		_kick()
 	if frame >= total + 2:
@@ -257,10 +265,18 @@ func _process(dt: float) -> void:
 			o += " kin=%s" % (e[0] as Node3D).global_position
 		if look_node:
 			o += " look=%s fwd=%s" % [look_node.global_position, -cam.global_basis.z]
+		o += " renzo=%s" % (world.player.vehicle.global_position if world.player.vehicle else world.player.global_position)
+		for n in world.npcs:
+			if is_instance_valid(n) and (n as Node3D).visible:
+				o += " %s=%s" % [(n as StoryNPC).display_name.replace(" ", ""), (n as Node3D).global_position]
+		if door_from >= 0.0:
+			o += " door=%.2f" % world.hideout.door_open
+		o += " lvl=%d" % world.police.level
 		print(o)
 
 func _late() -> void:
 	_apply_cam(t)
+	_v2_late()
 
 # --------------------------------------------------------------------------------------------- shots
 ## Via Lucella at night in the rain: low dolly along the wet cobbles, lamps and shop signs reflected.
@@ -473,3 +489,474 @@ func _s_map() -> void:
 	var tw := create_tween()
 	tw.tween_interval(float(warm) / 30.0)
 	tw.tween_property(ui.map_screen, "zoom", 3.6, 2.5).set_trans(Tween.TRANS_SINE)
+
+## Headless probe for staging trailer v2 shots: prints places, facades and venue spots, then quits.
+func _s_probe() -> void:
+	for vn in world.venues:
+		var v = world.venues[vn]
+		print("VENUE ", vn, " spots=", v.spots, " xf=", v.xf, " w=", v.w, " D=", v.D)
+	print("TRATT xf=", world.tratt.xf, " w=", world.tratt.w, " D=", world.tratt.D, " door=", world.tratt.door_center)
+	if world.hideout:
+		print("HIDEOUT xf=", world.hideout.xf, " door_x=", world.hideout._door_x, " center=", world.hideout.door_center)
+	var c: Dictionary = world.missions._rooftops("Lavanderia")
+	print("ROOF y=", c["y"], " yaw=", c["yaw"], " path=", c["path"])
+	print("PLAYER ", world.player.global_position)
+	get_tree().quit()
+
+# =============================================================================================== trailer v2
+# Brighter, story-driven shots for trailer v2 (2026-12-27). Shared look: lifted exposure and ambient, thinner
+# fog, warmer sun, optional depth of field on the trailer camera; per-shot overrides via args
+# (--ex tonemap exposure, --aes auto-exposure scale, --amb ambient, --fogk fog, --sunk sun) or the shot's own
+# fields below. Events: at(t, callable) runs once t seconds after the warm-up (t < 0 = during it).
+
+var lk_ex := 1.12
+var lk_aes := 1.35
+var lk_amb := 1.3
+var lk_fog := 0.45
+var lk_sun := 1.15
+var lk_sat := 0.06
+var cam_dof: CameraAttributesPractical
+var events: Array = []         # [t, Callable, done]
+var hours_per_s := 0.0         # time-lapse
+var door_from := -1.0          # hideout door opening window (seconds)
+var door_to := -1.0
+var hud_wanted := false
+var talkers: Array = []        # [Person, t_on, t_off]
+
+var A := {}
+
+func _v2_look_setup(args: Dictionary) -> void:
+	A = args
+	lk_ex = float(args.get("ex", str(lk_ex)))
+	lk_aes = float(args.get("aes", str(lk_aes)))
+	lk_amb = float(args.get("amb", str(lk_amb)))
+	lk_fog = float(args.get("fogk", str(lk_fog)))
+	lk_sun = float(args.get("sunk", str(lk_sun)))
+
+func at(tt: float, fn: Callable) -> void:
+	events.append([tt, fn, false])
+
+func _run_events() -> void:
+	var now := t if frame > warm else -float(warm - frame) / 30.0
+	for e in events:
+		if not e[2] and now >= float(e[0]):
+			e[2] = true
+			(e[1] as Callable).call()
+	for tk in talkers:
+		var p: Person = tk[0]
+		if is_instance_valid(p):
+			p.talking = now >= float(tk[1]) and now < float(tk[2])
+
+func dof(far_m: float, amount := 0.08, near_m := -1.0) -> void:
+	cam_dof = CameraAttributesPractical.new()
+	cam_dof.dof_blur_far_enabled = true
+	cam_dof.dof_blur_far_distance = far_m
+	cam_dof.dof_blur_far_transition = maxf(2.0, far_m * 0.8)
+	cam_dof.dof_blur_amount = amount
+	if near_m > 0.0:
+		cam_dof.dof_blur_near_enabled = true
+		cam_dof.dof_blur_near_distance = near_m
+		cam_dof.dof_blur_near_transition = near_m * 0.6
+	cam.attributes = cam_dof
+
+func _v2_late() -> void:
+	var env: Environment = world.env
+	env.tonemap_exposure = lk_ex
+	env.ambient_light_energy *= lk_amb
+	env.fog_density *= lk_fog
+	env.volumetric_fog_density *= lk_fog
+	env.adjustment_saturation += lk_sat
+	world.sun.light_energy *= lk_sun
+	world.cam_attr.auto_exposure_scale = 0.38 * lk_aes
+	if cam_dof:
+		cam_dof.auto_exposure_enabled = true
+		cam_dof.auto_exposure_scale = world.cam_attr.auto_exposure_scale
+		cam_dof.auto_exposure_speed = world.cam_attr.auto_exposure_speed
+		cam_dof.auto_exposure_min_sensitivity = world.cam_attr.auto_exposure_min_sensitivity
+		cam_dof.auto_exposure_max_sensitivity = world.cam_attr.auto_exposure_max_sensitivity
+	if hours_per_s != 0.0 and frame > warm:
+		world.hour = fmod(world.hour + hours_per_s / 30.0, 24.0)
+	if door_from >= 0.0 and world.hideout:
+		var u := clampf((t - door_from) / maxf(0.01, door_to - door_from), 0.0, 1.0) if frame > warm else 0.0
+		var e := u * u * (3.0 - 2.0 * u)
+		world.hideout.door_open = u
+		world.hideout.door_pivot.scale = Vector3(1.0, maxf(0.04, 1.0 - e), 1.0)
+		world.hideout.door_col.disabled = u > 0.8
+	if hud_wanted:
+		world.ui.set_wanted(world.police.level, false)
+		world.ui.set_health(world.player.health, world.player.weapon, int(world.player.ammo.get(world.player.weapon, 0)))
+
+func _g(v: Vector3) -> Vector3:
+	return world.missions.ground(v)
+
+func _who(avatar: String, nm: String, p: Vector3, yaw: float, hat := "") -> StoryNPC:
+	var n: StoryNPC = world.missions._npc("", nm, avatar, p, yaw, false, "fists", hat)
+	return n
+
+func talk(n: Node, t0: float, t1: float) -> void:
+	var p: Person = n.person if n is StoryNPC else (n as Person)
+	talkers.append([p, t0, t1])
+
+func fill(p: Vector3, energy := 1.2, rng_m := 8.0, col := Color(1.0, 0.86, 0.7)) -> void:
+	var l := OmniLight3D.new()
+	l.light_color = col
+	l.light_energy = energy
+	l.omni_range = rng_m
+	l.shadow_enabled = false
+	world.add_child(l)
+	l.global_position = p
+
+func _renzo(p: Vector3, facing: float) -> Player:
+	var pl: Player = world.player
+	pl.global_position = _g(p) + Vector3(0, 0.05, 0)
+	pl.set_facing(facing)
+	pl.yaw = facing + PI
+	pl.pitch = -0.05
+	pl.snap_camera()
+	return pl
+
+## Walk (or run) Renzo straight ahead along `facing` from t0 to t1 seconds.
+func walk(facing: float, t0: float, t1: float, run_it := false) -> void:
+	at(t0, func():
+		world.player.yaw = facing + PI
+		Input.action_press("move_forward")
+		if run_it:
+			Input.action_press("sprint"))
+	at(t1, func():
+		Input.action_release("move_forward")
+		Input.action_release("sprint"))
+
+func _quiet_lane(p: Vector3, r: float) -> void:
+	for tc in world.traffic.cars:
+		if (tc as Node3D).global_position.distance_to(p) < r:
+			(tc as Node3D).global_position += Vector3(0, -60, 0)
+			(tc as Node).process_mode = Node.PROCESS_MODE_DISABLED
+
+# ---------------------------------------------------------------- ACT I: arrival
+## Pier 9, golden hour: crane down from over the harbour to Renzo walking off the pier, Gino waiting.
+func _s_arrive() -> void:
+	var r := _renzo(Vector3(36.2, 0.3, 124.0), PI)
+	r.weapon = "fists"
+	var gino := _who("Male_Adult_02", "Gino", Vector3(35.6, 0.3, 112.0), 0.0)
+	walk(PI, -0.2, 9.0)
+	key(0.0, Vector3(47.0, 13.0, 138.0), Vector3(36.0, 1.0, 116.0), 50.0)
+	key(4.6, Vector3(41.5, 2.6, 130.5), Vector3(35.8, 1.3, 116.0), 46.0)
+
+## Pier 9: Gino greets Renzo (over Renzo's shoulder, Gino talking, background soft).
+func _s_gino() -> void:
+	var r := _renzo(Vector3(36.0, 0.3, 113.2), PI)
+	var gino := _who("Male_Adult_02", "Gino", Vector3(36.1, 0.3, 111.4), 0.0)
+	talk(gino, -0.5, 9.0)
+	var head := _g(Vector3(36.1, 0.3, 111.4)) + Vector3(0, 1.6, 0)
+	key(0.0, _g(Vector3(36.62, 0, 114.6)) + Vector3(0, 1.72, 0), head, 40.0)
+	key(4.0, _g(Vector3(36.5, 0, 114.1)) + Vector3(0, 1.7, 0), head + Vector3(0, -0.02, 0), 36.0)
+	dof(4.5, 0.07)
+
+## Via Lucella on a sunny afternoon: low dolly with traffic and locals, Renzo walking toward camera.
+func _s_street() -> void:
+	var rz := float(A.get("rz", "7.6"))
+	var rx := float(A.get("rx", "-14.0"))
+	_renzo(Vector3(rx, 0.15, rz), -PI * 0.5)
+	walk(-PI * 0.5, -0.3, 9.0)
+	var s := _car("scooter", Vector3(-2.0, 0.05, -2.2), -PI * 0.5)
+	s.health = 1.0e9
+	s.set_rider(true)
+	s.start_engine()
+	s.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
+	s.freeze = true
+	kin.append([s, [Vector3(-2.0, 0.05, -2.2), Vector3(-120.0, 0.05, -2.2)], 7.5, 0.0, -PI * 0.5])
+	_clear_lane(Vector3(-20, 0, -2.2), 40.0)
+	key(0.0, Vector3(-27.5, 0.9, 5.2), Vector3(-8.0, 2.4, 2.6), 52.0)
+	key(4.5, Vector3(-24.0, 1.2, 5.0), Vector3(-6.0, 2.8, 1.8), 50.0)
+
+# ---------------------------------------------------------------- ACT II: family
+## Trattoria Da Marco, lunchtime: slow push past the diners to Fausto and Gino with Renzo.
+func _s_family() -> void:
+	_renzo(Vector3(1.6, 0.17, -13.6), PI * 1.15)
+	var fa := _who("Business_Male_03", "Fausto", Vector3(0.3, 0.17, -15.3), PI * 0.2, "fedora")
+	var gi := _who("Male_Adult_02", "Gino", Vector3(-0.4, 0.17, -14.0), PI * 0.55)
+	talk(fa, -0.4, 9.0)
+	fill(Vector3(1.0, 2.6, -13.0), 1.6, 7.0)
+	fill(Vector3(-3.0, 2.6, -17.0), 1.0, 7.0)
+	key(0.0, Vector3(5.6, 1.45, -9.4), Vector3(0.0, 1.35, -15.2), 50.0)
+	key(4.5, Vector3(4.1, 1.5, -10.6), Vector3(0.0, 1.45, -15.0), 42.0)
+	dof(7.0, 0.05)
+
+## Santa Lucella steps, low-angle hero on Don Aurelio with Fausto at his shoulder.
+func _s_don() -> void:
+	var sl: Vector3 = world.missions.P("Santa Lucella", Vector3(66, 0.15, -86.9))
+	var don := _who("Male_Adult_03", "Don Aurelio", sl, 0.0, "fedora")
+	var fa := _who("Business_Male_03", "Fausto", sl + Vector3(1.3, 0, -0.5), -0.15, "fedora")
+	_renzo(sl + Vector3(-0.6, 0, 3.2), PI)
+	talk(don, -0.3, 9.0)
+	var head := _g(sl) + Vector3(0, 1.66, 0)
+	key(0.0, _g(sl) + Vector3(0.9, 0.55, 3.0), head + Vector3(0, 0.25, 0), 44.0)
+	key(4.5, _g(sl) + Vector3(0.55, 0.65, 2.2), head + Vector3(0, 0.15, 0), 40.0)
+	dof(6.0, 0.05)
+
+## Union Hall Local 54: Donna Ottavia, medium close-up.
+func _s_ottavia() -> void:
+	var uh: Vector3 = world.missions.P("Union Hall Local 54", Vector3(98, 0.15, -88.2))
+	var o := _who("Female_Adult_09", "Ottavia", uh, 0.0)
+	_renzo(uh + Vector3(0.3, 0, 2.6), PI)
+	talk(o, -0.3, 9.0)
+	var head := _g(uh) + Vector3(0, 1.55, 0)
+	key(0.0, _g(uh) + Vector3(-0.9, 1.6, 2.1), head, 38.0)
+	key(4.0, _g(uh) + Vector3(-0.6, 1.58, 1.6), head, 34.0)
+	dof(3.5, 0.08)
+
+# ---------------------------------------------------------------- missions in action
+## M18 Armored: the getaway Belle rams the Strongbox on Via Lucella (tracking alongside the truck).
+func _s_armored() -> void:
+	var y := 0.35
+	var truck: Car = world.missions._car("", "armored-truck", Vector3(70, y, -2.5), -PI * 0.5)
+	truck.start_engine()
+	truck.set_rider(true)
+	truck.ai_max_speed = 11.0
+	ai_cars.append([truck, [Vector3(80, y, -2.5), Vector3(-130, y, -2.5)]])
+	kick = 11.0
+	_clear_lane(Vector3(20, 0, -2.5), 110.0)
+	_quiet_lane(Vector3(20, 0, -2.5), 120.0)
+	# Renzo at the wheel of the getaway Belle, closing in and ramming the Strongbox
+	drive_car = world.missions._car("", "classic-car", Vector3(79, y, -1.0), -PI * 0.5, Color(0.3, 0.32, 0.36))
+	drive_path = [Vector3(82, y, -1.0), Vector3(66, y, -1.6), Vector3(50, y, -2.5), Vector3(-130, y, -2.5)]
+	drive_speed = 17.0
+	world.player.global_position = Vector3(79, 1.0, -1.0)
+	world.call("_enter_car", drive_car)
+	follow = truck
+	f_off = Vector3(-3.6, 0.75, 4.5)
+	f_look = Vector3(0.6, 0.9, -5.5)
+	cam.fov = 54.0
+	cam.make_current()
+
+## M19 Whitewalls: two cars launch off the Garment Mile line and blast past a low camera.
+func _s_race() -> void:
+	var y := 0.35
+	var a: Car = world.missions._car("", "1950s-sedan", Vector3(28, y, -81.1), PI * 0.5, Color(0.75, 0.2, 0.18))
+	var b: Car = world.missions._car("", "classic-car", Vector3(27, y, -77.6), PI * 0.5, Color(0.92, 0.9, 0.84))
+	for c in [a, b]:
+		(c as Car).start_engine()
+		(c as Car).set_rider(true)
+		(c as Car).ai_max_speed = 24.0
+	ai_cars.append([a, [Vector3(20, y, -81.1), Vector3(170, y, -81.1)]])
+	ai_cars.append([b, [Vector3(20, y, -77.6), Vector3(170, y, -77.6)]])
+	kick = 14.0
+	world.player.global_position = Vector3(110, 0.2, -88.0)
+	var cx := float(A.get("cx", "58.0"))
+	key(0.0, Vector3(cx, 0.42, -80.0), Vector3(30.0, 1.0, -80.0), 48.0)
+	key(float(A.get("pass", "2.0")), Vector3(cx, 0.45, -80.0), Vector3(cx - 8.0, 0.9, -80.0), 52.0)
+	key(float(A.get("pass", "2.0")) + 1.4, Vector3(cx + 0.5, 0.5, -80.0), Vector3(cx + 30.0, 1.0, -80.0), 56.0)
+
+## M20 Union Dues: Renzo edges along the bank's top-floor ledge, Via del Porto far below.
+func _s_ledge() -> void:
+	world.missions._m_unionDues()        # builds the ledge geometry
+	var fi: Dictionary = _facade("Bank of Porto Vero")
+	var xf: Transform3D = fi["xf"]
+	var floors: int = int(fi.get("floors", 4))
+	var ly: float = Street.H0 + (floors - 1) * Street.HF + 0.05
+	var along := (xf.basis * Vector3(1, 0, 0)).normalized()
+	var yaw := atan2(along.x, along.z)
+	var p: Player = world.player
+	p.global_position = xf * Vector3(1.2, ly + 0.05, -0.33)
+	p.set_facing(yaw)
+	p.walk_only = true
+	walk(yaw, -0.2, 9.0)
+	var mid := xf * Vector3(3.6, ly + 1.0, -0.3)
+	key(0.0, xf * Vector3(5.5, ly + 3.2, -7.0), mid, 46.0)
+	key(4.5, xf * Vector3(4.0, ly + 1.2, -5.2), mid + along * 0.8, 50.0)
+
+## M22 Silk Sheets: the rooftop chase over Via Lucella, washing lines snapping past.
+func _s_roof() -> void:
+	var course: Dictionary = world.missions._rooftops("Lavanderia")
+	var pts: Array = course["path"]
+	var dy: float = course["y"]
+	var yaw: float = course["yaw"]
+	var p: Player = world.player
+	p.global_position = (pts[0] as Vector3) + Vector3(0, 0.1, 0)
+	p.set_facing(yaw)
+	walk(yaw, -0.6, 9.0, true)
+	var th := _who("Male_Adult_14", "Kilbride Thug", (pts[1] as Vector3) + Vector3(0, 0.1, 0), yaw, "flatcap")
+	th.person.tint_clothes(Color(0.5, 0.42, 0.32))
+	th.run = true
+	th.run_speed = 3.9
+	at(-0.6, func():
+		th.path = pts.slice(2)
+		th.mode = "path")
+	follow = p
+	f_off = Vector3(-2.2, 1.0, 4.2)
+	f_look = Vector3(3.5, 0.9, 0.0)
+	cam.fov = 56.0
+
+## M21 A Rat on Pier 9: Pasquale at the trawler, Renzo's revolver on him.
+func _s_rat() -> void:
+	world.missions._m_ratOnPier9()       # builds the trawler
+	var pz := _g(Vector3(40.4, 0.3, 142.2))
+	var pq := _who("Male_Adult_03", "Pasquale", pz, PI + 0.5, "flatcap")
+	pq.person.tint_clothes(Color(0.42, 0.46, 0.55))
+	talk(pq, -0.3, 9.0)
+	var r := _renzo(Vector3(38.6, 0.3, 139.0), 0.5)
+	r.give_weapon("revolver", 24)
+	r.weapon = "revolver"
+	Input.action_press("aim")
+	var head := pz + Vector3(0, 1.58, 0)
+	key(0.0, _g(Vector3(37.7, 0.3, 137.6)) + Vector3(0, 1.62, 0), head, 42.0)
+	key(4.0, _g(Vector3(38.0, 0.3, 138.1)) + Vector3(0, 1.6, 0), head, 36.0)
+	dof(5.5, 0.06)
+
+## M15 quay run: Renzo sprinting down Pier 8 against the clock, camera dollying back ahead of him.
+func _s_quay() -> void:
+	var p := _renzo(Vector3(116.0, 0.3, 131.0), PI)
+	walk(PI, -0.8, 9.0, true)
+	key(0.0, _g(Vector3(115.2, 0.3, 124.0)) + Vector3(0, 0.75, 0), _g(Vector3(116.0, 0.3, 131.0)) + Vector3(0, 1.2, 0), 50.0)
+	key(4.5, _g(Vector3(115.0, 0.3, 105.0)) + Vector3(0, 1.0, 0), _g(Vector3(116.0, 0.3, 112.0)) + Vector3(0, 1.2, 0), 50.0)
+	look_node = p
+	look_off = Vector3(0, 1.2, 0)
+
+## Salerno's ring: Renzo trading punches, low angle under the ring lights.
+func _s_ring() -> void:
+	var v = world.venues.get("Salerno's Boxing Club")
+	var ring: Vector3 = v.spots["ring"] if v else Vector3(56.0, 0.57, 94.6)
+	var p: Player = world.player
+	p.global_position = ring + Vector3(-0.75, 0.1, 0)
+	p.weapon = "fists"
+	p.set_facing(PI * 0.5)
+	p.yaw = PI * 0.5 + PI
+	var e: StoryNPC = world.missions._npc("", "Dutch Malone", "Male_Adult_14", ring + Vector3(0.75, 0.0, 0.0), -PI * 0.5, true, "fists", "")
+	e.invulnerable = true
+	e.melee_dmg = 0.0
+	fire_every = 0.42
+	_who("Business_Male_03", "Fausto", ring + Vector3(-1.5, -0.42, 3.4), PI, "fedora")
+	_who("Delivery_Male_01", "Kid Salerno", ring + Vector3(1.0, -0.42, 3.6), PI)
+	fill(ring + Vector3(0, 3.2, 0), 2.6, 9.0, Color(1.0, 0.93, 0.8))
+	fill(ring + Vector3(0, 2.0, 3.5), 1.2, 7.0)
+	key(0.0, ring + Vector3(-1.6, 0.7, 2.4), ring + Vector3(0.0, 1.4, 0.0), 48.0)
+	key(4.0, ring + Vector3(0.9, 0.85, 2.2), ring + Vector3(-0.1, 1.45, 0.0), 44.0)
+
+## Shootout outside Club Corallo in the gameplay camera: tommy gun, Ferrante gunmen, stars climbing.
+func _s_guns() -> void:
+	var cc: Vector3 = world.missions.P("Club Corallo", Vector3(142.8, 0.15, -52.7))
+	var p: Player = world.player
+	p.global_position = cc + Vector3(2.5, 0.1, 0.0)
+	p.give_weapon("tommy", 400)
+	p.weapon = "tommy"
+	var ang := 0.9
+	p.set_facing(ang)
+	p.yaw = ang + PI
+	p.pitch = -0.04
+	p.snap_camera()
+	Input.action_press("aim")
+	for k in 3:
+		var e: StoryNPC = world.missions._npc("", "Ferrante gunman", Missions.AV_THUG[k], cc + Vector3(9.0 + k * 1.6, 0.0, 6.0 + k * 3.2), 0.0, true, "revolver", "fedora")
+		e.accuracy = 0.05
+		e.invulnerable = true
+	fire_every = 0.11
+	world.ui.hud.visible = true
+	hud_wanted = true
+	for k in 4:
+		var lv := k + 2
+		at(0.5 + k * 1.0, func(): world.police.level = maxi(world.police.level, lv))
+	var pc := _car("1950s-sedan", cc + Vector3(10.0, 0.25, 40.0), PI, true)
+	pc.start_engine()
+	pc.siren_on = true
+	pc.set_lights(true)
+	pc.ai_max_speed = 16.0
+	ai_cars.append([pc, [cc + Vector3(10.0, 0.25, 40.0), cc + Vector3(10.0, 0.25, 12.0), cc + Vector3(8.0, 0.25, 8.0)]])
+	kick = 14.0
+	p.cam.make_current()
+
+## Police pursuit through traffic on Via Lucella, in the game's own chase camera (fixed 2026-12-27).
+func _s_pursuit() -> void:
+	var y := 0.35
+	drive_path = [Vector3(-90, y, 2.4), Vector3(-40, y, 2.4), Vector3(-30, y, 1.0), Vector3(-15, y, 2.4), Vector3(140, y, 2.4)]
+	drive_speed = 18.0
+	kick = 18.0
+	drive_car = world.missions._car("", "tailfin-convertible", Vector3(-72, y, 2.4), PI * 0.5, Color(0.62, 0.1, 0.1))
+	world.player.global_position = Vector3(-72, 1.0, 2.4)
+	world.call("_enter_car", drive_car)
+	world.player.yaw = drive_car.global_rotation.y + PI
+	world.player.pitch = -0.11
+	world.player.snap_camera()
+	for k in 2:
+		var pc := _car("1950s-sedan", Vector3(-84 - k * 9.0, y, 2.4 - k * 2.2), PI * 0.5, true)
+		pc.start_engine()
+		pc.set_lights(true)
+		pc.siren_on = true
+		pc.ai_max_speed = 21.0
+		chasers.append(pc)
+	chase_target = drive_car
+	_clear_lane(Vector3(30, 0, 2.4), 120.0)
+	for tc in world.traffic.cars:
+		var q := (tc as Node3D).global_position
+		if q.z > 0.0 and q.x > -80.0:
+			(tc as Node3D).global_position += Vector3(0, -60, 0)
+			(tc as Node).process_mode = Node.PROCESS_MODE_DISABLED
+	world.player.cam.make_current()
+
+## Same pursuit from a low camera racing ahead of the convertible, police lights behind it.
+func _s_pursuit2() -> void:
+	_s_pursuit()
+	follow = drive_car
+	f_off = Vector3(-1.4, 0.75, 9.5)
+	f_look = Vector3(-0.1, 0.85, -8.0)
+	cam.fov = 46.0
+	cam.make_current()
+
+## Scooter through Piazza Santa Lucella in the morning sun, round the fountain.
+func _s_piazza() -> void:
+	_s_scooter()
+
+## Hideout: the roll-up door lifts and Renzo noses the sedan out of the garage (low hero angle).
+func _s_garage() -> void:
+	var y := 0.35
+	drive_car = Car.new()
+	drive_car.model_name = "1950s-sedan"
+	drive_car.paint = Color(0.08, 0.08, 0.09)
+	drive_car.repaint = true
+	world.add_child(drive_car)
+	drive_car.global_transform = Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(14.5, y, 80.0))
+	world.cars.append(drive_car)
+	drive_path = [Vector3(10, y, 80.0), Vector3(40, y, 80.0), Vector3(60, y, 78.0)]
+	drive_speed = 0.0
+	world.player.global_position = Vector3(14.5, 1.0, 80.0)
+	world.call("_enter_car", drive_car)
+	drive_car.set_lights(true)
+	door_from = 0.2
+	door_to = 1.9
+	at(1.5, func(): drive_speed = 7.0)
+	key(0.0, Vector3(30.5, 0.45, 77.2), Vector3(21.8, 1.9, 80.0), 50.0)
+	key(4.5, Vector3(29.5, 0.55, 76.6), Vector3(22.5, 1.3, 80.0), 52.0)
+
+## Day into night over Via Lucella and Torre Bianca: lamps and windows come on (time-lapse).
+func _s_timelapse() -> void:
+	world.player.global_position = Vector3(-60, 0.2, -7.0)
+	hours_per_s = 1.25
+	key(0.0, Vector3(-30.0, 2.0, 0.5), Vector3(30.0, 7.0, 4.0), 54.0)
+	key(4.5, Vector3(-28.0, 4.5, 0.5), Vector3(30.0, 9.0, 4.0), 54.0)
+
+## Rain at dusk on Via del Porto: wet reflections under the diner neon and the Halo canopy.
+func _s_rain2() -> void:
+	world.player.global_position = Vector3(150.0, 0.2, -30.0)
+	var y := 0.35
+	var c := _car("two-tone-hardtop", Vector3(147.8, 0.05, -40.0), PI)
+	c.health = 1.0e9
+	c.start_engine()
+	c.set_rider(true)
+	c.set_lights(true)
+	c.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
+	c.freeze = true
+	kin.append([c, [Vector3(147.8, 0.05, -40.0), Vector3(147.8, 0.05, -120.0)], 6.5, 0.0, PI])
+	key(0.0, Vector3(147.2, 0.5, -76.0), Vector3(152.0, 2.6, -50.0), 50.0)
+	key(4.5, Vector3(147.6, 0.7, -72.5), Vector3(152.5, 2.6, -46.0), 50.0)
+
+## '50s cars: a slow lateral dolly along a line of period cars in the golden hour.
+func _s_cars() -> void:
+	var models := ["tailfin-convertible", "luxury-coupe", "two-tone-hardtop", "1950s-roadster", "lead-sled"]
+	var paints := [Color(0.62, 0.1, 0.1), Color(0.12, 0.3, 0.45), Color(0.9, 0.86, 0.72), Color(0.2, 0.42, 0.32), Color(0.08, 0.08, 0.09)]
+	var y := 0.35
+	world.player.global_position = Vector3(-60, 0.2, -7.0)
+	_clear_lane(Vector3(-28, 0, -3.4), 30.0)
+	for k in models.size():
+		var c: Car = world.missions._car("", models[k], Vector3(-40.0 + k * 5.6, y, -3.4), PI * 0.5 + 0.35, paints[k])
+	_quiet_lane(Vector3(-28, 0, 0), 60.0)
+	key(0.0, Vector3(-44.0, 1.0, 1.6), Vector3(-37.0, 0.7, -3.4), 42.0)
+	key(4.5, Vector3(-26.0, 1.2, 1.8), Vector3(-19.0, 0.7, -3.4), 42.0)

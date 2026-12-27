@@ -699,7 +699,8 @@ func _process(dt: float) -> void:
 		var look := Input.get_vector("look_left", "look_right", "look_up", "look_down")
 		if look.length() < 0.1 and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED or linear_velocity.length() > 3.0:
 			var behind := global_rotation.y + PI
-			driver.yaw = lerp_angle(driver.yaw, behind, clampf(dt * 1.6, 0, 1))
-			driver.pitch = lerpf(driver.pitch, -0.11, clampf(dt * 1.6, 0, 1))
+			var f := 1.0 - exp(-dt * 1.6)          # frame-rate independent swing-behind
+			driver.yaw = lerp_angle(driver.yaw, behind, f)
+			driver.pitch = lerpf(driver.pitch, -0.11, f)
 		if Input.is_action_just_pressed("headlights"):
 			set_lights(not lights_on)

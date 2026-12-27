@@ -251,11 +251,21 @@ func _process(dt: float) -> void:
 ## Shared by the car: critically damped follow of `focus`, orbit by yaw/pitch.
 func update_camera(focus: Vector3, dt: float, length: float, shoulder := 0.45) -> void:
 	var k := 14.0
-	var diff := focus - _cam_pos
-	_cam_vel = _cam_vel.lerp(diff * k, clampf(dt * 10.0, 0, 1))
-	_cam_pos += _cam_vel * dt
-	if diff.length() > 6.0:
+	# Integrate in sub-steps of at most 1/60 s: the follow is the same at 60 fps, and it stays stable when a
+	# frame takes much longer (low-end phones, a hitch, software-rendered captures). Before, one long frame
+	# (dt > ~0.15 s) threw the camera far past the car, so the driving camera ended up beside or ahead of
+	# it looking at the shopfronts.
+	if dt > 1.0 or (focus - _cam_pos).length() > 6.0:
 		_cam_pos = focus
+		_cam_vel = Vector3.ZERO
+	else:
+		var left := dt
+		while left > 0.0:
+			var h := minf(left, 1.0 / 60.0)
+			left -= h
+			var diff := focus - _cam_pos
+			_cam_vel = _cam_vel.lerp(diff * k, clampf(h * 10.0, 0, 1))
+			_cam_pos += _cam_vel * h
 	rig.global_position = _cam_pos
 	rig.rotation = Vector3(pitch, yaw, 0)
 	if first_person and vehicle == null:
