@@ -16,8 +16,12 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release tag to build and attach to (e.g. godot-g1-2026-12-27)"
+        description: "Release tag to build and attach to (e.g. godot-g1-2026-12-27), or any ref when release=false"
         required: true
+      release:
+        description: "Attach to a prerelease (false = size check only: build, print the biggest files, attach nothing)"
+        required: false
+        default: "true"
   push:
     tags:
       - "godot-*"
@@ -141,7 +145,7 @@ jobs:
         run: |
           mkdir -p build/android
           # Android texture cap (<= 1k, ETC2/ASTC VRAM compression from project.godot)
-          python3 tools/texture_limits.py 1024 .
+          python3 tools/texture_limits.py 1024 . --android
           ~/godot/godot --headless --path . --import
           ~/godot/godot --headless --path . --export-release "Android" build/android/SilentOath.apk
           ls -la build/android
@@ -157,7 +161,26 @@ jobs:
           cp build/android/SilentOath.apk "out/SilentOath-$N-Android${APK_SUFFIX}.apk"
           ls -la out
 
+      - name: Size report
+        working-directory: ${{ env.PROJ }}
+        run: |
+          ls -la out
+          python3 - <<'PY'
+          import zipfile, glob, re, collections
+          for p in glob.glob("out/*.apk"):
+              z = zipfile.ZipFile(p)
+              c = collections.Counter()
+              for i in z.infolist():
+                  f = i.filename
+                  k = "ctex-" + (re.search(r"\.(etc2|astc|s3tc|bptc)\.ctex$", f).group(1) if re.search(r"\.(etc2|astc|s3tc|bptc)\.ctex$", f) else "plain") if f.endswith(".ctex") else f.rsplit(".", 1)[-1]
+                  c[k] += i.compress_size
+              print(p, {k: round(v / 1e6, 1) for k, v in c.most_common(8)})
+              for i in sorted(z.infolist(), key=lambda i: -i.compress_size)[:25]:
+                  print("  %7d KB %s" % (i.compress_size // 1000, i.filename))
+          PY
+
       - name: Attach to prerelease
+        if: github.event.inputs.release != 'false'
         env:
           GH_TOKEN: ${{ github.token }}
         working-directory: ${{ env.PROJ }}
