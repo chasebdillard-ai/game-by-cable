@@ -22,6 +22,7 @@ var _spawn_cd := 0.0
 var _seen := false
 var _rng := RandomNumberGenerator.new()
 var _last_crime := {}
+var _last_seen := Vector3.ZERO
 
 func setup(p_world: Node) -> void:
 	world = p_world
@@ -79,6 +80,12 @@ func _physics_process(dt: float) -> void:
 	if player == null:
 		return
 	var target: Vector3 = player.vehicle.global_position if player.vehicle else player.global_position
+	# hideout (G4): with the roll-up door down nobody sees Renzo; patrols search where he was last seen
+	var hidden: bool = world.has_method("player_hidden") and world.call("player_hidden")
+	if hidden:
+		target = _last_seen
+	else:
+		_last_seen = target
 	# keep enough cruisers on the road for the level
 	var want := 0 if level == 0 else mini(level, 4)
 	_spawn_cd -= dt
@@ -98,7 +105,7 @@ func _physics_process(dt: float) -> void:
 				_despawn(car)
 			continue
 		car.siren_on = true
-		var sees := _los(car.global_position + Vector3(0, 1.3, 0), target + Vector3(0, 1.0, 0)) and car.global_position.distance_to(target) < 80.0
+		var sees := not hidden and _los(car.global_position + Vector3(0, 1.3, 0), target + Vector3(0, 1.0, 0)) and car.global_position.distance_to(target) < 80.0
 		if sees:
 			_seen = true
 			car.ai_goal = target
@@ -106,14 +113,14 @@ func _physics_process(dt: float) -> void:
 			car.ai_goal = _route(car.global_position, target)
 		car.ai_max_speed = 20.0 + level * 2.0
 	for o in officers:
-		if is_instance_valid(o) and (o as Officer).sees(target):
+		if not hidden and is_instance_valid(o) and (o as Officer).sees(target):
 			_seen = true
 	# heat: out of sight long enough drops a star
 	if level > 0:
 		if _seen:
 			heat = 0.0
 		else:
-			heat += dt
+			heat += dt * (1.6 if hidden else 1.0)
 			if heat > cool_time():
 				heat = 0.0
 				level -= 1
@@ -134,7 +141,7 @@ func _physics_process(dt: float) -> void:
 		for c in cars:
 			if is_instance_valid(c) and (c as Node3D).global_position.distance_to(target) < 7.0:
 				close = true
-	_busted_t = _busted_t + dt if close and level > 0 else 0.0
+	_busted_t = _busted_t + dt if close and level > 0 and not hidden else 0.0
 	if _busted_t > 2.0:
 		_busted_t = 0.0
 		busted.emit()

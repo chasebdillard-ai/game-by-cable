@@ -16,6 +16,7 @@ var walk_extra: Array = []      # pedestrian lanes added by the districts
 var park_extra: Array = []      # parking spots [pos, yaw]
 var sign_points: Array = []     # [pos, yaw, text]
 var water: MeshInstance3D
+var gym := {}                    # Salerno's Boxing Club shed (walk-in; Venue fits the ring)
 
 func build_districts(parent: Node3D) -> void:
 	world = parent
@@ -236,12 +237,13 @@ func _pier_row() -> void:
 	idx = _row(CityLayout.STUB_X, CROSS_X0 - WALK - 13.5, line, true, idx)
 	idx = _row(CROSS_X1 + WALK + 13.5, CityLayout.AVE_X0 - WALK - 13.0, line, true, idx)
 	floors_range = Vector2i(3, 3)
-	_facade(Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(CityLayout.STUB_X, 0, line)), 0.0 + 15.5, 3, idx, "", false)
+	# the dead end of Pier Row is closed by the hideout (roll-up garage door, apartment upstairs)
+	_facade(Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(CityLayout.STUB_X, 0, line)), 0.0 + 15.5, 3, idx, "hideout", false)
 	# quay sheds (corrugated iron, open loading doors) on the apron between the piers
-	_shed(Vector3(56, CURB_H, 94.0), 18.0, 8.0, "SALERNO'S BOXING CLUB")
+	_shed(Vector3(56, CURB_H, 94.0), 18.0, 9.0, "SALERNO'S BOXING CLUB", true)
 	_shed(Vector3(84, CURB_H, 94.0), 14.0, 8.0, "COLD STORAGE · ICE")
 
-func _shed(c: Vector3, w: float, d: float, label: String) -> void:
+func _shed(c: Vector3, w: float, d: float, label: String, hollow := false) -> void:
 	var iron := Mats.surface("corrugated_iron", 2.0, Color(0.72, 0.7, 0.66))
 	var dark := Mats.plain(Color(0.03, 0.03, 0.03), 0.95, 0.0, "shedin")
 	var h := 6.0
@@ -255,11 +257,25 @@ func _shed(c: Vector3, w: float, d: float, label: String) -> void:
 		var ww := (w - door) * 0.5
 		batch.box("iron", iron, I, c + Vector3(s * (door * 0.5 + ww * 0.5), h * 0.5, -d * 0.5), Vector3(ww, h, 0.2))
 	batch.box("iron", iron, I, c + Vector3(0, h - 0.9, -d * 0.5), Vector3(door, 1.8, 0.2))
-	batch.box("shedin", dark, I, c + Vector3(0, (h - 1.8) * 0.5, -d * 0.5 + 0.4), Vector3(door, h - 1.8, 0.05))
+	if hollow:
+		# walk-in: wall collision only, the inside is fitted out by Venue
+		_col_box(c + Vector3(0, h * 0.5, d * 0.5), Vector3(w, h, 0.25))
+		for s2 in [-1.0, 1.0]:
+			_col_box(c + Vector3(s2 * w * 0.5, h * 0.5, 0), Vector3(0.25, h, d))
+			var ww2 := (w - door) * 0.5
+			_col_box(c + Vector3(s2 * (door * 0.5 + ww2 * 0.5), h * 0.5, -d * 0.5), Vector3(ww2, h, 0.25))
+		_col_box(c + Vector3(0, h - 0.9, -d * 0.5), Vector3(door, 1.8, 0.25))
+		_col_box(c + Vector3(0, h + 0.3, 0), Vector3(w, 0.4, d))
+		gym = {"c": c, "w": w, "d": d, "h": h, "door": door}
+		places["Salerno's Boxing Club"] = [c + Vector3(0, 0, -d * 0.5 - 1.5), 0.0]
+		places["Salerno's Boxing Club (inside)"] = [c + Vector3(0, 0, -d * 0.5 + 2.0), 0.0]
+	else:
+		batch.box("shedin", dark, I, c + Vector3(0, (h - 1.8) * 0.5, -d * 0.5 + 0.4), Vector3(door, h - 1.8, 0.05))
 	for s in [-1.0, 1.0]:
 		var xf := Transform3D(Basis(Vector3.RIGHT, s * 0.32), c + Vector3(0, h + 1.1, s * d * 0.25))
 		batch.box("iron", iron, xf, Vector3.ZERO, Vector3(w + 0.4, 0.12, d * 0.56))
-	_col_box(c + Vector3(0, h * 0.5, 0.0), Vector3(w, h, d))
+	if not hollow:
+		_col_box(c + Vector3(0, h * 0.5, 0.0), Vector3(w, h, d))
 	var l := _label(Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO), c + Vector3(0, h - 0.9, -d * 0.5 - 0.12), label, 0.006, Color(0.92, 0.88, 0.8))
 	l.transform = Transform3D(Basis.IDENTITY, c + Vector3(0, h - 0.9, -d * 0.5 - 0.12))
 	l.rotation.y = PI

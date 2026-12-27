@@ -666,5 +666,301 @@
     }
    ]
   }
+ ],
+ "unionDues": [
+  {
+   "scene": "unionDues_intro",
+   "lines": [
+    {
+     "who": "Ottavia",
+     "text": "So. Aldo Valli's son. Fausto lends you to me for one night, and I give you back in one piece. That is the arrangement.",
+     "voice": "g4_m20_000_ottavia"
+    },
+    {
+     "who": "Renzo",
+     "text": "What do you need, Donna Sabatelli?",
+     "voice": "g4_m20_001_renzo"
+    },
+    {
+     "who": "Ottavia",
+     "text": "Three ledgers. The pension money of four thousand garment workers. A clerk carried them out of my union hall, and now they sit in an office above the Bank of Porto Vero.",
+     "voice": "g4_m20_002_ottavia"
+    },
+    {
+     "who": "Renzo",
+     "text": "Whose office?",
+     "voice": "g4_m20_003_renzo"
+    },
+    {
+     "who": "Ottavia",
+     "text": "The Westside Mercantile Association. Men with clean hands and deep pockets. The doors have guards. The windows do not.",
+     "voice": "g4_m20_004_ottavia"
+    },
+    {
+     "who": "Ottavia",
+     "text": "There is a stone ledge under the top floor windows. Walk it, open the third window, bring me my ledgers. And do not look down.",
+     "voice": "g4_m20_005_ottavia"
+    }
+   ]
+  },
+  {
+   "scene": "unionDues_ledge",
+   "lines": [
+    {
+     "who": "Renzo",
+     "text": "Wind off the harbour like a freight train. Easy, Renzo. One foot, then the other.",
+     "voice": "g4_m20_006_renzo"
+    }
+   ]
+  },
+  {
+   "scene": "unionDues_office",
+   "lines": [
+    {
+     "who": "Renzo",
+     "text": "Pension ledgers... and a letter on Mercantile paper. Signed H. J. Whitcombe. Who the hell is Whitcombe?",
+     "voice": "g4_m20_007_renzo"
+    },
+    {
+     "who": "Renzo",
+     "text": "Bells. Somebody tripped the alarm. Down the fire escape, now.",
+     "voice": "g4_m20_008_renzo"
+    }
+   ]
+  },
+  {
+   "scene": "unionDues_outro",
+   "lines": [
+    {
+     "who": "Ottavia",
+     "text": "All three, and not a page torn. You have careful hands, Renzo Valli.",
+     "voice": "g4_m20_009_ottavia"
+    },
+    {
+     "who": "Renzo",
+     "text": "There was a letter with them. Whitcombe. You know the name?",
+     "voice": "g4_m20_010_renzo"
+    },
+    {
+     "who": "Ottavia",
+     "text": "Everyone in this city knows the name. Very few know the man. Keep it in your head and out of your mouth.",
+     "voice": "g4_m20_011_ottavia"
+    },
+    {
+     "who": "Ottavia",
+     "text": "Fifteen hundred, as agreed. And my door is open to you. Remember that when the men around you start lying.",
+     "voice": "g4_m20_012_ottavia"
+    }
+   ]
+  }
+ ],
+ "ratOnPier9": [
+  {
+   "scene": "ratOnPier9_intro",
+   "lines": [
+    {
+     "who": "Fausto",
+     "text": "Sit down, Renzo. There's a dockworker, Pasquale Ruggeri. Eighteen years on Pier 9. Good with a winch, bad with his mouth.",
+     "voice": "g4_m21_000_fausto"
+    },
+    {
+     "who": "Renzo",
+     "text": "Who's he talking to?",
+     "voice": "g4_m21_001_renzo"
+    },
+    {
+     "who": "Fausto",
+     "text": "Two men in grey suits from the federal building. Tonight he sees them again, after his shift at the Harbor Bar.",
+     "voice": "g4_m21_002_fausto"
+    },
+    {
+     "who": "Fausto",
+     "text": "Follow him. Don't let him see you. When he's alone by the water, you finish it. Quiet.",
+     "voice": "g4_m21_003_fausto"
+    },
+    {
+     "who": "Renzo",
+     "text": "I knew his face when I was a boy, Fausto.",
+     "voice": "g4_m21_004_renzo"
+    },
+    {
+     "who": "Fausto",
+     "text": "Then you'll recognise him. Go on. The fog's in. God gave us fog for nights like this.",
+     "voice": "g4_m21_005_fausto"
+    }
+   ]
+  },
+  {
+   "scene": "ratOnPier9_trawler",
+   "lines": [
+    {
+     "who": "Pasquale",
+     "text": "Renzo? Aldo's boy? Madonna... they sent you.",
+     "voice": "g4_m21_006_pasquale"
+    },
+    {
+     "who": "Renzo",
+     "text": "You talked to the Feds, Pasquale.",
+     "voice": "g4_m21_007_renzo"
+    },
+    {
+     "who": "Pasquale",
+     "text": "About the land deals! The men buying up the waterfront, not your Don. They pushed my brother off a crane for not selling his lot. I wanted somebody to listen.",
+     "voice": "g4_m21_008_pasquale"
+    },
+    {
+     "who": "Pasquale",
+     "text": "My cousin's trawler sails at four. Boston. You never saw me. Please.",
+     "voice": "g4_m21_009_pasquale"
+    }
+   ]
+  },
+  {
+   "scene": "ratOnPier9_spare",
+   "lines": [
+    {
+     "who": "Renzo",
+     "text": "Get aboard. Stay below, and stay in Boston. If I see you on this pier again, I won't have a choice.",
+     "voice": "g4_m21_010_renzo"
+    },
+    {
+     "who": "Pasquale",
+     "text": "God keep you, Renzo. Your father would have done the same.",
+     "voice": "g4_m21_011_pasquale"
+    }
+   ]
+  },
+  {
+   "scene": "ratOnPier9_kill",
+   "lines": [
+    {
+     "who": "Renzo",
+     "text": "Forgive me, Pasquale. The fog takes everything on this pier. It'll take this too.",
+     "voice": "g4_m21_012_renzo"
+    }
+   ]
+  },
+  {
+   "scene": "ratOnPier9_outro",
+   "lines": [
+    {
+     "who": "Fausto",
+     "text": "Well?",
+     "voice": "g4_m21_013_fausto"
+    }
+   ]
+  },
+  {
+   "scene": "ratOnPier9_outro_spare",
+   "lines": [
+    {
+     "who": "Renzo",
+     "text": "Pasquale won't be talking to anybody in this city again.",
+     "voice": "g4_m21_014_renzo"
+    },
+    {
+     "who": "Fausto",
+     "text": "Good. That's how a man does a hard thing. No speeches.",
+     "voice": "g4_m21_015_fausto"
+    }
+   ]
+  },
+  {
+   "scene": "ratOnPier9_outro_kill",
+   "lines": [
+    {
+     "who": "Renzo",
+     "text": "It's done. The harbour has him.",
+     "voice": "g4_m21_016_renzo"
+    },
+    {
+     "who": "Fausto",
+     "text": "Good boy. Don Aurelio will hear your name tonight.",
+     "voice": "g4_m21_017_fausto"
+    }
+   ]
+  }
+ ],
+ "silkSheets": [
+  {
+   "scene": "silkSheets_intro",
+   "lines": [
+    {
+     "who": "Teddy Silk",
+     "text": "Renzo! Come in out of the cold. You hear what happened to me? Robbed. Me. In my own laundry.",
+     "voice": "g4_m22_000_teddy_silk"
+    },
+    {
+     "who": "Renzo",
+     "text": "The Lavanderia on Via Lucella?",
+     "voice": "g4_m22_001_renzo"
+    },
+    {
+     "who": "Teddy Silk",
+     "text": "The finest shirts in Porto Vero, and four thousand dollars of my father's money folded in the back room. Some rooftop rat came in through the skylight this afternoon.",
+     "voice": "g4_m22_002_teddy_silk"
+    },
+    {
+     "who": "Teddy Silk",
+     "text": "The washer women say he still works the roofs up there. Find him and get my money back.",
+     "voice": "g4_m22_003_teddy_silk"
+    },
+    {
+     "who": "Renzo",
+     "text": "And then?",
+     "voice": "g4_m22_004_renzo"
+    },
+    {
+     "who": "Teddy Silk",
+     "text": "Money that's been stolen once is money everybody's looking at. Walk it through three friendly tills before you bring it home. Clean as a fresh sheet.",
+     "voice": "g4_m22_005_teddy_silk"
+    }
+   ]
+  },
+  {
+   "scene": "silkSheets_roof",
+   "lines": [
+    {
+     "who": "Renzo",
+     "text": "There you are. Nice view up here.",
+     "voice": "g4_m22_006_renzo"
+    },
+    {
+     "who": "Kilbride Thug",
+     "text": "Teddy's money? You'll have to catch me first, pal!",
+     "voice": "g4_m22_007_kilbride_thug"
+    }
+   ]
+  },
+  {
+   "scene": "silkSheets_caught",
+   "lines": [
+    {
+     "who": "Renzo",
+     "text": "Four thousand, give or take a bruise. Now let's give it a wash.",
+     "voice": "g4_m22_008_renzo"
+    }
+   ]
+  },
+  {
+   "scene": "silkSheets_outro",
+   "lines": [
+    {
+     "who": "Teddy Silk",
+     "text": "Clean, counted and smelling of starch. You're a natural, Renzo.",
+     "voice": "g4_m22_009_teddy_silk"
+    },
+    {
+     "who": "Renzo",
+     "text": "It went through three tills. Nobody asked a question.",
+     "voice": "g4_m22_010_renzo"
+    },
+    {
+     "who": "Teddy Silk",
+     "text": "That's the beauty of it. Twelve hundred for your trouble. Next time somebody robs me, I'm calling you before the cops.",
+     "voice": "g4_m22_011_teddy_silk"
+    }
+   ]
+  }
  ]
 }

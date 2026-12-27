@@ -1,6 +1,7 @@
 class_name Missions
 extends Node
-## G3 mission framework + Act I/II missions 1–19 ported from the browser build (games/silent-oath/src/missions.ts).
+## G3 mission framework + Act I/II missions 1–19 ported from the browser build (games/silent-oath/src/missions.ts);
+## G4 adds missions 20–22 from the GDD (docs/gdd/03-missions.md) and steps if / ledge / roofchase / choice / tween.
 ## Each mission is a list of step dictionaries run in order. Steps: say (voiced scene, waits for the audio),
 ## card (title card), npc / car (spawn), enter, board / unboard, goto, route, fight, targets, give, wanted,
 ## lose_heat, pickup, timer, weather, tail, ram, race, chase, barricades, fire, boxing, wait.
@@ -27,6 +28,9 @@ const DEFS := [
 	["fixIsIn", "The Fix Is In", "Fausto Ricci", "F", "Salerno's Boxing Club", Vector3(56, 0.15, 89), 1200, "ACT II · SALERNO'S BOXING CLUB"],
 	["armored", "Armored", "Tavi Russo", "T", "Russo Auto Wrecking", Vector3(30, 0.15, 72), 6000, "ACT II · RUSSO AUTO WRECKING"],
 	["whitewalls", "Whitewalls", "Rocco Corvo", "C", "Garment Mile start", Vector3(26, 0.15, -74), 500, "ACT II · GARMENT MILE · MIDNIGHT"],
+	["unionDues", "Union Dues", "Donna Ottavia Sabatelli", "O", "Union Hall Local 54", Vector3(100, 0.15, -73.5), 1500, "ACT II · GARMENT MILE"],
+	["ratOnPier9", "A Rat on Pier 9", "Fausto Ricci", "F", "Club Corallo", Vector3(140, 0.15, -20), 900, "ACT II · CLUB CORALLO"],
+	["silkSheets", "Silk Sheets", "Teddy Silk", "S", "The Alabaster Room", Vector3(140, 0.15, 20), 1200, "ACT II · CLUB ALABASTER"],
 ]
 
 const AV_THUG := ["Male_Adult_03", "Business_Male_04", "Male_Adult_14", "Business_Male_05", "Business_Male_03", "Delivery_Male_01"]
@@ -423,6 +427,11 @@ func _protect_car(c: Car, msg: String) -> void:
 # ------------------------------------------------------------------------------------------------ steps
 func _tick(s: Dictionary, dt: float) -> void:
 	var pl: Player = world.player
+	if s.has("if"):
+		var cond: Array = s["if"]
+		if String(SaveGame.get_flag(cond[0], "")) != String(cond[1]):
+			_next()
+			return
 	var first := not _st.has("init")
 	if first:
 		_st["init"] = true
@@ -446,6 +455,8 @@ func _tick(s: Dictionary, dt: float) -> void:
 			var n := _npc(s["key"], s["name"], s.get("avatar", "Male_Adult_02"), s["at"], float(s.get("yaw", 0.0)), false, s.get("weapon", "fists"), s.get("hat", ""))
 			if s.get("protect", false):
 				n.set_meta("protect", true)
+			if s.has("tint"):
+				n.person.tint_clothes(s["tint"])
 			if s.get("follow", false):
 				n.target = pl
 				n.mode = "follow"
@@ -531,9 +542,42 @@ func _tick(s: Dictionary, dt: float) -> void:
 			if _st["t"] >= float(s["secs"]) or autoplay:
 				_next()
 		"tp":
-			pl.global_position = ground(s["at"]) + Vector3(0, 0.1, 0)
-			pl.velocity = Vector3.ZERO
-			pl.snap_camera()
+			if s.get("fade", false) and not autoplay:
+				_tp_fade(s)
+			else:
+				pl.global_position = (s["at"] if s.get("exact", false) else ground(s["at"])) + Vector3(0, 0.1, 0)
+				pl.velocity = Vector3.ZERO
+				pl.snap_camera()
+				if s.has("toast"):
+					world.ui.toast(s["toast"], 2.5)
+				_next()
+		"ledge":
+			_ledge(s, dt)
+		"roofchase":
+			_roofchase(s, dt)
+		"choice":
+			_choice(s)
+		"flag":
+			SaveGame.set_flag(s["k"], s["v"])
+			_next()
+		"stat":
+			# story standing (GDD: Honor, Brancati Respect, Sabatelli standing) kept in the save flags
+			SaveGame.set_flag(s["k"], int(SaveGame.get_flag(s["k"], 0)) + int(s["d"]))
+			world.ui.toast("%s %+d" % [s.get("label", s["k"]), int(s["d"])], 2.5)
+			_next()
+		"sfx":
+			Sfx.play(world, s["kind"], s.get("at", ppos()), float(s.get("db", 0.0)))
+			_next()
+		"tween":
+			var nd = _keys.get(s["key"])
+			if nd is Node3D:
+				var tw := (nd as Node3D).create_tween()
+				tw.tween_property(nd, "global_position", s["to"], float(s.get("secs", 8.0))).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+			_next()
+		"hide":
+			var hn = _keys.get(s["key"])
+			if hn is StoryNPC:
+				(hn as StoryNPC).hide_in_car()
 			_next()
 		"heal":
 			pl.health = 100.0
@@ -776,7 +820,7 @@ func _targets(s: Dictionary) -> void:
 			post.material_override = Mats.plain(Color(0.3, 0.2, 0.1), 0.8, 0.0, "target_post")
 			t.add_child(post)
 			world.add_child(t)
-			t.global_position = ground(at + dir * (6.0 + k * 2.2) + Vector3(0, 0, 0))
+			t.global_position = ground(at + dir * (float(s.get("first", 6.0)) + k * float(s.get("spacing", 2.2))))
 			t.rotation.y = atan2(dir.x, dir.z) + PI * 0.5
 			_spawned.append(t)
 			list.append(t)
@@ -1081,6 +1125,154 @@ func _boxing(s: Dictionary, dt: float) -> void:
 		pl.health = minf(100.0, pl.health + 40.0)
 		world.ui.toast("Down! Back to your corner.", 2.0)
 
+# ------------------------------------------------------------------------------------------------ G4 steps
+func _tp_fade(s: Dictionary) -> void:
+	_busy = true
+	var g := _gen
+	var pl: Player = world.player
+	pl.input_locked = true
+	await world.ui.fade_out(0.5)
+	if g != _gen:
+		return
+	pl.global_position = (s["at"] if s.get("exact", false) else ground(s["at"])) + Vector3(0, 0.1, 0)
+	pl.velocity = Vector3.ZERO
+	if s.has("face"):
+		pl.set_facing(float(s["face"]))
+		pl.yaw = float(s["face"]) + PI
+	pl.snap_camera()
+	await world.get_tree().create_timer(0.3).timeout
+	await world.ui.fade_in(0.5)
+	if g != _gen:
+		return
+	pl.input_locked = false
+	if s.has("toast"):
+		world.ui.toast(s["toast"], 2.5)
+	_busy = false
+	_next()
+
+## Walk a narrow stone ledge high on a facade in gusting wind: from Renzo's position to `to`. Gusts shove
+## him toward the street (`out`); dropping more than 3 m below the ledge fails the mission.
+func _ledge(s: Dictionary, dt: float) -> void:
+	var pl: Player = world.player
+	var to: Vector3 = s["to"]
+	var ly: float = s["y"]
+	if not _st.has("go"):
+		_st["go"] = true
+		_st["gust"] = 3.0
+		pl.walk_only = true
+	_target = to
+	if autoplay:
+		pl.global_position = to + Vector3(0, 0.1, 0)
+	if pl.global_position.y < ly - 3.0:
+		pl.walk_only = false
+		fail("Renzo fell from the ledge")
+		return
+	_st["gust"] = float(_st["gust"]) - dt
+	if float(_st["gust"]) <= 0.0:
+		_st["gust"] = randf_range(3.5, 6.5)
+		pl.push = (s["out"] as Vector3) * float(s.get("gust", 1.6))
+		Sfx.play(world, "gust", pl.global_position + (s["out"] as Vector3) * 2.0, 4.0)
+		world.ui.toast("A gust! Hold on…", 1.2)
+	if Vector2(pl.global_position.x - to.x, pl.global_position.z - to.z).length() < 1.0:
+		pl.walk_only = false
+		_next()
+
+## Rooftop chase: the runner (`key`) follows `path`; catch him (within `catch` m) before the end.
+func _roofchase(s: Dictionary, dt: float) -> void:
+	var pl: Player = world.player
+	var n: StoryNPC = _keys[s["key"]]
+	if not _st.has("go"):
+		_st["go"] = true
+		n.path = (s["path"] as Array).duplicate()
+		n.run = true
+		n.run_speed = float(s.get("speed", 2.9))
+		n.mode = "path"
+	if autoplay:
+		pl.global_position = n.global_position + Vector3(0.8, 0.1, 0)
+	_target = n.global_position
+	# sheets on the lines swing aside as people push through them
+	for sh in _st.get("sheets", s.get("sheets", [])):
+		if not is_instance_valid(sh):
+			continue
+		var sn := sh as Node3D
+		var near := minf(sn.global_position.distance_to(pl.global_position + Vector3(0, 1.2, 0)), sn.global_position.distance_to(n.global_position + Vector3(0, 1.2, 0)))
+		var want := clampf((1.6 - near) / 1.2, 0.0, 1.0) * 1.2
+		sn.rotation.z = lerpf(sn.rotation.z, want, clampf(dt * 6.0, 0, 1))
+	if pl.global_position.y < float(s.get("y", 0.0)) - 3.0:
+		fail("Renzo fell off the roof")
+		return
+	if pl.global_position.distance_to(n.global_position) < float(s.get("catch", 2.2)):
+		n.path = []
+		n.run = false
+		n.run_speed = 4.0
+		n.mode = "idle"
+		_next()
+		return
+	if n.path.is_empty():
+		fail(s.get("fail", "He got away over the roofs"))
+
+## A choice: [E / X] takes `yes` (sets flag = "spare"); killing the NPC sets flag = "kill".
+func _choice(s: Dictionary) -> void:
+	var n: StoryNPC = _keys[s["key"]]
+	if not _st.has("go"):
+		_st["go"] = true
+		_lenient = true
+		n.invulnerable = false
+		n.health = 30.0
+		n.max_health = 30.0
+	_target = null
+	_obj(s["obj"])
+	if autoplay:
+		SaveGame.set_flag(s["flag"], "spare")
+		_next()
+		return
+	if not n.alive():
+		SaveGame.set_flag(s["flag"], "kill")
+		_lenient = false
+		_next()
+		return
+	if world.player.global_position.distance_to(n.global_position) < 3.5 and world.player.vehicle == null:
+		prompt_text = "[E / X]  %s" % s["yes"]
+		if Input.is_action_just_pressed("interact"):
+			prompt_text = ""
+			n.invulnerable = true
+			SaveGame.set_flag(s["flag"], "spare")
+			_lenient = false
+			_next()
+
+## Facade info for a named shop (frame, width, floors, roof height) or {} if the name was not placed.
+func _facade(n: String) -> Dictionary:
+	if world.street.facades.has(n):
+		return world.street.facades[n]
+	if world.district.facades.has(n):
+		return world.district.facades[n]
+	return {}
+
+func _geo_box(parent: Node3D, mat: Material, xf: Transform3D, c: Vector3, sz: Vector3, collide: bool) -> void:
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = sz
+	mi.mesh = bm
+	mi.material_override = mat
+	mi.transform = xf * Transform3D(Basis.IDENTITY, c)
+	parent.add_child(mi)
+	if collide:
+		var b := StaticBody3D.new()
+		var cs := CollisionShape3D.new()
+		var bs := BoxShape3D.new()
+		bs.size = sz
+		cs.shape = bs
+		b.add_child(cs)
+		b.transform = xf * Transform3D(Basis.IDENTITY, c)
+		parent.add_child(b)
+
+func _geo_root(nm: String) -> Node3D:
+	var r := Node3D.new()
+	r.name = nm
+	world.add_child(r)
+	_spawned.append(r)
+	return r
+
 # ================================================================================================ missions
 # Places used below come from the facades the districts build (see Street.places / District.places).
 
@@ -1210,13 +1402,20 @@ func _m_shootingGallery() -> Array:
 	var y := yaw_of("Club Corallo")
 	var along := Vector3(cos(y), 0, -sin(y))
 	var street_side := cc - Vector3(sin(y), 0, cos(y)) * 6.0
+	# G4: the boards go up along the sandbagged back wall inside Club Corallo
+	var rng_at: Vector3 = world.venue_spot("Club Corallo", "range", cc + along * 6.0)
+	var rng_dir: Vector3 = world.venue_spot("Club Corallo", "range_dir", along)
+	var line: Vector3 = world.venue_spot("Club Corallo", "shooter", cc)
+	var inside: bool = world.venues.has("Club Corallo")
+	var tgt := {"t": "targets", "n": 5, "at": rng_at, "dir": rng_dir, "first": -3.2, "spacing": 1.6, "obj": "Shoot Fausto's 5 boards along the back wall (%d/%d)"} if inside else {"t": "targets", "n": 5, "at": cc, "dir": along, "obj": "Shoot the 5 wooden targets down the sidewalk (%d/%d)"}
 	return [
 		{"t": "npc", "key": "fausto", "name": "Fausto", "avatar": "Business_Male_03", "at": cc, "yaw": y + PI, "hat": "fedora"},
 		{"t": "say", "scene": "shootingGallery_intro", "to": 3, "face": "fausto"},
 		{"t": "give", "weapon": "revolver", "rounds": 36, "msg": "Sorrento .38 revolver · aim with right mouse / LT, fire with left mouse / RT"},
-		{"t": "targets", "n": 5, "at": cc, "dir": along, "obj": "Shoot the 5 wooden targets down the sidewalk (%d/%d)"},
+		{"t": "goto", "at": line, "r": 1.6, "obj": "Step inside Club Corallo and up to the firing line"} if inside else {"t": "wait", "secs": 0.1},
+		tgt,
 		{"t": "say", "scene": "shootingGallery_intro", "from": 3, "to": 6},
-		{"t": "fight", "n": 4, "at": street_side + along * 10.0, "spread": 5.0, "weapons": ["revolver"], "acc": 0.4, "hp": 50.0, "name": "Ferrante gunman", "obj": "Repel the Ferrante drive-by (%d/%d)"},
+		{"t": "fight", "n": 4, "at": street_side + along * 10.0, "spread": 5.0, "weapons": ["revolver"], "acc": 0.4, "hp": 50.0, "name": "Ferrante gunman", "obj": "Repel the Ferrante drive-by outside (%d/%d)"},
 		{"t": "say", "scene": "shootingGallery_intro", "from": 6, "always": true},
 	]
 
@@ -1245,15 +1444,20 @@ func _m_lastCallAlabaster() -> Array:
 	var al := P("The Alabaster Room", Vector3(140, 0.15, 20))
 	var y := yaw_of("The Alabaster Room")
 	var out := Vector3(sin(y), 0, cos(y)) * -3.0
+	# G4: the fight happens inside the walk-in Alabaster Room
+	var inn: Vector3 = world.venue_spot("The Alabaster Room", "center", al + out * 1.5)
+	var bar: Vector3 = world.venue_spot("The Alabaster Room", "bar", al + Vector3(1.5, 0, 0))
+	var door_in: Vector3 = world.venue_spot("The Alabaster Room", "inside_door", al)
 	return [
 		{"t": "hour", "h": 22.5},
 		{"t": "npc", "key": "teddy", "name": "Teddy Silk", "avatar": "Business_Male_05", "at": al, "yaw": y + PI},
 		{"t": "say", "scene": "lastCall_intro", "to": 2, "face": "teddy"},
-		{"t": "npc", "key": "thug", "name": "Kilbride Thug", "avatar": "Male_Adult_02", "at": al + out, "yaw": y},
+		{"t": "goto", "at": door_in, "r": 1.8, "obj": "Go into Club Alabaster"},
+		{"t": "npc", "key": "thug", "name": "Kilbride Thug", "avatar": "Male_Adult_02", "at": inn, "yaw": y + PI},
 		{"t": "say", "scene": "lastCall_intro", "from": 2, "to": 3, "face": "thug"},
-		{"t": "fight", "n": 4, "extra": "thug", "at": al + out * 1.5, "spread": 3.5, "ko": true, "hp": 60.0, "name": "Kilbride Boy", "obj": "Clear the Kilbride Boys out of Club Alabaster (%d/%d)"},
-		{"t": "npc", "key": "pearl", "name": "Pearl", "avatar": "Female_Adult_04", "at": al + Vector3(1.5, 0, 0), "yaw": y + PI},
-		{"t": "npc", "key": "vivian", "name": "Vivian", "avatar": "Business_Female_01", "at": al + Vector3(-1.5, 0, 0), "yaw": y + PI},
+		{"t": "fight", "n": 4, "extra": "thug", "at": inn, "spread": 2.2, "ko": true, "hp": 60.0, "name": "Kilbride Boy", "obj": "Clear the Kilbride Boys out of Club Alabaster (%d/%d)"},
+		{"t": "npc", "key": "pearl", "name": "Pearl", "avatar": "Female_Adult_04", "at": bar + Vector3(0.0, 0, 0.0), "yaw": y + PI},
+		{"t": "npc", "key": "vivian", "name": "Vivian", "avatar": "Business_Female_01", "at": inn, "yaw": y + PI},
 		{"t": "say", "scene": "lastCall_intro", "from": 3, "always": true, "face": "vivian"},
 	]
 
@@ -1359,14 +1563,18 @@ func _m_theSyndicateOath() -> Array:
 	]
 
 func _m_fixIsIn() -> Array:
-	var gym := ground(Vector3(56, 0.2, 89))
+	var gym := P("Salerno's Boxing Club", Vector3(56, 0.2, 88))
+	# G4: the bout is in the ring inside the walk-in gym
+	var ring: Vector3 = world.venue_spot("Salerno's Boxing Club", "ring", gym + Vector3(0, 0, -6.0))
+	var corner: Vector3 = world.venue_spot("Salerno's Boxing Club", "corner", ring)
 	return [
 		{"t": "npc", "key": "fausto", "name": "Fausto", "avatar": "Business_Male_03", "at": gym + Vector3(-1.5, 0, 0), "yaw": 0.0, "hat": "fedora"},
 		{"t": "npc", "key": "kid", "name": "Kid Salerno", "avatar": "Delivery_Male_01", "at": gym + Vector3(1.5, 0, 0), "yaw": 0.0},
 		{"t": "card", "kicker": "ACT II · SALERNO'S BOXING CLUB", "title": "THE FIX IS IN", "sub": "Three rounds for the family"},
 		{"t": "say", "scene": "fixIsIn_intro", "face": "fausto"},
 		{"t": "heal"},
-		{"t": "boxing", "at": gym + Vector3(0, 0, -6.0), "name": "Dutch Malone", "hp": 110.0, "dmg": 7.0, "rounds": 3},
+		{"t": "goto", "at": corner, "r": 1.4, "obj": "Duck through the ropes into your corner"},
+		{"t": "boxing", "at": ring, "name": "Dutch Malone", "hp": 110.0, "dmg": 7.0, "rounds": 3},
 		{"t": "card", "kicker": "SALERNO'S BOXING CLUB · KNOCKOUT", "title": "TEN", "sub": "Salerno by knockout in the third"},
 		{"t": "say", "scene": "fixIsIn_ko", "always": true},
 	]
@@ -1405,3 +1613,242 @@ func _m_whitewalls() -> Array:
 		{"t": "enter", "car": "mine", "obj": "Get in your car at the start line"},
 		{"t": "race", "car": "mine", "rival": "rival", "finish_x": 138.0, "rival_speed": 26.0},
 	]
+
+# ================================================================================================ G4: missions 20-22
+## 20 Union Dues (Donna Ottavia Sabatelli): steal back the union pension ledgers from the Westside Mercantile
+## office over the Bank of Porto Vero. GDD set piece "ledge walk 14 floors up in the wind" adapted to the
+## top-floor ledge of the bank (Via del Porto tops out at six storeys).
+func _m_unionDues() -> Array:
+	var uh := P("Union Hall Local 54", Vector3(100, 0.15, -73.5))
+	var fi := _facade("Bank of Porto Vero")
+	if fi.is_empty():
+		fi = _facade("Hotel Esperia")
+	var xf: Transform3D = fi.get("xf", Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(141.5, 0, -40)))
+	var w: float = fi.get("w", 12.0)
+	var floors: int = int(fi.get("floors", 4))
+	var ly := Street.H0 + (floors - 1) * Street.HF + 0.05
+	var ncol: int = maxi(2, int(w / 2.75))
+	var sp := w / ncol
+	var wx := sp * (minf(2.0, ncol - 1.0) + 0.5)
+	var start := xf * Vector3(0.75, ly, -0.33)
+	var win := xf * Vector3(wx + 0.75, ly, -0.33)
+	var out := (xf.basis * Vector3(0, 0, -1)).normalized()
+	var along := (xf.basis * Vector3(1, 0, 0)).normalized()
+	var bank := xf * Vector3(w * 0.5, Street.CURB_H, -1.8)
+	var alley := xf * Vector3(-0.8, Street.CURB_H, -1.8)
+	var g := _geo_root("Ledge")
+	var stone := Mats.surface("concrete_floor_02", 1.4, Color(0.82, 0.8, 0.74), 1.0)
+	_geo_box(g, stone, xf, Vector3(w * 0.5, ly - 0.13, -0.32), Vector3(w - 0.3, 0.26, 0.64), true)
+	_geo_box(g, stone, xf, Vector3(w * 0.5, ly - 0.3, -0.36), Vector3(w - 0.2, 0.1, 0.72), false)
+	return [
+		{"t": "hour", "h": 22.8}, {"t": "weather", "state": "overcast"},
+		{"t": "npc", "key": "ottavia", "name": "Ottavia", "avatar": "Female_Adult_09", "at": uh, "yaw": yaw_of("Union Hall Local 54") + PI},
+		{"t": "card", "kicker": "ACT II · GARMENT MILE", "title": "UNION DUES", "sub": "Donna Ottavia Sabatelli"},
+		{"t": "say", "scene": "unionDues_intro", "face": "ottavia"},
+		{"t": "goto", "at": bank, "r": 3.0, "on_foot": true, "obj": "Go to the Bank of Porto Vero on Via del Porto (the office is on the top floor)"},
+		{"t": "tp", "at": start, "exact": true, "fade": true, "face": atan2(along.x, along.z), "toast": "Up the fire escape and out onto the top-floor ledge"},
+		{"t": "say_async", "scene": "unionDues_ledge"},
+		{"t": "ledge", "to": win, "y": ly, "out": out, "gust": 1.15, "obj": "Edge along the ledge to the third window (walk, don't run)"},
+		{"t": "pickup", "at": win, "label": "Open the window and lift the pension ledgers", "hold": 3.0, "obj": "Lift the three ledgers from the Mercantile office", "wanted": 2, "toast": "An alarm bell starts ringing!"},
+		{"t": "sfx", "kind": "alarm", "at": win, "db": 4.0},
+		{"t": "say_async", "scene": "unionDues_office"},
+		{"t": "tp", "at": alley, "fade": true, "toast": "Down the fire escape and into the alley"},
+		{"t": "lose_heat", "obj": "Lose the police with the ledgers"},
+		{"t": "goto", "at": uh, "r": 3.0, "obj": "Bring the ledgers to Donna Ottavia at Union Hall Local 54"},
+		{"t": "say", "scene": "unionDues_outro", "always": true, "face": "ottavia"},
+		{"t": "stat", "k": "sabatelli", "d": 15, "label": "Sabatelli standing"},
+	]
+
+## 21 A Rat on Pier 9 (Fausto): tail Pasquale Ruggeri from the Harbor Bar through the fog to a trawler
+## at the end of Pier 9. CHOICE 1: shoot him (Brancati Respect +20, Honor -10) or put him on the trawler
+## (Honor +15). Saved as flags.choice1 = "kill" / "spare".
+func _m_ratOnPier9() -> Array:
+	var cc := P("Club Corallo", Vector3(140, 0.15, -20))
+	var hb := P("Harbor Bar", Vector3(60, 0.15, 72))
+	var tr := Vector3(44.3, 0.0, 145.0)
+	var g := _geo_root("Trawler")
+	_keys["trawler"] = g
+	var hull := Mats.painted(Color(0.16, 0.22, 0.26))
+	var deck := Mats.surface("weathered_planks", 1.6, Color(0.7, 0.62, 0.52), 1.0, false)
+	var white := Mats.painted(Color(0.82, 0.8, 0.74))
+	var I := Transform3D(Basis.IDENTITY, tr)
+	_geo_box(g, hull, I, Vector3(0, -0.8, 0), Vector3(4.2, 2.2, 13.0), true)
+	_geo_box(g, hull, Transform3D(Basis(Vector3.UP, PI * 0.25), tr + Vector3(0, -0.8, -6.5)), Vector3.ZERO, Vector3(2.97, 2.2, 2.97), true)
+	_geo_box(g, deck, I, Vector3(0, 0.29, 0), Vector3(4.0, 0.04, 12.8), false)
+	for sx in [-1.0, 1.0]:
+		_geo_box(g, hull, I, Vector3(sx * 2.05, 0.55, 0), Vector3(0.12, 0.5, 13.0), sx > 0.0)
+	_geo_box(g, white, I, Vector3(0, 1.4, 3.6), Vector3(2.6, 2.2, 3.0), true)
+	_geo_box(g, Mats.glass(true), I, Vector3(0, 1.9, 2.08), Vector3(2.0, 0.6, 0.04), false)
+	_geo_box(g, Mats.painted(Color(0.3, 0.2, 0.12)), I, Vector3(0, 3.6, -1.5), Vector3(0.18, 6.6, 0.18), false)
+	_geo_box(g, Mats.painted(Color(0.3, 0.2, 0.12)), I, Vector3(0, 2.6, -2.6), Vector3(0.1, 0.1, 2.6), false)
+	var buoy: Node3D = world.call("place_model", "lifebuoy", Transform3D(Basis(Vector3.UP, PI * 0.5), tr + Vector3(1.32, 1.5, 3.6)), 1.0)
+	if buoy:
+		buoy.reparent(g)
+	var lab := Label3D.new()
+	lab.text = "SANTA ROSALIA · BOSTON"
+	lab.font_size = 64
+	lab.pixel_size = 0.006
+	lab.modulate = Color(0.85, 0.82, 0.75)
+	lab.transform = Transform3D(Basis.IDENTITY, tr + Vector3(0, -0.1, 6.52))
+	g.add_child(lab)
+	var lamp := OmniLight3D.new()
+	lamp.light_color = Color(1.0, 0.75, 0.45)
+	lamp.light_energy = 1.2
+	lamp.omni_range = 7.0
+	lamp.position = tr + Vector3(0, 2.8, 2.0)
+	g.add_child(lamp)
+	var path := [ground(hb + Vector3(0, 0, 0.6)), ground(Vector3(hb.x, 0.2, 72.3)), ground(Vector3(40.0, 0.2, 72.3)), ground(Vector3(36.0, 0.2, 90.0)), ground(Vector3(36.0, 0.3, 102.0)), ground(Vector3(36.0, 0.3, 134.0)), ground(Vector3(40.6, 0.3, 142.5)), tr + Vector3(-0.6, 0.33, -1.5)]
+	return [
+		{"t": "hour", "h": 23.4}, {"t": "weather", "state": "fog"},
+		{"t": "npc", "key": "fausto", "name": "Fausto", "avatar": "Business_Male_03", "at": cc, "yaw": yaw_of("Club Corallo") + PI, "hat": "fedora"},
+		{"t": "card", "kicker": "ACT II · PIER ROW · FOG", "title": "A RAT ON PIER 9", "sub": "Fausto Ricci"},
+		{"t": "say", "scene": "ratOnPier9_intro", "face": "fausto"},
+		{"t": "npc", "key": "pasq", "name": "Pasquale", "avatar": "Male_Adult_03", "at": hb, "yaw": yaw_of("Harbor Bar"), "hat": "flatcap", "tint": Color(0.42, 0.46, 0.55)},
+		{"t": "goto", "at": ground(Vector3(hb.x + 14.0, 0.2, 76.0)), "r": 8.0, "obj": "Wait for Pasquale outside the Harbor Bar on Pier Row"},
+		{"t": "sfx", "kind": "foghorn", "at": Vector3(40, 2, 160), "db": 8.0},
+		{"t": "tail", "key": "pasq", "path": path, "near": 3.0, "far": 30.0, "obj": "Tail Pasquale through the fog (don't crowd him, don't lose him)"},
+		{"t": "goto", "at": ground(Vector3(41.0, 0.3, 140.5)), "r": 3.2, "obj": "He's boarding a trawler at the end of Pier 9 — go and talk to him"},
+		{"t": "say", "scene": "ratOnPier9_trawler", "face": "pasq", "always": true},
+		{"t": "choice", "key": "pasq", "flag": "choice1", "yes": "Let him go: put him on the trawler", "obj": "Fausto wants him dead. Shoot him, or let him sail [E / X]"},
+		{"t": "say", "scene": "ratOnPier9_spare", "face": "pasq", "always": true, "if": ["choice1", "spare"]},
+		{"t": "hide", "key": "pasq", "if": ["choice1", "spare"]},
+		{"t": "sfx", "kind": "foghorn", "at": tr, "db": 10.0, "if": ["choice1", "spare"]},
+		{"t": "tween", "key": "trawler", "to": Vector3(0, 0, 70), "secs": 30.0, "if": ["choice1", "spare"]},
+		{"t": "say", "scene": "ratOnPier9_kill", "always": true, "if": ["choice1", "kill"]},
+		{"t": "goto", "at": cc, "r": 3.0, "obj": "Go back to Fausto at Club Corallo"},
+		{"t": "say", "scene": "ratOnPier9_outro", "always": true, "face": "fausto"},
+		{"t": "say", "scene": "ratOnPier9_outro_spare", "always": true, "face": "fausto", "if": ["choice1", "spare"]},
+		{"t": "say", "scene": "ratOnPier9_outro_kill", "always": true, "face": "fausto", "if": ["choice1", "kill"]},
+		{"t": "stat", "k": "honor", "d": 15, "label": "Honor", "if": ["choice1", "spare"]},
+		{"t": "stat", "k": "respect_brancati", "d": 20, "label": "Brancati Respect", "if": ["choice1", "kill"]},
+		{"t": "stat", "k": "honor", "d": -10, "label": "Honor", "if": ["choice1", "kill"]},
+		{"t": "weather", "state": "overcast"},
+	]
+
+## 22 Silk Sheets (Teddy Silk): chase the laundry thief over the Via Lucella rooftops (a plank walk strung
+## with washing lines), take Teddy's cash back, then launder it through three tills on Via del Porto.
+func _m_silkSheets() -> Array:
+	var al := P("The Alabaster Room", Vector3(140, 0.15, 20))
+	var bar: Vector3 = world.venue_spot("The Alabaster Room", "bar", al)
+	var lav := P("Lavanderia", Vector3(-10, 0.15, 6.5))
+	var course := _rooftops("Lavanderia")
+	var pts: Array = course["path"]
+	var dy: float = course["y"]
+	var stops := []
+	for n in [["Western Union", Vector3(150, 0.15, -30)], ["Cinema Odeon", Vector3(150, 0.15, 40)], ["Hotel Esperia", Vector3(160, 0.15, 30)]]:
+		stops.append(P(n[0], n[1]))
+	return [
+		{"t": "hour", "h": 16.5},
+		{"t": "npc", "key": "teddy", "name": "Teddy Silk", "avatar": "Business_Male_05", "at": al, "yaw": yaw_of("The Alabaster Room") + PI},
+		{"t": "card", "kicker": "ACT II · LITTLE CALABRIA", "title": "SILK SHEETS", "sub": "Teddy Silk"},
+		{"t": "say", "scene": "silkSheets_intro", "face": "teddy"},
+		{"t": "goto", "at": lav, "r": 3.0, "on_foot": true, "obj": "Go to the Lavanderia on Via Lucella"},
+		{"t": "tp", "at": pts[0], "exact": true, "fade": true, "face": course["yaw"], "toast": "Up the back stairs and out onto the drying roofs"},
+		{"t": "npc", "key": "thief", "name": "Kilbride Thug", "avatar": "Male_Adult_14", "at": pts[3], "yaw": course["yaw"], "hat": "flatcap", "tint": Color(0.5, 0.42, 0.32)},
+		{"t": "say", "scene": "silkSheets_roof", "face": "thief", "always": true},
+		{"t": "roofchase", "key": "thief", "path": pts.slice(4), "y": dy, "speed": course["speed"], "catch": 2.2, "sheets": course["sheets"], "obj": "Catch the thief before he reaches the far ladder (run: Shift / B)"},
+		{"t": "fight", "n": 2, "extra": "thief", "at": pts[pts.size() - 1], "spread": 1.0, "ko": true, "hp": 55.0, "name": "Kilbride Boy", "obj": "Take care of the thief and his pals (%d/%d)"},
+		{"t": "pickup", "at": pts[pts.size() - 2], "label": "Take Teddy's cash", "cash": true, "obj": "Get Teddy's four thousand back"},
+		{"t": "say_async", "scene": "silkSheets_caught"},
+		{"t": "tp", "at": lav, "fade": true, "toast": "Back down to the street"},
+		{"t": "route", "pts": stops, "obj": "Launder the cash through three friendly tills (%d/%d)", "r": 3.0, "cash": true},
+		{"t": "npc", "key": "teddy2", "name": "Teddy Silk", "avatar": "Business_Male_05", "at": bar, "yaw": yaw_of("The Alabaster Room") + PI},
+		{"t": "goto", "at": bar, "r": 2.6, "obj": "Bring the clean money to Teddy at the bar of the Alabaster Room"},
+		{"t": "say", "scene": "silkSheets_outro", "always": true, "face": "teddy2"},
+	]
+
+## Plank walk over the roofs of the building row that holds `shop` (Via Lucella): a raised boardwalk on
+## stilts above the highest roof, rails both sides, washing lines with sheets across it.
+## Returns {path: [points], y: deck height, yaw: heading, sheets: [Node3D]}.
+func _rooftops(shop: String) -> Dictionary:
+	var fi := _facade(shop)
+	var rows: Array = []
+	var fz := 0.0
+	var fdir := 1.0
+	if not fi.is_empty():
+		var o: Vector3 = (fi["xf"] as Transform3D).origin
+		fz = o.z
+		fdir = signf(((fi["xf"] as Transform3D).basis * Vector3(0, 0, 1)).z)
+		for k in world.street.facades:
+			var f: Dictionary = world.street.facades[k]
+			var fx: Transform3D = f["xf"]
+			if absf(fx.origin.z - fz) < 0.5 and signf((fx.basis * Vector3(0, 0, 1)).z) == fdir:
+				var a := fx * Vector3.ZERO
+				var b := fx * Vector3(float(f["w"]), 0, 0)
+				rows.append([minf(a.x, b.x), maxf(a.x, b.x), float(f["H"]), k])
+	rows.sort_custom(func(p, q): return p[0] < q[0])
+	var i0 := 0
+	for i in rows.size():
+		if rows[i][3] == shop:
+			i0 = i
+	# extend east (then west) over neighbouring roofs while they touch, up to ~44 m
+	var lo := i0
+	var hi := i0
+	while hi + 1 < rows.size() and absf(rows[hi + 1][0] - rows[hi][1]) < 0.6 and rows[hi + 1][1] - rows[lo][0] < 46.0:
+		hi += 1
+	while lo - 1 >= 0 and absf(rows[lo][0] - rows[lo - 1][1]) < 0.6 and rows[hi][1] - rows[lo - 1][0] < 46.0:
+		lo -= 1
+	var x0: float = rows[lo][0] + 1.0 if not rows.is_empty() else -20.0
+	var x1: float = rows[hi][1] - 1.0 if not rows.is_empty() else 20.0
+	var top := 0.0
+	for i in range(lo, hi + 1):
+		top = maxf(top, float(rows[i][2]))
+	if rows.is_empty():
+		top = 14.0
+		fz = -8.5
+	var y := top + 1.45
+	var zc := fz + fdir * 6.0
+	var g := _geo_root("Rooftops")
+	var planks := Mats.surface("weathered_planks", 1.4, Color(0.72, 0.64, 0.54), 1.0, false)
+	var post := Mats.painted(Color(0.32, 0.26, 0.2))
+	var I := Transform3D.IDENTITY
+	var L := x1 - x0
+	_geo_box(g, planks, I, Vector3((x0 + x1) * 0.5, y - 0.08, zc), Vector3(L, 0.16, 3.0), true)
+	for sz in [-1.0, 1.0]:
+		_geo_box(g, post, I, Vector3((x0 + x1) * 0.5, y + 0.9, zc + sz * 1.45), Vector3(L, 0.06, 0.06), false)
+		_geo_box(g, post, I, Vector3((x0 + x1) * 0.5, y + 0.5, zc + sz * 1.45), Vector3(L, 1.0, 0.05), true)
+	# stilts down to each roof
+	var sx := x0 + 0.3
+	while sx < x1:
+		for sz in [-1.0, 1.0]:
+			var ry := 0.0
+			for i in range(lo, hi + 1):
+				if sx >= rows[i][0] and sx <= rows[i][1]:
+					ry = float(rows[i][2]) + 0.5
+			var hgt := y - 0.16 - ry
+			if hgt > 0.05:
+				_geo_box(g, post, I, Vector3(sx, ry + hgt * 0.5, zc + sz * 1.4), Vector3(0.14, hgt, 0.14), false)
+			_geo_box(g, post, I, Vector3(sx, y + 1.25, zc + sz * 1.45), Vector3(0.08, 2.5, 0.08), false)
+		sx += 3.0
+	# washing: sheets along the rails, and sheets across the walk every 6 m that swing aside
+	var cloth := [Mats.plain(Color(0.94, 0.93, 0.9), 0.95, 0.0, "sheet_w"), Mats.plain(Color(0.86, 0.88, 0.92), 0.95, 0.0, "sheet_b"), Mats.plain(Color(0.92, 0.86, 0.8), 0.95, 0.0, "sheet_c")]
+	var sheets: Array = []
+	var cxp := x0 + 5.0
+	var k := 0
+	while cxp < x1 - 3.0:
+		_geo_box(g, post, I, Vector3(cxp, y + 2.42, zc), Vector3(0.02, 0.02, 2.9), false)
+		for sz in [-0.72, 0.72]:
+			var pv := Node3D.new()
+			pv.position = Vector3(cxp, y + 2.4, zc + sz)
+			g.add_child(pv)
+			var mi := MeshInstance3D.new()
+			var bm := BoxMesh.new()
+			bm.size = Vector3(0.02, 1.25, 1.35)
+			mi.mesh = bm
+			mi.material_override = cloth[k % 3]
+			mi.position = Vector3(0, -0.62, 0)
+			pv.add_child(mi)
+			sheets.append(pv)       # swings about the line (z axis) as someone pushes through
+			k += 1
+		cxp += 6.0
+	var dirx := 1.0
+	var path: Array = []
+	var px := x0 + 1.0
+	while px <= x1 - 0.8:
+		path.append(Vector3(px, y + 0.05, zc))
+		px += 3.0
+	# runner speed so a sprinting Renzo (3.7 m/s) catches him with a few metres to spare
+	var run_len := maxf(8.0, (path.size() - 4) * 3.0)
+	var v := clampf(0.8 * 3.7 * (run_len - 2.0) / (6.8 + run_len - 2.0), 1.6, 3.0)
+	return {"path": path, "y": y, "yaw": atan2(dirx, 0.0), "sheets": sheets, "speed": v}
+

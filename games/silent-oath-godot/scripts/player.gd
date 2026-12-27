@@ -33,6 +33,8 @@ var dead := false
 var ammo := {"fists": 0}          # weapon -> rounds carried (fists always available)
 var weapon := "fists"
 var aiming := false
+var push := Vector3.ZERO        # external shove (ledge wind gusts), decays by itself
+var walk_only := false         # no running (ledges, rooftop planks)
 var _fire_cd := 0.0
 var _hurt_t := 10.0
 var _gun: Node3D
@@ -207,13 +209,14 @@ func _physics_process(dt: float) -> void:
 	var basis_y := Basis(Vector3.UP, yaw)
 	var dir := basis_y * Vector3(stick.x, 0, stick.y)
 	var target := WALK
-	if (Input.is_action_pressed("sprint") or touch_run) and not aiming:
+	if (Input.is_action_pressed("sprint") or touch_run) and not aiming and not walk_only:
 		target = RUN
 	var want := dir * target * clampf(stick.length() * 1.15, 0.0, 1.0)
 	var hv := Vector3(velocity.x, 0, velocity.z)
 	hv = hv.move_toward(want, ACCEL * dt)
-	velocity.x = hv.x
-	velocity.z = hv.z
+	velocity.x = hv.x + push.x
+	velocity.z = hv.z + push.z
+	push = push.move_toward(Vector3.ZERO, 2.5 * dt)
 	if not is_on_floor():
 		velocity.y -= _gravity * dt
 	else:

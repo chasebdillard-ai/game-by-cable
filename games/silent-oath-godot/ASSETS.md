@@ -36,6 +36,16 @@ Poly Haven models, CC0 1.0, 1K glTF.
 | Asset | Source | Licence |
 |---|---|---|
 | models/street_lamp_01/ | https://polyhaven.com/a/street_lamp_01 | CC0 1.0 |
+| models/old_bed_frame/ | https://polyhaven.com/a/old_bed_frame | CC0 1.0 |
+| models/Sofa_01/ | https://polyhaven.com/a/Sofa_01 | CC0 1.0 |
+| models/ArmChair_01/ | https://polyhaven.com/a/ArmChair_01 | CC0 1.0 |
+| models/WoodenTable_01/ | https://polyhaven.com/a/WoodenTable_01 | CC0 1.0 |
+| models/electric_stove/ | https://polyhaven.com/a/electric_stove | CC0 1.0 |
+| models/pot_enamel_01/ | https://polyhaven.com/a/pot_enamel_01 | CC0 1.0 |
+| models/tool_cart/ | https://polyhaven.com/a/tool_cart | CC0 1.0 |
+| models/lifebuoy/ | https://polyhaven.com/a/lifebuoy | CC0 1.0 |
+| models/wicker_basket_01/ | https://polyhaven.com/a/wicker_basket_01 | CC0 1.0 |
+| models/metal_jerrycan/ | https://polyhaven.com/a/metal_jerrycan | CC0 1.0 |
 | models/street_lamp_02/ | https://polyhaven.com/a/street_lamp_02 | CC0 1.0 |
 | models/fire_hydrant/ | https://polyhaven.com/a/fire_hydrant | CC0 1.0 |
 | models/metal_trash_can/ | https://polyhaven.com/a/metal_trash_can | CC0 1.0 |
@@ -104,6 +114,7 @@ Microsoft Rocketbox Avatar Library (https://github.com/microsoft/Microsoft-Rocke
 | people/Business_Male_03 | Fausto | MIT (Microsoft Rocketbox) |
 | people/Male_Adult_03 | Don Aurelio, the bookkeeper | MIT (Microsoft Rocketbox) |
 | people/Business_Male_05 | Teddy Silk | MIT (Microsoft Rocketbox) |
+| people/Female_Adult_09 | Donna Ottavia Sabatelli (G4) | MIT (Microsoft Rocketbox) |
 | people/Male_Adult_14 | Tavi | MIT (Microsoft Rocketbox) |
 | people/Business_Male_04 | Nino | MIT (Microsoft Rocketbox) |
 | people/Delivery_Male_01 | dock workers, drivers | MIT (Microsoft Rocketbox) |

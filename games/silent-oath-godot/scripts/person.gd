@@ -5,7 +5,7 @@ extends Node3D
 ## is measured from its root track, and playback rate = ground speed / stride speed, so feet stay
 ## planted (no skating). Gaits cross-fade; turning leans the body slightly.
 
-const FEMALE := ["Business_Female_01", "Business_Female_03", "Female_Adult_04"]
+const FEMALE := ["Business_Female_01", "Business_Female_03", "Female_Adult_04", "Female_Adult_09"]
 
 static var _libs := {}        # "m"/"f" -> AnimationLibrary
 static var _stride := {}      # "m"/"f" -> {clip: metres per second}

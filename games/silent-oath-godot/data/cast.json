@@ -69,5 +69,7 @@
  "vendor_1": ["5Tx1MD6uSVkbnlQz0OkN", "Gianmarco - Roman Italian Male", 0.4, 0.35],
  "vendor_2": ["Lhvb6ub1gbURNYItrKHe", "Peter - Roman Italian male", 0.4, 0.35],
  "dockworker_1": ["SOYHLrjzK2X1ezoPC6cr", "Harry - Fierce Warrior (rough)", 0.45, 0.3],
- "dockworker_2": ["em7RVQKNquZP4In6lbBA", "Livox Resonance - Deep & Warm", 0.45, 0.3]
+ "dockworker_2": ["em7RVQKNquZP4In6lbBA", "Livox Resonance - Deep & Warm", 0.45, 0.3],
+ "Ottavia": ["fNmw8sukfGuvWVOp33Ge", "Tosca - Mature, Whispery and Seductive (Ottavia)", 0.55, 0.2],
+ "Pasquale": ["FkSvdv10n55JtA55PiOC", "Luigi - Mature, Hoarse and Balanced (Pasquale)", 0.45, 0.3]
 }

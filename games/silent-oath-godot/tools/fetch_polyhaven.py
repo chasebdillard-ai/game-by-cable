@@ -15,7 +15,10 @@ MODELS = ['street_lamp_01', 'street_lamp_02', 'fire_hydrant', 'metal_trash_can',
   'CashRegister_01', 'hanging_industrial_lamp', 'standing_chalkboard_01', 'potted_plant_02', 'wall_clock', 'fancy_picture_frame_01',
   'bar_chair_round_01', 'ceiling_fan', 'modular_fire_escape', 'planter_box_01', 'industrial_wall_lamp', 
   'wooden_display_shelves_01', 'outdoor_table_chair_set_01',
-  'barrel_03', 'wooden_crate_02', 'old_tyre', 'cardboard_box_01', 'trashbag', 'modular_electricity_poles']
+  'barrel_03', 'wooden_crate_02', 'old_tyre', 'cardboard_box_01', 'trashbag', 'modular_electricity_poles',
+  # G4: hideout apartment + garage, trawler, rooftop laundry
+  'old_bed_frame', 'Sofa_01', 'ArmChair_01', 'WoodenTable_01', 'electric_stove', 'pot_enamel_01', 'tool_cart',
+  'lifebuoy', 'wicker_basket_01', 'metal_jerrycan']
 HDRI = {'kloppenheim_02_puresky': '2k'}
 
 def get(url, path):

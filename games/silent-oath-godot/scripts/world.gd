@@ -37,6 +37,8 @@ var police: Police
 var weather := Weather.new()
 var cash := 0
 var _area := ""
+var venues := {}               # name -> Venue (walk-in mission venues, G4)
+var hideout: Hideout
 
 func _mem(tag: String) -> void:
 	if _shot.is_empty():
@@ -57,6 +59,8 @@ func _ready() -> void:
 	tratt = Trattoria.new()
 	tratt.build(self, street.trattoria)
 	_mem("trattoria")
+	_build_g4_interiors()
+	_mem("interiors")
 	roadnet = RoadNet.new()
 	roadnet.name = "RoadNet"
 	add_child(roadnet)
@@ -129,6 +133,8 @@ func snapshot() -> Dictionary:
 	if player:
 		s["player"] = {"pos": SaveGame.vec3_to(player.global_position), "facing": player.facing()}
 		s["flags"] = SaveGame.data.get("flags", {})
+		if hideout:
+			s["garage"] = hideout.serialize()
 		if player.vehicle:
 			var c: Car = player.vehicle
 			s["car"] = {"pos": SaveGame.vec3_to(c.global_position), "yaw": c.global_rotation.y}
@@ -147,6 +153,9 @@ func _restore() -> void:
 		player.global_position = SaveGame.to_vec3(p["pos"]) + Vector3(0, 0.1, 0)
 		player.set_facing(float(p.get("facing", 0.0)))
 	_talked = bool(SaveGame.get_flag("met_gino", false))
+	if hideout:
+		for c in hideout.restore(d.get("garage", [])):
+			cars.append(c)
 
 # -------------------------------------------------------------------------- model cache
 func place_model(name: String, xf: Transform3D, _scale := 1.0) -> Node3D:
@@ -415,6 +424,8 @@ func _cars() -> void:
 	var models := ["1950s-sedan", "classic-car", "1950s-pickup-truck", "classic-car"]
 	var i := 0
 	for spot in street.park_spots + district.park_extra:
+		if hideout and (spot[0] as Vector3).distance_to(hideout.door_center) < 10.0:
+			continue
 		var c := Car.new()
 		c.model_name = models[i % models.size()]
 		c.name = "Car_%d" % i
@@ -477,6 +488,10 @@ func _process(dt: float) -> void:
 	wetness = clampf(wetness + (0.05 if rain > 0.05 else -0.002) * dt, 0.25 if rain <= 0.05 else 0.0, 0.95)
 	_update_sky(dt)
 	tratt.update(dt, player.global_position, _time)
+	for vn in venues:
+		(venues[vn] as Venue).update(dt, player.global_position)
+	if hideout:
+		hideout.update(dt, player.vehicle.global_position if player.vehicle else player.global_position)
 	var gd := gino.global_position.distance_to(player.global_position)
 	gino.locomote(0.0, gino.rotation.y, dt)
 	if rain_fx:
@@ -517,6 +532,10 @@ func _interactions(gino_dist: float) -> void:
 		ui.prompt("[E / X]  Talk to Gino")
 		if Input.is_action_just_pressed("interact"):
 			_talk_gino()
+	elif hideout and hideout.near_bed(player.global_position) and missions.active == "":
+		ui.prompt("[E / X]  Sleep (8 hours, saves the game)")
+		if Input.is_action_just_pressed("interact"):
+			sleep()
 	elif near_car:
 		ui.prompt("[F / Y]  Get in" if near_car.get_meta("owned", false) else "[F / Y]  Steal the car")
 		if Input.is_action_just_pressed("enter_vehicle"):
@@ -751,6 +770,51 @@ func _exit_car() -> void:
 	player.collision_mask = 1
 	player.visible = true
 	player.set_facing(c.global_rotation.y)
+	if hideout:
+		var msg := hideout.on_exit_car(c)
+		if msg != "":
+			ui.toast(msg, 3.0)
+
+# -------------------------------------------------------------------------- G4 interiors + hideout
+func _build_g4_interiors() -> void:
+	for info in street.venues + district.venues:
+		var v := Venue.new()
+		v.build(self, info)
+		venues[String(info["name"])] = v
+	if not district.gym.is_empty():
+		var gi: Dictionary = district.gym.duplicate()
+		gi["kind"] = "gym"
+		gi["name"] = "Salerno's Boxing Club"
+		var g := Venue.new()
+		g.build(self, gi)
+		venues["Salerno's Boxing Club"] = g
+	if not district.hideout.is_empty():
+		hideout = Hideout.new()
+		hideout.build(self, district.hideout)
+
+## A named point inside a venue ("range", "ring", "stage", "bar", "center", ...), or `fb`.
+func venue_spot(vname: String, key: String, fb := Vector3.ZERO):
+	if venues.has(vname) and (venues[vname] as Venue).spots.has(key):
+		return (venues[vname] as Venue).spots[key]
+	return fb
+
+## Renzo inside the hideout with the roll-up door down: the police cannot see him.
+func player_hidden() -> bool:
+	if hideout == null:
+		return false
+	return hideout.hides(player.vehicle.global_position if player.vehicle else player.global_position)
+
+func sleep() -> void:
+	player.input_locked = true
+	await ui.fade_out(0.8)
+	hour = fmod(hour + 8.0, 24.0)
+	player.health = 100.0
+	police.clear()
+	SaveGame.save_slot()
+	await get_tree().create_timer(0.6).timeout
+	await ui.fade_in(0.8)
+	ui.toast("Slept eight hours. Game saved.", 3.0)
+	player.input_locked = false
 
 # -------------------------------------------------------------------------- screenshots
 const SHOTS := {

@@ -58,6 +58,31 @@ static func stream(kind: String) -> AudioStreamWAV:
 			for i in n:
 				var t := float(i) / 22050.0
 				out[i] = (sin(t * TAU * 660.0) * 0.5 + sin(t * TAU * 990.0) * 0.25) * exp(-t * 8.0) * 0.5
+		"foghorn":
+			# two-tone harbour diaphone: low reed fundamental + odd harmonics, slow attack and fall
+			var n := int(22050 * 3.2)
+			out.resize(n)
+			for i in n:
+				var t := float(i) / 22050.0
+				var f := 92.0 if t < 1.9 else 78.0
+				var env := minf(1.0, t * 3.0) * (1.0 if t < 2.6 else exp(-(t - 2.6) * 6.0))
+				var v := sin(t * TAU * f) + 0.5 * sin(t * TAU * f * 3.0) + 0.25 * sin(t * TAU * f * 5.0)
+				out[i] = clampf(v * 0.9, -1.0, 1.0) * env * 0.55
+		"gust":
+			var n := int(22050 * 1.6)
+			out.resize(n)
+			var lp := 0.0
+			for i in n:
+				var t := float(i) / 22050.0
+				lp = lerpf(lp, rng.randf_range(-1.0, 1.0), 0.03 + 0.03 * sin(t * 3.0))
+				out[i] = lp * sin(PI * t / 1.6) * 2.2
+		"alarm":
+			# electric bell: 18 Hz hammer on a ~2.4 kHz gong
+			var n := int(22050 * 2.0)
+			out.resize(n)
+			for i in n:
+				var t := float(i) / 22050.0
+				out[i] = (sin(t * TAU * 2400.0) * 0.4 + sin(t * TAU * 3120.0) * 0.2) * exp(-fmod(t, 1.0 / 18.0) * 40.0) * 0.6
 		"click":
 			var n := int(22050 * 0.06)
 			out.resize(n)

@@ -41,6 +41,13 @@ var _used := {}
 var style_walls: Array = []      # district override: [[set, metres, tint], ...]
 var awning_chance := 0.65
 var floors_range := Vector2i(3, 5)
+# G4: facade info by shop name (frame, width, floors, roof height), walk-in venues, the hideout
+const VENUES := {"Club Corallo": "club", "The Alabaster Room": "jazz"}
+var facades := {}
+var venues: Array = []
+var hideout := {}
+var _cur := {}
+var _skip_room_floor := -1
 
 func build(parent: Node3D) -> void:
 	world = parent
@@ -243,6 +250,13 @@ func _facade(xf: Transform3D, w: float, floors: int, idx: int, special: String, 
 	var T := WALL_T
 	var D := 12.0
 	var H := H0 + floors * HF
+	_cur = {"floors": floors, "H": H, "D": D}
+	var venue_kind := ""
+	if shopfront and special == "" and VENUES.has(_peek_name()):
+		venue_kind = VENUES[_peek_name()]
+		special = "venue"
+	var hide := special == "hideout"
+	_skip_room_floor = 0 if hide else -1
 	# ---- upper floors: piers + spandrels around window openings
 	var ncol: int = maxi(2, int(w / 2.75))
 	var sp := w / ncol
@@ -275,7 +289,11 @@ func _facade(xf: Transform3D, w: float, floors: int, idx: int, special: String, 
 	# roof slab + body behind the fake rooms (side walls show where neighbours are lower)
 	var roof := Mats.surface("roof_3", 3.0, Color(0.6, 0.58, 0.56))
 	batch.box("roof", roof, xf, Vector3(w * 0.5, H + 0.35, D * 0.5), Vector3(w, 0.3, D), 1.0, ["ny"])
-	batch.box(wall_key, wall, xf, Vector3(w * 0.5, H * 0.5, 2.0 + (D - 2.0) * 0.5), Vector3(w, H, D - 2.0), 1.0, ["ny", "nz"])
+	if hide:
+		# the garage + apartment floors are real rooms (Hideout builds them); only the upper floors are mass
+		batch.box(wall_key, wall, xf, Vector3(w * 0.5, (H0 + HF + H) * 0.5, 2.0 + (D - 2.0) * 0.5), Vector3(w, H - H0 - HF, D - 2.0), 1.0, ["nz"])
+	else:
+		batch.box(wall_key, wall, xf, Vector3(w * 0.5, H * 0.5, 2.0 + (D - 2.0) * 0.5), Vector3(w, H, D - 2.0), 1.0, ["ny", "nz"])
 	for sx in [0.0, w]:
 		batch.box(wall_key, wall, xf, Vector3(sx, H * 0.5 + 0.5, 1.0), Vector3(0.3, H + 1.0, 2.0), 1.0, ["ny"])
 	# rooftop chimney / water tank silhouettes
@@ -288,13 +306,20 @@ func _facade(xf: Transform3D, w: float, floors: int, idx: int, special: String, 
 	# collision for the building mass (the trattoria handles its own ground floor)
 	var gc := xf * Vector3(w * 0.5, 0, D * 0.5)
 	var rot := xf.basis.get_euler().y
-	if special == "trattoria":
+	if special == "trattoria" or special == "venue":
 		_col_box(gc + Vector3(0, H0 + (H - H0) * 0.5, 0), Vector3(w, H - H0, D), rot)
+	elif hide:
+		var hb := H0 + HF
+		_col_box(gc + Vector3(0, hb + (H - hb) * 0.5, 0), Vector3(w, H - hb, D), rot)
 	else:
 		_col_box(gc + Vector3(0, H * 0.5, 0), Vector3(w, H, D), rot)
 	# ---- ground floor
 	if special == "trattoria":
 		_trattoria_front(xf, w, D, wall, wall_key, trim, base_stone)
+	elif special == "venue":
+		_venue_front(xf, w, D, wall, wall_key, trim, base_stone, paint, idx, venue_kind)
+	elif hide:
+		_hideout_front(xf, w, D, wall, wall_key, trim, base_stone)
 	elif shopfront:
 		_shopfront(xf, w, wall, wall_key, trim, base_stone, paint, idx)
 	else:
@@ -319,7 +344,8 @@ func _window(xf: Transform3D, cx: float, y: float, ww: float, wh: float, frame_m
 	var lit := r.randf() < 0.42
 	var room := Mats.room(lit, r.randi_range(0, 3))
 	room.cull_mode = BaseMaterial3D.CULL_DISABLED
-	batch.box("room_%s_%d" % [lit, room.get_instance_id()], room, xf, Vector3(cx, y + wh * 0.5 - 0.1, 1.15), Vector3(1.8, HF - 0.3, 1.7))
+	if floor_i != _skip_room_floor:
+		batch.box("room_%s_%d" % [lit, room.get_instance_id()], room, xf, Vector3(cx, y + wh * 0.5 - 0.1, 1.15), Vector3(1.8, HF - 0.3, 1.7))
 	# curtains (half drawn)
 	var cur := Mats.plain([Color(0.78, 0.72, 0.6), Color(0.42, 0.12, 0.1), Color(0.6, 0.55, 0.42), Color(0.26, 0.3, 0.22)][r.randi_range(0, 3)], 0.95, 0.0, "curtain")
 	var open := r.randf_range(0.15, 0.4)
@@ -380,6 +406,7 @@ func _shopfront(xf: Transform3D, w: float, wall: Material, wall_key: String, tri
 		for m in range(1, mulls):
 			batch.box(pk, pm, xf, Vector3(a + gw * m / mulls, (gy0 + top) * 0.5, 0.12), Vector3(0.06, top - gy0, 0.1))
 	places[shop_name] = [xf * Vector3(door_x, CURB_H, -1.3), atan2((xf.basis * Vector3(0, 0, 1)).x, (xf.basis * Vector3(0, 0, 1)).z)]
+	facades[shop_name] = {"xf": xf, "w": w, "door_x": door_x, "floors": _cur.get("floors", 3), "H": _cur.get("H", 12.0)}
 	# door (recessed), door frame, transom
 	batch.box(pk, pm, xf, Vector3(door_x, 0.15 + 1.15, 0.55), Vector3(door_w - 0.1, 2.3, 0.06))
 	batch.quad("glass", Mats.glass(), xf, Vector3(door_x, 0.15 + 1.6, 0.515), Vector3(-(door_w - 0.4) * 0.5, 0, 0), Vector3(0, 0.55, 0))
@@ -404,6 +431,12 @@ func _shopfront(xf: Transform3D, w: float, wall: Material, wall_key: String, tri
 	# wall sconce over the door
 	if rng.randf() < 0.5:
 		world.call("place_model", "street_lamp_02", xf * Transform3D(Basis(Vector3.UP, PI), Vector3(door_x, top + 0.75, -0.02)), 0.6)
+
+func _peek_name() -> String:
+	for n in shop_names:
+		if not _used.has(n):
+			return n
+	return ""
 
 func _pick_name(idx: int) -> String:
 	for n in shop_names:
@@ -485,6 +518,84 @@ func _trattoria_front(xf: Transform3D, w: float, D: float, wall: Material, wall_
 	# café tables on the sidewalk
 	for k in 2:
 		world.call("place_model", "outdoor_table_chair_set_01", xf * Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(2.4 + k * 8.8, CURB_H, -1.3)), 1.0)
+
+# ------------------------------------------------------------------------------------------ G4 venue front
+## Walk-in venue (Club Corallo, The Alabaster Room): real door opening, glass with collision either side;
+## the room behind is built by Venue (no loading).
+func _venue_front(xf: Transform3D, w: float, D: float, wall: Material, wall_key: String, trim: Material, base_stone: Material, paint: Color, idx: int, kind: String) -> void:
+	var T := WALL_T
+	var rot := xf.basis.get_euler().y
+	var pm := Mats.painted(paint.darkened(0.2) if kind == "club" else Color(0.08, 0.08, 0.09))
+	var pk := "vframe_%d" % pm.get_instance_id()
+	for px in [0.3, w - 0.3]:
+		batch.box("base", base_stone, xf, Vector3(px, H0 * 0.5, T * 0.5 - 0.06), Vector3(0.6, H0, T + 0.12), 1.0, ["pz"])
+		_col_box(xf * Vector3(px, H0 * 0.5, T * 0.5), Vector3(0.6, H0, T + 0.12), rot)
+	batch.box(wall_key, wall, xf, Vector3(w * 0.5, H0 - 0.5, T * 0.5), Vector3(w, 1.0, T), 1.0, ["pz"])
+	var board := Mats.painted(Color(0.06, 0.05, 0.05) if kind == "jazz" else Color(0.32, 0.06, 0.05))
+	batch.box("vboard_%d" % board.get_instance_id(), board, xf, Vector3(w * 0.5, H0 - 0.5, -0.06), Vector3(w - 1.6, 0.8, 0.12))
+	var vname: String = _pick_name(idx)
+	_label(xf, Vector3(w * 0.5, H0 - 0.5, -0.125), vname.to_upper(), 0.005, Color(0.95, 0.78, 0.42) if kind == "club" else Color(0.92, 0.92, 0.88))
+	var top := H0 - 1.0
+	var door_x := w * 0.5
+	var door_w := 1.4
+	for seg in [[0.6, door_x - door_w * 0.5 - 0.1], [door_x + door_w * 0.5 + 0.1, w - 0.6]]:
+		var a: float = seg[0]
+		var b: float = seg[1]
+		var cx := (a + b) * 0.5
+		var gw := b - a
+		batch.box(pk, pm, xf, Vector3(cx, 0.15 + 0.35, 0.2), Vector3(gw, 0.7, 0.14))
+		batch.box(pk, pm, xf, Vector3(cx, top - 0.05, 0.2), Vector3(gw, 0.1, 0.14))
+		for m in range(0, 3):
+			batch.box(pk, pm, xf, Vector3(a + gw * m / 2.0, (0.85 + top) * 0.5, 0.2), Vector3(0.06, top - 0.85, 0.12))
+		batch.quad("glass", Mats.glass(), xf, Vector3(cx, (0.85 + top) * 0.5, 0.22), Vector3(-gw * 0.5, 0, 0), Vector3(0, (top - 0.85) * 0.5, 0))
+		_col_box(xf * Vector3(cx, top * 0.5, 0.2), Vector3(gw, top, 0.22), rot)
+	for sd in [-1.0, 1.0]:
+		batch.box(pk, pm, xf, Vector3(door_x + sd * (door_w * 0.5 + 0.05), (top + 0.15) * 0.5, 0.2), Vector3(0.1, top - 0.15, 0.3))
+		_col_box(xf * Vector3(door_x + sd * (door_w * 0.5 + 0.05), top * 0.5, 0.2), Vector3(0.1, top, 0.3), rot)
+	batch.box(pk, pm, xf, Vector3(door_x, 2.62, 0.2), Vector3(door_w + 0.2, 0.1, 0.3))
+	batch.quad("glass", Mats.glass(), xf, Vector3(door_x, (2.67 + top) * 0.5, 0.22), Vector3(-door_w * 0.5, 0, 0), Vector3(0, (top - 2.67) * 0.5, 0))
+	_col_box(xf * Vector3(door_x, (2.67 + H0) * 0.5, 0.2), Vector3(door_w, H0 - 2.67, 0.3), rot)
+	if kind == "club":
+		_awning(xf, 0.6, w - 0.6, top + 0.02, Color(0.45, 0.07, 0.07), Color(0.2, 0.05, 0.05))
+	else:
+		# canopy over the jazz room door, the name lit in white
+		batch.box("vcanopy", Mats.painted(Color(0.05, 0.05, 0.06)), xf, Vector3(door_x, top + 0.2, -0.9), Vector3(door_w + 1.6, 0.18, 1.9))
+	var yaw := atan2((xf.basis * Vector3(0, 0, 1)).x, (xf.basis * Vector3(0, 0, 1)).z)
+	places[vname] = [xf * Vector3(door_x, CURB_H, -1.3), yaw]
+	places[vname + " (inside)"] = [xf * Vector3(door_x, CURB_H, 4.5), yaw]
+	facades[vname] = {"xf": xf, "w": w, "door_x": door_x, "floors": _cur.get("floors", 3), "H": _cur.get("H", 12.0)}
+	venues.append({"name": vname, "kind": kind, "xf": xf, "w": w, "D": D, "door_x": door_x, "door_w": door_w, "door_z": 0.2})
+
+## The hideout: a shabby ground floor with a corrugated roll-up door (Hideout builds the garage, the
+## stairs and the apartment upstairs). The door sits on the road so a car drives straight in.
+func _hideout_front(xf: Transform3D, w: float, D: float, wall: Material, wall_key: String, trim: Material, base_stone: Material) -> void:
+	var T := WALL_T
+	var rot := xf.basis.get_euler().y
+	var door_x := w - 6.0
+	var door_w := 3.8
+	var door_h := 3.4
+	var a := door_x - door_w * 0.5
+	var b := door_x + door_w * 0.5
+	# wall either side of the opening and above it
+	for seg in [[0.0, a], [b, w]]:
+		var cx: float = (seg[0] + seg[1]) * 0.5
+		var sw: float = seg[1] - seg[0]
+		batch.box(wall_key, wall, xf, Vector3(cx, H0 * 0.5, T * 0.5), Vector3(sw, H0, T), 1.0, ["pz"])
+		_col_box(xf * Vector3(cx, H0 * 0.5, T * 0.5), Vector3(sw, H0, T), rot)
+	batch.box(wall_key, wall, xf, Vector3(door_x, (door_h + H0) * 0.5, T * 0.5), Vector3(door_w, H0 - door_h, T), 1.0, ["pz"])
+	_col_box(xf * Vector3(door_x, (door_h + H0) * 0.5, T * 0.5), Vector3(door_w, H0 - door_h, T), rot)
+	# steel lintel + jambs, a faded painted sign, two grimy barred windows
+	var steel := Mats.plain(Color(0.16, 0.15, 0.14), 0.6, 0.7, "hsteel")
+	batch.box("hsteel", steel, xf, Vector3(door_x, door_h + 0.1, -0.04), Vector3(door_w + 0.4, 0.2, 0.1))
+	for sd in [-1.0, 1.0]:
+		batch.box("hsteel", steel, xf, Vector3(door_x + sd * (door_w * 0.5 + 0.06), door_h * 0.5, -0.04), Vector3(0.12, door_h, 0.1))
+	_label(xf, Vector3(door_x, door_h + 0.55, -0.01), "MARINE STORAGE", 0.004, Color(0.62, 0.58, 0.5))
+	for wx in [2.2, 5.2]:
+		batch.quad("glass", Mats.glass(), xf, Vector3(wx, 2.2, 0.1), Vector3(-0.6, 0, 0), Vector3(0, 0.5, 0))
+		for k in 4:
+			batch.box("hsteel", steel, xf, Vector3(wx - 0.45 + k * 0.3, 2.2, -0.03), Vector3(0.03, 1.0, 0.03))
+	hideout = {"xf": xf, "w": w, "D": D, "door_x": door_x, "door_w": door_w, "door_h": door_h}
+	places["Hideout"] = [xf * Vector3(door_x, 0.0, -3.0), atan2((xf.basis * Vector3(0, 0, 1)).x, (xf.basis * Vector3(0, 0, 1)).z)]
 
 # ------------------------------------------------------------------------------------------ lamps, props, lanes
 func _lamps_and_props() -> void:

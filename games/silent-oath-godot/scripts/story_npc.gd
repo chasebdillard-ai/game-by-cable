@@ -18,6 +18,7 @@ var mode := "idle"
 var goal := Vector3.ZERO
 var path: Array = []
 var run := false
+var run_speed := 4.0
 var target: Node3D
 var invulnerable := false
 var accuracy := 0.55
@@ -126,7 +127,7 @@ func _physics_process(dt: float) -> void:
 			health = max_health * 0.6
 		return
 	var want := Vector3.ZERO
-	var spd := 4.0 if run else 1.4
+	var spd := run_speed if run else 1.4
 	match mode:
 		"goto":
 			var to := goal - global_position

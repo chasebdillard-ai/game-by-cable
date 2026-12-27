@@ -2693,5 +2693,220 @@
 "id": "p13_moretti_001",
 "character": "Moretti",
 "text": "You're killing me. Fine — ten percent off, and you never heard it from me."
+},
+{
+"id": "g4_m20_000_ottavia",
+"character": "Ottavia",
+"text": "So. Aldo Valli's son. Fausto lends you to me for one night, and I give you back in one piece. That is the arrangement."
+},
+{
+"id": "g4_m20_001_renzo",
+"character": "Renzo",
+"text": "What do you need, Donna Sabatelli?"
+},
+{
+"id": "g4_m20_002_ottavia",
+"character": "Ottavia",
+"text": "Three ledgers. The pension money of four thousand garment workers. A clerk carried them out of my union hall, and now they sit in an office above the Bank of Porto Vero."
+},
+{
+"id": "g4_m20_003_renzo",
+"character": "Renzo",
+"text": "Whose office?"
+},
+{
+"id": "g4_m20_004_ottavia",
+"character": "Ottavia",
+"text": "The Westside Mercantile Association. Men with clean hands and deep pockets. The doors have guards. The windows do not."
+},
+{
+"id": "g4_m20_005_ottavia",
+"character": "Ottavia",
+"text": "There is a stone ledge under the top floor windows. Walk it, open the third window, bring me my ledgers. And do not look down."
+},
+{
+"id": "g4_m20_006_renzo",
+"character": "Renzo",
+"text": "Wind off the harbour like a freight train. Easy, Renzo. One foot, then the other."
+},
+{
+"id": "g4_m20_007_renzo",
+"character": "Renzo",
+"text": "Pension ledgers... and a letter on Mercantile paper. Signed H. J. Whitcombe. Who the hell is Whitcombe?"
+},
+{
+"id": "g4_m20_008_renzo",
+"character": "Renzo",
+"text": "Bells. Somebody tripped the alarm. Down the fire escape, now."
+},
+{
+"id": "g4_m20_009_ottavia",
+"character": "Ottavia",
+"text": "All three, and not a page torn. You have careful hands, Renzo Valli."
+},
+{
+"id": "g4_m20_010_renzo",
+"character": "Renzo",
+"text": "There was a letter with them. Whitcombe. You know the name?"
+},
+{
+"id": "g4_m20_011_ottavia",
+"character": "Ottavia",
+"text": "Everyone in this city knows the name. Very few know the man. Keep it in your head and out of your mouth."
+},
+{
+"id": "g4_m20_012_ottavia",
+"character": "Ottavia",
+"text": "Fifteen hundred, as agreed. And my door is open to you. Remember that when the men around you start lying."
+},
+{
+"id": "g4_m21_000_fausto",
+"character": "Fausto",
+"text": "Sit down, Renzo. There's a dockworker, Pasquale Ruggeri. Eighteen years on Pier 9. Good with a winch, bad with his mouth."
+},
+{
+"id": "g4_m21_001_renzo",
+"character": "Renzo",
+"text": "Who's he talking to?"
+},
+{
+"id": "g4_m21_002_fausto",
+"character": "Fausto",
+"text": "Two men in grey suits from the federal building. Tonight he sees them again, after his shift at the Harbor Bar."
+},
+{
+"id": "g4_m21_003_fausto",
+"character": "Fausto",
+"text": "Follow him. Don't let him see you. When he's alone by the water, you finish it. Quiet."
+},
+{
+"id": "g4_m21_004_renzo",
+"character": "Renzo",
+"text": "I knew his face when I was a boy, Fausto."
+},
+{
+"id": "g4_m21_005_fausto",
+"character": "Fausto",
+"text": "Then you'll recognise him. Go on. The fog's in. God gave us fog for nights like this."
+},
+{
+"id": "g4_m21_006_pasquale",
+"character": "Pasquale",
+"text": "Renzo? Aldo's boy? Madonna... they sent you."
+},
+{
+"id": "g4_m21_007_renzo",
+"character": "Renzo",
+"text": "You talked to the Feds, Pasquale."
+},
+{
+"id": "g4_m21_008_pasquale",
+"character": "Pasquale",
+"text": "About the land deals! The men buying up the waterfront, not your Don. They pushed my brother off a crane for not selling his lot. I wanted somebody to listen."
+},
+{
+"id": "g4_m21_009_pasquale",
+"character": "Pasquale",
+"text": "My cousin's trawler sails at four. Boston. You never saw me. Please."
+},
+{
+"id": "g4_m21_010_renzo",
+"character": "Renzo",
+"text": "Get aboard. Stay below, and stay in Boston. If I see you on this pier again, I won't have a choice."
+},
+{
+"id": "g4_m21_011_pasquale",
+"character": "Pasquale",
+"text": "God keep you, Renzo. Your father would have done the same."
+},
+{
+"id": "g4_m21_012_renzo",
+"character": "Renzo",
+"text": "Forgive me, Pasquale. The fog takes everything on this pier. It'll take this too."
+},
+{
+"id": "g4_m21_013_fausto",
+"character": "Fausto",
+"text": "Well?"
+},
+{
+"id": "g4_m21_014_renzo",
+"character": "Renzo",
+"text": "Pasquale won't be talking to anybody in this city again."
+},
+{
+"id": "g4_m21_015_fausto",
+"character": "Fausto",
+"text": "Good. That's how a man does a hard thing. No speeches."
+},
+{
+"id": "g4_m21_016_renzo",
+"character": "Renzo",
+"text": "It's done. The harbour has him."
+},
+{
+"id": "g4_m21_017_fausto",
+"character": "Fausto",
+"text": "Good boy. Don Aurelio will hear your name tonight."
+},
+{
+"id": "g4_m22_000_teddy_silk",
+"character": "Teddy Silk",
+"text": "Renzo! Come in out of the cold. You hear what happened to me? Robbed. Me. In my own laundry."
+},
+{
+"id": "g4_m22_001_renzo",
+"character": "Renzo",
+"text": "The Lavanderia on Via Lucella?"
+},
+{
+"id": "g4_m22_002_teddy_silk",
+"character": "Teddy Silk",
+"text": "The finest shirts in Porto Vero, and four thousand dollars of my father's money folded in the back room. Some rooftop rat came in through the skylight this afternoon."
+},
+{
+"id": "g4_m22_003_teddy_silk",
+"character": "Teddy Silk",
+"text": "The washer women say he still works the roofs up there. Find him and get my money back."
+},
+{
+"id": "g4_m22_004_renzo",
+"character": "Renzo",
+"text": "And then?"
+},
+{
+"id": "g4_m22_005_teddy_silk",
+"character": "Teddy Silk",
+"text": "Money that's been stolen once is money everybody's looking at. Walk it through three friendly tills before you bring it home. Clean as a fresh sheet."
+},
+{
+"id": "g4_m22_006_renzo",
+"character": "Renzo",
+"text": "There you are. Nice view up here."
+},
+{
+"id": "g4_m22_007_kilbride_thug",
+"character": "Kilbride Thug",
+"text": "Teddy's money? You'll have to catch me first, pal!"
+},
+{
+"id": "g4_m22_008_renzo",
+"character": "Renzo",
+"text": "Four thousand, give or take a bruise. Now let's give it a wash."
+},
+{
+"id": "g4_m22_009_teddy_silk",
+"character": "Teddy Silk",
+"text": "Clean, counted and smelling of starch. You're a natural, Renzo."
+},
+{
+"id": "g4_m22_010_renzo",
+"character": "Renzo",
+"text": "It went through three tills. Nobody asked a question."
+},
+{
+"id": "g4_m22_011_teddy_silk",
+"character": "Teddy Silk",
+"text": "That's the beauty of it. Twelve hundred for your trouble. Next time somebody robs me, I'm calling you before the cops."
 }
 ]
