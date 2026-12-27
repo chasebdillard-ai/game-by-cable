@@ -370,11 +370,11 @@ func _roads_and_walks() -> void:
 				var sz := Vector3(absf((pb - pa).x) + absf(right.x) * WALK, 0.4, absf((pb - pa).z) + absf(right.z) * WALK)
 				_bat(c).box("walk", walk, Transform3D.IDENTITY, Vector3(c.x, CURB_H - 0.2, c.z), sz, 1.0, ["ny"])
 				_cbox(Vector3(c.x, CURB_H - 0.2, c.z), sz)
-				var cc := c - right * side * (WALK * 0.5 - 0.12)
+				var cc: Vector3 = c - right * side * (WALK * 0.5 - 0.12)
 				var csz := Vector3(absf((pb - pa).x) + absf(right.x) * 0.24, CURB_H + 0.14, absf((pb - pa).z) + absf(right.z) * 0.24)
 				_bat(c).box("curb", curb, Transform3D.IDENTITY, Vector3(cc.x, CURB_H * 0.5 - 0.06, cc.z), csz, 1.0, ["ny"])
 				# pedestrian lane, parking along the curb, lamps
-				var lane_off := right * side * (half + WALK * 0.55)
+				var lane_off: Vector3 = right * side * (half + WALK * 0.55)
 				city_walk.append([a + dir * float(rn[0]) + lane_off + Vector3(0, CURB_H, 0), a + dir * float(rn[1]) + lane_off + Vector3(0, CURB_H, 0)])
 				var yaw := atan2(dir.x, dir.z) + (0.0 if side > 0 else PI)
 				if not f["trolley"] and half >= 5.0 and half <= 7.0:
@@ -384,7 +384,7 @@ func _roads_and_walks() -> void:
 						ps += 23.0 + rng.randf() * 14.0
 				var ls := float(rn[0]) + 6.0 + (12.0 if side > 0 else 0.0)
 				while ls < float(rn[1]) - 3.0:
-					var lp := a + dir * ls + right * side * (half + 0.55)
+					var lp: Vector3 = a + dir * ls + right * side * (half + 0.55)
 					_job(lp, "_lamp", [Vector3(lp.x, CURB_H, lp.z), atan2(-right.x * side, -right.z * side)])
 					lamp_pts.append(Vector3(lp.x, CURB_H + 3.62 * 1.18, lp.z))
 					_cbox(Vector3(lp.x, 2.0, lp.z), Vector3(0.25, 4.0, 0.25))
@@ -988,7 +988,7 @@ func _trees_and_lamps() -> void:
 		var s := 10.0
 		while s < L - 10.0:
 			for side in [-1.0, 1.0]:
-				var p := a.lerp(b, s / L) + right * side * (off + (rng.randf_range(0.0, 6.0) if kind == "hill" else 0.0))
+				var p: Vector3 = a.lerp(b, s / L) + right * side * (off + (rng.randf_range(0.0, 6.0) if kind == "hill" else 0.0))
 				if OLD.has_point(Vector2(p.x, p.z)):
 					continue
 				var k := kind
@@ -1617,10 +1617,10 @@ func _villa_dress(c: Vector3, out: Vector3, w: float, d: float, top: float, seed
 	var fc := c + out * (maxf(w, d) * 0.5 + 3.5)
 	var acr := Vector3(-out.z, 0, out.x)
 	for side in [-1.0, 1.0]:
-		var wc := fc + acr * side * 6.5
+		var wc: Vector3 = fc + acr * side * 6.5
 		wc.y = CityPlan.height(wc.x, wc.z)
 		batch.box("vwall", stone, Transform3D(Basis(Vector3.UP, atan2(acr.x, acr.z)), wc + Vector3(0, 0.9, 0)), Vector3.ZERO, Vector3(0.5, 1.8, 9.0))
-		var pc := fc + acr * side * 2.0
+		var pc: Vector3 = fc + acr * side * 2.0
 		pc.y = CityPlan.height(pc.x, pc.z)
 		batch.box("vwall", stone, Transform3D.IDENTITY, pc + Vector3(0, 1.3, 0), Vector3(0.7, 2.6, 0.7))
 		_tree(fc + acr * side * 3.2 + Vector3(0, CityPlan.height(fc.x, fc.z) - 0.1, 0), "cypress", 0.0, 0.9)
@@ -1889,7 +1889,7 @@ func _sp_cityhall(sp: Dictionary) -> void:
 	face.emission = Color(1.0, 0.9, 0.7)
 	face.emission_energy_multiplier = 0.6
 	for o in [Vector3(0, 0, 4.05), Vector3(0, 0, -4.05), Vector3(4.05, 0, 0), Vector3(-4.05, 0, 0)]:
-		var cc := Vector3(cx, 33, r.get_center().y) + o
+		var cc: Vector3 = Vector3(cx, 33, r.get_center().y) + o
 		batch.box("clock", face, Transform3D(Basis(Vector3.UP, atan2(o.x, o.z)), cc), Vector3.ZERO, Vector3(3.6, 3.6, 0.1))
 		var hand := Mats.plain(Color(0.05, 0.05, 0.05), 0.5, 0.0, "hand")
 		batch.box("hand", hand, Transform3D(Basis(Vector3.UP, atan2(o.x, o.z)) * Basis(Vector3.BACK, 0.5), cc + o.normalized() * 0.08), Vector3(0, 0.6, 0), Vector3(0.12, 1.3, 0.04))
@@ -1973,7 +1973,7 @@ func _sp_stadium(sp: Dictionary) -> void:
 	batch.box("sdirt", dirt, Transform3D(Basis(Vector3.UP, PI * 0.25), home + Vector3(18, 0, -18)), Vector3.ZERO, Vector3(28, 0.02, 28))
 	var white := Mats.plain(Color(0.95, 0.95, 0.95), 0.6, 0.0, "base")
 	for bp in [Vector3(0, 0, 0), Vector3(27.4, 0, 0), Vector3(27.4, 0, -27.4), Vector3(0, 0, -27.4)]:
-		var q := home + Basis(Vector3.UP, PI * 0.25) * (bp - Vector3(13.7, 0, -13.7)) + Vector3(18, 0.02, -18) - Basis(Vector3.UP, PI * 0.25) * Vector3(-13.7, 0, 13.7) * 0.0
+		var q: Vector3 = home + Basis(Vector3.UP, PI * 0.25) * (bp - Vector3(13.7, 0, -13.7)) + Vector3(18, 0.02, -18) - Basis(Vector3.UP, PI * 0.25) * Vector3(-13.7, 0, 13.7) * 0.0
 		batch.box("sbase", white, Transform3D(Basis(Vector3.UP, PI * 0.25), q), Vector3.ZERO, Vector3(0.4, 0.05, 0.4))
 	# four stands: stepped seating rising outward + an outer wall with arches
 	var sides := [[Vector3(c.x, 0, r.position.y), Vector3(1, 0, 0), Vector3(0, 0, -1), r.size.x], [Vector3(c.x, 0, r.end.y), Vector3(1, 0, 0), Vector3(0, 0, 1), r.size.x],
@@ -2035,15 +2035,15 @@ func _sp_gasworks(sp: Dictionary) -> void:
 		_cyl_y("gbell", bell, gp, 13.5, 20.0, 28)
 		for k in 10:
 			var a := TAU * k / 10.0
-			var cp := gp + Vector3(cos(a) * 15.0, 0, sin(a) * 15.0)
+			var cp: Vector3 = gp + Vector3(cos(a) * 15.0, 0, sin(a) * 15.0)
 			batch.box("giron", iron, I, cp + Vector3(0, 13, 0), Vector3(0.7, 26, 0.7))
 		for ring in [9.0, 17.5, 26.0]:
 			for k in 10:
 				var a0 := TAU * k / 10.0
 				var a1 := TAU * (k + 1) / 10.0
-				var p0 := gp + Vector3(cos(a0) * 15.0, ring, sin(a0) * 15.0)
-				var p1 := gp + Vector3(cos(a1) * 15.0, ring, sin(a1) * 15.0)
-				var mid := (p0 + p1) * 0.5
+				var p0: Vector3 = gp + Vector3(cos(a0) * 15.0, ring, sin(a0) * 15.0)
+				var p1: Vector3 = gp + Vector3(cos(a1) * 15.0, ring, sin(a1) * 15.0)
+				var mid: Vector3 = (p0 + p1) * 0.5
 				batch.box("giron", iron, Transform3D(Basis(Vector3.UP, atan2((p1 - p0).x, (p1 - p0).z)), mid), Vector3.ZERO, Vector3(0.4, 0.5, p0.distance_to(p1)))
 	# retort house and the chimney
 	_mass(Rect2(186, 48, 60, 28), 12.0, "warehouse", Color(0.9, 0.85, 0.8), [], false)
@@ -2362,7 +2362,7 @@ func _trolley(a: Vector3, b: Vector3) -> void:
 	var right := Vector3(-dir.z, 0, dir.x)
 	var mid := (a + b) * 0.5
 	for off in [-3.8, -3.2, 3.2, 3.8]:
-		var p := mid + right * off + Vector3(0, 7.4, 0)
+		var p: Vector3 = mid + right * off + Vector3(0, 7.4, 0)
 		batch.box("wire", wire, Transform3D.IDENTITY, p, Vector3(absf(dir.x) * L + 0.03, 0.03, absf(dir.z) * L + 0.03))
 	var s := 8.0
 	while s < L - 4.0:
