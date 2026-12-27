@@ -130,3 +130,77 @@ Source: Poly Haven (https://polyhaven.com), CC0 1.0.
 | env/golden.hdr | evening_road_01_puresky | CC0 1.0 |
 | env/sunset.hdr | belfast_sunset_puresky | CC0 1.0 |
 
+
+## Phase 12 Scanned Interior & Street Props + Interior Surfaces (`public/scan/`, `public/tex/int_*`)
+
+Source: Poly Haven (https://polyhaven.com), CC0 1.0 (public domain; no attribution required, credited anyway).
+Models downloaded as 1K glTF, re-encoded with glTF-Transform (Meshopt geometry, 512 px WebP textures, simplified where heavy). Interior surface sets are the 1K JPG maps re-encoded to WebP.
+
+| File | Poly Haven asset | License |
+|---|---|---|
+| scan/ArmChair_01.glb | [ArmChair_01](https://polyhaven.com/a/ArmChair_01) | CC0 1.0 |
+| scan/CashRegister_01.glb | [CashRegister_01](https://polyhaven.com/a/CashRegister_01) | CC0 1.0 |
+| scan/Chandelier_01.glb | [Chandelier_01](https://polyhaven.com/a/Chandelier_01) | CC0 1.0 |
+| scan/GreenChair_01.glb | [GreenChair_01](https://polyhaven.com/a/GreenChair_01) | CC0 1.0 |
+| scan/Lantern_01.glb | [Lantern_01](https://polyhaven.com/a/Lantern_01) | CC0 1.0 |
+| scan/Ottoman_01.glb | [Ottoman_01](https://polyhaven.com/a/Ottoman_01) | CC0 1.0 |
+| scan/Sofa_01.glb | [Sofa_01](https://polyhaven.com/a/Sofa_01) | CC0 1.0 |
+| scan/WoodenTable_01.glb | [WoodenTable_01](https://polyhaven.com/a/WoodenTable_01) | CC0 1.0 |
+| scan/bar_chair_round_01.glb | [bar_chair_round_01](https://polyhaven.com/a/bar_chair_round_01) | CC0 1.0 |
+| scan/book_encyclopedia_set_01.glb | [book_encyclopedia_set_01](https://polyhaven.com/a/book_encyclopedia_set_01) | CC0 1.0 |
+| scan/brass_candleholders.glb | [brass_candleholders](https://polyhaven.com/a/brass_candleholders) | CC0 1.0 |
+| scan/brass_pot_01.glb | [brass_pot_01](https://polyhaven.com/a/brass_pot_01) | CC0 1.0 |
+| scan/brass_vase_01.glb | [brass_vase_01](https://polyhaven.com/a/brass_vase_01) | CC0 1.0 |
+| scan/cardboard_box_01.glb | [cardboard_box_01](https://polyhaven.com/a/cardboard_box_01) | CC0 1.0 |
+| scan/ceiling_fan.glb | [ceiling_fan](https://polyhaven.com/a/ceiling_fan) | CC0 1.0 |
+| scan/ceramic_vase_01.glb | [ceramic_vase_01](https://polyhaven.com/a/ceramic_vase_01) | CC0 1.0 |
+| scan/croissant.glb | [croissant](https://polyhaven.com/a/croissant) | CC0 1.0 |
+| scan/dining_chair_02.glb | [dining_chair_02](https://polyhaven.com/a/dining_chair_02) | CC0 1.0 |
+| scan/fancy_picture_frame_01.glb | [fancy_picture_frame_01](https://polyhaven.com/a/fancy_picture_frame_01) | CC0 1.0 |
+| scan/fire_hydrant.glb | [fire_hydrant](https://polyhaven.com/a/fire_hydrant) | CC0 1.0 |
+| scan/food_apple_01.glb | [food_apple_01](https://polyhaven.com/a/food_apple_01) | CC0 1.0 |
+| scan/grass_medium_02.glb | [grass_medium_02](https://polyhaven.com/a/grass_medium_02) | CC0 1.0 |
+| scan/hanging_industrial_lamp.glb | [hanging_industrial_lamp](https://polyhaven.com/a/hanging_industrial_lamp) | CC0 1.0 |
+| scan/industrial_wall_lamp.glb | [industrial_wall_lamp](https://polyhaven.com/a/industrial_wall_lamp) | CC0 1.0 |
+| scan/jug_01.glb | [jug_01](https://polyhaven.com/a/jug_01) | CC0 1.0 |
+| scan/lemon.glb | [lemon](https://polyhaven.com/a/lemon) | CC0 1.0 |
+| scan/mantel_clock_01.glb | [mantel_clock_01](https://polyhaven.com/a/mantel_clock_01) | CC0 1.0 |
+| scan/metal_stool_01.glb | [metal_stool_01](https://polyhaven.com/a/metal_stool_01) | CC0 1.0 |
+| scan/metal_trash_can.glb | [metal_trash_can](https://polyhaven.com/a/metal_trash_can) | CC0 1.0 |
+| scan/nettle_plant.glb | [nettle_plant](https://polyhaven.com/a/nettle_plant) | CC0 1.0 |
+| scan/old_tyre.glb | [old_tyre](https://polyhaven.com/a/old_tyre) | CC0 1.0 |
+| scan/ornate_mirror_01.glb | [ornate_mirror_01](https://polyhaven.com/a/ornate_mirror_01) | CC0 1.0 |
+| scan/outdoor_table_chair_set_01.glb | [outdoor_table_chair_set_01](https://polyhaven.com/a/outdoor_table_chair_set_01) | CC0 1.0 |
+| scan/painted_wooden_bench.glb | [painted_wooden_bench](https://polyhaven.com/a/painted_wooden_bench) | CC0 1.0 |
+| scan/painted_wooden_cabinet.glb | [painted_wooden_cabinet](https://polyhaven.com/a/painted_wooden_cabinet) | CC0 1.0 |
+| scan/painted_wooden_chair_01.glb | [painted_wooden_chair_01](https://polyhaven.com/a/painted_wooden_chair_01) | CC0 1.0 |
+| scan/planter_box_01.glb | [planter_box_01](https://polyhaven.com/a/planter_box_01) | CC0 1.0 |
+| scan/planter_pot_clay.glb | [planter_pot_clay](https://polyhaven.com/a/planter_pot_clay) | CC0 1.0 |
+| scan/pot_enamel_01.glb | [pot_enamel_01](https://polyhaven.com/a/pot_enamel_01) | CC0 1.0 |
+| scan/potted_plant_01.glb | [potted_plant_01](https://polyhaven.com/a/potted_plant_01) | CC0 1.0 |
+| scan/potted_plant_02.glb | [potted_plant_02](https://polyhaven.com/a/potted_plant_02) | CC0 1.0 |
+| scan/round_wooden_table_01.glb | [round_wooden_table_01](https://polyhaven.com/a/round_wooden_table_01) | CC0 1.0 |
+| scan/standing_chalkboard_01.glb | [standing_chalkboard_01](https://polyhaven.com/a/standing_chalkboard_01) | CC0 1.0 |
+| scan/tea_set_01.glb | [tea_set_01](https://polyhaven.com/a/tea_set_01) | CC0 1.0 |
+| scan/trashbag.glb | [trashbag](https://polyhaven.com/a/trashbag) | CC0 1.0 |
+| scan/vintage_cabinet_01.glb | [vintage_cabinet_01](https://polyhaven.com/a/vintage_cabinet_01) | CC0 1.0 |
+| scan/vintage_grandfather_clock_01.glb | [vintage_grandfather_clock_01](https://polyhaven.com/a/vintage_grandfather_clock_01) | CC0 1.0 |
+| scan/vintage_oil_lamp.glb | [vintage_oil_lamp](https://polyhaven.com/a/vintage_oil_lamp) | CC0 1.0 |
+| scan/wicker_basket_01.glb | [wicker_basket_01](https://polyhaven.com/a/wicker_basket_01) | CC0 1.0 |
+| scan/wine_barrel_01.glb | [wine_barrel_01](https://polyhaven.com/a/wine_barrel_01) | CC0 1.0 |
+| scan/wine_bottles_01.glb | [wine_bottles_01](https://polyhaven.com/a/wine_bottles_01) | CC0 1.0 |
+| scan/wooden_bookshelf_worn.glb | [wooden_bookshelf_worn](https://polyhaven.com/a/wooden_bookshelf_worn) | CC0 1.0 |
+| scan/wooden_bowl_01.glb | [wooden_bowl_01](https://polyhaven.com/a/wooden_bowl_01) | CC0 1.0 |
+| scan/wooden_bucket_01.glb | [wooden_bucket_01](https://polyhaven.com/a/wooden_bucket_01) | CC0 1.0 |
+| scan/wooden_crate_01.glb | [wooden_crate_01](https://polyhaven.com/a/wooden_crate_01) | CC0 1.0 |
+| scan/wooden_crate_02.glb | [wooden_crate_02](https://polyhaven.com/a/wooden_crate_02) | CC0 1.0 |
+| scan/wooden_cutting_board.glb | [wooden_cutting_board](https://polyhaven.com/a/wooden_cutting_board) | CC0 1.0 |
+| scan/wooden_stool_01.glb | [wooden_stool_01](https://polyhaven.com/a/wooden_stool_01) | CC0 1.0 |
+| scan/yellow_onion.glb | [yellow_onion](https://polyhaven.com/a/yellow_onion) | CC0 1.0 |
+| tex/int_parquet_{diff,nor,arm}.webp | [herringbone_parquet](https://polyhaven.com/a/herringbone_parquet) | CC0 1.0 |
+| tex/int_oldwood_{diff,nor,arm}.webp | [old_wood_floor](https://polyhaven.com/a/old_wood_floor) | CC0 1.0 |
+| tex/int_terracotta_{diff,nor,arm}.webp | [terracotta_floor_tiles](https://polyhaven.com/a/terracotta_floor_tiles) | CC0 1.0 |
+| tex/int_plaster_{diff,nor,arm}.webp | [painted_plaster_wall](https://polyhaven.com/a/painted_plaster_wall) | CC0 1.0 |
+| tex/int_panel_{diff,nor,arm}.webp | [wooden_panels](https://polyhaven.com/a/wooden_panels) | CC0 1.0 |
+| tex/int_ceiling_{diff,nor,arm}.webp | [ceiling_interior](https://polyhaven.com/a/ceiling_interior) | CC0 1.0 |
+| tex/int_trim_{diff,nor,arm}.webp | [fine_grained_wood](https://polyhaven.com/a/fine_grained_wood) | CC0 1.0 |
