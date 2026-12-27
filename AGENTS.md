@@ -51,6 +51,9 @@ games/silent-oath/
 games/silent-oath-godot/       Godot 4 rebuild (G1–G3a: city, driving, police, combat, missions 1–19); own AGENTS.md + ASSETS.md; builds go to GitHub prereleases
 ```
 
+## Store (card sales, 2026-12-27)
+$15.99 one-time, card only, Square. Schedule is automatic (site/store.json mode "auto"): until 2027-01-01 05:00Z the pills read "Available for Pre-Order | 1.1.2027" with no buy button; from then "Pre-order $15.99"; from launch 2027-02-14 05:00Z (Sun Feb 14, 2027 12 AM ET) "Buy". site/store.js fills the landing page's [data-preorder-slot] slots; /purchase/ is the buyer's "My purchase" page. Square side (token, sync every 15 min, paid-only unlock) lives in chasebdillard-ai/cable (scripts/silent_oath_square.py). Statement: SQ *GBC SILENT OATH. Full notes and the public-releases caveat: docs/STORE.md (keep docs out of site/, it is all public). Never use the word "free" in store copy.
+
 ## Hosting and accounts
 
 - **GitHub**: `chasebdillard-ai/game-by-cable` (public since 2026-12-23). Default branch `main`.

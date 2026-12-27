@@ -1,0 +1,16 @@
+{
+  "note": "Silent Oath store switch (2026-12-27, Chase). mode: auto (default) = schedule: before preorder_opens (Fri Jan 1, 2027 12:00 AM ET) no buy button and the pills read preopen_text; from preorder_opens = 'Pre-order $15.99' (charged now, downloads unlock at launch, refund any time before launch); from launch (Sun Feb 14, 2027 12:00 AM ET) = live (Buy + downloads right after checkout). Manual overrides: off = no buy button at all, landing copy untouched; preorder = pre-order now, live at launch; live = buy (before launch it still behaves like preorder, since no download links are sealed until launch). Square side: chasebdillard-ai/cable store/silent-oath.json + scripts/silent_oath_square.py. See docs/STORE.md.",
+  "mode": "auto",
+  "preorder_opens": "2027-01-01T05:00:00Z",
+  "launch": "2027-02-14T05:00:00Z",
+  "launch_label": "Sunday, February 14, 2027 at 12:00 AM ET",
+  "preopen_text": "Available for Pre-Order | 1.1.2027",
+  "price": "$15.99",
+  "item": "GAME by Cable | SILENT OATH",
+  "platforms": "Windows PC + Android",
+  "checkout_url": "https://square.link/u/U8clghi9",
+  "square_link_id": "ZCZFL4PM2QVK3MKB",
+  "statement": "SQ *GBC SILENT OATH",
+  "purchases_url": "https://raw.githubusercontent.com/chasebdillard-ai/cable/main/store/silent-oath-purchases.json",
+  "support_email": "officialcable@protonmail.com"
+}

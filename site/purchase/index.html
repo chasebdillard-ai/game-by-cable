@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My purchase · Silent Oath · Game by Cable</title>
+<meta name="theme-color" content="#070709">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=1">
+<style>
+  :root{--bg:#070709;--card:#121319;--ink:#f4efe5;--soft:#d5cec1;--muted:#9a9387;--gold:#d9b46a;--gold-hi:#ecd08f;--ox:#8e2a25;
+    --line:rgba(255,255,255,.09);--line-gold:rgba(217,180,106,.28);
+    --serif:Georgia,"Iowan Old Style","Palatino Linotype","Book Antiqua","Times New Roman",serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:radial-gradient(1200px 600px at 50% -10%,rgba(217,180,106,.08),transparent),var(--bg);color:var(--ink);font-family:var(--sans);min-height:100vh}
+  main{max-width:640px;margin:0 auto;padding:48px 22px 70px}
+  .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:36px}
+  .top a{color:var(--muted);text-decoration:none;font-size:13px}
+  .eyebrow{font-size:11px;font-weight:800;letter-spacing:.24em;text-transform:uppercase;color:var(--gold)}
+  h1{font-family:var(--serif);font-size:38px;font-weight:400;margin:8px 0 10px}
+  p{line-height:1.6;color:var(--soft);font-size:15px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:24px;margin-top:24px}
+  label{display:block;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:14px 0 6px}
+  input{width:100%;background:#0b0c10;border:1px solid var(--line);border-radius:6px;color:var(--ink);font-size:16px;padding:12px 14px}
+  input:focus{outline:none;border-color:var(--gold)}
+  .hint{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.5}
+  button,.btn{display:inline-block;margin-top:20px;background:linear-gradient(180deg,var(--gold-hi),var(--gold));color:#14110a;border:0;border-radius:999px;
+    font-weight:800;letter-spacing:.12em;text-transform:uppercase;font-size:13px;padding:13px 22px;cursor:pointer;text-decoration:none}
+  button[disabled]{opacity:.6;cursor:wait}
+  .msg{margin-top:18px;font-size:15px;line-height:1.6}
+  .msg.err{color:#e6a39d}
+  .ok{border-color:var(--line-gold)}
+  .dl{display:flex;flex-direction:column;gap:12px;margin-top:16px}
+  .dl a{margin-top:0}
+  .small{font-size:13px;color:var(--muted);line-height:1.6}
+  .notice{border:1px solid var(--line-gold);background:linear-gradient(135deg,rgba(217,180,106,.06),rgba(142,42,37,.05))}
+  .count{font-family:var(--serif);font-size:24px;color:var(--gold-hi);margin-top:8px}
+  .hide{display:none}
+  a{color:var(--gold)}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><a href="/">&larr; Game by Cable</a><span class="eyebrow">Silent Oath</span></div>
+  <span class="eyebrow">Card purchases</span>
+  <h1>My purchase</h1>
+  <p id="paid" class="hide"><strong>Thank you.</strong> Your payment went through. Square emails you a receipt from <em>GbC SILENT OATH</em>; your order shows up here within about 15 minutes.</p>
+  <p>Enter the email you used at checkout and the receipt number from your Square receipt to get your Silent Oath downloads for Windows PC and Android.</p>
+
+  <form class="card" id="f" autocomplete="on">
+    <label for="email">Checkout email</label>
+    <input id="email" name="email" type="email" required autocomplete="email" placeholder="you@example.com">
+    <label for="receipt">Receipt number</label>
+    <input id="receipt" name="receipt" required autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. #AB12">
+    <div class="hint">On the Square receipt email, next to &ldquo;Receipt&rdquo; (4 letters or numbers).</div>
+    <button type="submit" id="go">Show my downloads</button>
+    <div class="msg" id="out" aria-live="polite"></div>
+  </form>
+
+  <div class="card notice" id="policy">
+    <span class="eyebrow">Pre-orders &amp; refunds</span>
+    <p style="margin-top:8px">Silent Oath launches <strong id="launchLabel">Sunday, February 14, 2027 at 12:00 AM ET</strong>. Pre-orders are charged at checkout, and downloads unlock here automatically at launch.</p>
+    <p style="margin-top:10px"><strong>Changed your mind? Pre-orders get a full refund any time before launch.</strong> Email <a id="mail" href="mailto:officialcable@protonmail.com">officialcable@protonmail.com</a> with your receipt number.</p>
+    <p class="small" style="margin-top:10px">$15.99 one-time, card only. Your card statement shows <strong id="stmt">SQ *GBC SILENT OATH</strong>. Only completed payments unlock; a refunded order is removed.</p>
+  </div>
+</main>
+<script>
+(function () {
+  "use strict";
+  var CFG = null;
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function normEmail(e) { e = String(e || "").trim().toLowerCase(); return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e) ? e : ""; }
+  function normReceipt(r) { return String(r || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); }
+  function hex(buf) { return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ("0" + b.toString(16)).slice(-2); }).join(""); }
+  function b64(s) { var bin = atob(s), u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; }
+  function cat(a, b) { var u = new Uint8Array(a.length + b.length); u.set(a, 0); u.set(b, a.length); return u; }
+  var te = new TextEncoder(), S = crypto.subtle;
+  // same scheme as chasebdillard-ai/cable scripts/silent_oath_square.py derive()/seal()
+  function derive(email, receipt, kdf) {
+    return S.importKey("raw", te.encode(email + "|" + receipt), "PBKDF2", false, ["deriveBits"]).then(function (base) {
+      return S.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: te.encode(kdf.salt), iterations: kdf.iter }, base, 256);
+    }).then(function (bits) {
+      var k = new Uint8Array(bits);
+      return Promise.all([S.digest("SHA-256", cat(te.encode("id:"), k)), S.digest("SHA-256", cat(te.encode("enc:"), k))]).then(function (d) {
+        return { id: hex(d[0]).slice(0, 32), enc: d[1] };
+      });
+    });
+  }
+  function open(box, enc) {
+    return S.importKey("raw", enc, "AES-GCM", false, ["decrypt"]).then(function (key) {
+      return S.decrypt({ name: "AES-GCM", iv: b64(box.iv) }, key, b64(box.ct));
+    }).then(function (pt) { return JSON.parse(new TextDecoder().decode(pt)); });
+  }
+  function mb(n) { return n ? " · " + Math.round(n / 1048576) + " MB" : ""; }
+  function countdown(el, t) {
+    function tick() {
+      var s = Math.max(0, Math.floor((t - Date.now()) / 1000));
+      var d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
+      el.textContent = s ? d + "d " + h + "h " + m + "m until launch" : "Unlocking now";
+      if (s) setTimeout(tick, 30000);
+    }
+    tick();
+  }
+  function show(res) {
+    var out = $("out"); out.className = "msg"; $("f").classList.add("ok");
+    if (res.status === "ready" && res.files) {
+      var h = "<strong>You own Silent Oath.</strong> Build " + esc(res.build || "") + ".<div class='dl'>";
+      res.files.forEach(function (f) {
+        h += "<a class='btn' rel='nofollow noreferrer' href='" + esc(f.url) + "'>Download for " + esc(f.platform) + " (." + esc(f.kind) + mb(f.size) + ")</a>";
+      });
+      h += "</div><p class='small' style='margin-top:14px'>Windows: unzip, then run SilentOath.exe. Android: open the .apk on your phone and allow installs from your browser when asked. Please don&rsquo;t share these links; they&rsquo;re for your purchase.</p>";
+      out.innerHTML = h; return;
+    }
+    if (res.status === "preorder") {
+      var t = Date.parse(res.unlocks || (CFG && CFG.launch) || "");
+      out.innerHTML = "<strong>Pre-order confirmed.</strong> Your downloads for Windows PC and Android unlock here on " +
+        esc((CFG && CFG.launch_label) || "launch day") + ". Come back then with the same email and receipt number." +
+        "<div class='count' id='cd'></div><p class='small' style='margin-top:8px'>Full refund any time before launch: email " +
+        esc((CFG && CFG.support_email) || "officialcable@protonmail.com") + " with your receipt number.</p>";
+      if (!isNaN(t)) {
+        countdown($("cd"), t);
+        if (Date.now() >= t) $("cd").insertAdjacentHTML("afterend", "<p class='small'>Launch has started; your downloads appear here within about 15 minutes. Refresh this page.</p>");
+      }
+      return;
+    }
+    out.className = "msg err"; out.textContent = "Something went wrong reading your order. Email " + ((CFG && CFG.support_email) || "officialcable@protonmail.com") + " with your receipt number.";
+  }
+  function check(email, receipt) {
+    var out = $("out");
+    return fetch(CFG.purchases_url + "?t=" + Math.floor(Date.now() / 60000), { cache: "no-store" }).then(function (r) {
+      if (!r.ok) throw new Error("list"); return r.json();
+    }).then(function (list) {
+      return derive(email, receipt, list.kdf).then(function (k) {
+        var box = (list.buyers || {})[k.id];
+        if (!box) {
+          out.className = "msg err";
+          out.innerHTML = "We couldn&rsquo;t find a completed payment for that email and receipt number. Check both against your Square receipt. " +
+            "New orders show up within about 15 minutes. Still stuck? Email <a href='mailto:" + esc(CFG.support_email) + "'>" + esc(CFG.support_email) + "</a>.";
+          return "none";
+        }
+        return open(box, k.enc).then(function (res) { show(res); return res.status; });
+      });
+    });
+  }
+  window.SilentOathPurchase = { derive: derive, open: open, normEmail: normEmail, normReceipt: normReceipt, check: check,
+    setConfig: function (c) { CFG = c; } };
+  if (/[?&]paid=1/.test(location.search)) $("paid").classList.remove("hide");
+  var ready = fetch("/store.json", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (c) {
+    CFG = c;
+    if (c.launch_label) $("launchLabel").textContent = c.launch_label;
+    if (c.statement) $("stmt").textContent = c.statement;
+    if (c.support_email) { $("mail").textContent = c.support_email; $("mail").href = "mailto:" + c.support_email; }
+    return c;
+  });
+  $("f").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var e = normEmail($("email").value), r = normReceipt($("receipt").value), out = $("out");
+    if (!e) { out.className = "msg err"; out.textContent = "Please enter the email you used at checkout."; return; }
+    if (r.length < 3) { out.className = "msg err"; out.textContent = "Please enter the receipt number from your Square receipt."; return; }
+    $("go").disabled = true; out.className = "msg"; out.textContent = "Checking…";
+    ready.then(function () { return check(e, r); }).catch(function () {
+      out.className = "msg err"; out.textContent = "Couldn’t reach the order list just now. Please try again in a minute.";
+    }).then(function () { $("go").disabled = false; });
+  });
+})();
+</script>
+</body>
+</html>
