@@ -20,6 +20,11 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Silent Oath in-game screenshot: Trattoria Da Marco on Via Lucella, Little Calabria, Porto Vero 1954">
+<meta property="og:video" content="https://game.cable-tv.workers.dev/trailer/silent-oath-trailer.mp4">
+<meta property="og:video:secure_url" content="https://game.cable-tv.workers.dev/trailer/silent-oath-trailer.mp4">
+<meta property="og:video:type" content="video/mp4">
+<meta property="og:video:width" content="1920">
+<meta property="og:video:height" content="1080">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Silent Oath — GAME by Cable">
@@ -630,6 +635,11 @@
   .notice-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
   .preorder-slot:empty{display:none}
   .trailer-slot:empty{display:none}
+  .trailer-slot{padding:48px 0 24px}
+  .trailer-frame{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#000;box-shadow:0 30px 90px rgba(0,0,0,.6)}
+  .trailer-frame video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#000}
+  .trailer-credit{margin-top:12px;font-size:12px;line-height:1.6;color:var(--ink-soft);letter-spacing:.02em}
+  .trailer-credit a{color:inherit}
   .preorder-line{font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-hi);margin:-6px 0 18px}
   .notice-actions .preorder-line{margin:0}
   html[data-store-mode]:not([data-store-mode="off"]) .preorder-line{display:none} /* store.js shows the same line in the pills */
@@ -800,7 +810,14 @@
   </section>
 
   <!-- TRAILER-SLOT: reserved for the 30-second Silent Oath trailer (added later by silent-oath-trailer). Hidden while empty. -->
-  <section class="trailer-slot" id="trailer" data-trailer-slot="top" aria-label="Silent Oath trailer"></section>
+  <section class="trailer-slot" id="trailer" data-trailer-slot="top" aria-label="Silent Oath trailer"><div class="wrap">
+    <div class="trailer-frame">
+      <video controls playsinline preload="metadata" poster="/trailer/poster.jpg" width="1920" height="1080" aria-label="Silent Oath trailer, 30 seconds of in-game footage">
+        <source src="/trailer/silent-oath-trailer.mp4" type="video/mp4">
+      </video>
+    </div>
+    <p class="trailer-credit">Official Trailer · In-game footage, work in progress · Music: &ldquo;Hard Boiled&rdquo; and &ldquo;Volatile Reaction&rdquo; by Kevin MacLeod (incompetech.com), licensed under <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a></p>
+  </div></section>
 
   <!-- Above-the-fold Development Partners Ribbon -->
   <div class="partner-ribbon" aria-label="Original creator and development partners">
