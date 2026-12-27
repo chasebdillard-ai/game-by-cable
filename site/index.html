@@ -2,20 +2,30 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="robots" content="noindex,nofollow">
+<meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Silent Oath — Official Announcement | Game by Cable</title>
-<meta name="description" content="Silent Oath, a Game by Cable original developed with Google Antigravity and Hark. Step into Porto Vero, 1954. Story dossier, world overview, and first-look stills. Now in development.">
+<title>Silent Oath — GAME by Cable · PC &amp; Android · Feb 14, 2027</title>
+<meta name="description" content="Silent Oath for Windows PC and Android — Porto Vero, 1954. Available for Pre-Order | 1.1.2027. Launches Feb 14, 2027. $15.99 one-time purchase. A GAME by Cable original.">
+<link rel="canonical" href="https://game.cable-tv.workers.dev/">
 <meta name="theme-color" content="#070709">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=1">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=1">
 <link rel="manifest" href="/manifest.json">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Game by Cable">
-<meta property="og:title" content="Silent Oath — Official Announcement | Game by Cable">
-<meta property="og:description" content="Porto Vero, 1954. A Game by Cable original developed with Google Antigravity and Hark. Explore the story dossier and first-look stills.">
-<meta property="og:image" content="/assets/og.jpg">
+<meta property="og:site_name" content="GAME by Cable">
+<meta property="og:url" content="https://game.cable-tv.workers.dev/">
+<meta property="og:title" content="Silent Oath — GAME by Cable">
+<meta property="og:description" content="Silent Oath for Windows PC and Android — Porto Vero, 1954. Available for Pre-Order | 1.1.2027. Launches Feb 14, 2027. $15.99 one-time purchase. A GAME by Cable original.">
+<meta property="og:image" content="https://game.cable-tv.workers.dev/assets/og-silent-oath.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Silent Oath in-game screenshot: Trattoria Da Marco on Via Lucella, Little Calabria, Porto Vero 1954">
+<meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Silent Oath — GAME by Cable">
+<meta name="twitter:description" content="Silent Oath for Windows PC and Android — Porto Vero, 1954. Available for Pre-Order | 1.1.2027. Launches Feb 14, 2027. $15.99 one-time purchase. A GAME by Cable original.">
+<meta name="twitter:image" content="https://game.cable-tv.workers.dev/assets/og-silent-oath.jpg">
+<meta name="twitter:image:alt" content="Silent Oath in-game screenshot: Trattoria Da Marco on Via Lucella, Porto Vero 1954">
 <style>
   :root{
     --bg:#070709;
@@ -471,7 +481,7 @@
   .district-card p{font-size:15px;line-height:1.65;color:var(--ink-soft);max-width:500px}
   .district-card strong{color:var(--ink)}
 
-  .pillars{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  .pillars{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;scroll-margin-top:90px}
   .pillar{
     background:rgba(255,255,255,.025);
     border:1px solid var(--line);
@@ -617,6 +627,12 @@
     gap:24px;
     flex-wrap:wrap;
   }
+  .notice-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .preorder-slot:empty{display:none}
+  .trailer-slot:empty{display:none}
+  .preorder-line{font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-hi);margin:-6px 0 18px}
+  .notice-actions .preorder-line{margin:0}
+  html[data-store-mode]:not([data-store-mode="off"]) .preorder-line{display:none} /* store.js shows the same line in the pills */
   .notice-box h3{font-family:var(--serif);font-size:22px;color:var(--ink);margin-bottom:6px}
   .notice-box p{font-size:14px;line-height:1.6;color:var(--ink-soft);max-width:680px}
   .notice-pill{
@@ -744,6 +760,7 @@
     <nav class="nav-links" aria-label="Primary">
       <a href="#story">Story</a>
       <a class="hide-sm" href="#world">Porto Vero</a>
+      <a class="hide-sm" href="#features">Features</a>
       <a href="#gallery">Gallery</a>
       <a href="#partners">Partners</a>
       <a class="ext" href="https://watch.cable-tv.workers.dev">Watch Cable</a>
@@ -764,7 +781,8 @@
     </div>
     <div class="wrap">
       <div class="hero-copy">
-        <div class="status-pill"><i></i>In Development · Coming Soon</div>
+        <div class="status-pill"><i></i>$15.99 · PC &amp; Android · Coming Feb 14, 2027</div>
+        <p class="preorder-line">Available for Pre-Order | 1.1.2027</p>
         <h1 class="hero-title">
           <img class="so-logo" src="/assets/silent-oath-logo.webp" alt="Silent Oath — A Game by Cable Original" width="900">
         </h1>
@@ -772,12 +790,17 @@
         <p class="hero-credit">A <strong>Game by Cable</strong> Original · Developed with <strong>Google Antigravity</strong> &amp; <strong>Hark</strong></p>
         <div class="hero-actions">
           <a class="btn-gold" href="#story">Read the Story</a>
-          <a class="btn-outline" href="#gallery">First Look Stills</a>
+          <a class="btn-outline" href="#gallery">Screenshots</a>
+          <!-- PREORDER-SLOT (hero): reserved for the silent-oath-checkout buy / pre-order button (shown behind its config flag). Keep empty here. -->
+          <span id="preorder-slot-hero" class="preorder-slot" data-preorder-slot="hero" data-price="15.99" data-release="2027-02-14T00:00:00-05:00"></span>
         </div>
-        <p class="hero-note">Public play is closed during development · Work in progress, not final product</p>
+        <p class="hero-note">Windows PC &amp; Android · $15.99 one-time purchase · Coming Feb 14, 2027 · Work in progress, not final product</p>
       </div>
     </div>
   </section>
+
+  <!-- TRAILER-SLOT: reserved for the 30-second Silent Oath trailer (added later by silent-oath-trailer). Hidden while empty. -->
+  <section class="trailer-slot" id="trailer" data-trailer-slot="top" aria-label="Silent Oath trailer"></section>
 
   <!-- Above-the-fold Development Partners Ribbon -->
   <div class="partner-ribbon" aria-label="Original creator and development partners">
@@ -821,7 +844,8 @@
             <div class="dossier-row"><dt>Protagonist</dt><dd>Renzo Valli, 29</dd></div>
             <div class="dossier-row"><dt>Home Ground</dt><dd>Little Calabria · Valli Motors</dd></div>
             <div class="dossier-row"><dt>Perspective</dt><dd>First- or Third-Person</dd></div>
-            <div class="dossier-row"><dt>Status</dt><dd>In Development · Mature 17+</dd></div>
+            <div class="dossier-row"><dt>Platforms</dt><dd>Windows PC · Android</dd></div>
+            <div class="dossier-row"><dt>Release</dt><dd>Feb 14, 2027 · Mature 17+</dd></div>
           </dl>
         </div>
 
@@ -909,22 +933,38 @@
         </article>
       </div>
 
-      <div class="pillars">
+      <div class="pillars" id="features">
         <div class="pillar">
-          <h4>Weather &amp; Seasons</h4>
-          <p>Rain, fog, thunderstorms, snow, and golden-hour sunsets on a full day/night cycle shaping traction, lighting, and city life.</p>
+          <h4>Open City</h4>
+          <p>Walk or drive the whole of Porto Vero 1954 — cobbled Little Calabria, the piazza, the waterfront piers and the marble downtown — with no loading between streets.</p>
         </div>
         <div class="pillar">
-          <h4>Period Iron &amp; Cockpits</h4>
-          <p>1950s sedans, trucks, motorcycles, boats, streetcars, and heavy harbor machinery — with wear, fuel, and full first-person cockpits.</p>
+          <h4>22 Story Missions</h4>
+          <p>Renzo&rsquo;s story told across 22 missions: tails, chases, fights, heists and choices that change who trusts you.</p>
         </div>
         <div class="pillar">
-          <h4>Walk-In Living City</h4>
-          <p>Populated interiors, daily pedestrian routines, uniformed patrols on foot, bicycle, and squad car, shops, bars, and side jobs.</p>
+          <h4>&rsquo;50s Cars &amp; Scooters</h4>
+          <p>Get behind the wheel of period sedans, convertibles, trucks, a scooter and a three-wheel motocarro, with an in-car view and chrome that catches the rain.</p>
         </div>
         <div class="pillar">
-          <h4>Seamless Perspective</h4>
-          <p>Switch instantly between first- and third-person on foot or behind the wheel, with automatic browser saves and controller support.</p>
+          <h4>Police &amp; Wanted</h4>
+          <p>Witnesses talk. Patrols on foot and in squad cars hunt you by wanted level — lose them, or lie low until the heat cools.</p>
+        </div>
+        <div class="pillar">
+          <h4>Weather &amp; Day/Night</h4>
+          <p>A full day and night cycle with rain, storms and fog; wet streets fill with puddles that mirror the lamps and neon.</p>
+        </div>
+        <div class="pillar">
+          <h4>Hideout Garage &amp; Apartment</h4>
+          <p>A roll-up garage at the end of Pier Row stores your cars; upstairs, a run-down apartment where Renzo sleeps, heals and saves.</p>
+        </div>
+        <div class="pillar">
+          <h4>Full Map &amp; GPS</h4>
+          <p>A printed 1950s city map with every street named. Set a waypoint and the route appears on the minimap and the road.</p>
+        </div>
+        <div class="pillar">
+          <h4>Voiced Cast · Any Controller</h4>
+          <p>Fully voiced characters. Play with a gamepad, keyboard and mouse on PC, or touch controls on Android phones.</p>
         </div>
       </div>
     </div>
@@ -936,42 +976,26 @@
       <div class="sec-head">
         <div>
           <span class="sec-kicker">03 · In-Engine Captures</span>
-          <h2>First Look Stills</h2>
+          <h2>In-Game Screenshots</h2>
         </div>
-        <span class="sec-meta">1920×1080 · Click to Enlarge</span>
+        <span class="sec-meta">In-Game Screenshots · Work in Progress · Click to Enlarge</span>
       </div>
       <div class="gallery">
-        <button class="shot" type="button" data-src="/assets/stills/01-porto-vero-harbor.webp" data-cap="Porto Vero Harbor · October 1954 — Pier 9 Arrival">
-          <img src="/assets/stills/01-porto-vero-harbor.webp" alt="Aerial view of Pier 9 freighter, yellow dock cranes, harbor boat and Porto Vero skyline">
-          <span class="cap"><span>Porto Vero Harbor · Pier 9 Arrival</span><em>View</em></span>
+        <button class="shot" type="button" data-src="/assets/shots/01-trattoria-da-marco.webp" data-cap="Trattoria Da Marco · Via Lucella, Little Calabria">
+          <img src="/assets/shots/01-trattoria-da-marco.webp" alt="Renzo outside Trattoria Da Marco under its red-and-white awning on a cobbled Little Calabria street in late-afternoon light" loading="lazy" width="1280" height="720">
+          <span class="cap"><span>Trattoria Da Marco · Via Lucella</span><em>View</em></span>
         </button>
-        <button class="shot" type="button" data-src="/assets/stills/02-renzo-valli.webp" data-cap="Renzo Valli · Little Calabria — Outside Sartoria Bellini">
-          <img src="/assets/stills/02-renzo-valli.webp" alt="Renzo Valli in dark suit and fedora outside Sartoria Bellini on cobblestone avenue">
+        <button class="shot" type="button" data-src="/assets/shots/02-trattoria-interior.webp" data-cap="Trattoria Da Marco · Walk-In Interior">
+          <img src="/assets/shots/02-trattoria-interior.webp" alt="Diners at checked tables inside Trattoria Da Marco, the wood-fired brick oven glowing at the back" loading="lazy" width="1280" height="720">
+          <span class="cap"><span>Trattoria Da Marco · Interior</span><em>View</em></span>
+        </button>
+        <button class="shot" type="button" data-src="/assets/shots/03-renzo-valli.webp" data-cap="Renzo Valli · Outside Cucina Calabrese">
+          <img src="/assets/shots/03-renzo-valli.webp" alt="Renzo Valli in a dark suit, red tie and fedora on the sidewalk outside a Little Calabria restaurant" loading="lazy" width="1280" height="720">
           <span class="cap"><span>Renzo Valli · Little Calabria</span><em>View</em></span>
         </button>
-        <button class="shot" type="button" data-src="/assets/stills/03-gino-and-law.webp" data-cap="Pier 9 Arrival — Gino Valli &amp; Harbor Patrol">
-          <img src="/assets/stills/03-gino-and-law.webp" alt="Bareheaded Gino in cream sweater talking at Pier 9 with a uniformed police officer passing behind">
-          <span class="cap"><span>Pier 9 Arrival · Gino &amp; Harbor Patrol</span><em>View</em></span>
-        </button>
-        <button class="shot" type="button" data-src="/assets/stills/04-teddy-silk-corallo.webp" data-cap="Club Corallo — Teodoro &ldquo;Teddy Silk&rdquo; Brancati">
-          <img src="/assets/stills/04-teddy-silk-corallo.webp" alt="Teddy Silk in a burgundy suit standing outside Club Corallo under the red awning">
-          <span class="cap"><span>Club Corallo · Teddy Silk</span><em>View</em></span>
-        </button>
-        <button class="shot" type="button" data-src="/assets/stills/05-club-corallo-night.webp" data-cap="Club Corallo · Walk-In Interior — Mahogany Floors &amp; Neon Sign">
-          <img src="/assets/stills/05-club-corallo-night.webp" alt="Inside Club Corallo at night with mahogany wood floor, glowing candle tables, red bar stools and neon sign">
-          <span class="cap"><span>Club Corallo · Walk-In Interior</span><em>View</em></span>
-        </button>
-        <button class="shot" type="button" data-src="/assets/stills/06-uniformed-patrol.webp" data-cap="Piazza Santa Lucella — Uniformed Patrol, Streetcar &amp; Cruiser Motorcycle">
-          <img src="/assets/stills/06-uniformed-patrol.webp" alt="Uniformed police officer crossing Piazza Santa Lucella with an electric streetcar and cruiser motorcycle behind">
-          <span class="cap"><span>Piazza Santa Lucella · Patrol &amp; Transit</span><em>View</em></span>
-        </button>
-        <button class="shot" type="button" data-src="/assets/stills/07-harbor-marina.webp" data-cap="Pier 11 Marina — Trawler, Speedboat &amp; Heavy Machinery">
-          <img src="/assets/stills/07-harbor-marina.webp" alt="Pier 11 Marina with fishing trawler, speedboat, red warehouse, excavator, bulldozer and dump truck">
-          <span class="cap"><span>Pier 11 Marina · Harbor &amp; Machinery</span><em>View</em></span>
-        </button>
-        <button class="shot" type="button" data-src="/assets/stills/08-porto-vero-rising.webp" data-cap="Santa Lucella Church · Golden Hour — Porto Vero Rising">
-          <img src="/assets/stills/08-porto-vero-rising.webp" alt="Cast gathered on the stone steps of Santa Lucella church in golden-hour light">
-          <span class="cap"><span>Santa Lucella · Golden Hour</span><em>View</em></span>
+        <button class="shot" type="button" data-src="/assets/shots/04-city-map.webp" data-cap="Porto Vero City Map · Route Set to Halo Gasoline">
+          <img src="/assets/shots/04-city-map.webp" alt="Printed 1950s Porto Vero city map with named streets, district names, legend and a GPS route" loading="lazy" width="1280" height="720">
+          <span class="cap"><span>Porto Vero 1954 · City Map &amp; GPS</span><em>View</em></span>
         </button>
       </div>
     </div>
@@ -1029,10 +1053,15 @@
 
       <div class="notice-box">
         <div>
-          <h3>Private Development Build</h3>
-          <p>Silent Oath is currently closed to public play while visuals, audio, vehicles, interiors, and story chapters continue in active development ahead of release. Follow Game by Cable for the next official preview.</p>
+          <h3>Coming to PC and Android</h3>
+          <p>Silent Oath is a premium game for Windows PC and Android phones: <strong>$15.99</strong>, one-time purchase by card. Launches <strong>Sunday, February 14, 2027</strong> at 12&nbsp;AM&nbsp;ET.</p>
         </div>
-        <span class="notice-pill">Coming Soon</span>
+        <div class="notice-actions">
+          <span class="notice-pill">$15.99 · Coming Feb 14, 2027</span>
+          <span class="preorder-line">Available for Pre-Order | 1.1.2027</span>
+          <!-- PREORDER-SLOT (notice): reserved for the silent-oath-checkout buy / pre-order button. Keep empty here. -->
+          <span id="preorder-slot-notice" class="preorder-slot" data-preorder-slot="notice" data-price="15.99" data-release="2027-02-14T00:00:00-05:00"></span>
+        </div>
       </div>
     </div>
   </section>
@@ -1057,7 +1086,6 @@
     <button class="lb-btn" type="button" id="lb-prev">&larr; Prev</button>
     <span id="lb-cap"></span>
     <button class="lb-btn" type="button" id="lb-next">Next &rarr;</button>
-    <a class="lb-btn" id="lb-dl" download>Download</a>
   </div>
 </div>
 
@@ -1072,7 +1100,6 @@
   const lb = document.getElementById('lb');
   const lbImg = document.getElementById('lb-img');
   const lbCap = document.getElementById('lb-cap');
-  const lbDl = document.getElementById('lb-dl');
   let idx = 0;
   function show(i) {
     idx = (i + shots.length) % shots.length;
@@ -1081,7 +1108,6 @@
     const cap = s.dataset.cap || '';
     lbImg.src = src; lbImg.alt = cap;
     lbCap.textContent = cap;
-    lbDl.href = src;
     lb.classList.add('open');
     document.body.style.overflow = 'hidden';
   }
