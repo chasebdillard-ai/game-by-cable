@@ -178,6 +178,34 @@ jobs:
               for i in sorted(z.infolist(), key=lambda i: -i.compress_size)[:25]:
                   print("  %7d KB %s" % (i.compress_size // 1000, i.filename))
           PY
+          python3 - <<'PY'
+          # Windows .pck table of contents (Godot 4 pack format v2/v3): biggest files and totals by kind
+          import struct, re, collections
+          f = open("build/windows/SilentOath.pck", "rb")
+          assert f.read(4) == b"GDPC"
+          ver, ma, mi, pa, flags = struct.unpack("<5I", f.read(20))
+          base = struct.unpack("<Q", f.read(8))[0]
+          if ver >= 3:
+              diro = struct.unpack("<Q", f.read(8))[0]
+              f.seek(diro)
+          else:
+              f.read(64)
+          n = struct.unpack("<I", f.read(4))[0]
+          rows = []
+          for _ in range(n):
+              ln = struct.unpack("<I", f.read(4))[0]
+              path = f.read(ln).rstrip(b"\0").decode()
+              off, size = struct.unpack("<QQ", f.read(16))
+              f.read(16 + 4)
+              rows.append((size, path))
+          c = collections.Counter()
+          for size, path in rows:
+              m = re.search(r"\.(s3tc|bptc|etc2|astc)\.ctex$", path)
+              c[("ctex-" + m.group(1)) if m else ("ctex-plain" if path.endswith(".ctex") else path.rsplit(".", 1)[-1])] += size
+          print("pck", n, "files", {k: round(v / 1e6, 1) for k, v in c.most_common(10)})
+          for size, path in sorted(rows, reverse=True)[:30]:
+              print("  %7d KB %s" % (size // 1000, path))
+          PY
 
       - name: Attach to prerelease
         if: github.event.inputs.release != 'false'
