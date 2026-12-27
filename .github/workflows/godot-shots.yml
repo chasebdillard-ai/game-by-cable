@@ -1,0 +1,123 @@
+# Renders screenshots of the Godot build (games/silent-oath-godot) on a GitHub-hosted runner
+# (Xvfb + Mesa lavapipe software Vulkan, Forward+), because the build sandbox has too little RAM.
+# Manual only (Actions > "Godot shots" > Run workflow). The PNGs, logs and a per-shot memory trace
+# are uploaded as the "godot-shots" workflow artifact. Nothing is published.
+name: Godot shots
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Git ref (branch, tag or commit) to render"
+        required: true
+        default: main
+      preset:
+        description: "Graphics preset 0 Low, 1 Medium, 2 High, 3 Ultra"
+        required: true
+        default: "2"
+      tex_limit:
+        description: "Texture import cap in px (2048 = desktop build)"
+        required: true
+        default: "2048"
+      suffix:
+        description: "File name suffix (v_<name>_<suffix>.png); empty = v_<name>.png"
+        required: false
+        default: ""
+      shots:
+        description: "label:shot:tod:rain:frames[:extra args with _ for spaces] separated by ;  (empty = default V1 set)"
+        required: false
+        default: ""
+      verbose:
+        description: "Pass --verbose to Godot (shader compile log)"
+        required: false
+        default: "false"
+
+permissions:
+  contents: read
+
+env:
+  GODOT_VERSION: "4.8"
+  GODOT_URL: https://github.com/godotengine/godot-builds/releases/download/4.8-stable
+  PROJ: games/silent-oath-godot
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.ref }}
+          lfs: false
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL || true
+          df -h / ; free -m ; nproc
+
+      - name: Install Mesa lavapipe, Xvfb, Godot ${{ env.GODOT_VERSION }}
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq mesa-vulkan-drivers libvulkan1 vulkan-tools xvfb libxkbcommon0 libasound2t64 libpulse0 > /dev/null || \
+          sudo apt-get install -y -qq mesa-vulkan-drivers libvulkan1 vulkan-tools xvfb libxkbcommon0 > /dev/null
+          mkdir -p ~/godot && cd ~/godot
+          curl -fsSL -o g.zip "$GODOT_URL/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q g.zip && mv Godot_v${GODOT_VERSION}-stable_linux.x86_64 godot && rm g.zip
+          ./godot --version
+          ls /usr/share/vulkan/icd.d/
+
+      - name: Import assets
+        working-directory: ${{ env.PROJ }}
+        run: |
+          ~/godot/godot --headless --path . --import > /tmp/import1.log 2>&1 || true
+          python3 tools/texture_limits.py ${{ github.event.inputs.tex_limit }} .
+          ~/godot/godot --headless --path . --import > /tmp/import2.log 2>&1 || true
+          tail -5 /tmp/import2.log
+
+      - name: Render shots
+        working-directory: ${{ env.PROJ }}
+        env:
+          SHOTS_IN: ${{ github.event.inputs.shots }}
+          PRESET: ${{ github.event.inputs.preset }}
+          SUFFIX: ${{ github.event.inputs.suffix }}
+          VERBOSE: ${{ github.event.inputs.verbose }}
+        run: |
+          export VK_ICD_FILENAMES=$(ls /usr/share/vulkan/icd.d/lvp_icd*.json | head -1)
+          export DISPLAY=:99
+          export LP_NUM_THREADS=$(nproc)
+          Xvfb :99 -screen 0 1920x1080x24 -nolisten tcp > /tmp/xvfb.log 2>&1 &
+          sleep 3
+          vulkaninfo --summary 2>/dev/null | grep -E "deviceName|apiVersion" || true
+          DEF="v_street:wet_street:16.5:1:24;v_trattoria_ext:ext_trattoria:17.3:0:24;v_trattoria_int:int_trattoria:19.6:0:24;v_renzo:renzo:16.8:0:24;v_car:car:17.0:0:24;v_apartment:g4_apartment:21.0:0:30;v_rain_night:night_street:21.6:1:24:--weather_storm;v_chase_cam:g5_chase:21.4:1:20:--weather_storm;v_piazza:g5_piazza:17.2:0:24;v_diner:g5_diner:17.5:0:24;v_map:g5_map:18.0:0:16:--no3d_1;v_gps_drive:g5_gps:19.6:0:24"
+          S="${SHOTS_IN:-$DEF}"
+          mkdir -p "$GITHUB_WORKSPACE/shots"
+          OUTD="$GITHUB_WORKSPACE/shots"
+          V=""; [ "$VERBOSE" = "true" ] && V="--verbose"
+          echo "$S" | tr ';' '\n' | while IFS=: read -r LABEL SHOT TOD RAIN FR EXTRA; do
+            [ -z "$LABEL" ] && continue
+            NAME="$LABEL${SUFFIX:+_$SUFFIX}"
+            X=$(echo "$EXTRA" | tr '_' ' ')
+            echo "=== $NAME ($SHOT tod $TOD rain $RAIN preset $PRESET $X)"
+            T0=$(date +%s)
+            ( /usr/bin/time -v timeout 2400 ~/godot/godot $V --path . --rendering-driver vulkan --audio-driver Dummy \
+                --resolution 1280x720 --position 0,0 -- --shot $SHOT --tod $TOD --rain $RAIN --preset $PRESET \
+                --frames $FR --out "$OUTD/$NAME.png" $X > "$OUTD/$NAME.log" 2>&1 ; echo "exit $?" >> "$OUTD/$NAME.log" ) &
+            P=$!
+            : > "$OUTD/$NAME.mem"
+            while kill -0 $P 2>/dev/null; do
+              R=$(ps -C godot -o rss= | sort -n | tail -1)
+              echo "$(( $(date +%s) - T0 ))s ${R:-0}kB" >> "$OUTD/$NAME.mem"
+              sleep 5
+            done
+            wait $P || true
+            grep -E "SHOT_SAVED|Maximum resident|exit |Elapsed" "$OUTD/$NAME.log" || tail -5 "$OUTD/$NAME.log"
+            free -m | head -2
+          done
+          ls -la "$OUTD"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: godot-shots
+          path: shots/
+          retention-days: 14
