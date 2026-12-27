@@ -1,0 +1,670 @@
+{
+ "offTheBoat": [
+  {
+   "scene": "offTheBoat_intro",
+   "lines": [
+    {
+     "who": "Narrator",
+     "text": "October 1954. Porto Vero. The troopship is three days late and the rain never stopped.",
+     "voice": "game_narrator_000"
+    }
+   ]
+  },
+  {
+   "scene": "offTheBoat_reunion",
+   "lines": [
+    {
+     "who": "Gino",
+     "text": "Renzo! Look at you — the army fed you better than Ma ever did.",
+     "voice": "game_gino_001"
+    },
+    {
+     "who": "Renzo",
+     "text": "Gino. Where's Pop?",
+     "voice": "game_renzo_002"
+    },
+    {
+     "who": "Gino",
+     "text": "...Not here. Come on, I'll tell you on the way. The car's at the end of the pier. You drive — my hands are shaking.",
+     "voice": "game_gino_003"
+    },
+    {
+     "who": "Gino",
+     "text": "Left at the harbor road, then up Via Lucella. Valli Motors — the sign's still crooked.",
+     "voice": "game_gino_004"
+    },
+    {
+     "who": "Gino",
+     "text": "Pop had a heart attack in August. That's what the paper said.",
+     "voice": "game_gino_005"
+    },
+    {
+     "who": "Renzo",
+     "text": "What do you say?",
+     "voice": "game_renzo_006"
+    },
+    {
+     "who": "Gino",
+     "text": "I say men in good coats came to the shop the week before. I say I owe them money now. Fausto says don't talk about it in the car.",
+     "voice": "game_gino_007"
+    }
+   ]
+  },
+  {
+   "scene": "offTheBoat_arrival",
+   "lines": [
+    {
+     "who": "Gino",
+     "text": "Home sweet home. Rosa's been baking since four. Go see her at Forno Valli when you're ready.",
+     "voice": "game_gino_008"
+    }
+   ]
+  }
+ ],
+ "breadAndButter": [
+  {
+   "scene": "breadAndButter_intro",
+   "lines": [
+    {
+     "who": "Rosa",
+     "text": "Renzo! Thank God. Six orders and Tito quit on me. Take the truck — and fill it first, the needle's on empty.",
+     "voice": "game_rosa_009"
+    },
+    {
+     "who": "Rosa",
+     "text": "Halo Gasoline is right up the street. Then the club, the Fiorellos, the harbor café and Father Amato's rectory.",
+     "voice": "game_rosa_010"
+    }
+   ]
+  },
+  {
+   "scene": "breadAndButter_outro",
+   "lines": [
+    {
+     "who": "Rosa",
+     "text": "All of them? Before seven? You're hired. Here — and don't tell Gino I pay better than he does.",
+     "voice": "game_rosa_011"
+    }
+   ]
+  }
+ ],
+ "protectionMoney": [
+  {
+   "scene": "protectionMoney_intro",
+   "lines": [
+    {
+     "who": "Rosa",
+     "text": "They came back. Ferrante's collectors. They want twenty a week \"for protection\" — from them!",
+     "voice": "game_rosa_012"
+    },
+    {
+     "who": "Collector",
+     "text": "Hey, soldier boy. This is grown-up business. Walk away.",
+     "voice": "game_collector_013"
+    },
+    {
+     "who": "Renzo",
+     "text": "Get out of my sister's shop.",
+     "voice": "game_renzo_014"
+    }
+   ]
+  },
+  {
+   "scene": "protectionMoney_outro",
+   "lines": [
+    {
+     "who": "Rosa",
+     "text": "Madonna... Renzo, they'll be back with more. But thank you.",
+     "voice": "game_rosa_015"
+    },
+    {
+     "who": "Renzo",
+     "text": "Let them come.",
+     "voice": "game_renzo_016"
+    }
+   ]
+  }
+ ],
+ "uncleFausto": [
+  {
+   "scene": "uncleFausto_intro",
+   "lines": [
+    {
+     "who": "Fausto",
+     "text": "Renzo Valli. Come here, let me look at you. You got your father's shoulders and your mother's worry.",
+     "voice": "act1_m04_000_fausto"
+    },
+    {
+     "who": "Renzo",
+     "text": "Uncle Fausto. You carried him.",
+     "voice": "act1_m04_001_renzo"
+    },
+    {
+     "who": "Fausto",
+     "text": "I carried him, I buried him, and I paid the priest. Sit. Have a coffee. Nobody talks business without coffee.",
+     "voice": "act1_m04_002_fausto"
+    },
+    {
+     "who": "Fausto",
+     "text": "With what, your army pension? No. You'll work it off. Drive me to Mulberry Court. A gentleman there forgot what day it is.",
+     "voice": "act1_m04_005_fausto"
+    },
+    {
+     "who": "Fausto",
+     "text": "Slow down. A man in my position doesn't arrive, he appears.",
+     "voice": "act1_m04_006_fausto"
+    }
+   ]
+  },
+  {
+   "scene": "uncleFausto_debtor",
+   "lines": [
+    {
+     "who": "Debtor",
+     "text": "Mister Ricci, I swear, Friday, I'll have it all Friday!",
+     "voice": "act1_m04_008_debtor"
+    },
+    {
+     "who": "Fausto",
+     "text": "You said Friday last Friday, Carmine. Today is the Friday after Friday. Look at my driver. He's been to Korea. He's very bored.",
+     "voice": "act1_m04_009_fausto"
+    },
+    {
+     "who": "Fausto",
+     "text": "See? Nobody bled. That's the art of it. Your father understood. Mostly.",
+     "voice": "act1_m04_010_fausto"
+    }
+   ]
+  }
+ ],
+ "ginosMarker": [
+  {
+   "scene": "ginosMarker_intro",
+   "lines": [
+    {
+     "who": "Fausto",
+     "text": "Six drops, six envelopes. Slips go in, money comes out. Don't read them, don't lose them, don't stop for anybody in a blue hat.",
+     "voice": "act1_m05_011_fausto"
+    },
+    {
+     "who": "Renzo",
+     "text": "And if somebody in a blue hat stops for me?",
+     "voice": "act1_m05_012_renzo"
+    },
+    {
+     "who": "Fausto",
+     "text": "Then you run like your mother's calling you for supper.",
+     "voice": "act1_m05_013_fausto"
+    },
+    {
+     "who": "Beat Cop",
+     "text": "Hey! You with the satchel! Hold it right there!",
+     "voice": "act1_m05_014_beat_cop"
+    },
+    {
+     "who": "Renzo",
+     "text": "Not today, officer.",
+     "voice": "act1_m05_015_renzo"
+    },
+    {
+     "who": "Gino",
+     "text": "Five, six... You did all six? Ren, that's the whole marker. I'm square. I'm actually square!",
+     "voice": "act1_m05_016_gino"
+    },
+    {
+     "who": "Renzo",
+     "text": "You're square with them. You're not square with me.",
+     "voice": "act1_m05_017_renzo"
+    }
+   ]
+  }
+ ],
+ "hotIron": [
+  {
+   "scene": "hotIron_lines",
+   "lines": [
+    {
+     "who": "Tavi",
+     "text": "She purrs! Bring her to Southfield. If anybody asks, you're the new valet.",
+     "voice": "act1_m06_023_tavi"
+    }
+   ]
+  },
+  {
+   "scene": "hotIron_intro",
+   "lines": [
+    {
+     "who": "Tavi",
+     "text": "Sergeant Valli! They let you off the boat without a parade? I'd have brought a trombone.",
+     "voice": "act1_m06_018_tavi"
+    },
+    {
+     "who": "Renzo",
+     "text": "Tavi Russo. Still stealing hubcaps?",
+     "voice": "act1_m06_019_renzo"
+    },
+    {
+     "who": "Tavi",
+     "text": "Hubcaps are for children. I steal the whole car now. Albrecht Regent, two-tone, Bayside Heights. Garage on Linden. Buyer pays three-fifty.",
+     "voice": "act1_m06_020_tavi"
+    },
+    {
+     "who": "Tavi",
+     "text": "Lock's a pin tumbler. You learned picks in the motor pool, same as me. Quiet, quick, and don't pet the dog.",
+     "voice": "act1_m06_021_tavi"
+    },
+    {
+     "who": "Renzo",
+     "text": "Nobody said anything about sprinklers.",
+     "voice": "act1_m06_022_renzo"
+    }
+   ]
+  }
+ ],
+ "paperRoute": [
+  {
+   "scene": "paperRoute_lines",
+   "lines": [
+    {
+     "who": "Renzo",
+     "text": "Got it. He's still counting the stars.",
+     "voice": "act1_m07_029_renzo"
+    }
+   ]
+  },
+  {
+   "scene": "paperRoute_intro",
+   "lines": [
+    {
+     "who": "Fausto",
+     "text": "Ferrante's bookkeeper. Little man, big hat, walks the boardwalk every night like a poet. He carries a key on his watch chain. I want it.",
+     "voice": "act1_m07_024_fausto"
+    },
+    {
+     "who": "Renzo",
+     "text": "A pickpocket job. I'm a mechanic.",
+     "voice": "act1_m07_025_renzo"
+    },
+    {
+     "who": "Fausto",
+     "text": "A watch chain is just a very small engine. Don't let him see your face.",
+     "voice": "act1_m07_026_fausto"
+    }
+   ]
+  }
+ ],
+ "shootingGallery": [
+  {
+   "scene": "shootingGallery_intro",
+   "lines": [
+    {
+     "who": "Fausto",
+     "text": "A Sorrento thirty-eight. Six in the wheel. You don't wave it, you don't name it, and you don't show it to your mother.",
+     "voice": "act1_m08_031_fausto"
+    },
+    {
+     "who": "Renzo",
+     "text": "I qualified marksman. I know which end goes bang.",
+     "voice": "act1_m08_032_renzo"
+    },
+    {
+     "who": "Fausto",
+     "text": "Paper doesn't shoot back. Breathe out, then squeeze.",
+     "voice": "act1_m08_033_fausto"
+    },
+    {
+     "who": "Fausto",
+     "text": "Cars out front! Get down! Down!",
+     "voice": "act1_m08_034_fausto"
+    },
+    {
+     "who": "Renzo",
+     "text": "Two sedans, green fenders. Ferrante.",
+     "voice": "act1_m08_035_renzo"
+    },
+    {
+     "who": "Fausto",
+     "text": "Keep that pillar between you and them. Make every round count, bullets cost money!",
+     "voice": "act1_m08_036_fausto"
+    },
+    {
+     "who": "Fausto",
+     "text": "They ruined my awning. That awning came from Genoa.",
+     "voice": "act1_m08_037_fausto"
+    }
+   ]
+  }
+ ],
+ "rainCheck": [
+  {
+   "scene": "rainCheck_lines",
+   "lines": [
+    {
+     "who": "Renzo",
+     "text": "Kilbride trucks behind us. They know what we're carrying.",
+     "voice": "act1_m09_041_renzo"
+    }
+   ]
+  },
+  {
+   "scene": "rainCheck_intro",
+   "lines": [
+    {
+     "who": "Don Aurelio",
+     "text": "You are Aldo's boy. He fixed my first car. He never charged me, and I never forgot it.",
+     "voice": "act1_m09_038_don_aurelio"
+    },
+    {
+     "who": "Don Aurelio",
+     "text": "The fleet's money comes in tonight. The storm will keep honest men indoors. Bring it to my house. All of it.",
+     "voice": "act1_m09_039_don_aurelio"
+    },
+    {
+     "who": "Renzo",
+     "text": "Yes, Don Aurelio.",
+     "voice": "act1_m09_040_renzo"
+    },
+    {
+     "who": "Don Aurelio",
+     "text": "Every dollar. In this weather. Fausto said you were steady. Fausto undersold you.",
+     "voice": "act1_m09_043_don_aurelio"
+    }
+   ]
+  }
+ ],
+ "lastCallAlabaster": [
+  {
+   "scene": "lastCall_intro",
+   "lines": [
+    {
+     "who": "Teddy Silk",
+     "text": "You're the mechanic? I pictured grease. Nice suit. Borrowed?",
+     "voice": "act1_m10_044_teddy_silk"
+    },
+    {
+     "who": "Teddy Silk",
+     "text": "The Kilbride boys are drinking my liquor and pinching my waitresses. Clear them out. The band does not stop. Not for a punch, not for a fire.",
+     "voice": "act1_m10_045_teddy_silk"
+    },
+    {
+     "who": "Kilbride Thug",
+     "text": "Look at this, lads. The Brancati sent us a choirboy.",
+     "voice": "act1_m10_046_kilbride_thug"
+    },
+    {
+     "who": "Pearl",
+     "text": "Keep it away from the piano, sugar. That's a Steinway, and so am I.",
+     "voice": "act1_m10_047_pearl"
+    },
+    {
+     "who": "Vivian",
+     "text": "Vivian Hale, Porto Vero Ledger. That was quite a waltz. Do you have a name, or should I make one up?",
+     "voice": "act1_m10_048_vivian"
+    },
+    {
+     "who": "Renzo",
+     "text": "Make one up. You'll be wrong either way.",
+     "voice": "act1_m10_049_renzo"
+    }
+   ]
+  }
+ ],
+ "whoseGarage": [
+  {
+   "scene": "whoseGarage_lines",
+   "lines": [
+    {
+     "who": "Renzo",
+     "text": "I got you. Breathe through your sleeve. We're going.",
+     "voice": "act1_m11_053_renzo"
+    },
+    {
+     "who": "Gino",
+     "text": "The drums are gonna go! Move, move!",
+     "voice": "act1_m11_054_gino"
+    },
+    {
+     "who": "Renzo",
+     "text": "Green Packard heading for Garment Mile. Not this time.",
+     "voice": "act1_m11_055_renzo"
+    }
+   ]
+  },
+  {
+   "scene": "whoseGarage_intro",
+   "lines": [
+    {
+     "who": "Gino",
+     "text": "Renzo! Renzo, the shop! They poured gas through the window!",
+     "voice": "act1_m11_050_gino"
+    },
+    {
+     "who": "Renzo",
+     "text": "Where are you? Gino!",
+     "voice": "act1_m11_051_renzo"
+    },
+    {
+     "who": "Gino",
+     "text": "Under the lift! My leg, I can't get out!",
+     "voice": "act1_m11_052_gino"
+    },
+    {
+     "who": "Gino",
+     "text": "Pop's sign. Ren, they burned Pop's sign.",
+     "voice": "act1_m11_056_gino"
+    }
+   ]
+  }
+ ],
+ "kissTheRing": [
+  {
+   "scene": "kissTheRing_lines",
+   "lines": [
+    {
+     "who": "Fausto",
+     "text": "The deed to Valli Motors is in a Ferrante warehouse on Cooper Street, in a crate of olive oil. Ironic, no?",
+     "voice": "act1_m12_057_fausto"
+    },
+    {
+     "who": "Renzo",
+     "text": "I'm bringing it home.",
+     "voice": "act1_m12_058_renzo"
+    },
+    {
+     "who": "Ferrante Soldier",
+     "text": "Valli! You should've stayed in Korea!",
+     "voice": "act1_m12_059_ferrante_soldier"
+    },
+    {
+     "who": "Renzo",
+     "text": "I hear that a lot.",
+     "voice": "act1_m12_060_renzo"
+    }
+   ]
+  },
+  {
+   "scene": "kissTheRing_finale",
+   "lines": [
+    {
+     "who": "Don Aurelio",
+     "text": "On Christmas Eve, the son of Aldo Valli returns what was stolen. Sit with us, Renzo. From tonight, you're with us.",
+     "voice": "act1_m12_061_don_aurelio"
+    },
+    {
+     "who": "Renzo",
+     "text": "Thank you, Don Aurelio. For my father.",
+     "voice": "act1_m12_062_renzo"
+    },
+    {
+     "who": "Rosa",
+     "text": "Merry Christmas, Renzo. Your father would be... I don't know what he'd be. Come inside, it's cold.",
+     "voice": "act1_m12_063_rosa"
+    }
+   ]
+  }
+ ],
+ "ironAndAsphalt": [
+  {
+   "scene": "ironAndAsphalt_intro",
+   "lines": [
+    {
+     "who": "Gino",
+     "text": "Ferrante walled off the Marina slipway last night. Nobody moves timber or fuel past his crew.",
+     "voice": "p13_gino_001"
+    },
+    {
+     "who": "Fausto",
+     "text": "So we brought an Ironhorse D7 from the freight yard. Put the steel blade down and tear every stick off our pier.",
+     "voice": "p13_fausto_001"
+    },
+    {
+     "who": "Renzo",
+     "text": "Consider it clear. Tell the boats to fire up.",
+     "voice": "p13_renzo_001"
+    }
+   ]
+  }
+ ],
+ "docksideManifest": [
+  {
+   "scene": "docksideManifest_intro",
+   "lines": [
+    {
+     "who": "Tavi",
+     "text": "Every bribe, every crate off the freighter — Ferrante locked the whole ledger in that Pier 10 lockbox.",
+     "voice": "p13_tavi_001"
+    },
+    {
+     "who": "Gino",
+     "text": "Get it back to Valli Motors in one piece. Don Aurelio wants names, not headlines.",
+     "voice": "p13_gino_002"
+    }
+   ]
+  }
+ ],
+ "harborRun": [
+  {
+   "scene": "harborRun_intro",
+   "lines": [
+    {
+     "who": "Nino",
+     "text": "A freighter dropped four waterproof satchels off the Lighthouse channel. Take the runabout, sweep the buoys, and bring them back dry.",
+     "voice": "p13_nino_001"
+    }
+   ]
+  }
+ ],
+ "theSyndicateOath": [
+  {
+   "scene": "syndicateOath_intro",
+   "lines": [
+    {
+     "who": "Don Aurelio",
+     "text": "The manifest is out and the channel belongs to us. Only Vittorio Ferrante stands between Porto Vero and peace.",
+     "voice": "p13_don_aurelio_001"
+    },
+    {
+     "who": "Fausto",
+     "text": "He barricaded himself along Pier Row. Finish it tonight, Renzo.",
+     "voice": "p13_fausto_002"
+    }
+   ]
+  },
+  {
+   "scene": "syndicateOath_finale",
+   "lines": [
+    {
+     "who": "Renzo",
+     "text": "My father built a garage on honest hands. Tonight, the harbor breathes again.",
+     "voice": "p13_renzo_002"
+    }
+   ]
+  }
+ ],
+ "fixIsIn": [
+  {
+   "scene": "fixIsIn_intro",
+   "lines": [
+    {
+     "who": "Fausto",
+     "text": "Ferrante put every dollar he has on Dutch Malone tonight. Our boy Salerno was supposed to put him on the canvas.",
+     "voice": "p13_fausto_003"
+    },
+    {
+     "who": "Kid Salerno",
+     "text": "They know where my sister sleeps, Mr. Ricci. I climb in that ring, I don't come home.",
+     "voice": "p13_kid_salerno_001"
+    },
+    {
+     "who": "Fausto",
+     "text": "So the card says Salerno, and the man under the lights is you. Three rounds. Fists only. Ferrante's book sinks with Malone.",
+     "voice": "p13_fausto_004"
+    },
+    {
+     "who": "Renzo",
+     "text": "Tape my hands.",
+     "voice": "p13_renzo_003"
+    }
+   ]
+  },
+  {
+   "scene": "fixIsIn_ko",
+   "lines": [
+    {
+     "who": "Fausto",
+     "text": "Listen to that. That is the sound of Ferrante's book going to the bottom of the bay. Salerno's purse is yours.",
+     "voice": "p13_fausto_005"
+    }
+   ]
+  }
+ ],
+ "armored": [
+  {
+   "scene": "armored_intro",
+   "lines": [
+    {
+     "who": "Tavi",
+     "text": "Duquesne Security runs the Garment Mile payroll every Friday. One Halberd Strongbox, two guards, the same avenue every week.",
+     "voice": "p13_tavi_002"
+    },
+    {
+     "who": "Gino",
+     "text": "I stiffened the Belle's springs and packed the bumper with plate. She'll take three good hits and keep her teeth.",
+     "voice": "p13_gino_003"
+    },
+    {
+     "who": "Tavi",
+     "text": "Wait at the Via Lucella crossing. When the Strongbox rolls past, ram it until the axle breaks, take the sacks, and lose the cops before you come home.",
+     "voice": "p13_tavi_003"
+    },
+    {
+     "who": "Renzo",
+     "text": "Six thousand for an afternoon drive. Start the clock.",
+     "voice": "p13_renzo_004"
+    }
+   ]
+  }
+ ],
+ "whitewalls": [
+  {
+   "scene": "whitewalls_intro",
+   "lines": [
+    {
+     "who": "Rocco Corvo",
+     "text": "So the war hero wants to race. Quarter mile, pink slips. My Spyder against that tired Ondine of yours.",
+     "voice": "p13_rocco_corvo_001"
+    },
+    {
+     "who": "Renzo",
+     "text": "Hope you said goodbye to her.",
+     "voice": "p13_renzo_005"
+    },
+    {
+     "who": "Rocco Corvo",
+     "text": "Two ambers, then green. Jump the light and the slip is mine anyway.",
+     "voice": "p13_rocco_corvo_002"
+    }
+   ]
+  }
+ ]
+}

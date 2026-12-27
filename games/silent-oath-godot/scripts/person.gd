@@ -5,7 +5,7 @@ extends Node3D
 ## is measured from its root track, and playback rate = ground speed / stride speed, so feet stay
 ## planted (no skating). Gaits cross-fade; turning leans the body slightly.
 
-const FEMALE := ["Business_Female_01", "Female_Adult_04"]
+const FEMALE := ["Business_Female_01", "Business_Female_03", "Female_Adult_04"]
 
 static var _libs := {}        # "m"/"f" -> AnimationLibrary
 static var _stride := {}      # "m"/"f" -> {clip: metres per second}
@@ -21,6 +21,12 @@ var mood := "Idle"
 var _gait := ""
 var _lean := 0.0
 var _last_yaw := 0.0
+var use_rig := true           # foot IK + arm reach (BodyRig); off for distant extras
+var rig: BodyRig
+var down := false             # knocked down (lying on the ground)
+var _down_t := 0.0
+var _seated := false
+var _body_mats: Array = []
 
 func setup(p_avatar: String) -> void:
 	avatar = p_avatar
@@ -43,6 +49,8 @@ func setup(p_avatar: String) -> void:
 	anim.seek(randf() * 4.0, true)
 	for mi in model.find_children("*", "MeshInstance3D", true, false):
 		(mi as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	if use_rig:
+		rig = BodyRig.attach(self, skel)
 
 func _apply_materials() -> void:
 	var dir := "res://assets/people/%s/" % avatar
@@ -84,6 +92,8 @@ func _apply_materials() -> void:
 			m.uv1_scale = Vector3(1, -1, 1)
 			m.uv1_offset = Vector3(0, 1, 0)
 			m3.set_surface_override_material(s, m)
+			if not n.begins_with("head") and not n.begins_with("opacity"):
+				_body_mats.append(m)
 
 ## Convert the browser build's three.js clip JSON into a Godot AnimationLibrary (once per sex).
 static func _library(sx: String, anim_root: Node) -> AnimationLibrary:
@@ -93,6 +103,15 @@ static func _library(sx: String, anim_root: Node) -> AnimationLibrary:
 	var strides := {}
 	var f := FileAccess.open("res://assets/people/anims_%s.json" % sx, FileAccess.READ)
 	var clips: Array = JSON.parse_string(f.get_as_text())
+	if sx == "f":
+		# the female set has no sit/listen/look/angry/crouch: borrow them from the male Biped clips
+		var have := {}
+		for c in clips:
+			have[c["key"]] = true
+		var fm := FileAccess.open("res://assets/people/anims_m.json", FileAccess.READ)
+		for c in JSON.parse_string(fm.get_as_text()):
+			if not have.has(c["key"]) and c["key"] in ["Sit", "Listen", "Look", "Angry", "Crouch", "Stroll", "Sprint"]:
+				clips.append(c)
 	var bip: Node3D = anim_root.find_child("Bip01", true, false)
 	var sk: Skeleton3D = bip.find_children("*", "Skeleton3D", true, false)[0]
 	var bip_path := String(anim_root.get_path_to(bip))
@@ -156,6 +175,11 @@ func has_clip(n: String) -> bool:
 ## Call every frame with the actor's horizontal ground speed (m/s) and yaw.
 func locomote(speed: float, yaw: float, dt: float) -> void:
 	ground_speed = speed
+	if down:
+		_down_t -= dt
+		return
+	if _seated:
+		return
 	var want := ""
 	if speed < 0.12:
 		want = mood if not talking else "Talk"
@@ -239,8 +263,84 @@ func _fit_hat(att: BoneAttachment3D, hat: Node3D) -> void:
 	await get_tree().process_frame
 	# place in world space: on top of the skull, level with the ground, facing the actor's forward
 	var head_g := skel.global_transform * skel.get_bone_global_pose(skel.find_bone("Bip01_Head"))
-	var top := head_g.origin + Vector3.UP * 0.085 + global_transform.basis.z * 0.01
+	var top := head_g.origin + Vector3.UP * float(hat.get_meta("lift", 0.125)) - global_transform.basis.z * 0.012
 	var want := Transform3D(global_transform.basis.orthonormalized(), top)
 	hat.global_transform = want
 	for mi in hat.find_children("*", "MeshInstance3D", true, false):
 		(mi as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+
+## Peaked patrolman's cap (original geometry).
+func add_cap(col: Color) -> void:
+	var att := BoneAttachment3D.new()
+	att.bone_name = "Bip01_Head"
+	skel.add_child(att)
+	var cap := Node3D.new()
+	var cloth := StandardMaterial3D.new()
+	cloth.albedo_color = col
+	cloth.roughness = 0.8
+	var crown := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = 0.125
+	cm.bottom_radius = 0.1
+	cm.height = 0.09
+	crown.mesh = cm
+	crown.material_override = cloth
+	crown.position.y = 0.045
+	crown.scale = Vector3(1.0, 1.0, 1.12)
+	cap.add_child(crown)
+	var visor := MeshInstance3D.new()
+	var vm := BoxMesh.new()
+	vm.size = Vector3(0.17, 0.012, 0.08)
+	visor.mesh = vm
+	visor.material_override = Mats.plain(Color(0.03, 0.03, 0.03), 0.2, 0.0, "visor")
+	visor.position = Vector3(0, 0.004, 0.125)
+	visor.rotation.x = 0.25
+	cap.add_child(visor)
+	var badge := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(0.035, 0.035, 0.01)
+	badge.mesh = bm
+	badge.material_override = Mats.plain(Color(0.8, 0.65, 0.3), 0.3, 1.0, "brass")
+	badge.position = Vector3(0, 0.05, 0.115)
+	cap.add_child(badge)
+	att.add_child(cap)
+	cap.set_meta("lift", 0.115)
+	_fit_hat.call_deferred(att, cap)
+
+## Multiply the clothing texture (not skin) by a colour — uniforms, period suits.
+func tint_clothes(c: Color) -> void:
+	for m in _body_mats:
+		(m as StandardMaterial3D).albedo_color = c
+
+## Seat the actor on a chair: `xf` = the seat's transform (origin on the seat, facing the table).
+func sit_at(xf: Transform3D) -> void:
+	_seated = true
+	global_transform = xf
+	if rig:
+		rig.feet_enabled = false
+	anim.play("Sit", 0.0)
+	anim.seek(randf() * 6.0, true)
+	anim.speed_scale = 1.0
+	_gait = "Sit"
+
+## Knocked down (hit by a car, punched out): the body falls back and lies still, then gets up.
+func knock_down(from_dir: Vector3, secs := 5.0) -> void:
+	if down:
+		return
+	down = true
+	_down_t = secs
+	anim.play("Crouch" if has_clip("Crouch") else "Idle", 0.15)
+	var away := from_dir
+	away.y = 0
+	var local := global_transform.basis.inverse() * away.normalized()
+	var tw := create_tween()
+	tw.tween_property(model, "rotation", Vector3(-PI * 0.47 * signf(local.z + 0.001), 0, 0), 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.parallel().tween_property(model, "position", Vector3(0, 0.12, -0.5 * signf(local.z + 0.001)), 0.45)
+	tw.tween_interval(maxf(0.5, secs - 1.2))
+	tw.tween_property(model, "rotation", Vector3.ZERO, 0.8).set_trans(Tween.TRANS_SINE)
+	tw.parallel().tween_property(model, "position", Vector3.ZERO, 0.8)
+	tw.tween_callback(_got_up)
+
+func _got_up() -> void:
+	down = false
+	_gait = ""

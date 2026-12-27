@@ -22,6 +22,7 @@ var door_open := 0.0
 var lamps: Array = []
 var oven_light: OmniLight3D
 var npcs: Array = []
+var seats: Array = []          # diners' chair transforms (world)
 
 func lp(x: float, y: float, z: float) -> Vector3:
 	return xf * Vector3(x, y, z)
@@ -163,6 +164,8 @@ func build(p_world: Node3D, info: Dictionary) -> void:
 			var a := TAU * c / n_ch + ti
 			var cp := Vector3(t.x + sin(a) * 0.82, FLOOR_Y, t.z + cos(a) * 0.82)
 			world.call("place_model", "dining_chair_02", lxf(cp.x, cp.y, cp.z, a + PI), 1.0)
+			if [[0, 0], [0, 1], [2, 0], [3, 1], [4, 0], [4, 1]].has([ti, c]):
+				seats.append(lxf(cp.x - sin(a) * 0.06, FLOOR_Y, cp.z - cos(a) * 0.06, a + PI))
 		# bottle + glass on each table
 		_bottle(Vector3(t.x + 0.12, top_y + 0.01, t.z - 0.05))
 		ti += 1
@@ -227,23 +230,29 @@ func build(p_world: Node3D, info: Dictionary) -> void:
 	batch.commit(root, "trattoria")
 	# ---- people: the owner behind the bar, a regular leaning on it
 	var marco := Person.new()
+	marco.use_rig = false
 	root.add_child(marco)
 	marco.setup("Business_Male_02")
 	marco.global_transform = lxf(10.9, FLOOR_Y, 9.05, PI)
 	marco.mood = "Idle"
 	npcs.append(marco)
 	var regular := Person.new()
+	regular.use_rig = false
 	root.add_child(regular)
 	regular.setup("Male_Adult_02")
 	regular.global_transform = lxf(9.0, FLOOR_Y, 7.45, 0.25)
 	regular.mood = "Talk"
 	npcs.append(regular)
-	var guest := Person.new()
-	root.add_child(guest)
-	guest.setup("Business_Female_01")
-	guest.global_transform = lxf(6.2, FLOOR_Y, 4.6, 0.9)
-	guest.mood = "Listen"
-	npcs.append(guest)
+	# diners at the tables (seated, eating and talking)
+	var who := ["Business_Female_01", "Male_Adult_02", "Female_Adult_04", "Business_Male_02", "Female_Adult_04", "Male_Adult_02"]
+	var k := 0
+	for sxf in seats:
+		var d := Person.new()
+		d.use_rig = false
+		root.add_child(d)
+		d.setup(who[k % who.size()])
+		d.sit_at(sxf)
+		k += 1
 
 func _bottle(p: Vector3) -> void:
 	var g := MeshInstance3D.new()
@@ -279,3 +288,4 @@ func update(dt: float, player_pos: Vector3, time_s: float) -> void:
 	oven_light.light_energy = 1.5 + sin(time_s * 13.0) * 0.12 + sin(time_s * 7.3) * 0.15
 	for n in npcs:
 		(n as Person).locomote(0.0, (n as Person).rotation.y, dt)
+	# diners keep their seated loop (Person.locomote returns early when seated)

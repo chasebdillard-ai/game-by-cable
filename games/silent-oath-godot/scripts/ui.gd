@@ -39,6 +39,7 @@ func _ready() -> void:
 	for l in JSON.parse_string(f.get_as_text()):
 		_lines[l["id"]] = l
 	_build_hud()
+	_build_hud2()
 	menu_layer = Control.new()
 	menu_layer.set_anchors_preset(Control.PRESET_FULL_RECT)
 	menu_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -110,14 +111,107 @@ func _build_hud() -> void:
 	sub_label.add_theme_font_size_override("bold_font_size", 26)
 	sub_panel.add_child(sub_label)
 
-func set_clock(h: float, raining: bool) -> void:
+func set_clock(h: float, wx: String) -> void:
 	var hh := int(h)
 	var mm := int((h - hh) * 60.0)
 	var ampm := "AM" if hh < 12 else "PM"
 	var h12 := hh % 12
 	if h12 == 0:
 		h12 = 12
-	clock_label.text = "%d:%02d %s · %s" % [h12, mm, ampm, "RAIN" if raining else "AFTER THE RAIN"]
+	clock_label.text = "%d:%02d %s · %s" % [h12, mm, ampm, wx]
+
+var wanted_bar: StarBar
+var cash_label: Label
+var toast_label: Label
+var banner_box: VBoxContainer
+var banner_title: Label
+var banner_sub: Label
+var fade_rect: ColorRect
+var _toast_t := 0.0
+var _wanted := 0
+var _cooling := false
+
+func _build_hud2() -> void:
+	wanted_bar = StarBar.new()
+	wanted_bar.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	wanted_bar.position = Vector2(-260, 62)
+	wanted_bar.size = Vector2(224, 30)
+	wanted_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(wanted_bar)
+	cash_label = _lbl("", 24, Color(0.75, 0.9, 0.7))
+	cash_label.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	cash_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	cash_label.position = Vector2(-260, 98)
+	cash_label.size = Vector2(224, 30)
+	hud.add_child(cash_label)
+	toast_label = _lbl("", 22, Color(1, 1, 1, 0.9))
+	toast_label.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	toast_label.position = Vector2(-500, 70)
+	toast_label.size = Vector2(1000, 30)
+	hud.add_child(toast_label)
+	banner_box = VBoxContainer.new()
+	banner_box.set_anchors_preset(Control.PRESET_CENTER)
+	banner_box.position = Vector2(-600, -110)
+	banner_box.size = Vector2(1200, 160)
+	banner_box.alignment = BoxContainer.ALIGNMENT_CENTER
+	banner_box.visible = false
+	banner_title = _lbl("", 64, AMBER, true)
+	banner_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	banner_sub = _lbl("", 24)
+	banner_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	banner_sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	banner_box.add_child(banner_title)
+	banner_box.add_child(banner_sub)
+	hud.add_child(banner_box)
+	fade_rect = ColorRect.new()
+	fade_rect.color = Color(0, 0, 0, 0)
+	fade_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	fade_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(fade_rect)
+
+func set_location(t: String) -> void:
+	loc_label.text = t
+
+func set_wanted(level: int, cooling: bool) -> void:
+	_wanted = level
+	_cooling = cooling
+
+func set_cash(c: int) -> void:
+	cash_label.text = "$%d" % c
+
+func toast(t: String, secs := 3.0) -> void:
+	toast_label.text = t
+	_toast_t = secs
+
+func banner(title: String, sub: String, secs := 3.0) -> void:
+	banner_title.text = title
+	banner_sub.text = sub
+	banner_box.visible = true
+	banner_box.modulate.a = 0.0
+	var tw := create_tween()
+	tw.tween_property(banner_box, "modulate:a", 1.0, 0.3)
+	tw.tween_interval(secs)
+	tw.tween_property(banner_box, "modulate:a", 0.0, 0.5)
+	await tw.finished
+	banner_box.visible = false
+
+func fade_out(secs := 0.6) -> void:
+	var tw := create_tween()
+	tw.tween_property(fade_rect, "color:a", 1.0, secs)
+	await tw.finished
+
+func fade_in(secs := 0.6) -> void:
+	var tw := create_tween()
+	tw.tween_property(fade_rect, "color:a", 0.0, secs)
+	await tw.finished
+
+func _process(dt: float) -> void:
+	if _toast_t > 0.0:
+		_toast_t -= dt
+		toast_label.modulate.a = clampf(_toast_t, 0.0, 1.0)
+	wanted_bar.level = _wanted
+	wanted_bar.cooling = _cooling
 
 func prompt(t: String) -> void:
 	prompt_label.text = t

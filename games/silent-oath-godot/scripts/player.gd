@@ -115,6 +115,7 @@ func _physics_process(dt: float) -> void:
 	else:
 		velocity.y = -0.5
 	move_and_slide()
+	Player.step_up(self, dt)
 	var sp := Vector3(velocity.x, 0, velocity.z).length()
 	if sp > 0.15:
 		var face := atan2(velocity.x, velocity.z)
@@ -164,3 +165,46 @@ func facing() -> float:
 func set_facing(a: float) -> void:
 	_facing = a
 	person.rotation.y = a
+
+## Climb curbs and steps up to 32 cm without ramps: if the capsule is blocked by a low edge and there is
+## floor on top of it, lift the body onto it. The visible body eases up after it (no pop), and BodyRig
+## plants the feet on both levels while one foot is still below.
+static func step_up(b: CharacterBody3D, dt: float, max_h := 0.32) -> float:
+	var hv := Vector3(b.velocity.x, 0, b.velocity.z)
+	var vis: Node3D = b.get("person")
+	var ly: float = b.get_meta("ly", b.global_position.y)
+	var dy := b.global_position.y - ly
+	b.set_meta("ly", b.global_position.y)
+	if vis:
+		if b.is_on_floor() and dy < -0.04 and dy > -0.4:
+			vis.position.y -= dy          # stepping down a curb: ease the body down too
+		vis.position.y = move_toward(vis.position.y, 0.0, dt * 1.6)
+	if hv.length() < 0.25 or not b.is_on_floor():
+		return 0.0
+	var motion := hv.normalized() * maxf(hv.length() * dt, 0.1)
+	var xf := b.global_transform.translated(Vector3(0, 0.03, 0))
+	var col := KinematicCollision3D.new()
+	if not b.test_move(xf, motion, col):
+		return 0.0
+	if absf(col.get_normal().y) > 0.55:
+		return 0.0
+	var up := Vector3(0, max_h, 0)
+	if b.test_move(xf, up):
+		return 0.0
+	var raised := xf.translated(up)
+	if b.test_move(raised, motion):
+		return 0.0
+	var fwd := raised.translated(motion)
+	var col2 := KinematicCollision3D.new()
+	if b.test_move(fwd, Vector3(0, -max_h - 0.1, 0), col2):
+		if col2.get_normal().y < 0.7:
+			return 0.0
+		var land_y := fwd.origin.y + col2.get_travel().y
+		var h := land_y - b.global_position.y
+		if h > 0.04 and h <= max_h:
+			b.global_position = Vector3(b.global_position.x + motion.x * 0.5, land_y + 0.005, b.global_position.z + motion.z * 0.5)
+			if vis:
+				vis.position.y -= h
+			b.set_meta("ly", b.global_position.y)
+			return h
+	return 0.0

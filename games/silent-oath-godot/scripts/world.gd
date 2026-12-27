@@ -30,6 +30,13 @@ var _time := 0.0
 var _shot := {}
 var _shot_frames := 0
 var _talked := false
+var district: District
+var roadnet: RoadNet
+var traffic: Traffic
+var police: Police
+var weather := Weather.new()
+var cash := 0
+var _area := ""
 
 func _mem(tag: String) -> void:
 	if _shot.is_empty():
@@ -43,9 +50,17 @@ func _ready() -> void:
 	street = Street.new()
 	street.build(self)
 	_mem("street")
+	district = District.new()
+	district.build_districts(self)
+	street.lamps.append_array(district.lamps)
+	_mem("districts")
 	tratt = Trattoria.new()
 	tratt.build(self, street.trattoria)
 	_mem("trattoria")
+	roadnet = RoadNet.new()
+	roadnet.name = "RoadNet"
+	add_child(roadnet)
+	roadnet.build()
 	_lamps()
 	_player()
 	_cars()
@@ -58,6 +73,16 @@ func _ready() -> void:
 		gino.setup("Male_Adult_02")
 	_mem("people")
 	_rain()
+	traffic = Traffic.new()
+	traffic.name = "Traffic"
+	add_child(traffic)
+	if not _shot.has("notraffic"):
+		traffic.setup(self, roadnet, 12 if Settings.preset >= 2 else (8 if Settings.preset == 1 else 5))
+	police = Police.new()
+	police.name = "Police"
+	add_child(police)
+	police.setup(self)
+	police.busted.connect(_on_busted)
 	ui = GameUI.new()
 	ui.world = self
 	add_child(ui)
@@ -80,6 +105,11 @@ func _parse_args() -> void:
 	if _shot.has("shot"):
 		hour = float(_shot.get("tod", "18.4"))
 		rain = float(_shot.get("rain", "0"))
+		var ws: String = _shot.get("weather", "rain" if rain > 0.5 else "clear")
+		weather.set_state(ws, true)
+		if _shot.has("rain"):
+			weather.rain = rain
+		weather.next_change_h = 999.0
 		wetness = float(_shot.get("wet", "0.8" if rain > 0.0 else "0.7"))
 		time_flow = false
 		if _shot.has("preset"):
@@ -88,7 +118,7 @@ func _parse_args() -> void:
 		_shot = {}
 
 func snapshot() -> Dictionary:
-	var s := {"hour": hour, "rain": rain}
+	var s := {"hour": hour, "rain": rain, "weather": weather.state, "cash": cash}
 	if player:
 		s["player"] = {"pos": SaveGame.vec3_to(player.global_position), "facing": player.facing()}
 		s["flags"] = SaveGame.data.get("flags", {})
@@ -103,6 +133,8 @@ func _restore() -> void:
 	var d := SaveGame.data
 	hour = float(d.get("hour", hour))
 	rain = float(d.get("rain", 0.0))
+	weather.set_state(String(d.get("weather", "clear")), true)
+	cash = int(d.get("cash", 0))
 	var p: Dictionary = d.get("player", {})
 	if p.has("pos"):
 		player.global_position = SaveGame.to_vec3(p["pos"]) + Vector3(0, 0.1, 0)
@@ -226,44 +258,55 @@ func _apply_settings() -> void:
 		player.cam.fov = Settings.fov
 
 func _update_sky(dt: float) -> void:
+	var cloud := weather.cloud
+	var fog := weather.fog
+	rain = weather.rain
 	var t := (hour - 6.0) / 12.0 * PI
 	var dir := Vector3(cos(t), sin(t) * 0.8, sin(t) * 0.45 + 0.12).normalized()   # toward the sun
 	var el := asin(clampf(dir.y, -1, 1))
 	sun.look_at_from_position(Vector3.ZERO, -dir, Vector3.UP if absf(dir.y) < 0.99 else Vector3.FORWARD)
 	var day := smoothstep(-0.06, 0.12, el)
 	var warm := smoothstep(0.0, 0.45, el)
-	sun.light_color = Color(1.0, 0.52, 0.28).lerp(Color(1.0, 0.95, 0.88), warm)
-	sun.light_energy = 2.4 * day * (1.0 - rain * 0.55)
+	sun.light_color = Color(1.0, 0.52, 0.28).lerp(Color(1.0, 0.95, 0.88), warm).lerp(Color(0.8, 0.84, 0.9), cloud * 0.6)
+	sun.light_energy = 2.4 * day * (1.0 - cloud * 0.72) * (1.0 - fog * 0.3)
+	sun.shadow_opacity = 1.0 - cloud * 0.55
 	sun.visible = day > 0.001
 	var mdir := Vector3(-cos(t) * 0.6, 0.75, -0.3).normalized()
 	moon.look_at_from_position(Vector3.ZERO, -mdir, Vector3.UP)
-	moon.light_energy = 0.045 * (1.0 - day)
+	moon.light_energy = 0.045 * (1.0 - day) * (1.0 - cloud * 0.8)
 	moon.visible = day < 0.999
-	sky_mat.energy_multiplier = lerpf(0.06, 1.0, day)
-	env.ambient_light_energy = lerpf(0.35, 1.0, day)
+	sky_mat.energy_multiplier = lerpf(0.06, 1.0, day) * (1.0 - cloud * 0.35)
+	env.ambient_light_energy = lerpf(0.35, 1.0, day) * (1.0 + cloud * 0.15)
 	cam_attr.auto_exposure_max_sensitivity = lerpf(380.0, 1100.0, day)
-	sky_mat.turbidity = lerpf(9.0, 18.0, rain)
-	sky_mat.rayleigh_color = Color(0.3, 0.405, 0.6).lerp(Color(0.5, 0.52, 0.55), rain)
-	env.background_energy_multiplier = lerpf(1.0, 0.75, rain)
-	env.fog_light_color = Color(0.55, 0.6, 0.7).lerp(Color(0.85, 0.62, 0.45), (1.0 - warm) * day).lerp(Color(0.05, 0.06, 0.09), 1.0 - day)
-	env.fog_density = 0.003 + rain * 0.006 + (1.0 - day) * 0.002
-	env.volumetric_fog_density = 0.008 + rain * 0.014 + (1.0 - day) * 0.012
+	# clouds: a hazier, greyer sky (the physical sky has no cloud layer; turbidity + grey rayleigh read as overcast)
+	sky_mat.turbidity = lerpf(9.0, 30.0, maxf(cloud, rain))
+	sky_mat.mie_coefficient = lerpf(0.008, 0.05, cloud)
+	sky_mat.rayleigh_color = Color(0.3, 0.405, 0.6).lerp(Color(0.52, 0.54, 0.57), maxf(cloud * 0.85, rain))
+	sky_mat.sun_disk_scale = lerpf(1.2, 0.0, cloud)
+	env.background_energy_multiplier = lerpf(1.0, 0.7, maxf(rain, cloud * 0.6))
+	env.adjustment_saturation = 0.94 - cloud * 0.12 - fog * 0.1
+	env.fog_light_color = Color(0.55, 0.6, 0.7).lerp(Color(0.85, 0.62, 0.45), (1.0 - warm) * day).lerp(Color(0.62, 0.64, 0.66), fog * day).lerp(Color(0.05, 0.06, 0.09), 1.0 - day)
+	env.fog_density = 0.003 + rain * 0.006 + (1.0 - day) * 0.002 + fog * 0.028
+	env.fog_sky_affect = 0.25 + fog * 0.7
+	env.volumetric_fog_density = 0.008 + rain * 0.014 + (1.0 - day) * 0.012 + fog * 0.05
 	# street lamps, lit windows, shop interiors
 	var night := 1.0 - smoothstep(-0.02, 0.16, el)
+	var dim := maxf(night, clampf((cloud - 0.6) * 0.8 + fog * 0.5, 0.0, 0.6) * (1.0 - night))
 	for l in lamp_lights:
-		(l as OmniLight3D).light_energy = 3.2 * night
-		(l as OmniLight3D).visible = night > 0.01
+		(l as OmniLight3D).light_energy = 3.2 * dim
+		(l as OmniLight3D).visible = dim > 0.01
 	if lamp_glass:
-		lamp_glass.emission_energy_multiplier = 6.0 * night
+		lamp_glass.emission_energy_multiplier = 6.0 * dim
 	for m in Mats.lit_rooms():
 		if String(m.resource_name) == "shop":
 			var bc: Color = m.get_meta("base", Color(0.5, 0.45, 0.4))
-			(m as StandardMaterial3D).albedo_color = bc * (0.22 + 0.75 * night) * Color(1.0, 0.92, 0.8)
+			(m as StandardMaterial3D).albedo_color = bc * (0.22 + 0.75 * dim) * Color(1.0, 0.92, 0.8)
 		else:
 			(m as StandardMaterial3D).emission_energy_multiplier = 0.02 + 0.9 * night
 	for m in Mats.wet_materials:
 		(m as ShaderMaterial).set_shader_parameter("wetness", wetness)
 		(m as ShaderMaterial).set_shader_parameter("rain", rain)
+		(m as ShaderMaterial).set_shader_parameter("chop", 0.6 + weather.wind)
 	for c in cars:
 		var car: Car = c
 		if car.driver == null:
@@ -274,6 +317,24 @@ func _update_sky(dt: float) -> void:
 	if rain_fx:
 		rain_fx.emitting = rain > 0.05
 		rain_fx.amount_ratio = clampf(rain, 0.05, 1.0)
+		(rain_fx.process_material as ParticleProcessMaterial).direction = Vector3(0.08 + weather.wind * 0.35, -1, 0.04 + weather.wind * 0.1)
+	_lightning(dt)
+
+var _flash := 0.0
+var _next_flash := 8.0
+func _lightning(dt: float) -> void:
+	if weather.state != "storm" or weather.rain < 0.6:
+		_flash = 0.0
+		return
+	_next_flash -= dt
+	if _next_flash <= 0.0:
+		_next_flash = randf_range(6.0, 18.0)
+		_flash = 1.0
+	if _flash > 0.0:
+		_flash = maxf(0.0, _flash - dt * 3.0)
+		var f := _flash * (0.6 + 0.4 * sin(_time * 60.0))
+		env.background_energy_multiplier += f * 3.0
+		env.ambient_light_energy += f * 2.5
 
 func _lamps() -> void:
 	lamp_glass = StandardMaterial3D.new()
@@ -346,10 +407,15 @@ func _player() -> void:
 func _cars() -> void:
 	var models := ["1950s-sedan", "classic-car", "1950s-pickup-truck", "classic-car"]
 	var i := 0
-	for spot in street.park_spots:
+	for spot in street.park_spots + district.park_extra:
 		var c := Car.new()
 		c.model_name = models[i % models.size()]
 		c.name = "Car_%d" % i
+		if i == 0:
+			c.set_meta("owned", true)      # the family sedan (Gino's)
+		elif i >= street.park_spots.size():
+			c.paint = Car.PAINTS[i % Car.PAINTS.size()]
+			c.repaint = true
 		add_child(c)
 		c.global_transform = Transform3D(Basis(Vector3.UP, spot[1]), (spot[0] as Vector3) + Vector3(0, 0.05, 0))
 		cars.append(c)
@@ -368,7 +434,19 @@ func _people() -> void:
 		var sub := [a.lerp(b, 0.35), a.lerp(b, 0.75)]
 		p.setup(avatars[k], sub, float(k) / avatars.size(), player)
 		peds.append(p)
+	# locals on the new districts' sidewalks (one per sidewalk; half of them on Low)
+	var k2 := 0
+	for lane in district.walk_extra:
+		if Settings.preset == 0 and k2 % 2 == 1:
+			k2 += 1
+			continue
+		var p := Pedestrian.new()
+		add_child(p)
+		p.setup(avatars[(k2 + 2) % avatars.size()], lane, randf(), player)
+		peds.append(p)
+		k2 += 1
 	gino = Person.new()
+	gino.use_rig = false
 	gino.name = "Gino"
 	add_child(gino)
 	gino.setup("Male_Adult_02")
@@ -378,12 +456,16 @@ func _people() -> void:
 # -------------------------------------------------------------------------- per frame
 func _process(dt: float) -> void:
 	_time += dt
+	var gh := 0.0
 	if time_flow and not get_tree().paused:
-		hour = fmod(hour + dt * 24.0 / (DAY_MINUTES * 60.0), 24.0)
+		gh = dt * 24.0 / (DAY_MINUTES * 60.0)
+		hour = fmod(hour + gh, 24.0)
 	if Input.is_action_just_pressed("time_skip"):
 		hour = fmod(hour + 1.0, 24.0)
 	if Input.is_action_just_pressed("weather"):
-		rain = 0.0 if rain > 0.05 else 0.8
+		ui.toast("Weather: " + weather.cycle().capitalize())
+	if _shot.is_empty() or _shot.has("weatherflow"):
+		weather.update(dt, gh)
 	# streets dry slowly after rain and soak quickly in it
 	wetness = clampf(wetness + (0.05 if rain > 0.05 else -0.002) * dt, 0.25 if rain <= 0.05 else 0.0, 0.95)
 	_update_sky(dt)
@@ -396,7 +478,15 @@ func _process(dt: float) -> void:
 		_shot_tick()
 		return
 	_interactions(gd)
-	ui.set_clock(hour, rain > 0.05)
+	_hazards(dt)
+	ui.set_clock(hour, weather.label())
+	var ar := CityLayout.area_at(player.vehicle.global_position if player.vehicle else player.global_position)
+	var an := "%s — %s" % [ar[0], ar[1]] if ar[1] != "" else String(ar[0])
+	if an != _area:
+		_area = an
+		ui.set_location(an)
+	ui.set_wanted(police.level, police.is_cooling())
+	ui.set_cash(cash)
 
 func _interactions(gino_dist: float) -> void:
 	if player.input_locked:
@@ -409,18 +499,137 @@ func _interactions(gino_dist: float) -> void:
 		return
 	var near_car: Car = null
 	for c in cars:
-		if (c as Car).global_position.distance_to(player.global_position) < 3.2:
+		if (c as Car).global_position.distance_to(player.global_position) < 3.2 and (c as Car).health > 0.0:
 			near_car = c
-	if gino_dist < 2.3:
+	var near_tc: TrafficCar = traffic.nearest(player.global_position, 3.4) if traffic else null
+	if gino_dist < 2.3 and not _shot.has("nogino"):
 		ui.prompt("[E / X]  Talk to Gino")
 		if Input.is_action_just_pressed("interact"):
 			_talk_gino()
 	elif near_car:
-		ui.prompt("[F / Y]  Get in")
+		ui.prompt("[F / Y]  Get in" if near_car.get_meta("owned", false) else "[F / Y]  Steal the car")
 		if Input.is_action_just_pressed("enter_vehicle"):
+			if not near_car.get_meta("owned", false):
+				police.crime("car_theft", player.global_position, 1)
 			_enter_car(near_car)
+	elif near_tc:
+		ui.prompt("[F / Y]  Take the car")
+		if Input.is_action_just_pressed("enter_vehicle"):
+			_carjack(near_tc)
 	else:
 		ui.prompt("")
+
+## Pull the driver out of a traffic car and drive off in it.
+func _carjack(tc: TrafficCar) -> void:
+	var door := tc.global_position + tc.global_transform.basis.x * 1.3
+	var c := traffic.convert(tc)
+	c.linear_velocity = Vector3.ZERO
+	# the driver stumbles out and runs to the nearest sidewalk
+	var lane := _nearest_lane(door)
+	var d := Pedestrian.new()
+	add_child(d)
+	d.setup(["Male_Adult_02", "Business_Male_02", "Female_Adult_04"][randi() % 3], lane, 0.5, player)
+	d.global_position = Vector3(door.x, 0.02, door.z)
+	d.scare(player.global_position)
+	peds.append(d)
+	police.crime("carjack", player.global_position, 1)
+	danger(player.global_position, 14.0)
+	_enter_car(c)
+
+func _nearest_lane(p: Vector3) -> Array:
+	var best: Array = street.walk_lanes[0]
+	var bd := INF
+	for l in street.walk_lanes + district.walk_extra:
+		var a: Vector3 = l[0]
+		var b: Vector3 = l[1]
+		var ab := b - a
+		var t := clampf((p - a).dot(ab) / ab.length_squared(), 0.0, 1.0)
+		var d := (a + ab * t).distance_to(p)
+		if d < bd:
+			bd = d
+			best = l
+	return best
+
+## Something frightening happened at `pos`: locals in range run.
+func danger(pos: Vector3, radius: float) -> void:
+	for p in peds:
+		if is_instance_valid(p) and (p as Node3D).global_position.distance_to(pos) < radius:
+			(p as Pedestrian).scare(pos)
+
+func police_cars() -> Array:
+	return police.all_cars() if police else []
+
+## Per-frame hazards: the player's car hitting people, driving on the sidewalk, crashing; falling in the harbour.
+var _sidewalk_t := 0.0
+func _hazards(dt: float) -> void:
+	var v: Car = player.vehicle
+	if v:
+		var sp := v.linear_velocity.length()
+		var fwd := v.linear_velocity.normalized() if sp > 0.5 else v.global_transform.basis.z
+		for p in peds:
+			if not is_instance_valid(p):
+				continue
+			var pd: Pedestrian = p
+			var rel := pd.global_position - v.global_position
+			rel.y = 0
+			# frightened when a fast car comes at them
+			if sp > 6.0 and rel.length() < 10.0 and rel.normalized().dot(fwd) > 0.6:
+				pd.scare(v.global_position)
+			if sp > 3.0 and not pd.person.down:
+				var local := v.global_transform.basis.inverse() * rel
+				if absf(local.x) < 1.25 and absf(local.z) < 3.0:
+					pd.hit_by(fwd, sp)
+					v.damage(2.0)
+					police.crime("hit_pedestrian", v.global_position, 1)
+					danger(v.global_position, 15.0)
+		# on the sidewalk at speed: people notice
+		if v.global_position.y > CityLayout.CURB_H + 0.25 and sp > 5.0:
+			_sidewalk_t += dt
+			if _sidewalk_t > 0.5:
+				_sidewalk_t = 0.0
+				danger(v.global_position, 12.0)
+		# what the car is touching: police cars (ramming), traffic (crash -> physics wreck)
+		for b in v.get_colliding_bodies():
+			if b is Car and (b as Car).police and sp > 5.0:
+				police.crime("assault_police", v.global_position, 2, true)
+			elif b is TrafficCar and sp > 3.0:
+				var k := traffic.convert(b)
+				k.damage(clampf(sp * 3.0, 5.0, 60.0))
+				police.crime("crash", v.global_position, 1)
+				danger(v.global_position, 16.0)
+		if v.global_position.y < CityLayout.WATER_Y - 0.4:
+			_into_water()
+	elif player.global_position.y < CityLayout.WATER_Y + 0.4:
+		_into_water()
+
+func _into_water() -> void:
+	var v: Car = player.vehicle
+	if v:
+		_exit_car()
+		v.damage(1000.0)
+	await ui.fade_out(0.6)
+	player.global_position = Vector3(player.global_position.x, CityLayout.CURB_H + 0.1, CityLayout.QUAY_Z - 3.0)
+	player.velocity = Vector3.ZERO
+	player.snap_camera()
+	ui.toast("Renzo hauls himself out of the harbour.")
+	await ui.fade_in(0.6)
+
+func _on_busted() -> void:
+	player.input_locked = true
+	await ui.banner("PINCHED", "A night in the 9th Precinct and a $%d fine." % mini(cash, 50 + cash / 10))
+	await ui.fade_out(0.8)
+	if player.vehicle:
+		_exit_car()
+	cash -= mini(cash, 50 + cash / 10)
+	police.clear()
+	for c in police.all_cars():
+		police._despawn(c)
+	player.global_position = Police.PRECINCT
+	player.set_facing(-PI * 0.5)
+	player.snap_camera()
+	hour = fmod(hour + 8.0, 24.0)
+	await ui.fade_in(0.8)
+	player.input_locked = false
 
 func _talk_gino() -> void:
 	player.input_locked = true
@@ -435,6 +644,8 @@ func _talk_gino() -> void:
 	ui.objective("Take the sedan for a drive around the block — or step into Trattoria Da Marco.")
 
 func _enter_car(c: Car) -> void:
+	if not cars.has(c):
+		cars.append(c)
 	player.vehicle = c
 	c.driver = player
 	player.visible = false
@@ -468,6 +679,13 @@ const SHOTS := {
 	"people": [Vector3(-14.0, 1.65, -5.2), Vector3(-30.0, 1.3, -7.0), Vector3(-15.2, 0.16, -7.4), PI * 0.4],
 	"renzo": [Vector3(3.6, 1.55, -4.9), Vector3(3.5, 1.05, -6.6), Vector3(3.5, 0.16, -6.6), 0.35],
 	"overview": [Vector3(30.0, 14.0, 18.0), Vector3(0.0, 2.0, -6.0), Vector3(3.5, 0.16, -6.6), PI],
+	# G2
+	"g2_trattoria": [Vector3(5.2, 1.72, -9.9), Vector3(-3.5, 1.05, -18.0), Vector3(1.0, 0.17, -12.5), PI * 1.1],
+	"g2_renzo": [Vector3(4.05, 1.62, -5.05), Vector3(3.5, 1.42, -6.6), Vector3(3.5, 0.16, -6.6), 0.35],
+	"g2_garment": [Vector3(36.0, 1.75, -76.2), Vector3(120.0, 5.0, -83.0), Vector3(30.0, 0.16, -72.0), PI * 0.5],
+	"g2_traffic": [Vector3(75.5, 2.4, 16.0), Vector3(62.0, 0.8, -3.0), Vector3(71.0, 0.16, 12.0), PI],
+	"g2_police": [Vector3(147.2, 2.3, 36.0), Vector3(152.5, 0.9, 8.0), Vector3(140.0, 0.16, 30.0), 0.0],
+	"g2_rain_night": [Vector3(30.0, 1.7, 89.0), Vector3(120.0, 2.5, 78.0), Vector3(36.0, 0.16, 88.5), PI * 0.5],
 }
 
 func _setup_shot() -> void:
@@ -495,12 +713,89 @@ func _setup_shot() -> void:
 				(p as Pedestrian).global_position = Vector3(-21.0 - k * 2.6, 0.15, -6.6 - (k % 2) * 0.9)
 				(p as Pedestrian).target = Vector3(-14.0 + k, 0.15, -6.6 - (k % 2) * 0.9)
 			k += 1
+	if _shot["shot"] == "g2_traffic":
+		_stage_traffic()
+	if _shot["shot"] == "g2_police":
+		_stage_police()
 	if _shot["shot"] == "car":
 		for c in cars:
 			if (c as Car).model_name == "1950s-sedan":
 				(c as Car).set_lights(true)
 
+func _stage_traffic() -> void:
+	# cars queued on Via Sant'Anna (red) while Via Lucella has green
+	roadnet.lights["C1"]["t"] = 18.0
+	var queued := 0
+	for li in roadnet.lanes.size():
+		var l: Dictionary = roadnet.lanes[li]
+		if l["to"] == "C1" and queued < len(traffic.cars):
+			var tc: TrafficCar = traffic.cars[queued]
+			tc.place(li, float(l["len"]) - 1.5)
+			tc.speed = 0.0
+			queued += 1
+			if l["axis"] == 0 and queued < len(traffic.cars):
+				var t2: TrafficCar = traffic.cars[queued]
+				t2.place(li, float(l["len"]) - 8.5)
+				t2.speed = 0.0
+				queued += 1
+
+func _stage_police() -> void:
+	var c: Car = cars[cars.size() - 1]
+	c.global_transform = Transform3D(Basis(Vector3.UP, PI), Vector3(152.5, 0.3, 6.0))
+	player.global_position = Vector3(152.5, 1.0, 6.0)
+	_enter_car(c)
+	player.snap_camera()
+	c.set_lights(true)
+	police.level = 3
+	var pc := Car.new()
+	pc.model_name = "1950s-sedan"
+	pc.make_police()
+	add_child(pc)
+	pc.global_transform = Transform3D(Basis(Vector3.UP, PI + 0.12), Vector3(151.6, 0.3, 17.5))
+	pc.start_engine()
+	pc.set_lights(true)
+	pc.siren_on = true
+	police.cars.append(pc)
+	for tc in traffic.cars:
+		if (tc as Node3D).global_position.distance_to(Vector3(152, 0, 15)) < 25.0:
+			(tc as TrafficCar).place(0, 5.0)
+
+var _st_frame := 0
+func _selftest() -> void:
+	_st_frame += 1
+	var f := _st_frame
+	if f == 5:
+		print("TEST traffic=%d peds=%d cars=%d lanes=%d" % [traffic.cars.size(), peds.size(), cars.size(), roadnet.lanes.size()])
+		for c in traffic.cars.slice(0, 4):
+			print("TEST tc ", (c as TrafficCar).global_position, " lane ", (c as TrafficCar).lane)
+	if f == 300:
+		for c in traffic.cars.slice(0, 4):
+			print("TEST tc@300 ", (c as TrafficCar).global_position, " lane ", (c as TrafficCar).lane, " v ", (c as TrafficCar).speed)
+		for id in roadnet.lights:
+			print("TEST light ", id, " ", roadnet._state(id, 0), "/", roadnet._state(id, 1))
+		player.global_position = Vector3(63, 0.2, -30)
+		police.crime("test", player.global_position, 2, true)
+		print("TEST wanted ", police.level)
+	if f == 900:
+		print("TEST police cars ", police.all_cars().size())
+		for c in police.all_cars():
+			print("TEST pc ", (c as Car).global_position, " d=", (c as Car).global_position.distance_to(player.global_position), " goal ", (c as Car).ai_goal)
+	if f == 1000:
+		var tc: TrafficCar = traffic.cars[0]
+		player.global_position = tc.global_position + Vector3(2, 0.2, 0)
+		_carjack(tc)
+		print("TEST carjacked -> vehicle ", player.vehicle, " traffic ", traffic.cars.size())
+		print("TEST weather ", weather.cycle(), " ", weather.cycle())
+	if f == 1300:
+		print("TEST police cars ", police.all_cars().size(), " level ", police.level, " cooling ", police.is_cooling(), " officers ", police.officers.size())
+		for c in police.all_cars():
+			print("TEST pc ", (c as Car).global_position, " d=", (c as Car).global_position.distance_to(player.global_position), " hp ", (c as Car).health)
+		get_tree().quit()
+
 func _shot_tick() -> void:
+	if _shot["shot"] == "selftest":
+		_selftest()
+		return
 	_shot_frames -= 1
 	if _shot_frames % 5 == 0:
 		_mem("frame%d t=%.1f" % [_shot_frames, _time])

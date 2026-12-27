@@ -11,7 +11,8 @@ const ROAD_HALF := 5.0
 const WALK := 3.5
 const FRONT := ROAD_HALF + WALK          # 8.5: building line on Via Lucella
 const X_WEST := -92.0
-const X_EAST := 112.0
+const X_EAST := 138.0                     # rows end at Via del Porto's building line (G2)
+const SANT_Z := 86.0                      # Via Sant'Anna runs z -86..86 (Garment Mile to Pier Row)
 const CROSS_X0 := 58.0                    # Via Sant'Anna road x range
 const CROSS_X1 := 68.0
 const WALL_T := 0.45
@@ -33,6 +34,10 @@ var walk_lanes: Array = []       # [Vector3 a, Vector3 b] sidewalk centre lines
 var park_spots: Array = []       # [Vector3, heading]
 var trattoria := {}              # frame + door info for the interior builder
 var font: Font
+var shop_names: Array = SHOP_NAMES
+var style_walls: Array = []      # district override: [[set, metres, tint], ...]
+var awning_chance := 0.65
+var floors_range := Vector2i(3, 5)
 
 func build(parent: Node3D) -> void:
 	world = parent
@@ -87,24 +92,24 @@ func _ground() -> void:
 	var curb := Mats.surface("concrete_floor_02", 1.2, Color(0.78, 0.76, 0.72), 0.9)
 	var I := Transform3D.IDENTITY
 	# Via Lucella (cobbles), west of the crossing and east of it
-	for seg in [[X_WEST - 30.0, CROSS_X0], [CROSS_X1, X_EAST + 20.0]]:
+	for seg in [[X_WEST - 30.0, CROSS_X0], [CROSS_X1, CityLayout.AVE_X0]]:
 		var x0: float = seg[0]
 		var x1: float = seg[1]
 		batch.box("cobble", cobble, I, Vector3((x0 + x1) * 0.5, -0.15, 0), Vector3(x1 - x0, 0.3, ROAD_HALF * 2.0), 1.0, ["ny"])
 	# Via Sant'Anna (asphalt) incl. the intersection
-	batch.box("asphalt", asphalt, I, Vector3((CROSS_X0 + CROSS_X1) * 0.5, -0.15, 0), Vector3(CROSS_X1 - CROSS_X0, 0.3, 140.0), 1.0, ["ny"])
+	batch.box("asphalt", asphalt, I, Vector3((CROSS_X0 + CROSS_X1) * 0.5, -0.15, 0), Vector3(CROSS_X1 - CROSS_X0, 0.3, SANT_Z * 2.0), 1.0, ["ny"])
 	# big collision slab under everything at y = 0
-	_col_box(Vector3(10, -0.5, 0), Vector3(400, 1.0, 300))
+	_col_box(Vector3(10, -0.5, -25), Vector3(400, 1.0, 250))   # ends at the quay edge (z = 100)
 	# sidewalks along Via Lucella (four corners) and along Via Sant'Anna
 	var walks := [
 		[Vector3(X_WEST - 30.0, 0, -FRONT), Vector3(CROSS_X0, 0, -ROAD_HALF)],
 		[Vector3(X_WEST - 30.0, 0, ROAD_HALF), Vector3(CROSS_X0, 0, FRONT)],
-		[Vector3(CROSS_X1, 0, -FRONT), Vector3(X_EAST + 20.0, 0, -ROAD_HALF)],
-		[Vector3(CROSS_X1, 0, ROAD_HALF), Vector3(X_EAST + 20.0, 0, FRONT)],
-		[Vector3(CROSS_X0 - WALK, 0, -70), Vector3(CROSS_X0, 0, -ROAD_HALF)],
-		[Vector3(CROSS_X0 - WALK, 0, ROAD_HALF), Vector3(CROSS_X0, 0, 70)],
-		[Vector3(CROSS_X1, 0, -70), Vector3(CROSS_X1 + WALK, 0, -ROAD_HALF)],
-		[Vector3(CROSS_X1, 0, ROAD_HALF), Vector3(CROSS_X1 + WALK, 0, 70)],
+		[Vector3(CROSS_X1, 0, -FRONT), Vector3(CityLayout.AVE_X0 - WALK, 0, -ROAD_HALF)],
+		[Vector3(CROSS_X1, 0, ROAD_HALF), Vector3(CityLayout.AVE_X0 - WALK, 0, FRONT)],
+		[Vector3(CROSS_X0 - WALK, 0, -CityLayout.N_Z1), Vector3(CROSS_X0, 0, -ROAD_HALF)],
+		[Vector3(CROSS_X0 - WALK, 0, ROAD_HALF), Vector3(CROSS_X0, 0, CityLayout.S_Z0)],
+		[Vector3(CROSS_X1, 0, -CityLayout.N_Z1), Vector3(CROSS_X1 + WALK, 0, -ROAD_HALF)],
+		[Vector3(CROSS_X1, 0, ROAD_HALF), Vector3(CROSS_X1 + WALK, 0, CityLayout.S_Z0)],
 	]
 	for wk in walks:
 		var a: Vector3 = wk[0]
@@ -117,12 +122,12 @@ func _ground() -> void:
 	var curbs := [
 		[Vector3(X_WEST - 30.0, 0, -ROAD_HALF), Vector3(CROSS_X0, 0, -ROAD_HALF), Vector3(0, 0, -1)],
 		[Vector3(X_WEST - 30.0, 0, ROAD_HALF), Vector3(CROSS_X0, 0, ROAD_HALF), Vector3(0, 0, 1)],
-		[Vector3(CROSS_X1, 0, -ROAD_HALF), Vector3(X_EAST + 20.0, 0, -ROAD_HALF), Vector3(0, 0, -1)],
-		[Vector3(CROSS_X1, 0, ROAD_HALF), Vector3(X_EAST + 20.0, 0, ROAD_HALF), Vector3(0, 0, 1)],
-		[Vector3(CROSS_X0, 0, -70), Vector3(CROSS_X0, 0, -ROAD_HALF), Vector3(-1, 0, 0)],
-		[Vector3(CROSS_X0, 0, ROAD_HALF), Vector3(CROSS_X0, 0, 70), Vector3(-1, 0, 0)],
-		[Vector3(CROSS_X1, 0, -70), Vector3(CROSS_X1, 0, -ROAD_HALF), Vector3(1, 0, 0)],
-		[Vector3(CROSS_X1, 0, ROAD_HALF), Vector3(CROSS_X1, 0, 70), Vector3(1, 0, 0)],
+		[Vector3(CROSS_X1, 0, -ROAD_HALF), Vector3(CityLayout.AVE_X0 - WALK, 0, -ROAD_HALF), Vector3(0, 0, -1)],
+		[Vector3(CROSS_X1, 0, ROAD_HALF), Vector3(CityLayout.AVE_X0 - WALK, 0, ROAD_HALF), Vector3(0, 0, 1)],
+		[Vector3(CROSS_X0, 0, -CityLayout.N_Z1), Vector3(CROSS_X0, 0, -ROAD_HALF), Vector3(-1, 0, 0)],
+		[Vector3(CROSS_X0, 0, ROAD_HALF), Vector3(CROSS_X0, 0, CityLayout.S_Z0), Vector3(-1, 0, 0)],
+		[Vector3(CROSS_X1, 0, -CityLayout.N_Z1), Vector3(CROSS_X1, 0, -ROAD_HALF), Vector3(1, 0, 0)],
+		[Vector3(CROSS_X1, 0, ROAD_HALF), Vector3(CROSS_X1, 0, CityLayout.S_Z0), Vector3(1, 0, 0)],
 	]
 	for cb in curbs:
 		var a: Vector3 = cb[0]
@@ -132,7 +137,7 @@ func _ground() -> void:
 		var c := (a + b) * 0.5 + out * 0.12 + Vector3(0, CURB_H * 0.5 - 0.06, 0)
 		var s := Vector3(absf(along.x) + absf(out.x) * 0.24, CURB_H + 0.14, absf(along.z) + absf(out.z) * 0.24)
 		batch.box("curb", curb, I, c, s, 1.0, ["ny"])
-		_curb_ramp(a, b, out)
+		# G2: no ramps; curbs are real 15 cm steps (the player steps up, see player.gd)
 	# gutters: a strip of standing water along each curb (part of the cobble puddle mask is enough)
 
 # ------------------------------------------------------------------------------------------ building rows
@@ -191,12 +196,11 @@ func _rows() -> void:
 				z += w
 	# closing buildings at the west end of Via Lucella and the east end
 	_facade(Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(X_WEST - 8.0, 0, -FRONT)), FRONT * 2.0, 5, name_i, "", false)
-	_facade(Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(X_EAST + 10.0, 0, FRONT)), FRONT * 2.0, 5, name_i + 1, "", false)
 	# far skyline massing so the sky never shows between roofs
 	var mass := Mats.surface("brick_wall_001", 2.5, Color(0.62, 0.55, 0.5))
 	for i in 10:
-		var bx := rng.randf_range(-120, 140)
-		var bz := (rng.randf_range(24, 60)) * (1 if i % 2 == 0 else -1)
+		var bx := rng.randf_range(-120, 18)
+		var bz := (rng.randf_range(26, 50)) * (1 if i % 2 == 0 else -1)
 		var hh := rng.randf_range(18, 32)
 		batch.box("mass", mass, Transform3D.IDENTITY, Vector3(bx, hh * 0.5, bz), Vector3(rng.randf_range(14, 26), hh, 12), 1.0, ["ny"])
 
@@ -206,7 +210,7 @@ func _building(x: float, w: float, z: float, facing_south: bool, idx: int, speci
 		xf = Transform3D(Basis(Vector3.UP, PI), Vector3(x + w, 0, z))
 	else:
 		xf = Transform3D(Basis.IDENTITY, Vector3(x, 0, z))
-	var floors := rng.randi_range(3, 5)
+	var floors := rng.randi_range(floors_range.x, floors_range.y)
 	if special == "trattoria":
 		floors = 4
 	_facade(xf, w, floors, idx, special, true)
@@ -223,6 +227,10 @@ func _facade(xf: Transform3D, w: float, floors: int, idx: int, special: String, 
 	if special == "trattoria":
 		wall = Mats.surface("brick_wall_001", 2.0, Color(0.95, 0.9, 0.86))
 		style = 0
+	elif not style_walls.is_empty():
+		var sw: Array = style_walls[rng.randi() % style_walls.size()]
+		wall = Mats.surface(sw[0], sw[1], sw[2])
+		style = rng.randi_range(0, 1)
 	var wall_key := "wall%d_%d" % [style, wall.get_instance_id()]
 	var trim := Mats.surface("concrete_floor_02", 1.5, Color(0.86, 0.83, 0.77), 1.0)
 	var base_stone := Mats.surface("plaster_stone_wall_01", 2.0, Color(0.85, 0.82, 0.78))
@@ -344,7 +352,7 @@ func _shopfront(xf: Transform3D, w: float, wall: Material, wall_key: String, tri
 	batch.box(wall_key, wall, xf, Vector3(w * 0.5, H0 - 0.5, T * 0.5), Vector3(w, 1.0, T), 1.0, ["pz"])
 	var sign_mat := Mats.painted(paint.darkened(0.35))
 	batch.box("sign_%d" % sign_mat.get_instance_id(), sign_mat, xf, Vector3(w * 0.5, H0 - 0.52, -0.05), Vector3(w - 1.5, 0.74, 0.1))
-	var shop_name: String = SHOP_NAMES[idx % SHOP_NAMES.size()]
+	var shop_name: String = shop_names[idx % shop_names.size()]
 	_label(xf, Vector3(w * 0.5, H0 - 0.52, -0.105), shop_name, 0.0045, Color(0.86, 0.68, 0.32))
 	var x0 := 0.6
 	var x1 := w - 0.6
@@ -386,7 +394,7 @@ func _shopfront(xf: Transform3D, w: float, wall: Material, wall_key: String, tri
 	for k in 4:
 		batch.box("goods", Mats.plain([Color(0.6, 0.2, 0.15), Color(0.8, 0.7, 0.5), Color(0.3, 0.4, 0.3), Color(0.7, 0.55, 0.3)][(idx + k) % 4], 0.7), xf, Vector3(w * 0.5, 0.95 + k * 0.5, 4.25), Vector3(w - 2.0, 0.18, 0.2))
 	# awning on most shops
-	if rng.randf() < 0.65:
+	if rng.randf() < awning_chance:
 		var ac: Array = AWNINGS[rng.randi() % AWNINGS.size()]
 		_awning(xf, x0, x1, top + 0.02, ac[0], ac[1])
 	# wall sconce over the door

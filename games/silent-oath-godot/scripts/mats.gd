@@ -211,3 +211,27 @@ static func gingham_red() -> StandardMaterial3D:
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
 	_cache["gingham_red"] = m
 	return m
+
+## Harbour water (shaders/water.gdshader) with generated noise normal maps.
+static func water() -> ShaderMaterial:
+	if _cache.has("water"):
+		return _cache["water"]
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/water.gdshader")
+	for k in [["normal_a", 0.006, 11], ["normal_b", 0.02, 29]]:
+		var t := NoiseTexture2D.new()
+		t.width = 512
+		t.height = 512
+		t.seamless = true
+		t.as_normal_map = true
+		t.bump_strength = 6.0
+		var n := FastNoiseLite.new()
+		n.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+		n.frequency = k[1]
+		n.fractal_octaves = 3
+		n.seed = k[2]
+		t.noise = n
+		m.set_shader_parameter(k[0], t)
+	_cache["water"] = m
+	wet_materials.append(m)
+	return m

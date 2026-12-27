@@ -24,6 +24,10 @@ Poly Haven (https://polyhaven.com) scanned PBR sets, CC0 1.0. Diffuse, OpenGL no
 | tex/concrete_floor_02/ (1k) | https://polyhaven.com/a/concrete_floor_02 | CC0 1.0 |
 | tex/roof_3/ (1k) | https://polyhaven.com/a/roof_3 | CC0 1.0 |
 | tex/worn_plaster_wall/ (1k) | https://polyhaven.com/a/worn_plaster_wall | CC0 1.0 |
+| tex/factory_brick/ (1k) — Garment Mile lofts | https://polyhaven.com/a/factory_brick | CC0 1.0 |
+| tex/dark_brick_wall/ (1k) — Garment Mile lofts | https://polyhaven.com/a/dark_brick_wall | CC0 1.0 |
+| tex/corrugated_iron/ (1k) — Pier Row sheds | https://polyhaven.com/a/corrugated_iron | CC0 1.0 |
+| tex/weathered_planks/ (1k) — pier decks | https://polyhaven.com/a/weathered_planks | CC0 1.0 |
 
 ## Scanned props (assets/models/)
 
@@ -54,18 +58,20 @@ Poly Haven models, CC0 1.0, 1K glTF.
 | models/modular_fire_escape/ | https://polyhaven.com/a/modular_fire_escape | CC0 1.0 |
 | models/planter_box_01/ | https://polyhaven.com/a/planter_box_01 | CC0 1.0 |
 | models/industrial_wall_lamp/ | https://polyhaven.com/a/industrial_wall_lamp | CC0 1.0 |
-| models/brass_candleholders/ | https://polyhaven.com/a/brass_candleholders | CC0 1.0 |
 | models/wooden_display_shelves_01/ | https://polyhaven.com/a/wooden_display_shelves_01 | CC0 1.0 |
 | models/outdoor_table_chair_set_01/ | https://polyhaven.com/a/outdoor_table_chair_set_01 | CC0 1.0 |
-| models/Lantern_01/ | https://polyhaven.com/a/Lantern_01 | CC0 1.0 |
+| models/barrel_03/ | https://polyhaven.com/a/barrel_03 | CC0 1.0 |
+| models/wooden_crate_02/ | https://polyhaven.com/a/wooden_crate_02 | CC0 1.0 |
+| models/old_tyre/ | https://polyhaven.com/a/old_tyre | CC0 1.0 |
+| models/cardboard_box_01/ | https://polyhaven.com/a/cardboard_box_01 | CC0 1.0 |
+| models/trashbag/ | https://polyhaven.com/a/trashbag | CC0 1.0 |
+| models/modular_electricity_poles/ | https://polyhaven.com/a/modular_electricity_poles | CC0 1.0 |
 
 ## Sky (assets/hdri/)
 
 | Asset | Source | Licence |
 |---|---|---|
 | hdri/kloppenheim_02_puresky_2k.hdr (night sky) | https://polyhaven.com/a/kloppenheim_02_puresky | CC0 1.0 |
-| hdri/aristea_wreck_puresky_2k.hdr | https://polyhaven.com/a/aristea_wreck_puresky | CC0 1.0 |
-| hdri/belfast_sunset_puresky_2k.hdr | https://polyhaven.com/a/belfast_sunset_puresky | CC0 1.0 |
 
 ## Vehicles (assets/cars/)
 
@@ -76,6 +82,12 @@ Grab3D (https://grab3d.com), CC0 1.0 (LICENSE.txt with every download, e.g. http
 | cars/1950s-sedan.glb | Albrecht Regent | https://grab3d.com/models/vehicles/1950s-sedan/ | CC0 1.0 |
 | cars/classic-car.glb | Fenwick Belle | https://grab3d.com/models/vehicles/classic-car/ | CC0 1.0 |
 | cars/1950s-pickup-truck.glb | Vanterpool Hauler | https://grab3d.com/models/vehicles/1950s-pickup-truck/ | CC0 1.0 |
+| cars/1950s-station-wagon.glb | traffic | https://grab3d.com/models/vehicles/1950s-station-wagon/ | CC0 1.0 |
+| cars/1950s-roadster.glb | traffic, the race | https://grab3d.com/models/vehicles/1950s-roadster/ | CC0 1.0 |
+| cars/delivery-truck.glb | traffic | https://grab3d.com/models/vehicles/delivery-truck/ | CC0 1.0 |
+| cars/limousine.glb | story | https://grab3d.com/models/vehicles/limousine/ | CC0 1.0 |
+| cars/armored-truck.glb | the payroll truck | https://grab3d.com/models/vehicles/armored-truck/ | CC0 1.0 |
+| data/cars.json | wheel sizes per model (from the browser build's meta.json) | original |
 
 ## People (assets/people/)
 
@@ -86,7 +98,15 @@ Microsoft Rocketbox Avatar Library (https://github.com/microsoft/Microsoft-Rocke
 | people/Business_Male_01 | Renzo Valli | MIT (Microsoft Rocketbox) |
 | people/Male_Adult_02 | Gino, bar regular | MIT (Microsoft Rocketbox) |
 | people/Business_Male_02 | Marco (trattoria owner), locals | MIT (Microsoft Rocketbox) |
-| people/Female_Adult_04, people/Business_Female_01 | locals | MIT (Microsoft Rocketbox) |
+| people/Female_Adult_04, people/Business_Female_01 | locals, diners | MIT (Microsoft Rocketbox) |
+| people/Police_Male_03 | Porto Vero patrolmen | MIT (Microsoft Rocketbox) |
+| people/Business_Female_03 | Rosa | MIT (Microsoft Rocketbox) |
+| people/Business_Male_03 | Fausto | MIT (Microsoft Rocketbox) |
+| people/Male_Adult_03 | Don Aurelio, the bookkeeper | MIT (Microsoft Rocketbox) |
+| people/Business_Male_05 | Teddy Silk | MIT (Microsoft Rocketbox) |
+| people/Male_Adult_14 | Tavi | MIT (Microsoft Rocketbox) |
+| people/Business_Male_04 | Nino | MIT (Microsoft Rocketbox) |
+| people/Delivery_Male_01 | dock workers, drivers | MIT (Microsoft Rocketbox) |
 | people/anims_m.json, anims_f.json | walk, run, idle, talk, listen, look clips | MIT (Microsoft Rocketbox) |
 
 ## Fonts (assets/fonts/)

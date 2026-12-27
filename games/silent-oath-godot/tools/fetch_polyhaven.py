@@ -8,13 +8,15 @@ TEX = {  # id: resolution
   'red_brick_plaster_patch_02': '1k', 'plastered_wall_04': '1k', 'plaster_stone_wall_01': '1k',
   'stone_wall': '1k', 'painted_metal_shutter': '1k', 'terracotta_floor_tiles': '1k', 'old_wood_floor': '1k',
   'gingham_check': '1k', 'wood_planks': '1k', 'concrete_floor_02': '1k', 'roof_3': '1k', 'worn_plaster_wall': '1k',
+  'factory_brick': '1k', 'dark_brick_wall': '1k', 'corrugated_iron': '1k', 'weathered_planks': '1k',
 }
 MODELS = ['street_lamp_01', 'street_lamp_02', 'fire_hydrant', 'metal_trash_can', 'wooden_crate_01', 'wooden_barrels_01',
   'painted_wooden_bench', 'water_manhole_cover', 'round_wooden_table_01', 'dining_chair_02', 'wine_bottles_01', 'wine_barrel_01',
   'CashRegister_01', 'hanging_industrial_lamp', 'standing_chalkboard_01', 'potted_plant_02', 'wall_clock', 'fancy_picture_frame_01',
-  'bar_chair_round_01', 'ceiling_fan', 'modular_fire_escape', 'planter_box_01', 'industrial_wall_lamp', 'brass_candleholders',
-  'wooden_display_shelves_01', 'outdoor_table_chair_set_01', 'Lantern_01']
-HDRI = {'aristea_wreck_puresky': '2k', 'belfast_sunset_puresky': '2k', 'kloppenheim_02_puresky': '2k'}
+  'bar_chair_round_01', 'ceiling_fan', 'modular_fire_escape', 'planter_box_01', 'industrial_wall_lamp', 
+  'wooden_display_shelves_01', 'outdoor_table_chair_set_01',
+  'barrel_03', 'wooden_crate_02', 'old_tyre', 'cardboard_box_01', 'trashbag', 'modular_electricity_poles']
+HDRI = {'kloppenheim_02_puresky': '2k'}
 
 def get(url, path):
     if os.path.exists(path) and os.path.getsize(path) > 0: return
@@ -30,7 +32,7 @@ def files(i):
 jobs = []
 for i, res in TEX.items():
     f = files(i)
-    for key, name in (('Diffuse', 'diff'), ('nor_gl', 'nor'), ('arm', 'arm'), ('Rough', 'rough'), ('AO', 'ao')):
+    for key, name in (('Diffuse', 'diff'), ('nor_gl', 'nor'), ('arm', 'arm'),):
         if key in f and res in f[key]:
             jobs.append((f[key][res]['jpg']['url'], f'{ROOT}/tex/{i}/{i}_{name}.jpg'))
     if 'arm' in f: pass
