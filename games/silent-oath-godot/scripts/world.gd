@@ -785,6 +785,9 @@ func _enter_car(c: Car) -> void:
 	player.visible = false
 	player.collision_layer = 0
 	player.collision_mask = 0
+	# the chase camera's spring arm starts inside the car body (focus 1.2 m up): ignore the car itself,
+	# otherwise the arm collapses to zero and the camera sits inside the car
+	player.arm.add_excluded_object(c.get_rid())
 	c.set_rider(true)
 	c.start_engine()
 	if hour < 6.5 or hour > 18.8:
@@ -793,6 +796,7 @@ func _enter_car(c: Car) -> void:
 func _exit_car() -> void:
 	var c: Car = player.vehicle
 	c.driver = null
+	player.arm.remove_excluded_object(c.get_rid())
 	c.set_rider(false)
 	c.stop_engine()
 	player.vehicle = null
