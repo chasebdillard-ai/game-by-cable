@@ -186,6 +186,7 @@ func place_model(name: String, xf: Transform3D, _scale := 1.0) -> Node3D:
 	var n: Node3D = ps.instantiate()
 	n.transform = xf
 	add_child(n)
+	Mats.fix_tangents(n)
 	for mi in n.find_children("*", "MeshInstance3D", true, false):
 		(mi as MeshInstance3D).gi_mode = GeometryInstance3D.GI_MODE_STATIC
 	return n
@@ -226,11 +227,11 @@ func _environment() -> void:
 	env.fog_aerial_perspective = 0.6
 	env.fog_sky_affect = 0.25
 	env.volumetric_fog_density = 0.012
-	env.volumetric_fog_albedo = Color(0.82, 0.82, 0.86)
+	env.volumetric_fog_albedo = Color(0.7, 0.71, 0.74)
 	env.volumetric_fog_length = 90.0
 	env.volumetric_fog_detail_spread = 2.0
-	env.volumetric_fog_gi_inject = 0.6
-	env.volumetric_fog_ambient_inject = 0.12
+	env.volumetric_fog_gi_inject = 0.3
+	env.volumetric_fog_ambient_inject = 0.06
 	env.volumetric_fog_sky_affect = 0.35
 	env.volumetric_fog_anisotropy = 0.45
 	env.ssr_max_steps = 64
@@ -325,9 +326,11 @@ func _update_sky(dt: float) -> void:
 	env.background_energy_multiplier = lerpf(1.0, 0.7, maxf(rain, cloud * 0.6))
 	env.adjustment_saturation = 0.94 - cloud * 0.12 - fog * 0.1
 	env.fog_light_color = Color(0.55, 0.6, 0.7).lerp(Color(0.85, 0.62, 0.45), (1.0 - warm) * day).lerp(Color(0.62, 0.64, 0.66), fog * day).lerp(Color(0.05, 0.06, 0.09), 1.0 - day)
-	env.fog_density = 0.003 + rain * 0.006 + (1.0 - day) * 0.002 + fog * 0.028
-	env.fog_sky_affect = 0.25 + fog * 0.7
-	env.volumetric_fog_density = 0.008 + rain * 0.014 + (1.0 - day) * 0.012 + fog * 0.05
+	# Rain/storm keep the street readable to the far end of the block (~120 m); only the "fog" weather
+	# state really closes in. (Before: rain alone gave exp fog 0.016 + volumetric 0.035, a white wall at 40 m.)
+	env.fog_density = 0.0012 + rain * 0.0022 + (1.0 - day) * 0.001 + fog * 0.018
+	env.fog_sky_affect = 0.2 + fog * 0.6
+	env.volumetric_fog_density = 0.003 + rain * 0.005 + (1.0 - day) * 0.006 + fog * 0.03
 	# street lamps, lit windows, shop interiors
 	var night := 1.0 - smoothstep(-0.02, 0.16, el)
 	var dim := maxf(night, clampf((cloud - 0.6) * 0.8 + fog * 0.5, 0.0, 0.6) * (1.0 - night))
@@ -860,7 +863,8 @@ const SHOTS := {
 	"int_trattoria": [Vector3(5.2, 1.72, -9.9), Vector3(-3.5, 1.05, -18.0), Vector3(1.0, 0.17, -12.5), PI * 1.1],
 	"wet_street": [Vector3(22.0, 1.55, 2.8), Vector3(-25.0, 3.2, -3.5), Vector3(18.6, 0.02, 1.4), -PI * 0.55],
 	"night_street": [Vector3(-14.0, 1.7, 3.6), Vector3(25.0, 3.0, -3.0), Vector3(-9.0, 0.02, 2.5), PI * 0.5],
-	"car": [Vector3(-9.0, 1.4, -1.5), Vector3(-14.0, 0.9, -3.8), Vector3(-10.5, 0.16, -6.4), PI * 0.6],
+	# 3/4 front of Gino's sedan with the low late-afternoon sun (from the west) behind the camera
+	"car": [Vector3(-18.2, 1.2, -0.4), Vector3(-12.4, 0.7, -3.5), Vector3(-9.6, 0.16, -6.5), -PI * 0.35],
 	"people": [Vector3(-14.0, 1.65, -5.2), Vector3(-30.0, 1.3, -7.0), Vector3(-15.2, 0.16, -7.4), PI * 0.4],
 	"renzo": [Vector3(3.6, 1.55, -4.9), Vector3(3.5, 1.05, -6.6), Vector3(3.5, 0.16, -6.6), 0.35],
 	"overview": [Vector3(30.0, 14.0, 18.0), Vector3(0.0, 2.0, -6.0), Vector3(3.5, 0.16, -6.6), PI],
@@ -916,9 +920,20 @@ func _setup_shot() -> void:
 	if _shot["shot"] == "g2_police":
 		_stage_police()
 	if _shot["shot"] == "car":
+		var spot := Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(-12.0, 0.2, -3.6))
+		var sedan: Car = null
 		for c in cars:
-			if (c as Car).model_name == "1950s-sedan":
-				(c as Car).set_lights(true)
+			if (c as Car).model_name == "1950s-sedan" and (c as Car).has_meta("owned"):
+				sedan = c
+		for c in cars.duplicate():
+			if c != sedan and (c as Node3D).global_position.distance_to(spot.origin) < 5.5:
+				cars.erase(c)
+				(c as Node).queue_free()
+		if sedan:
+			sedan.global_transform = spot
+			sedan.linear_velocity = Vector3.ZERO
+			sedan.angular_velocity = Vector3.ZERO
+			sedan.set_lights(true)
 
 func _stage_traffic() -> void:
 	# cars queued on Via Sant'Anna (red) while Via Lucella has green

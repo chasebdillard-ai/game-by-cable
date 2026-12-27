@@ -1821,7 +1821,7 @@ func _rooftops(shop: String) -> Dictionary:
 			_geo_box(g, post, I, Vector3(sx, y + 1.25, zc + sz * 1.45), Vector3(0.08, 2.5, 0.08), false)
 		sx += 3.0
 	# washing: sheets along the rails, and sheets across the walk every 6 m that swing aside
-	var cloth := [Mats.plain(Color(0.94, 0.93, 0.9), 0.95, 0.0, "sheet_w"), Mats.plain(Color(0.86, 0.88, 0.92), 0.95, 0.0, "sheet_b"), Mats.plain(Color(0.92, 0.86, 0.8), 0.95, 0.0, "sheet_c")]
+	var cloth := [Mats.linen(Color(0.94, 0.93, 0.9)), Mats.linen(Color(0.86, 0.88, 0.92)), Mats.linen(Color(0.92, 0.86, 0.8))]
 	var sheets: Array = []
 	var cxp := x0 + 5.0
 	var k := 0

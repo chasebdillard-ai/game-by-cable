@@ -79,7 +79,8 @@ func commit(parent: Node3D, name_prefix := "batch", shadows := true) -> Array:
 		mi.name = "%s_%s" % [name_prefix, key]
 		mi.mesh = mesh
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadows else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		mi.gi_mode = GeometryInstance3D.GI_MODE_STATIC
+		# thin cloth/rope: keep it out of the SDFGI bake (it self-occludes there and turns black)
+		mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED if (key.begins_with("linen") or key.begins_with("rope")) else GeometryInstance3D.GI_MODE_STATIC
 		parent.add_child(mi)
 		out.append(mi)
 	_tools.clear()

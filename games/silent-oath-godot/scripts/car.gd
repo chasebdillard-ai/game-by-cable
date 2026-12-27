@@ -124,6 +124,7 @@ static func wheel_r(model: String, w: String) -> float:
 static func dress_model(inst: Node3D, tint, model := "") -> Dictionary:
 	var wheels := {}
 	var meta: Dictionary = Car.meta(model)
+	Mats.fix_tangents(inst)
 	for mi in inst.find_children("*", "MeshInstance3D", true, false):
 		var n := String(mi.name)
 		(mi as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON

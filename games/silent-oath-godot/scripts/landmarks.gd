@@ -252,7 +252,7 @@ static func laundry(st: Street, a: Vector3, b: Vector3, seed_i: int) -> void:
 		var mid := (prev + q) * 0.5
 		var seg := q - prev
 		var bas := Basis.looking_at(seg.normalized(), Vector3.UP) if seg.length() > 0.001 else Basis.IDENTITY
-		st.batch.box(_k(rope), rope, Transform3D(bas, mid), Vector3.ZERO, Vector3(0.015, 0.015, seg.length()))
+		st.batch.box("rope_%d" % rope.get_instance_id(), rope, Transform3D(bas, mid), Vector3.ZERO, Vector3(0.015, 0.015, seg.length()))
 		prev = q
 	var cols := [Color(0.95, 0.94, 0.9), Color(0.85, 0.88, 0.95), Color(0.9, 0.86, 0.7), Color(0.7, 0.2, 0.18), Color(0.95, 0.95, 0.95), Color(0.55, 0.65, 0.8), Color(0.92, 0.84, 0.86)]
 	var x := 0.6
@@ -261,8 +261,7 @@ static func laundry(st: Street, a: Vector3, b: Vector3, seed_i: int) -> void:
 		var q := a + d * t + Vector3(0, -sin(t * PI) * L * 0.035, 0)
 		var wdt := r.randf_range(0.45, 1.3)
 		var h := r.randf_range(0.5, 1.2) if wdt > 0.9 else r.randf_range(0.5, 0.75)
-		var cl := Mats.plain(cols[r.randi() % cols.size()], 0.95, 0.0, "linen")
-		cl.cull_mode = BaseMaterial3D.CULL_DISABLED
+		var cl := Mats.linen(cols[r.randi() % cols.size()])
 		var side := d.normalized()
 		var fwd := side.cross(Vector3.UP).normalized()
 		var bas := Basis(side, Vector3.UP, fwd)

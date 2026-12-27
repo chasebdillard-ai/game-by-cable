@@ -239,3 +239,58 @@ static func water() -> ShaderMaterial:
 	_cache["water"] = m
 	wet_materials.append(m)
 	return m
+
+## The Mint CC0 GLBs (cars, most props) ship POSITION + TEXCOORD_0 only: no normals, no tangents. Godot
+## imports them without tangents, so their normal maps shade from garbage tangent frames (car bodies came
+## out black with floating white whitewall discs). Rebuild each such mesh once with normals + tangents.
+static var _tan_meshes := {}
+static func fix_tangents(root: Node) -> void:
+	for mi in root.find_children("*", "MeshInstance3D", true, false):
+		var m: Mesh = (mi as MeshInstance3D).mesh
+		if not (m is ArrayMesh) or (mi as MeshInstance3D).skin != null:
+			continue
+		var id := m.get_instance_id()
+		if not _tan_meshes.has(id):
+			_tan_meshes[id] = _with_tangents(m as ArrayMesh)
+		(mi as MeshInstance3D).mesh = _tan_meshes[id]
+
+static func _with_tangents(m: ArrayMesh) -> ArrayMesh:
+	var need := false
+	for s in m.get_surface_count():
+		var f := m.surface_get_format(s)
+		if (f & Mesh.ARRAY_FORMAT_TEX_UV) and not (f & Mesh.ARRAY_FORMAT_TANGENT):
+			need = true
+	if not need or m.get_blend_shape_count() > 0:
+		return m
+	var out := ArrayMesh.new()
+	for s in m.get_surface_count():
+		var f := m.surface_get_format(s)
+		var st := SurfaceTool.new()
+		st.create_from(m, s)
+		if not (f & Mesh.ARRAY_FORMAT_NORMAL):
+			st.generate_normals()
+		if f & Mesh.ARRAY_FORMAT_TEX_UV:
+			st.generate_tangents()
+		st.commit(out)
+		var i := out.get_surface_count() - 1
+		out.surface_set_material(i, m.surface_get_material(s))
+		out.surface_set_name(i, m.surface_get_name(s))
+	out.resource_name = m.resource_name
+	return out
+
+## Washing on the lines: thin double-sided cloth that lets the light through (backlight), with a woven
+## normal so sheets read as fabric. Batched with GI off (see MeshBatch.commit): as SDFGI occluders the
+## paper-thin quads shadowed themselves and read as dark squares against the sky.
+static func linen(c: Color) -> StandardMaterial3D:
+	var key := "linen_%s" % c.to_html()
+	if _cache.has(key):
+		return _cache[key]
+	var m := StandardMaterial3D.new()
+	m.albedo_color = c
+	m.roughness = 0.92
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	if not OS.has_feature("mobile"):
+		m.backlight_enabled = true
+		m.backlight = Color(c.r * 0.55, c.g * 0.55, c.b * 0.5)
+	_cache[key] = m
+	return m
