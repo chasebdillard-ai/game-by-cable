@@ -941,6 +941,19 @@ const SHOTS := {
 	"g2_rain_night": [Vector3(30.0, 1.7, 89.0), Vector3(120.0, 2.5, 78.0), Vector3(36.0, 0.16, 88.5), PI * 0.5],
 }
 
+## City expansion screenshots: [camera, look-at, player position, fov]; render with the tod in the comment
+## (sun behind the camera). CI: label:g6_<name>:<tod>:0:30
+const CITY_SHOTS := {
+	"g6_corso": [Vector3(30.0, 7.5, -236.0), Vector3(240.0, 12.0, -244.0), Vector3(36.0, 0.0, -229.0), 64.0],        # tod 15.5
+	"g6_duomo": [Vector3(-196.0, 2.6, 3.5), Vector3(-214.0, 20.0, -45.0), Vector3(-200.0, 0.0, 6.0), 70.0],          # tod 12.5
+	"g6_monte": [Vector3(-828.0, 4.0, 40.0), Vector3(-150.0, -10.0, -170.0), Vector3(-832.0, 0.0, 34.0), 60.0],      # tod 16.0 (y = hill + 4)
+	"g6_docks": [Vector3(320.0, 6.0, 100.0), Vector3(420.0, 2.0, -10.0), Vector3(316.0, 0.15, 97.0), 66.0],          # tod 14.5
+	"g6_stadium": [Vector3(612.0, 5.0, -70.0), Vector3(540.0, 10.0, -170.0), Vector3(614.0, 0.0, -74.0), 66.0],      # tod 9.5
+	"g6_lido": [Vector3(772.0, 7.0, 215.0), Vector3(760.0, 6.0, 40.0), Vector3(775.0, 1.5, 200.0), 66.0],             # tod 12.5
+	"g6_borgo": [Vector3(205.0, 7.0, -378.0), Vector3(120.0, 0.0, -470.0), Vector3(212.0, 0.0, -380.0), 64.0],        # tod 9.5
+	"g6_aerial": [Vector3(260.0, 420.0, 520.0), Vector3(60.0, 0.0, -180.0), Vector3(-12.0, 0.0, -6.5), 58.0],         # tod 12.5
+}
+
 func _setup_shot() -> void:
 	if String(_shot["shot"]).begins_with("t_"):
 		# trailer shots (scripts/trailer.gd), recorded with Movie Maker (--write-movie)
@@ -951,7 +964,7 @@ func _setup_shot() -> void:
 		tr.setup(self, String(_shot["shot"]), _shot)
 		_shot_frames = int(_shot.get("frames", "150"))
 		return
-	if String(_shot["shot"]).begins_with("g3_") or String(_shot["shot"]).begins_with("g4_") or String(_shot["shot"]).begins_with("g5_"):
+	if String(_shot["shot"]).begins_with("g3_") or String(_shot["shot"]).begins_with("g4_") or String(_shot["shot"]).begins_with("g5_") or String(_shot["shot"]).begins_with("g6_"):
 		_stage_g3(String(_shot["shot"]))
 		_shot_frames = int(_shot.get("frames", "40"))
 		return
@@ -1358,6 +1371,35 @@ func _stage_v1(n: String) -> void:
 		player.snap_camera()
 		ui.hud.visible = true
 		ui.objective("Drive to Halo Gasoline on Via del Porto")
+	elif n.begins_with("g6_") and CITY_SHOTS.has(n):
+		# city expansion (2026-12-27): one daytime view per district, sun behind the camera (tod per shot)
+		var cs: Array = CITY_SHOTS[n]
+		var from: Vector3 = cs[0]
+		from.y += CityPlan.height(from.x, from.z)
+		var at: Vector3 = cs[1]
+		var pp: Vector3 = cs[2]
+		player.global_position = pp + Vector3(0, CityPlan.height(pp.x, pp.z) + 0.3, 0)
+		player.set_facing(atan2(at.x - from.x, at.z - from.z))
+		missions.active = ""
+		missions._busy = false
+		_shot_cam(from, at, float(cs[3]))
+		if n == "g6_aerial":
+			(get_viewport().get_camera_3d() as Camera3D).far = 4000.0
+	elif n == "g6_map":
+		# the whole expanded city on the full-screen map, route from Via Lucella to the stadium
+		if _shot.has("no3d"):
+			get_viewport().disable_3d = true
+		player.global_position = Vector3(-12.0, 0.2, -6.5)
+		player.set_facing(PI * 0.5)
+		player.snap_camera()
+		ui.hud.visible = true
+		gps.toggle_waypoint(Vector3(545, 0, -236), "Stadio Vittoria")
+		ui.open_map()
+		var vs := get_viewport().get_visible_rect().size
+		ui.map_screen.zoom = minf(vs.x / 2050.0, vs.y / 1120.0)
+		ui.map_screen.center = Vector2(40, -150)
+		ui.map_screen._flash("Route set: Stadio Vittoria")
+		process_mode = Node.PROCESS_MODE_ALWAYS
 	elif n == "g5_map":
 		# full-screen map with a route set to Halo Gasoline from Via Lucella (the map covers the 3D view;
 		# --no3d skips drawing the city behind it, which the sandbox's software renderer cannot afford)
@@ -1685,7 +1727,7 @@ func _drivetest() -> void:
 		if dn < seg and dn < di + 2.0:
 			i += 1
 	var legs: Array = _dt["legs"]
-	while int(_dt["leg"]) < legs.size() and i >= int(legs[int(_dt["leg"])]):
+	while int(_dt["leg"]) < legs.size() and i > int(legs[int(_dt["leg"])]):
 		var ln := int(_dt["leg"])
 		var nm: String = "start" if ln == 0 else "end"
 		if ln < CityPlan.get_plan().smoke_points().size():
