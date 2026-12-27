@@ -1,24 +1,13 @@
 // Spoken dialogue. Every line shown in a subtitle is also spoken:
-//  1) a pre-rendered voice file from the voice pack (play/audio/voices.json), lazy-loaded and streamed,
-//     .m4a on iOS/Safari (no Ogg Vorbis there), .ogg elsewhere;
-//  2) otherwise the browser's Web Speech API, with a distinct English voice, pitch and rate per character.
+//  a studio-voiced AAC (.m4a) file from the voice pack (audio/voices.json, ElevenLabs, Phase 13),
+//  prefetched and streamed. Browser speech is no longer used. A line only ends when its audio has
+//  actually finished (isPlaying()), so subtitles and cutscene shots never cut a voice off.
 // iOS only allows speech after a user gesture, so unlock() is called from the title screen tap.
 
 import { IS_IOS } from './render';
 
 export interface VoiceLine { id?: string; speaker?: string; character?: string; text: string; file?: string; src?: string; path?: string; ogg?: string; m4a?: string; file_ogg?: string; file_m4a?: string; duration?: number }
-type Profile = { female: boolean; pitch: number; rate: number; seed: number };
-
-const FEMALE = /^(rosa|concetta|carhop|maria|lucia|nonna|teresa|angela|carmela|sofia|signora|mrs|miss|waitress|nurse|mother|mamma|sister|girl|woman|lady|dame|vera|lena|gloria|dolores|filomena)/i;
-const PROFILES: Record<string, Partial<Profile>> = {
-  renzo: { pitch: 0.85, rate: 0.95 }, gino: { pitch: 1.0, rate: 1.05 }, rosa: { pitch: 1.1, rate: 1.0 }, narrator: { pitch: 0.7, rate: 0.88 },
-  fausto: { pitch: 0.6, rate: 0.85 }, concetta: { pitch: 1.05, rate: 0.95 }, lou: { pitch: 0.8, rate: 1.1 }, 'father amato': { pitch: 0.75, rate: 0.82 },
-  rizzo: { pitch: 0.7, rate: 0.9 }, 'sgt. halloran': { pitch: 0.65, rate: 0.95 }, moretti: { pitch: 1.0, rate: 1.15 }, 'signor greco': { pitch: 0.8, rate: 0.9 },
-  bartender: { pitch: 0.75, rate: 0.95 }, tavi: { pitch: 0.92, rate: 1.08 }, 'kid salerno': { pitch: 1.05, rate: 1.12 }, 'rocco corvo': { pitch: 0.95, rate: 1.12 },
-  'don aurelio': { pitch: 0.55, rate: 0.8 }, 'teddy silk': { pitch: 0.9, rate: 1.0 }, nino: { pitch: 0.85, rate: 1.05 }, carhop: { pitch: 1.3, rate: 1.1 }, attendant: { pitch: 0.95, rate: 1.0 }, collector: { pitch: 0.6, rate: 0.9 },
-};
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-const hash = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
 
 export class Voice {
   volume = 1;
@@ -35,16 +24,13 @@ export class Voice {
   private ampBuf: Uint8Array<ArrayBuffer> | null = null;
   private cur: HTMLAudioElement | null = null;
   private barkEl: HTMLAudioElement | null = null;
-  private voices: SpeechSynthesisVoice[] = [];
-  private useM4a = IS_IOS || (/Safari/.test(navigator.userAgent) && !/Chrome|Chromium|Android/.test(navigator.userAgent));
+  private useM4a = true || IS_IOS;
+  private pre = new Map<string, HTMLAudioElement>();
+  private curStarted = 0;
 
   constructor(base: string) {
     this.base = base;
     fetch(`${base}voices.json`).then((r) => (r.ok ? r.json() : null)).then((j) => this.loadManifest(j)).catch(() => {});
-    if ('speechSynthesis' in window) {
-      const load = () => { this.voices = speechSynthesis.getVoices().filter((v) => /^en/i.test(v.lang)); };
-      load(); speechSynthesis.addEventListener?.('voiceschanged', load);
-    }
   }
   getAllLines(): VoiceLine[] { return this.allLines; }
   loadManifest(j: any) {
@@ -78,18 +64,16 @@ export class Voice {
   /** Must run inside a user gesture (title tap) for iOS. */
   unlock() {
     if (this.unlocked) return; this.unlocked = true;
-    try { if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } } catch { /* */ }
     try { const a = new window.Audio(); a.muted = true; a.play().catch(() => {}); } catch { /* */ }
   }
 
   stop() {
     if (this.cur) { this.cur.pause(); this.cur = null; }
-    try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch { /* */ }
-    this.onSpeaking(false);
+        this.onSpeaking(false);
   }
 
   private fileFor(l: VoiceLine) {
-    const f = this.useM4a ? (l.file_m4a || l.m4a || (l.file || l.src || l.path || '').replace(/\.ogg$/i, '.m4a')) : (l.file_ogg || l.ogg || l.file || l.src || l.path || '');
+    const f = this.useM4a ? (l.file_m4a || l.m4a || l.file || l.src || l.path || l.file_ogg || l.ogg || '') : (l.file_ogg || l.ogg || l.file || l.src || l.path || '');
     return f ? (/^(https?:)?\//.test(f) ? f : this.base + f) : '';
   }
   has(who: string, text: string) { return this.lines.has(norm(who) + '|' + norm(text)) || this.lines.has('|' + norm(text)); }
@@ -98,17 +82,33 @@ export class Voice {
   speak(who: string, text: string): number {
     if (!this.unlocked || this.volume <= 0) return 0;
     this.stop();
-    const l = this.lines.get(norm(who) + '|' + norm(text)) || this.lines.get('|' + norm(text));
+    const l = this.lookup(who, text);
     const url = l ? this.fileFor(l) : '';
-    if (url) {
-      const a = new window.Audio(url); a.preload = 'auto'; (a as any).playsInline = true;
-      if (this.ctx && this.out) { try { const src = this.ctx.createMediaElementSource(a); src.connect(this.out); } catch { a.volume = this.volume; } } else a.volume = this.volume;
-      a.onended = () => { if (this.cur === a) { this.cur = null; this.onSpeaking(false); } };
-      this.cur = a; this.onSpeaking(true);
-      a.play().catch(() => { if (this.cur === a) { this.cur = null; this.webSpeech(who, text); } });
-      return l!.duration || text.length * 0.065 + 0.4;
-    }
-    return this.webSpeech(who, text);
+    if (!url) return 0;
+    const a = this.pre.get(url) || new window.Audio(url);
+    this.pre.delete(url);
+    a.preload = 'auto'; (a as any).playsInline = true;
+    if (this.ctx && this.out) { try { const src = this.ctx.createMediaElementSource(a); src.connect(this.out); } catch { a.volume = this.volume; } } else a.volume = this.volume;
+    const done = () => { if (this.cur === a) { this.cur = null; this.onSpeaking(false); } };
+    a.onended = done; a.onerror = done;
+    this.cur = a; this.curStarted = performance.now(); this.onSpeaking(true);
+    a.play().catch(() => done());
+    return l!.duration || text.length * 0.065 + 0.4;
+  }
+  private lookup(who: string, text: string) { return this.lines.get(norm(who) + '|' + norm(text)) || this.lines.get('|' + norm(text)); }
+  /** Warm the next line's file so it starts instantly when its subtitle appears. */
+  prefetch(who: string, text: string) {
+    const l = this.lookup(who, text); const url = l ? this.fileFor(l) : '';
+    if (!url || this.pre.has(url)) return;
+    if (this.pre.size > 24) { const k = this.pre.keys().next().value; if (k) this.pre.delete(k); }
+    const a = new window.Audio(); a.preload = 'auto'; a.src = url; try { a.load(); } catch { /* */ }
+    this.pre.set(url, a);
+  }
+  /** True while a story line is still audible (or still buffering, up to a safety cap). */
+  isPlaying(): boolean {
+    const a = this.cur; if (!a) return false;
+    if (a.ended || a.error) return false;
+    return performance.now() - this.curStarted < 30000;
   }
 
   /** Play an ambient pedestrian bark on its own channel without stopping story dialogue. */
@@ -127,23 +127,4 @@ export class Voice {
     return l.duration || Math.max(1.2, l.text.length * 0.058 + 0.25);
   }
 
-  private profile(who: string): Profile {
-    const k = norm(who); const p = PROFILES[k] || {};
-    const seed = hash(k || 'x');
-    return { female: FEMALE.test(k), pitch: p.pitch ?? 0.8 + (seed % 40) / 100, rate: p.rate ?? 0.92 + ((seed >> 8) % 20) / 100, seed };
-  }
-  private webSpeech(who: string, text: string): number {
-    if (!('speechSynthesis' in window)) return 0;
-    const p = this.profile(who);
-    const u = new SpeechSynthesisUtterance(text.replace(/—/g, ', '));
-    const fem = this.voices.filter((v) => /female|samantha|victoria|karen|moira|tessa|fiona|zira|susan|serena|allison|ava|kate|hazel|libby|sonia|aria|jenny/i.test(v.name));
-    const male = this.voices.filter((v) => !fem.includes(v));
-    const pool = p.female ? (fem.length ? fem : this.voices) : (male.length ? male : this.voices);
-    if (pool.length) { u.voice = pool[p.seed % pool.length]; u.lang = u.voice.lang; } else u.lang = 'en-US';
-    u.pitch = p.pitch; u.rate = p.rate; u.volume = Math.min(1, this.volume);
-    u.onend = () => this.onSpeaking(false); u.onerror = () => this.onSpeaking(false);
-    this.onSpeaking(true);
-    try { speechSynthesis.speak(u); } catch { this.onSpeaking(false); return 0; }
-    return text.length * 0.07 / p.rate + 0.4;
-  }
 }

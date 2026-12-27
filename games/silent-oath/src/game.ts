@@ -265,6 +265,8 @@ export class Game {
     };
     this.voice.onSpeaking = (on) => this.audio.setDucked(on);
     this.hud.onLine = (who, text) => this.voice.speak(who, text);
+    this.hud.onQueue = (who, text) => this.voice.prefetch(who, text);
+    this.hud.speaking = () => this.voice.isPlaying();
     this.hud.onClear = () => this.voice.stop();
     this.input.onPauseRequest = () => { if (this.state === 'playing') this.pause(); };
     // warm-up compile so TSL shaders are ready before the player arrives

@@ -86,7 +86,7 @@ export class HUD {
     }
     if (this.obj.textContent !== d.objective) this.obj.textContent = d.objective;
     if (this.toastT > 0) { this.toastT -= dt; if (this.toastT <= 0) this.toast.style.opacity = '0'; }
-    if (this.dialogT > 0) { this.dialogT -= dt; if (this.dialogT <= 0) this.nextDialog(); }
+    if (this.dialogT > 0) { this.dialogT -= dt; if (this.dialogT <= 0 && this.speaking() && this.dialogT > -20) this.dialogT = 0.05; else if (this.dialogT <= 0) this.nextDialog(); }
     if (this.flashV > 0) { this.flashV = Math.max(0, this.flashV - dt * 4); this.flash.style.opacity = String(this.flashV * 0.6); }
     this.drawMini(d.px, d.pz, d.heading, d.blips);
   }
@@ -297,9 +297,12 @@ export class HUD {
     this.prompt.innerHTML = m ? `<kbd>${esc(m[1])}</kbd><span>${esc(m[2])}</span>` : esc(t);
   }
   showToast(t: string, secs = 2.5) { this.toast.textContent = t; this.toast.style.opacity = '1'; this.toastT = secs; }
-  say(who: string, text: string, secs?: number) { this.dialogQueue.push({ who, text, t: secs ?? Math.max(2.5, text.length * 0.06) }); if (this.dialogT <= 0) this.nextDialog(); }
+  say(who: string, text: string, secs?: number) { this.dialogQueue.push({ who, text, t: secs ?? Math.max(2.5, text.length * 0.06) }); this.onQueue(who, text); if (this.dialogT <= 0) this.nextDialog(); }
   /** Voice hook: called as each line appears; returns its spoken length so the subtitle stays up for it. */
   onLine: (who: string, text: string) => number = () => 0;
+  /** Voice hooks: prefetch a queued line; report whether the current line is still being spoken. */
+  onQueue: (who: string, text: string) => void = () => {};
+  speaking: () => boolean = () => false;
   onClear: () => void = () => {};
   clearDialog() { this.dialogQueue = []; this.dialogT = 0; this.dialog.classList.add('hidden'); this.onClear(); }
   showCutsceneLine(who: string, text: string): number {

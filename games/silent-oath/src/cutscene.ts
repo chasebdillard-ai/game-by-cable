@@ -124,6 +124,7 @@ export class CutsceneDirector {
   get active() { return this.cur !== null; }
 
   play(def: CutsceneDef) {
+    for (const sh of def.shots) if (sh.line) this.g.voice.prefetch(sh.line.who, sh.line.text);
     if (this.cur) this.finish(true);
     this.cur = def;
     this.shotIdx = -1;
@@ -284,6 +285,8 @@ export class CutsceneDirector {
     }
 
     if (this.shotT >= this.shotDur) {
+      // never cut a voice line mid-sentence: hold the shot until its audio has finished
+      if (shot.line && this.g.voice.isPlaying() && this.shotT < this.shotDur + 6) return;
       this.advanceShot();
     }
   }

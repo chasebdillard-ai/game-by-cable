@@ -193,7 +193,7 @@ function dealerMenu(g: Game, name: string) {
     { label: 'Haggle on a car…', act: () => g.openShop('Haggle', 'Pick a car. Moretti will meet you somewhere — or show you the door.', stock.map((t) => ({ label: `${SPECS[t].name}: offer 10% under $${price(t)}`, disabled: (g.haggleTries[t] ?? 0) >= 2, act: () => {
       const tries = (g.haggleTries[t] = (g.haggleTries[t] ?? 0) + 1);
       const ok = Math.random() < (tries === 1 ? 0.6 : 0.35);
-      if (ok) { hag[t] = (hag[t] ?? 1) * 0.9; g.hud.say('Moretti', `You're killing me. Fine — $${price(t)}, and you never heard it from me.`); }
+      if (ok) { hag[t] = (hag[t] ?? 1) * 0.9; g.hud.say('Moretti', "You're killing me. Fine — ten percent off, and you never heard it from me."); g.hud.showToast(`${SPECS[t].name} now $${price(t)}`, 3); }
       else g.hud.say('Moretti', tries >= 2 ? 'That\'s my final price. Take it or walk.' : 'Ha! My kids gotta eat too. Try again.');
       dealerMenu(g, name);
     } }))) },
