@@ -66,6 +66,8 @@ function tune(mat: THREE.Material, key: string) {
   const m = mat as THREE.MeshStandardMaterial;
   if (!('roughness' in m)) return;
   m.envMapIntensity = 0.7;
+  // the velvet club chairs scan very dark; under warm low-key venue light they read as black blobs
+  if (/GreenChair|ArmChair/.test(key)) { m.color.setRGB(2.3, 2.15, 2.0); m.envMapIntensity = 1.0; m.roughness = Math.min(m.roughness, 0.8); }
   if (FOLIAGE.test(key) || m.alphaTest > 0 || m.transparent) {
     if (FOLIAGE.test(key)) { m.alphaTest = 0.45; m.transparent = false; m.side = THREE.DoubleSide; }
   }
