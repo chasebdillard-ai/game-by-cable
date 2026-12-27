@@ -191,6 +191,32 @@ Microsoft Rocketbox Avatar Library (https://github.com/microsoft/Microsoft-Rocke
 
 43 more lines for missions 20-22 (G4, 2026-12-27, files g4_m2x_*.ogg) generated the same way (ElevenLabs eleven_multilingual_v2, owner's commercial plan, same voices for Renzo, Fausto, Teddy Silk and the Kilbride Thug; new cast: Ottavia = "Tosca", Pasquale = "Luigi" from the ElevenLabs voice library), Ogg Vorbis -16 LUFS.
 
+## Music (assets/audio/music/)
+
+Oath Keeper Pack (2026-12-27). Period-style pieces by Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/). Re-encoded to mono Ogg Vorbis; not modified otherwise. No 1950s commercial recordings are used. The same tracks (192 kbps MP3, with CREDITS.txt) are the Oath Keeper soundtrack download.
+
+| Asset | Source | Used as | Licence |
+|---|---|---|---|
+| audio/music/in_your_arms.ogg | "In Your Arms" Kevin MacLeod (incompetech.com), https://incompetech.com/music/royalty-free/mp3-royaltyfree/In%20Your%20Arms.mp3 | hideout jukebox | CC BY 4.0 |
+| audio/music/hard_boiled.ogg | "Hard Boiled" Kevin MacLeod (incompetech.com), https://incompetech.com/music/royalty-free/mp3-royaltyfree/Hard%20Boiled.mp3 | hideout jukebox | CC BY 4.0 |
+| audio/music/bushwick_tarantella.ogg | "Bushwick Tarantella" Kevin MacLeod (incompetech.com), https://incompetech.com/music/royalty-free/mp3-royaltyfree/Bushwick%20Tarantella.mp3 | hideout jukebox | CC BY 4.0 |
+| audio/music/night_in_venice.ogg | "Night in Venice" Kevin MacLeod (incompetech.com), https://incompetech.com/music/royalty-free/mp3-royaltyfree/Night%20in%20Venice.mp3 | hideout jukebox | CC BY 4.0 |
+| audio/music/spy_glass.ogg | "Spy Glass" Kevin MacLeod (incompetech.com), https://incompetech.com/music/royalty-free/mp3-royaltyfree/Spy%20Glass.mp3 | hideout jukebox | CC BY 4.0 |
+| audio/music/vivacity.ogg | "Vivacity" Kevin MacLeod (incompetech.com), https://incompetech.com/music/royalty-free/mp3-royaltyfree/Vivacity.mp3 | hideout jukebox | CC BY 4.0 |
+| audio/music/sidewalk_shade.ogg | "Sidewalk Shade" Kevin MacLeod (incompetech.com), https://incompetech.com/music/royalty-free/mp3-royaltyfree/Sidewalk%20Shade.mp3 | hideout jukebox | CC BY 4.0 |
+| audio/music/happy_bee.ogg | "Happy Bee" Kevin MacLeod (incompetech.com), https://incompetech.com/music/royalty-free/mp3-royaltyfree/Happy%20Bee.mp3 | hideout jukebox | CC BY 4.0 |
+| audio/music/dances_and_dames.ogg | "Dances and Dames" Kevin MacLeod (incompetech.com), https://incompetech.com/music/royalty-free/mp3-royaltyfree/Dances%20and%20Dames.mp3 | hideout jukebox | CC BY 4.0 |
+| audio/music/covert_affair.ogg | "Covert Affair" Kevin MacLeod (incompetech.com), https://incompetech.com/music/royalty-free/mp3-royaltyfree/Covert%20Affair.mp3 | The First Favor mission score | CC BY 4.0 |
+
+## Oath Keeper Pack (pre-order bonus / add-ons, 2026-12-27)
+
+| Asset | Source | Licence |
+|---|---|---|
+| people/Business_Male_01/sundaybest/body_color.webp | Sunday Best outfit: Renzo's Rocketbox suit texture recoloured to charcoal with an original pinstripe and a burgundy tie (derivative of the MIT texture) | MIT (Microsoft Rocketbox) |
+| audio/voice/bonus_ff_*.ogg | 12 lines for the bonus mission The First Favor, ElevenLabs eleven_multilingual_v2 under the owner's commercial plan, cast voices from data/cast.json (Narrator, Gino, Renzo, Slick) | Owner licence (ElevenLabs paid plan) |
+| Brancati Black Sedan, Engraved .38, locker, pool table, bar cart, Noir Mode | Original: Mint CC0 sedan body (listed under Vehicles) with shaders/brancati_paint.gdshader + shaders/whitewall.gdshader; procedural meshes and shader | Original |
+| jukebox | Mint CC0 retro-jukebox (listed under Mint props) | CC0 1.0 |
+
 ## Brand (assets/ui/)
 
 | Asset | Source | Licence |

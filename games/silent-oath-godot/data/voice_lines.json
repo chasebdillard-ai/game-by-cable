@@ -2908,5 +2908,65 @@
 "id": "g4_m22_011_teddy_silk",
 "character": "Teddy Silk",
 "text": "That's the beauty of it. Twelve hundred for your trouble. Next time somebody robs me, I'm calling you before the cops."
+},
+{
+"id": "bonus_ff_000_narrator",
+"character": "Narrator",
+"text": "December 1953. The guns in Korea have gone quiet. Sergeant Renzo Valli has ten days of leave, and his little brother has a problem."
+},
+{
+"id": "bonus_ff_001_gino",
+"character": "Gino",
+"text": "Renzo, please, don't tell Pop. I put his gold watch in the pot at Slick's card game, down at the Harbor Bar. I had three queens!"
+},
+{
+"id": "bonus_ff_002_renzo",
+"character": "Renzo",
+"text": "And Slick had four of something. Pop wound that watch every morning for thirty years, Gino."
+},
+{
+"id": "bonus_ff_003_gino",
+"character": "Gino",
+"text": "I know, I know. Get it back before Sunday mass and I'll owe you for the rest of my life."
+},
+{
+"id": "bonus_ff_004_renzo",
+"character": "Renzo",
+"text": "Family doesn't keep score. Stay here and keep the coffee hot."
+},
+{
+"id": "bonus_ff_005_slick",
+"character": "Slick",
+"text": "Well, if it isn't the war hero. The watch? I won it fair and square, soldier."
+},
+{
+"id": "bonus_ff_006_renzo",
+"character": "Renzo",
+"text": "Your deck had five queens, Slick. I counted. Hand it over."
+},
+{
+"id": "bonus_ff_007_slick",
+"character": "Slick",
+"text": "Boys. Show the sergeant the door."
+},
+{
+"id": "bonus_ff_008_renzo",
+"character": "Renzo",
+"text": "Tick, tock. Next time, count your cards before you deal."
+},
+{
+"id": "bonus_ff_009_gino",
+"character": "Gino",
+"text": "Pop's watch! Renzo, I swear on Ma's bread, someday I'll pay you back."
+},
+{
+"id": "bonus_ff_010_renzo",
+"character": "Renzo",
+"text": "Just wind it every morning, like he does. And stay out of card games."
+},
+{
+"id": "bonus_ff_011_narrator",
+"character": "Narrator",
+"text": "Renzo shipped out three days later. The next time he came home, it was for good, and nothing in Porto Vero was the same."
 }
 ]

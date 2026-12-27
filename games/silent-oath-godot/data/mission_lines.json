@@ -962,5 +962,92 @@
     }
    ]
   }
+ ],
+ "firstFavor": [
+  {
+   "scene": "firstFavor_intro",
+   "lines": [
+    {
+     "who": "Narrator",
+     "text": "December 1953. The guns in Korea have gone quiet. Sergeant Renzo Valli has ten days of leave, and his little brother has a problem.",
+     "voice": "bonus_ff_000_narrator"
+    }
+   ]
+  },
+  {
+   "scene": "firstFavor_gino",
+   "lines": [
+    {
+     "who": "Gino",
+     "text": "Renzo, please, don't tell Pop. I put his gold watch in the pot at Slick's card game, down at the Harbor Bar. I had three queens!",
+     "voice": "bonus_ff_001_gino"
+    },
+    {
+     "who": "Renzo",
+     "text": "And Slick had four of something. Pop wound that watch every morning for thirty years, Gino.",
+     "voice": "bonus_ff_002_renzo"
+    },
+    {
+     "who": "Gino",
+     "text": "I know, I know. Get it back before Sunday mass and I'll owe you for the rest of my life.",
+     "voice": "bonus_ff_003_gino"
+    },
+    {
+     "who": "Renzo",
+     "text": "Family doesn't keep score. Stay here and keep the coffee hot.",
+     "voice": "bonus_ff_004_renzo"
+    }
+   ]
+  },
+  {
+   "scene": "firstFavor_bar",
+   "lines": [
+    {
+     "who": "Slick",
+     "text": "Well, if it isn't the war hero. The watch? I won it fair and square, soldier.",
+     "voice": "bonus_ff_005_slick"
+    },
+    {
+     "who": "Renzo",
+     "text": "Your deck had five queens, Slick. I counted. Hand it over.",
+     "voice": "bonus_ff_006_renzo"
+    },
+    {
+     "who": "Slick",
+     "text": "Boys. Show the sergeant the door.",
+     "voice": "bonus_ff_007_slick"
+    }
+   ]
+  },
+  {
+   "scene": "firstFavor_watch",
+   "lines": [
+    {
+     "who": "Renzo",
+     "text": "Tick, tock. Next time, count your cards before you deal.",
+     "voice": "bonus_ff_008_renzo"
+    }
+   ]
+  },
+  {
+   "scene": "firstFavor_outro",
+   "lines": [
+    {
+     "who": "Gino",
+     "text": "Pop's watch! Renzo, I swear on Ma's bread, someday I'll pay you back.",
+     "voice": "bonus_ff_009_gino"
+    },
+    {
+     "who": "Renzo",
+     "text": "Just wind it every morning, like he does. And stay out of card games.",
+     "voice": "bonus_ff_010_renzo"
+    },
+    {
+     "who": "Narrator",
+     "text": "Renzo shipped out three days later. The next time he came home, it was for good, and nothing in Porto Vero was the same.",
+     "voice": "bonus_ff_011_narrator"
+    }
+   ]
+  }
  ]
 }
