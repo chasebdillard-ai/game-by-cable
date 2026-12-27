@@ -773,6 +773,10 @@ const SHOTS := {
 }
 
 func _setup_shot() -> void:
+	if String(_shot["shot"]).begins_with("g3_"):
+		_stage_g3(String(_shot["shot"]))
+		_shot_frames = int(_shot.get("frames", "40"))
+		return
 	var s: Array = SHOTS.get(_shot["shot"], SHOTS["ext_trattoria"])
 	player.global_position = s[2]
 	player.set_facing(s[3])
@@ -990,3 +994,35 @@ func _ctest() -> void:
 	if f == 460:
 		print("CTEST wanted level ", police.level, " health ", player.health, " dead ", player.dead)
 		get_tree().quit()
+
+## G3 mission-moment screenshots through Renzo's own camera (HUD, minimap and objective visible).
+func _stage_g3(n: String) -> void:
+	ui.hud.visible = true
+	missions.active = n
+	missions._busy = true
+	missions._marker.visible = false
+	if n == "g3_pier":
+		var pier: Vector3 = missions.P("Pier 9", Vector3(36, 0.2, 112))
+		var g := missions._npc("gino", "Gino", "Male_Adult_02", pier + Vector3(1.7, 0, 3.6), PI + 0.3)
+		g.face_yaw = PI
+		player.global_position = pier + Vector3(-0.4, 0.1, 0.2)
+		player.set_facing(0.1)
+		player.yaw = player.facing() + PI
+		player.pitch = -0.08
+		missions._target = pier + Vector3(0.6, 0, 4.0)
+		ui.objective("Walk down Pier 9 and meet your brother Gino")
+	elif n == "g3_fight":
+		var cc: Vector3 = missions.P("Club Corallo", Vector3(142.8, 0.15, -52.0))
+		player.global_position = cc + Vector3(2.5, 0.1, 0.0)
+		player.give_weapon("revolver", 30)
+		var ang := 0.9
+		player.set_facing(ang)
+		player.yaw = ang + PI
+		player.pitch = -0.05
+		Input.action_press("aim")
+		for k in 3:
+			var e := missions._npc("", "Ferrante gunman", Missions.AV_THUG[k], cc + Vector3(9.0 + k * 1.5, 0.0, 6.0 + k * 3.5), 0.0, true, "revolver", "fedora")
+			e.accuracy = 0.1
+		ui.objective("Repel the Ferrante drive-by (1/4)")
+		ui.set_health(82.0, "revolver", 29)
+	player.snap_camera()

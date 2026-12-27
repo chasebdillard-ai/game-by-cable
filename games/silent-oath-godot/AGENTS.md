@@ -35,7 +35,9 @@ scripts/
   player.gd       Renzo: CharacterBody3D, third/first person (V / R3), smooth spring-arm camera
   car.gd          VehicleBody3D sedan: suspension, speed-sensitive steering, lights, synthesized engine
   pedestrian.gd   locals strolling the sidewalks, giving way to the player
-  ui.gd           HUD, title, pause, settings, credits (from ASSETS.md), dialogue + voice, touch controls
+  ui.gd           HUD (health, weapon, minimap, title cards), title, pause, settings, credits, dialogue + voice, touch
+  missions.gd     G3 mission framework + missions 1-19 (step lists; places from Street/District.places)
+  combat.gd, sfx.gd, story_npc.gd, minimap.gd   weapons/hits, generated sounds, mission characters/hostiles, radar
   settings.gd     autoload: input map (KB/M + gamepad), graphics presets, user://settings.cfg
   save_game.gd    autoload: user://save_0.json, autosave every 60 s + on quit
   mats.gd, mesh_batch.gd   PBR material cache; geometry batching (few draw calls)
@@ -49,9 +51,9 @@ tools/dequantize_glb.py    makes the browser build's quantized Rocketbox GLBs im
 
 ## Controls
 
-Keyboard/mouse: WASD move, mouse look, Shift run, E talk, F enter/exit car, W/S throttle/brake, A/D steer, Space handbrake, L headlights, R rain on/off, V first/third person, T skip an hour, Esc pause.
-Gamepad: left stick move, right stick look, B/L3 run, X talk, Y car, RT/LT throttle/brake, A handbrake, D-pad up lights, D-pad down rain on/off, R3 camera, Start pause.
-Touch (Android phones): left half = move stick, right half = look, on-screen RUN / TALK / CAR / pause.
+Keyboard/mouse: WASD move, mouse look, Shift run, E talk / start mission / pick up / retry, F enter/exit car, W/S throttle/brake, A/D steer, Space handbrake, L headlights, right mouse aim, left mouse fire/punch, Q or wheel switch weapon, F8 cycle weather, V first/third person, T skip an hour, Esc pause.
+Gamepad: left stick move, right stick look, B/L3 run, X talk, Y car, on foot LT aim / RT fire (in a car RT/LT throttle/brake), LB/RB switch weapon, A handbrake, D-pad up lights, D-pad down weather, R3 camera, Start pause.
+Touch (Android phones): left half = move stick, right half = look, on-screen RUN / TALK / CAR / FIRE / AIM / GUN / pause.
 
 ## Building (headless, as done for G1)
 
@@ -69,7 +71,17 @@ Sandbox note: the build sandbox has no GPU; shots render on Mesa lavapipe (needs
 - **G3 — missions 1–19.** Mission framework (objectives, checkpoints, cutscenes with voiced lines from `data/voice_lines.json`, fail/retry), port missions 1–19 from the GDD/missions.py and the browser `missions.ts`, interiors they need, hustles that pay cash, shops (clothing, barber, diner, gun shop).
 - **G4 — missions 20–22 + homes + voices everywhere.** Missions 20–22, the hideout garage (Valli Motors) and the run-down apartment, full voice coverage, then polish passes (foot IK on stairs/curbs, more Rocketbox/Mixamo motion: car enter/exit, sitting, combat), performance tiers for low-end Android, and only then a Steam build (GodotSteam) if the owner asks.
 
+## Missions (G3)
+
+- `scripts/missions.gd`: each mission is a list of step dictionaries (say, goto, route, fight, pickup, tail, ram, race, boxing, barricades, timer, lose_heat, ...). `say` plays a scene from `data/mission_lines.json` through `GameUI.dialogue`, which holds each subtitle until its .ogg finishes. Start markers (amber ring + giver letter, minimap letter) appear one at a time in story order; objectives show a beam with distance and a minimap dot. Fail (death, wrecked mission car, timer, lost tail, protected character) shows MISSION FAILED and offers [E] Retry for 12 s (retries skip the dialogue). Progress = `flags.m_<id>` + cash in `user://save_0.json` (saved on every pass).
+- Places: shop names double as mission places (`world.place(name)`): Forno Valli (Via Lucella), Club Corallo / Valli Motors / Halo Gasoline / The Alabaster Room / 9th Precinct (Via del Porto), Mulberry Court Lofts / Santa Lucella church (Garment Mile), Russo Auto Wrecking / Harbor Bar / Ship Chandler / Pier Row Fish Market (Pier Row); Salerno's Boxing Club and the cold-store warehouse are the quay sheds; Pier 9 x 30..42, Pier 8 x 110..122.
+- Adapted vs the browser build: no bulldozer (M13 uses a work truck to smash barricades), no boats (M15 is a timed run along the quay and piers), fights happen on the street in front of venues (no interiors yet for the club basement, Alabaster, warehouse, gym ring).
+- Tests: `godot --headless -- --shot mtest --frames 99999` plays all 19 with autoplay (prints `MTEST` trail; must end `19/19`), `--shot ctest` probes combat. Screens: `--shot g3_fight` / `g3_pier`.
+
 ## Status
 
+- 2026-12-27 G3a: combat + missions 1-19 playable start to finish (headless autoplay 19/19, combat probe OK); not yet played by a human on hardware. Builds: godot-g2-2026-12-27 and godot-g3-2026-12-27-a prereleases (Windows zip + Android apk). Police avatar retextured to a 1954 navy uniform with a brass badge.
+- 2026-12-27 G2: districts, traffic, police/wanted, weather (prerelease godot-g2-2026-12-27).
 - 2026-12-27 G1 slice built; see the repo root `AGENTS.md` status block for links and known issues.
+- Next (G4): missions 20-22 (Union Dues, A Rat on Pier 9, Silk Sheets), hideout roll-up garage with the run-down apartment upstairs, venue interiors for mission fights, boats + bulldozer, voices for every remaining line, hand-play QA of all missions on PC + Android.
 - Known rough (G1): no foot IK yet (feet are planted by speed-matched playback on flat ground; curbs are ramps); seated diners not posed; one car model per parking spot, no traffic AI; engine sound is synthesized; sandbox could not verify High/Ultra rendering or run the exports on real hardware.

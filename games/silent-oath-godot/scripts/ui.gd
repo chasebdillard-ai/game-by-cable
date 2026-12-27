@@ -549,9 +549,10 @@ func _build_hud3() -> void:
 	minimap = Minimap.new()
 	minimap.world = world
 	minimap.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	minimap.position = Vector2(36, -284)
-	minimap.size = Vector2(240, 230)
+	minimap.position = Vector2(36, -270)
+	minimap.size = Vector2(240, 210)
 	minimap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	minimap.clip_contents = true
 	hud.add_child(minimap)
 	hurt_rect = ColorRect.new()
 	hurt_rect.color = Color(0.6, 0.0, 0.0, 0.0)

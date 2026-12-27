@@ -99,7 +99,7 @@ Microsoft Rocketbox Avatar Library (https://github.com/microsoft/Microsoft-Rocke
 | people/Male_Adult_02 | Gino, bar regular | MIT (Microsoft Rocketbox) |
 | people/Business_Male_02 | Marco (trattoria owner), locals | MIT (Microsoft Rocketbox) |
 | people/Female_Adult_04, people/Business_Female_01 | locals, diners | MIT (Microsoft Rocketbox) |
-| people/Police_Male_03 | Porto Vero patrolmen | MIT (Microsoft Rocketbox) |
+| people/Police_Male_03 | Porto Vero patrolmen. Retextured for 1954 (2026-12-27): modern "POLICE" back panel, name patch and reflective stripes painted out, cloth tinted dark navy, brass shield badge added (derivative of the MIT texture) | MIT (Microsoft Rocketbox) |
 | people/Business_Female_03 | Rosa | MIT (Microsoft Rocketbox) |
 | people/Business_Male_03 | Fausto | MIT (Microsoft Rocketbox) |
 | people/Male_Adult_03 | Don Aurelio, the bookkeeper | MIT (Microsoft Rocketbox) |

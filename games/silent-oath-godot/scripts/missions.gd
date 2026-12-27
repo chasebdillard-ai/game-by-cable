@@ -73,7 +73,7 @@ func setup(w: Node) -> void:
 	var m := StandardMaterial3D.new()
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.albedo_color = Color(1.0, 0.74, 0.3, 0.22)
+	m.albedo_color = Color(1.0, 0.74, 0.3, 0.14)
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
 	_beam.material_override = m
 	_beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -166,19 +166,19 @@ func _build_marker() -> void:
 	world.add_child(_marker)
 	var ring := MeshInstance3D.new()
 	var cm := CylinderMesh.new()
-	cm.top_radius = 1.1
-	cm.bottom_radius = 1.1
-	cm.height = 2.2
+	cm.top_radius = 0.8
+	cm.bottom_radius = 0.8
+	cm.height = 1.1
 	cm.cap_top = false
 	cm.cap_bottom = false
 	ring.mesh = cm
 	var m := StandardMaterial3D.new()
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.albedo_color = Color(1.0, 0.72, 0.28, 0.28)
+	m.albedo_color = Color(1.0, 0.72, 0.28, 0.16)
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
 	ring.material_override = m
-	ring.position.y = 1.1
+	ring.position.y = 0.55
 	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_marker.add_child(ring)
 	var l := Label3D.new()
@@ -188,7 +188,7 @@ func _build_marker() -> void:
 	l.pixel_size = 0.006
 	l.outline_size = 16
 	l.modulate = Color(1.0, 0.78, 0.36)
-	l.position.y = 2.9
+	l.position.y = 2.4
 	_marker.add_child(l)
 	_refresh_marker()
 
@@ -1042,7 +1042,7 @@ func _boxing(s: Dictionary, dt: float) -> void:
 		_st["round"] = 1
 		_st["rest"] = 0.0
 		_lenient = true
-		var foe := _npc("foe", s["name"], "Male_Adult_14", ring + Vector3(2.5, 0, 0), -PI * 0.5, true, "fists")
+		var foe := _npc("foe", s["name"], "Business_Male_04", ring + Vector3(2.5, 0, 0), -PI * 0.5, true, "fists")
 		foe.ko_only = true
 		foe.health = float(s.get("hp", 120.0))
 		foe.max_health = foe.health
@@ -1111,7 +1111,7 @@ func _m_breadAndButter() -> Array:
 	var halo := P("Halo Gasoline", Vector3(160, 0.15, -55))
 	return [
 		{"t": "hour", "h": 5.4},
-		{"t": "npc", "key": "rosa", "name": "Rosa", "avatar": "Female_Adult_04", "at": fv, "yaw": yaw_of("Forno Valli") + PI},
+		{"t": "npc", "key": "rosa", "name": "Rosa", "avatar": "Business_Female_03", "at": fv, "yaw": yaw_of("Forno Valli") + PI},
 		{"t": "say", "scene": "breadAndButter_intro", "face": "rosa"},
 		{"t": "car", "key": "van", "model": "1950s-pickup-truck", "at": curb[0], "yaw": curb[1], "paint": Color(0.85, 0.82, 0.72), "protect": "The bakery truck was wrecked"},
 		{"t": "enter", "car": "van", "obj": "Get in the Forno Valli truck"},
@@ -1130,7 +1130,7 @@ func _m_protectionMoney() -> Array:
 	var y := yaw_of("Forno Valli")
 	var out := Vector3(sin(y), 0, cos(y)) * -2.5
 	return [
-		{"t": "npc", "key": "rosa", "name": "Rosa", "avatar": "Female_Adult_04", "at": fv + Vector3(2.5, 0, 0), "yaw": y + PI},
+		{"t": "npc", "key": "rosa", "name": "Rosa", "avatar": "Business_Female_03", "at": fv + Vector3(2.5, 0, 0), "yaw": y + PI},
 		{"t": "goto", "at": fv, "r": 2.5, "obj": "See what's wrong at Forno Valli"},
 		{"t": "npc", "key": "col", "name": "Collector", "avatar": "Business_Male_04", "at": fv + out + Vector3(-1.5, 0, 0), "yaw": y},
 		{"t": "say", "scene": "protectionMoney_intro", "face": "col"},
@@ -1143,7 +1143,7 @@ func _m_uncleFausto() -> Array:
 	var curb := curbside("Club Corallo", Vector3(148, 0.1, -20))
 	var mc := P("Mulberry Court Lofts", Vector3(30, 0.15, -73))
 	return [
-		{"t": "npc", "key": "fausto", "name": "Fausto", "avatar": "Business_Male_01", "at": cc, "yaw": yaw_of("Club Corallo") + PI, "hat": "fedora"},
+		{"t": "npc", "key": "fausto", "name": "Fausto", "avatar": "Business_Male_03", "at": cc, "yaw": yaw_of("Club Corallo") + PI, "hat": "fedora"},
 		{"t": "say", "scene": "uncleFausto_intro", "to": 4, "face": "fausto"},
 		{"t": "car", "key": "car", "model": "classic-car", "at": curb[0], "yaw": curb[1], "paint": Color(0.1, 0.1, 0.12), "protect": "Fausto's sedan was wrecked"},
 		{"t": "enter", "car": "car", "obj": "Get in Fausto's sedan"},
@@ -1151,7 +1151,7 @@ func _m_uncleFausto() -> Array:
 		{"t": "say_async", "scene": "uncleFausto_intro", "from": 4},
 		{"t": "goto", "at": mc, "car": "car", "r": 7.0, "obj": "Drive Uncle Fausto to Mulberry Court"},
 		{"t": "unboard", "npc": "fausto", "car": "car"},
-		{"t": "npc", "key": "debtor", "name": "Debtor", "avatar": "Male_Adult_03", "at": mc + Vector3(0, 0, 1.2), "yaw": PI},
+		{"t": "npc", "key": "debtor", "name": "Debtor", "avatar": "Business_Male_02", "at": mc + Vector3(0, 0, 1.2), "yaw": PI},
 		{"t": "goto", "at": mc, "r": 3.0, "on_foot": true, "obj": "Stand behind Fausto while he talks"},
 		{"t": "say", "scene": "uncleFausto_debtor", "face": "debtor"},
 		{"t": "board", "npc": "fausto"},
@@ -1166,7 +1166,7 @@ func _m_ginosMarker() -> Array:
 	for n in [["Tabacchi", Vector3(-30, 0.15, 6.5)], ["Barbiere Totò", Vector3(-10, 0.15, 6.5)], ["Libreria Dante", Vector3(30, 0.15, -6.5)], ["Harbor Bar", Vector3(60, 0.15, 72)], ["Seamen's Hall", Vector3(90, 0.15, 72)], ["Cigars", Vector3(160, 0.15, 10)]]:
 		drops.append(P(n[0], n[1]))
 	return [
-		{"t": "npc", "key": "fausto", "name": "Fausto", "avatar": "Business_Male_01", "at": cc, "yaw": yaw_of("Club Corallo") + PI, "hat": "fedora"},
+		{"t": "npc", "key": "fausto", "name": "Fausto", "avatar": "Business_Male_03", "at": cc, "yaw": yaw_of("Club Corallo") + PI, "hat": "fedora"},
 		{"t": "say", "scene": "ginosMarker_intro", "to": 3, "face": "fausto"},
 		{"t": "route", "pts": drops, "obj": "Collect the numbers drops (%d/%d)", "r": 3.5, "cash": true, "on": {"3": {"wanted": 1, "say": "ginosMarker_intro", "from": 3, "to": 5}}},
 		{"t": "lose_heat", "obj": "Lose the police heat"},
@@ -1179,7 +1179,7 @@ func _m_hotIron() -> Array:
 	var ru := P("Russo Auto Wrecking", Vector3(30, 0.15, 72))
 	var car_at := Vector3(147.5, 0.2, -55.0)
 	return [
-		{"t": "npc", "key": "tavi", "name": "Tavi", "avatar": "Business_Male_03", "at": ru, "yaw": yaw_of("Russo Auto Wrecking") + PI, "hat": "flatcap"},
+		{"t": "npc", "key": "tavi", "name": "Tavi", "avatar": "Male_Adult_14", "at": ru, "yaw": yaw_of("Russo Auto Wrecking") + PI, "hat": "flatcap"},
 		{"t": "say", "scene": "hotIron_intro", "to": 4, "face": "tavi"},
 		{"t": "car", "key": "regent", "model": "1950s-sedan", "at": car_at, "yaw": PI, "paint": Color(0.55, 0.75, 0.7), "protect": "The Regent was wrecked"},
 		{"t": "goto", "at": car_at + Vector3(-2.0, 0, 0), "r": 4.0, "on_foot": true, "obj": "Find the two-tone Albrecht Regent on Via del Porto"},
@@ -1195,9 +1195,9 @@ func _m_paperRoute() -> Array:
 	var cc := P("Club Corallo", Vector3(140, 0.15, -20))
 	var path := [ground(Vector3(40, 0.2, 72.3)), ground(Vector3(70, 0.2, 72.3)), ground(Vector3(100, 0.2, 72.3)), ground(Vector3(128, 0.2, 72.3))]
 	return [
-		{"t": "npc", "key": "fausto", "name": "Fausto", "avatar": "Business_Male_01", "at": cc, "yaw": yaw_of("Club Corallo") + PI, "hat": "fedora"},
+		{"t": "npc", "key": "fausto", "name": "Fausto", "avatar": "Business_Male_03", "at": cc, "yaw": yaw_of("Club Corallo") + PI, "hat": "fedora"},
 		{"t": "say", "scene": "paperRoute_intro", "face": "fausto"},
-		{"t": "npc", "key": "book", "name": "Bookkeeper", "avatar": "Business_Male_05", "at": ground(Vector3(30, 0.2, 72.3)), "yaw": PI * 0.5, "hat": "fedora"},
+		{"t": "npc", "key": "book", "name": "Bookkeeper", "avatar": "Male_Adult_03", "at": ground(Vector3(30, 0.2, 72.3)), "yaw": PI * 0.5, "hat": "fedora"},
 		{"t": "goto", "at": ground(Vector3(24, 0.2, 72.3)), "r": 9.0, "obj": "Find Ferrante's bookkeeper on Pier Row"},
 		{"t": "tail", "key": "book", "path": path, "near": 3.0, "far": 32.0, "obj": "Tail the bookkeeper along Pier Row (don't crowd him)"},
 		{"t": "pickup", "at": path[3] + Vector3(-1.2, 0, 0), "label": "Lift the ledger key", "obj": "He stopped — lift the ledger key from his watch chain"},
@@ -1211,7 +1211,7 @@ func _m_shootingGallery() -> Array:
 	var along := Vector3(cos(y), 0, -sin(y))
 	var street_side := cc - Vector3(sin(y), 0, cos(y)) * 6.0
 	return [
-		{"t": "npc", "key": "fausto", "name": "Fausto", "avatar": "Business_Male_01", "at": cc, "yaw": y + PI, "hat": "fedora"},
+		{"t": "npc", "key": "fausto", "name": "Fausto", "avatar": "Business_Male_03", "at": cc, "yaw": y + PI, "hat": "fedora"},
 		{"t": "say", "scene": "shootingGallery_intro", "to": 3, "face": "fausto"},
 		{"t": "give", "weapon": "revolver", "rounds": 36, "msg": "Sorrento .38 revolver · aim with right mouse / LT, fire with left mouse / RT"},
 		{"t": "targets", "n": 5, "at": cc, "dir": along, "obj": "Shoot the 5 wooden targets down the sidewalk (%d/%d)"},
@@ -1226,7 +1226,7 @@ func _m_rainCheck() -> Array:
 	var pier := P("Pier 9", Vector3(36, 0.2, 112))
 	return [
 		{"t": "weather", "state": "storm"}, {"t": "hour", "h": 21.0},
-		{"t": "npc", "key": "don", "name": "Don Aurelio", "avatar": "Business_Male_02", "at": sl, "yaw": yaw_of("Santa Lucella") + PI, "hat": "fedora"},
+		{"t": "npc", "key": "don", "name": "Don Aurelio", "avatar": "Male_Adult_03", "at": sl, "yaw": yaw_of("Santa Lucella") + PI, "hat": "fedora"},
 		{"t": "say", "scene": "rainCheck_intro", "face": "don"},
 		{"t": "give", "weapon": "revolver", "rounds": 18, "msg": "Fausto's boys slip you a box of .38s"},
 		{"t": "car", "key": "car", "model": "classic-car", "at": curb[0], "yaw": curb[1], "paint": Color(0.2, 0.22, 0.3), "protect": "The car was wrecked"},
@@ -1247,13 +1247,13 @@ func _m_lastCallAlabaster() -> Array:
 	var out := Vector3(sin(y), 0, cos(y)) * -3.0
 	return [
 		{"t": "hour", "h": 22.5},
-		{"t": "npc", "key": "teddy", "name": "Teddy Silk", "avatar": "Business_Male_02", "at": al, "yaw": y + PI},
+		{"t": "npc", "key": "teddy", "name": "Teddy Silk", "avatar": "Business_Male_05", "at": al, "yaw": y + PI},
 		{"t": "say", "scene": "lastCall_intro", "to": 2, "face": "teddy"},
-		{"t": "npc", "key": "thug", "name": "Kilbride Thug", "avatar": "Male_Adult_14", "at": al + out, "yaw": y},
+		{"t": "npc", "key": "thug", "name": "Kilbride Thug", "avatar": "Male_Adult_02", "at": al + out, "yaw": y},
 		{"t": "say", "scene": "lastCall_intro", "from": 2, "to": 3, "face": "thug"},
 		{"t": "fight", "n": 4, "extra": "thug", "at": al + out * 1.5, "spread": 3.5, "ko": true, "hp": 60.0, "name": "Kilbride Boy", "obj": "Clear the Kilbride Boys out of Club Alabaster (%d/%d)"},
-		{"t": "npc", "key": "pearl", "name": "Pearl", "avatar": "Business_Female_01", "at": al + Vector3(1.5, 0, 0), "yaw": y + PI},
-		{"t": "npc", "key": "vivian", "name": "Vivian", "avatar": "Business_Female_03", "at": al + Vector3(-1.5, 0, 0), "yaw": y + PI},
+		{"t": "npc", "key": "pearl", "name": "Pearl", "avatar": "Female_Adult_04", "at": al + Vector3(1.5, 0, 0), "yaw": y + PI},
+		{"t": "npc", "key": "vivian", "name": "Vivian", "avatar": "Business_Female_01", "at": al + Vector3(-1.5, 0, 0), "yaw": y + PI},
 		{"t": "say", "scene": "lastCall_intro", "from": 3, "always": true, "face": "vivian"},
 	]
 
@@ -1281,7 +1281,7 @@ func _m_kissTheRing() -> Array:
 	var sl := P("Santa Lucella", Vector3(60, 0.15, -88))
 	return [
 		{"t": "hour", "h": 20.0},
-		{"t": "npc", "key": "fausto", "name": "Fausto", "avatar": "Business_Male_01", "at": cc, "yaw": yaw_of("Club Corallo") + PI, "hat": "fedora"},
+		{"t": "npc", "key": "fausto", "name": "Fausto", "avatar": "Business_Male_03", "at": cc, "yaw": yaw_of("Club Corallo") + PI, "hat": "fedora"},
 		{"t": "say", "scene": "kissTheRing_lines", "to": 2, "face": "fausto"},
 		{"t": "give", "weapon": "shotgun", "rounds": 16, "msg": "Pump shotgun · +16 shells"},
 		{"t": "give", "weapon": "revolver", "rounds": 24, "msg": "+24 rounds"},
@@ -1292,8 +1292,8 @@ func _m_kissTheRing() -> Array:
 		{"t": "lose_heat", "obj": "Lose the police first"},
 		{"t": "goto", "at": sl, "r": 3.0, "obj": "Bring the garage deed to Don Aurelio at Santa Lucella"},
 		{"t": "hour", "h": 23.5},
-		{"t": "npc", "key": "don", "name": "Don Aurelio", "avatar": "Business_Male_02", "at": sl + Vector3(1.2, 0, 0), "yaw": yaw_of("Santa Lucella") + PI, "hat": "fedora"},
-		{"t": "npc", "key": "rosa", "name": "Rosa", "avatar": "Female_Adult_04", "at": sl + Vector3(-1.4, 0, 0), "yaw": yaw_of("Santa Lucella") + PI},
+		{"t": "npc", "key": "don", "name": "Don Aurelio", "avatar": "Male_Adult_03", "at": sl + Vector3(1.2, 0, 0), "yaw": yaw_of("Santa Lucella") + PI, "hat": "fedora"},
+		{"t": "npc", "key": "rosa", "name": "Rosa", "avatar": "Business_Female_03", "at": sl + Vector3(-1.4, 0, 0), "yaw": yaw_of("Santa Lucella") + PI},
 		{"t": "say", "scene": "kissTheRing_finale", "always": true, "face": "don"},
 	]
 
@@ -1302,7 +1302,7 @@ func _m_ironAndAsphalt() -> Array:
 	var pts := [ground(Vector3(96, 0.1, 80)), ground(Vector3(110, 0.1, 78)), ground(Vector3(124, 0.1, 82)), ground(Vector3(136, 0.1, 80))]
 	return [
 		{"t": "npc", "key": "gino", "name": "Gino", "avatar": "Male_Adult_02", "at": hb, "yaw": yaw_of("Harbor Bar") + PI},
-		{"t": "npc", "key": "fausto", "name": "Fausto", "avatar": "Business_Male_01", "at": hb + Vector3(1.4, 0, 0), "yaw": yaw_of("Harbor Bar") + PI, "hat": "fedora"},
+		{"t": "npc", "key": "fausto", "name": "Fausto", "avatar": "Business_Male_03", "at": hb + Vector3(1.4, 0, 0), "yaw": yaw_of("Harbor Bar") + PI, "hat": "fedora"},
 		{"t": "card", "kicker": "PORTO VERO · EAST WHARF", "title": "IRON & ASPHALT", "sub": "Heavy machinery"},
 		{"t": "say", "scene": "ironAndAsphalt_intro", "face": "gino"},
 		{"t": "car", "key": "truck", "model": "1950s-pickup-truck", "at": Vector3(70, 0.2, 83), "yaw": PI * 0.5, "paint": Color(0.75, 0.6, 0.2), "protect": "The work truck was wrecked"},
@@ -1317,7 +1317,7 @@ func _m_docksideManifest() -> Array:
 	var vm := P("Valli Motors", Vector3(140, 0.15, -40))
 	return [
 		{"t": "hour", "h": 0.3},
-		{"t": "npc", "key": "tavi", "name": "Tavi", "avatar": "Business_Male_03", "at": cb, "yaw": yaw_of("Ship Chandler") + PI, "hat": "flatcap"},
+		{"t": "npc", "key": "tavi", "name": "Tavi", "avatar": "Male_Adult_14", "at": cb, "yaw": yaw_of("Ship Chandler") + PI, "hat": "flatcap"},
 		{"t": "card", "kicker": "ACT II · PIER 8 WAREHOUSE", "title": "THE MIDNIGHT MANIFEST", "sub": "Porto Vero docks"},
 		{"t": "say", "scene": "docksideManifest_intro", "to": 1, "face": "tavi"},
 		{"t": "give", "weapon": "revolver", "rounds": 24, "msg": "+24 rounds"},
@@ -1334,7 +1334,7 @@ func _m_harborRun() -> Array:
 	var bt := P("Pier Row Fish Market", Vector3(110, 0.15, 72))
 	var pts := [ground(Vector3(36, 0.5, 140)), ground(Vector3(60, 0.3, 96)), ground(Vector3(116, 0.5, 130)), ground(Vector3(140, 0.3, 96))]
 	return [
-		{"t": "npc", "key": "nino", "name": "Nino", "avatar": "Delivery_Male_01", "at": bt, "yaw": yaw_of("Pier Row Fish Market") + PI, "hat": "flatcap"},
+		{"t": "npc", "key": "nino", "name": "Nino", "avatar": "Business_Male_04", "at": bt, "yaw": yaw_of("Pier Row Fish Market") + PI, "hat": "flatcap"},
 		{"t": "card", "kicker": "ACT II · THE QUAY", "title": "RUN THE CHANNEL", "sub": "Four satchels before dawn"},
 		{"t": "say", "scene": "harborRun_intro", "face": "nino"},
 		{"t": "timer", "secs": 240.0},
@@ -1346,8 +1346,8 @@ func _m_harborRun() -> Array:
 func _m_theSyndicateOath() -> Array:
 	var sl := P("Santa Lucella", Vector3(60, 0.15, -88))
 	return [
-		{"t": "npc", "key": "don", "name": "Don Aurelio", "avatar": "Business_Male_02", "at": sl, "yaw": yaw_of("Santa Lucella") + PI, "hat": "fedora"},
-		{"t": "npc", "key": "fausto", "name": "Fausto", "avatar": "Business_Male_01", "at": sl + Vector3(1.4, 0, 0), "yaw": yaw_of("Santa Lucella") + PI, "hat": "fedora"},
+		{"t": "npc", "key": "don", "name": "Don Aurelio", "avatar": "Male_Adult_03", "at": sl, "yaw": yaw_of("Santa Lucella") + PI, "hat": "fedora"},
+		{"t": "npc", "key": "fausto", "name": "Fausto", "avatar": "Business_Male_03", "at": sl + Vector3(1.4, 0, 0), "yaw": yaw_of("Santa Lucella") + PI, "hat": "fedora"},
 		{"t": "card", "kicker": "ACT II · SANTA LUCELLA", "title": "PORTO VERO RISING", "sub": "Claim the waterfront"},
 		{"t": "say", "scene": "syndicateOath_intro", "face": "don"},
 		{"t": "give", "weapon": "tommy", "rounds": 150, "msg": "Drum-fed SMG · +150 rounds"},
@@ -1361,8 +1361,8 @@ func _m_theSyndicateOath() -> Array:
 func _m_fixIsIn() -> Array:
 	var gym := ground(Vector3(56, 0.2, 89))
 	return [
-		{"t": "npc", "key": "fausto", "name": "Fausto", "avatar": "Business_Male_01", "at": gym + Vector3(-1.5, 0, 0), "yaw": 0.0, "hat": "fedora"},
-		{"t": "npc", "key": "kid", "name": "Kid Salerno", "avatar": "Male_Adult_03", "at": gym + Vector3(1.5, 0, 0), "yaw": 0.0},
+		{"t": "npc", "key": "fausto", "name": "Fausto", "avatar": "Business_Male_03", "at": gym + Vector3(-1.5, 0, 0), "yaw": 0.0, "hat": "fedora"},
+		{"t": "npc", "key": "kid", "name": "Kid Salerno", "avatar": "Delivery_Male_01", "at": gym + Vector3(1.5, 0, 0), "yaw": 0.0},
 		{"t": "card", "kicker": "ACT II · SALERNO'S BOXING CLUB", "title": "THE FIX IS IN", "sub": "Three rounds for the family"},
 		{"t": "say", "scene": "fixIsIn_intro", "face": "fausto"},
 		{"t": "heal"},
@@ -1376,7 +1376,7 @@ func _m_armored() -> Array:
 	var curb := curbside("Russo Auto Wrecking", Vector3(30, 0.1, 76))
 	var route := [Vector3(70, 0, -2.5), Vector3(20, 0, -2.5), Vector3(-120, 0, -2.5)]
 	return [
-		{"t": "npc", "key": "tavi", "name": "Tavi", "avatar": "Business_Male_03", "at": ru, "yaw": yaw_of("Russo Auto Wrecking") + PI, "hat": "flatcap"},
+		{"t": "npc", "key": "tavi", "name": "Tavi", "avatar": "Male_Adult_14", "at": ru, "yaw": yaw_of("Russo Auto Wrecking") + PI, "hat": "flatcap"},
 		{"t": "npc", "key": "gino", "name": "Gino", "avatar": "Male_Adult_02", "at": ru + Vector3(1.4, 0, 0), "yaw": yaw_of("Russo Auto Wrecking") + PI},
 		{"t": "card", "kicker": "ACT II · RUSSO AUTO WRECKING", "title": "ARMORED", "sub": "The Friday payroll"},
 		{"t": "say", "scene": "armored_intro", "face": "tavi"},
@@ -1396,7 +1396,7 @@ func _m_whitewalls() -> Array:
 	var start := ground(Vector3(30, 0.2, -82.5))
 	return [
 		{"t": "hour", "h": 0.0},
-		{"t": "npc", "key": "rocco", "name": "Rocco Corvo", "avatar": "Business_Male_04", "at": ground(Vector3(26, 0.2, -73.5)), "yaw": PI, "hat": "flatcap"},
+		{"t": "npc", "key": "rocco", "name": "Rocco Corvo", "avatar": "Delivery_Male_01", "at": ground(Vector3(26, 0.2, -73.5)), "yaw": PI, "hat": "flatcap"},
 		{"t": "card", "kicker": "ACT II · GARMENT MILE · MIDNIGHT", "title": "WHITEWALLS", "sub": "Pink slips under the streetlights"},
 		{"t": "say", "scene": "whitewalls_intro", "face": "rocco"},
 		{"t": "car", "key": "mine", "model": "1950s-sedan", "at": start, "yaw": PI * 0.5, "paint": Color(0.75, 0.35, 0.3), "protect": "Your car is wrecked"},
