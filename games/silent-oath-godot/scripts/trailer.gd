@@ -253,6 +253,10 @@ func _process(dt: float) -> void:
 			o += " ai=%s v=%.1f" % [(e[0] as Node3D).global_position, (e[0] as Car).linear_velocity.length()]
 		for c in chasers:
 			o += " cop=%s" % (c as Node3D).global_position
+		for e in kin:
+			o += " kin=%s" % (e[0] as Node3D).global_position
+		if look_node:
+			o += " look=%s fwd=%s" % [look_node.global_position, -cam.global_basis.z]
 		print(o)
 
 func _late() -> void:
@@ -286,7 +290,13 @@ func _s_chase() -> void:
 	chasers.append(pc)
 	chase_target = drive_car
 	_clear_lane(Vector3(20, 0, 2.4), 120.0)
-	world.player.cam.make_current()
+	# pursuit camera: over the police car's roof light, Renzo's sedan ahead (the game's own driving camera
+	# rendered sideways in the CI captures, so the trailer flies its own)
+	follow = pc
+	f_off = Vector3(0.55, 1.85, -5.2)
+	f_look = Vector3(0.0, 0.9, 16.0)
+	cam.fov = 58.0
+	cam.make_current()
 
 ## Chase, part 2: reverse tracking shot ahead of the sedan, the police car's light flashing behind it.
 func _s_chase2() -> void:
@@ -327,9 +337,11 @@ func _s_scooter() -> void:
 	s.freeze = true
 	kin.append([s, _smooth(path), 6.5, 0.0, 0.0])
 	world.player.global_position = Vector3(cx + 10.0, 0.2, Street.FRONT + 1.0)
-	key(0.0, Vector3(cx + 5.5, 1.0, cz - 6.5), Vector3(cx - 6.5, 0.9, Street.FRONT + 3.0), 48.0)
-	look_node = s
-	look_off = Vector3(0, 0.9, 0)
+	# tracking camera behind and to the right of the rider; the fountain slides through the frame
+	follow = s
+	f_off = Vector3(1.3, 1.25, -3.4)
+	f_look = Vector3(-0.5, 0.9, 5.0)
+	cam.fov = 60.0
 
 func _facade(nm: String) -> Dictionary:
 	if world.district.facades.has(nm):
@@ -401,18 +413,19 @@ func _s_fight() -> void:
 	p.set_facing(PI * 0.5)
 	var e: StoryNPC = world.missions._npc("", "Kilbride Thug", "Male_Adult_14", ring + Vector3(0.6, 0.0, 0.0), -PI * 0.5, true, "fists", "")
 	e.invulnerable = true
-	fire_every = 0.75
-	key(0.0, ring + Vector3(-0.2, 1.25, 3.4), ring + Vector3(0.0, 1.3, 0.0), 50.0)
-	key(3.0, ring + Vector3(0.6, 1.15, 2.9), ring + Vector3(-0.1, 1.35, 0.0), 46.0)
+	fire_every = 0.55
+	key(0.0, ring + Vector3(-0.9, 1.55, 1.9), ring + Vector3(0.0, 1.35, 0.0), 52.0)
+	key(3.0, ring + Vector3(0.5, 1.45, 1.7), ring + Vector3(-0.1, 1.4, 0.0), 48.0)
 
-## Torre Bianca over the piazza roofs: crane up from the square.
+## Torre Bianca over the piazza roofs, seen across Via Lucella from the north pavement, tilting up.
 func _s_tower() -> void:
 	var cx := (Landmarks.PIAZZA_X0 + Landmarks.PIAZZA_X1) * 0.5
 	var base := Vector3(cx + 4.0, 0.0, Landmarks.PIAZZA_Z1 + 22.0)
 	world.player.global_position = Vector3(cx - 2.0, 0.2, Street.FRONT + 3.0)
 	world.player.set_facing(0.1)
-	key(0.0, Vector3(cx - 6.0, 1.2, 3.0), base + Vector3(0, 14.0, 0), 58.0)
-	key(4.0, Vector3(cx - 5.0, 5.5, 5.5), base + Vector3(0, 30.0, 0), 54.0)
+	# from the back of the square (south of the laundry lines), tilting up the tower over the palazzi
+	key(0.0, Vector3(cx - 5.0, 1.5, -6.2), base + Vector3(0, 20.0, 0), 50.0)
+	key(4.0, Vector3(cx - 3.5, 2.4, -4.5), base + Vector3(0, 32.0, 0), 46.0)
 
 ## Renzo close-up under the trattoria lamp, slow push in.
 func _s_renzo() -> void:
