@@ -1023,6 +1023,9 @@ func _shot_tick() -> void:
 		_aim_debug()
 	if _shot_frames % 5 == 0:
 		_mem("frame%d t=%.1f" % [_shot_frames, _time])
+		var vc := get_viewport().get_camera_3d()
+		if vc:
+			print("SHOTCAM f=%d cam=%s pos=%s fwd=%s yaw=%.2f arm=%.2f veh=%s" % [_shot_frames, vc.get_path(), vc.global_position, -vc.global_basis.z, player.yaw, player.arm.get_hit_length(), (player.vehicle as Node3D).global_transform if player.vehicle else "none"])
 	if _shot_frames == 0:
 		var img := get_viewport().get_texture().get_image()
 		var out: String = _shot.get("out", "/workspace/work/so-godot/shot_%s.png" % _shot["shot"])
