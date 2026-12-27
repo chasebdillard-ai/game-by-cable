@@ -36,6 +36,12 @@ func _ready() -> void:
 		for id in c.get_value("extras", "unlocked", []):
 			unlocked[String(id)] = true
 		noir_on = bool(c.get_value("extras", "noir_on", noir_on))
+	# screenshots of the pack content: --extras all (memory only)
+	var a := OS.get_cmdline_user_args()
+	var i := a.find("--extras")
+	if i >= 0 and i + 1 < a.size() and a[i + 1] == "all":
+		unlock_all_for_test()
+		noir_on = a.has("--noir")
 
 func _save() -> void:
 	if _test:

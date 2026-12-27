@@ -1215,6 +1215,8 @@ func _stage_g3(n: String) -> void:
 				(sh as Node3D).rotation.z = 0.9
 		ui.objective("Catch the thief before he reaches the far ladder (run: Shift / B)")
 		ui.hud.visible = true
+	elif n.begins_with("g4_ok_") and Extras.pack:
+		Extras.pack.call("stage_shot", n)     # Oath Keeper Pack shots (run with --extras all)
 	elif n.begins_with("g5_"):
 		_stage_v1(n)
 		return

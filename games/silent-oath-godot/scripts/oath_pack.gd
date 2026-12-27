@@ -530,3 +530,34 @@ func _process(dt: float) -> void:
 	music.volume_db = move_toward(music.volume_db, want, dt * 18.0)
 	if music.playing and music.volume_db <= -59.0 and want <= -60.0:
 		music.stop()
+
+# ------------------------------------------------------------------------------------------------ screenshots
+## g4_ok_garage (sedan + locker), g4_ok_hall (jukebox + pool table), g4_ok_bar (bar cart), g4_ok_renzo (Sunday Best).
+func stage_shot(n: String) -> void:
+	if ho == null:
+		return
+	var pl: Player = world.player
+	var y := Hideout.H0
+	match n:
+		"g4_ok_garage":
+			pl.global_position = ho.lp(11.0, 0.05, 2.4)
+			pl.set_facing(ho.xf.basis.get_euler().y + PI)
+			world.call("_shot_cam", ho.lp(12.6, 1.7, 1.2), ho.lp(6.3, 0.7, 7.2), 66.0)
+		"g4_ok_locker":
+			pl.global_position = ho.lp(ho.w - 2.2, 0.05, 2.6)
+			world.call("_shot_cam", ho.lp(ho.w - 3.4, 1.6, 2.4), ho.lp(ho.w - 0.6, 1.1, 1.2), 60.0)
+		"g4_ok_hall":
+			pl.global_position = ho.lp(6.2, y + 0.05, 7.0)
+			pl.set_facing(ho.xf.basis.get_euler().y - PI * 0.5)
+			world.call("_shot_cam", ho.lp(7.4, y + 1.75, 6.5), ho.lp(1.2, y + 0.8, 8.6), 66.0)
+		"g4_ok_bar":
+			pl.global_position = ho.lp(4.6, y + 0.05, 4.4)
+			world.call("_shot_cam", ho.lp(5.2, y + 1.5, 3.4), ho.lp(6.5, y + 0.7, 5.4), 60.0)
+		"g4_ok_renzo":
+			set_outfit(true)
+			pl.global_position = ho.lp(10.5, y + 0.05, 8.2)
+			var f: float = ho.xf.basis.get_euler().y
+			pl.set_facing(f)
+			var fwd := Vector3(sin(f), 0, cos(f))
+			var at := pl.global_position + Vector3(0, 1.25, 0)
+			world.call("_shot_cam", at + fwd * 1.9 + Vector3(0, 0.15, 0) + Vector3(fwd.z, 0, -fwd.x) * 0.4, at, 42.0)
