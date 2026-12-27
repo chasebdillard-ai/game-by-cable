@@ -1255,9 +1255,10 @@ func _stage_v1(n: String) -> void:
 		player.set_facing(v.xf.basis.get_euler().y + PI)
 		_shot_cam(v.lp(v.w - 1.0, 1.6, 0.9), v.lp(v.w * 0.35, 1.0, v.D * 0.75), 66.0)
 	elif n == "g5_piazza":
-		player.global_position = Vector3(30.0, 0.2, 12.0)
-		player.set_facing(PI * 0.1)
-		_shot_cam(Vector3(23.0, 1.75, 9.6), Vector3(35.0, 3.0, 26.0), 66.0)
+		# from Via Lucella into the square: fountain, café, stalls, the palazzi and Torre Bianca behind
+		player.global_position = Vector3(29.0, 0.2, 11.5)
+		player.set_facing(PI * 0.15)
+		_shot_cam(Vector3(25.5, 1.75, 2.2), Vector3(33.0, 4.0, 26.0), 64.0)
 	elif n == "g5_chase":
 		var c := Car.new()
 		c.model_name = "1950s-sedan"
