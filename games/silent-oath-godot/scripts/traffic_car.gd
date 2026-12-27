@@ -73,7 +73,13 @@ func heading() -> Vector3:
 
 func _apply(p: Vector3, dir: Vector3) -> void:
 	var yaw := atan2(dir.x, dir.z)
-	global_transform = Transform3D(Basis(Vector3.UP, yaw), Vector3(p.x, 0.02, p.z))
+	var b := Basis(Vector3.UP, yaw)
+	if absf(dir.y) > 0.01:
+		# hill streets (city expansion): pitch with the grade
+		var f := dir.normalized()
+		var x := Vector3.UP.cross(f).normalized()
+		b = Basis(x, f.cross(x), f)
+	global_transform = Transform3D(b, Vector3(p.x, p.y + 0.02, p.z))
 
 func _bez(t: float) -> Vector3:
 	var u := 1.0 - t
@@ -125,10 +131,9 @@ func _physics_process(dt: float) -> void:
 		_stall += dt
 		if _stall > 10.0 and traffic.world.player and traffic.world.player.global_position.distance_to(global_position) > 35.0:
 			_stall = 0.0
-			var li := traffic.rng.randi() % net.lanes.size()
-			var ss := traffic.rng.randf_range(4.0, maxf(5.0, float(net.lanes[li]["len"]) - 4.0))
-			if traffic._free(net.lane_point(li, ss), 9.0):
-				place(li, ss)
+			var spot: Array = traffic.pick_spot(40.0, 220.0)
+			if not spot.is_empty():
+				place(spot[0], spot[1])
 			return
 	else:
 		_stall = 0.0

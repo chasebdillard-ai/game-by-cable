@@ -91,6 +91,39 @@ static func draw(ci: CanvasItem, kind: String, c: Vector2, r: float, label := ""
 		"landmark":  # tower / obelisk
 			ci.draw_colored_polygon(PackedVector2Array([c + Vector2(-s * 0.35, s), c + Vector2(-s * 0.22, -s * 0.6), c + Vector2(0, -s * 1.05), c + Vector2(s * 0.22, -s * 0.6), c + Vector2(s * 0.35, s)]), col)
 			ci.draw_line(c + Vector2(-s * 0.7, s), c + Vector2(s * 0.7, s), col, lw)
+		"theater":   # marquee with bulbs + a little screen
+			ci.draw_rect(Rect2(c + Vector2(-s * 0.95, -s * 0.75), Vector2(s * 1.9, s * 1.05)), col)
+			ci.draw_rect(Rect2(c + Vector2(-s * 0.7, -s * 0.52), Vector2(s * 1.4, s * 0.6)), CREAM)
+			for k in 5:
+				ci.draw_circle(c + Vector2(-s * 0.8 + k * s * 0.4, s * 0.55), s * 0.13, col)
+		"market":    # stall with a striped awning
+			ci.draw_colored_polygon(PackedVector2Array([c + Vector2(-s, -s * 0.2), c + Vector2(-s * 0.7, -s * 0.85), c + Vector2(s * 0.7, -s * 0.85), c + Vector2(s, -s * 0.2)]), col)
+			for k in 3:
+				ci.draw_line(c + Vector2(-s * 0.45 + k * s * 0.45, -s * 0.85), c + Vector2(-s * 0.55 + k * s * 0.55, -s * 0.2), CREAM, 1.0)
+			ci.draw_rect(Rect2(c + Vector2(-s * 0.8, s * 0.1), Vector2(s * 1.6, s * 0.35)), col)
+			ci.draw_line(c + Vector2(-s * 0.75, -s * 0.2), c + Vector2(-s * 0.75, s * 0.95), col, lw * 0.7)
+			ci.draw_line(c + Vector2(s * 0.75, -s * 0.2), c + Vector2(s * 0.75, s * 0.95), col, lw * 0.7)
+		"stadium":   # oval bowl with the field
+			ci.draw_arc(c, s * 0.95, 0, TAU, 20, col, lw * 1.2, true)
+			ci.draw_rect(Rect2(c + Vector2(-s * 0.45, -s * 0.3), Vector2(s * 0.9, s * 0.6)), col)
+		"beach":     # parasol over a wave
+			ci.draw_colored_polygon(PackedVector2Array([c + Vector2(-s, -s * 0.2), c + Vector2(0, -s), c + Vector2(s, -s * 0.2)]), col)
+			ci.draw_line(c + Vector2(0, -s * 0.2), c + Vector2(0, s * 0.6), col, lw * 0.7)
+			ci.draw_polyline(PackedVector2Array([c + Vector2(-s, s * 0.8), c + Vector2(-s * 0.5, s * 0.6), c + Vector2(0, s * 0.8), c + Vector2(s * 0.5, s * 0.6), c + Vector2(s, s * 0.8)]), col, lw * 0.7, true)
+		"motel":     # bed under a star
+			ci.draw_rect(Rect2(c + Vector2(-s * 0.9, s * 0.05), Vector2(s * 1.8, s * 0.45)), col)
+			ci.draw_rect(Rect2(c + Vector2(-s * 0.9, -s * 0.35), Vector2(s * 0.3, s * 1.2)), col)
+			ci.draw_rect(Rect2(c + Vector2(-s * 0.5, -s * 0.2), Vector2(s * 0.5, s * 0.25)), col)
+			_star(ci, c + Vector2(s * 0.45, -s * 0.55), s * 0.38, col, 4)
+		"overlook":  # mountain with a sun
+			ci.draw_colored_polygon(PackedVector2Array([c + Vector2(-s, s * 0.8), c + Vector2(-s * 0.2, -s * 0.6), c + Vector2(s * 0.2, 0), c + Vector2(s * 0.45, -s * 0.3), c + Vector2(s, s * 0.8)]), col)
+			ci.draw_circle(c + Vector2(s * 0.5, -s * 0.8), s * 0.22, col)
+		"rail":      # rails and sleepers
+			ci.draw_line(c + Vector2(-s * 0.35, -s), c + Vector2(-s * 0.35, s), col, lw * 0.8)
+			ci.draw_line(c + Vector2(s * 0.35, -s), c + Vector2(s * 0.35, s), col, lw * 0.8)
+			for k in 4:
+				var y := -s * 0.75 + k * s * 0.5
+				ci.draw_line(c + Vector2(-s * 0.7, y), c + Vector2(s * 0.7, y), col, lw * 0.6)
 		_:
 			ci.draw_circle(c, s * 0.5, col)
 
