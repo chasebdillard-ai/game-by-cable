@@ -1268,6 +1268,8 @@ func _stage_v1(n: String) -> void:
 		ui.map_screen.cursor = ui.map_screen.w2s(hp[0] if hp.size() > 0 else Vector3(160, 0, -55))
 		ui.map_screen._hover = "Halo Gasoline"
 		ui.map_screen._flash("Route set: Halo Gasoline")
+		# the map pauses the tree; keep the World (and its shot frame counter) running for this screenshot
+		process_mode = Node.PROCESS_MODE_ALWAYS
 	elif n == "g5_gps":
 		# driving on Via Lucella with the route on the minimap and chevrons on the road
 		var c := Car.new()
