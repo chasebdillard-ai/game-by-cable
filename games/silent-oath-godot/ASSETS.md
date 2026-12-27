@@ -77,6 +77,51 @@ Poly Haven models, CC0 1.0, 1K glTF.
 | models/trashbag/ | https://polyhaven.com/a/trashbag | CC0 1.0 |
 | models/modular_electricity_poles/ | https://polyhaven.com/a/modular_electricity_poles | CC0 1.0 |
 
+## Mint props (assets/models/<name>/<name>.glb)
+
+V1 (2026-12-27): Mint (https://mint.gg), CC0 1.0, no account. Rescaled to real sizes and textures reduced to 1K JPEG by tools/convert_mint_prop.py.
+
+| Asset | Source | Licence |
+|---|---|---|
+| models/wooden-water-tower/ | https://mint.gg/free-3d-models/wooden-water-tower | CC0 1.0 |
+| models/telephone-kiosk/ | https://mint.gg/free-3d-models/telephone-kiosk | CC0 1.0 |
+| models/newspaper-vending-box/ | https://mint.gg/free-3d-models/newspaper-vending-box | CC0 1.0 |
+| models/street-newsstand-kiosk/ | https://mint.gg/free-3d-models/street-newsstand-kiosk | CC0 1.0 |
+| models/curbside-collection-mailbox/ | https://mint.gg/free-3d-models/curbside-collection-mailbox | CC0 1.0 |
+| models/fire-alarm-call-box/ | https://mint.gg/free-3d-models/fire-alarm-call-box | CC0 1.0 |
+| models/coin-parking-meter/ | https://mint.gg/free-3d-models/coin-parking-meter | CC0 1.0 |
+| models/metal-garbage-can/ | https://mint.gg/free-3d-models/metal-garbage-can | CC0 1.0 |
+| models/retro-jukebox/ | https://mint.gg/free-3d-models/retro-jukebox | CC0 1.0 |
+| models/vintage-wooden-radio/ | https://mint.gg/free-3d-models/vintage-wooden-radio | CC0 1.0 |
+| models/vintage-rotary-telephone/ | https://mint.gg/free-3d-models/vintage-rotary-telephone | CC0 1.0 |
+| models/mid-century-modern-sofa/ | https://mint.gg/free-3d-models/mid-century-modern-sofa | CC0 1.0 |
+| models/mid-century-lounge-chair/ | https://mint.gg/free-3d-models/mid-century-lounge-chair | CC0 1.0 |
+| models/globe-ceiling-lamp/ | https://mint.gg/free-3d-models/globe-ceiling-lamp | CC0 1.0 |
+| models/stemmed-wine-glass/ | https://mint.gg/free-3d-models/stemmed-wine-glass | CC0 1.0 |
+| models/glass-of-red-wine/ | https://mint.gg/free-3d-models/glass-of-red-wine | CC0 1.0 |
+| models/green-wine-bottle/ | https://mint.gg/free-3d-models/green-wine-bottle | CC0 1.0 |
+| models/white-porcelain-dinner-plate/ | https://mint.gg/free-3d-models/white-porcelain-dinner-plate | CC0 1.0 |
+| models/crusty-bread-loaf/ | https://mint.gg/free-3d-models/crusty-bread-loaf | CC0 1.0 |
+| models/metal-bar-stool/ | https://mint.gg/free-3d-models/metal-bar-stool | CC0 1.0 |
+| models/counter-height-stool/ | https://mint.gg/free-3d-models/counter-height-stool | CC0 1.0 |
+| models/vintage-crt-television/ | https://mint.gg/free-3d-models/vintage-crt-television | CC0 1.0 |
+| models/retro-typewriter/ | https://mint.gg/free-3d-models/retro-typewriter | CC0 1.0 |
+| models/vintage-wooden-sideboard/ | https://mint.gg/free-3d-models/vintage-wooden-sideboard | CC0 1.0 |
+| models/mattress/ | https://mint.gg/free-3d-models/mattress | CC0 1.0 |
+| models/stone-garden-fountain/ | https://mint.gg/free-3d-models/stone-garden-fountain | CC0 1.0 |
+| models/classical-marble-statue/ | https://mint.gg/free-3d-models/classical-marble-statue | CC0 1.0 |
+| models/wooden-market-stall/ | https://mint.gg/free-3d-models/wooden-market-stall | CC0 1.0 |
+| models/wicker-fruit-basket/ | https://mint.gg/free-3d-models/wicker-fruit-basket | CC0 1.0 |
+| models/whole-watermelon/ | https://mint.gg/free-3d-models/whole-watermelon | CC0 1.0 |
+| models/cafe-bistro-table/ | https://mint.gg/free-3d-models/cafe-bistro-table | CC0 1.0 |
+| models/stackable-cafe-chair/ | https://mint.gg/free-3d-models/stackable-cafe-chair | CC0 1.0 |
+| models/patio-umbrella/ | https://mint.gg/free-3d-models/patio-umbrella | CC0 1.0 |
+| models/house-balcony/ | https://mint.gg/free-3d-models/house-balcony | CC0 1.0 |
+| models/brass-chandelier/ | https://mint.gg/free-3d-models/brass-chandelier | CC0 1.0 |
+| models/area-rug/ | https://mint.gg/free-3d-models/area-rug | CC0 1.0 |
+| models/wall-mounted-garden-fountain/ | https://mint.gg/free-3d-models/wall-mounted-garden-fountain | CC0 1.0 |
+| models/mid-century-sofa-green/ | recoloured copy of mid-century-modern-sofa (fabric hue changed) | CC0 1.0 |
+
 ## Sky (assets/hdri/)
 
 | Asset | Source | Licence |
@@ -85,23 +130,32 @@ Poly Haven models, CC0 1.0, 1K glTF.
 
 ## Vehicles (assets/cars/)
 
-Grab3D (https://grab3d.com), CC0 1.0 (LICENSE.txt with every download, e.g. https://grab3d.com/dl/1950s-sedan/LICENSE.txt). Copied from the browser build (textures already WebP). Shown in game under invented, brand-free names.
+V1 (2026-12-27): Mint (https://mint.gg), CC0 1.0, downloaded without an account. Converted by tools/convert_mint_car.py (rescaled to real lengths, height/width corrected, wheels cut out as separate spinning/steering nodes, textures re-encoded as JPEG). Shown in game under invented, unbranded names. Paint, chrome and two-tone are shaded by shaders/car_paint.gdshader (original).
 
 | Asset | In game as | Source | Licence |
 |---|---|---|---|
-| cars/1950s-sedan.glb | Albrecht Regent | https://grab3d.com/models/vehicles/1950s-sedan/ | CC0 1.0 |
-| cars/classic-car.glb | Fenwick Belle | https://grab3d.com/models/vehicles/classic-car/ | CC0 1.0 |
-| cars/1950s-pickup-truck.glb | Vanterpool Hauler | https://grab3d.com/models/vehicles/1950s-pickup-truck/ | CC0 1.0 |
-| cars/1950s-station-wagon.glb | traffic | https://grab3d.com/models/vehicles/1950s-station-wagon/ | CC0 1.0 |
-| cars/1950s-roadster.glb | traffic, the race | https://grab3d.com/models/vehicles/1950s-roadster/ | CC0 1.0 |
-| cars/delivery-truck.glb | traffic | https://grab3d.com/models/vehicles/delivery-truck/ | CC0 1.0 |
-| cars/limousine.glb | story | https://grab3d.com/models/vehicles/limousine/ | CC0 1.0 |
-| cars/armored-truck.glb | the payroll truck | https://grab3d.com/models/vehicles/armored-truck/ | CC0 1.0 |
-| data/cars.json | wheel sizes per model (from the browser build's meta.json) | original |
+| cars/1950s-sedan.glb | Albrecht Regent (two-tone 4-door, '57-style) | https://mint.gg/free-3d-models/1950s-classic-sedan | CC0 1.0 |
+| cars/tailfin-convertible.glb | Albrecht Regent convertible | https://mint.gg/free-3d-models/1950s-tailfin-convertible | CC0 1.0 |
+| cars/two-tone-hardtop.glb | Monarch Starliner (two-tone hardtop, '58-style) | https://mint.gg/free-3d-models/candy-red-lowrider | CC0 1.0 |
+| cars/lead-sled.glb | the "lead sled" (chopped-top custom; roof lowered by tools/convert_mint_car.py --chop) | https://mint.gg/free-3d-models/1940s-classic-sedan | CC0 1.0 |
+| cars/classic-car.glb | Fenwick Belle (1940s fastback) | https://mint.gg/free-3d-models/1940s-classic-sedan | CC0 1.0 |
+| cars/luxury-coupe.glb | Fenwick Imperial (finned luxury coupe) | https://mint.gg/free-3d-models/1950s-luxury-coupe | CC0 1.0 |
+| cars/forties-convertible.glb | Fenwick Belle convertible | https://mint.gg/free-3d-models/1940s-convertible-coupe | CC0 1.0 |
+| cars/1950s-roadster.glb | Corsa Hotshot (small roadster) | https://mint.gg/free-3d-models/1950s-european-sports-car | CC0 1.0 |
+| cars/1950s-station-wagon.glb | traffic | https://mint.gg/free-3d-models/1950s-classic-station-wagon | CC0 1.0 |
+| cars/1950s-pickup-truck.glb | Vanterpool Hauler | https://mint.gg/free-3d-models/beige-vintage-pickup-truck | CC0 1.0 |
+| cars/delivery-truck.glb | panel van | https://mint.gg/free-3d-models/blue-vintage-panel-van | CC0 1.0 |
+| cars/limousine.glb | story limousine | https://mint.gg/free-3d-models/1930s-luxury-limousine | CC0 1.0 |
+| cars/cinquina.glb | Ardi Cinquina (small Italian city car) | https://mint.gg/free-3d-models/classic-mini-city-car | CC0 1.0 |
+| cars/scooter.glb | Vela scooter (drivable) | https://mint.gg/free-3d-models/mint-green-retro-scooter | CC0 1.0 |
+| cars/motocarro.glb | three-wheel motocarro (drivable) | https://mint.gg/free-3d-models/cargo-motor-tricycle | CC0 1.0 |
+| cars/trolleybus.glb | city trolleybus (traffic; poles original) | https://mint.gg/free-3d-models/vintage-rounded-bus | CC0 1.0 |
+| cars/armored-truck.glb | the payroll truck | https://grab3d.com/models/vehicles/armored-truck/ (Grab3D) | CC0 1.0 |
+| data/cars.json | wheel positions/sizes, bounds, paint colours per model | original |
 
 ## People (assets/people/)
 
-Microsoft Rocketbox Avatar Library (https://github.com/microsoft/Microsoft-Rocketbox), MIT License, Copyright (c) 2020 Microsoft. Full-body rigged avatars (body modelled under the clothing). Converted FBX to GLB for the browser build, then de-quantized to float GLB for Godot by tools/dequantize_glb.py. Motion clips anims_m.json / anims_f.json are Rocketbox animations (MIT) resampled by the browser build and converted to Godot animations at load.
+Microsoft Rocketbox Avatar Library (https://github.com/microsoft/Microsoft-Rocketbox), MIT License, Copyright (c) 2020 Microsoft. Full-body rigged avatars (body modelled under the clothing). Converted FBX to GLB for the browser build, then de-quantized to float GLB for Godot by tools/dequantize_glb.py. V1 (2026-12-27): colour/normal maps rebuilt at 2048 px and roughness from the original specular maps (tools/rocketbox_textures.py, from the repository's Textures/*.tga). Clothing variants (derivatives of the MIT textures, original patterns): Business_Female_03/polka and polka_red (polka-dot suit-dress), Business_Male_03/pinstripe, Business_Male_02/houndstooth. Motion clips anims_m.json / anims_f.json are Rocketbox animations (MIT) resampled by the browser build and converted to Godot animations at load.
 
 | Asset | Used as | Licence |
 |---|---|---|
@@ -119,6 +173,10 @@ Microsoft Rocketbox Avatar Library (https://github.com/microsoft/Microsoft-Rocke
 | people/Business_Male_04 | Nino | MIT (Microsoft Rocketbox) |
 | people/Delivery_Male_01 | dock workers, drivers | MIT (Microsoft Rocketbox) |
 | people/anims_m.json, anims_f.json | walk, run, idle, talk, listen, look clips | MIT (Microsoft Rocketbox) |
+
+## Generated (original, no third-party data)
+
+1950s film grade LUT, vignette/grain, mid-century "atomic" wallpaper, run-down striped wallpaper, cement floor tiles, blue checked tablecloth, the patterned rug, the diner checker floor (scripts/film_look.gd, venue.gd, landmarks.gd); landmark geometry: Piazza Santa Lucella and its fountain basin, palazzo ornament, streamline moderne corner block, Silver Star Diner, Halo Gasoline canopy/pumps/starburst sign, the Torre Bianca bell tower, the in-car chrome dashboard, trolleybus poles, laundry lines.
 
 ## Fonts (assets/fonts/)
 
