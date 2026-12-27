@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { CharacterModel, type CharKey } from './characters';
+import { CharacterModel, type CharKey, type Anim } from './characters';
 import { lerpAngle } from './player';
 import type { Rect } from './city';
 
@@ -12,6 +12,8 @@ export class NPC {
   pos = new THREE.Vector3();
   yaw = 0;
   mode: Mode = 'idle';
+  /** Pose held while idle and standing still (seated patrons keep sitting, talkers keep talking). */
+  holdAnim: Anim | null = null;
   health = 60; maxHealth = 60;
   name = '';
   role: 'civilian' | 'enemy' | 'story' | 'cop' = 'civilian';
@@ -175,7 +177,7 @@ export class NPC {
     this.pos.y = this.floorY ?? groundHeight(this.pos.x, this.pos.z);
     // animation
     if (this.mode !== 'down' && !this.model.busy) {
-      if (this.speed < 0.2) this.model.play('Idle', 0.25);
+      if (this.speed < 0.2) this.model.play(this.mode === 'idle' && this.holdAnim ? this.holdAnim : 'Idle', 0.25);
       else if (this.speed < 2.5) { this.model.play('Walk', 0.25); this.model.setSpeedScale(this.speed / 1.4); }
       else { this.model.play('Run', 0.2); this.model.setSpeedScale(this.speed / 5); }
     }

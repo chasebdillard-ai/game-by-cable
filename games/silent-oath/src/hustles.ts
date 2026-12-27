@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { gymRingCenter } from './venueSites';
 import type { Game } from './game';
 import type { Vehicle } from './vehicle';
 import { NPC, groundHeight } from './npc';
@@ -228,11 +229,10 @@ export class Hustles {
   }
 
   private spawnRoundFoe(round: number): NPC {
-    const p = this.g.city.pois.gym?.pos || new THREE.Vector3(-172, 0, -58);
-    const sp = p.clone().add(new THREE.Vector3(4.2, 0, 0));
-    sp.y = groundHeight(sp.x, sp.z);
+    // bouts happen on the Iron Saint ring canvas inside the gym (Phase 11 walk-in interior)
+    const sp = gymRingCenter().add(new THREE.Vector3(1.2, 0.12, 0));
     const foe = new NPC(this.g.scene, round === 3 ? 'Suit_Male' : 'Worker_Male', sp, { hat: false, tint: { Black: round === 3 ? 0x6b1e1c : round === 2 ? 0x26384e : 0x3b4d3e } });
-    foe.role = 'enemy';
+    foe.role = 'enemy'; foe.floorY = sp.y;
     foe.name = ['Kid Salerno', 'Brickhouse Doyle', 'Tommy the Anvil'][round - 1] || 'Contender';
     foe.health = foe.maxHealth = 50 + round * 25;
     foe.mode = 'fight';

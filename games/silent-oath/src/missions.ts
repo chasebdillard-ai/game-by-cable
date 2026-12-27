@@ -10,6 +10,8 @@ import { actorFromNPC } from './cutscene';
 // real hinged door boarding, dynamic objectives, and checkpoint retry.
 
 import { cloneAsset } from './fleetAssets';
+import { VENUE_SITES, siteToWorld, gymRingCenter } from './venueSites';
+import { steerToward } from './traffic';
 
 class Marker {
   mesh: THREE.Mesh;
@@ -61,6 +63,9 @@ export class Missions {
       { id: 'docksideManifest', title: 'The Midnight Manifest', giver: 'Tavi Russo', letter: 'T', start: () => new THREE.Vector3(166, 0, 124), requires: 'ironAndAsphalt', reward: 1200 },
       { id: 'harborRun', title: 'Run the Channel', giver: 'Nino', letter: 'N', start: () => new THREE.Vector3(222, 0.35, 146), requires: 'docksideManifest', reward: 1400 },
       { id: 'theSyndicateOath', title: 'Porto Vero Rising', giver: 'Don Aurelio Brancati', letter: 'B', start: () => P.church.pos, requires: 'harborRun', reward: 2500 },
+      { id: 'fixIsIn', title: 'The Fix Is In', giver: 'Fausto Ricci', letter: 'F', start: () => P.gym.pos, requires: 'theSyndicateOath', reward: 1200 },
+      { id: 'armored', title: 'Armored', giver: 'Tavi Russo', letter: 'T', start: () => P.chop.pos.clone().add(new THREE.Vector3(0, 0, 3.2)), requires: 'fixIsIn', reward: 6000 },
+      { id: 'whitewalls', title: 'Whitewalls', giver: 'Rocco Corvo', letter: 'C', start: () => new THREE.Vector3(-156, 0.15, -233.4), requires: 'armored', reward: 500 },
     ];
     for (let i = 0; i < this.defs.length; i++) this.startMarkers.push(new Marker(g.scene, 0x7fd0ff, 1.0, 2.2));
   }
@@ -127,7 +132,7 @@ export class Missions {
     this.cleanup();
     this.active = null; this.objective = '';
     const next = this.available()[0];
-    this.g.hud.showBanner('MISSION PASSED', `${d.title} · +$${d.reward}${next ? ` · Next: ${next.title} (${next.giver})` : ' · Act I Homecoming Complete!'}`, 4.5);
+    this.g.hud.showBanner('MISSION PASSED', `${d.title} · +$${d.reward}${next ? ` · Next: ${next.title} (${next.giver})` : ' · More of Act II is on the way'}`, 4.5);
     this.g.saveGame('auto');
   }
 
@@ -1571,7 +1576,7 @@ export class Missions {
     }
   }
 
-  // ======== Mission 16 (Act II Finale): Porto Vero Rising ========
+  // ======== Mission 16 (Act II): Porto Vero Rising ========
   private theSyndicateOath(ev: string) {
     const a = this.active!, g = this.g, P = g.city.pois;
     const cx = P.church.pos.x, cz = P.church.pos.z, cy = groundHeight(cx, cz);
@@ -1599,7 +1604,7 @@ export class Missions {
             duration: 4.0,
             camFrom: [cx - 5.5, cy + 3.4, cz + 7.2], camTo: [cx - 3.2, cy + 2.0, cz + 4.4],
             lookFrom: [cx, cy + 1.5, cz], fov: 44, fovTo: 38, ease: 'smooth', handheld: 0.012,
-            titleCard: { kicker: 'ACT II FINALE · SANTA LUCELLA', title: 'PORTO VERO RISING', sub: 'Claim the Waterfront' },
+            titleCard: { kicker: 'ACT II · SANTA LUCELLA', title: 'PORTO VERO RISING', sub: 'Claim the Waterfront' },
             actors: {
               don: { pos: [cx, cy, cz], yaw: 0, anim: 'Talk' },
               fausto: { pos: [cx - 1.7, cy, cz + 0.8], yaw: 0.3, anim: 'Listen' },
@@ -1621,7 +1626,7 @@ export class Missions {
           },
         ],
         endRenzo: { pos: [cx - 0.2, cy, cz + 1.2], yaw: 0, camYaw: Math.PI, camPitch: -0.06 },
-        onDone: () => g.hud.showBanner('PORTO VERO RISING', 'Act II Finale · Pier Row', 2.5),
+        onDone: () => g.hud.showBanner('PORTO VERO RISING', 'Act II · Pier Row', 2.5),
       });
       return;
     }
@@ -1639,7 +1644,7 @@ export class Missions {
               duration: 5.5,
               camFrom: [28, 12.5, 168], camTo: [-14, 16.5, 194],
               lookFrom: [4, 3.5, 86], fov: 48, fovTo: 42, ease: 'smooth', handheld: 0.01,
-              titleCard: { kicker: 'SILENT OATH · PORTO VERO 1954', title: 'ACT II COMPLETE', sub: 'The Waterfront Remembers' },
+              titleCard: { kicker: 'SILENT OATH · PORTO VERO 1954', title: 'THE WATERFRONT REMEMBERS', sub: 'Act II · Made in Marble continues' },
               line: { who: 'Renzo', text: 'My father built a garage on honest hands. Tonight, the harbor breathes again.' },
             },
           ],
@@ -1647,6 +1652,417 @@ export class Missions {
         });
       }
     }
+  }
+
+  // ======== Phase 11 helpers ========
+  /** World coords of a point inside a Phase 11 venue room (local x along facade, z inward). */
+  private venueAt(kind: string, x: number, y: number, z: number): THREE.Vector3 {
+    const s = VENUE_SITES.find((v) => v.kind === kind)!;
+    return siteToWorld(s, x, y, z);
+  }
+  private arr(v: THREE.Vector3): [number, number, number] { return [v.x, v.y, v.z]; }
+  /** Ringside / roadside onlooker that cheers (held pose) and never fights. */
+  private onlooker(key: CharKey, pos: THREE.Vector3, yaw: number, anim: 'Angry' | 'Look' | 'Talk' | 'Listen' | 'Idle' = 'Look', floorY?: number) {
+    const n = this.story(key, pos, 'Onlooker', undefined, false);
+    n.mode = 'idle'; n.idleYaw = yaw; n.yaw = yaw; n.holdAnim = anim;
+    if (floorY !== undefined) n.floorY = floorY;
+    n.model.play(anim, 0);
+    return n;
+  }
+
+  // ======== Mission 17 (Act II): The Fix Is In ========
+  private fixIsIn(ev: string) {
+    const a = this.active!, g = this.g;
+    const V = (x: number, y: number, z: number) => this.venueAt('gym', x, y, z);
+    const ring = gymRingCenter();
+    const fy = 0.27; // canvas top
+    const ringYaw = Math.PI / 2 + Math.PI; // local -z (toward the door) in world yaw terms
+    const spawnFoe = (round: number) => {
+      const p = V(1.2, 0, 7.4 + 1.6); p.y = fy;
+      const foe = new NPC(g.scene, 'Worker_Male', p, { hat: false, tint: { Black: 0x6b1e1c, Shirt: 0xe8e0d0 }, emissiveLift: 0.08 });
+      foe.role = 'enemy'; foe.name = 'Dutch Malone'; foe.floorY = fy;
+      foe.health = foe.maxHealth = [0, 110, 140, 175][round];
+      foe.mode = 'fight';
+      const mul = [0, 0.95, 1.15, 1.35][round];
+      foe.onAttack = (_n, dmg) => { const d = g.player.damage(dmg * mul, foe.pos); g.audio.punch(d > 0); if (d) { g.cam.addShake(0.2 + round * 0.05); g.input.rumble(0.35, 0.2, 120); } };
+      this.npcs.push(foe); g.story.push(foe);
+      return foe;
+    };
+    if (ev === 'init') {
+      g.env.timeOfDay = 21.2;
+      g.weather.set('clear', true);
+      if (g.car) g.exitCar(true);
+      const fausto = this.story('OldClassy_Male', V(-1.6, 0.15, 4.2), 'Fausto', { Black: 0x1e1f24 }, true);
+      const kid = this.story('Worker_Male', V(-2.6, 0.15, 4.0), 'Kid Salerno', { Black: 0x26384e, Shirt: 0xe8e0d0 }, false);
+      kid.holdAnim = 'Listen';
+      // a packed house: roaring onlookers around the ring apron (adults only)
+      const crowd: [CharKey, number, number][] = [['Casual_Male', -2.4, 6.0], ['Suit_Male', -2.5, 8.6], ['Worker_Male', 4.9, 6.2], ['Casual2_Female', 4.9, 8.2], ['OldClassy_Male', 2.4, 11.3], ['Suit_Female', 0.0, 11.3]];
+      crowd.forEach(([k, x, z], i) => {
+        const p = V(x, 0.15, z);
+        const yaw = Math.atan2(ring.x - p.x, ring.z - p.z);
+        this.onlooker(k, p, yaw, i % 2 ? 'Angry' : 'Look', 0.15);
+      });
+      a.data = { fausto, kid, round: 0, foe: null as NPC | null, between: 0, bellAt: 0 };
+      this.target = ring;
+      this.objective = 'Step into the ring';
+      const camA = V(-6.6, 3.9, 1.4), lookA = V(1.2, 1.0, 7.4);
+      const fz = V(-1.6, 0.15, 4.2), kz = V(-2.6, 0.15, 4.0), rz = V(-0.4, 0.15, 3.4);
+      const faceF = Math.atan2(rz.x - fz.x, rz.z - fz.z), faceR = Math.atan2(fz.x - rz.x, fz.z - rz.z);
+      const corner = V(1.2 - 1.8, fy, 7.4 - 1.8);
+      g.cutscene.play({
+        id: 'fixIsIn_intro',
+        actors: { renzo: g.playerActor(), fausto: actorFromNPC(fausto), kid: actorFromNPC(kid) },
+        shots: [
+          {
+            duration: 4.2, camFrom: this.arr(camA), camTo: this.arr(V(-5.4, 3.2, 2.6)), lookFrom: this.arr(lookA), fov: 50, fovTo: 44, ease: 'smooth', handheld: 0.01,
+            titleCard: { kicker: 'ACT II · IRON SAINT GYM', title: 'THE FIX IS IN', sub: 'Three Rounds for the Family' },
+            actors: { renzo: { pos: this.arr(rz), yaw: faceR, anim: 'Listen' }, fausto: { pos: this.arr(fz), yaw: faceF, anim: 'Talk' }, kid: { pos: this.arr(kz), yaw: faceF, anim: 'Listen' } },
+          },
+          {
+            duration: 5.2, camFrom: this.arr(V(-0.2, 1.68, 5.6)), camTo: this.arr(V(-0.4, 1.66, 5.3)), lookFrom: this.arr(V(-1.6, 1.58, 4.2)), fov: 36, handheld: 0.014,
+            line: { who: 'Fausto', text: 'Ferrante put every dollar he has on Dutch Malone tonight. Our boy Salerno was supposed to put him on the canvas.', actor: 'fausto' },
+            actors: { fausto: { pos: this.arr(fz), yaw: faceF, anim: 'Talk' } },
+          },
+          {
+            duration: 4.4, camFrom: this.arr(V(-1.2, 1.62, 5.4)), lookFrom: this.arr(V(-2.6, 1.55, 4.0)), fov: 34, handheld: 0.016, roll: -0.02,
+            line: { who: 'Kid Salerno', text: "They know where my sister sleeps, Mr. Ricci. I climb in that ring, I don't come home.", actor: 'kid' },
+            actors: { kid: { pos: this.arr(kz), yaw: faceF, anim: 'Talk' } },
+          },
+          {
+            duration: 5.0, camFrom: this.arr(V(-0.6, 1.66, 5.5)), camTo: this.arr(V(-0.9, 1.64, 5.2)), lookFrom: this.arr(V(-1.6, 1.58, 4.2)), fov: 35, handheld: 0.012,
+            line: { who: 'Fausto', text: 'So the card says Salerno, and the man under the lights is you. Three rounds. Fists only. Ferrante\'s book sinks with Malone.', actor: 'fausto' },
+            actors: { fausto: { pos: this.arr(fz), yaw: faceF, anim: 'Talk' } },
+          },
+          {
+            duration: 3.0, camFrom: this.arr(V(-1.9, 1.7, 2.6)), lookFrom: this.arr(V(-0.4, 1.6, 3.4)), fov: 38, ease: 'out',
+            line: { who: 'Renzo', text: 'Tape my hands.', actor: 'renzo' },
+            actors: { renzo: { pos: this.arr(rz), yaw: faceR, anim: 'Talk' } },
+          },
+          {
+            duration: 3.2, camFrom: this.arr(V(4.6, 2.6, 11.2)), camTo: this.arr(V(3.8, 2.2, 10.4)), lookFrom: this.arr(V(0.2, 1.1, 6.0)), fov: 46, fovTo: 52, ease: 'out', handheld: 0.02,
+            actors: { renzo: { pos: this.arr(corner), yaw: Math.atan2(ring.x - corner.x, ring.z - corner.z), anim: 'Idle' } },
+          },
+        ],
+        endRenzo: { pos: this.arr(corner), yaw: Math.atan2(ring.x - corner.x, ring.z - corner.z), camYaw: Math.atan2(-(ring.x - corner.x), -(ring.z - corner.z)) + Math.PI, camPitch: -0.05 },
+        onDone: () => {
+          if (g.weapon !== 'fists') g.selectWeapon('fists');
+          a.data.round = 1; a.data.foe = spawnFoe(1);
+          this.bell(2);
+          g.hud.showBanner('ROUND 1', 'Salerno vs. Dutch Malone · fists only', 2.4);
+          this.objective = 'Round 1/3 — put Dutch Malone on the canvas';
+          this.target = null;
+        },
+      });
+      void ringYaw;
+      return;
+    }
+    if (g.player.dead) { this.fail('Knocked out cold'); return; }
+    if (a.data.round === 0) return;
+    if (g.weapon !== 'fists') { g.selectWeapon('fists'); g.hud.showToast('Fists only in the ring — the referee is watching', 2.2); }
+    // drift back if the fight spills outside the ropes
+    if (g.player.pos.distanceTo(ring) > 7.5) { this.objective = `Get back in the ring (round ${a.data.round}/3)`; this.target = ring; } else if (a.data.foe && a.data.foe.mode !== 'down') { this.target = null; this.objective = `Round ${a.data.round}/3 — put Dutch Malone on the canvas`; }
+    const foe = a.data.foe as NPC | null;
+    if (a.data.between > 0) {
+      if (a.t >= a.data.bellAt) {
+        a.data.between = 0;
+        if (foe) { foe.dispose(g.scene); g.story = g.story.filter((s) => s !== foe); this.npcs = this.npcs.filter((s) => s !== foe); }
+        a.data.round++;
+        a.data.foe = spawnFoe(a.data.round);
+        this.bell(a.data.round === 3 ? 3 : 2);
+        g.hud.showBanner(`ROUND ${a.data.round}`, a.data.round === 3 ? 'Final round · Malone is fighting dirty' : 'Malone comes out swinging', 2.2);
+      }
+      return;
+    }
+    if (foe && foe.mode === 'down') {
+      g.hitstopT = 0.12; g.cam.addShake(0.35);
+      g.audio.punch(true);
+      for (let i = 0; i < 16; i++) g.dust.emit(foe.pos.clone().add(new THREE.Vector3(0, 0.3, 0)), new THREE.Vector3((Math.random() - 0.5) * 3, 0.6 + Math.random() * 1.4, (Math.random() - 0.5) * 3), 0.9, 0.22, 0.9, 0xe8dcc0, 0.55);
+      if (a.data.round < 3) {
+        g.player.health = Math.min(g.player.maxHealth, g.player.health + 35);
+        g.hud.showToast(`Malone is down! The bell saves him — round ${a.data.round + 1} next (+35 health)`, 2.6);
+        this.bell(1);
+        a.data.between = 1; a.data.bellAt = a.t + 3.2;
+        this.objective = 'Catch your breath in your corner';
+      } else {
+        a.data.round = 0;
+        a.step = 1;
+        const fa = a.data.fausto as NPC;
+        const fz = V(-1.6, 0.15, 4.2);
+        g.cutscene.play({
+          id: 'fixIsIn_ko',
+          actors: { renzo: g.playerActor(), fausto: actorFromNPC(fa) },
+          shots: [
+            { duration: 3.6, camFrom: this.arr(V(1.2, 0.6, 5.0)), camTo: this.arr(V(1.2, 1.1, 5.6)), lookFrom: this.arr(foe.pos.clone().add(new THREE.Vector3(0, 0.3, 0))), fov: 40, fovTo: 34, ease: 'out', handheld: 0.02, roll: 0.04,
+              titleCard: { kicker: 'IRON SAINT GYM · KNOCKOUT', title: 'TEN', sub: 'Salerno by knockout in the third' } },
+            { duration: 4.6, camFrom: this.arr(V(-0.4, 1.66, 5.6)), lookFrom: this.arr(V(-1.6, 1.58, 4.2)), fov: 35, handheld: 0.012,
+              line: { who: 'Fausto', text: 'Listen to that. That is the sound of Ferrante\'s book going to the bottom of the bay. Salerno\'s purse is yours.', actor: 'fausto' },
+              actors: { fausto: { pos: this.arr(fz), yaw: Math.atan2(ring.x - fz.x, ring.z - fz.z), anim: 'Talk' } } },
+          ],
+          onDone: () => this.complete(),
+        });
+      }
+    }
+  }
+
+  /** Ring bell: a struck brass bell (inharmonic partials, long decay), n strikes. */
+  private bell(n = 1) {
+    const c = (this.g.audio as any).ctx as AudioContext | null; const out = (this.g.audio as any).sfx as AudioNode | undefined;
+    if (!c || !out) return;
+    for (let k = 0; k < n; k++) {
+      const t0 = c.currentTime + k * 0.42;
+      for (const [f, gain, dec] of [[1180, 0.22, 1.6], [2650, 0.12, 0.9], [3720, 0.07, 0.6], [590, 0.08, 2.0]] as [number, number, number][]) {
+        const o = c.createOscillator(); const gn = c.createGain();
+        o.type = 'sine'; o.frequency.value = f;
+        gn.gain.setValueAtTime(0.0001, t0); gn.gain.exponentialRampToValueAtTime(gain, t0 + 0.004); gn.gain.exponentialRampToValueAtTime(0.0001, t0 + dec);
+        o.connect(gn).connect(out); o.start(t0); o.stop(t0 + dec + 0.05);
+      }
+    }
+  }
+
+  // ======== Mission 18 (Act II): Armored ========
+  private armored(ev: string) {
+    const a = this.active!, g = this.g, P = g.city.pois;
+    const ambush = new THREE.Vector3(-112, 0, 46);
+    const route = [new THREE.Vector3(-205, 0, 42.5), new THREE.Vector3(175, 0, 42.5)];
+    if (ev === 'init') {
+      g.env.timeOfDay = 15.6;
+      g.weather.set('overcast', true);
+      const cp = P.chop.pos;
+      const tavi = this.story('Worker_Male', cp.clone().add(new THREE.Vector3(1.4, 0, 1.2)), 'Tavi', undefined, true);
+      const gino = this.story('Casual_Male', cp.clone().add(new THREE.Vector3(-1.3, 0, 1.4)), 'Gino', { Shirt: 0x8a7a5a }, false);
+      const car = g.spawnVehicle('belle', cp.clone().add(new THREE.Vector3(0, 0, 6.5)), Math.PI / 2, 0x1f3a2c, 1.0);
+      car.mission = true; car.condition = 100; this.vehicles.push(car);
+      a.data = { car, tavi, gino, truck: null as Vehicle | null, hits: 0, hitCd: 0, bags: [] as THREE.Object3D[], got: 0, guards: [] as NPC[], spawned: false };
+      this.target = car.pos;
+      this.objective = 'Get in the getaway Belle';
+      const tp = tavi.pos, gp = gino.pos, rp = cp.clone().add(new THREE.Vector3(0, 0, 3.2));
+      const face = (from: THREE.Vector3, to: THREE.Vector3) => Math.atan2(to.x - from.x, to.z - from.z);
+      g.cutscene.play({
+        id: 'armored_intro',
+        actors: { renzo: g.playerActor(), tavi: actorFromNPC(tavi), gino: actorFromNPC(gino) },
+        shots: [
+          { duration: 4.0, camFrom: [cp.x + 9, cp.y + 6.5, cp.z + 12], camTo: [cp.x + 6, cp.y + 3.4, cp.z + 8.5], lookFrom: [cp.x, cp.y + 1.3, cp.z + 2], fov: 48, fovTo: 42, ease: 'smooth', handheld: 0.012,
+            titleCard: { kicker: 'ACT II · RUSSO AUTO WRECKING', title: 'ARMORED', sub: 'The Friday Payroll' },
+            actors: { renzo: { pos: this.arr(rp), yaw: Math.PI, anim: 'Listen' }, tavi: { pos: this.arr(tp), yaw: face(tp, rp), anim: 'Talk' }, gino: { pos: this.arr(gp), yaw: face(gp, rp), anim: 'Listen' } } },
+          { duration: 5.0, camFrom: [rp.x + 0.9, rp.y + 1.65, rp.z + 0.4], lookFrom: [tp.x, tp.y + 1.55, tp.z], fov: 35, handheld: 0.014,
+            line: { who: 'Tavi', text: 'Duquesne Security runs the Garment Mile payroll every Friday. One Halberd Strongbox, two guards, the same avenue every week.', actor: 'tavi' },
+            actors: { tavi: { pos: this.arr(tp), yaw: face(tp, rp), anim: 'Talk' } } },
+          { duration: 4.4, camFrom: [rp.x - 0.9, rp.y + 1.64, rp.z + 0.3], lookFrom: [gp.x, gp.y + 1.55, gp.z], fov: 35, handheld: 0.014,
+            line: { who: 'Gino', text: 'I stiffened the Belle\'s springs and packed the bumper with plate. She\'ll take three good hits and keep her teeth.', actor: 'gino' },
+            actors: { gino: { pos: this.arr(gp), yaw: face(gp, rp), anim: 'Talk' } } },
+          { duration: 4.6, camFrom: [rp.x + 1.1, rp.y + 1.6, rp.z + 0.9], lookFrom: [tp.x, tp.y + 1.55, tp.z], fov: 34, roll: -0.02,
+            line: { who: 'Tavi', text: 'Wait at the Via Lucella crossing. When the Strongbox rolls past, ram it until the axle breaks, take the sacks, and lose the cops before you come home.', actor: 'tavi' },
+            actors: { tavi: { pos: this.arr(tp), yaw: face(tp, rp), anim: 'Talk' } } },
+          { duration: 2.6, camFrom: [rp.x - 1.4, rp.y + 1.7, rp.z - 1.6], lookFrom: [rp.x, rp.y + 1.6, rp.z], fov: 38, ease: 'out',
+            line: { who: 'Renzo', text: 'Six thousand for an afternoon drive. Start the clock.', actor: 'renzo' },
+            actors: { renzo: { pos: this.arr(rp), yaw: Math.PI, anim: 'Talk' } } },
+        ],
+        endRenzo: { pos: [rp.x, rp.y, rp.z + 1.2], yaw: 0, camYaw: Math.PI, camPitch: -0.06 },
+        onDone: () => g.hud.showBanner('ARMORED', 'Tavi Russo · the Friday payroll', 2.4),
+      });
+      return;
+    }
+    if (g.player.dead) { this.fail('You went down before the money did'); return; }
+    const car = a.data.car as Vehicle;
+    const truck = a.data.truck as Vehicle | null;
+    a.data.hitCd = Math.max(0, a.data.hitCd - (1 / 60));
+    if (a.step === 0) {
+      if (car.exploded) { this.fail('The getaway car is wrecked'); return; }
+      if (g.car === car) { a.step = 1; this.target = ambush; this.objective = 'Drive to the Via Lucella crossing and wait for the Strongbox'; }
+      else this.target = car.pos;
+      return;
+    }
+    if (a.step === 1) {
+      if (g.focus.distanceTo(ambush) < 14) {
+        const t = g.spawnVehicle('strongbox', route[0].clone(), Math.PI / 2, 0x3a4a3e, 1.0);
+        t.mission = true; t.driver = 'ai'; t.traffic = null; t.condition = 100;
+        g.seatOccupant(t, 'Cop', 1, 'driver', false);
+        this.vehicles.push(t);
+        a.data.truck = t; a.step = 2;
+        this.objective = 'Here it comes — ram the Strongbox (0/3 hits)';
+        g.hud.showToast('The Duquesne Strongbox is rolling down the avenue from the west', 3.0);
+        g.audio.horn(true); setTimeout(() => g.audio.horn(false), 380);
+      }
+      return;
+    }
+    if (a.step === 2 && truck) {
+      // drive the Strongbox along the avenue at a steady 12 m/s
+      steerToward(truck, route[1], 12.5, 1 / 60);
+      this.target = truck.pos;
+      if (truck.pos.x > route[1].x - 12) { this.fail('The Strongbox made it to the bank'); return; }
+      const v = g.car;
+      if (v && v.pos.distanceTo(truck.pos) < 5.0 && a.data.hitCd <= 0) {
+        const lv = v.body.linvel(), tv = truck.body.linvel(); const rel = Math.hypot(lv.x - tv.x, lv.z - tv.z);
+        if (rel > 6.5) {
+          a.data.hits++; a.data.hitCd = 1.1;
+          g.hitstopT = 0.06; g.cam.addShake(0.55); g.audio.crash(0.95);
+          const mid = v.pos.clone().lerp(truck.pos, 0.5).add(new THREE.Vector3(0, 0.8, 0));
+          for (let i = 0; i < 22; i++) g.fire.emit(mid, new THREE.Vector3((Math.random() - 0.5) * 9, 1 + Math.random() * 4, (Math.random() - 0.5) * 9), 0.35, 0.06, -0.05, 0xffd27a, 0.95);
+          for (let i = 0; i < 10; i++) g.smoke.emit(mid, new THREE.Vector3((Math.random() - 0.5) * 2, 1 + Math.random(), (Math.random() - 0.5) * 2), 1.6, 0.6, 1.6, 0x6a6460, 0.5);
+          this.objective = `Ram the Strongbox (${a.data.hits}/3 hits)`;
+          if (a.data.hits >= 3) {
+            // axle snaps: the truck slews to a stop, smoke pours out, the guards bail
+            truck.driver = 'none'; truck.controls.throttle = 0; truck.controls.brake = 1; truck.controls.steer = 0.6;
+            truck.engine = Math.min(truck.engine, 8);
+            a.step = 3;
+            g.addHeat(2, 'Armored car robbery', true);
+            const back = truck.forward.clone().multiplyScalar(-4.2);
+            const right = new THREE.Vector3(truck.forward.z, 0, -truck.forward.x);
+            const bagM = new THREE.MeshStandardMaterial({ color: 0x8a7a58, roughness: 0.95 });
+            for (let i = 0; i < 3; i++) {
+              const bag = new THREE.Group();
+              const body = new THREE.Mesh(new THREE.SphereGeometry(0.28, 12, 9), bagM); body.scale.set(1, 1.15, 0.85); body.position.y = 0.3; body.castShadow = true;
+              const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.12, 0.14, 8), bagM); neck.position.y = 0.66;
+              const tie = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.015, 6, 12), new THREE.MeshStandardMaterial({ color: 0x3a2a1a })); tie.rotation.x = Math.PI / 2; tie.position.y = 0.6;
+              bag.add(body, neck, tie);
+              bag.position.copy(truck.pos).add(back).addScaledVector(right, (i - 1) * 0.9).setY(groundHeight(truck.pos.x, truck.pos.z));
+              g.scene.add(bag); this.extras.push(bag); a.data.bags.push(bag);
+            }
+            for (const s of [-1, 1]) {
+              const gp = truck.pos.clone().addScaledVector(right, s * 2.4).setY(0);
+              const gd = this.enemy('Suit_Male', gp, 'Duquesne guard', 70, 'revolver', 0x2a3a4e); gd.mode = 'fight'; a.data.guards.push(gd);
+            }
+            this.objective = 'Take the 3 payroll sacks from the Strongbox (0/3)';
+            g.hud.showBanner('AXLE SNAPPED', 'Grab the payroll sacks · guards are bailing out', 2.6);
+            a.data.ctx = (p: THREE.Vector3) => {
+              const bags = a.data.bags as THREE.Object3D[];
+              const b = bags.find((x) => x.visible && x.position.distanceTo(p) < 2.0);
+              if (!b) return null;
+              return { label: 'Grab the payroll sack', act: () => { b.visible = false; a.data.got++; g.audio.cash(); g.hud.showToast(`Payroll sack ${a.data.got}/3`, 1.6); this.objective = `Take the 3 payroll sacks from the Strongbox (${a.data.got}/3)`; } };
+            };
+          }
+        }
+      }
+      return;
+    }
+    if (a.step === 3 && truck) {
+      if (Math.random() < 0.5) g.smoke.emit(truck.pos.clone().add(truck.forward.clone().multiplyScalar(2.2)).add(new THREE.Vector3(0, 1.3, 0)), new THREE.Vector3((Math.random() - 0.5) * 0.6, 1.4, (Math.random() - 0.5) * 0.6), 2.4, 0.5, 1.8, 0x4a4644, 0.55);
+      const nb = (a.data.bags as THREE.Object3D[]).find((x) => x.visible);
+      this.target = nb ? nb.position : null;
+      if (a.data.got >= 3) { a.step = 4; a.data.ctx = undefined; g.hud.showToast('Payroll in the trunk — now lose the heat', 2.6); }
+      return;
+    }
+    if (a.step === 4) {
+      if (g.stars > 0) { this.objective = 'Lose the police before you go back to Tavi'; this.target = null; return; }
+      this.target = P.chop.pos;
+      this.objective = 'Bring the payroll to Russo Auto Wrecking';
+      if (g.focus.distanceTo(P.chop.pos) < 9) this.complete();
+    }
+  }
+
+  // ======== Mission 19 (Act II): Whitewalls ========
+  private whitewalls(ev: string) {
+    const a = this.active!, g = this.g;
+    const lanePlayer = -242.5, laneRival = -237.6;
+    const startX = -150, finishX = 230;
+    if (ev === 'init') {
+      g.env.timeOfDay = 22.6;
+      g.weather.set('clear', true);
+      if (g.car) g.exitCar(true);
+      const rocco = this.story('Casual_Male', new THREE.Vector3(startX - 5.5, 0.15, -233.2), 'Rocco Corvo', { Black: 0x5a1a1a, Shirt: 0xf0ece2 }, false);
+      rocco.holdAnim = 'Talk';
+      const mine = g.spawnVehicle('ondine', new THREE.Vector3(startX, 0, lanePlayer), Math.PI / 2, 0x101418, 1.0);
+      mine.mission = true; mine.condition = 100; this.vehicles.push(mine);
+      const rival = g.spawnVehicle('spyder', new THREE.Vector3(startX, 0, laneRival), Math.PI / 2, 0x9a1414, 1.0);
+      rival.mission = true; rival.driver = 'ai'; rival.traffic = null; rival.condition = 100;
+      g.seatOccupant(rival, 'Casual_Male', 1, 'driver', false);
+      this.vehicles.push(rival);
+      // start-line "tree" (amber, amber, green), flare pots and the gasworks flare stack at the far end
+      const tree = new THREE.Group(); tree.position.set(startX + 3.2, 0, -240);
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 3.2, 8), new THREE.MeshStandardMaterial({ color: 0x1a1a1a, metalness: 0.7, roughness: 0.4 })); pole.position.y = 1.6; tree.add(pole);
+      const lamps: THREE.MeshStandardMaterial[] = [];
+      [0xffb020, 0xffb020, 0x30ff60].forEach((c, i) => { const m = new THREE.MeshStandardMaterial({ color: 0x222222, emissive: c, emissiveIntensity: 0.05 }); const l = new THREE.Mesh(new THREE.SphereGeometry(0.17, 12, 8), m); l.position.set(0, 3.0 - i * 0.42, 0); tree.add(l); lamps.push(m); });
+      g.scene.add(tree); this.extras.push(tree);
+      const potM = new THREE.MeshStandardMaterial({ color: 0x1a1410, emissive: 0xff7a1a, emissiveIntensity: 2.2 });
+      for (let x = startX + 6; x < finishX; x += 24) for (const z of [-245.6, -234.4]) { const p = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.3, 8), potM); p.position.set(x, 0.15, z); g.scene.add(p); this.extras.push(p); }
+      const stack = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.8, 22, 12), new THREE.MeshStandardMaterial({ color: 0x4a4440, roughness: 0.8, metalness: 0.4 }));
+      stack.position.set(finishX + 22, 11, -256); g.scene.add(stack); this.extras.push(stack);
+      const finish = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 10), new THREE.MeshStandardMaterial({ color: 0xf2eee4, roughness: 0.7 }));
+      finish.rotation.x = -Math.PI / 2; finish.position.set(finishX, 0.02, -240); g.scene.add(finish); this.extras.push(finish);
+      const crowd: [CharKey, number, number][] = [['Casual2_Female', startX - 3, -233.6], ['Worker_Male', startX - 1.2, -233.2], ['Suit_Female', startX + 1.0, -233.4], ['Casual_Male', startX - 4, -247]];
+      crowd.forEach(([k, x, z], i) => this.onlooker(k, new THREE.Vector3(x, 0.15, z), z > -240 ? Math.PI : 0, i % 2 ? 'Angry' : 'Look'));
+      a.data = { mine, rival, lamps, phase: 'brief', go: 0, startPos: null as THREE.Vector3 | null, rocco };
+      this.target = mine.pos;
+      this.objective = 'Get in the Ondine at the start line';
+      const rp = rocco.pos, me = new THREE.Vector3(startX - 4.2, 0.15, -234.6);
+      g.cutscene.play({
+        id: 'whitewalls_intro',
+        actors: { renzo: g.playerActor(), rocco: actorFromNPC(rocco) },
+        shots: [
+          { duration: 4.4, camFrom: [startX + 26, 4.8, -228], camTo: [startX + 14, 2.4, -232], lookFrom: [startX, 0.9, -240], fov: 46, fovTo: 40, ease: 'smooth', handheld: 0.012,
+            titleCard: { kicker: 'ACT II · EASTGATE AVENUE · MIDNIGHT', title: 'WHITEWALLS', sub: 'Pink Slips Under the Gasworks Flare' },
+            actors: { rocco: { pos: this.arr(rp), yaw: Math.atan2(me.x - rp.x, me.z - rp.z), anim: 'Talk' }, renzo: { pos: this.arr(me), yaw: Math.atan2(rp.x - me.x, rp.z - me.z), anim: 'Listen' } } },
+          { duration: 5.0, camFrom: [me.x + 0.6, 1.8, me.z - 1.2], lookFrom: [rp.x, 1.6, rp.z], fov: 34, handheld: 0.014,
+            line: { who: 'Rocco Corvo', text: 'So the war hero wants to race. Quarter mile, pink slips. My Spyder against that tired Ondine of yours.', actor: 'rocco' },
+            actors: { rocco: { pos: this.arr(rp), yaw: Math.atan2(me.x - rp.x, me.z - rp.z), anim: 'Talk' } } },
+          { duration: 2.8, camFrom: [rp.x - 0.4, 1.75, rp.z - 1.3], lookFrom: [me.x, 1.65, me.z], fov: 36,
+            line: { who: 'Renzo', text: 'Hope you said goodbye to her.', actor: 'renzo' },
+            actors: { renzo: { pos: this.arr(me), yaw: Math.atan2(rp.x - me.x, rp.z - me.z), anim: 'Talk' } } },
+          { duration: 4.4, camFrom: [me.x + 0.8, 1.7, me.z - 1.0], lookFrom: [rp.x, 1.6, rp.z], fov: 34, roll: 0.02,
+            line: { who: 'Rocco Corvo', text: 'Two ambers, then green. Jump the light and the slip is mine anyway.', actor: 'rocco' },
+            actors: { rocco: { pos: this.arr(rp), yaw: Math.atan2(me.x - rp.x, me.z - rp.z), anim: 'Talk' } } },
+          { duration: 2.6, camFrom: [startX - 7, 0.6, -240], camTo: [startX - 6, 0.5, -241.5], lookFrom: [startX + 4, 0.7, -240], fov: 42, fovTo: 50, ease: 'out' },
+        ],
+        endRenzo: { pos: [startX - 1.2, 0.15, -244.6], yaw: Math.PI / 2, camYaw: -Math.PI / 2, camPitch: -0.06 },
+        onDone: () => g.hud.showBanner('WHITEWALLS', 'Rocco Corvo · pink-slip drag', 2.2),
+      });
+      return;
+    }
+    if (g.player.dead) { this.fail('Race called off'); return; }
+    const mine = a.data.mine as Vehicle, rival = a.data.rival as Vehicle;
+    const lamps = a.data.lamps as THREE.MeshStandardMaterial[];
+    if (mine.exploded) { this.fail('Your car is wrecked'); return; }
+    if (a.data.phase === 'brief') {
+      if (g.car === mine) {
+        mine.teleport(new THREE.Vector3(startX, 0, lanePlayer), Math.PI / 2);
+        rival.teleport(new THREE.Vector3(startX, 0, laneRival), Math.PI / 2);
+        a.data.phase = 'tree'; a.data.go = a.t + 3.6; a.data.startPos = mine.pos.clone();
+        this.objective = 'Hold at the line… wait for green';
+        this.target = null;
+      } else { this.target = mine.pos; }
+      return;
+    }
+    const lights = (n: number) => lamps.forEach((m, i) => { m.emissiveIntensity = i < n ? (i === 2 ? 4.5 : 3.2) : 0.05; });
+    if (a.data.phase === 'tree') {
+      const left = a.data.go - a.t;
+      const n = left > 2.4 ? 0 : left > 1.2 ? 1 : left > 0 ? 2 : 3;
+      if (n !== a.data.lit) { a.data.lit = n; if (n > 0 && n < 3) g.audio.blip(); }
+      lights(n);
+      rival.controls.throttle = 0; rival.controls.brake = 1;
+      if (left > 0 && mine.pos.distanceTo(a.data.startPos) > 2.2) { this.fail('Jumped the light — the slip goes to Corvo'); return; }
+      if (left <= 0) {
+        a.data.phase = 'race'; a.data.raceT = a.t;
+        lights(3);
+        g.hud.showBanner('GO!', 'Quarter mile · beat the Spyder to the flare', 1.4);
+        g.cam.addShake(0.2);
+        this.objective = 'Beat Rocco to the finish line';
+      }
+      return;
+    }
+    if (a.data.phase === 'race') {
+      const el = a.t - a.data.raceT;
+      // Corvo launches hard, then tops out a hair under the Ondine's best
+      const want = Math.min(30.5, 4 + el * 7.2);
+      steerToward(rival, new THREE.Vector3(finishX + 120, 0, laneRival), want, 1 / 60);
+      if (el < 2.2 && Math.random() < 0.6) for (const v of [rival, mine]) g.smoke.emit(v.pos.clone().add(v.forward.clone().multiplyScalar(-1.8)).setY(0.25), new THREE.Vector3((Math.random() - 0.5) * 1.2, 0.5, (Math.random() - 0.5) * 1.2), 1.4, 0.4, 1.6, 0xb8b2aa, 0.45);
+      this.target = new THREE.Vector3(finishX, 0, lanePlayer);
+      const lead = mine.pos.x - rival.pos.x;
+      this.objective = `Beat Rocco to the finish line · ${lead >= 0 ? 'leading' : 'trailing'} by ${Math.abs(lead).toFixed(1)} m`;
+      if (rival.pos.x >= finishX && mine.pos.x < finishX) { this.fail('Corvo took the quarter mile'); return; }
+      if (mine.pos.x >= finishX) {
+        a.data.phase = 'won';
+        rival.controls.throttle = 0; rival.controls.brake = 0.6;
+        const et = (a.t - a.data.raceT).toFixed(2);
+        g.hud.showBanner('YOU WIN THE SLIP', `Quarter mile in ${et} s · the Castellane Spyder is yours`, 3.2);
+        rival.driver = 'none';
+        g.removeOccupant(rival, 'driver');
+        rival.owned = true; rival.mission = false; rival.stolen = false;
+        this.vehicles = this.vehicles.filter((v) => v !== rival);
+        a.data.wonAt = a.t;
+      }
+      return;
+    }
+    if (a.data.phase === 'won' && a.t - a.data.wonAt > 3.0) this.complete();
   }
 
   onShot(origin: THREE.Vector3, dir: THREE.Vector3, maxD: number) {

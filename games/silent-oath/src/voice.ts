@@ -14,7 +14,8 @@ const PROFILES: Record<string, Partial<Profile>> = {
   renzo: { pitch: 0.85, rate: 0.95 }, gino: { pitch: 1.0, rate: 1.05 }, rosa: { pitch: 1.1, rate: 1.0 }, narrator: { pitch: 0.7, rate: 0.88 },
   fausto: { pitch: 0.6, rate: 0.85 }, concetta: { pitch: 1.05, rate: 0.95 }, lou: { pitch: 0.8, rate: 1.1 }, 'father amato': { pitch: 0.75, rate: 0.82 },
   rizzo: { pitch: 0.7, rate: 0.9 }, 'sgt. halloran': { pitch: 0.65, rate: 0.95 }, moretti: { pitch: 1.0, rate: 1.15 }, 'signor greco': { pitch: 0.8, rate: 0.9 },
-  bartender: { pitch: 0.75, rate: 0.95 }, carhop: { pitch: 1.3, rate: 1.1 }, attendant: { pitch: 0.95, rate: 1.0 }, collector: { pitch: 0.6, rate: 0.9 },
+  bartender: { pitch: 0.75, rate: 0.95 }, tavi: { pitch: 0.92, rate: 1.08 }, 'kid salerno': { pitch: 1.05, rate: 1.12 }, 'rocco corvo': { pitch: 0.95, rate: 1.12 },
+  'don aurelio': { pitch: 0.55, rate: 0.8 }, 'teddy silk': { pitch: 0.9, rate: 1.0 }, nino: { pitch: 0.85, rate: 1.05 }, carhop: { pitch: 1.3, rate: 1.1 }, attendant: { pitch: 0.95, rate: 1.0 }, collector: { pitch: 0.6, rate: 0.9 },
 };
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 const hash = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
