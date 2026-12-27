@@ -91,6 +91,7 @@ export function buildArchKit(city: CityData, lots: ArchLot[], quality: number) {
   const pedimentMatrices: THREE.Matrix4[] = [];
   const bladePlacements: { pos: THREE.Vector3; rotY: number; idx: number }[] = [];
   const festoonBulbs: THREE.Vector3[] = [];
+  const wallLanterns: THREE.Vector3[] = [];
   const tmpM = new THREE.Matrix4();
   const tmpQ = new THREE.Quaternion();
   const tmpS = new THREE.Vector3(1, 1, 1);
@@ -179,6 +180,14 @@ export function buildArchKit(city: CityData, lots: ArchLot[], quality: number) {
         const bp = P(sideSgn * (sw / 2 - 0.35), 3.72, 0.78);
         bladePlacements.push({ pos: bp, rotY: rot, idx: bladeIdx++ % BLADE_LABELS.length });
       }
+      // Warm wrought-iron wall lanterns flanking shop doorways
+      for (const sgn of [-1, 1]) {
+        const lp = P(sgn * (sw / 2 + 0.16), 2.85, 0.34);
+        B.iron.box(lp.x, lp.y + 0.14, lp.z, horizontal ? 0.04 : 0.14, 0.03, horizontal ? 0.14 : 0.04);
+        B.iron.box(lp.x, lp.y - 0.02, lp.z, 0.09, 0.03, 0.09);
+        B.iron.box(lp.x, lp.y + 0.12, lp.z, 0.11, 0.04, 0.11);
+        wallLanterns.push(new THREE.Vector3(lp.x, lp.y + 0.05, lp.z));
+      }
     } else if (!l.special || l.interior === 'apartment' || l.interior === 'home') {
       // 1E. Arched Stone Door Surround, Keystone & Wrought-Iron Stoop Handrails
       const doorAlong = 0;
@@ -194,6 +203,11 @@ export function buildArchKit(city: CityData, lots: ArchLot[], quality: number) {
         B.iron.box(post.x, post.y, post.z, 0.03, 0.45, 0.03);
         const rail = P(doorAlong + sgn * 0.88, 1.05, 0.48);
         B.iron.box(rail.x, rail.y, rail.z, horizontal ? 0.025 : 0.42, 0.025, horizontal ? 0.42 : 0.025);
+      }
+      if (R.chance(0.5)) {
+        const lp = P(0.95, 2.48, 0.26);
+        B.iron.box(lp.x, lp.y + 0.12, lp.z, 0.09, 0.03, 0.09);
+        wallLanterns.push(new THREE.Vector3(lp.x, lp.y + 0.04, lp.z));
       }
     }
 
@@ -347,6 +361,23 @@ export function buildArchKit(city: CityData, lots: ArchLot[], quality: number) {
     });
     bulbInst.computeBoundingSphere();
     g.add(bulbInst);
+  }
+  if (wallLanterns.length) {
+    const lantMat = new THREE.MeshStandardNodeMaterial({
+      color: 0xffd58a,
+      emissive: 0xffa63e,
+      emissiveIntensity: 1.4,
+      roughness: 0.18,
+    });
+    city.neonMats.push(lantMat);
+    const lantG = new THREE.BoxGeometry(0.14, 0.22, 0.14);
+    const lantInst = new THREE.InstancedMesh(lantG, lantMat, wallLanterns.length);
+    wallLanterns.forEach((p, i) => {
+      tmpM.makeTranslation(p.x, p.y, p.z);
+      lantInst.setMatrixAt(i, tmpM);
+    });
+    lantInst.computeBoundingSphere();
+    g.add(lantInst);
   }
 
   // ---------- 6. Sidewalk Café Bistro Sets (Forno Valli & Piazza Santa Lucella) ----------

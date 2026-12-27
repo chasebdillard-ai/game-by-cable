@@ -134,17 +134,24 @@ export function decorateCity(city: CityData, quality: number) {
     new THREE.Vector3(-48.5 - 2.0, 0.15, 18), new THREE.Vector3(-101.5 + 2.0, 0.15, 12),
   ];
   const species: ('oak' | 'olive' | 'autumn')[] = ['oak', 'olive', 'autumn'];
-  const planterG = new THREE.BoxGeometry(1.6, 0.18, 1.6);
+  const curbMat = plain(0x9e9585, 0.86, 0.04);
+  const grateMat = plain(0x1f2124, 0.52, 0.80);
+  const soilMat = plain(0x282018, 0.96, 0);
+  const ringGeo = new THREE.CylinderGeometry(0.92, 0.98, 0.09, 8);
+  const grateGeo = new THREE.RingGeometry(0.28, 0.82, 8);
+  grateGeo.rotateX(-Math.PI / 2);
+  const soilGeo = new THREE.CylinderGeometry(0.82, 0.82, 0.085, 8);
 
   treeSpots.forEach((tp, idx) => {
     const tg = new THREE.Group();
     tg.position.copy(tp);
-    const planter = new THREE.Mesh(planterG, graniteMat); planter.position.y = 0.09; planter.receiveShadow = true;
-    const soil = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.19, 1.35), plain(0x2d241b, 0.96, 0)); soil.position.y = 0.095;
-    const tree = createRealisticTree(species[idx % species.length], idx + 7, 0.78, cast);
-    tree.position.y = 0.14;
+    const planter = new THREE.Mesh(ringGeo, curbMat); planter.position.y = 0.045; planter.receiveShadow = true;
+    const soil = new THREE.Mesh(soilGeo, soilMat); soil.position.y = 0.048;
+    const grate = new THREE.Mesh(grateGeo, grateMat); grate.position.y = 0.095; grate.receiveShadow = true;
+    const tree = createRealisticTree(species[idx % species.length], idx + 7, 0.82, cast);
+    tree.position.y = 0.06;
     tree.rotation.y = idx * 1.9;
-    tg.add(planter, soil, tree);
+    tg.add(planter, soil, grate, tree);
     g.add(tg);
   });
 

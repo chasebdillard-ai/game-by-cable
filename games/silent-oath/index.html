@@ -12,15 +12,16 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Silent Oath">
 <meta name="format-detection" content="telephone=no">
-<link rel="manifest" href="/play/manifest.webmanifest">
-<link rel="apple-touch-icon" href="/play/ui/apple-touch-icon.png">
-<link rel="icon" type="image/png" href="/play/ui/icon-192.png">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./ui/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="./ui/icon-192.png">
 </head>
 <body>
 <canvas id="game" tabindex="0"></canvas>
 
 <!-- HUD -->
 <div id="hud" class="hidden">
+  <div id="hud-loc"><span class="loc-kicker">PORTO VERO · 1954</span><div class="loc-row"><i class="loc-diamond"></i><strong id="hud-district">Little Calabria</strong></div></div>
   <div id="hud-objective"></div>
   <div id="hud-topright">
     <div id="hud-cash">$0</div>
@@ -29,9 +30,9 @@
     <div id="hud-weapon"></div>
     <div id="hud-cover" class="hidden">IN COVER · Aim to peek · C to exit</div>
   </div>
-  <div id="hud-mapwrap"><canvas id="minimap" width="200" height="200"></canvas><div id="hud-health"><div></div></div><div id="hud-stamina"><div></div></div></div>
+  <div id="hud-mapwrap"><canvas id="minimap" width="240" height="240"></canvas><div id="hud-health"><div></div></div><div id="hud-stamina"><div></div></div></div>
   <div id="hud-car" class="hidden">
-    <canvas id="hud-speedo" width="168" height="168"></canvas>
+    <canvas id="hud-speedo" width="220" height="220"></canvas>
     <div id="hud-radio"></div>
     <div id="hud-engine"></div>
   </div>
@@ -81,7 +82,7 @@
 <div id="title" class="screen">
   <div class="title-bg"></div>
   <div class="title-inner">
-    <img class="logo" src="/play/ui/logo.webp" alt="Silent Oath — a Game by Cable original">
+    <img class="logo" src="./ui/logo.webp" alt="Silent Oath — a Game by Cable original">
     <div id="title-load"><div class="bar"><div></div></div><span>Loading Porto Vero…</span></div>
     <div id="title-menu" class="menu hidden">
       <button id="btn-continue" class="hidden">Continue</button>

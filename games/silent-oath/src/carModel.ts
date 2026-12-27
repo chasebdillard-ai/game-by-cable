@@ -34,12 +34,12 @@ export type CarType =
   | 'ondine' | 'seabreeze' | 'routevan' | 'strongbox' | 'piccola' | 'taxi' | 'patrol';
 
 export const PAINTS = [
-  { name: 'Seafoam', hex: 0x8fbfae }, { name: 'Turquoise', hex: 0x3f9c9a }, { name: 'Cream', hex: 0xe6dac0 }, { name: 'Cherry', hex: 0x8a1a1a },
-  { name: 'Midnight', hex: 0x121316 }, { name: 'Flamingo', hex: 0xd6939a }, { name: 'Navy', hex: 0x1e2944 }, { name: 'Forest', hex: 0x2c4636 },
-  { name: 'Canary', hex: 0xd6bf55 }, { name: 'Dove grey', hex: 0x9aa0a3 }, { name: 'Burgundy', hex: 0x4a1418 }, { name: 'Sky', hex: 0x7da7c9 },
-  { name: 'Coral', hex: 0xcf6f5a }, { name: 'Ivory', hex: 0xeee6d2 }, { name: 'Charcoal', hex: 0x2c2c30 }, { name: 'Mint', hex: 0xa9d6bf },
+  { name: 'Mercury Cherry', hex: 0xa61d1a }, { name: 'Bel Air Seafoam', hex: 0x3b8a78 }, { name: 'Harbor Sky', hex: 0x2272b2 }, { name: 'Candy Copper', hex: 0xb53c16 },
+  { name: 'Midnight', hex: 0x121418 }, { name: 'Coral Rose', hex: 0x9e4b52 }, { name: 'Navy', hex: 0x1a2844 }, { name: 'Forest', hex: 0x223b2c },
+  { name: 'Warm Cream', hex: 0xc8bc9e }, { name: 'Gunmetal', hex: 0x525a62 }, { name: 'Oxblood', hex: 0x541116 }, { name: 'Slate Blue', hex: 0x3f5e7a },
+  { name: 'Terracotta', hex: 0x94402c }, { name: 'Pearl Ivory', hex: 0xcbc4b2 }, { name: 'Charcoal', hex: 0x24262b }, { name: 'Olive Slate', hex: 0x3d4f48 },
 ];
-export const SECOND_TONES = [0xeee6d2, 0xf3efe6, 0x1c1c1e, 0xe6dac0];
+export const SECOND_TONES = [0xe4dcc8, 0xeae5d9, 0x181a1e, 0xd8ceb8];
 
 export interface CarSpec {
   type: CarType; name: string; model: string; cls: string;
@@ -133,6 +133,7 @@ export async function loadCars(onProgress?: (n: number, total: number) => void) 
 export interface CarModel {
   group: THREE.Group;
   body: THREE.Mesh;
+  roofCap: THREE.Mesh | null;
   paint: THREE.MeshStandardNodeMaterial;
   glassMat: THREE.MeshPhysicalNodeMaterial;
   glassOpacity: { value: number };
@@ -154,15 +155,21 @@ export interface CarModel {
   setSecond: (hex: number) => void;
 }
 
-const LAMP_DISC = new THREE.CircleGeometry(0.11, 16);
-const LAMP_BEZEL = new THREE.TorusGeometry(0.115, 0.018, 8, 18);
+const LAMP_DISC = new THREE.CircleGeometry(0.11, 18);
+const LAMP_BEZEL = new THREE.TorusGeometry(0.115, 0.018, 8, 20);
+const TAIL_GLOW_GEO = new THREE.PlaneGeometry(0.46, 0.28);
 const BEAM_GEO = new THREE.ConeGeometry(1.9, 13.5, 14, 1, true);
 BEAM_GEO.rotateX(-Math.PI / 2);
 BEAM_GEO.translate(0, 0, 6.75);
 const shared: Record<string, THREE.Material> = {};
 function M<T extends THREE.Material>(key: string, make: () => T): T { return (shared[key] ||= make()) as T; }
 
-/** Body material: TSL MeshPhysicalNodeMaterial with runtime two-tone repainting, 1950s clearcoat enamel & weather coupling. */
+export function setHeadlightBeamOpacity(op: number) {
+  const bm = shared['headBeam'] as THREE.MeshBasicMaterial | undefined;
+  if (bm) bm.opacity = op;
+}
+
+/** Body material: TSL MeshPhysicalNodeMaterial with runtime two-tone repainting, liquid candy clearcoat & mirror 1950s chrome. */
 function paintMaterial(src: THREE.MeshStandardMaterial, mask: THREE.Texture, color: number, second: number, prim: number[], sec: number[] | null, quality: number) {
   const m = quality >= 1 ? new THREE.MeshPhysicalNodeMaterial() : new THREE.MeshStandardNodeMaterial();
   m.map = src.map;
@@ -171,11 +178,11 @@ function paintMaterial(src: THREE.MeshStandardMaterial, mask: THREE.Texture, col
   m.metalness = 1;
   m.roughness = 1;
   m.color.setHex(color);
-  m.envMapIntensity = 1.4;
+  m.envMapIntensity = 1.24;
   if (quality >= 1) {
     const p = m as THREE.MeshPhysicalNodeMaterial;
-    p.clearcoat = 0.88;
-    p.clearcoatRoughness = 0.08;
+    p.clearcoat = 0.94;
+    p.clearcoatRoughness = 0.05;
   }
 
   // Bind directly to m.color so respray() updating paint.color updates the shader reactively
@@ -189,12 +196,14 @@ function paintMaterial(src: THREE.MeshStandardMaterial, mask: THREE.Texture, col
   const baseTex = src.map ? texture(src.map, baseUV).rgb : vec3(0.5);
   const mk = texture(mask, baseUV).rg;
   const luma = dot(baseTex, vec3(0.2126, 0.7152, 0.0722));
-  const paintCol = uPrimary.mul(clamp(luma.div(primLum), 0.35, 1.6));
-  const twoCol = uSecond.mul(clamp(luma.div(secLum), 0.35, 1.4));
+  const paintCol = uPrimary.mul(clamp(luma.div(primLum), 0.34, 1.22));
+  const twoCol = uSecond.mul(clamp(luma.div(secLum), 0.34, 1.14));
   let col: any = mix(baseTex, paintCol, mk.r);
   col = mix(col, twoCol, mk.g.mul(float(1.0).sub(mk.r)));
 
   const paintMask = max(mk.r, mk.g);
+  // Bright unpainted trim (bumpers, grilles, spears, hubcaps) gets authentic 1950s mirror-chrome sheen!
+  const chromeMask = float(1.0).sub(paintMask).mul(smoothstep(0.32, 0.62, luma));
   const uWet = weatherUniforms.uWet;
   const uSnow = weatherUniforms.uSnow;
   const soUp = clamp(normalWorld.y, 0.0, 1.0);
@@ -203,14 +212,17 @@ function paintMaterial(src: THREE.MeshStandardMaterial, mask: THREE.Texture, col
     .mul(smoothstep(0.48, 0.86, soUp))
     .mul(smoothstep(0.28, 0.68, tslFbm(positionWorld.xz.mul(0.6)).add(uSnow.mul(0.6))));
 
-  col = col.mul(mix(1.0, 0.62, soWetAmt));
+  col = mix(col, vec3(0.90, 0.92, 0.95), chromeMask.mul(0.55));
+  col = col.mul(mix(1.0, 0.68, soWetAmt));
   col = mix(col, vec3(0.92, 0.94, 0.98), soSnow);
   m.colorNode = vec4(col, 1.0);
 
-  // Paint is glossy 1950s enamel dielectric; chrome retains mirror metalness
-  m.metalnessNode = mix(materialMetalness, 0.22, paintMask).mul(float(1.0).sub(soSnow));
-  let rough: any = mix(materialRoughness, 0.16, paintMask);
-  rough = mix(rough, 0.08, soWetAmt.mul(0.8));
+  // Deep glossy 1950s metallic lacquer + true mirror chrome bumpers/grilles/spears
+  const baseMetal = mix(materialMetalness, 0.28, paintMask);
+  m.metalnessNode = mix(baseMetal, 0.96, chromeMask).mul(float(1.0).sub(soSnow));
+  let rough: any = mix(materialRoughness, 0.13, paintMask);
+  rough = mix(rough, 0.065, chromeMask);
+  rough = mix(rough, 0.07, soWetAmt.mul(0.8));
   rough = mix(rough, 0.75, soSnow);
   m.roughnessNode = rough;
 
@@ -270,6 +282,15 @@ export function buildCar(type: CarType, color: number, quality: number, second?:
   const b = body as THREE.Mesh;
   const pm = paint as THREE.MeshStandardNodeMaterial;
 
+  // Exterior cabin roof cap (stays intact in 3rd-person; hidden in 1st-person so sculpted headliner seals zero gaps)
+  let roofCap: THREE.Mesh | null = null;
+  if (sl.roofCapGeo) {
+    roofCap = new THREE.Mesh(sl.roofCapGeo, pm);
+    roofCap.castShadow = quality >= 1;
+    roofCap.receiveShadow = true;
+    g.add(roofCap);
+  }
+
   // ---------- 1950s Cockpit, Interior Door Cards & Modeled Trunk Bay ----------
   const cockpit = buildCarCockpit(sl.cabin, color, sec2, mt.bounds, quality);
   g.add(cockpit.root);
@@ -316,6 +337,37 @@ export function buildCar(type: CarType, color: number, quality: number, second?:
   }
   g.add(trunk);
 
+  // Soft baked radial ground contact AO shadow decal directly beneath chassis so every car sits heavy & grounded
+  const [mn, mx] = mt.bounds;
+  const aoShadowMat = M('carContactAO', () => {
+    const tex = canvasTex(128, 256, (c, w, h) => {
+      c.clearRect(0, 0, w, h);
+      const gr = c.createRadialGradient(w * 0.5, h * 0.5, w * 0.14, w * 0.5, h * 0.5, w * 0.48);
+      gr.addColorStop(0, 'rgba(4,5,7,0.78)');
+      gr.addColorStop(0.58, 'rgba(4,5,7,0.52)');
+      gr.addColorStop(0.84, 'rgba(4,5,7,0.18)');
+      gr.addColorStop(1, 'rgba(4,5,7,0)');
+      c.save();
+      c.scale(1, h / w);
+      c.fillStyle = gr;
+      c.fillRect(0, 0, w, w);
+      c.restore();
+    });
+    return new THREE.MeshBasicMaterial({
+      map: tex,
+      transparent: true,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -4,
+    });
+  });
+  const aoGeo = new THREE.PlaneGeometry(spec.width * 1.18, spec.length * 1.12);
+  aoGeo.rotateX(-Math.PI / 2);
+  const aoMesh = new THREE.Mesh(aoGeo, aoShadowMat);
+  aoMesh.position.set(0, 0.022, (mn[2] + mx[2]) * 0.5);
+  aoMesh.renderOrder = 1;
+  g.add(aoMesh);
+
   // wheels: wrap each wheel node in a pivot (steer) with the mesh as the spinning child
   for (const k of ['fl', 'fr', 'rl', 'rr']) {
     const n = wheelNodes[k];
@@ -325,27 +377,57 @@ export function buildCar(type: CarType, color: number, quality: number, second?:
     g.add(pivot); wheels.push(pivot);
   }
 
-  // Headlights & taillights with chrome bezels + subtle volumetric night headlight cones
-  const headMat = new THREE.MeshStandardMaterial({ color: 0xfff6e0, emissive: 0xffe4a8, emissiveIntensity: 0.25, roughness: 0.15, transparent: true, opacity: 0.92 });
-  const tailMat = new THREE.MeshStandardMaterial({ color: 0x5a0a08, emissive: 0xff2210, emissiveIntensity: 0.25, roughness: 0.2, transparent: true, opacity: 0.88 });
-  const chromeMat = M('lampChrome', () => new THREE.MeshStandardMaterial({ color: 0xe6eaee, roughness: 0.15, metalness: 0.94 }));
+  // Headlights & crisp glowing ruby taillights with chrome bezels + additive ruby bloom halo + volumetric night cones
+  const headMat = new THREE.MeshStandardMaterial({ color: 0xfff6e0, emissive: 0xffe4a8, emissiveIntensity: 0.4, roughness: 0.12, transparent: true, opacity: 0.94 });
+  const tailMat = new THREE.MeshStandardMaterial({ color: 0x6e0806, emissive: 0xff2210, emissiveIntensity: 1.45, roughness: 0.14, transparent: true, opacity: 0.94 });
+  const chromeMat = M('lampChrome', () => new THREE.MeshStandardMaterial({ color: 0xedf2f7, roughness: 0.12, metalness: 0.96 }));
+  const tailHaloMat = M('tailHalo', () => {
+    const tex = canvasTex(64, 64, (c, w, h) => {
+      const gr = c.createRadialGradient(w / 2, h / 2, 2, w / 2, h / 2, w / 2);
+      gr.addColorStop(0, 'rgba(255,48,28,0.85)');
+      gr.addColorStop(0.4, 'rgba(255,24,14,0.32)');
+      gr.addColorStop(1, 'rgba(255,10,8,0)');
+      c.fillStyle = gr; c.fillRect(0, 0, w, h);
+    });
+    return new THREE.MeshBasicMaterial({ map: tex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.65 });
+  });
   const beamMat = M('headBeam', () => new THREE.MeshBasicMaterial({ color: 0xffe8b8, transparent: true, opacity: 0.085, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
-  const [mn, mx] = mt.bounds;
   const ly = spec.wheelR * 2 + 0.08, lx = spec.width / 2 - 0.28;
   let beamL!: THREE.Mesh;
   let beamR!: THREE.Mesh;
   for (const s of [-1, 1]) {
     const h = new THREE.Mesh(LAMP_DISC, headMat); h.position.set(s * lx, ly, mx[2] + 0.005); g.add(h);
     const hb = new THREE.Mesh(LAMP_BEZEL, chromeMat); hb.position.set(s * lx, ly, mx[2] + 0.004); g.add(hb);
-    const tl = new THREE.Mesh(LAMP_DISC, tailMat); tl.position.set(s * lx, ly, mn[2] - 0.005); tl.rotation.y = Math.PI; tl.scale.setScalar(0.8); g.add(tl);
-    const tb = new THREE.Mesh(LAMP_BEZEL, chromeMat); tb.position.set(s * lx, ly, mn[2] - 0.004); tb.scale.setScalar(0.82); g.add(tb);
+    const tl = new THREE.Mesh(LAMP_DISC, tailMat); tl.position.set(s * lx, ly, mn[2] - 0.006); tl.rotation.y = Math.PI; tl.scale.setScalar(0.84); g.add(tl);
+    const tb = new THREE.Mesh(LAMP_BEZEL, chromeMat); tb.position.set(s * lx, ly, mn[2] - 0.005); tb.scale.setScalar(0.86); g.add(tb);
+    const th = new THREE.Mesh(TAIL_GLOW_GEO, tailHaloMat); th.position.set(s * lx, ly, mn[2] - 0.022); th.rotation.y = Math.PI; g.add(th);
     const bm = new THREE.Mesh(BEAM_GEO, beamMat);
     bm.position.set(s * lx, ly - 0.04, mx[2] + 0.05);
-    bm.rotation.x = 0.08; // gentle downward dip onto asphalt
+    bm.rotation.x = 0.08;
     bm.visible = false;
     g.add(bm);
     if (s > 0) beamL = bm; else beamR = bm;
   }
+
+  // Embossed 1954 Porto Vero steel rear license plate ("PV 54-xxx")
+  const plateNum = 104 + ((Math.abs(color) + type.charCodeAt(0) * 37) % 880);
+  const plateMat = M(`plate_${plateNum % 16}`, () => {
+    const num = 104 + ((plateNum % 16) * 53);
+    const pt = canvasTex(256, 112, (c, w, h) => {
+      c.fillStyle = '#e7dec4'; c.fillRect(0, 0, w, h);
+      c.strokeStyle = '#182438'; c.lineWidth = 8; c.strokeRect(5, 5, w - 10, h - 10);
+      c.fillStyle = '#182438';
+      c.font = 'bold 18px sans-serif'; c.textAlign = 'center';
+      c.fillText('PORTO VERO · 1954', w / 2, 26);
+      c.font = 'bold 48px Georgia, serif';
+      c.fillText(`PV ${num}`, w / 2, 76);
+    });
+    return new THREE.MeshStandardMaterial({ map: pt, roughness: 0.36, metalness: 0.45 });
+  });
+  const plateMesh = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.14, 0.012), plateMat);
+  plateMesh.position.set(0, Math.max(0.46, ly - 0.18), mn[2] - 0.012);
+  plateMesh.rotation.y = Math.PI;
+  g.add(plateMesh);
 
   // Legacy steering stub; Vehicle directly rotates cockpit.wheelPivot inside the tilted steering column
   const steering = new THREE.Group(); steering.add(new THREE.Group());
@@ -364,7 +446,7 @@ export function buildCar(type: CarType, color: number, quality: number, second?:
 
   const basePositions = new Float32Array((b.geometry.getAttribute('position') as THREE.BufferAttribute).array);
   return {
-    group: g, body: b, paint: pm, glassMat, glassOpacity: glassOp, wheels, steering, doorL, doorR, trunk, cockpit, cabin: sl.cabin,
+    group: g, body: b, roofCap, paint: pm, glassMat, glassOpacity: glassOp, wheels, steering, doorL, doorR, trunk, cockpit, cabin: sl.cabin,
     headMat, tailMat, beamL, beamR, beacon,
     hoodPoint: new THREE.Vector3(0, ly + 0.25, mx[2] - 0.7), basePositions,
     exhaust: new THREE.Vector3(-lx + 0.1, 0.25, mn[2] - 0.05),

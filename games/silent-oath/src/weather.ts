@@ -27,15 +27,15 @@ export type WeatherKind = 'clear' | 'overcast' | 'lightRain' | 'heavyRain' | 'th
 interface WParams { overcast: number; rain: number; snow: number; wetTarget: number; coverTarget: number; fog: number; wind: number; grip: number; lightning: boolean }
 
 export const WEATHER: Record<WeatherKind, WParams & { label: string }> = {
-  clear:        { label: 'Clear',         overcast: 0.0,  rain: 0,    snow: 0,   wetTarget: 0,    coverTarget: 0,   fog: 0.0022, wind: 0.15, grip: 1.0,  lightning: false },
-  overcast:     { label: 'Overcast',      overcast: 0.75, rain: 0,    snow: 0,   wetTarget: 0,    coverTarget: 0,   fog: 0.0042, wind: 0.3,  grip: 1.0,  lightning: false },
-  lightRain:    { label: 'Light rain',    overcast: 0.82, rain: 0.35, snow: 0,   wetTarget: 0.75, coverTarget: 0,   fog: 0.0055, wind: 0.3,  grip: 0.85, lightning: false },
+  clear:        { label: 'Clear',         overcast: 0.08, rain: 0,    snow: 0,   wetTarget: 0.34, coverTarget: 0,   fog: 0.0026, wind: 0.16, grip: 1.0,  lightning: false },
+  overcast:     { label: 'Overcast',      overcast: 0.72, rain: 0,    snow: 0,   wetTarget: 0.44, coverTarget: 0,   fog: 0.0046, wind: 0.3,  grip: 0.98, lightning: false },
+  lightRain:    { label: 'Light rain',    overcast: 0.80, rain: 0.35, snow: 0,   wetTarget: 0.82, coverTarget: 0,   fog: 0.0058, wind: 0.3,  grip: 0.85, lightning: false },
   heavyRain:    { label: 'Heavy rain',    overcast: 0.95, rain: 1.0,  snow: 0,   wetTarget: 1,    coverTarget: 0,   fog: 0.0095, wind: 0.6,  grip: 0.75, lightning: false },
   thunderstorm: { label: 'Thunderstorm',  overcast: 1.0,  rain: 1.0,  snow: 0,   wetTarget: 1,    coverTarget: 0,   fog: 0.011,  wind: 1.0,  grip: 0.7,  lightning: true },
-  fog:          { label: 'Fog',           overcast: 0.6,  rain: 0,    snow: 0,   wetTarget: 0.35, coverTarget: 0,   fog: 0.032,  wind: 0.05, grip: 0.95, lightning: false },
-  lightSnow:    { label: 'Light snow',    overcast: 0.8,  rain: 0,    snow: 0.35,wetTarget: 0.2,  coverTarget: 0.55,fog: 0.008,  wind: 0.2,  grip: 0.8,  lightning: false },
-  heavySnow:    { label: 'Heavy snow',    overcast: 0.95, rain: 0,    snow: 0.8, wetTarget: 0.2,  coverTarget: 0.9, fog: 0.016,  wind: 0.5,  grip: 0.65, lightning: false },
-  blizzard:     { label: 'Blizzard',      overcast: 1.0,  rain: 0,    snow: 1.0, wetTarget: 0.2,  coverTarget: 1.0, fog: 0.04,   wind: 1.0,  grip: 0.55, lightning: false },
+  fog:          { label: 'Fog',           overcast: 0.6,  rain: 0,    snow: 0,   wetTarget: 0.48, coverTarget: 0,   fog: 0.030,  wind: 0.05, grip: 0.95, lightning: false },
+  lightSnow:    { label: 'Light snow',    overcast: 0.8,  rain: 0,    snow: 0.35,wetTarget: 0.25, coverTarget: 0.55,fog: 0.008,  wind: 0.2,  grip: 0.8,  lightning: false },
+  heavySnow:    { label: 'Heavy snow',    overcast: 0.95, rain: 0,    snow: 0.8, wetTarget: 0.25, coverTarget: 0.9, fog: 0.016,  wind: 0.5,  grip: 0.65, lightning: false },
+  blizzard:     { label: 'Blizzard',      overcast: 1.0,  rain: 0,    snow: 1.0, wetTarget: 0.25, coverTarget: 1.0, fog: 0.04,   wind: 1.0,  grip: 0.55, lightning: false },
 };
 
 // Markov chain for the autumn/winter slice (rows sum to ~1)

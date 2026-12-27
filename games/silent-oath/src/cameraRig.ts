@@ -80,23 +80,23 @@ export class CameraRig {
     this.yaw = yaw;
     const fwd = new THREE.Vector3(-Math.sin(yaw) * Math.cos(this.pitch), Math.sin(this.pitch), -Math.cos(yaw) * Math.cos(this.pitch));
 
-    // FP cockpit: locked to driver seat with realistic road vibration & chassis-aligned look over the hood/dash
+    // FP cockpit: locked to driver seat with realistic road vibration & clear view over gauges, twin vents & live mirror
     const vibe = Math.min(1, Math.abs(speed) / 25) * 0.0045;
-    const fpPos = seat.clone().add(new THREE.Vector3(0, 0.02 + Math.sin(performance.now() * 0.032) * vibe, -0.02)).applyQuaternion(carQuat).add(carPos);
+    const fpPos = seat.clone().add(new THREE.Vector3(0, 0.032 + Math.sin(performance.now() * 0.032) * vibe, 0.065)).applyQuaternion(carQuat).add(carPos);
     // In FP, rotate look vector gently by car's pitch/roll so hills & suspension dips feel real inside the cabin
     const localYaw = this.carYawOff + (lookBack ? Math.PI : 0);
     const localDir = new THREE.Vector3(
       Math.sin(localYaw) * Math.cos(this.pitch),
-      Math.sin(this.pitch) - 0.09,
+      Math.sin(this.pitch) - 0.11,
       Math.cos(localYaw) * Math.cos(this.pitch),
     ).applyQuaternion(carQuat);
     const fpLook = fpPos.clone().add(localDir.multiplyScalar(6));
 
-    // TP chase: weighty dynamic follow that pulls back, looks slightly ahead & widens FOV at speed
-    const pull = 1 + Math.min(1, Math.abs(speed) / 28) * 0.18;
-    const aheadLead = Math.min(1.8, Math.max(0, speed * 0.07));
-    const pivot = carPos.clone().add(new THREE.Vector3(0, 1.48, 0)).addScaledVector(fwd, aheadLead);
-    let tpTarget = pivot.clone().addScaledVector(fwd, -6.0 * pull).add(new THREE.Vector3(0, 0.56, 0));
+    // TP chase: low-slung cinematic hero follow framing full car rear, ruby tail-lamps, license plate & golden horizon ahead
+    const pull = 1 + Math.min(1, Math.abs(speed) / 28) * 0.16;
+    const aheadLead = Math.min(1.5, Math.max(0, speed * 0.06));
+    const pivot = carPos.clone().add(new THREE.Vector3(0, 1.16, 0)).addScaledVector(fwd, aheadLead);
+    let tpTarget = pivot.clone().addScaledVector(fwd, -6.15 * pull).add(new THREE.Vector3(0, 0.36, 0));
     tpTarget = this.collideBody(pivot, tpTarget, exclude);
     if (!this.tpSmoothInit || this.tpSmoothPos.distanceToSquared(tpTarget) > 40) {
       this.tpSmoothPos.copy(tpTarget); this.tpSmoothInit = true;
@@ -105,9 +105,9 @@ export class CameraRig {
     }
     this.pos.lerpVectors(fpPos, this.tpSmoothPos, this.blend);
     this.camera.position.copy(this.pos);
-    const look = new THREE.Vector3().lerpVectors(fpLook, pivot.clone().add(new THREE.Vector3(0, 0.14, 0)).addScaledVector(fwd, 5.2), this.blend);
+    const look = new THREE.Vector3().lerpVectors(fpLook, pivot.clone().add(new THREE.Vector3(0, 0.16, 0)).addScaledVector(fwd, 5.8), this.blend);
     this.camera.lookAt(look);
-    this.camera.fov = THREE.MathUtils.lerp(this.fovFP + 4, this.fovTP, this.blend) + Math.min(11, Math.abs(speed) * 0.26);
+    this.camera.fov = THREE.MathUtils.lerp(66, 58, this.blend) + Math.min(10, Math.abs(speed) * 0.24);
     this.applyShake(dt);
     this.camera.updateProjectionMatrix();
   }

@@ -12,31 +12,45 @@ import {
   exp,
   clamp,
   length,
+  normalize,
+  dot,
+  pow,
+  mix,
   select,
 } from 'three/tsl';
 
-// Phase 2 Atmosphere & Wet-Street Reflections (WebGPU + TSL):
+// Phase 10 Atmosphere, Volumetric Mie Sun Shafts, Wet-Street Reflections & Live Rear-View Mirror (WebGPU + TSL):
 //
-// 1. Native TSL Height Fog (scene.fogNode): ray-integrated exponential fog whose density falls
-//    off with altitude (FOG_FALLOFF = 0.035 /m), so Porto Vero streets sit in coastal haze while
-//    rooftops and Santa Lucella's bell tower rise out of it. Works identically on WebGPU & WebGL 2.
+// 1. Native TSL Height Fog + Directional Mie Sun-Shaft Scattering (scene.fogNode): ray-integrated
+//    exponential height fog whose density falls off with altitude (FOG_FALLOFF = 0.035 /m), plus
+//    two-lobe forward Mie scattering along the sun vector so looking toward golden-hour sun fills
+//    Porto Vero avenues and Pier 9 with luminous amber haze while shadows stay cool coastal slate.
 // 2. Planar Reflection: half-res mirrored city render across y = 0 sampled by TSL wet-road shaders
 //    with animated rain-ripple distortion and Fresnel angle weighting.
-// 3. City Probe: WebGPU-native CubeRenderTarget + PMREMGenerator capturing live street bounce for
+// 3. Live Rear-View Mirror: compact 256x96 rear-facing RenderTarget rendering live street/pursuit
+//    reflections onto the first-person cockpit mirror glass.
+// 4. City Probe: WebGPU-native CubeRenderTarget + PMREMGenerator capturing live street bounce for
 //    clearcoat 1950s car paint, chrome bumpers, and glazing.
 
-export const FOG_FALLOFF = 0.035; // 1/m
+export const FOG_FALLOFF = 0.032; // 1/m
 
-/** Shared reactive TSL uniforms driving scene.fogNode height fog. */
+/** Shared reactive TSL uniforms driving scene.fogNode height fog + Mie sun-shaft aerial scattering. */
 export const fogUniforms = {
   color: uniform(new THREE.Color(0x9fb0c0)),
-  density: uniform(0.0025),
+  density: uniform(0.0028),
+  sunDir: uniform(new THREE.Vector3(0.4, 0.25, -0.88)),
+  sunTint: uniform(new THREE.Color(0xffbe68)),
+  sunStrength: uniform(0.65),
 };
 
-/** Build a native TSL ray-integrated exponential height fog node for scene.fogNode. */
+/** Build a native TSL ray-integrated exponential height fog node with directional golden Mie scattering. */
 export function createHeightFogNode() {
   const uColor = fogUniforms.color;
   const uDensity = fogUniforms.density;
+  const uSunDir = fogUniforms.sunDir;
+  const uSunTint = fogUniforms.sunTint;
+  const uSunStr = fogUniforms.sunStrength;
+
   const factor = Fn(() => {
     const rd = positionWorld.sub(cameraPosition);
     const dist = length(rd);
@@ -47,9 +61,21 @@ export function createHeightFogNode() {
     const integFlat = exp(k.negate().mul(h0));
     const integ = select(abs(dh).greaterThan(0.05), integSloped, integFlat);
     const od = uDensity.mul(dist).mul(clamp(integ, 0.0, 1.0));
-    return float(1.0).sub(exp(od.mul(od).mul(-1.15).sub(od.mul(0.12))));
+    return float(1.0).sub(exp(od.mul(od).mul(-1.05).sub(od.mul(0.24))));
   })();
-  return fog(uColor, factor);
+
+  const fogCol = Fn(() => {
+    const rd = positionWorld.sub(cameraPosition);
+    const dir = normalize(rd);
+    const align = max(dot(dir, normalize(uSunDir)), 0.0);
+    // Broad golden atmospheric glow + tighter forward sun-shaft halo (inspired by physical Mie phase)
+    const broad = pow(align, 3.5).mul(0.55);
+    const shaft = pow(align, 12.0).mul(0.75);
+    const mie = clamp(broad.add(shaft), 0.0, 1.0).mul(uSunStr);
+    return mix(uColor, uSunTint, mie);
+  })();
+
+  return fog(fogCol, factor);
 }
 
 const DUMMY = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1);
@@ -61,6 +87,12 @@ export const reflUniforms = {
   tReflNode: texture(DUMMY),
   uReflOn: uniform(0),
   uReflRes: uniform(new THREE.Vector2(1, 1)),
+};
+
+/** Shared live texture for first-person cockpit rear-view mirror reflections. */
+export const mirrorUniforms = {
+  tMirror: { value: DUMMY as THREE.Texture },
+  uMirrorOn: uniform(0),
 };
 
 export const LAYER_FX = 1; // particles, rain, snow: excluded from reflections and env captures
@@ -227,3 +259,68 @@ export class CityProbe {
     this.pmrem.dispose();
   }
 }
+
+/** Live rear-facing mirror render target for first-person 1954 car cockpits. */
+export class RearMirror {
+  rt: THREE.RenderTarget;
+  cam = new THREE.PerspectiveCamera(44, 2.8, 0.5, 220);
+  private frame = 0;
+
+  constructor(width = 320, height = 112) {
+    this.rt = new THREE.RenderTarget(width, height, {
+      type: THREE.HalfFloatType,
+      minFilter: THREE.LinearFilter,
+      magFilter: THREE.LinearFilter,
+      samples: 0,
+    });
+    this.cam.layers.set(0);
+    mirrorUniforms.tMirror.value = this.rt.texture;
+  }
+
+  render(
+    renderer: THREE.WebGPURenderer,
+    scene: THREE.Scene,
+    pos: THREE.Vector3,
+    quat: THREE.Quaternion,
+    hideObj: THREE.Object3D | null,
+    force = false,
+  ) {
+    this.frame++;
+    if (!force && this.frame > 1 && (this.frame % 2) !== 0) return;
+
+    // Position rear-facing camera near rear deck/roofline looking straight back along vehicle -Z
+    const back = new THREE.Vector3(0, 0, -1).applyQuaternion(quat);
+    const up = new THREE.Vector3(0, 1, 0).applyQuaternion(quat);
+    const origin = pos.clone().addScaledVector(up, 1.38).addScaledVector(back, 0.45);
+    this.cam.position.copy(origin);
+    this.cam.up.copy(up);
+    this.cam.lookAt(origin.clone().addScaledVector(back, 24).add(new THREE.Vector3(0, -0.35, 0)));
+    this.cam.updateMatrixWorld();
+
+    const prevRT = renderer.getRenderTarget();
+    const prevShadow = renderer.shadowMap.enabled;
+    const prevVis = hideObj ? hideObj.visible : true;
+    if (hideObj) hideObj.visible = false;
+    renderer.shadowMap.enabled = false;
+    const prevRefl = reflUniforms.uReflOn.value;
+    reflUniforms.uReflOn.value = 0;
+
+    renderer.setRenderTarget(this.rt);
+    renderer.clear();
+    renderer.render(scene, this.cam);
+
+    renderer.setRenderTarget(prevRT);
+    renderer.shadowMap.enabled = prevShadow;
+    reflUniforms.uReflOn.value = prevRefl;
+    if (hideObj) hideObj.visible = prevVis;
+    mirrorUniforms.tMirror.value = this.rt.texture;
+    mirrorUniforms.uMirrorOn.value = 1;
+  }
+
+  dispose() {
+    this.rt.dispose();
+    mirrorUniforms.tMirror.value = DUMMY;
+    mirrorUniforms.uMirrorOn.value = 0;
+  }
+}
+

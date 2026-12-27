@@ -48,6 +48,10 @@ export class Environment {
   dusk = 0;
   sunDir = new THREE.Vector3();
   fogColor = new THREE.Color();
+  sunScreenU = 0.5;
+  sunScreenV = 0.25;
+  sunShaftAmt = 0;
+  sunShaftColor = new THREE.Color(1.0, 0.78, 0.44);
   private pmrem: THREE.PMREMGenerator;
   private envRT: THREE.RenderTarget | null = null;
   private skyScene = new THREE.Scene();
@@ -237,7 +241,7 @@ export class Environment {
       polygonOffset: true,
       polygonOffsetFactor: -4,
     });
-    const poolGeo = new THREE.PlaneGeometry(9, 9);
+    const poolGeo = new THREE.PlaneGeometry(6.5, 6.5);
     poolGeo.rotateX(-Math.PI / 2);
     this.lampPool = new THREE.InstancedMesh(poolGeo, poolMat, city.lamps.length);
 
@@ -250,12 +254,12 @@ export class Environment {
       opacity: 0,
       fog: true,
     });
-    this.glow = new THREE.InstancedMesh(new THREE.PlaneGeometry(1.6, 1.6), glowMat, city.lamps.length);
+    this.glow = new THREE.InstancedMesh(new THREE.PlaneGeometry(1.45, 1.45), glowMat, city.lamps.length);
     city.lamps.forEach((p, i) => {
-      this.lampPool!.setMatrixAt(i, new THREE.Matrix4().makeTranslation(p.x, 0.17, p.z));
+      this.lampPool!.setMatrixAt(i, new THREE.Matrix4().makeTranslation(p.x, 0.162, p.z));
       this.glow!.setMatrixAt(i, new THREE.Matrix4().makeTranslation(p.x, p.y, p.z));
     });
-    this.lampPool.renderOrder = 2;
+    this.lampPool.renderOrder = 1;
     this.glow.renderOrder = 3;
     this.lampPool.frustumCulled = false;
     this.glow.frustumCulled = false;
@@ -385,12 +389,31 @@ export class Environment {
     this.sun.position.copy(centre).addScaledVector(dir, 200);
     this.sun.target.position.copy(centre);
 
-    // Height Fog TSL uniforms
-    const dayFog = new THREE.Color(0x889cb0).lerp(new THREE.Color(0xd99262), this.dusk * 0.72).lerp(new THREE.Color(0x7c8692), oc * 0.85);
-    const nightFog = new THREE.Color(0x0c111a).lerp(new THREE.Color(0x161b24), oc);
+    // Height Fog + Directional Mie Sun-Shaft TSL uniforms
+    const dayFog = new THREE.Color(0x6d86a2).lerp(new THREE.Color(0xd98f58), this.dusk * 0.78).lerp(new THREE.Color(0x727e8d), oc * 0.85);
+    const nightFog = new THREE.Color(0x0a101a).lerp(new THREE.Color(0x141a24), oc);
     this.fogColor.copy(dayFog).lerp(nightFog, this.night);
     fogUniforms.color.value.copy(this.fogColor).lerp(new THREE.Color(1, 1, 1), this.lightning * 0.4);
     fogUniforms.density.value = this.fogDensity * (1 - 0.85 * this.indoor);
+    fogUniforms.sunDir.value.copy(this.sunDir).normalize();
+    fogUniforms.sunTint.value.setRGB(1.0, 0.80 - this.dusk * 0.22, 0.52 - this.dusk * 0.24);
+    fogUniforms.sunStrength.value = Math.max(0, day * (1 - oc * 0.72) * (0.24 + this.dusk * 0.24) * (1 - this.indoor));
+
+    // Project sun direction into screen UV for depth-occluded crepuscular sun-shafts
+    const camFwd3 = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
+    const sunDot = camFwd3.dot(this.sunDir);
+    if (sunDot > 0.15 && day > 0.12 && this.indoor < 0.8) {
+      const sunWorld = camera.position.clone().addScaledVector(this.sunDir, 1000);
+      sunWorld.project(camera);
+      this.sunScreenU = sunWorld.x * 0.5 + 0.5;
+      this.sunScreenV = 0.5 - sunWorld.y * 0.5;
+      const facing = THREE.MathUtils.smoothstep(sunDot, 0.18, 0.78);
+      const lowSunBoost = 0.45 + 0.55 * THREE.MathUtils.smoothstep(0.55 - sunUp, 0.0, 0.45);
+      this.sunShaftAmt = facing * day * (1 - oc * 0.68) * (1 - this.indoor) * 0.30 * lowSunBoost;
+      this.sunShaftColor.setRGB(1.0, 0.74 - this.dusk * 0.18, 0.36 - this.dusk * 0.16);
+    } else {
+      this.sunShaftAmt = 0;
+    }
 
     // Overcast cloud veil uniforms
     const veilAmt = Math.min(0.95, THREE.MathUtils.smoothstep(oc, 0.42, 0.98) * 0.88 + THREE.MathUtils.smoothstep(this.fogDensity, 0.008, 0.03) * 0.45);
@@ -404,17 +427,20 @@ export class Environment {
     this.uVeilHorizon.value.copy(this.fogColor);
     this.veil.position.copy(camera.position);
 
-    this.renderer.toneMappingExposure = 0.92 + this.night * 0.32 + this.dusk * 0.12 + oc * 0.04;
+    this.renderer.toneMappingExposure = 0.94 + this.night * 0.30 + this.dusk * 0.08 + oc * 0.04;
 
-    // Streetlamps, glowing windows, shop interiors & neon spill lights
-    const lampsOn = THREE.MathUtils.smoothstep(this.night + oc * 0.38 + this.dusk * 0.55, 0.28, 0.62);
-    this.city.lampGlassMat.emissiveIntensity = lampsOn * 4.2;
-    this.city.litWindowMat.emissiveIntensity = THREE.MathUtils.smoothstep(this.night + oc * 0.25 + this.dusk * 0.35, 0.25, 0.75) * 2.2;
-    this.city.shopGlassMat.emissiveIntensity = lampsOn * 1.45;
-    this.city.roseMat.emissiveIntensity = lampsOn * 1.8;
-    for (const m of this.city.neonMats) m.emissiveIntensity = 0.2 + lampsOn * 1.85;
-    (this.lampPool!.material as THREE.MeshBasicNodeMaterial).opacity = lampsOn * (this.clustered ? 0.46 : 0.68);
-    (this.glow!.material as THREE.MeshBasicNodeMaterial).opacity = lampsOn * 1.0;
+    // Streetlamps, warm glowing multi-pane windows, shop interiors & neon spill lights:
+    // Ignite warm amber windows & street lanterns gently during golden hour & overcast for warm-vs-cool cinema depth!
+    const lowSun = THREE.MathUtils.smoothstep(0.46 - sunUp, 0.0, 0.34);
+    const lampsOn = THREE.MathUtils.smoothstep(this.night + oc * 0.42 + this.dusk * 0.62 + lowSun * 0.36, 0.22, 0.58);
+    const winGlow = Math.max(0.28 + lowSun * 0.55, THREE.MathUtils.smoothstep(this.night + oc * 0.35 + this.dusk * 0.55, 0.12, 0.62));
+    this.city.lampGlassMat.emissiveIntensity = lampsOn * 4.4;
+    this.city.litWindowMat.emissiveIntensity = winGlow * 2.35;
+    this.city.shopGlassMat.emissiveIntensity = Math.max(0.42, lampsOn * 1.55);
+    this.city.roseMat.emissiveIntensity = Math.max(0.25, lampsOn * 2.0);
+    for (const m of this.city.neonMats) m.emissiveIntensity = lampsOn * 1.95;
+    (this.lampPool!.material as THREE.MeshBasicNodeMaterial).opacity = lampsOn * (this.clustered ? 0.16 : 0.24);
+    (this.glow!.material as THREE.MeshBasicNodeMaterial).opacity = lampsOn * 0.78;
 
     // Update Clustered Forward+ streetlamps & neon accents
     if (lampsOn > 0.01) {

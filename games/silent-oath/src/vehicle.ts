@@ -133,13 +133,14 @@ export class Vehicle {
     this.model.cockpit.syncTrunkItems(this.trunkItems);
   }
 
-  /** Update detailed 1950s first-person cockpit gauges, wipers, hands & glass clarity. */
+  /** Update detailed 1954 first-person cockpit gauges, wipers, hands, roof cap & glass clarity. */
   updateCockpit(dt: number, inFP: boolean, radioOn: boolean, precip: number) {
     if (inFP !== this.isFP) {
       this.isFP = inFP;
       this.model.cockpit.setFirstPerson(inFP);
-      this.model.glassMat.opacity = inFP ? 0.14 : 0.44;
-      this.model.glassOpacity.value = inFP ? 0.14 : 0.44;
+      if (this.model.roofCap) this.model.roofCap.visible = !inFP;
+      this.model.glassMat.opacity = inFP ? 0.11 : 0.44;
+      this.model.glassOpacity.value = inFP ? 0.11 : 0.44;
       if (this.seatDriver) this.seatDriver.visible = !inFP;
     }
     const mph = Math.abs(this.speed) * 2.237;
@@ -285,8 +286,8 @@ export class Vehicle {
 
   service() { this.condition = 100; this.temp = 0.35; this.overheated = false; }
   fixTires() { this.flats = [false, false, false, false]; }
-  repair() { this.engine = 100; this.fireT = 0; this.exploded = false; this.stallT = 0; const p = this.model.body.geometry.getAttribute('position') as THREE.BufferAttribute; (p.array as Float32Array).set(this.model.basePositions); p.needsUpdate = true; this.model.body.geometry.computeVertexNormals(); this.model.paint.color.setHex(this.color); }
-  respray(color: number) { this.color = color; this.model.paint.color.setHex(color); }
+  repair() { this.engine = 100; this.fireT = 0; this.exploded = false; this.stallT = 0; const p = this.model.body.geometry.getAttribute('position') as THREE.BufferAttribute; (p.array as Float32Array).set(this.model.basePositions); p.needsUpdate = true; this.model.body.geometry.computeVertexNormals(); this.model.paint.color.setHex(this.color); this.model.cockpit.setPaintColor(this.color); }
+  respray(color: number) { this.color = color; this.model.paint.color.setHex(color); this.model.cockpit.setPaintColor(color); }
 
   /** Push body vertices near the impact side inward. dirLocalWorld: world direction of the blow. */
   private dent(dirWorld: THREE.Vector3, amount: number) {
@@ -337,8 +338,8 @@ export class Vehicle {
 
     // Lights & volumetric night headlight cones
     const headOn = this.headlights && this.engine > 0;
-    this.model.tailMat.emissiveIntensity = (this.controls.brake > 0.1 && this.speed > 0.5 ? 2.8 : 0) + (headOn ? 0.9 : 0.15);
-    this.model.headMat.emissiveIntensity = headOn ? 3.5 : 0.15;
+    this.model.tailMat.emissiveIntensity = (this.controls.brake > 0.1 && this.speed > 0.5 ? 2.8 : 0) + (headOn ? 1.45 : 0.45);
+    this.model.headMat.emissiveIntensity = headOn ? (this.isFP ? 0.65 : 2.1) : 0.15;
     this.model.beamL.visible = headOn;
     this.model.beamR.visible = headOn;
     if (this.model.beacon) this.model.beacon.emissiveIntensity = this.sirenOn ? (Math.sin(performance.now() * 0.02) > 0 ? 4.5 : 0.3) : 0;

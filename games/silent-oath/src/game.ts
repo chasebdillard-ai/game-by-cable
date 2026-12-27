@@ -10,7 +10,7 @@ import { Weather, type WeatherKind } from './weather';
 import { Player, OUTFITS, lerpAngle } from './player';
 import { CameraRig } from './cameraRig';
 import { Vehicle } from './vehicle';
-import { PAINTS, loadCars, pickSpawnType, LEGACY, SPECS, type CarType } from './carModel';
+import { PAINTS, loadCars, pickSpawnType, LEGACY, SPECS, setHeadlightBeamOpacity, type CarType } from './carModel';
 import { NPC, groundHeight } from './npc';
 import { loadCharacters, CharacterModel, CHAR_KEYS, HAT_COLORS, MALE_SUIT_PALETTE, type CharKey, type HatStyle } from './characters';
 import { Particles, softTex } from './particles';
@@ -27,7 +27,7 @@ import { Interiors, type Room } from './interiors';
 import { Law } from './law';
 import { Voice } from './voice';
 import { openVenue, junkLotMenu, ITEMS } from './shops';
-import { CityProbe, PlanarReflection, reflUniforms, LAYER_FX, probeMaterials, createHeightFogNode } from './atmosphere';
+import { CityProbe, PlanarReflection, RearMirror, reflUniforms, LAYER_FX, probeMaterials, createHeightFogNode } from './atmosphere';
 import { BreakableProps } from './props';
 import { CutsceneDirector, type CutsceneActor } from './cutscene';
 import { BarkSystem } from './barks';
@@ -138,6 +138,7 @@ export class Game {
   lastVenue: { kind: string; room: Room | null } | null = null;
   garage: { type: CarType; color: number; condition: number }[] = [];
   refl: PlanarReflection | null = null;
+  rearMirror: RearMirror | null = null;
   /** Test hook: force the camera to a pose (position, look target). */
   dbgCam: { p: [number, number, number]; t: [number, number, number]; fov?: number } | null = null;
 
@@ -280,16 +281,20 @@ export class Game {
 
   onResize() { this.cam.camera.aspect = innerWidth / innerHeight; this.cam.camera.updateProjectionMatrix(); this.r.resize(); this.refl?.resize(innerWidth * this.r.pixelRatio, innerHeight * this.r.pixelRatio); }
 
-  /** Tier-dependent extras: city reflection probe (Medium+) and planar wet-road reflections (High+). */
+  /** Tier-dependent extras: city reflection probe, wet-road planar reflections & live cockpit rear-view mirror (Medium+). */
   setupFx() {
-    this.probe?.dispose(); this.probe = null; this.refl?.dispose(); this.refl = null;
+    this.probe?.dispose(); this.probe = null;
+    this.refl?.dispose(); this.refl = null;
+    this.rearMirror?.dispose(); this.rearMirror = null;
     for (const m of probeMaterials) { m.envMap = null; m.needsUpdate = true; }
     this.env.probeOwnsEnv = false;
     if (this.tier >= 1) {
       this.probe = new CityProbe(this.r.renderer, IS_PHONE ? 64 : [0, 64, 128, 192][this.tier], IS_PHONE ? 8 : [0, 8, 4, 3][this.tier]);
       this.probe.onReady = () => {};
+      this.refl = new PlanarReflection(IS_PHONE ? 0.3 : this.tier >= 3 ? 0.65 : this.tier === 2 ? 0.5 : 0.38);
+      this.refl.resize(innerWidth * this.r.pixelRatio, innerHeight * this.r.pixelRatio);
+      this.rearMirror = new RearMirror(IS_PHONE ? 192 : 320, IS_PHONE ? 72 : 112);
     }
-    if (this.tier >= 2) { this.refl = new PlanarReflection(IS_PHONE ? 0.3 : this.tier >= 3 ? 0.6 : 0.5); this.refl.resize(innerWidth * this.r.pixelRatio, innerHeight * this.r.pixelRatio); }
   }
 
   /** Active animated enter / carjack / exit sequence so Renzo physically opens doors & climbs in/out. */
@@ -577,11 +582,44 @@ export class Game {
     weatherUniforms.uTime.value += simDt;
     const focus = this.car ? this.car.pos : this.player ? this.player.pos : new THREE.Vector3();
     if (this.photo?.on) this.photo.update(dt);
-    if (this.env) { this.env.update(this.state === 'playing' ? dt : 0, this.cam.camera, focus); this.weather.update(dt, this.cam.camera, innerHeight * this.r.pixelRatio); }
+    if (this.env) {
+      this.env.update(this.state === 'playing' ? dt : 0, this.cam.camera, focus);
+      this.weather.update(dt, this.cam.camera, innerHeight * this.r.pixelRatio);
+    }
     if (this.smoke) { const wind = this.weather.windDir.clone().multiplyScalar(this.weather.cur.wind * 3); this.smoke.update(dt, innerHeight, 0.2, wind); this.fire.update(dt, innerHeight, 0.5); this.dust.update(dt, innerHeight, -0.3); }
     if (this.probe) this.probe.update(dt, this.r.renderer, this.scene, focus.clone().add(new THREE.Vector3(0, 2.5, 0)));
     if (this.dbgCam) { this.cam.camera.position.set(...this.dbgCam.p); this.cam.camera.lookAt(...this.dbgCam.t); if (this.dbgCam.fov) { this.cam.camera.fov = this.dbgCam.fov; this.cam.camera.updateProjectionMatrix(); } this.cam.camera.updateMatrixWorld(); }
+    if (this.env) {
+      // Only show volumetric headlight light-cones at true dusk/night/dense fog (zero bright ovals in sunlit daytime!)
+      const darkCones = THREE.MathUtils.smoothstep(
+        this.env.night + this.env.dusk * 0.42 + (this.weather.cur.fog > 0.01 ? 0.5 : 0),
+        0.38,
+        0.95,
+      );
+      setHeadlightBeamOpacity(darkCones * 0.075);
+
+      // Re-project sun screen UV after final camera update (including dbgCam / FP / chase camera)
+      const camFwd3 = new THREE.Vector3(0, 0, -1).applyQuaternion(this.cam.camera.quaternion);
+      const sunDot = camFwd3.dot(this.env.sunDir);
+      const day = 1 - this.env.night;
+      if (sunDot > 0.14 && day > 0.12 && this.env.indoor < 0.8) {
+        const sw = this.cam.camera.position.clone().addScaledVector(this.env.sunDir, 1000).project(this.cam.camera);
+        const facing = THREE.MathUtils.smoothstep(sunDot, 0.16, 0.78);
+        const lowSunBoost = 0.45 + 0.55 * THREE.MathUtils.smoothstep(0.55 - this.env.sunDir.y, 0.0, 0.45);
+        const amt = facing * day * (1 - this.env.effOvercast * 0.68) * (1 - this.env.indoor) * 0.30 * lowSunBoost;
+        this.r.setSunShafts(sw.x * 0.5 + 0.5, 0.5 - sw.y * 0.5, amt, this.env.sunShaftColor);
+      } else {
+        this.r.setSunShafts(0.5, 0.25, 0, this.env.sunShaftColor);
+      }
+    }
     if (!render) { this.debugFrame++; return; }
+    if (this.rearMirror && this.car && this.cam.carView === 'fp') {
+      this.rearMirror.render(this.r.renderer, this.scene, this.car.pos, this.car.quat, this.car.model.group, this.debugFrame < 3);
+      if (this.car.model.cockpit.mirrorMat.map !== this.rearMirror.rt.texture) {
+        this.car.model.cockpit.mirrorMat.map = this.rearMirror.rt.texture;
+        this.car.model.cockpit.mirrorMat.needsUpdate = true;
+      }
+    }
     if (this.refl && weatherUniforms.uWet.value > 0.04) { this.refl.render(this.r.renderer, this.scene, this.cam.camera, 0.0); reflUniforms.uReflOn.value = 1; } else reflUniforms.uReflOn.value = 0;
     this.r.render(this.scene, this.cam.camera, dt);
     this.debugFrame++;
@@ -837,15 +875,16 @@ export class Game {
     const fpFoot = !inCar && this.cam.blend < 0.5;
     if (this.player.model.head) this.player.model.head.scale.setScalar(fpFoot ? 0.001 : 1);
     this.hud.setCrosshair((this.cam.view(!!this.car) === 'fp' || (this.weapon === 'revolver' && inp.held.aim)) && !this.car);
-    // headlights on the player's car
+    // headlights on the player's car (positioned cleanly ahead of front bumper so hood chrome never catches bright orbs!)
     if (this.headlights.length) {
       const on = !!this.car && this.car.headlights && this.car.engine > 0;
       const M = this.car ? this.car.model.group.matrixWorld : null;
+      const darkBoost = 0.22 + 0.78 * THREE.MathUtils.smoothstep(this.env.night + this.env.dusk * 0.65, 0.15, 0.85);
       this.headlights.forEach((h, i) => {
         const x = i ? 0.66 : -0.66;
         // follow the car without re-parenting (the light count must never change; see boot)
-        if (M) { h.position.set(x, 0.8, 2.6).applyMatrix4(M); h.target.position.set(x * 1.4, 0, 22).applyMatrix4(M); h.target.updateMatrixWorld(); }
-        h.intensity = on ? 65 : 0;
+        if (M) { h.position.set(x, 0.72, 3.05).applyMatrix4(M); h.target.position.set(x * 1.4, 0, 24).applyMatrix4(M); h.target.updateMatrixWorld(); }
+        h.intensity = on ? 65 * darkBoost : 0;
       });
     }
     // ---- interiors (doors, lights, keepers) ----
@@ -1118,6 +1157,8 @@ export class Game {
     if (Math.abs(v.speed) > 5 && !force) p.damage(Math.abs(v.speed) * 1.5);
     v.driver = 'none'; v.controls = { throttle: 0, brake: 0, steer: 0, handbrake: 0 };
     this.car = null;
+    this.cam.blend = this.cam.footView === 'tp' ? 1 : 0;
+    if (p.model.head) p.model.head.scale.setScalar(this.cam.footView === 'fp' ? 0.001 : 1);
     p.setInVehicle(false);
     p.teleport(out, new THREE.Euler().setFromQuaternion(v.quat, 'YXZ').y);
     this.audio.radioOn(false); this.audio.horn(false); this.hornOn = false;
@@ -1696,12 +1737,25 @@ export class Game {
       chloroform: `Chloroform · ${this.inv.chloroform || 0}`,
       molotov: `Molotov · ${this.inv.molotov || 0}`,
     }[this.weapon];
+    const fx = this.focus.x, fz = this.focus.z;
+    const district = fz > 130 && fx < -40 ? 'Pier 9 · Harbor Freighter'
+      : fz > 125 && fx > 80 ? 'Pier 11 Marina'
+      : fz > 120 ? 'Pier Row Waterfront'
+      : fx > 140 && fz > 20 ? 'East Wharf'
+      : fx < -145 && fz < -60 ? 'Garment Mile'
+      : fx > -60 && fx < 75 && fz < -135 ? 'City Park'
+      : fz < -140 ? 'Marble Row · Civic Hall'
+      : fx > -36 && fx < 26 && fz > -26 && fz < 36 ? 'Piazza Santa Lucella'
+      : 'Little Calabria';
+    const mph = v ? Math.abs(v.speed) * 2.237 : 0;
+    const gear = !v ? 'P' : !v.engineOn ? 'P' : v.speed < -0.4 ? 'R' : String(Math.min(4, Math.max(1, Math.ceil(mph / 22))));
     this.hud.update(dt, {
       cash: this.cash, health: this.player.health, stamina: this.player.stamina, stars: this.stars, searching: this.searching,
-      clock: this.env.clockString, weather: this.weather.label, inCar: !!v, mph: v ? Math.abs(v.speed) * 2.237 : 0, fuel: v ? v.fuelFrac : 0,
+      clock: this.env.clockString, weather: this.weather.label, district,
+      inCar: !!v, mph, rpm: v ? v.rpm : 0, gear, fuel: v ? v.fuelFrac : 0,
       engine: [engineTxt0, extra].filter(Boolean).join(' · '), radio: v ? this.audio.radioLabel : '',
       weaponLabel, weaponSlot: order.indexOf(this.weapon), ownedSlots: order.map((w) => w === 'fists' || !!this.inv[w]), inCover: this.player.inCover,
-      px: this.focus.x, pz: this.focus.z, heading: this.cam.yaw, blips: this.blips(), objective: this.hustles?.objective || this.missions.objective,
+      px: fx, pz: fz, heading: this.cam.yaw, blips: this.blips(), objective: this.hustles?.objective || this.missions.objective,
     });
     document.getElementById('t-foot')!.classList.toggle('hidden', drivingAny);
     document.getElementById('t-car')!.classList.toggle('hidden', !drivingAny);

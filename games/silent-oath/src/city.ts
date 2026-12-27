@@ -65,7 +65,7 @@ const zBlocks: [number, number][] = [[-140, -108.5], [-91.5, -38.5], [-21.5, 31.
 
 const SHOP_NAMES = ['Salumeria Greco', 'Barbiere Totò', 'Farmacia Santa Lucella', 'Caffè Napoli', 'Macelleria Conti', 'Tabacchi', 'Pasticceria Esposito', 'Ferramenta Rizzo', 'Lavanderia', 'Frutta e Verdura', 'Banco di Porto Vero', 'Calzolaio', 'Libreria Dante', 'Vini e Olio', 'Gioielleria Amato', 'Pizzeria Vesuvio', 'Drugs · Soda Fountain', 'Radio & TV Repair', 'Hardware', 'Lucky Laundry'];
 const AWNING_COLORS = [0x7a1f1c, 0x1f4a2c, 0x23385e, 0x8a6a2a, 0x5b2a4a, 0x2c2c2c, 0x6b3a1e];
-const PLASTER_TINTS = [0xd9c7a4, 0xc9a77f, 0xe3d6bd, 0xc79b84, 0xb9a88c, 0xd8b98e, 0xa9b1a3];
+const PLASTER_TINTS = [0xbca482, 0xa88563, 0xc7b598, 0xa87c65, 0x9b8c74, 0xb4956e, 0x8d978a];
 const PAINT = [0x2b3a2e, 0x3b2420, 0x1e2a3a, 0x3a3328, 0x5a1c18, 0x223322];
 
 interface Lot { x0: number; z0: number; x1: number; z1: number; face: 'n' | 's' | 'e' | 'w'; floors: number; mat: number; tint: THREE.Color; shop?: string; special?: string; fire: boolean; exposed: string; interior?: string }
@@ -84,15 +84,15 @@ export function buildCity(phys: Physics, quality: number): CityData {
 
   // ---------- materials ----------
   const M = {
-    asphalt: pbr('asphalt', { color: 0x9a9a9a, puddles: true, normalScale: 0.85 }),
-    cobble: pbr('cobble', { puddles: true, normalScale: 1.25 }),
-    sidewalk: pbr('sidewalk', { color: 0xc8c2b8, puddles: true }),
-    concrete: pbr('concrete', { color: 0xb5b0a6, puddles: true }),
-    brick: pbr('brick', { vertexColors: true, archGI: true }),
-    brick2: pbr('brick2', { vertexColors: true, archGI: true }),
-    plaster: pbr('plaster', { vertexColors: true, archGI: true }),
-    stone: pbr('stone', { vertexColors: true, archGI: true }),
-    roof: pbr('roof', { color: 0x777777 }),
+    asphalt: pbr('asphalt', { color: 0x6e727a, puddles: true, normalScale: 1.15 }),
+    cobble: pbr('cobble', { color: 0x807e7a, puddles: true, normalScale: 1.65 }),
+    sidewalk: pbr('sidewalk', { color: 0x908a80, puddles: true, normalScale: 1.90 }),
+    concrete: pbr('concrete', { color: 0x8e8a82, puddles: true, normalScale: 1.35 }),
+    brick: pbr('brick', { vertexColors: true, archGI: true, normalScale: 1.35 }),
+    brick2: pbr('brick2', { vertexColors: true, archGI: true, normalScale: 1.35 }),
+    plaster: pbr('plaster', { vertexColors: true, archGI: true, normalScale: 1.85 }),
+    stone: pbr('stone', { vertexColors: true, archGI: true, normalScale: 1.55 }),
+    roof: pbr('roof', { color: 0x696764 }),
     wood: pbr('wood', { vertexColors: true }),
     shutter: pbr('shutter', { vertexColors: true, metal: 0.4 }),
     paint: (() => {
@@ -129,7 +129,7 @@ export function buildCity(phys: Physics, quality: number): CityData {
   const mats = [M.brick, M.brick2, M.plaster, M.stone];
 
   const B = {
-    asphalt: new Batch(6), cobble: new Batch(2.5), sidewalk: new Batch(3), concrete: new Batch(4),
+    asphalt: new Batch(6), cobble: new Batch(2.5), sidewalk: new Batch(2.1), concrete: new Batch(3.2),
     brick: new Batch(2.2), brick2: new Batch(2.6), plaster: new Batch(3), stone: new Batch(3), roof: new Batch(4),
     wood: new Batch(2), shutter: new Batch(2.5), paint: new Batch(2), iron: new Batch(1), trim: new Batch(2),
     awning: new Batch(1), shopGlass: new Batch(1), roofTile: new Batch(2),
@@ -362,7 +362,7 @@ export function buildCity(phys: Physics, quality: number): CityData {
         const along = -width / 2 + spacing * (c + 0.5);
         const p = P(along, y, 0.02);
         tmpM.compose(p, tmpQ, tmpS);
-        (R.chance(0.33) ? litT : windowsT).push(tmpM.clone());
+        (R.chance(0.48) ? litT : windowsT).push(tmpM.clone());
       }
     }
     // side windows for exposed ends (corner buildings)
@@ -374,7 +374,7 @@ export function buildCity(phys: Physics, quality: number): CityData {
         const z = l.z0 + 1.6 + c * 3.2 + 1;
         const p = new THREE.Vector3(sx + (side === 'w' ? -0.02 : 0.02), groundH + (f - 1) * floorH + 1.65, z);
         tmpM.compose(p, q, tmpS);
-        (R.chance(0.3) ? litT : windowsT).push(tmpM.clone());
+        (R.chance(0.44) ? litT : windowsT).push(tmpM.clone());
       }
     }
     // ground floor: shopfront or residential door + windows
@@ -628,26 +628,81 @@ export function buildCity(phys: Physics, quality: number): CityData {
   patchWeather(shopGlassMat, { snow: false });
   add(B.shopGlass, shopGlassMat, false);
 
-  // windows (instanced): deep stone lintels, projecting sills, cross mullions & classic flanking shutters
+  // windows (instanced): deep weathered limestone lintels, projecting sills, recessed dark reveal & warm multi-pane glass
   const winFrame = new Batch(1); const winGlass = new Batch(1);
-  const stoneTrim = new THREE.Color(0xd9d1c0);
-  const shutterCol = new THREE.Color(0x2d3f34);
-  winFrame.box(0, 0, 0.05, 0.68, 0.05, 0.06, 0, stoneTrim);
-  winFrame.box(0, 1.05, 0.11, 0.80, 0.12, 0.12, 0, stoneTrim); // projecting carved stone lintel
-  winFrame.box(0, -1.02, 0.12, 0.82, 0.08, 0.16, 0, stoneTrim); // deep stone window sill
-  winFrame.box(-0.66, 0, 0.06, 0.06, 1.0, 0.08, 0, stoneTrim);
-  winFrame.box(0.66, 0, 0.06, 0.06, 1.0, 0.08, 0, stoneTrim);
-  winFrame.box(0, 0, 0.05, 0.03, 1.0, 0.05, 0, stoneTrim);
+  const stoneTrim = new THREE.Color(0xb8ad98);
+  const stoneShadow = new THREE.Color(0x6e6659);
+  const sashWood = new THREE.Color(0x28211b);
+  const shutterCol = new THREE.Color(0x24362b);
+  winFrame.box(0, 1.05, 0.12, 0.82, 0.12, 0.13, 0, stoneTrim);   // projecting carved stone lintel
+  winFrame.box(0, 0.94, 0.08, 0.74, 0.035, 0.09, 0, stoneShadow); // under-lintel shadow reveal
+  winFrame.box(0, -1.03, 0.13, 0.84, 0.08, 0.17, 0, stoneTrim);  // deep stone window sill
+  winFrame.box(-0.67, 0, 0.07, 0.065, 1.0, 0.09, 0, stoneTrim);
+  winFrame.box(0.67, 0, 0.07, 0.065, 1.0, 0.09, 0, stoneTrim);
+  // Slim dark-walnut inner window sashes (no harsh cartoonish pure-white crossbars!)
+  winFrame.box(0, 0.02, 0.05, 0.64, 0.028, 0.045, 0, sashWood);
+  winFrame.box(0, 0, 0.05, 0.022, 0.98, 0.045, 0, sashWood);
   // flanking open louvered shutters
-  winFrame.box(-0.92, 0, 0.06, 0.21, 0.96, 0.035, 0, shutterCol);
-  winFrame.box(0.92, 0, 0.06, 0.21, 0.96, 0.035, 0, shutterCol);
+  winFrame.box(-0.93, 0, 0.06, 0.21, 0.96, 0.035, 0, shutterCol);
+  winFrame.box(0.93, 0, 0.06, 0.21, 0.96, 0.035, 0, shutterCol);
   winGlass.quad([-0.62, -0.96, 0.03], [0.62, -0.96, 0.03], [0.62, 0.96, 0.03], [-0.62, 0.96, 0.03], WHITE, 1, [[0, 0], [1, 0], [1, 1], [0, 1]]);
   const frameGeo = winFrame.build(), glassGeo = winGlass.build();
-  const frameMat = plain(0xffffff, 0.72, 0, { vertexColors: true });
-  const darkGlassMat = new THREE.MeshStandardNodeMaterial({ color: 0x15181c, roughness: 0.05, metalness: 0.3 });
+  const frameMat = plain(0xffffff, 0.78, 0, { vertexColors: true });
+
+  // Detailed 256x384 painted unlit window (deep smoky interior, soft lace drapes, diagonal sky glass gloss)
+  const unlitWinTex = canvasTex(256, 384, (g, w, h) => {
+    const bg = g.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, '#121820'); bg.addColorStop(0.55, '#192029'); bg.addColorStop(1, '#26221e');
+    g.fillStyle = bg; g.fillRect(0, 0, w, h);
+    // Soft pale lace drapery framing upper sides
+    const curL = g.createLinearGradient(0, 0, 74, 0);
+    curL.addColorStop(0, 'rgba(130,126,118,0.42)'); curL.addColorStop(1, 'rgba(40,42,46,0)');
+    g.fillStyle = curL; g.fillRect(0, 0, 74, h);
+    const curR = g.createLinearGradient(w, 0, w - 74, 0);
+    curR.addColorStop(0, 'rgba(130,126,118,0.42)'); curR.addColorStop(1, 'rgba(40,42,46,0)');
+    g.fillStyle = curR; g.fillRect(w - 74, 0, 74, h);
+    // Diagonal sky-reflection gloss across glass panes
+    const gloss = g.createLinearGradient(0, 0, w, h * 0.85);
+    gloss.addColorStop(0, 'rgba(165,192,218,0.22)'); gloss.addColorStop(0.35, 'rgba(220,234,248,0.06)');
+    gloss.addColorStop(0.50, 'rgba(255,240,215,0.16)'); gloss.addColorStop(0.65, 'rgba(140,165,190,0.03)');
+    gloss.addColorStop(1, 'rgba(15,20,28,0.24)');
+    g.fillStyle = gloss; g.fillRect(0, 0, w, h);
+    // Fine dark 1954 leaded/wood muntin sub-grid (3x4 panes)
+    g.fillStyle = 'rgba(18,14,11,0.88)';
+    for (let x = 1; x < 3; x++) g.fillRect((w * x) / 3 - 3, 0, 6, h);
+    for (let y = 1; y < 4; y++) g.fillRect(0, (h * y) / 4 - 3, w, 6);
+    g.strokeStyle = '#151210'; g.lineWidth = 14; g.strokeRect(0, 0, w, h);
+  });
+  const darkGlassMat = new THREE.MeshStandardNodeMaterial({
+    map: unlitWinTex, roughness: 0.06, metalness: 0.32, envMapIntensity: 1.5,
+  });
   patchWeather(darkGlassMat, { snow: false });
-  const curtainTex = canvasTex(64, 64, (g) => { const gr = g.createLinearGradient(0, 0, 0, 64); gr.addColorStop(0, '#ffcf8a'); gr.addColorStop(1, '#c9783a'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); g.fillStyle = 'rgba(80,30,10,0.55)'; g.fillRect(0, 0, 14, 64); g.fillRect(50, 0, 14, 64); g.fillStyle = 'rgba(60,25,10,0.5)'; g.fillRect(28, 0, 3, 64); g.fillRect(0, 30, 64, 3); });
-  const litWindowMat = new THREE.MeshStandardNodeMaterial({ color: 0x15181c, roughness: 0.08, metalness: 0.2, emissive: 0xffffff, emissiveMap: curtainTex, emissiveIntensity: 0 });
+
+  // Detailed 256x384 warm golden-amber interior lit window (incandescent lamp glow + curtained room depth)
+  const curtainTex = canvasTex(256, 384, (g, w, h) => {
+    const gr = g.createRadialGradient(w * 0.5, h * 0.42, 16, w * 0.5, h * 0.5, w * 0.95);
+    gr.addColorStop(0, '#ffe3a3');
+    gr.addColorStop(0.45, '#e89d46');
+    gr.addColorStop(0.85, '#9e4c1a');
+    gr.addColorStop(1, '#4a200c');
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    // Warm shaded side drapes & ceiling valance
+    g.fillStyle = 'rgba(48,18,8,0.62)';
+    g.beginPath(); g.moveTo(0, 0); g.lineTo(64, 0); g.quadraticCurveTo(42, h * 0.55, 18, h); g.lineTo(0, h); g.closePath(); g.fill();
+    g.beginPath(); g.moveTo(w, 0); g.lineTo(w - 64, 0); g.quadraticCurveTo(w - 42, h * 0.55, w - 18, h); g.lineTo(w, h); g.closePath(); g.fill();
+    g.fillStyle = 'rgba(38,14,6,0.5)'; g.fillRect(0, 0, w, 34);
+    // Warm interior pendant lamp silhouette
+    g.fillStyle = 'rgba(255,248,220,0.85)';
+    g.beginPath(); g.ellipse(w * 0.5, h * 0.28, 22, 11, 0, 0, Math.PI * 2); g.fill();
+    // Fine dark 1954 wood muntin sub-grid (3x4 panes) glowing warm against backlit room
+    g.fillStyle = 'rgba(24,14,8,0.92)';
+    for (let x = 1; x < 3; x++) g.fillRect((w * x) / 3 - 4, 0, 8, h);
+    for (let y = 1; y < 4; y++) g.fillRect(0, (h * y) / 4 - 4, w, 8);
+    g.strokeStyle = '#180e08'; g.lineWidth = 14; g.strokeRect(0, 0, w, h);
+  });
+  const litWindowMat = new THREE.MeshStandardNodeMaterial({
+    map: curtainTex, roughness: 0.08, metalness: 0.18, emissive: 0xffc66e, emissiveMap: curtainTex, emissiveIntensity: 0.85,
+  });
   patchWeather(litWindowMat, { snow: false });
   const allWin = [...windowsT, ...litT];
   const frames = new THREE.InstancedMesh(frameGeo, frameMat, allWin.length);
@@ -803,14 +858,14 @@ export function buildCity(phys: Physics, quality: number): CityData {
   }
 
   // ---------- water ----------
-  // Harbor water: pure TSL multi-octave animated waves + deep Mediterranean sapphire blue
+  // Harbor water: pure TSL multi-octave animated waves + deep reflective Mediterranean sapphire-teal
   const waterMat = new THREE.MeshPhysicalNodeMaterial({
-    color: 0x0b3a52,
-    roughness: 0.42,
-    metalness: 0.0,
-    clearcoat: 0.06,
-    clearcoatRoughness: 0.28,
-    envMapIntensity: 0.14,
+    color: 0x072638,
+    roughness: 0.09,
+    metalness: 0.02,
+    clearcoat: 0.72,
+    clearcoatRoughness: 0.08,
+    envMapIntensity: 0.85,
   });
   const wv = Fn(([p, d, f, sp, a]: [any, any, any, any, any]) => {
     const dir = normalize(d);
@@ -819,11 +874,11 @@ export function buildCity(phys: Physics, quality: number): CityData {
   });
   waterMat.normalNode = Fn(() => {
     const p = positionWorld.xz;
-    const g = wv(p, vec2(1.0, 0.3), 0.35, 1.1, 0.10)
-      .add(wv(p, vec2(-0.4, 1.0), 0.6, 1.6, 0.06))
-      .add(wv(p, vec2(0.8, -0.7), 1.3, 2.3, 0.03))
-      .add(wv(p, vec2(-1.0, -0.2), 2.7, 3.1, float(0.012).add(weatherUniforms.uRain.mul(0.022))));
-    const fade = clamp(float(1.0).sub(length(positionView).div(400.0)), 0.15, 1.0);
+    const g = wv(p, vec2(1.0, 0.3), 0.35, 1.1, 0.14)
+      .add(wv(p, vec2(-0.4, 1.0), 0.68, 1.6, 0.085))
+      .add(wv(p, vec2(0.8, -0.7), 1.45, 2.3, 0.045))
+      .add(wv(p, vec2(-1.0, -0.2), 2.9, 3.1, float(0.022).add(weatherUniforms.uRain.mul(0.026))));
+    const fade = clamp(float(1.0).sub(length(positionView).div(420.0)), 0.18, 1.0);
     const nW = normalize(vec3(g.x.negate().mul(fade), 1.0, g.y.negate().mul(fade)));
     return normalize(cameraViewMatrix.mul(vec4(nW, 0.0)).xyz);
   })();

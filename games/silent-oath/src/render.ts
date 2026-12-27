@@ -96,11 +96,14 @@ export class Renderer {
 
   // Reactive TSL post-processing uniforms
   private uTime = uniform(0);
-  private uVignette = uniform(0.72);
-  private uGrain = uniform(0.02);
+  private uVignette = uniform(0.76);
+  private uGrain = uniform(0.016);
   private uFlash = uniform(0);
-  private uWarm = uniform(0.62);
+  private uWarm = uniform(0.72);
   private uHurt = uniform(0);
+  private uSunScreen = uniform(new THREE.Vector2(0.5, 0.25));
+  private uSunShaft = uniform(0);
+  private uSunColor = uniform(new THREE.Color(1.0, 0.78, 0.44));
 
   constructor(canvas: HTMLCanvasElement) {
     const forceWebGL = new URLSearchParams(location.search).has('webgl') || IS_IOS;
@@ -223,10 +226,34 @@ export class Renderer {
         litHDR = vec4(sceneColor.rgb.mul(aoFactor), sceneColor.a);
       }
 
-      // Selective HDR Bloom: high threshold (1.72) so sunlit facades & water stay crisp while lamps/neon glow
-      const bloomPass = bloom(litHDR, t >= 2 ? 0.16 : 0.09, 0.4, 1.78);
+      // Screen-space depth-occluded crepuscular golden sun-shafts with Interleaved Gradient Noise jitter (zero ghost bands!)
+      const uSunUV = this.uSunScreen;
+      const uSunAmt = this.uSunShaft;
+      const uSunCol = this.uSunColor;
+      const sunShaftNode = Fn(() => {
+        const st = uv();
+        const delta = st.sub(uSunUV);
+        const distSun = length(delta);
+        const radialFade = smoothstep(0.84, 0.04, distSun);
+        const stepVec = delta.mul(0.82 / 12.0);
+        // Interleaved Gradient Noise per-pixel jitter smooths 12 raymarch steps into silky volumetric rays
+        const ign = fract(float(52.9829189).mul(fract(dot(st.mul(vec2(1280.0, 720.0)), vec2(0.06711056, 0.00583715)))));
+        let acc: any = float(0.0);
+        let w = 0.16;
+        for (let i = 0; i < 12; i++) {
+          const sampleUV = clamp(st.sub(stepVec.mul(float(i).add(ign))), vec2(0.002), vec2(0.998));
+          const isSky = select(isBackgroundDepth(sceneDepth.sample(sampleUV).r), float(1.0), float(0.0));
+          acc = acc.add(isSky.mul(w));
+          w *= 0.88;
+        }
+        const glow = clamp(acc.mul(radialFade).mul(uSunAmt), 0.0, 0.42);
+        return vec4(uSunCol.mul(glow), 0.0);
+      })();
+
+      // Selective HDR Bloom: warm halation around street lanterns, tail-lamps, neon & golden highlights
+      const bloomPass = bloom(litHDR, t >= 2 ? 0.21 : 0.13, 0.46, 1.52);
       this.bloomNode = bloomPass;
-      const hdrCombined = litHDR.add(bloomPass);
+      const hdrCombined = litHDR.add(bloomPass).add(sunShaftNode);
 
       // ACES Filmic tone mapping + sRGB conversion
       let ldrNode: any = renderOutput(hdrCombined);
@@ -238,11 +265,11 @@ export class Renderer {
 
       // Whisper-subtle optical edge chromatic split (keeps hats, text & mullions tack-sharp)
       if (t >= 2 && !IS_PHONE) {
-        ldrNode = chromaticAberration(ldrNode, float(0.018), vec2(0.5, 0.5), float(1.01));
+        ldrNode = chromaticAberration(ldrNode, float(0.015), vec2(0.5, 0.5), float(1.01));
       }
 
       // 1954 Porto Vero Noir Technicolor Filmic Color Grading TSL Node
-      this.uGrain.value = t === 1 ? 0.014 : 0.018;
+      this.uGrain.value = t === 1 ? 0.011 : 0.014;
       const uTime = this.uTime;
       const uVig = this.uVignette;
       const uGr = this.uGrain;
@@ -256,26 +283,26 @@ export class Renderer {
         const base = ldrNode;
         let rgb: any = clamp(base.rgb, 0.0, 1.0);
 
-        // Richer filmic S-curve for deeper grounded shadows & sculpted midtones
+        // Cinema filmic S-curve for deep grounded blacks & sculpted luminous midtones
         const scurve = rgb.mul(rgb).mul(float(3.0).sub(rgb.mul(2.0)));
-        rgb = mix(rgb, scurve, 0.34);
+        rgb = mix(rgb, scurve, 0.40);
 
-        // Split-tone: cool coastal blue shadows, warm 1954 amber-gold highlights
+        // Rich warm-vs-cool cinema split-tone: deep coastal slate-blue shadows, warm golden-amber highlights
         const luma = dot(rgb, vec3(0.299, 0.587, 0.114));
-        const shadowTint = vec3(0.89, 0.95, 1.05);
-        const hiTint = vec3(1.08, 1.01, 0.90);
-        const tintMix = smoothstep(0.08, 0.85, luma).mul(uWm).add(float(1.0).sub(uWm).mul(0.42));
+        const shadowTint = vec3(0.84, 0.93, 1.08);
+        const hiTint = vec3(1.11, 1.01, 0.87);
+        const tintMix = smoothstep(0.06, 0.82, luma).mul(uWm).add(float(1.0).sub(uWm).mul(0.38));
         rgb = rgb.mul(mix(shadowTint, hiTint, tintMix));
 
-        // Crisp cinematic saturation (Mediterranean sunlit brick & sea without milky haze)
-        rgb = mix(vec3(luma), rgb, 1.1);
+        // Crisp cinematic saturation (warm Italian stone, emerald foliage, deep slate cobbles)
+        rgb = mix(vec3(luma), rgb, 1.14);
 
-        // Soft optical vignette + combat hurt crimson edge pulse
-        const vig = smoothstep(0.92, 0.28, length(d).mul(uVig));
-        rgb = rgb.mul(mix(float(0.74), float(1.0), vig));
+        // Soft optical cinema vignette + combat hurt crimson edge pulse
+        const vig = smoothstep(0.94, 0.26, length(d).mul(uVig));
+        rgb = rgb.mul(mix(float(0.68), float(1.0), vig));
         rgb = mix(rgb, vec3(0.65, 0.02, 0.02), uHt.mul(float(1.0).sub(vig)).mul(0.85));
 
-        // Subtle 35mm film grain + lightning flash
+        // Fine 35mm film grain + lightning flash
         const grain = fract(sin(dot(st.mul(1000.0).add(uTime), vec2(12.9898, 78.233))).mul(43758.5453)).sub(0.5).mul(uGr);
         rgb = rgb.add(grain).add(uFl);
 
@@ -334,4 +361,10 @@ export class Renderer {
   set flash(v: number) { this.uFlash.value = v; }
   set hurt(v: number) { this.uHurt.value = v; }
   set warm(v: number) { this.uWarm.value = v; }
+
+  setSunShafts(u: number, v: number, amount: number, color: THREE.Color) {
+    this.uSunScreen.value.set(u, v);
+    this.uSunShaft.value = amount;
+    this.uSunColor.value.copy(color);
+  }
 }

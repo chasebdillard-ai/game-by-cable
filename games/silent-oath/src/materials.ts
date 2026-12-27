@@ -155,12 +155,19 @@ export function patchWeather<T extends THREE.MeshStandardNodeMaterial>(m: T, opt
   const soUp = clamp(normalWorld.y, 0.0, 1.0);
 
   const soPud = wet && puddles
-    ? smoothstep(0.56, 0.70, tslFbm(positionWorld.xz.mul(0.18)))
+    ? smoothstep(0.46, 0.66, tslFbm(positionWorld.xz.mul(0.14)))
+      .mul(smoothstep(0.85, 1.0, soUp))
+      .mul(clamp(uWet.mul(1.35), 0.0, 1.0))
+    : float(0.0);
+
+  // Subtle coastal damp sheen & specular micro-variation along cobble crowns and road wheel tracks
+  const microDamp = wet && puddles
+    ? smoothstep(0.35, 0.72, tslFbm(positionWorld.xz.mul(0.55).add(vec2(7.2, 3.1))))
       .mul(smoothstep(0.85, 1.0, soUp))
       .mul(uWet)
     : float(0.0);
 
-  const soWetAmt = wet ? uWet.mul(float(0.35).add(soUp.mul(0.65))) : float(0.0);
+  const soWetAmt = wet ? uWet.mul(float(0.32).add(soUp.mul(0.68))) : float(0.0);
 
   const soSnow = snow
     ? uSnow
@@ -172,19 +179,24 @@ export function patchWeather<T extends THREE.MeshStandardNodeMaterial>(m: T, opt
   let colRGB: any = materialColor.rgb;
 
   if (archGI) {
-    // Baked vertical street-canyon ambient occlusion: grounded dark plinth contact near sidewalk,
-    // subtle weathered masonry patina, and soft warm sky-bounce uplift on upper stories.
-    const grime = tslFbm(positionWorld.xz.mul(0.28).add(vec2(positionWorld.y.mul(0.22), 3.7)));
-    const baseContact = mix(0.74, 1.0, smoothstep(0.0, 1.85, positionWorld.y));
-    const upperSkyLift = mix(0.95, 1.08, smoothstep(6.0, 18.0, positionWorld.y));
-    const patina = mix(0.91, 1.05, grime);
-    // Subtle vertical rain-streak darkening on wet walls
-    const wetStreaks = mix(1.0, 0.86, uWet.mul(smoothstep(0.42, 0.78, tslValNoise(vec2(positionWorld.x.add(positionWorld.z).mul(0.9), positionWorld.y.mul(0.15))))));
-    colRGB = colRGB.mul(baseContact).mul(upperSkyLift).mul(patina).mul(wetStreaks);
+    // Rich weathered 1954 Mediterranean masonry & stucco shading:
+    //  - Grounded sidewalk contact AO + soot darkening near street level
+    //  - Multi-scale stucco patina & subtle vertical rain-drip streaks under sills & cornices
+    //  - Subtle mortar/course horizontal banding so plaster buildings never read as flat untextured boxes
+    const grimeBig = tslFbm(positionWorld.xz.mul(0.18).add(vec2(positionWorld.y.mul(0.16), 3.7)));
+    const grimeFine = tslValNoise(positionWorld.xz.mul(1.6).add(vec2(positionWorld.y.mul(1.3), 11.4)));
+    const drips = smoothstep(0.42, 0.82, tslValNoise(vec2(positionWorld.x.add(positionWorld.z).mul(1.35), positionWorld.y.mul(0.14))));
+    const baseContact = mix(0.58, 1.0, smoothstep(0.0, 2.2, positionWorld.y));
+    const upperSkyLift = mix(0.92, 1.08, smoothstep(5.5, 17.5, positionWorld.y));
+    const floorBand = mix(0.91, 1.02, smoothstep(0.0, 0.35, fract(positionWorld.y.mul(0.294))));
+    const patina = mix(0.82, 1.08, grimeBig.mul(0.7).add(grimeFine.mul(0.3)));
+    const wetStreaks = mix(1.0, 0.78, float(0.35).add(uWet.mul(0.65)).mul(drips));
+    colRGB = colRGB.mul(baseContact).mul(upperSkyLift).mul(floorBand).mul(patina).mul(wetStreaks);
   }
 
   if (wet) {
-    colRGB = colRGB.mul(mix(1.0, 0.54, soWetAmt)).mul(float(1.0).sub(soPud.mul(0.24)));
+    // Dampened rich charcoal/slate wet stone & asphalt (high contrast with golden specular reflections!)
+    colRGB = colRGB.mul(mix(1.0, 0.46, soWetAmt)).mul(float(1.0).sub(soPud.mul(0.28)));
   }
 
   if (snow) {
@@ -196,35 +208,37 @@ export function patchWeather<T extends THREE.MeshStandardNodeMaterial>(m: T, opt
   // ---- Roughness Node ----
   let rough: any = materialRoughness;
   if (wet) {
-    rough = mix(rough, 0.12, soWetAmt.mul(0.85));
+    // Crisp roughness contrast between glossy wet cobble tops/tracks & matte mortar crevices
+    rough = mix(rough, 0.14, soWetAmt.mul(0.78).add(microDamp.mul(0.22)));
     if (puddles) {
-      rough = mix(rough, 0.02, soPud);
+      rough = mix(rough, 0.025, soPud);
     }
   }
   if (snow) {
     rough = mix(rough, 0.75, soSnow);
   }
-  m.roughnessNode = rough;
+  m.roughnessNode = clamp(rough, 0.02, 0.98);
 
   // ---- Puddle Normals, Rain Ripples & Wet-Street Planar Fresnel Reflections ----
   if (wet && puddles) {
     const ripN = computeRainRipples(positionWorld.xz, soPud);
-    const baseN = normalize(mix(materialNormal, normalize(normalView), soPud));
+    const baseN = normalize(mix(materialNormal, normalize(normalView), soPud.mul(0.92)));
     const ripView = cameraViewMatrix.mul(vec4(ripN.x, 0.0, ripN.y, 0.0)).xyz;
-    const finalN = normalize(baseN.add(ripView.mul(0.6)));
+    const finalN = normalize(baseN.add(ripView.mul(0.65)));
     m.normalNode = finalN;
 
-    // Sample mirrored planar reflection buffer with ripple & normal distortion + Fresnel falloff
+    // Sample mirrored planar reflection buffer with ripple & normal distortion + grazing Fresnel sheen
     const reflUV = vec2(
-      float(1.0).sub(screenUV.x).sub(finalN.x.mul(0.018)).sub(ripN.x.mul(0.025)),
-      screenUV.y.add(finalN.z.mul(0.018)).add(ripN.y.mul(0.025))
+      float(1.0).sub(screenUV.x).sub(finalN.x.mul(0.022)).sub(ripN.x.mul(0.028)),
+      screenUV.y.add(finalN.z.mul(0.022)).add(ripN.y.mul(0.028))
     );
     const ndotv = clamp(dot(finalN, normalize(positionViewDirection)), 0.0, 1.0);
-    const fres = float(0.06).add(float(0.94).mul(pow(float(1.0).sub(ndotv), 4.5)));
+    const fres = float(0.12).add(float(0.88).mul(pow(float(1.0).sub(ndotv), 3.6)));
+    const reflMask = mix(0.28, 0.98, max(soPud, microDamp.mul(0.55)));
     const reflAmt = clamp(
-      reflUniforms.uReflOn.mul(uWet).mul(mix(0.24, 0.96, soPud)).mul(fres).mul(float(1.0).sub(soSnow)),
+      reflUniforms.uReflOn.mul(clamp(uWet.mul(1.35), 0.0, 1.0)).mul(reflMask).mul(fres).mul(float(1.0).sub(soSnow)),
       0.0,
-      0.85
+      0.92
     );
     const reflCol = reflUniforms.tReflNode.sample(clamp(reflUV, vec2(0.002), vec2(0.998))).rgb;
     m.emissiveNode = materialEmissive.add(reflCol.mul(reflAmt));
