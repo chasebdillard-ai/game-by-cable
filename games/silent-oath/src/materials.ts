@@ -259,6 +259,7 @@ export interface PBROpts {
   normalScale?: number;
   ao?: boolean;
   archGI?: boolean;
+  wet?: boolean;
 }
 
 /** Build a TSL PBR material from a Poly Haven / KTX2 set (diff, nor, arm). */
@@ -276,7 +277,7 @@ export function pbr(set: string, o: PBROpts = {}): THREE.MeshStandardNodeMateria
   });
   const ns = o.normalScale ?? 1;
   m.normalScale.set(ns, ns);
-  return patchWeather(m, { snow: o.snow, puddles: o.puddles, archGI: o.archGI });
+  return patchWeather(m, { snow: o.snow, wet: o.wet, puddles: o.puddles, archGI: o.archGI });
 }
 
 export function plain(

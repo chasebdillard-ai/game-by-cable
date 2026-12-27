@@ -366,7 +366,10 @@ export class Environment {
 
     const ind = this.indoor;
     if (ind > 0.001) {
-      this.hemi.intensity *= 1 - 0.8 * ind;
+      // indoors: the cold sky fill gives way to a low warm bounce from lamp-lit plaster and wood
+      const base = this.hemi.intensity * (1 - 0.8 * ind);
+      this.hemi.color.lerp(_warmSky, ind * 0.85); this.hemi.groundColor.lerp(_warmGround, ind * 0.85);
+      this.hemi.intensity = base + ind * (0.32 + 0.12 * this.night);
       if (!this.sun.castShadow) this.sun.intensity *= 1 - 0.85 * ind;
     }
 
@@ -536,7 +539,7 @@ export class Environment {
     } else if (this.probeOwnsEnv) {
       this.scene.environmentIntensity = 0.62;
     }
-    this.scene.environmentIntensity *= 1 - 0.55 * this.indoor;
+    this.scene.environmentIntensity *= 1 - 0.7 * this.indoor;
   }
 
   dispose() {
@@ -550,6 +553,8 @@ export class Environment {
     this.sky.dispose();
   }
 }
+
+const _warmSky = new THREE.Color(0xffe2bc), _warmGround = new THREE.Color(0x5a3a26);
 
 function radial(size: number, inner: string, outer: string) {
   const c = document.createElement('canvas');

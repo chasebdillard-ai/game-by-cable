@@ -91,6 +91,7 @@ export class Missions {
 
   private cleanup() {
     this.g.cutscene?.skip();
+    if (this.g.player?.model.kitOn) this.g.changeKit(false);
     for (const n of this.npcs) n.dispose(this.g.scene);
     this.g.story = this.g.story.filter((s) => !this.npcs.includes(s));
     this.npcs = [];
@@ -1681,6 +1682,7 @@ export class Missions {
       const p = V(1.2, 0, 7.4 + 1.6); p.y = fy;
       const foe = new NPC(g.scene, 'Worker_Male', p, { hat: false, tint: { Black: 0x6b1e1c, Shirt: 0xe8e0d0 }, emissiveLift: 0.08 });
       foe.role = 'enemy'; foe.name = 'Dutch Malone'; foe.floorY = fy;
+      foe.model.setKit(true, { trunks: 0x1a1a1a, band: 0xc8a040, tank: null, gloves: 0x3a1410 });
       foe.health = foe.maxHealth = [0, 110, 140, 175][round];
       foe.mode = 'fight';
       const mul = [0, 0.95, 1.15, 1.35][round];
@@ -1740,11 +1742,13 @@ export class Missions {
           },
           {
             duration: 3.2, camFrom: this.arr(V(4.6, 2.6, 11.2)), camTo: this.arr(V(3.8, 2.2, 10.4)), lookFrom: this.arr(V(0.2, 1.1, 6.0)), fov: 46, fovTo: 52, ease: 'out', handheld: 0.02,
+            onStart: () => g.changeKit(true),
             actors: { renzo: { pos: this.arr(corner), yaw: Math.atan2(ring.x - corner.x, ring.z - corner.z), anim: 'Idle' } },
           },
         ],
         endRenzo: { pos: this.arr(corner), yaw: Math.atan2(ring.x - corner.x, ring.z - corner.z), camYaw: Math.atan2(-(ring.x - corner.x), -(ring.z - corner.z)) + Math.PI, camPitch: -0.05 },
         onDone: () => {
+          g.changeKit(true);
           if (g.weapon !== 'fists') g.selectWeapon('fists');
           a.data.round = 1; a.data.foe = spawnFoe(1);
           this.bell(2);

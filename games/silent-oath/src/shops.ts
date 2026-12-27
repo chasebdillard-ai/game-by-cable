@@ -163,7 +163,7 @@ export function openVenue(g: Game, kind: string, room: Room | null) {
       say('Coach Bruno', ['Hands up, chin tucked! Think you can last three rounds for a hundred bucks?']);
       return g.openShop(name, 'Iron Saint Boxing Gym — spar, train, or fight for the purse.', [
         { label: 'Enter 3-round prizefight — $100 purse', act: () => { g.closeShop(); g.hustles?.openMenu('gym'); } },
-        { label: 'Speed bag & conditioning — $2 (full health & stamina)', disabled: !can(2), act: () => { pay(2); g.player.health = g.player.maxHealth; g.player.stamina = 100; g.hud.showToast('Feeling sharp and fast!', 2.2); g.closeShop(); } },
+        { label: 'Heavy bag & conditioning in kit — $2 (full health & stamina)', disabled: !can(2), act: () => { pay(2); g.workout(); } },
       ]);
     case 'marina':
       say('Capt. Enzo', ['Runabouts are gassed, trawler\'s ready. Bay\'s calm out by Harbor Island.']);

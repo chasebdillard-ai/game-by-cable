@@ -118,6 +118,7 @@ export class Hustles {
       const f = this.active.foe;
       f.dispose(this.g.scene);
       this.g.story = this.g.story.filter((s) => s !== f);
+      this.g.changeKit(false);
     }
     this.active = null;
     this.objective = '';
@@ -237,11 +238,13 @@ export class Hustles {
     foe.health = foe.maxHealth = 50 + round * 25;
     foe.mode = 'fight';
     foe.onAttack = (_n, dmg) => { const d = this.g.player.damage(dmg * (0.8 + round * 0.2), foe.pos); this.g.audio.punch(d > 0); };
+    foe.model.setKit(true, { trunks: [0x1c2a5a, 0x1e4a2a, 0x141414][(round - 1) % 3], tank: round === 2 ? 0xd8d2c4 : null, gloves: 0x5a1210 });
     this.g.story.push(foe);
     return foe;
   }
 
   private startGym() {
+    this.g.changeKit(true);
     const foe = this.spawnRoundFoe(1);
     this.active = { kind: 'gym', round: 1, foe };
     this.objective = `Boxing Round 1/3: Knock out ${foe.name} (fists only!)`;

@@ -309,6 +309,22 @@ export class Vehicle {
     this.model.body.geometry.computeVertexNormals();
   }
 
+  // ---- render interpolation between fixed 60 Hz physics steps (removes judder at 75/90/120/144 Hz
+  // and whenever the frame rate drifts off 60) ----
+  private prevT = new THREE.Vector3(); private prevQ = new THREE.Quaternion(); private hasPrev = false;
+  snapshot() { const t = this.body.translation(), r = this.body.rotation(); this.prevT.set(t.x, t.y, t.z); this.prevQ.set(r.x, r.y, r.z, r.w); this.hasPrev = true; }
+  interpolate(alpha: number) {
+    if (!this.hasPrev) return;
+    const t = this.body.translation(), r = this.body.rotation();
+    _iT.set(t.x, t.y, t.z); _iQ.set(r.x, r.y, r.z, r.w);
+    if (_iT.distanceToSquared(this.prevT) > 4) { this.hasPrev = false; return; } // teleported
+    this.pos.copy(this.prevT).lerp(_iT, alpha); this.quat.copy(this.prevQ).slerp(_iQ, alpha);
+    const g = this.model.group;
+    g.quaternion.copy(this.quat);
+    _iO.set(0, -this.spec.bodyY, 0).applyQuaternion(this.quat);
+    g.position.copy(this.pos).add(_iO);
+  }
+
   syncVisual(dt: number) {
     const t = this.body.translation(), r = this.body.rotation();
     const g = this.model.group;
@@ -424,3 +440,4 @@ export class Vehicle {
     this.phys.world.removeRigidBody(this.body);
   }
 }
+const _iT = new THREE.Vector3(), _iQ = new THREE.Quaternion(), _iO = new THREE.Vector3();

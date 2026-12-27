@@ -20,6 +20,8 @@ import { loadSettings, saveSettings, type Settings } from './settings';
 import { loadingManager, setMaxAniso, setTexCap, weatherUniforms } from './materials';
 import { initAssetLoaders } from './assetLoader';
 import { loadFleetAssets } from './fleetAssets';
+import { loadScanKit } from './scanKit';
+import { buildStreetDress, type StreetDress } from './streetDress';
 import { Missions } from './missions';
 import { rng } from './geo';
 import { PhotoMode } from './photo';
@@ -143,6 +145,7 @@ export class Game {
   garage: { type: CarType; color: number; condition: number }[] = [];
   refl: PlanarReflection | null = null;
   rearMirror: RearMirror | null = null;
+  streetDress: StreetDress | null = null;
   /** Test hook: force the camera to a pose (position, look target). */
   dbgCam: { p: [number, number, number]; t: [number, number, number]; fov?: number } | null = null;
 
@@ -166,7 +169,8 @@ export class Game {
     const charP = loadCharacters(CHAR_KEYS);
     const carP = loadCars();
     const fleetP = loadFleetAssets();
-    await fleetP;
+    const scanP = loadScanKit();
+    await fleetP; await scanP;
     progress(0.28, 'Building Little Calabria…');
     this.city = buildCity(this.phys, this.budget);
     this.clutter = buildStreetClutter(this.city, this.scene, this.tier);
@@ -193,6 +197,7 @@ export class Game {
       wardrobe: () => this.openWardrobe(),
     });
     this.restockJunk();
+    this.streetDress = buildStreetDress(this.city, this.scene, this.phys, this.tier);
     this.law = new Law(this);
     this.player.onPunch = (dmg, o, d) => this.handlePunch(dmg, o, d);
     this.player.onFootstep = (run) => {
@@ -266,6 +271,8 @@ export class Game {
     this.env.update(0, this.cam.camera, this.player.pos);
     this.cam.updateFoot(0.016, 0, 0, this.player.headPos, false, this.player.collider);
     try { await this.r.renderer.compileAsync(this.scene, this.cam.camera); } catch { /* compile lazily on first frame */ }
+    progress(0.97, 'Warming up interiors…');
+    try { await this.interiors.prewarm(this.r.renderer as any, this.cam.camera); } catch { /* compile lazily */ }
     progress(1, 'Ready');
     this.state = 'title';
     this.lastT = performance.now();
@@ -331,7 +338,7 @@ export class Game {
     return v;
   }
   private spawnParkedCars() {
-    const n = [8, 14, 22, 28][this.budget];
+    const n = (IS_PHONE ? [8, 12, 16, 20] : [10, 20, 30, 38])[this.budget];
     const spots = [...this.city.parkSpots];
     for (let i = 0; i < n && spots.length; i++) {
       const s = spots.splice(Math.floor(this.R.next() * spots.length), 1)[0];
@@ -347,7 +354,7 @@ export class Game {
     }
   }
   private spawnTraffic() {
-    const n = IS_PHONE ? [4, 6, 8, 10][this.budget] : [6, 12, 16, 20][this.budget];
+    const n = IS_PHONE ? [4, 6, 8, 10][this.budget] : [6, 14, 20, 26][this.budget];
     const loops = this.city.trafficLoops;
     const pb = this.city.pois.pierBase.pos;
     let spawned = 0;
@@ -403,7 +410,7 @@ export class Game {
     return this.seatOccupant(v, v.police ? 'Cop' : 'Casual_Male', 1, 'driver', !v.police);
   }
   private spawnPeds() {
-    const n = IS_PHONE ? [14, 18, 24, 28][this.budget] : [18, 42, 62, 78][this.budget];
+    const n = IS_PHONE ? [14, 18, 24, 28][this.budget] : [20, 52, 76, 94][this.budget];
     const loops: THREE.Vector3[][] = [
       ...this.city.sidewalkLoops,
       // Additional City Park, Harbor Promenade & Civic Plaza loops so Porto Vero feels vibrantly alive!
@@ -645,8 +652,9 @@ export class Game {
   private stepPhysics(dt: number) {
     this.sim.acc += dt;
     let n = 0;
-    while (this.sim.acc >= 1 / 60 && n < 4) { this.phys.step(); this.sim.acc -= 1 / 60; n++; }
+    while (this.sim.acc >= 1 / 60 && n < 4) { for (const v of this.vehicles) v.snapshot(); this.phys.step(); this.sim.acc -= 1 / 60; n++; }
     if (n === 4) this.sim.acc = 0;
+    if (!this.capture) { const alpha = Math.min(1, this.sim.acc * 60); for (const v of this.vehicles) v.interpolate(alpha); }
   }
 
   private tick(dt: number) {
@@ -918,6 +926,8 @@ export class Game {
     // ---- interiors (doors, lights, keepers) ----
     this.interiors.update(dt, this.car ? this.car.pos : this.player.pos, this.cam.camera.position, this.peds.filter((p) => p.pos.distanceToSquared(this.player.pos) < 400).map((p) => p.pos), this.env.night);
     this.env.indoor = this.interiors.indoor; this.weather.indoor = this.interiors.indoor; this.audio.setIndoor(this.interiors.indoor);
+    this.tickWorkout(dt);
+    this.streetDress?.update(dt, this.car ? this.car.pos : this.player.pos);
     // ---- interactions, missions, HUD ----
     this.updateContext(dt);
     this.missions.update(dt);
@@ -1665,6 +1675,39 @@ export class Game {
   sleep() {
     this.closeShop();
     this.fadeSkip(8, 'You sleep like a stone. The radiator knocks all night.', () => { this.player.health = 100; this.player.stamina = 100; this.saveGame('manual', true); this.saveGame('auto'); });
+  }
+  private kitPending: boolean | null = null;
+  workoutT = 0; private workoutPunch = 0;
+  /** Short fade in the gym locker room and change Renzo into (or out of) 1950s boxing kit. */
+  changeKit(on: boolean, after?: () => void) {
+    if (this.kitPending === on || (this.kitPending === null && this.player.model.kitOn === on)) { after?.(); return; }
+    this.kitPending = on;
+    const f = document.getElementById('fade')!;
+    f.classList.add('on'); f.querySelector('p')!.textContent = on ? 'Iron Saint locker room — trunks, boots and gloves laced tight.' : 'Back into your street clothes.';
+    setTimeout(() => {
+      this.kitPending = null;
+      this.player.model.setKit(on, { trunks: 0x6e1216, band: 0xefe8da, tank: 0xe9e4d8, gloves: 0x8e1814 });
+      if (on && this.weapon !== 'fists') this.selectWeapon('fists');
+      after?.();
+    }, 520);
+    setTimeout(() => f.classList.remove('on'), 1250);
+  }
+  /** Speed bag & heavy bag session: change into kit, work the bag for a few seconds, change back. */
+  workout() {
+    this.closeShop();
+    const room = this.interiors.roomOf('gym'); if (!room) return;
+    const s = room.spec;
+    const p = new THREE.Vector3(-s.width / 2 + 0.3 + 1.75, s.floorY, 0.3 + 2.2 + 2.4 * 2).applyMatrix4(room.group.matrixWorld);
+    this.changeKit(true, () => { this.player.teleport(p, s.rotY - Math.PI / 2); this.workoutT = 7.5; this.workoutPunch = 0.3; });
+  }
+  private tickWorkout(dt: number) {
+    if (this.workoutT <= 0) return;
+    this.workoutT -= dt; this.workoutPunch -= dt;
+    if (this.workoutPunch <= 0 && this.workoutT > 0.6) { this.workoutPunch = 0.55 + Math.random() * 0.25; this.player.model.play('Punch', 0.08, 1.15); this.audio.punch(true); }
+    if (this.workoutT <= 0) {
+      this.player.health = this.player.maxHealth; this.player.stamina = 100;
+      this.changeKit(false, () => this.hud.showToast('Feeling sharp and fast! (full health & stamina)', 2.4));
+    }
   }
   /** Fade to black, advance the clock, run a callback, fade back. */
   fadeSkip(hours: number, text: string, after?: () => void) {

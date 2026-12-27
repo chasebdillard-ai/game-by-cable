@@ -6,6 +6,9 @@ import { NPC } from './npc';
 import { MALE_SUIT_PALETTE, HAT_COLORS, type CharKey, type HatStyle } from './characters';
 import type { Physics } from './physics';
 import { furnishVenue, buildStorefront, VENUE_LOOK, type PatronSpec } from './venueFurnish';
+import { ScanPlacer, hasScan, scanSize } from './scanKit';
+import { shellMats, buildShellDetail, type FloorSet } from './interiorShell';
+import { dressVenue } from './venueDress';
 
 // Walk-in ground-floor interiors with swinging doors (no loading screens). Each room is built in its
 // own local frame (origin = centre of the doorway wall at street level, +x along the facade, +z inward),
@@ -17,9 +20,15 @@ export interface Room {
   keeper: NPC | null; patrons: NPC[]; interacts: Interact[]; lampMat: THREE.MeshStandardMaterial; screen?: THREE.MeshStandardMaterial;
   punchers?: { n: NPC; t: number }[];
   farBacking?: THREE.Mesh | null;
+  /** World positions of the room's practical lamps (the shared light pool snaps to these). */
+  spots: THREE.Vector3[];
+  /** Daylight shafts through the street windows (faded by time of day). */
+  shafts: THREE.Mesh[];
 }
 
 const C = (h: number) => new THREE.Color(h);
+const FAR = new THREE.Vector3(9999, 0, 9999);
+const NO_RECTS: any[] = [];
 
 type Hooks = {
   shop: (kind: string, room: Room) => void;   // open the room's shop / service menu
@@ -52,10 +61,34 @@ export class Interiors {
   indoor = 0;
   current: Room | null = null;
   private pool: THREE.PointLight[] = [];
+  /** High tier: one shadow-casting warm key light hung from the ceiling of the room the player is in. */
+  private key: THREE.SpotLight | null = null;
+  private sortT = 0; private nearSorted: [number, Room][] = [];
+  /** Compile every room's materials up front (rooms are hidden at boot, so the first visit would hitch). */
+  async prewarm(renderer: { compileAsync: (s: THREE.Object3D, c: THREE.Camera) => Promise<unknown> }, cam: THREE.PerspectiveCamera) {
+    const tmp = cam.clone(); tmp.fov = 100; tmp.updateProjectionMatrix();
+    const seen = new Set<string>();
+    for (const r of this.rooms) {
+      if (seen.has(r.spec.kind)) continue; seen.add(r.spec.kind);
+      const was = r.group.visible; r.group.visible = true;
+      const vis = [r.keeper, ...r.patrons].filter(Boolean).map((n) => { const v = n!.model.root.visible; n!.model.root.visible = true; return [n!, v] as const; });
+      const s = r.spec;
+      tmp.position.set(0, s.floorY + 1.7, 0.6).applyMatrix4(r.group.matrixWorld);
+      tmp.lookAt(new THREE.Vector3(0, s.floorY + 1.2, s.depth).applyMatrix4(r.group.matrixWorld)); tmp.updateMatrixWorld();
+      try { await renderer.compileAsync(this.scene, tmp); } catch { /* lazily */ }
+      r.group.visible = was; for (const [n, v] of vis) n.model.root.visible = v;
+    }
+  }
   constructor(private scene: THREE.Scene, private phys: Physics, specs: InteriorSpec[], private quality: number, private hooks: Hooks) {
     for (const s of specs) this.rooms.push(this.build(s));
-    const n = quality >= 2 ? 3 : 1;
-    for (let i = 0; i < n; i++) { const l = new THREE.PointLight(0xffd8a8, 0, 16, 1.6); scene.add(l); this.pool.push(l); }
+    const n = quality >= 2 ? 3 : 2;
+    for (let i = 0; i < n; i++) { const l = new THREE.PointLight(0xffd2a0, 0, 9, 1.7); scene.add(l); this.pool.push(l); }
+    if (quality >= 2) {
+      const k = new THREE.SpotLight(0xffd8ae, 0, 16, 1.15, 0.85, 1.4);
+      k.castShadow = true; k.shadow.mapSize.set(1024, 1024); k.shadow.bias = -0.0004; k.shadow.normalBias = 0.03; k.shadow.camera.near = 0.3; k.shadow.camera.far = 14;
+      k.position.set(0, -500, 0); k.target.position.set(0, -510, 0);
+      scene.add(k, k.target); this.key = k;
+    }
   }
 
   private build(s: InteriorSpec): Room {
@@ -63,13 +96,20 @@ export class Interiors {
     const g = new THREE.Group(); g.position.copy(s.origin); g.rotation.y = s.rotY; g.updateMatrixWorld(true);
     const W = s.width, D = s.depth, H = s.height, fy = s.floorY;
     const x0 = -W / 2 + 0.3, x1 = W / 2 - 0.3, z0 = 0.3, z1 = D - 0.3;
-    const B = { wood: new Batch(1.6), tile: new Batch(1.2), wall: new Batch(2.5), paint: new Batch(2), metal: new Batch(1), fabric: new Batch(1) };
+    const B = { wood: new Batch(1.6), tile: new Batch(1.2), wall: new Batch(2.5), paint: new Batch(2), metal: new Batch(1), fabric: new Batch(1), floor: new Batch(2.2), ceil: new Batch(2.4) };
+    const SM = shellMats();
+    const SP = new ScanPlacer();
     const k = s.kind;
     const VL = VENUE_LOOK[k];
     // ---- shell ----
     const floorWood = VL ? VL.floor === 'wood' : ['precinct', 'clothing', 'club', 'apartment', 'home', 'church', 'cinema', 'dealer', 'gunshop'].includes(k);
     const floorC = VL ? C(VL.floorTint) : k === 'church' ? C(0xbdb4a4) : k === 'club' ? C(0x6a3a2a) : WHITE;
-    (floorWood ? B.wood : B.tile).quad([x0, fy + 0.003, z1], [x1, fy + 0.003, z1], [x1, fy + 0.003, z0], [x0, fy + 0.003, z0], floorC);
+    const FLOOR_SET: Record<string, FloorSet> = { trattoria: 'terracotta', jazzbar: 'parquet', garment: 'parquet', tavern: 'oldwood', pawn: 'oldwood', gym: 'oldwood', marina: 'oldwood', precinct: 'oldwood', clothing: 'parquet', club: 'parquet', apartment: 'parquet', home: 'oldwood', cinema: 'parquet', dealer: 'parquet', gunshop: 'oldwood', bakery: 'terracotta', general: 'oldwood', church: 'oldwood' };
+    const floorSet: FloorSet = FLOOR_SET[k] ?? 'checker';
+    const floorMat = floorSet === 'checker' ? M.tile : SM[floorSet];
+    const floorTint = floorSet === 'checker' ? floorC : new THREE.Color(0xffffff).lerp(floorC, VL ? 0.22 : 0.12).multiplyScalar(k === 'church' ? 1.15 : 1);
+    (floorSet === 'checker' ? B.tile : B.floor).quad([x0, fy + 0.003, z1], [x1, fy + 0.003, z1], [x1, fy + 0.003, z0], [x0, fy + 0.003, z0], floorTint);
+    void floorWood;
     const wallC = ({ bakery: 0xf1e6cf, clothing: 0xd9cdb6, club: 0x5a1d22, diner: 0xf0e8d8, general: 0xe6dcc6, gunshop: 0xb9a888, barber: 0xe9efe9, dealer: 0xeeeae2, driveIn: 0xfaf3e6, cinema: 0x6a2020, gasShop: 0xf4f1ea, apartment: 0xd8c8a8, home: 0xcbbf9f, church: 0xe8e0cf, precinct: 0xb9c2b4 } as Record<string, number>)[k] ?? VL?.wall ?? 0xe0d6c0;
     const wc = C(wallC), lowC = C(wallC).multiplyScalar(0.62);
     const wq = (a: number[], b: number[], c: number[], d: number[], col = wc) => B.wall.quad(a as any, b as any, c as any, d as any, col);
@@ -105,41 +145,79 @@ export class Interiors {
     B.wall.quad([doorX + DW, fy + DH, z0], [doorX - DW, fy + DH, z0], [doorX - DW, fy + DH, 0], [doorX + DW, fy + DH, 0], lowC);
     B.wood.quad([doorX - DW, fy + 0.004, z0], [doorX + DW, fy + 0.004, z0], [doorX + DW, fy + 0.004, 0], [doorX - DW, fy + 0.004, 0], C(0x7a6a5a));
     // ceiling (faces down)
-    B.paint.quad([x0, fy + H, z0], [x1, fy + H, z0], [x1, fy + H, z1], [x0, fy + H, z1], C(k === 'club' || k === 'cinema' ? 0x2a1416 : 0xf2efe6));
+    B.ceil.quad([x0, fy + H, z0], [x1, fy + H, z0], [x1, fy + H, z1], [x0, fy + H, z1], C(k === 'club' || k === 'cinema' ? 0x4a3032 : k === 'jazzbar' ? 0x3a3a48 : 0xfff6e8));
     // wainscot / baseboard
-    if (k !== 'church') {
-      const wh = VL ? VL.wainH : ['diner', 'bakery', 'driveIn', 'barber'].includes(k) ? 1.1 : 0.12;
-      const wcol = VL ? C(VL.wain) : ['diner', 'driveIn'].includes(k) ? C(0x8a1f1c) : k === 'barber' ? C(0x2c5a4a) : C(0x5a4030);
-      B.paint.box(0, fy + wh / 2, z1 - 0.02, W / 2 - 0.3, wh / 2, 0.02, 0, wcol);
-      B.paint.box(x0 + 0.02, fy + wh / 2, D / 2, 0.02, wh / 2, D / 2 - 0.3, 0, wcol);
-      B.paint.box(x1 - 0.02, fy + wh / 2, D / 2, 0.02, wh / 2, D / 2 - 0.3, 0, wcol);
+    let shafts: THREE.Mesh[] = [];
+    {
+      const wh = k === 'church' ? 0 : VL ? VL.wainH : ['diner', 'bakery', 'driveIn', 'barber'].includes(k) ? 1.1 : ['clothing', 'club', 'apartment', 'dealer', 'precinct', 'home', 'general', 'gunshop', 'cinema'].includes(k) ? 0.95 : 0.12;
+      const wraw = VL ? C(VL.wain) : ['diner', 'driveIn'].includes(k) ? C(0x8a1f1c) : k === 'barber' ? C(0x2c5a4a) : C(0x5a4030);
+      // the raised-panel scan is already a mid walnut: tint it toward the venue's paint, never darker than it reads
+      const hsl = { h: 0, s: 0, l: 0 }; wraw.getHSL(hsl);
+      const wcol = new THREE.Color().setHSL(hsl.h, Math.min(0.55, hsl.s), Math.min(0.92, 0.55 + hsl.l * 1.2));
+      const trimCol = k === 'gym' || k === 'marina' ? C(0xb89a74) : C(0xd8c4a8);
+      shafts = buildShellDetail({ g, fy, W, D, H, x0, x1, z0, z1, doorX, DW, DH, kind: k, wainH: wh, wainCol: wcol, trimCol, beams: ['trattoria', 'tavern', 'gym', 'marina', 'pawn', 'bakery', 'general'].includes(k), crown: !['gym', 'marina', 'church'].includes(k), storefront: !!s.storefront, quality: this.quality });
     }
     // ---- furniture per kind ----
     const P = B.paint, Wd = B.wood, Mt = B.metal, F = B.fabric;
     const box = (b: Batch, x: number, y: number, z: number, hx: number, hy: number, hz: number, col: THREE.Color | number = WHITE, rot = 0) => b.box(x, fy + y, z, hx, hy, hz, rot, typeof col === 'number' ? C(col) : col);
     const solid = (x: number, y: number, z: number, hx: number, hy: number, hz: number) => { const c = new THREE.Vector3(x, fy + y, z).applyMatrix4(g.matrixWorld); this.phys.addStaticBox(c.x, c.y, c.z, hx, hy, hz, s.rotY); };
     const counter = (z: number, from: number, to: number, col = 0x5a3a24, top = 0xd8cfc0) => { const cx = (from + to) / 2, hw = (to - from) / 2; box(Wd, cx, 0.5, z, hw, 0.5, 0.3, col); box(P, cx, 1.02, z, hw + 0.03, 0.03, 0.34, top); solid(cx, 0.55, z, hw, 0.55, 0.32); };
+    // ---- scanned furniture (Poly Haven); primitive fallbacks only if a scan failed to load ----
+    const CHAIR_KEY: Record<string, string> = { jazzbar: 'GreenChair_01', club: 'GreenChair_01', dealer: 'ArmChair_01' };
+    const CHAIR_TINT: Record<string, number> = { trattoria: 0x9a6a46, tavern: 0x6a4a34, pawn: 0x8a7058, marina: 0x8aa0a0, apartment: 0xb08a68, precinct: 0x7a6a58, barber: 0xd8d0c0, bakery: 0xc8a888, general: 0x9a7a5a };
+    const TABLE_TINT: Record<string, number> = { trattoria: 0xb08a6a, jazzbar: 0x6a4a40, tavern: 0x8a6a50, club: 0x6a4a40 };
     const shelf = (x: number, z: number, hw: number, along: 'x' | 'z', rows = 4, goods = true) => {
       const hx = along === 'x' ? hw : 0.22, hz = along === 'x' ? 0.22 : hw;
-      for (let i = 0; i < rows; i++) { box(Wd, x, 0.25 + i * 0.5, z, hx, 0.02, hz, 0x6a4a30); if (goods) for (let j = -hw + 0.15; j < hw - 0.1; j += 0.22) { const col = [0xc23b22, 0xe8d8a0, 0x2a5a8a, 0x3a7a3a, 0xd8a030, 0xeeeeee][Math.abs(Math.floor(j * 13 + i * 7)) % 6]; box(P, along === 'x' ? x + j : x, 0.25 + i * 0.5 + 0.14, along === 'x' ? z : z + j, along === 'x' ? 0.08 : 0.12, 0.12, along === 'x' ? 0.12 : 0.08, col); } }
-      box(Wd, x, 1.0, z, hx, 1.0, hz, 0x4a3422); // backing
       solid(x, 1.0, z, hx, 1.0, hz);
+      if (hasScan('wooden_bookshelf_worn')) {
+        const n = Math.max(1, Math.round((hw * 2) / 1.3)), step = (hw * 2) / n, sc = Math.min(1.05, step / 1.37);
+        // the scan faces +z; a shelf on the back wall faces the door (-z), on a side wall faces the room centre
+        const yaw = along === 'x' ? (z > D / 2 ? Math.PI : 0) : (x < 0 ? Math.PI / 2 : -Math.PI / 2);
+        for (let i = 0; i < n; i++) {
+          const o = -hw + step * (i + 0.5);
+          const px = along === 'x' ? x + o : x, pz = along === 'x' ? z : z + o;
+          SP.add('wooden_bookshelf_worn', px, fy, pz, yaw, [sc, Math.min(1.1, 0.4 + rows * 0.17), 0.75]);
+          if (goods) {
+            const items = ['jug_01', 'brass_pot_01', 'ceramic_vase_01', 'book_encyclopedia_set_01', 'pot_enamel_01', 'wicker_basket_01', 'wooden_bowl_01', 'brass_vase_01'];
+            const top = fy + Math.min(1.1, 0.4 + rows * 0.17) * 2.06;
+            const it = items[(i + Math.round(x * 3 + z)) % items.length];
+            SP.addH(it, px, top, pz, Math.min(0.34, (scanSize(it)?.y ?? 0.3)), yaw);
+          }
+        }
+        return;
+      }
+      for (let i = 0; i < rows; i++) { box(Wd, x, 0.25 + i * 0.5, z, hx, 0.02, hz, 0x6a4a30); if (goods) for (let j = -hw + 0.15; j < hw - 0.1; j += 0.22) { const col = [0xc23b22, 0xe8d8a0, 0x2a5a8a, 0x3a7a3a, 0xd8a030, 0xeeeeee][Math.abs(Math.floor(j * 13 + i * 7)) % 6]; box(P, along === 'x' ? x + j : x, 0.25 + i * 0.5 + 0.14, along === 'x' ? z : z + j, along === 'x' ? 0.08 : 0.12, 0.12, along === 'x' ? 0.12 : 0.08, col); } }
+      box(Wd, x, 1.0, z, hx, 1.0, hz, 0x4a3422);
     };
-    const stool = (x: number, z: number) => { box(Mt, x, 0.38, z, 0.03, 0.38, 0.03, 0xc0c0c0); box(F, x, 0.78, z, 0.2, 0.04, 0.2, 0xb02a2a); };
-    const table = (x: number, z: number, r = 0.45) => { box(Wd, x, 0.74, z, r, 0.03, r, 0x6a4a30); box(Mt, x, 0.37, z, 0.04, 0.37, 0.04, 0x222222); solid(x, 0.4, z, r, 0.4, r); };
+    const stool = (x: number, z: number) => {
+      const key = k === 'gym' || k === 'marina' ? 'metal_stool_01' : 'bar_chair_round_01';
+      if (SP.addH(key, x, fy, z, 0.78, (x * 7) % 1.2)) return;
+      box(Mt, x, 0.38, z, 0.03, 0.38, 0.03, 0xc0c0c0); box(F, x, 0.78, z, 0.2, 0.04, 0.2, 0xb02a2a);
+    };
+    const table = (x: number, z: number, r = 0.45) => {
+      solid(x, 0.4, z, r, 0.4, r);
+      if (SP.add('round_wooden_table_01', x, fy, z, (x + z) % 1.0, [(r * 2.15) / 1.4, 0.76, (r * 2.15) / 1.4], TABLE_TINT[k])) return;
+      box(Wd, x, 0.74, z, r, 0.03, r, 0x6a4a30); box(Mt, x, 0.37, z, 0.04, 0.37, 0.04, 0x222222);
+    };
     const chair = (x: number, z: number, rot = 0) => {
+      const key = CHAIR_KEY[k] ?? 'painted_wooden_chair_01';
+      const tint = key === 'painted_wooden_chair_01' ? (CHAIR_TINT[k] ?? 0xa88a6a) : undefined;
+      // the scan's seat faces +z; existing layouts put the backrest toward -z rotated by rot
+      if (SP.add(key, x, fy, z, rot + (Math.sin(x * 12.9 + z * 4.1) * 0.12), key === 'painted_wooden_chair_01' ? 1 : 0.92, tint)) return;
       box(Wd, x, 0.45, z, 0.2, 0.03, 0.2, 0x5a3a24, rot);
       box(Wd, x + Math.sin(rot) * -0.18, 0.75, z + Math.cos(rot) * -0.18, 0.2, 0.3, 0.03, 0x5a3a24, rot);
       const cs = Math.cos(rot), sn = Math.sin(rot);
-      for (const [lx, lz] of [[-0.16, -0.16], [0.16, -0.16], [-0.16, 0.16], [0.16, 0.16]]) {
-        box(Wd, x + lx * cs + lz * sn, 0.22, z - lx * sn + lz * cs, 0.024, 0.22, 0.024, 0x422a1a, rot);
-      }
+      for (const [lx, lz] of [[-0.16, -0.16], [0.16, -0.16], [-0.16, 0.16], [0.16, 0.16]]) box(Wd, x + lx * cs + lz * sn, 0.22, z - lx * sn + lz * cs, 0.024, 0.22, 0.024, 0x422a1a, rot);
     };
     const keeperAt = new THREE.Vector3(); let keeperKey: CharKey | null = null; let keeperYaw = Math.PI; // facing the door (-z local)
     const patronSpecs: PatronSpec[] = [];
     const interacts: { p: THREE.Vector3; r: number; label: () => string; act: () => void }[] = [];
     const shopI = (x: number, z: number, label: string, r = 1.6) => interacts.push({ p: new THREE.Vector3(x, fy, z), r, label: () => label, act: () => this.hooks.shop(k, room) });
     const cz = Math.min(D * 0.45, 5.5); // counter depth
+    const spots: THREE.Vector3[] = [];
+    const lightAt = (x: number, y: number, z: number) => { spots.push(new THREE.Vector3(x, fy + y, z)); };
+    const scan = (key: string, x: number, y: number, z: number, yaw = 0, sc: number | [number, number, number] = 1, tint?: number) => SP.add(key, x, fy + y, z, yaw, sc, tint);
+    const scanH = (key: string, x: number, y: number, z: number, h: number, yaw = 0, tint?: number) => SP.addH(key, x, fy + y, z, h, yaw, tint);
     let farBacking: THREE.Mesh | null = null;
     if (VL) {
       const bm = { wood: B.wood, paint: B.paint, metal: B.metal, fabric: B.fabric };
@@ -150,6 +228,7 @@ export class Interiors {
         shopI: (x: number, z: number, label: string, r = 1.6) => shopI(x, z, label, r),
         keeper: (x: number, z: number, key: CharKey, yaw = Math.PI) => { keeperAt.set(x, fy, z); keeperKey = key; keeperYaw = yaw; },
         patron: (p: PatronSpec) => { patronSpecs.push(p); },
+        scan, scanH, light: lightAt,
       };
       furnishVenue(k, fctx);
       if (s.storefront) {
@@ -303,6 +382,7 @@ export class Interiors {
       const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 8), lampMat);
       bulb.position.set(0, fy + H - 0.60, z);
       g.add(cord, shade, bulb);
+      lightAt(0, H - 0.9, z);
     }
     // Signature 1950s venue centerpiece props (jukebox, backlit liquor bottles, framed art, neon OPEN sign)
     if (k === 'club' || k === 'diner' || k === 'driveIn') {
@@ -518,9 +598,13 @@ export class Interiors {
       frame.position.set(x0 + 0.04, fy + 1.85, Math.min(D * 0.5, z0 + 3.2));
       g.add(frame);
     }
+    // scanned props dressing for every venue kind (clutter on every surface, lamps, plants, crates)
+    dressVenue(k, { g, fy, W, D, H, x0, x1, z0, z1, cz, quality: this.quality, scan, scanH, solid, light: lightAt, has: hasScan, patron: (p: PatronSpec) => { patronSpecs.push(p); }, vl: !!VL });
+    if (!spots.length) lightAt(0, H - 0.9, D * 0.45);
+    SP.flush(g, this.quality >= 2);
     // emit meshes
     const add = (b: Batch, m: THREE.Material, cast = false) => { if (b.empty) return; const mesh = new THREE.Mesh(b.build(), m); mesh.receiveShadow = true; mesh.castShadow = cast && this.quality >= 2; g.add(mesh); };
-    add(B.wall, M.wall); add(B.tile, M.tile); add(B.wood, M.wood, true); add(B.paint, M.paint, true); add(B.metal, M.metal, true); add(B.fabric, M.fabric, true);
+    add(B.wall, SM.plaster); add(B.tile, M.tile); add(B.floor, floorMat); add(B.ceil, SM.ceiling); add(B.wood, M.wood, true); add(B.paint, M.paint, true); add(B.metal, M.metal, true); add(B.fabric, M.fabric, true);
     // cinema screen
     let screen: THREE.MeshStandardMaterial | undefined;
     if (k === 'cinema') {
@@ -542,7 +626,7 @@ export class Interiors {
     this.scene.add(g);
     g.updateMatrixWorld(true);
     const inv = g.matrixWorld.clone().invert();
-    const room: Room = { spec: s, group: g, inv, light, door, doorAngle: 0, keeper: null, patrons: [], interacts: [], lampMat, screen, farBacking };
+    const room: Room = { spec: s, group: g, inv, light, door, doorAngle: 0, keeper: null, patrons: [], interacts: [], lampMat, screen, farBacking, spots: spots.map((v) => v.clone().applyMatrix4(g.matrixWorld)), shafts };
     room.interacts = interacts.map((it) => ({ pos: it.p.clone().applyMatrix4(g.matrixWorld), r: it.r, label: it.label, act: it.act }));
     if (keeperKey) {
       const wp = keeperAt.clone().applyMatrix4(g.matrixWorld);
@@ -588,6 +672,7 @@ export class Interiors {
       const tint = male ? { Black: MALE_SUIT_PALETTE[(idx * 3 + 1) % MALE_SUIT_PALETTE.length] } : undefined;
       const pn = new NPC(this.scene, ps.k, wp, { hat: hatStyle !== 'none', hatStyle, hatColor, tint, emissiveLift: 0.06, shadow: false });
       pn.role = 'civilian'; pn.mode = 'idle'; pn.idleYaw = s.rotY + ps.yaw; pn.yaw = pn.idleYaw; pn.floorY = wp.y;
+      if (ps.kit) pn.model.setKit(true, { trunks: [0x1c2a5a, 0x1e4a2a, 0x141414, 0x8a6a1a][idx % 4], tank: idx % 2 ? null : 0xe6e0d2 });
       pn.model.play(ps.anim === 'Punch' ? 'Idle' : ps.anim, 0);
       if (ps.anim !== 'Punch') pn.holdAnim = ps.anim;
       else (room.punchers ||= []).push({ n: pn, t: idx * 0.37 });
@@ -608,11 +693,37 @@ export class Interiors {
 
   update(dt: number, playerPos: THREE.Vector3, camPos: THREE.Vector3, others: THREE.Vector3[], night: number) {
     const camRoom = this.roomAt(camPos, -0.05);
-    // shared interior lights go to the nearest rooms
+    // shared interior light pool: inside (or at the door of) a room the lights snap to its practical
+    // lamps nearest the camera; outside they go to the centres of the nearest rooms (window glow)
+    const inRoom = this.roomAt(playerPos, 1.2);
     if (this.pool.length) {
-      const near = this.rooms.map((r) => [r.spec.origin.distanceToSquared(playerPos), r] as [number, Room]).sort((a, b) => a[0] - b[0]);
-      this.pool.forEach((L, i) => { const e = near[i]; if (!e || e[0] > 40 * 40) { L.intensity = 0; return; } const r = e[1], s = r.spec; L.position.set(0, s.floorY + s.height - 0.5, s.depth * 0.45).applyMatrix4(r.group.matrixWorld); L.distance = Math.max(s.width, s.depth) * 1.3; L.intensity = 16 * (0.6 + 0.4 * night) * Math.max(1, s.width / 8); });
+      if (inRoom) {
+        const sp = inRoom.spots.slice().sort((a, b) => a.distanceToSquared(camPos) - b.distanceToSquared(camPos));
+        const s = inRoom.spec;
+        this.pool.forEach((L, i) => {
+          const p = sp[i % Math.max(1, sp.length)];
+          if (!p || (i >= sp.length && sp.length)) { L.intensity = 0; return; }
+          L.position.copy(p); L.distance = Math.max(6, Math.min(11, Math.max(s.width, s.depth) * 0.8)); L.decay = 1.7;
+          L.intensity = (5.5 + 2.5 * night) * Math.max(1, Math.max(s.width, s.depth) / 10);
+        });
+      } else {
+        this.sortT -= dt;
+        if (this.sortT <= 0 || !this.nearSorted.length) { this.sortT = 0.4; this.nearSorted = this.rooms.map((r) => [r.spec.origin.distanceToSquared(playerPos), r] as [number, Room]).sort((a, b) => a[0] - b[0]); }
+        const near = this.nearSorted;
+        this.pool.forEach((L, i) => { const e = near[i]; if (!e || e[0] > 40 * 40) { L.intensity = 0; return; } const r = e[1], s = r.spec; L.position.set(0, s.floorY + s.height - 0.9, s.depth * 0.45).applyMatrix4(r.group.matrixWorld); L.distance = Math.max(s.width, s.depth) * 1.2; L.decay = 1.6; L.intensity = 10 * (0.6 + 0.4 * night) * Math.max(1, s.width / 8); });
+      }
     }
+    if (this.key) {
+      const k = this.key;
+      if (inRoom) {
+        const s = inRoom.spec;
+        k.position.set(0, s.floorY + s.height - 0.12, s.depth * 0.5).applyMatrix4(inRoom.group.matrixWorld);
+        k.target.position.set(0, s.floorY, s.depth * 0.5).applyMatrix4(inRoom.group.matrixWorld);
+        k.distance = s.height + 4; k.angle = Math.min(1.35, Math.atan((Math.max(s.width, s.depth) * 0.62) / s.height));
+        k.intensity = (14 + 8 * night) * Math.max(1, Math.max(s.width, s.depth) / 10);
+      } else { k.intensity = 0; k.position.set(0, -500, 0); k.target.position.set(0, -510, 0); }
+    }
+    for (const r of this.rooms) for (const sh of r.shafts) (sh.material as THREE.MeshBasicMaterial).opacity = 0.07 * Math.max(0, 1 - night * 3);
     this.current = this.roomAt(playerPos);
     this.indoor += ((camRoom ? 1 : 0) - this.indoor) * Math.min(1, dt * 6);
     for (const r of this.rooms) {
@@ -621,17 +732,17 @@ export class Interiors {
       r.group.visible = d < 140;
       if (r.farBacking) r.farBacking.visible = !r.group.visible;
       r.lampMat.emissiveIntensity = 0.6 + night * 1.2;
-      // doors open for anyone close to the doorway
-      const doorW = r.door.getWorldPosition(new THREE.Vector3());
-      let want = 0;
-      for (const o of [playerPos, ...others]) if (o.distanceToSquared(doorW) < 2.6 * 2.6) { want = 1.45; break; }
+      // doors open for anyone close to the doorway (door hinge never moves: cache its world position)
+      const doorW = (r as any)._doorW || ((r as any)._doorW = r.door.getWorldPosition(new THREE.Vector3()));
+      let want = playerPos.distanceToSquared(doorW) < 2.6 * 2.6 ? 1.45 : 0;
+      if (!want && d < 30) for (const o of others) if (o.distanceToSquared(doorW) < 2.6 * 2.6) { want = 1.45; break; }
       r.doorAngle += (want - r.doorAngle) * Math.min(1, dt * 5);
       r.door.rotation.y = -r.doorAngle;
-      if (r.keeper && near) r.keeper.update(dt, playerPos, [], false);
+      if (r.keeper && near) r.keeper.update(dt, playerPos, NO_RECTS, false);
       if (r.keeper) r.keeper.model.root.visible = near;
       if (near && r.punchers) for (const pu of r.punchers) { pu.t -= dt; if (pu.t <= 0) { pu.t = 0.55 + Math.random() * 0.5; pu.n.model.play('Punch', 0.08, 1.15); } }
       for (const pn of r.patrons) {
-        if (near) pn.update(dt, new THREE.Vector3(9999, 0, 9999), [], false);
+        if (near) pn.update(dt, FAR, NO_RECTS, false);
         pn.model.root.visible = near;
       }
     }

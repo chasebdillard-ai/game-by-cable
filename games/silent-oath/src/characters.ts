@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu';
-import { vec3, materialColor, materialEmissive } from 'three/tsl';
+import { vec3, materialColor, materialEmissive, attribute, select, float, uniform, uv, sin } from 'three/tsl';
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { loadingManager } from './materials';
@@ -95,7 +95,8 @@ function makeMats(name: string): Record<string, THREE.Material> {
     map: tex(`${d}${p}_color.webp`, true),
     normalMap: IS_PHONE ? null : tex(`${d}${p}_normal.webp`, false),
     roughnessMap: tex(`${d}${p}_rough.webp`, false),
-    roughness: p === 'head' ? 0.92 : 0.96,
+    // skin carries a soft oily sheen (lower roughness than fabric); wool and cotton stay matte
+    roughness: p === 'head' ? 0.7 : 0.93,
     metalness: 0,
   });
   const body = part('body');
@@ -345,6 +346,55 @@ function makeWeaponMesh(kind: WeaponKind): THREE.Group | null {
   return g;
 }
 
+
+// ---------- athletic kit material (shared per avatar + palette) ----------
+let _gloveGeo: THREE.BufferGeometry | null = null;
+function gloveGeo() {
+  if (_gloveGeo) return _gloveGeo;
+  const g = new THREE.SphereGeometry(0.07, 18, 14);
+  const p = g.attributes.position as THREE.BufferAttribute;
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), zz = p.getZ(i); p.setXYZ(i, x * 1.3 + (x > 0 ? 0.01 : 0), y * 1.05, zz * (zz > 0 ? 1.1 : 0.95)); }
+  g.computeVertexNormals(); _gloveGeo = g; return g;
+}
+const kitMats = new Map<string, THREE.Material>();
+const skinTones = new Map<string, THREE.Color>();
+function skinToneOf(avatar: string, head: THREE.MeshStandardMaterial | null): THREE.Color {
+  const cached = skinTones.get(avatar); if (cached) return cached;
+  let c = new THREE.Color(0xc79478);
+  try {
+    const img = head?.map?.image as (CanvasImageSource & { width: number; height: number }) | undefined;
+    if (img && img.width) {
+      const cv = document.createElement('canvas'); cv.width = 64; cv.height = 64;
+      const x = cv.getContext('2d', { willReadFrequently: true })!; x.drawImage(img, 0, 0, 64, 64);
+      // the neck/throat band of the Rocketbox head atlas (below the chin, centre)
+      const d = x.getImageData(26, 38, 12, 5).data; let r = 0, gg = 0, b = 0, n = 0;
+      for (let i = 0; i < d.length; i += 4) { r += d[i]; gg += d[i + 1]; b += d[i + 2]; n++; }
+      if (n) { c = new THREE.Color().setRGB(r / n / 255, gg / n / 255, b / n / 255, THREE.SRGBColorSpace); skinTones.set(avatar, c); }
+    }
+  } catch { /* tainted or not loaded yet: fall back */ }
+  return c;
+}
+function kitMaterial(avatar: string, look: { trunks?: number; band?: number; tank?: number | null; gloves?: number }, head: THREE.MeshStandardMaterial | null) {
+  const key = `${avatar}|${look.trunks}|${look.band}|${look.tank}`;
+  let m = kitMats.get(key);
+  if (m) return m;
+  const skin = skinToneOf(avatar, head);
+  const zone = attribute('kitZone', 'float');
+  const cSkin = uniform(skin), cTank = uniform(new THREE.Color(look.tank === null ? skin.getHex() : look.tank ?? 0xe9e4d8));
+  const cTrunks = uniform(new THREE.Color(look.trunks ?? 0x7a1418)), cBand = uniform(new THREE.Color(look.band ?? 0xefe8da));
+  const cBoots = uniform(new THREE.Color(0x141110)), cSocks = uniform(new THREE.Color(0xe6e0d2));
+  const rib = sin(uv().x.mul(900.0)).mul(0.04).add(0.96);
+  const col: any = select(zone.lessThan(0.5), cSkin as any, select(zone.lessThan(1.5), cTank.mul(rib), select(zone.lessThan(2.5), cTrunks, select(zone.lessThan(3.5), cBand, select(zone.lessThan(4.5), cBoots, cSocks)))));
+  const rough: any = (select as any)(zone.lessThan(0.5), float(0.52), select(zone.lessThan(1.5), float(0.92), select(zone.lessThan(2.5), float(0.3), select(zone.lessThan(4.5), float(0.45), float(0.9)))));
+  const nm = new THREE.MeshStandardNodeMaterial({ name: 'body', roughness: 0.6, metalness: 0 });
+  nm.colorNode = col;
+  nm.roughnessNode = rough;
+  // skin subsurface warmth on bare arms, chest and legs (matches the face shader); satin sheen on trunks
+  nm.emissiveNode = (select as any)(zone.lessThan(0.5), col.mul(vec3(0.07, 0.024, 0.011)), col.mul(0.03));
+  kitMats.set(key, nm);
+  return nm;
+}
+
 export class CharacterModel {
   root = new THREE.Group();
   model: THREE.Object3D;
@@ -417,7 +467,8 @@ export class CharacterModel {
     const set = FEMALE(key) ? clips.f : clips.m;
     const pick = (k: string) => set.get(k) || clips.m.get(k);
     const map: [Anim, THREE.AnimationClip | undefined][] = [
-      ['Idle', pick('Idle')], ['Walk', pick('Walk')], ['Run', pick('Run')], ['Sit', pick('Sit')], ['Talk', pick('Talk')],
+      // idle variety: half the population breathes/shifts weight on the longer 'Breathe' take
+      ['Idle', (key !== 'Renzo' && variantSeq % 2 === 0 && pick('Breathe')) || pick('Idle')], ['Walk', pick('Walk')], ['Run', pick('Run')], ['Sit', pick('Sit')], ['Talk', pick('Talk')],
       ['Listen', pick('Listen')], ['Angry', pick('Angry')], ['Crouch', pick('Crouch')], ['Look', pick('Look')],
       ['Punch', actionClips.get('Punch')], ['Hit', actionClips.get('Hit')], ['Jump', actionClips.get('Jump')], ['Death', actionClips.get('Hit')],
     ];
@@ -430,6 +481,8 @@ export class CharacterModel {
     this.mixer.addEventListener('finished', (e) => { if ((e as any).action === this.actions.get(this.oneShot!)) { const was = this.oneShot; this.oneShot = null; if (was !== 'Death') this.play('Idle', 0.2); } });
     this.play('Idle', 0);
     for (const a of this.actions.values()) a.time = Math.random() * a.getClip().duration;
+    // nobody moves in lockstep: a slightly different tempo per person
+    if (key !== 'Renzo') this.mixer.timeScale = 0.95 + Math.random() * 0.1;
     this.mixer.update(0);
     const hStyle = opts.hatStyle ?? (opts.hat ? 'fedora' : 'none');
     if (hStyle !== 'none' && !this.avatar.startsWith('Police_') && this.head) {
@@ -579,6 +632,74 @@ export class CharacterModel {
   }
 
   /** Apply real suit / hair tints cleanly by cloning this character's body/head material on first customize. */
+
+  // ---------- Phase 12: athletic kit (boxing trunks, tank, boots, gloves) ----------
+  kitOn = false;
+  private kitSaved: Map<THREE.Mesh, THREE.Material | THREE.Material[]> | null = null;
+  private gloves: THREE.Object3D[] = [];
+  /** Change into (or out of) 1950s boxing kit: satin trunks with a waistband, ribbed tank, high boots,
+   * bare arms and legs in the avatar's own skin tone, and padded leather gloves on both hands.
+   * Built from the avatar's bind-pose shape, so every Rocketbox body can wear it. */
+  setKit(on: boolean, look: { trunks?: number; band?: number; tank?: number | null; gloves?: number } = {}) {
+    if (on === this.kitOn) return;
+    this.kitOn = on;
+    if (!on) {
+      if (this.kitSaved) for (const [m, mat] of this.kitSaved) m.material = mat;
+      this.kitSaved = null;
+      for (const gl of this.gloves) gl.parent?.remove(gl);
+      this.gloves = [];
+      if (this.hat) this.hat.visible = true;
+      if (this.weaponMesh) this.weaponMesh.visible = true;
+      return;
+    }
+    this.root.updateMatrixWorld(true);
+    const rootInv = this.root.matrixWorld.clone().invert();
+    const meshes: THREE.Mesh[] = [];
+    this.model.traverse((o) => { if ((o as THREE.Mesh).isMesh) meshes.push(o as THREE.Mesh); });
+    // full bind-pose height (feet .. crown) across body + head
+    const v = new THREE.Vector3(); let minY = Infinity, maxY = -Infinity;
+    const rel = new Map<THREE.Mesh, THREE.Matrix4>();
+    for (const m of meshes) {
+      const M = rootInv.clone().multiply(m.matrixWorld); rel.set(m, M);
+      const pos = m.geometry.attributes.position;
+      for (let i = 0; i < pos.count; i += 7) { v.fromBufferAttribute(pos as THREE.BufferAttribute, i).applyMatrix4(M); minY = Math.min(minY, v.y); maxY = Math.max(maxY, v.y); }
+    }
+    const Hh = Math.max(0.5, maxY - minY);
+    const mat = kitMaterial(this.avatar, look, this.materials.get('head') || null);
+    this.kitSaved = new Map();
+    for (const m of meshes) {
+      const mats = Array.isArray(m.material) ? m.material : [m.material];
+      if (!mats.some((mm) => mm.name === 'body')) continue;
+      const geo = m.geometry;
+      if (!geo.attributes.kitZone) {
+        const pos = geo.attributes.position, M = rel.get(m)!;
+        const z = new Float32Array(pos.count);
+        for (let i = 0; i < pos.count; i++) {
+          v.fromBufferAttribute(pos as THREE.BufferAttribute, i).applyMatrix4(M);
+          const t = (v.y - minY) / Hh, ax = Math.abs(v.x);
+          z[i] = t < 0.105 ? 4 : t < 0.135 ? 6 : t < 0.40 ? 0 : t < 0.535 ? 2 : t < 0.57 ? 3 : ax > Hh * 0.118 ? 0 : t > 0.795 ? 0 : 1;
+        }
+        geo.setAttribute('kitZone', new THREE.BufferAttribute(z, 1));
+      }
+      this.kitSaved.set(m, m.material);
+      m.material = Array.isArray(m.material) ? (m.material as THREE.Material[]).map((mm) => (mm.name === 'body' ? mat : mm)) : mat;
+    }
+    if (this.hat) this.hat.visible = false;
+    if (this.weaponMesh) this.weaponMesh.visible = false;
+    // padded gloves on both fists
+    const gm = new THREE.MeshStandardMaterial({ color: look.gloves ?? 0x8e1814, roughness: 0.34, metalness: 0.02 });
+    const lace = new THREE.MeshStandardMaterial({ color: 0xeae2d0, roughness: 0.8 });
+    for (const bn of ['Bip01_L_Hand', 'Bip01_R_Hand']) {
+      const b = this.model.getObjectByName(bn); if (!b) continue;
+      const ws = b.getWorldScale(new THREE.Vector3()).x / Math.max(1e-4, this.root.getWorldScale(new THREE.Vector3()).x);
+      const glove = new THREE.Group(); glove.scale.setScalar(1 / Math.max(0.01, ws));
+      const fist = new THREE.Mesh(gloveGeo(), gm); fist.position.set(0.075, 0, 0.01); fist.castShadow = true;
+      const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.046, 0.1, 14), gm); cuff.rotation.z = Math.PI / 2; cuff.position.set(-0.02, 0, 0); cuff.castShadow = true;
+      const ties = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.006, 6, 16), lace); ties.rotation.y = Math.PI / 2; ties.position.set(-0.035, 0, 0);
+      glove.add(fist, cuff, ties); b.add(glove); this.gloves.push(glove);
+    }
+  }
+
   setColor(matName: string, color: number, emissiveLift = 0.05) {
     if (matName !== 'Black' && matName !== 'Hair') return;
     if (!this.uniqueBodyMat) {

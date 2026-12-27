@@ -21,8 +21,13 @@ export interface FurnishCtx {
   shopI: (x: number, z: number, label: string, r?: number) => void;
   keeper: (x: number, z: number, key: CharKey, yaw?: number) => void;
   patron: (p: PatronSpec) => void;
+  /** Place a scanned Poly Haven model (base at y above the floor). Returns false if it isn't loaded. */
+  scan?: (key: string, x: number, y: number, z: number, yaw?: number, s?: number | [number, number, number], tint?: number) => boolean;
+  scanH?: (key: string, x: number, y: number, z: number, h: number, yaw?: number, tint?: number) => boolean;
+  /** Register a practical lamp position (local, y above floor) for the shared interior light pool. */
+  light?: (x: number, y: number, z: number) => void;
 }
-export interface PatronSpec { x: number; z: number; yaw: number; k: CharKey; anim: Anim; dy?: number; punch?: boolean }
+export interface PatronSpec { x: number; z: number; yaw: number; k: CharKey; anim: Anim; dy?: number; punch?: boolean; kit?: boolean }
 
 const matCache = new Map<string, THREE.Material>();
 const pm = (c: Col, r = 0.6, m = 0, emissive?: Col, ei = 1) => {
@@ -176,6 +181,7 @@ export function furnishVenue(kind: string, ctx: FurnishCtx) {
     cyl(ctx, brass, x, H - 0.3, z, 0.008, 0.6);
     M(ctx, new THREE.ConeGeometry(0.26, 0.2, 16, 1, true), pm(shade, 0.45, 0.4), x, H - 0.66, z, 1, 1, 1);
     M(ctx, geoSph, pm(0xfff3dc, 0.3, 0, col, 1.8), x, H - 0.73, z, 0.12, 0.12, 0.12);
+    ctx.light?.(x, H - 0.95, z);
   };
   const frameArt = (x: number, y: number, z: number, ry: number, w: number, h: number, tex: THREE.Texture) => {
     const fr = new THREE.Mesh(new THREE.BoxGeometry(w + 0.1, h + 0.1, 0.04), pm(0x3a2614, 0.5, 0.2)); fr.position.set(x, ctx.fy + y, z); fr.rotation.y = ry; ctx.g.add(fr);
@@ -230,7 +236,7 @@ export function furnishVenue(kind: string, ctx: FurnishCtx) {
       panel(ctx, chalk('DA MARCO', ['Linguine vongole  .85', 'Pollo cacciatora 1.10', 'Braciole         1.25', 'Pizza margherita  .60', 'Cannoli           .20', 'Chianti, glass    .35', 'Espresso          .10']), x0 + 0.04, 1.85, z1 - 3.4, 1.0, 1.25, Math.PI / 2);
       for (let i = 0; i < 4; i++) frameArt(x1 - 0.04, 1.75 + (i % 2) * 0.55, z0 + 1.2 + Math.floor(i / 2) * 0.8 + (i % 2) * 0.15, -Math.PI / 2, 0.32, 0.4, photo(i));
       for (const [px, pz] of tables) pendant(px, pz, 0xffc87a, 0x8a3a22);
-      M(ctx, new THREE.DodecahedronGeometry(0.35, 1), pm(0x3a6a34, 0.9), x1 - 0.5, 0.75, z0 + 0.7, 1, 1.4, 1); cyl(ctx, pm(0xa05234, 0.85), x1 - 0.5, 0.22, z0 + 0.7, 0.24, 0.44);
+      if (!ctx.scanH?.('potted_plant_01', x1 - 0.5, 0, z0 + 0.7, 1.45, 0.6)) { M(ctx, new THREE.DodecahedronGeometry(0.35, 1), pm(0x3a6a34, 0.9), x1 - 0.5, 0.75, z0 + 0.7, 1, 1.4, 1); cyl(ctx, pm(0xa05234, 0.85), x1 - 0.5, 0.22, z0 + 0.7, 0.24, 0.44); }
       ctx.keeper(x0 + 2.4, z1 - 0.95, 'OldClassy_Male');
       ctx.shopI(x0 + 2.4, z1 - 2.5, 'Order from Marco (dinner & wine)', 1.8);
       break;
@@ -266,7 +272,7 @@ export function furnishVenue(kind: string, ctx: FurnishCtx) {
         bottles(x1 - 1.35, 0.77, bz, 2, 0.3);
       }
       // whiskey-barrel standing tables
-      for (const [bx, bz] of [[x0 + 1.6, z0 + 1.6], [x0 + 3.6, z0 + 2.4]]) { M(ctx, new THREE.CylinderGeometry(0.34, 0.34, 1.0, 16), pm(0x6a4424, 0.8), bx, 0.5, bz, 1, 1, 1, 0, 0, 0, true); for (const h of [0.15, 0.85]) cyl(ctx, pm(0x2a2a2a, 0.5, 0.7), bx, h, bz, 0.355, 0.05); ctx.solid(bx, 0.5, bz, 0.34, 0.5, 0.34); cyl(ctx, pm(0xd8a030, 0.15, 0.1), bx + 0.1, 1.08, bz, 0.04, 0.14); }
+      for (const [bx, bz] of [[x0 + 1.6, z0 + 1.6], [x0 + 3.6, z0 + 2.4]]) { if (!ctx.scanH?.('wine_barrel_01', bx, 0, bz, 1.0, bx)) { M(ctx, new THREE.CylinderGeometry(0.34, 0.34, 1.0, 16), pm(0x6a4424, 0.8), bx, 0.5, bz, 1, 1, 1, 0, 0, 0, true); for (const h of [0.15, 0.85]) cyl(ctx, pm(0x2a2a2a, 0.5, 0.7), bx, h, bz, 0.355, 0.05); } ctx.solid(bx, 0.5, bz, 0.34, 0.5, 0.34); cyl(ctx, pm(0xd8a030, 0.15, 0.1), bx + 0.1, 1.08, bz, 0.04, 0.14); }
       for (const [px, pz] of [[x0 + 2.0, z0 + 2.0], [0.5, barZ - 0.4], [x1 - 1.2, z0 + 2.0]]) pendant(px, pz, 0xffc070, 0x1d3a26);
       for (let i = 0; i < 3; i++) frameArt(x0 + 0.04, 2.0, z0 + 1.0 + i * 0.9 - (i === 2 ? 0 : 0), Math.PI / 2, 0.45, 0.35, photo(i + 4));
       ctx.patron({ x: x0 + 1.0, z: barZ - 0.8, yaw: 0, k: 'Worker_Male', anim: 'Sit', dy: -0.1 });
@@ -348,8 +354,8 @@ export function furnishVenue(kind: string, ctx: FurnishCtx) {
       ctx.shelf(x0 + 0.3, z0 + 2.6, 1.6, 'z', 4);
       cube(ctx, pm(0x1e2226, 0.35, 0.75), x1 - 0.7, 0.55, z0 + 1.4, 0.9, 1.1, 0.8); ctx.solid(x1 - 0.7, 0.55, z0 + 1.4, 0.45, 0.55, 0.4);
       M(ctx, new THREE.CylinderGeometry(0.12, 0.12, 0.04, 16), brass, x1 - 0.7, 0.7, z0 + 0.98, 1, 1, 1, 0, Math.PI / 2);
-      cube(ctx, pm(0x4a2a16, 0.4), x1 - 0.5, 1.0, z0 + 3.0, 0.5, 2.0, 0.38); M(ctx, new THREE.CircleGeometry(0.16, 20), pm(0xf2e6c4, 0.4), x1 - 0.5, 1.6, z0 + 2.8, 1, 1, 1, Math.PI);
-      cyl(ctx, brass, x1 - 0.5, 0.75, z0 + 2.8, 0.06, 0.02, Math.PI / 2);
+      if (!ctx.scan?.('vintage_grandfather_clock_01', x1 - 0.45, 0, z0 + 3.0, -Math.PI / 2)) { cube(ctx, pm(0x4a2a16, 0.4), x1 - 0.5, 1.0, z0 + 3.0, 0.5, 2.0, 0.38); M(ctx, new THREE.CircleGeometry(0.16, 20), pm(0xf2e6c4, 0.4), x1 - 0.5, 1.6, z0 + 2.8, 1, 1, 1, Math.PI);
+      cyl(ctx, brass, x1 - 0.5, 0.75, z0 + 2.8, 0.06, 0.02, Math.PI / 2); }
       // ceiling fan
       cyl(ctx, dark, 0, H - 0.2, D * 0.4, 0.02, 0.4); cyl(ctx, dark, 0, H - 0.45, D * 0.4, 0.12, 0.12);
       for (let i = 0; i < 4; i++) cube(ctx, pm(0x5a3a22, 0.5), Math.cos(i * Math.PI / 2) * 0.5, H - 0.45, D * 0.4 + Math.sin(i * Math.PI / 2) * 0.5, i % 2 ? 0.16 : 0.9, 0.02, i % 2 ? 0.9 : 0.16);
@@ -371,7 +377,7 @@ export function furnishVenue(kind: string, ctx: FurnishCtx) {
       for (const [cx, cz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { cyl(ctx, pm(0x8a8e92, 0.3, 0.85), rx + cx * half, 0.75, rz + cz * half, 0.06, 1.4); cube(ctx, pm(cx * cz > 0 ? 0xb81e1e : 0x1c3a8a, 0.7), rx + cx * (half - 0.08), 0.95, rz + cz * (half - 0.08), 0.18, 0.7, 0.18); ctx.solid(rx + cx * half, 0.75, rz + cz * half, 0.08, 0.75, 0.08); }
       ropeCols.forEach((rc, i) => { const y = 0.55 + i * 0.38; const rm = pm(rc, 0.7); for (const s of [-1, 1]) { cyl(ctx, rm, rx + s * half, y, rz, 0.025, half * 2, Math.PI / 2); cyl(ctx, rm, rx, y, rz + s * half, 0.025, half * 2, 0, Math.PI / 2); } });
       // big tin-shade lamps over the ring
-      for (const lx of [-0.9, 0.9]) { cyl(ctx, dark, rx + lx, H - 0.5, rz, 0.01, 1.0); M(ctx, new THREE.ConeGeometry(0.5, 0.35, 18, 1, true), pm(0x2e4436, 0.4, 0.6), rx + lx, H - 1.1, rz, 1, 1, 1); M(ctx, geoSph, pm(0xfff3dc, 0.3, 0, 0xffe0a8, 2.2), rx + lx, H - 1.22, rz, 0.16, 0.16, 0.16); }
+      for (const lx of [-0.9, 0.9]) { if (!ctx.scanH?.('hanging_industrial_lamp', rx + lx, H - 1.36, rz, 1.36)) { cyl(ctx, dark, rx + lx, H - 0.5, rz, 0.01, 1.0); M(ctx, new THREE.ConeGeometry(0.5, 0.35, 18, 1, true), pm(0x2e4436, 0.4, 0.6), rx + lx, H - 1.1, rz, 1, 1, 1); } M(ctx, geoSph, pm(0xfff3dc, 0.3, 0, 0xffe0a8, 2.2), rx + lx, H - 1.3, rz, 0.09, 0.09, 0.09); ctx.light?.(rx + lx, H - 1.5, rz); }
       // heavy bags on chains along the left wall, speed bag platform, jump ropes
       for (let i = 0; i < 3; i++) { const bz = z0 + 2.2 + i * 2.4; cyl(ctx, pm(i === 1 ? 0x5a2018 : 0x3a2a1e, 0.7), x0 + 1.2, 1.35, bz, 0.2, 1.1); cyl(ctx, dark, x0 + 1.2, 1.92, bz, 0.21, 0.06); cyl(ctx, pm(0x6a6a6a, 0.4, 0.9), x0 + 1.2, H - (H - 1.95) / 2, bz, 0.01, H - 1.95); }
       cube(ctx, pm(0x3a2416, 0.6), x0 + 0.5, 1.95, z1 - 1.6, 0.7, 0.06, 0.9); M(ctx, geoSph, pm(0x8a2a1a, 0.5), x0 + 0.55, 1.75, z1 - 1.6, 0.16, 0.24, 0.16);
@@ -387,8 +393,8 @@ export function furnishVenue(kind: string, ctx: FurnishCtx) {
       panel(ctx, textTex(1024, 192, '#6a1c18', '#efe2c4', [['IRON SAINT BOXING CLUB', 'bold 78px Georgia, serif', '#f6ead0'], ['EST. 1931 · PORTO VERO', 'bold 44px Georgia, serif', '#efe2c4']]), rx, H - 0.9, z1 - 0.06, 5.0, 0.95, Math.PI);
       const fp = [['FRIDAY NIGHT', 'FIGHTS', 'Iron Saint · 8 PM'], ['MAIN EVENT', 'SALERNO', 'vs. Doyle · 10 Rds'], ['HARBOR', 'GOLDEN GLOVES', 'Amateur Night']];
       fp.forEach((f, i) => frameArt(x0 + 0.04, 2.1, z0 + 1.0 + i * 0.9 + (i > 0 ? 6.0 : 0), Math.PI / 2, 0.55, 0.82, poster(f[0], f[1], f[2], '#efe2c4', '#1a1612', '#b81e1e')));
-      ctx.patron({ x: x0 + 1.75, z: z0 + 4.6, yaw: -Math.PI / 2, k: 'Worker_Male', anim: 'Punch', punch: true });
-      ctx.patron({ x: x0 + 1.75, z: z0 + 2.2, yaw: -Math.PI / 2, k: 'Casual_Male', anim: 'Punch', punch: true });
+      ctx.patron({ x: x0 + 1.75, z: z0 + 4.6, yaw: -Math.PI / 2, k: 'Worker_Male', anim: 'Punch', punch: true, kit: true });
+      ctx.patron({ x: x0 + 1.75, z: z0 + 2.2, yaw: -Math.PI / 2, k: 'Casual_Male', anim: 'Punch', punch: true, kit: true });
       ctx.patron({ x: 3.8, z: z0 + 1.55, yaw: 0, k: 'OldClassy_Male', anim: 'Sit', dy: 0.3 });
       ctx.patron({ x: 5.6, z: z0 + 1.05, yaw: 0, k: 'Suit_Male', anim: 'Sit', dy: -0.1 });
       ctx.keeper(rx - half - 0.6, rz - half - 0.4, 'Worker_Male', Math.PI * 0.75);

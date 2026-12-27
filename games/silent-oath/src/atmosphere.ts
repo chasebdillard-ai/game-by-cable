@@ -90,8 +90,27 @@ export const reflUniforms = {
 };
 
 /** Shared live texture for first-person cockpit rear-view mirror reflections. */
+/** Low tier (no live mirror render target): a soft painted reflection of the street behind (sky,
+ * rooftops, kerbs, wet asphalt) so the rear-view mirror never reads as a black slab. */
+function staticMirrorTex(): THREE.Texture {
+  try {
+    const c = document.createElement('canvas'); c.width = 160; c.height = 56;
+    const g = c.getContext('2d')!;
+    const sky = g.createLinearGradient(0, 0, 0, 30); sky.addColorStop(0, '#8fa8bf'); sky.addColorStop(1, '#d9cdb8');
+    g.fillStyle = sky; g.fillRect(0, 0, 160, 30);
+    g.fillStyle = '#5a5048'; for (let x = 0; x < 160; x += 18) { const h = 8 + ((x * 37) % 13); g.fillRect(x, 30 - h, 16, h); }
+    g.fillStyle = '#4a4440'; g.fillRect(0, 26, 46, 30); g.fillRect(114, 26, 46, 30);
+    const road = g.createLinearGradient(0, 30, 0, 56); road.addColorStop(0, '#6a6660'); road.addColorStop(1, '#2e2c2a');
+    g.fillStyle = road; g.beginPath(); g.moveTo(46, 30); g.lineTo(114, 30); g.lineTo(160, 56); g.lineTo(0, 56); g.fill();
+    g.fillStyle = 'rgba(230,225,210,0.55)'; g.fillRect(78, 34, 3, 5); g.fillRect(77, 44, 5, 8);
+    g.filter = 'blur(1px)'; g.drawImage(c, 0, 0);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  } catch { return DUMMY; }
+}
+const MIRROR_STATIC = staticMirrorTex();
+
 export const mirrorUniforms = {
-  tMirror: { value: DUMMY as THREE.Texture },
+  tMirror: { value: MIRROR_STATIC as THREE.Texture },
   uMirrorOn: uniform(0),
 };
 
@@ -319,7 +338,7 @@ export class RearMirror {
 
   dispose() {
     this.rt.dispose();
-    mirrorUniforms.tMirror.value = DUMMY;
+    mirrorUniforms.tMirror.value = MIRROR_STATIC;
     mirrorUniforms.uMirrorOn.value = 0;
   }
 }
