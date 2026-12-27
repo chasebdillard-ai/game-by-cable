@@ -99,6 +99,27 @@ Sandbox note: the build sandbox has no GPU; shots render on Mesa lavapipe (needs
 - **GPS**: A* over the street graph (`gps.gd`: CityLayout nodes + west end of Via Lucella, Garment Mile / Pier Row stubs, the quay and both piers), snapped from Renzo to the street and from the street to the target. Missions set the route automatically (moving targets are followed); when the objective ends the player's waypoint comes back. Recomputed every 2 s and at once when Renzo strays > 9 m. Shown on the minimap, the map and, while driving, as subtle amber chevrons on the road for the next 70 m (Settings > "GPS arrows on the road").
 - Test: `--shot gpstest` (headless, 27 checks incl. the mission-22 roof walk being clear and credits never saying "free"; must print `GPSTEST PASS`).
 
+## Oath Keeper Pack / add-ons (2026-12-27)
+
+- Pre-order bonus (and post-launch $1.50 add-ons, store side in `docs/STORE.md`). Autoload **`Extras`** (`scripts/extras.gd`):
+  Extras screen on the title and pause menus (unlocked items + **Redeem code**), offline check against
+  `data/redeem_hashes.json` (from `tools/redeem_codes.py`; `OATH-` = all seven items, `FAVR/SEDN/SUIT/NOIR/ENGR/HIDE/STAK` =
+  one). Unlocks live in `user://extras.cfg` (survive New Game). Honor system: a code can be shared.
+- In-world part `scripts/oath_pack.gd` (built by `World._ready` via `Extras.attach`, rebuilt on redeem): Brancati Black
+  Sedan in its own garage spot (`hideout` local 6.35, 7.75; meta `reserved`, never takes a bay; `shaders/brancati_paint.gdshader`
+  gold pinstripe + gold side spear on gloss black, `shaders/whitewall.gdshader`), olive weapon locker in the garage's front
+  right corner ([E] Engraved .38 = `Combat.WEAPONS.engraved38`, nickel/ivory/gold crest mesh), bedroom wardrobe [E] toggles
+  Sunday Best (`assets/people/Business_Male_01/sundaybest/` texture, pearl-gray fedora, silver tie bar + gold watch chain
+  on spine bones; flag `outfit`), hall jukebox (Mint model, 9 CC-BY tracks in `assets/audio/music/`) + pool table, living-room
+  bar cart ([E] grappa +15 health), Noir Mode overlay (Settings > Noir Mode, `Extras.noir_on`), +$5,000 once per save
+  (flag `ok_stake`), gold "G / 1953" marker beside Valli Motors for the bonus mission.
+- **The First Favor** (`scripts/first_favor.gd`, id `firstFavor`, not in `Missions.DEFS` so story order is unchanged):
+  December 1953, Renzo on leave gets Pop's gold watch back from Slick's crooked card game at the Harbor Bar; 12 voiced
+  lines `bonus_ff_*` (scenes `firstFavor_*`), score cue `covert_affair.ogg`. `--shot mtest` plays it after the 22
+  story missions (prints `MTEST bonus firstFavor PASS`; the story line stays `22/22`).
+- Not verified visually (no sandbox renders): sedan trim/whitewall placement, tie bar / watch chain position on the suit,
+  jukebox/pool table/bar cart placement. Check with a CI shot or on hardware.
+
 ## Textures
 
 Import caps: the committed `.import` files hold `process/size_limit=2048` (desktop). CI re-runs `tools/texture_limits.py 2048` after the first import (textures extracted from GLBs) and `tools/texture_limits.py 1024` + re-import before the Android export (ETC2/ASTC from project.godot). The sandbox shot project uses 256-512.

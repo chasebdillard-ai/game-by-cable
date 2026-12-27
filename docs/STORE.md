@@ -16,6 +16,31 @@ and the Square sync seals download links into buyers' entries only from launch o
 Manual overrides in `mode`: `off` (no buy button, landing copy untouched), `preorder`, `live`.
 If launch moves, change `launch` in BOTH site/store.json and chasebdillard-ai/cable store/silent-oath.json.
 
+## Oath Keeper Pack + add-ons (2026-12-27, Chase)
+- **Pre-order bonus**: every paid $15.99 payment made before launch is a pre-order and gets the Oath Keeper Pack:
+  48-hour early access (download links sealed from `early_access` = Fri 2027-02-12 05:00Z = 12:00 AM ET; everyone
+  else from launch, Sun 2027-02-14 05:00Z), an Oath Keeper redeem code (`OATH-XXXX-XXXX-XXXX`, unlocks the seven in-game
+  bonuses), and the digital extras (soundtrack MP3 zip + art book PDF) right away. Paid-only rule unchanged.
+- **Add-ons after launch**: each bonus except early access is sold alone for **$1.50**, card only, same Square location
+  and statement (`SQ *GBC SILENT OATH`). Nine payment links (cable `store/silent-oath.json` `addons`, item names
+  `GAME by Cable | SILENT OATH – <bonus>`): The First Favor, Brancati Black Sedan, Sunday Best Outfit, Noir Mode,
+  Engraved .38 Revolver, Hideout Extras, $5,000 Starting Stake, Soundtrack, Digital Art Book. Made by the cable workflow
+  mode `create-addon-links`. The site shows them only in live mode (from launch): `store.js` reads the links from
+  `addons_url` at that point, so they are not in the page before launch (they are in the public cable config).
+- Each paid add-on payment gets its own sealed entry (same email + that payment's receipt number) holding a per-item
+  code (`FAVR`/`SEDN`/`SUIT`/`NOIR`/`ENGR`/`HIDE`/`STAK`) or, for the soundtrack / art book, its download link.
+- **Codes**: `games/silent-oath-godot/tools/redeem_codes.py` (same functions in cable `scripts/silent_oath_square.py`).
+  Code = HMAC of a secret seed; the game ships only truncated salted SHA-256 hashes (`data/redeem_hashes.json`, 4096
+  Oath Keeper + 2048 per item) and checks offline (Extras > Redeem code). The seed is in the owner's Hark vault
+  ("Silent Oath redeem-code seed") and **must be added as the Actions secret `SO_CODE_SEED` in chasebdillard-ai/cable**
+  (Settings > Secrets and variables > Actions); until then entries show "code pending" (they fill in on the next sync).
+  Never change the seed after builds ship, or old codes stop matching.
+- **Extras files**: game-by-cable prerelease `so-extras-2026-12-27` (uploaded by `.github/workflows/so-extras-upload.yml`
+  from the `so-extras` branch); URLs in cable config `extras_files`.
+- **Honest limits**: offline codes can be shared (honor system): the game cannot tell who typed a code. The extras and the
+  builds are public-repo release assets (see below). Making builds/extras private (option 1 below) fixes the files;
+  codes would need an online check to stop sharing.
+
 ## Square (lives in chasebdillard-ai/cable, where the SQUARE_ACCESS_TOKEN secret is)
 - Script `scripts/silent_oath_square.py`, workflow `.github/workflows/silent-oath-square.yml` (manual modes diagnose /
   create-location / create-link / sync; sync every 15 min), config `store/silent-oath.json`, output
