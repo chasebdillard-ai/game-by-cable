@@ -5,7 +5,8 @@
     python3 tools/texture_limits.py 1024 [project_dir] --android  # Android build (ETC2/ASTC)
 
 1. Size cap (`process/size_limit`): the given limit, with per-folder caps on top
-   (desktop: Rocketbox normal/roughness maps <= 1k; Android: props in assets/models <= 512,
+   (desktop: Rocketbox normal/roughness maps, car normal + metal/rough maps <= 1k, prop ARM/roughness <= 512;
+   Android: props in assets/models <= 512,
    Rocketbox roughness <= 512). Scanned street surfaces, cars and Rocketbox colour maps keep the limit.
 2. VRAM compression + mipmaps for every 3D texture (`compress/mode=2`, `mipmaps/generate=true`),
    normal maps flagged as normal maps (RGTC on desktop, RG ETC2 on Android). Textures that are only
@@ -29,8 +30,9 @@ KEEP = ("assets/ui/", "assets/fonts/", "assets/hdri/")
 NORMAL_RE = re.compile(r"(_nor(_gl|_dx)?(_\d+k)?\.|_normal\.|normal)", re.I)
 
 
-def glb_normal_images(path):
-    """File names Godot gives to the normal-map images it extracts from a GLB."""
+def glb_images(path, slot):
+    """File names Godot gives to the images it extracts from a GLB for one material slot
+    ("normalTexture", or "metallicRoughnessTexture" inside pbrMetallicRoughness)."""
     out = set()
     try:
         with open(path, "rb") as f:
@@ -45,7 +47,7 @@ def glb_normal_images(path):
     tex = js.get("textures", [])
     imgs = js.get("images", [])
     for m in js.get("materials", []):
-        nt = m.get("normalTexture")
+        nt = m.get(slot) or m.get("pbrMetallicRoughness", {}).get(slot)
         if not nt or nt.get("index", -1) >= len(tex):
             continue
         src = tex[nt["index"]].get("source")
@@ -58,22 +60,26 @@ def glb_normal_images(path):
 
 
 glb_normals = {}
+glb_mr = {}
 for d, dirs, files in os.walk(root):
     dirs[:] = [x for x in dirs if x not in (".godot", "build", ".git")]
     for f in files:
         if f.lower().endswith(".glb"):
-            glb_normals.setdefault(d, set()).update(glb_normal_images(os.path.join(d, f)))
+            glb_normals.setdefault(d, set()).update(glb_images(os.path.join(d, f), "normalTexture"))
+            glb_mr.setdefault(d, set()).update(glb_images(os.path.join(d, f), "metallicRoughnessTexture"))
 
 
-def cap_for(rel, name, is_normal):
+def cap_for(rel, name, is_normal, is_mr=False):
     c = limit
+    if rel.startswith("assets/cars/") and (is_normal or is_mr):
+        c = min(c, 1024)       # car colour maps keep 2k on desktop; normal + metal/rough maps 1k
     if rel.startswith("assets/people/"):
         if "_rough" in name:
             c = min(c, 512 if android else 1024)
         elif is_normal:
             c = min(c, 1024)
     elif rel.startswith("assets/models/"):
-        c = min(c, 512 if android else 1024)
+        c = min(c, 512 if android or "_arm" in name or "_rough" in name else 1024)
     return c
 
 
@@ -100,7 +106,8 @@ for d, dirs, files in os.walk(root):
         n = s
         if not rel.startswith(KEEP):
             is_normal = bool(NORMAL_RE.search(src)) or stem in glb_normals.get(d, set())
-            n = setp(n, "process/size_limit", cap_for(rel, src.lower(), is_normal))
+            is_mr = stem in glb_mr.get(d, set()) or "metallic" in src.lower()
+            n = setp(n, "process/size_limit", cap_for(rel, src.lower(), is_normal, is_mr))
             if "compress/mode=2" not in n:
                 vram += 1
             n = setp(n, "compress/mode", 2)
