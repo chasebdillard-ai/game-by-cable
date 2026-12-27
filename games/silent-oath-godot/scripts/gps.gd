@@ -50,6 +50,14 @@ const KINDS := {
 	"police": ["Police precinct", Color(0.13, 0.2, 0.42)],
 	"shop": ["Shop", Color(0.3, 0.42, 0.26)],
 	"landmark": ["Landmark", Color(0.5, 0.44, 0.3)],
+	# city expansion (2026-12-27)
+	"theater": ["Theatre / drive-in", Color(0.62, 0.14, 0.2)],
+	"market": ["Market", Color(0.42, 0.5, 0.18)],
+	"stadium": ["Stadium", Color(0.18, 0.42, 0.3)],
+	"beach": ["Beach / pier", Color(0.2, 0.48, 0.66)],
+	"motel": ["Motel", Color(0.75, 0.3, 0.45)],
+	"overlook": ["Overlook", Color(0.36, 0.46, 0.22)],
+	"rail": ["Rail yard / works", Color(0.38, 0.34, 0.3)],
 }
 const CLUBS := ["Club Corallo", "The Alabaster Room", "Harbor Bar", "Caffè Napoli"]
 const LANDMARKS := ["Torre Bianca", "Piazza Santa Lucella", "Bank of Porto Vero", "Cinema Odeon", "Hotel Esperia", "Union Hall Local 54", "Western Union", "Pier 9", "Pier 8"]
@@ -78,7 +86,7 @@ func _build_graph() -> void:
 	for k in CityLayout.NODES:
 		nodes[k] = CityLayout.NODES[k]
 	for e in CityLayout.EDGES:
-		edges.append([e[0], e[1], e[3]])
+		edges.append([e[0], e[1], e[3], float(e[2])])
 	var qz := (CityLayout.S_Z + CityLayout.WIDE_HALF + CityLayout.QUAY_Z) * 0.5
 	nodes["W"] = Vector3(Street.X_WEST + 4.0, 0, 0)
 	nodes["NW"] = Vector3(CityLayout.STUB_X + 4.0, 0, CityLayout.N_Z)
@@ -91,10 +99,10 @@ func _build_graph() -> void:
 	nodes["P9"] = Vector3(36, 0, 146)
 	nodes["P8"] = Vector3(116, 0, 136)
 	edges.append_array([
-		["W", "C1", "Via Lucella"], ["NW", "N1", "Garment Mile"], ["SW", "S1", "Pier Row"],
-		["Q0", "Q9", "the quay"], ["Q9", "Q1", "the quay"], ["Q1", "Q8", "the quay"], ["Q8", "Q2", "the quay"],
-		["SW", "Q0", "the quay"], ["S1", "Q1", "the quay"], ["S2", "Q2", "the quay"],
-		["Q9", "P9", "Pier 9"], ["Q8", "P8", "Pier 8"],
+		["NW", "N1", "Garment Mile", 6.0], ["SW", "S1", "Pier Row", 6.0],
+		["Q0", "Q9", "the quay", 6.0], ["Q9", "Q1", "the quay", 6.0], ["Q1", "Q8", "the quay", 6.0], ["Q8", "Q2", "the quay", 6.0],
+		["SW", "Q0", "the quay", 6.0], ["S1", "Q1", "the quay", 6.0],
+		["Q9", "P9", "Pier 9", 6.0], ["Q8", "P8", "Pier 8", 6.0],
 	])
 	for k in nodes:
 		adj[k] = []
@@ -278,6 +286,11 @@ func _build_pois() -> void:
 		add.call("Pier 8", "landmark", Vector3(116, 0, 112))
 	if not seen.has("9th Precinct"):
 		add.call("9th Precinct", "police", Police.PRECINCT)
+	# city expansion: landmarks, diners, gas stations, precincts, motels... of the new districts
+	for p in CityPlan.get_plan().pois:
+		if not seen.has(p["name"]):
+			seen[p["name"]] = true
+			pois.append({"name": p["name"], "kind": p["kind"], "pos": Vector3((p["pos"] as Vector3).x, 0, (p["pos"] as Vector3).z), "label": ""})
 
 ## POIs plus the live ones (next mission giver, active objective, waypoint) for drawing.
 func live_pois() -> Array:
@@ -412,7 +425,7 @@ func _draw_road(on: bool) -> void:
 				var o2: Vector3 = o + d * 0.35
 				var t2: Vector3 = tip + d * 0.35
 				for v in [o, tip, t2, o, t2, o2]:
-					verts.append(Vector3(v.x, y, v.z))
+					verts.append(Vector3(v.x, y + CityPlan.height(v.x, v.z), v.z))
 					cols.append(Color(1, 1, 1, fade))
 			s += 5.0
 		walked += L

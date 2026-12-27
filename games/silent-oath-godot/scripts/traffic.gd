@@ -27,15 +27,57 @@ func _spawn(i: int) -> void:
 	tc.model_name = MODELS[i % MODELS.size()]
 	tc.paint = Car.PAINTS[rng.randi() % Car.PAINTS.size()]
 	add_child(tc)
-	# place on a free spot of a random lane, away from the player
-	for tries in 30:
-		var li := rng.randi() % net.lanes.size()
+	# place on a free spot of a lane near the player (the city is big: traffic lives in a bubble around Renzo)
+	var spot := pick_spot(20.0, 200.0)
+	if spot.is_empty():
+		spot = pick_spot(20.0, 100000.0)
+	if not spot.is_empty():
+		tc.place(spot[0], spot[1])
+	cars.append(tc)
+
+var _tlanes: Array = []
+## A free point on a traffic lane between `dmin` and `dmax` metres from the player: [lane, s] or [].
+func pick_spot(dmin: float, dmax: float) -> Array:
+	if _tlanes.is_empty():
+		_tlanes = net.traffic_lanes()
+	var pp: Vector3 = world.player.global_position if world.player else Vector3.ZERO
+	for tries in 60:
+		var li: int = _tlanes[rng.randi() % _tlanes.size()]
 		var s := rng.randf_range(4.0, maxf(5.0, float(net.lanes[li]["len"]) - 4.0))
 		var p := net.lane_point(li, s)
-		if _free(p, 9.0) and (world.player == null or p.distance_to(world.player.global_position) > 20.0):
-			tc.place(li, s)
+		var d := p.distance_to(pp)
+		if d >= dmin and d <= dmax and _free(p, 9.0):
+			return [li, s]
+	return []
+
+## Keep the traffic around the player: cars that drift far away reappear on a street nearer to Renzo,
+## out of his sight line (behind him or around a corner), so every district has traffic when he is there.
+var _bubble_t := 0.0
+const BUBBLE := 260.0
+func _process(dt: float) -> void:
+	_bubble_t -= dt
+	if _bubble_t > 0.0 or world.player == null:
+		return
+	_bubble_t = 0.7
+	var pp: Vector3 = world.player.vehicle.global_position if world.player.vehicle else world.player.global_position
+	var cam: Camera3D = get_viewport().get_camera_3d()
+	var moved := 0
+	for c in cars:
+		var tc := c as TrafficCar
+		if tc.global_position.distance_to(pp) < BUBBLE:
+			continue
+		for tries in 4:
+			var spot := pick_spot(90.0, 210.0)
+			if spot.is_empty():
+				break
+			var p := net.lane_point(spot[0], spot[1])
+			if cam and cam.is_position_in_frustum(p + Vector3(0, 1, 0)) and p.distance_to(pp) < 160.0:
+				continue
+			tc.place(spot[0], spot[1])
+			moved += 1
 			break
-	cars.append(tc)
+		if moved >= 2:
+			break
 
 func _free(p: Vector3, r: float) -> bool:
 	for c in cars:

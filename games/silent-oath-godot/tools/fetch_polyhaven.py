@@ -9,6 +9,8 @@ TEX = {  # id: resolution
   'stone_wall': '1k', 'painted_metal_shutter': '1k', 'terracotta_floor_tiles': '1k', 'old_wood_floor': '1k',
   'gingham_check': '1k', 'wood_planks': '1k', 'concrete_floor_02': '1k', 'roof_3': '1k', 'worn_plaster_wall': '1k',
   'factory_brick': '1k', 'dark_brick_wall': '1k', 'corrugated_iron': '1k', 'weathered_planks': '1k',
+  # city expansion (2026-12-27): beach, hills, lawns, rail ballast, plaza paving
+  'coast_sand_01': '1k', 'aerial_grass_rock': '1k', 'leafy_grass': '1k', 'gravel': '1k', 'granite_tile': '1k',
 }
 MODELS = ['street_lamp_01', 'street_lamp_02', 'fire_hydrant', 'metal_trash_can', 'wooden_crate_01', 'wooden_barrels_01',
   'painted_wooden_bench', 'water_manhole_cover', 'round_wooden_table_01', 'dining_chair_02', 'wine_bottles_01', 'wine_barrel_01',

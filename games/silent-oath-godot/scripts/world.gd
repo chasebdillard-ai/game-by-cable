@@ -42,6 +42,7 @@ var venues := {}               # name -> Venue (walk-in mission venues, G4)
 var hideout: Hideout
 var gps: Gps                   # map + GPS route (gps.gd, map_screen.gd)
 var cinematic := false         # trailer/cutscene cameras: hide mission markers, beams and HUD props
+var city: CityBuilder          # city expansion: new districts (city_plan.gd, city_builder.gd)
 
 func _mem(tag: String) -> void:
 	if _shot.is_empty():
@@ -53,12 +54,20 @@ func _ready() -> void:
 	_environment()
 	_mem("env")
 	street = Street.new()
+	street.ghost_rects = CityPlan.get_plan().ghost_rects
 	street.build(self)
 	_mem("street")
 	district = District.new()
+	district.ghost_rects = CityPlan.get_plan().ghost_rects
 	district.build_districts(self)
 	street.lamps.append_array(district.lamps)
 	_mem("districts")
+	# city expansion (2026-12-27): seven new districts, streamed (city_builder.gd)
+	city = CityBuilder.new()
+	city.build_city(self)
+	if district.water:
+		district.water.visible = false
+	_mem("city")
 	tratt = Trattoria.new()
 	tratt.build(self, street.trattoria)
 	_mem("trattoria")
@@ -70,6 +79,8 @@ func _ready() -> void:
 	roadnet.build()
 	_lamps()
 	_player()
+	roadnet.focus = player
+	city.focus = player
 	_cars()
 	_mem("cars")
 	if not _shot.has("noped"):
@@ -79,12 +90,14 @@ func _ready() -> void:
 		add_child(gino)
 		gino.setup("Male_Adult_02")
 	_mem("people")
+	if not _shot.has("noped"):
+		city.setup_life()
 	_rain()
 	traffic = Traffic.new()
 	traffic.name = "Traffic"
 	add_child(traffic)
 	if not _shot.has("notraffic"):
-		traffic.setup(self, roadnet, 12 if Settings.preset >= 2 else (8 if Settings.preset == 1 else 5))
+		traffic.setup(self, roadnet, 14 if Settings.preset >= 2 else (9 if Settings.preset == 1 else 6))
 	police = Police.new()
 	police.name = "Police"
 	add_child(police)
@@ -112,9 +125,12 @@ func _ready() -> void:
 	_update_sky(0.0)
 	if not _shot.is_empty():
 		_setup_shot()
+		var vc := get_viewport().get_camera_3d()
+		city.update_stream(vc.global_position if vc else player.global_position, true)
 		if _shot.has("cull"):
 			_shot_cull(float(_shot["cull"]))
 	else:
+		city.update_stream(player.global_position, true)
 		ui.show_title()
 
 # -------------------------------------------------------------------------- args / save
@@ -553,6 +569,7 @@ func _process(dt: float) -> void:
 		_snap_frame += 1
 		if _snap_frame == 3:
 			_snap_loose()
+	city.tick(dt)
 	var gh := 0.0
 	if time_flow and not get_tree().paused:
 		gh = dt * 24.0 / (DAY_MINUTES * 60.0)

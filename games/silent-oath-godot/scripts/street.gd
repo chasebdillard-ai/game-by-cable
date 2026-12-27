@@ -245,8 +245,71 @@ func _building(x: float, w: float, z: float, facing_south: bool, idx: int, speci
 		floors = 4
 	_facade(xf, w, floors, idx, special, true)
 
+# ------------------------------------------------------------------------------------------ ghost lots
+## City expansion (2026-12-27): lots whose footprint overlaps one of these (x, z) rects are built into a
+## throwaway sink instead of the street, so new streets can pass where an old facade stood. The random
+## sequence (sizes, styles, shop names of every other lot) stays exactly as before.
+var ghost_rects: Array = []
+var ghosted: Array = []          # [{rect: Rect2 footprint, xf, w, D, names: [...]}]
+
+class _Sink extends Node3D:
+	func place_model(_n, _xf, _s := 1.0):
+		return null
+
+func _footprint(xf: Transform3D, w: float, D: float) -> Rect2:
+	var r := Rect2(Vector2((xf * Vector3.ZERO).x, (xf * Vector3.ZERO).z), Vector2.ZERO)
+	for p in [Vector3(w, 0, 0), Vector3(0, 0, D), Vector3(w, 0, D)]:
+		var q: Vector3 = xf * p
+		r = r.expand(Vector2(q.x, q.z))
+	return r
+
+## Overlap with any ghost rect (touching edges do not count)
+func _ghost_hit(fp: Rect2) -> bool:
+	for g in ghost_rects:
+		var i := (g as Rect2).intersection(fp)
+		if i.size.x > 0.3 and i.size.y > 0.3:
+			return true
+	return false
+
 # ------------------------------------------------------------------------------------------ one facade
 func _facade(xf: Transform3D, w: float, floors: int, idx: int, special: String, shopfront: bool) -> void:
+	if ghost_rects.is_empty():
+		_facade_real(xf, w, floors, idx, special, shopfront)
+		return
+	var fp := _footprint(xf, w, 12.0)
+	if not _ghost_hit(fp):
+		_facade_real(xf, w, floors, idx, special, shopfront)
+		return
+	var keep := [batch, body, root, world, places.keys(), lamps.size(), spill_lights.size(), facades.keys(), walk_lanes.size(), park_spots.size()]
+	var sink := _Sink.new()
+	var sb := StaticBody3D.new()
+	sink.add_child(sb)
+	batch = MeshBatch.new()
+	body = sb
+	root = sink
+	world = sink
+	_facade_real(xf, w, floors, idx, special, shopfront)
+	var names: Array = []
+	for k in places.keys():
+		if not (keep[4] as Array).has(k):
+			names.append(k)
+			places.erase(k)
+	for k in facades.keys():
+		if not (keep[7] as Array).has(k):
+			facades.erase(k)
+	lamps.resize(keep[5])
+	spill_lights.resize(keep[6])
+	walk_lanes.resize(keep[8])
+	park_spots.resize(keep[9])
+	batch = keep[0]
+	body = keep[1]
+	root = keep[2]
+	world = keep[3]
+	sink.free()
+	ghosted.append({"rect": fp, "xf": xf, "w": w, "floors": floors, "names": names})
+	print("CITY ghost lot ", fp, " names ", names)
+
+func _facade_real(xf: Transform3D, w: float, floors: int, idx: int, special: String, shopfront: bool) -> void:
 	var style := rng.randi_range(0, 3)
 	var wall: Material
 	match style:

@@ -102,9 +102,9 @@ func _roads() -> void:
 		_curb(cb[0], cb[1], cb[2], curb)
 	# lane paint: worn white centre lines on the asphalt streets (period: dashed)
 	var paint := Mats.plain(Color(0.82, 0.8, 0.72), 0.7, 0.0, "lanepaint")
-	for e in CityLayout.EDGES:
-		var a: Vector3 = CityLayout.NODES[e[0]]
-		var b: Vector3 = CityLayout.NODES[e[1]]
+	for e in CityLayout.EDGES0:
+		var a: Vector3 = CityLayout.NODES0[e[0]]
+		var b: Vector3 = CityLayout.NODES0[e[1]]
 		if e[3] == "Pier Row" or e[3] == "Via Lucella":
 			continue
 		var d := (b - a).normalized()
