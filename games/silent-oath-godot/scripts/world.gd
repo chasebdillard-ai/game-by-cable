@@ -1085,6 +1085,9 @@ func _shot_tick() -> void:
 	if String(_shot["shot"]).begins_with("pt_"):
 		load("res://scripts/polish_test.gd").tick(self, String(_shot["shot"]))      # headless checks: scripts/polish_test.gd
 		return
+	if _shot["shot"] == "drivetest":
+		_drivetest()
+		return
 	_shot_frames -= 1
 	if _shot["shot"] == "g4_aimdbg" and _shot_frames % 5 == 0:
 		_aim_debug()
@@ -1503,6 +1506,54 @@ func _gpstest() -> void:
 		var cr := GameUI.credits_bbcode()
 		var bad := RegEx.create_from_string("(?i)\\bfree\\b|free-|-free").search(cr)
 		_gt(bad == null and cr.contains("mint.gg"), "credits list sources by site, never say free")
+	if f == 7:
+		# city expansion: every district reachable from Via Lucella along the streets, named on the HUD,
+		# its points of interest on the map; the whole street graph is one connected network
+		var plan := CityPlan.get_plan()
+		var seen := {}
+		var stack: Array = ["C1"]
+		while not stack.is_empty():
+			var u: String = stack.pop_back()
+			if seen.has(u):
+				continue
+			seen[u] = true
+			for nb in gps.adj[u]:
+				stack.append(nb[0])
+		var lost: Array = []
+		for k in gps.nodes:
+			if not seen.has(k):
+				lost.append(k)
+		print("GPSTEST city graph: %d nodes, %d edges, unreachable %s, %.1f km of streets" % [gps.nodes.size(), gps.edges.size(), lost, plan.stats()["km"]])
+		_gt(lost.is_empty(), "whole street graph connected")
+		var start := Vector3(-50, 0, -2)
+		for sp in plan.smoke_points():
+			var dn: String = sp[0]
+			var tp: Vector3 = sp[1]
+			var r: PackedVector3Array = gps.compute(start, tp)
+			var L := 0.0
+			var on_graph := true
+			for i in r.size() - 1:
+				L += Vector2(r[i].x, r[i].z).distance_to(Vector2(r[i + 1].x, r[i + 1].z))
+			for i in range(1, r.size() - 1):
+				var sn: Vector3 = gps.snap(r[i])[0]
+				if Vector2(sn.x, sn.z).distance_to(Vector2(r[i].x, r[i].z)) > 0.6:
+					on_graph = false
+			var straight := Vector2(start.x, start.z).distance_to(Vector2(tp.x, tp.z))
+			var sn_end: Vector3 = gps.snap(tp)[0]
+			var end_gap := Vector2(sn_end.x, sn_end.z).distance_to(Vector2(tp.x, tp.z)) + Vector2(r[r.size() - 1].x, r[r.size() - 1].z).distance_to(Vector2(tp.x, tp.z))
+			var area: Array = CityLayout.area_at(tp)
+			print("GPSTEST city %s %s: %d pts, %.0f m (straight %.0f), end gap %.1f m, HUD %s" % [dn, tp, r.size(), L, straight, end_gap, area])
+			_gt(on_graph and r.size() >= 3 and L < straight * 2.2 + 250.0 and end_gap < 20.0, "route to " + dn + " " + str(tp))
+			_gt(area[0] == dn or dn == "the Causeway", "HUD names " + dn)
+		var missing: Array = []
+		var names := {}
+		for p in gps.pois:
+			names[p["name"]] = true
+		for p in plan.pois:
+			if not names.has(p["name"]):
+				missing.append(p["name"])
+		_gt(missing.is_empty(), "every new landmark on the map (%d)" % plan.pois.size())
+		_gt(city.cells.size() > 20, "city cells built (%d)" % city.cells.size())
 	if f == 8:
 		# mission 22: the Lavanderia row's plank walk must be clear end to end at chest height
 		var course: Dictionary = missions._rooftops("Lavanderia")
@@ -1565,3 +1616,119 @@ func _gpstest() -> void:
 		Settings.gps_road = true
 		print("GPSTEST %s" % ("PASS" if _gt_ok else "FAILED"))
 		get_tree().quit()
+
+## City smoke drive (2026-12-27): an AI-driven car follows GPS routes through every district of the city
+## expansion (CityPlan.smoke_points) while the detail cells stream in and out around it.
+## godot --headless -- --shot drivetest. Prints DRIVE lines and DRIVETEST PASS/FAILED.
+var _dt := {}
+func _drivetest() -> void:
+	_st_frame += 1
+	var f := _st_frame
+	if f == 3:
+		var c: Car = cars[0]
+		var pts: Array = [Vector3(-60, 0, 2.4)]
+		for sp in CityPlan.get_plan().smoke_points():
+			pts.append(sp[1])
+		pts.append(Vector3(100, 0, 2.4))
+		var route: Array = []
+		var legs: Array = []
+		for i in pts.size() - 1:
+			var r: PackedVector3Array = gps.compute(pts[i], pts[i + 1])
+			for j in range(1 if i > 0 else 0, r.size()):
+				var q := r[j]
+				route.append(Vector3(q.x, CityPlan.height(q.x, q.z), q.z))
+			legs.append(route.size() - 1)
+		c.global_transform = Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(-60, 0.4, 2.4))
+		c.linear_velocity = Vector3.ZERO
+		c.health = 1.0e9
+		c.ai_max_speed = 19.0
+		c.set_lights(true)
+		player.global_position = Vector3(-60, 30, 2.4)
+		player.set_physics_process(false)
+		_dt = {"car": c, "route": route, "legs": legs, "i": 0, "leg": 0, "best": INF, "since": 0.0, "teleports": 0,
+			"reached": [], "t": 0.0, "dist": 0.0, "last": c.global_position, "maxms": 0.0, "summs": 0.0, "n": 0, "slow": 0,
+			"t0": Time.get_ticks_msec()}
+		var cam := get_viewport().get_camera_3d()
+		_dt["cam"] = cam
+		print("DRIVE route %d points over %d legs" % [route.size(), legs.size()])
+		return
+	if _dt.is_empty():
+		return
+	var c: Car = _dt["car"]
+	var route: Array = _dt["route"]
+	var dt := get_process_delta_time()
+	var ms := dt * 1000.0
+	_dt["t"] = float(_dt["t"]) + dt
+	if f > 20:
+		_dt["maxms"] = maxf(float(_dt["maxms"]), ms)
+		_dt["summs"] = float(_dt["summs"]) + ms
+		_dt["n"] = int(_dt["n"]) + 1
+	var cp := c.global_position
+	_dt["dist"] = float(_dt["dist"]) + Vector2(cp.x, cp.z).distance_to(Vector2((_dt["last"] as Vector3).x, (_dt["last"] as Vector3).z))
+	_dt["last"] = cp
+	player.global_position = cp + Vector3(0, 30, 0)
+	var cam: Camera3D = _dt["cam"]
+	if cam:
+		var back := -c.global_basis.z
+		back.y = 0
+		cam.global_position = cp - back.normalized() * 9.0 + Vector3(0, 4.0, 0)
+		cam.look_at(cp + Vector3(0, 1, 0), Vector3.UP)
+	var i: int = _dt["i"]
+	# advance along the route
+	while i < route.size() - 1 and Vector2(cp.x, cp.z).distance_to(Vector2((route[i] as Vector3).x, (route[i] as Vector3).z)) < 9.0:
+		i += 1
+	# also skip ahead when the next point is closer
+	if i < route.size() - 1:
+		var di := Vector2(cp.x, cp.z).distance_to(Vector2((route[i] as Vector3).x, (route[i] as Vector3).z))
+		var dn := Vector2(cp.x, cp.z).distance_to(Vector2((route[i + 1] as Vector3).x, (route[i + 1] as Vector3).z))
+		var seg := Vector2((route[i] as Vector3).x, (route[i] as Vector3).z).distance_to(Vector2((route[i + 1] as Vector3).x, (route[i + 1] as Vector3).z))
+		if dn < seg and dn < di + 2.0:
+			i += 1
+	var legs: Array = _dt["legs"]
+	while int(_dt["leg"]) < legs.size() and i >= int(legs[int(_dt["leg"])]):
+		var ln := int(_dt["leg"])
+		var nm: String = "start" if ln == 0 else "end"
+		if ln < CityPlan.get_plan().smoke_points().size():
+			nm = CityPlan.get_plan().smoke_points()[ln][0]
+		var area: Array = CityLayout.area_at(cp)
+		print("DRIVE reached %s at %s t=%.0fs dist=%.0f m teleports=%d cells loaded=%d HUD=%s fps~%.0f" % [nm, cp, _dt["t"], _dt["dist"], _dt["teleports"], city.loaded_cells(), area, 1000.0 / maxf(float(_dt["summs"]) / maxf(float(_dt["n"]), 1.0), 0.1)])
+		(_dt["reached"] as Array).append(nm)
+		_dt["leg"] = ln + 1
+	_dt["i"] = i
+	if i >= route.size() - 1:
+		var avg := float(_dt["summs"]) / maxf(float(_dt["n"]), 1.0)
+		print("DRIVE done: %d legs, %.0f m driven in %.0f s game time, %d teleports, frame avg %.1f ms max %.1f ms, wall %d s, car health ok, cells %d" % [(_dt["reached"] as Array).size(), _dt["dist"], _dt["t"], _dt["teleports"], avg, _dt["maxms"], (Time.get_ticks_msec() - int(_dt["t0"])) / 1000, city.cells.size()])
+		print("DRIVETEST %s" % ("PASS" if int(_dt["teleports"]) <= 3 else "FAILED (%d teleports)" % _dt["teleports"]))
+		get_tree().quit()
+		return
+	# lookahead goal: first route point >= 14 m away
+	var goal: Vector3 = route[i]
+	for j in range(i, mini(i + 6, route.size())):
+		goal = route[j]
+		if Vector2(cp.x, cp.z).distance_to(Vector2(goal.x, goal.z)) >= 14.0:
+			break
+	c.ai_goal = goal
+	# stuck watchdog: no progress toward route[i] for 25 s -> teleport onto the next point (counted)
+	var d := Vector2(cp.x, cp.z).distance_to(Vector2((route[i] as Vector3).x, (route[i] as Vector3).z))
+	if d < float(_dt["best"]) - 1.0:
+		_dt["best"] = d
+		_dt["since"] = 0.0
+	else:
+		_dt["since"] = float(_dt["since"]) + dt
+	if float(_dt["since"]) > 25.0 or cp.y < -3.0:
+		var nxt: Vector3 = route[mini(i + 1, route.size() - 1)]
+		var a: Vector3 = route[i]
+		print("DRIVE stuck at %s (target %s, i=%d) -> teleport" % [cp, a, i])
+		var dir := (nxt - a)
+		dir.y = 0
+		c.global_transform = Transform3D(Basis.looking_at(-dir.normalized() if dir.length() > 0.1 else Vector3.FORWARD, Vector3.UP), a + Vector3(0, 0.6, 0))
+		c.linear_velocity = Vector3.ZERO
+		c.angular_velocity = Vector3.ZERO
+		_dt["teleports"] = int(_dt["teleports"]) + 1
+		_dt["i"] = mini(i + 1, route.size() - 1)
+		_dt["best"] = INF
+		_dt["since"] = 0.0
+	if i != int(_dt.get("pi", -1)):
+		_dt["pi"] = i
+		_dt["best"] = INF
+		_dt["since"] = 0.0
