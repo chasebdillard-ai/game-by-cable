@@ -138,12 +138,13 @@ func _apply_materials() -> void:
 					m.subsurf_scatter_transmittance_color = Color(0.9, 0.35, 0.25)
 					m.subsurf_scatter_transmittance_depth = 0.12
 					m.subsurf_scatter_skin_mode = true
-					m.rim_enabled = true
+					# rim light only on Forward+ (Godot 4.8's Mobile renderer fails to compile rim + normal map)
+					m.rim_enabled = Person.forward_plus()
 					m.rim = 0.12
 					m.rim_tint = 0.6
 				else:
 					# wool / cotton: soft sheen at grazing angles
-					m.rim_enabled = true
+					m.rim_enabled = Person.forward_plus()
 					m.rim = 0.25
 					m.rim_tint = 0.9
 			m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
@@ -153,6 +154,9 @@ func _apply_materials() -> void:
 			m3.set_surface_override_material(s, m)
 			if not n.begins_with("head") and not n.begins_with("opacity"):
 				_body_mats.append(m)
+
+static func forward_plus() -> bool:
+	return RenderingServer.get_current_rendering_method() == "forward_plus"
 
 ## Convert the browser build's three.js clip JSON into a Godot AnimationLibrary (once per sex).
 static func _library(sx: String, anim_root: Node) -> AnimationLibrary:

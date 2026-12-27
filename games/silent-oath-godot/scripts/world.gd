@@ -109,6 +109,8 @@ func _ready() -> void:
 	_update_sky(0.0)
 	if not _shot.is_empty():
 		_setup_shot()
+		if _shot.has("cull"):
+			_shot_cull(float(_shot["cull"]))
 	else:
 		ui.show_title()
 
@@ -163,7 +165,18 @@ func _restore() -> void:
 			cars.append(c)
 
 # -------------------------------------------------------------------------- model cache
+## Sandbox screenshots only (--cull R --cullat x,z): props, parked cars and locals farther than R from
+## the shot are not built at all, because Godot pre-compiles every material's pipelines as soon as a mesh
+## enters the scene and the software Vulkan driver runs out of RAM doing it for the whole city.
+func shot_skip(p: Vector3) -> bool:
+	if not _shot.has("cullat"):
+		return false
+	var a: PackedStringArray = String(_shot["cullat"]).split(",")
+	return Vector2(p.x, p.z).distance_to(Vector2(float(a[0]), float(a[1]))) > float(_shot.get("cull", "90"))
+
 func place_model(name: String, xf: Transform3D, _scale := 1.0) -> Node3D:
+	if shot_skip(xf.origin):
+		return null
 	if not _scenes.has(name):
 		var glb := "res://assets/models/%s/%s.glb" % [name, name]
 		_scenes[name] = load(glb) if ResourceLoader.exists(glb) else load("res://assets/models/%s/%s.gltf" % [name, name])
@@ -439,6 +452,9 @@ func _cars() -> void:
 	for spot in street.park_spots + district.park_extra:
 		if hideout and (spot[0] as Vector3).distance_to(hideout.door_center) < 10.0:
 			continue
+		if shot_skip(spot[0]):
+			i += 1
+			continue
 		var c := Car.new()
 		c.model_name = models[i % models.size()]
 		c.name = "Car_%d" % i
@@ -456,6 +472,8 @@ func _people() -> void:
 	var avatars := ["Business_Male_02", "Business_Female_03:polka", "Male_Adult_02", "Business_Female_01", "Business_Male_03:pinstripe", "Female_Adult_09", "Male_Adult_03", "Business_Female_03:polka_red", "Business_Male_04", "Business_Female_01", "Business_Male_02:houndstooth", "Male_Adult_14"]
 	var lanes: Array = street.walk_lanes
 	for k in avatars.size():
+		if _shot.has("cullat") and k >= 7:
+			break
 		var p := Pedestrian.new()
 		add_child(p)
 		var lane: Array = lanes[k % lanes.size()]
@@ -468,7 +486,7 @@ func _people() -> void:
 	# locals on the new districts' sidewalks (one per sidewalk; half of them on Low)
 	var k2 := 0
 	for lane in district.walk_extra:
-		if Settings.preset == 0 and k2 % 2 == 1:
+		if (Settings.preset == 0 and k2 % 2 == 1) or shot_skip(lane[0]):
 			k2 += 1
 			continue
 		var p := Pedestrian.new()
@@ -1224,7 +1242,10 @@ func _stage_v1(n: String) -> void:
 		ui.hud.visible = true
 		ui.objective("Drive to Halo Gasoline on Via del Porto")
 	elif n == "g5_map":
-		# full-screen map with a route set to Halo Gasoline from Via Lucella
+		# full-screen map with a route set to Halo Gasoline from Via Lucella (the map covers the 3D view;
+		# --no3d skips drawing the city behind it, which the sandbox's software renderer cannot afford)
+		if _shot.has("no3d"):
+			get_viewport().disable_3d = true
 		player.global_position = Vector3(-12.0, 0.2, -6.5)
 		player.set_facing(PI * 0.5)
 		player.snap_camera()
@@ -1270,6 +1291,35 @@ func _stage_v1(n: String) -> void:
 		ui.hud.visible = false
 		if n == "g5_scooter":
 			_shot_cam(Vector3(-9.5, 1.3, 4.6), Vector3(-6.0, 0.9, 2.2), 50.0)
+
+## Sandbox screenshots only (--cull <m>): drop meshes farther than `r` from the shot camera before the
+## first frame, so the software Vulkan driver (no GPU, ~6 GB RAM) never builds their pipelines.
+func _shot_cull(r: float) -> void:
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return
+	var c := cam.global_position
+	var n_free := 0
+	var stack: Array = [self]
+	while not stack.is_empty():
+		var n: Node = stack.pop_back()
+		if n is Car or n is Person or n is Player or n is Camera3D or n is Control or n is CanvasLayer:
+			if n is Car and (n as Node3D).global_position.distance_to(c) > r:
+				(n as Node3D).visible = false
+				(n as Node3D).process_mode = Node.PROCESS_MODE_DISABLED
+			continue
+		if n is GeometryInstance3D and n.get_child_count() == 0:
+			var gi := n as GeometryInstance3D
+			var bb := gi.global_transform * gi.get_aabb()
+			var d := (bb.get_center() - c).length() - bb.size.length() * 0.5
+			if d > r:
+				n.get_parent().remove_child(n)
+				gi.queue_free()
+				n_free += 1
+				continue
+		for ch in n.get_children():
+			stack.append(ch)
+	print("SHOT cull r=%.0f freed %d meshes" % [r, n_free])
 
 func _shot_cam(from: Vector3, at: Vector3, fov: float) -> void:
 	ui.hud.visible = false

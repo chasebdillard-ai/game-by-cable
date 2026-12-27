@@ -36,6 +36,11 @@ scripts/
   car.gd          VehicleBody3D sedan: suspension, speed-sensitive steering, lights, synthesized engine
   pedestrian.gd   locals strolling the sidewalks, giving way to the player
   ui.gd           HUD (health, weapon, minimap, title cards), title, pause, settings, credits, dialogue + voice, touch
+  gps.gd          street graph (CityLayout + west ends, quay, piers), A* routes, points of interest, waypoint,
+                  mission auto-route, stray recompute, road chevrons while driving
+  map_screen.gd   full-screen pause map (printed 1950s city map, street + district names, legend)
+  emblems.gd      period map emblems drawn with primitives (map + minimap)
+  landmarks.gd, film_look.gd   V1 visual pass: piazza, palazzi, diner, Googie gas station, Torre Bianca; film grade, wallpapers
   missions.gd     mission framework + missions 1-22 (step lists; places from Street/District.places)
   venue.gd        G4 walk-in interiors: Club Corallo (club), The Alabaster Room (jazz), Salerno's Boxing Club (gym ring)
   hideout.gd      G4 hideout at the dead end of Pier Row: roll-up garage (3 stored cars), stairs, run-down apartment
@@ -53,9 +58,9 @@ tools/dequantize_glb.py    makes the browser build's quantized Rocketbox GLBs im
 
 ## Controls
 
-Keyboard/mouse: WASD move, mouse look, Shift run, E talk / start mission / pick up / retry, F enter/exit car, W/S throttle/brake, A/D steer, Space handbrake, L headlights, right mouse aim, left mouse fire/punch, Q or wheel switch weapon, F8 cycle weather, V first/third person, T skip an hour, Esc pause.
-Gamepad: left stick move, right stick look, B/L3 run, X talk, Y car, on foot LT aim / RT fire (in a car RT/LT throttle/brake), LB/RB switch weapon, A handbrake, D-pad up lights, D-pad down weather, R3 camera, Start pause.
-Touch (Android phones): left half = move stick, right half = look, on-screen RUN / TALK / CAR / FIRE / AIM / GUN / pause.
+Keyboard/mouse: WASD move, mouse look, Shift run, E talk / start mission / pick up / retry, F enter/exit car, W/S throttle/brake, A/D steer, Space handbrake, L headlights, right mouse aim, left mouse fire/punch, Q or wheel switch weapon, F8 cycle weather, V first/third person, T skip an hour, M map, Esc pause.
+Gamepad: left stick move, right stick look, B/L3 run, X talk, Y car, on foot LT aim / RT fire (in a car RT/LT throttle/brake), LB/RB switch weapon, A handbrake, D-pad up lights, D-pad down weather, R3 camera, Select/Back map, Start pause.
+Touch (Android phones): left half = move stick, right half = look, on-screen RUN / TALK / CAR / FIRE / AIM / GUN / MAP / pause.
 
 ## Building (headless, as done for G1)
 
@@ -87,10 +92,24 @@ Sandbox note: the build sandbox has no GPU; shots render on Mesa lavapipe (needs
 - G4 missions (authored from the GDD table, the browser build never had them): **20 Union Dues** (Ottavia at Union Hall Local 54; top-floor ledge walk on the Bank of Porto Vero facade with wind gusts that shove Renzo toward the street — the GDD's "14 floors" is the bank's top floor here; ledgers; alarm; lose the heat), **21 A Rat on Pier 9** (fog; tail Pasquale Ruggeri from the Harbor Bar to the trawler *Santa Rosalia* at the end of Pier 9; CHOICE 1: shoot him → `flags.choice1 = "kill"`, Brancati Respect +20, Honor -10, or [E] put him aboard → `"spare"`, Honor +15, the trawler sails into the fog), **22 Silk Sheets** (Teddy's Lavanderia on Via Lucella was robbed; raised plank walk with washing lines over that row's roofs; catch the runner, KO him and two pals, then launder the cash at Western Union, Cinema Odeon and Hotel Esperia). New steps: `if` (flag gate on any step), `tp` with `fade`, `ledge`, `roofchase`, `choice`, `flag`, `stat`, `sfx` (foghorn / gust / alarm are generated), `tween`, `hide`. Stats live in save flags (`honor`, `respect_brancati`, `sabatelli`).
 - Tests: `godot --headless -- --shot mtest --frames 99999` plays all 22 with autoplay (prints `MTEST` trail; must end `22/22`), `--shot ctest` probes combat. Screens: `--shot g3_fight` / `g3_pier`, G4: `g4_aim`, `g4_garage`, `g4_apartment`, `g4_bedroom`, `g4_venue`, `g4_gym`, `g4_roof`.
 
+## Map + GPS (2026-12-27)
+
+- **Full-screen map**: M / Select (Back) / the MAP touch button / Pause > Map. Pauses the game. Named streets, district names, compass, 50 m scale bar, legend. Emblems (enamel badges drawn in `emblems.gd`): next mission giver (initials), active objective, your waypoint, hideout garage, Renzo's room (Pensione Lucia), trattorias, Salerno's gym, clubs/bars, Silver Star Diner, Halo Gasoline, Santa Lucella, 9th Precinct, shops, landmarks.
+- **Set a route**: click / tap / A on a spot or on an emblem; the same spot or emblem again clears it (also right click, X, Backspace, "Clear route"). Legend rows route to the nearest emblem of that kind. Pan: drag, WASD, right stick (left stick moves the cursor and pans at the edge); zoom: wheel, +/-, LT/RT, touch buttons; LB/RB or Tab jump between emblems.
+- **GPS**: A* over the street graph (`gps.gd`: CityLayout nodes + west end of Via Lucella, Garment Mile / Pier Row stubs, the quay and both piers), snapped from Renzo to the street and from the street to the target. Missions set the route automatically (moving targets are followed); when the objective ends the player's waypoint comes back. Recomputed every 2 s and at once when Renzo strays > 9 m. Shown on the minimap, the map and, while driving, as subtle amber chevrons on the road for the next 70 m (Settings > "GPS arrows on the road").
+- Test: `--shot gpstest` (headless, 27 checks incl. the mission-22 roof walk being clear and credits never saying "free"; must print `GPSTEST PASS`).
+
+## Textures
+
+Import caps: the committed `.import` files hold `process/size_limit=2048` (desktop). CI re-runs `tools/texture_limits.py 2048` after the first import (textures extracted from GLBs) and `tools/texture_limits.py 1024` + re-import before the Android export (ETC2/ASTC from project.godot). The sandbox shot project uses 256-512.
+
 ## Status
 
+- 2026-12-27 V1 visual pass + map/GPS (prerelease `godot-v1-2026-12-27`): Mint CC0 cars incl. scooter/motocarro/trolleybus with a paint shader and in-car view (V), Piazza Santa Lucella, palazzo facades, Drogheria Ferri, church steps, Torre Bianca, Googie Halo Gasoline, Silver Star Diner, streamline moderne block, Pensione Lucia interior (Renzo's room), run-down hideout apartment, Rocketbox 2k textures + clothing variants, closer camera, film grade, wet streets, chase cam, speedometer; full-screen map + GPS (above). Headless: mtest 22/22, gpstest PASS. Rim light on avatars is Forward+ only (Godot 4.8 Mobile fails to compile rim + normal map; found when trying the Mobile renderer).
+  - **Not verified visually**: every sandbox render of this build was OOM-killed (6 GB, software Vulkan). Verbose logs show one Forward+ material shader (`SceneForwardClusteredShaderRD/625ae7…/fa73a0dc…`) missing the shader cache right after the world is built; compiling it grows the process from ~1.3 GB to >6.5 GB in about a minute, even with textures at 256 px, far props/cars/locals not built (`--cull R --cullat x,z`), no 3D drawn (`--no3d`), car paint or avatar SSS/rim disabled, or the Mobile renderer. Not identified yet; the scripts at 8dd84cc still render (5.5 GB peak). Next agent: bisect the V1 materials (landmarks.gd / venue.gd / hideout.gd / mats.gd) with `--verbose` on a machine with more RAM, or render on real hardware. No after-shots exist for V1.
 - 2026-12-27 G3a: combat + missions 1-19 playable start to finish (headless autoplay 19/19, combat probe OK); not yet played by a human on hardware. Builds: godot-g2-2026-12-27, godot-g3-2026-12-27-a and -b (latest) prereleases (Windows zip + Android apk). Police avatar retextured to a 1954 navy uniform with a brass badge. Known: when aiming, the hat floats and the gun is not in the hand (player.gd/story_npc.gd read the hand bone before BodyRig IK; move the gun to a BoneAttachment3D and refit the hat after the modifier).
 - 2026-12-27 G2: districts, traffic, police/wanted, weather (prerelease godot-g2-2026-12-27).
 - 2026-12-27 G1 slice built; see the repo root `AGENTS.md` status block for links and known issues.
+- Future work (owner list): a sports arena and a gothic cathedral as landmarks; the Sketchfab CC-BY period cars by Libau Media need a Sketchfab account to download (owner's), credits in ASSETS.md when added.
 - Next (G4): missions 20-22 (Union Dues, A Rat on Pier 9, Silk Sheets), hideout roll-up garage with the run-down apartment upstairs, venue interiors for mission fights, boats + bulldozer, voices for every remaining line, hand-play QA of all missions on PC + Android.
 - Known rough (G1): no foot IK yet (feet are planted by speed-matched playback on flat ground; curbs are ramps); seated diners not posed; one car model per parking spot, no traffic AI; engine sound is synthesized; sandbox could not verify High/Ultra rendering or run the exports on real hardware.
