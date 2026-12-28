@@ -2,14 +2,14 @@
 
 Not under site/ on purpose: everything in site/ is served publicly.
 
-Set up 2026-12-27 for Chase. $15.99 one-time, card only (card, Apple Pay, Google Pay; no Cash App, Venmo, crypto, bank).
+Set up 2026-12-27 for Chase. $10.35 one-time (lowered from $15.99 by Chase on 2026-12-27 7:39 PM ET; the Square link was repriced in place, same URL, and any earlier $15.99 payment still counts as paid), card only (card, Apple Pay, Google Pay; no Cash App, Venmo, crypto, bank).
 
 ## Schedule (site/store.json, `"mode": "auto"`)
 | When (ET) | UTC | Site |
 |---|---|---|
 | until Thu Dec 31, 2026 11:59 PM | before 2027-01-01T05:00Z | no buy button; pills read **Available for Pre-Order \| 1.1.2027** |
-| Fri Jan 1, 2027 12:00 AM | 2027-01-01T05:00Z | **Pre-order · $15.99** button (charged now; downloads unlock at launch; full refund any time before launch) |
-| Sun Feb 14, 2027 12:00 AM (launch) | 2027-02-14T05:00Z | **Buy · $15.99**, downloads right after checkout |
+| Fri Jan 1, 2027 12:00 AM | 2027-01-01T05:00Z | **Pre-order · $10.35** button (charged now; downloads unlock at launch; full refund any time before launch) |
+| Sun Feb 14, 2027 12:00 AM (launch) | 2027-02-14T05:00Z | **Buy · $10.35**, downloads right after checkout |
 
 No manual step: `site/store.js` switches by the visitor's clock against these UTC times (a page left open flips by itself),
 and the Square sync seals download links into buyers' entries only from launch on (first sync after 05:00Z, within ~15 min).
@@ -17,7 +17,7 @@ Manual overrides in `mode`: `off` (no buy button, landing copy untouched), `preo
 If launch moves, change `launch` in BOTH site/store.json and chasebdillard-ai/cable store/silent-oath.json.
 
 ## Oath Keeper Pack + add-ons (2026-12-27, Chase)
-- **Pre-order bonus**: every paid $15.99 payment made before launch is a pre-order and gets the Oath Keeper Pack:
+- **Pre-order bonus**: every paid game payment ($10.35; or $15.99 before the price change) made before launch is a pre-order and gets the Oath Keeper Pack:
   48-hour early access (download links sealed from `early_access` = Fri 2027-02-12 05:00Z = 12:00 AM ET; everyone
   else from launch, Sun 2027-02-14 05:00Z), an Oath Keeper redeem code (`OATH-XXXX-XXXX-XXXX`, unlocks the seven in-game
   bonuses), and the digital extras (soundtrack MP3 zip + art book PDF) right away. Paid-only rule unchanged.
@@ -47,7 +47,7 @@ If launch moves, change `launch` in BOTH site/store.json and chasebdillard-ai/ca
   `store/silent-oath-purchases.json` (read by /purchase/ from raw.githubusercontent.com).
 - Square location `L4EA384DBRWAY` "Game by Cable", business name `GbC SILENT OATH` (separate from Cable+'s
   `LS259Q4EWA3ER`, so Cable+ statements are unchanged). Card statement: `SQ *GBC SILENT OATH`.
-- Payment link `ZCZFL4PM2QVK3MKB` https://square.link/u/U8clghi9 — line item `GAME by Cable | SILENT OATH`, $15.99 USD.
+- Payment link `ZCZFL4PM2QVK3MKB` https://square.link/u/U8clghi9 — line item `GAME by Cable | SILENT OATH`, $10.35 USD.
   A payment link always takes payments; the site only hides the button.
 - Only PAID payments unlock (status COMPLETED + card CAPTURED + not fully refunded); a full refund removes access next sync.
 
