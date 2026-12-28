@@ -30,6 +30,7 @@ var fac := {}                    # facade style -> material
 var lamp_pts: Array = []         # lamp light positions (expansion)
 var city_walk: Array = []        # pedestrian lanes [a, b] on the new sidewalks
 var city_park: Array = []        # parking spots [pos, yaw]
+var _wire_mat: BaseMaterial3D
 var wheel: Node3D                # Lido Ferris wheel (turns)
 var carousel: Node3D
 var focus: Node3D
@@ -451,10 +452,10 @@ func _roads_and_walks() -> void:
 					while ps < float(rn[1]) - 12.0:
 						city_park.append([a + dir * ps + right * side * (half - 1.1), yaw + (PI if side > 0 else 0.0)])
 						ps += pgap + rng.randf() * 14.0
-				# lamps 1.1 m in from the kerb and 12+ m from the corners, where cars cut across the kerb
+				# lamps 0.9 m in from the kerb (trees stand at 1.4) and 12+ m from the corners, where cars cut across the kerb
 				var ls := float(rn[0]) + 12.0 + (12.0 if side > 0 else 0.0)
 				while ls < float(rn[1]) - 12.0:
-					var lp: Vector3 = a + dir * ls + right * side * (half + 1.1)
+					var lp: Vector3 = a + dir * ls + right * side * (half + 0.9)
 					_job(lp, "_lamp", [Vector3(lp.x, CURB_H, lp.z), atan2(-right.x * side, -right.z * side)])
 					lamp_pts.append(Vector3(lp.x, CURB_H + 3.62 * 1.18, lp.z))
 					_cbox(Vector3(lp.x, 2.0, lp.z), Vector3(0.25, 4.0, 0.25))
@@ -2654,7 +2655,14 @@ func _sp_promenade(sp: Dictionary) -> void:
 
 ## Corso Vittoria trolleybus overhead: two pairs of wires, span wires between poles every 35 m.
 func _trolley(a: Vector3, b: Vector3, first := true) -> void:
-	var wire := Mats.plain(Color(0.06, 0.06, 0.06), 0.4, 0.6, "wire")
+	# 3 cm wires alias into loose floating dashes far off: dither them out between 45 and 90 m
+	if _wire_mat == null:
+		_wire_mat = (Mats.plain(Color(0.06, 0.06, 0.06), 0.4, 0.6, "wire") as BaseMaterial3D).duplicate()
+		_wire_mat.resource_name = "trolleywire"
+		_wire_mat.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER
+		_wire_mat.distance_fade_min_distance = 90.0
+		_wire_mat.distance_fade_max_distance = 45.0
+	var wire: BaseMaterial3D = _wire_mat
 	var steel := Mats.plain(Color(0.2, 0.22, 0.2), 0.5, 0.5, "trolleypole")
 	var L := a.distance_to(b)
 	var dir := (b - a) / L
