@@ -10,26 +10,37 @@ var origin := Vector3.ZERO
 var vis_end := 0.0          # visibility_range_end for committed meshes (0 = always)
 var vis_begin := 0.0
 var cast_shadows := true
-var _s := {}                # key -> {v, n, t, uv, c, mat}
+var _s := {}                # key -> _Surf
 
-func _surf(key: String, mat: Material) -> Dictionary:
+## One surface being filled. Packed arrays live as members of an object: a packed array taken out of a
+## Dictionary is a copy-on-write copy, so appending to it never reached the batch (empty city meshes).
+class _Surf:
+	var v := PackedVector3Array()
+	var n := PackedVector3Array()
+	var t := PackedFloat32Array()
+	var uv := PackedVector2Array()
+	var c := PackedColorArray()
+	var mat: Material
+
+func _surf(key: String, mat: Material) -> _Surf:
 	if not _s.has(key):
-		_s[key] = {"v": PackedVector3Array(), "n": PackedVector3Array(), "t": PackedFloat32Array(), "uv": PackedVector2Array(), "c": PackedColorArray(), "mat": mat}
+		var sf := _Surf.new()
+		sf.mat = mat
+		_s[key] = sf
 	return _s[key]
 
 func is_empty() -> bool:
 	return _s.is_empty()
 
-func _push(s: Dictionary, p: Vector3, n: Vector3, t: Vector3, uv: Vector2, c: Color) -> void:
-	(s["v"] as PackedVector3Array).append(p - origin)
-	(s["n"] as PackedVector3Array).append(n)
-	var ta: PackedFloat32Array = s["t"]
-	ta.append(t.x)
-	ta.append(t.y)
-	ta.append(t.z)
-	ta.append(1.0)
-	(s["uv"] as PackedVector2Array).append(uv)
-	(s["c"] as PackedColorArray).append(c)
+func _push(s: _Surf, p: Vector3, n: Vector3, t: Vector3, uv: Vector2, c: Color) -> void:
+	s.v.append(p - origin)
+	s.n.append(n)
+	s.t.append(t.x)
+	s.t.append(t.y)
+	s.t.append(t.z)
+	s.t.append(1.0)
+	s.uv.append(uv)
+	s.c.append(c)
 
 func box(key: String, mat: Material, xf: Transform3D, c: Vector3, s: Vector3, uv_scale := 1.0, skip_faces := []) -> void:
 	var sf := _surf(key, mat)
@@ -100,19 +111,19 @@ func tri(key: String, mat: Material, a: Vector3, b: Vector3, c: Vector3, uv_scal
 func commit(parent: Node3D, name_prefix := "batch", shadows := true) -> Array:
 	var out := []
 	for key in _s:
-		var sf: Dictionary = _s[key]
-		if (sf["v"] as PackedVector3Array).is_empty():
+		var sf: _Surf = _s[key]
+		if sf.v.is_empty():
 			continue
 		var arr := []
 		arr.resize(Mesh.ARRAY_MAX)
-		arr[Mesh.ARRAY_VERTEX] = sf["v"]
-		arr[Mesh.ARRAY_NORMAL] = sf["n"]
-		arr[Mesh.ARRAY_TANGENT] = sf["t"]
-		arr[Mesh.ARRAY_TEX_UV] = sf["uv"]
-		arr[Mesh.ARRAY_COLOR] = sf["c"]
+		arr[Mesh.ARRAY_VERTEX] = sf.v
+		arr[Mesh.ARRAY_NORMAL] = sf.n
+		arr[Mesh.ARRAY_TANGENT] = sf.t
+		arr[Mesh.ARRAY_TEX_UV] = sf.uv
+		arr[Mesh.ARRAY_COLOR] = sf.c
 		var mesh := ArrayMesh.new()
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
-		mesh.surface_set_material(0, sf["mat"])
+		mesh.surface_set_material(0, sf.mat)
 		var mi := MeshInstance3D.new()
 		mi.name = "%s_%s" % [name_prefix, key]
 		mi.mesh = mesh
