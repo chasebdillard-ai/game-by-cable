@@ -340,7 +340,8 @@ func _environment() -> void:
 	# so ambient_light_energy barely moved it): race shot shaded facade L~22-40 of 255, deep navy. A
 	# shadowless, warm "bounce" light from the anti-sun side, a little above the horizon, stands in for the
 	# sunlit street and facades reflecting into the shade. Surfaces facing the sun get N.L ~ 0 from it, so the
-	# sunlit side is unchanged.
+	# sunlit side is unchanged. Energy 1.42 by day (A/B on CI: 0.62 / 1.0 / 1.42 -> t_guns median 38 / 42 / 47
+	# at 2.2 s, t_race shaded facades navy -> brick; highlights stay unclipped, p99 ~200-210).
 	fill = DirectionalLight3D.new()
 	fill.name = "BounceFill"
 	fill.shadow_enabled = false
@@ -403,7 +404,7 @@ func _update_sky(dt: float) -> void:
 	adir = (adir.normalized() if adir.length() > 0.01 else Vector3.BACK) * 0.82 + Vector3.UP * 0.57
 	fill.look_at_from_position(Vector3.ZERO, -adir.normalized(), Vector3.UP)
 	fill.light_color = Color(1.0, 0.9, 0.78).lerp(Color(0.86, 0.88, 0.9), cloud * 0.7)
-	fill.light_energy = 0.62 * day * (1.0 - cloud * 0.5) * (1.0 - fog * 0.4) * fill_scale
+	fill.light_energy = 1.42 * day * (1.0 - cloud * 0.5) * (1.0 - fog * 0.4) * fill_scale
 	# the fill has no shadows, so it would shine through walls: off while the camera is in an interior
 	var ink := 1.0 if _cam_indoors() else 0.0
 	_fill_in = ink if dt <= 0.0 else move_toward(_fill_in, ink, dt * 2.5)
