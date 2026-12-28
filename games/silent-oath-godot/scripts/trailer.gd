@@ -510,12 +510,14 @@ func _s_probe() -> void:
 # (--ex tonemap exposure, --aes auto-exposure scale, --amb ambient, --fogk fog, --sunk sun) or the shot's own
 # fields below. Events: at(t, callable) runs once t seconds after the warm-up (t < 0 = during it).
 
-var lk_ex := 1.12
-var lk_aes := 1.35
-var lk_amb := 1.3
-var lk_fog := 0.45
-var lk_sun := 1.15
-var lk_sat := 0.06
+# 2026-12-27 polish: neutral by default - the shots show the game's own exposure (v2's lifted exposure,
+# auto-exposure and ambient plus the edit's auto-brighten blew out highlights); override per shot via args.
+var lk_ex := 1.0
+var lk_aes := 1.0
+var lk_amb := 1.0
+var lk_fog := 0.8
+var lk_sun := 1.0
+var lk_sat := 0.0
 var cam_dof: CameraAttributesPractical
 var events: Array = []         # [t, Callable, done]
 var hours_per_s := 0.0         # time-lapse
@@ -568,7 +570,7 @@ func _v2_late() -> void:
 	env.volumetric_fog_density *= lk_fog
 	env.adjustment_saturation += lk_sat
 	world.sun.light_energy *= lk_sun
-	world.cam_attr.auto_exposure_scale = 0.38 * lk_aes
+	world.cam_attr.auto_exposure_scale = 0.32 * lk_aes
 	if cam_dof:
 		cam_dof.auto_exposure_enabled = true
 		cam_dof.auto_exposure_scale = world.cam_attr.auto_exposure_scale
@@ -961,3 +963,16 @@ func _s_cars() -> void:
 	_quiet_lane(Vector3(-28, 0, 0), 60.0)
 	key(0.0, Vector3(-44.0, 1.0, 1.6), Vector3(-37.0, 0.7, -3.4), 42.0)
 	key(4.5, Vector3(-26.0, 1.2, 1.8), Vector3(-19.0, 0.7, -3.4), 42.0)
+
+## Car close-up (2026-12-27 polish check): a parked '50s sedan, low three-quarter front, slow arc to the side
+## so paint, chrome, whitewalls and wheel-in-arch fit read clearly.
+func _s_carclose() -> void:
+	var y := 0.35
+	var model := String(A.get("car", "1950s-sedan"))
+	world.player.global_position = Vector3(-60, 0.2, -7.0)
+	_clear_lane(Vector3(-28, 0, -3.4), 14.0)
+	_quiet_lane(Vector3(-28, 0, 0), 40.0)
+	var c: Car = world.missions._car("", model, Vector3(-28.0, y, -3.4), PI * 0.5, Color(0.55, 0.08, 0.09))
+	var at := Vector3(-28.0, 0.75, -3.4)
+	key(0.0, Vector3(-23.6, 0.95, -0.6), at, 46.0)
+	key(4.5, Vector3(-26.4, 0.9, 0.9), at + Vector3(-0.4, 0, 0), 44.0)

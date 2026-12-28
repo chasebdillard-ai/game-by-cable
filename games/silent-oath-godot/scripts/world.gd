@@ -215,13 +215,17 @@ func _environment() -> void:
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	env.ambient_light_sky_contribution = 1.0
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
-	env.tonemap_mode = Environment.TONE_MAPPER_AGX
+	# Natural daylight (2026-12-27 polish, after the overbright trailer v2): filmic tonemap with a high white
+	# point so sunlit stucco, chrome and paint roll off instead of clipping; glow only from real
+	# highlights (lamps, neon, sun glints), no bloom haze over the whole frame.
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.tonemap_exposure = 1.0
+	env.tonemap_white = 6.0
 	env.glow_enabled = true
-	env.glow_intensity = 0.55
-	env.glow_strength = 0.9
-	env.glow_bloom = 0.04
-	env.glow_hdr_threshold = 1.1
+	env.glow_intensity = 0.4
+	env.glow_strength = 0.85
+	env.glow_bloom = 0.0
+	env.glow_hdr_threshold = 1.35
 	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
 	env.fog_enabled = true
 	env.fog_mode = Environment.FOG_MODE_EXPONENTIAL
@@ -263,7 +267,7 @@ func _environment() -> void:
 	we.environment = env
 	cam_attr = CameraAttributesPractical.new()
 	cam_attr.auto_exposure_enabled = true
-	cam_attr.auto_exposure_scale = 0.38
+	cam_attr.auto_exposure_scale = 0.32
 	cam_attr.auto_exposure_speed = 1.2
 	cam_attr.auto_exposure_min_sensitivity = 60.0
 	cam_attr.auto_exposure_max_sensitivity = 1100.0
