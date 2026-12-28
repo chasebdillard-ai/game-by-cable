@@ -428,6 +428,10 @@ func _roads_and_walks() -> void:
 						runs.append([cur, endp])
 					cur = -1.0
 				s += stp
+			# close a run still open at the far end: s steps by 2 m from s0 and only lands on s1 when s1 - s0 is
+			# even, so most blocks lost their whole sidewalk (no pavement, kerb, lamps, parking or walkers)
+			if cur >= 0.0 and s1 - cur > 1.0:
+				runs.append([cur, s1])
 			for rn in runs:
 				var pa := a + dir * float(rn[0]) + off
 				var pb := a + dir * float(rn[1]) + off
