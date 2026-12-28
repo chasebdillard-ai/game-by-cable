@@ -2,7 +2,8 @@ class_name FilmLook
 extends RefCounted
 ## V1: a 1950s colour-film grade (generated 3D LUT, original) plus a light vignette and film grain.
 ## The LUT: slight S-curve, lifted blacks, warm highlights, cool-teal shadows, greens pulled toward olive,
-## reds kept rich (two-tone paint, awnings, neon), overall saturation a touch lower than digital.
+## reds kept rich (two-tone paint, awnings, neon). 2026-12-27 polish: saturation 0.96 (was 0.86) and a lower
+## black lift (0.02, was 0.035); together with the old 0.94 scene saturation they washed daylight to grey.
 
 static func lut() -> ImageTexture3D:
 	var N := 17
@@ -22,7 +23,7 @@ static func grade(c: Color) -> Color:
 	var l := c.r * 0.299 + c.g * 0.587 + c.b * 0.114
 	# S-curve on luminance, lifted toe
 	var lc := l * l * (3.0 - 2.0 * l)
-	lc = lerpf(l, lc, 0.35) * 0.95 + 0.035
+	lc = lerpf(l, lc, 0.35) * 0.97 + 0.02
 	var k := lc / maxf(l, 0.001)
 	var o := Color(c.r * k, c.g * k, c.b * k)
 	# split tone: teal shadows, warm highlights
@@ -37,7 +38,7 @@ static func grade(c: Color) -> Color:
 	o.r += gdom * 0.08
 	var lo := o.r * 0.299 + o.g * 0.587 + o.b * 0.114
 	var red := clampf(o.r - maxf(o.g, o.b), 0.0, 1.0)
-	var sat := 0.86 + red * 0.5
+	var sat := 0.96 + red * 0.3
 	o = Color(lerpf(lo, o.r, sat), lerpf(lo, o.g, sat), lerpf(lo, o.b, sat))
 	return Color(clampf(o.r, 0, 1), clampf(o.g, 0, 1), clampf(o.b, 0, 1))
 

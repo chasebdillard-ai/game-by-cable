@@ -15,6 +15,7 @@ var cam_attr: CameraAttributesPractical
 var sun: DirectionalLight3D
 var moon: DirectionalLight3D
 var sky_mat: PhysicalSkyMaterial
+var _stars: Texture2D
 var street: Street
 var tratt: Trattoria
 var player: Player
@@ -176,6 +177,29 @@ func shot_skip(p: Vector3) -> bool:
 	var a: PackedStringArray = String(_shot["cullat"]).split(",")
 	return Vector2(p.x, p.z).distance_to(Vector2(float(a[0]), float(a[1]))) > float(_shot.get("cull", "90"))
 
+## Loose things set down on the pavement: once the city's collision exists they are dropped onto (or lifted
+## out of) whatever is really under them, so none hovers over a curb edge, a drain or a sloped setts patch.
+const LOOSE_PROPS := ["cardboard_box_01", "wooden_crate_01", "wooden_crate_02", "trashbag", "metal_trash_can", "metal-garbage-can", "fire_hydrant", "barrel_03", "wooden_barrels_01", "wine_barrel_01", "metal_jerrycan", "old_tyre", "planter_box_01", "potted_plant_02", "newspaper-vending-box", "coin-parking-meter", "curbside-collection-mailbox", "fire-alarm-call-box"]
+var _loose: Array = []
+var _snap_frame := 0
+
+func _snap_loose() -> void:
+	var space := get_world_3d().direct_space_state
+	var moved := 0
+	for n in _loose:
+		if not is_instance_valid(n):
+			continue
+		var p: Vector3 = (n as Node3D).global_position
+		var q := PhysicsRayQueryParameters3D.create(p + Vector3(0, 0.6, 0), p + Vector3(0, -0.9, 0), 1)
+		var hit := space.intersect_ray(q)
+		if hit and not (hit["collider"] is CharacterBody3D) and not (hit["collider"] is VehicleBody3D):
+			var gy: float = (hit["position"] as Vector3).y
+			if absf(gy - p.y) > 0.01 and absf(gy - p.y) < 0.35:     # a stacked crate (+0.7) stays on its stack
+				(n as Node3D).global_position.y = gy
+				moved += 1
+	print("SNAP loose props %d, moved %d" % [_loose.size(), moved])
+	_loose.clear()
+
 func place_model(name: String, xf: Transform3D, _scale := 1.0) -> Node3D:
 	if shot_skip(xf.origin):
 		return null
@@ -188,6 +212,8 @@ func place_model(name: String, xf: Transform3D, _scale := 1.0) -> Node3D:
 	var n: Node3D = ps.instantiate()
 	n.transform = xf
 	add_child(n)
+	if LOOSE_PROPS.has(name):
+		_loose.append(n)
 	Mats.fix_tangents(n)
 	for mi in n.find_children("*", "MeshInstance3D", true, false):
 		(mi as MeshInstance3D).gi_mode = GeometryInstance3D.GI_MODE_STATIC
@@ -199,13 +225,17 @@ func _environment() -> void:
 	env = Environment.new()
 	sky_mat = PhysicalSkyMaterial.new()
 	sky_mat.rayleigh_coefficient = 2.2
-	sky_mat.mie_coefficient = 0.008
+	sky_mat.mie_coefficient = 0.006
 	sky_mat.mie_eccentricity = 0.82
-	sky_mat.turbidity = 9.0
+	sky_mat.turbidity = 6.5
 	sky_mat.sun_disk_scale = 1.2
 	sky_mat.ground_color = Color(0.12, 0.11, 0.1)
 	sky_mat.energy_multiplier = 1.0
-	sky_mat.night_sky = load("res://assets/hdri/kloppenheim_02_puresky_2k.hdr")
+	# The star HDRI is added by PhysicalSkyMaterial at a fixed 0.04 whatever the sun does, so by day its
+	# brightest stars showed as white specks in a blue sky (trailer city shots). _update_sky() only
+	# attaches it once the sun is down.
+	_stars = load("res://assets/hdri/kloppenheim_02_puresky_2k.hdr")
+	sky_mat.night_sky = null
 	var sky := Sky.new()
 	sky.sky_material = sky_mat
 	sky.radiance_size = Sky.RADIANCE_SIZE_256
@@ -259,7 +289,7 @@ func _environment() -> void:
 	env.sdfgi_energy = 1.0
 	env.adjustment_enabled = true
 	env.adjustment_saturation = 1.0
-	env.adjustment_contrast = 1.03
+	env.adjustment_contrast = 1.06
 	# V1: 1950s colour-film grade (generated LUT) + vignette/grain overlay
 	env.adjustment_color_correction = FilmLook.lut()
 	if Settings.preset >= 1:
@@ -313,7 +343,7 @@ func _update_sky(dt: float) -> void:
 	sun.look_at_from_position(Vector3.ZERO, -dir, Vector3.UP if absf(dir.y) < 0.99 else Vector3.FORWARD)
 	var day := smoothstep(-0.06, 0.12, el)
 	var warm := smoothstep(0.0, 0.45, el)
-	sun.light_color = Color(1.0, 0.52, 0.28).lerp(Color(1.0, 0.95, 0.88), warm).lerp(Color(0.8, 0.84, 0.9), cloud * 0.6)
+	sun.light_color = Color(1.0, 0.52, 0.28).lerp(Color(1.0, 0.93, 0.83), warm).lerp(Color(0.8, 0.84, 0.9), cloud * 0.6)
 	sun.light_energy = 2.4 * day * (1.0 - cloud * 0.72) * (1.0 - fog * 0.3)
 	sun.shadow_opacity = 1.0 - cloud * 0.55
 	sun.visible = day > 0.001
@@ -322,20 +352,24 @@ func _update_sky(dt: float) -> void:
 	moon.light_energy = 0.045 * (1.0 - day) * (1.0 - cloud * 0.8)
 	moon.visible = day < 0.999
 	sky_mat.energy_multiplier = lerpf(0.06, 1.0, day) * (1.0 - cloud * 0.35)
+	var want_stars: Texture2D = _stars if day < 0.25 else null
+	if sky_mat.night_sky != want_stars:
+		sky_mat.night_sky = want_stars
 	env.ambient_light_energy = lerpf(0.35, 1.0, day) * (1.0 + cloud * 0.15)
 	cam_attr.auto_exposure_max_sensitivity = lerpf(380.0, 1100.0, day)
 	# clouds: a hazier, greyer sky (the physical sky has no cloud layer; turbidity + grey rayleigh read as overcast)
-	sky_mat.turbidity = lerpf(9.0, 30.0, maxf(cloud, rain))
-	sky_mat.mie_coefficient = lerpf(0.008, 0.05, cloud)
-	sky_mat.rayleigh_color = Color(0.3, 0.405, 0.6).lerp(Color(0.52, 0.54, 0.57), maxf(cloud * 0.85, rain))
+	sky_mat.turbidity = lerpf(6.5, 30.0, maxf(cloud, rain))
+	sky_mat.mie_coefficient = lerpf(0.006, 0.05, cloud)
+	sky_mat.rayleigh_color = Color(0.27, 0.4, 0.64).lerp(Color(0.52, 0.54, 0.57), maxf(cloud * 0.85, rain))
 	sky_mat.sun_disk_scale = lerpf(1.2, 0.0, cloud)
 	env.background_energy_multiplier = lerpf(1.0, 0.7, maxf(rain, cloud * 0.6))
-	env.adjustment_saturation = 0.94 - cloud * 0.12 - fog * 0.1
+	# clear daylight reads in colour (was 0.94 on top of a desaturating LUT: grey stucco, grey cars)
+	env.adjustment_saturation = 1.04 - cloud * 0.14 - fog * 0.1
 	env.fog_light_color = Color(0.55, 0.6, 0.7).lerp(Color(0.85, 0.62, 0.45), (1.0 - warm) * day).lerp(Color(0.62, 0.64, 0.66), fog * day).lerp(Color(0.05, 0.06, 0.09), 1.0 - day)
 	# Rain/storm keep the street readable to the far end of the block (~120 m); only the "fog" weather
 	# state really closes in. (Before: rain alone gave exp fog 0.016 + volumetric 0.035, a white wall at 40 m.)
 	env.fog_density = 0.0012 + rain * 0.0022 + (1.0 - day) * 0.001 + fog * 0.018
-	env.fog_sky_affect = 0.2 + fog * 0.6
+	env.fog_sky_affect = 0.12 + fog * 0.68
 	env.volumetric_fog_density = 0.003 + rain * 0.005 + (1.0 - day) * 0.006 + fog * 0.03
 	# street lamps, lit windows, shop interiors
 	var night := 1.0 - smoothstep(-0.02, 0.16, el)
@@ -514,6 +548,10 @@ func _people() -> void:
 # -------------------------------------------------------------------------- per frame
 func _process(dt: float) -> void:
 	_time += dt
+	if _snap_frame < 3:
+		_snap_frame += 1
+		if _snap_frame == 3:
+			_snap_loose()
 	var gh := 0.0
 	if time_flow and not get_tree().paused:
 		gh = dt * 24.0 / (DAY_MINUTES * 60.0)
