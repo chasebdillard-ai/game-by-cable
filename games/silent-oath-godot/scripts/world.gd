@@ -996,7 +996,7 @@ const SHOTS := {
 ## City expansion screenshots: [camera, look-at, player position, fov]; render with the tod in the comment
 ## (sun behind the camera). CI: label:g6_<name>:<tod>:0:30
 const CITY_SHOTS := {
-	"g6_corso": [Vector3(30.0, 4.0, -237.0), Vector3(240.0, 7.0, -245.0), Vector3(36.0, 0.0, -229.0), 64.0],         # tod 15.5 (below the trolley wires, clear of the kerb trees on the shaded south side)
+	"g6_corso": [Vector3(30.0, 4.0, -237.0), Vector3(240.0, 7.0, -245.0), Vector3(36.0, 0.0, -229.0), 64.0],         # tod 12.5 (high sun: the street and the north side lit; at 15.5 the south blocks shaded the whole street)
 	"g6_duomo": [Vector3(-196.0, 2.6, 3.5), Vector3(-214.0, 20.0, -45.0), Vector3(-200.0, 0.0, 6.0), 70.0],          # tod 12.5
 	"g6_monte": [Vector3(-812.0, 24.0, 60.0), Vector3(-300.0, 8.0, -120.0), Vector3(-818.0, 0.0, 56.0), 58.0],       # tod 13.0 (y = hill + 24, over the slope to the city; 15.0 read dusky)
 	"g6_docks": [Vector3(320.0, 6.0, 100.0), Vector3(420.0, 2.0, -10.0), Vector3(316.0, 0.15, 97.0), 66.0],          # tod 14.5
