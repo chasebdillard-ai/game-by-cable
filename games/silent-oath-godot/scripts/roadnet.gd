@@ -133,14 +133,14 @@ func _build_signal(id: String) -> void:
 		var r: Vector3 = l["right"]
 		var p := c - d * h + r * (h + 0.3)
 		if id.begins_with("X"):
-			# new city (city_plan.gd): the post stands on the approach's own sidewalk, 1 m in from its kerb and
+			# new city (city_plan.gd): the post stands on the approach's own sidewalk, 1.8 m in from its kerb and
 			# behind the crossing street's sidewalk, instead of on the corner where cars cutting a right turn
 			# climbed onto it (Stadium District drivetest, 2026-12-27)
 			var cross := 0.0
 			for e in CityLayout.EDGES:
 				if (e[0] == id or e[1] == id) and absf((CityLayout.NODES[e[1] if e[0] == id else e[0]] - c).normalized().dot(d)) < 0.5:
 					cross = maxf(cross, float(e[2]))
-			p = c - d * (cross + 3.5 + 2.0) + r * (float(l["half"]) + 1.0)
+			p = c - d * (cross + 3.5 + 2.0) + r * (float(l["half"]) + 1.8)
 		var tl := TrafficLight3D.new()
 		tl.axis = int(l["axis"])
 		add_child(tl)

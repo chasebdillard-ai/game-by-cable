@@ -391,7 +391,8 @@ func _update_sky(dt: float) -> void:
 	env.background_energy_multiplier = lerpf(1.0, 0.7, maxf(rain, cloud * 0.6))
 	# clear daylight reads in colour (was 0.94 on top of a desaturating LUT: grey stucco, grey cars)
 	env.adjustment_saturation = 1.04 - cloud * 0.14 - fog * 0.1
-	env.fog_light_color = Color(0.55, 0.6, 0.7).lerp(Color(0.85, 0.62, 0.45), (1.0 - warm) * day).lerp(Color(0.62, 0.64, 0.66), fog * day).lerp(Color(0.05, 0.06, 0.09), 1.0 - day)
+	# daylight haze is bright (0.55/0.6/0.7 turned every far view slate grey-blue, like dusk)
+	env.fog_light_color = Color(0.74, 0.8, 0.9).lerp(Color(0.85, 0.62, 0.45), (1.0 - warm) * day).lerp(Color(0.62, 0.64, 0.66), fog * day).lerp(Color(0.05, 0.06, 0.09), 1.0 - day)
 	# Rain/storm keep the street readable to the far end of the block (~120 m); only the "fog" weather
 	# state really closes in. (Before: rain alone gave exp fog 0.016 + volumetric 0.035, a white wall at 40 m.)
 	env.fog_density = (0.0012 + rain * 0.0022 + (1.0 - day) * 0.001 + fog * 0.018) * shot_fog_scale
@@ -953,7 +954,7 @@ const SHOTS := {
 ## City expansion screenshots: [camera, look-at, player position, fov]; render with the tod in the comment
 ## (sun behind the camera). CI: label:g6_<name>:<tod>:0:30
 const CITY_SHOTS := {
-	"g6_corso": [Vector3(30.0, 4.0, -234.0), Vector3(240.0, 8.0, -241.0), Vector3(36.0, 0.0, -229.0), 64.0],         # tod 15.5 (below the trolley wires)
+	"g6_corso": [Vector3(30.0, 4.0, -237.0), Vector3(240.0, 7.0, -245.0), Vector3(36.0, 0.0, -229.0), 64.0],         # tod 15.5 (below the trolley wires, clear of the kerb trees on the shaded south side)
 	"g6_duomo": [Vector3(-196.0, 2.6, 3.5), Vector3(-214.0, 20.0, -45.0), Vector3(-200.0, 0.0, 6.0), 70.0],          # tod 12.5
 	"g6_monte": [Vector3(-812.0, 24.0, 60.0), Vector3(-300.0, 8.0, -120.0), Vector3(-818.0, 0.0, 56.0), 58.0],       # tod 13.0 (y = hill + 24, over the slope to the city; 15.0 read dusky)
 	"g6_docks": [Vector3(320.0, 6.0, 100.0), Vector3(420.0, 2.0, -10.0), Vector3(316.0, 0.15, 97.0), 66.0],          # tod 14.5
