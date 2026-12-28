@@ -224,6 +224,11 @@ Import caps: the committed `.import` files hold `process/size_limit=2048` (deskt
 - Known left on cars: luxury coupe and roadster windows stay painted (no glass signal in their bakes); the
   tailfin's seats take the paint colour (pink/cream are indistinguishable in its bake); generated meshes stay
   soft-edged (geometry, not texture).
+- Paint clear coat 0.7 / specular 0.5 (at 1.0 a red car in a shaded street mirrored the blue sky and read navy).
+- CI check (runs 52213981167 / 52216494709 / 52216725944): t_carclose clean two-tone, no teal patch or smears;
+  t_cars clean; t_ring jab/cross with guards up, smaller brims; t_guns no pile-up / red flash; t_race shadow side
+  only partly lifted (L 37->57 at 2.2 s, ~42 at 4.8 s - still dark); t_pursuit2 re-render after the clear-coat
+  change hung on CI, unverified.
 - **Boxing**: `Person.punch()` = jab / cross combinations; the UAL `Melee_Hook` (retargeted as `PunchHook`) is an
   overhead weapon swing and is no longer used. Fedora brim ~5 cm (outer radius 0.162, was 0.184).
 - **Shaded streets** (`world.gd _update_sky`): by day ambient 1.32, SDFGI energy 1.45, SSIL 1.15; SSAO 1.35 / power
