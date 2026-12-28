@@ -11,6 +11,7 @@ var vis_end := 0.0          # visibility_range_end for committed meshes (0 = alw
 var vis_begin := 0.0
 var cast_shadows := true
 var _s := {}                # key -> _Surf
+static var verts_total := 0     # vertices committed by every FastBatch (stats)
 
 ## One surface being filled. Packed arrays live as members of an object: a packed array taken out of a
 ## Dictionary is a copy-on-write copy, so appending to it never reached the batch (empty city meshes).
@@ -114,6 +115,7 @@ func commit(parent: Node3D, name_prefix := "batch", shadows := true) -> Array:
 		var sf: _Surf = _s[key]
 		if sf.v.is_empty():
 			continue
+		verts_total += sf.v.size()
 		var arr := []
 		arr.resize(Mesh.ARRAY_MAX)
 		arr[Mesh.ARRAY_VERTEX] = sf.v
