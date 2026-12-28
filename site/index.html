@@ -503,6 +503,7 @@
 
   /* Gallery */
   .gallery{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+  .gallery.gallery-3{grid-template-columns:repeat(3,1fr)}
   .shot{
     position:relative;
     border-radius:8px;
@@ -747,7 +748,7 @@
     .band{padding:62px 0;scroll-margin-top:96px}
     .sec-head h2{font-size:30px}
     .story-quote blockquote{font-size:22px}
-    .cast-grid,.district-grid,.gallery,.pillars{grid-template-columns:1fr}
+    .cast-grid,.district-grid,.gallery,.gallery.gallery-3,.pillars{grid-template-columns:1fr}
     .ribbon-sep{display:none}
     .ribbon-inner{gap:16px 26px}
     .notice-box{padding:22px}
@@ -769,6 +770,7 @@
       <a href="#story">Story</a>
       <a class="hide-sm" href="#world">Porto Vero</a>
       <a class="hide-sm" href="#features">Features</a>
+      <a href="#gallery">Gallery</a>
       <a href="#partners">Partners</a>
       <a class="ext" href="https://watch.cable-tv.workers.dev">Watch Cable</a>
     </nav>
@@ -986,6 +988,57 @@
 
   <!-- 03 · First Look Stills -->
   
+
+  <!-- 03 · First Look Stills -->
+  <section class="band" id="gallery" aria-label="Silent Oath screenshots">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <span class="sec-kicker">03 · First Look</span>
+          <h2>Screenshots</h2>
+        </div>
+        <span class="sec-meta">In Development · Not Final Product · Click to Enlarge</span>
+      </div>
+      <div class="gallery gallery-3">
+        <button class="shot" type="button" data-src="/assets/shots/01-police-pursuit.webp" data-cap="Police Pursuit · Via Lucella">
+          <img src="/assets/shots/01-police-pursuit.webp" alt="A police cruiser chases a black 1950s sedan past Trattoria Da Marco on a wet night street" loading="lazy" width="1600" height="902">
+          <span class="cap"><span>Police Pursuit · Via Lucella</span><em>View</em></span>
+        </button>
+        <button class="shot" type="button" data-src="/assets/shots/02-pier-9-arrival.webp" data-cap="Pier 9 Arrival · Story Cutscene">
+          <img src="/assets/shots/02-pier-9-arrival.webp" alt="Renzo arrives at Pier 9 in a cream sweater, a dock officer behind him and the harbour town beyond" loading="lazy" width="1600" height="897">
+          <span class="cap"><span>Pier 9 Arrival · Story Cutscene</span><em>View</em></span>
+        </button>
+        <button class="shot" type="button" data-src="/assets/shots/03-pier-11-marina.webp" data-cap="Pier 11 Marina · Harbour Shootout">
+          <img src="/assets/shots/03-pier-11-marina.webp" alt="A gunfight on the Pier 11 docks with a tugboat and a police car in the foreground" loading="lazy" width="1600" height="891">
+          <span class="cap"><span>Pier 11 Marina · Harbour Shootout</span><em>View</em></span>
+        </button>
+        <button class="shot" type="button" data-src="/assets/shots/04-via-lucella-night.webp" data-cap="Little Calabria · Via Lucella">
+          <img src="/assets/shots/04-via-lucella-night.webp" alt="Two men in suits and fedoras walk past Trattoria Da Marco under its red-and-white awning at night" loading="lazy" width="1600" height="894">
+          <span class="cap"><span>Little Calabria · Via Lucella</span><em>View</em></span>
+        </button>
+        <button class="shot" type="button" data-src="/assets/shots/05-trattoria-table.webp" data-cap="Trattoria Da Marco · The Family Table">
+          <img src="/assets/shots/05-trattoria-table.webp" alt="Men in suits and hats around a checked table inside the trattoria, the brick oven glowing behind" loading="lazy" width="1600" height="897">
+          <span class="cap"><span>Trattoria Da Marco · The Family Table</span><em>View</em></span>
+        </button>
+        <button class="shot" type="button" data-src="/assets/shots/06-street-war.webp" data-cap="Street War · Behind the Sedan">
+          <img src="/assets/shots/06-street-war.webp" alt="Two gunmen fire from behind a parked 1930s sedan in a brick alley at night" loading="lazy" width="1600" height="894">
+          <span class="cap"><span>Street War · Behind the Sedan</span><em>View</em></span>
+        </button>
+        <button class="shot" type="button" data-src="/assets/shots/07-tommy-gun.webp" data-cap="Tommy Gun · Little Calabria">
+          <img src="/assets/shots/07-tommy-gun.webp" alt="A gangster fires a drum-fed submachine gun from behind a car, muzzle flash lighting the street" loading="lazy" width="1600" height="894">
+          <span class="cap"><span>Tommy Gun · Little Calabria</span><em>View</em></span>
+        </button>
+        <button class="shot" type="button" data-src="/assets/shots/08-drive-by.webp" data-cap="Behind the Wheel · Night Drive">
+          <img src="/assets/shots/08-drive-by.webp" alt="First-person view from a 1950s car&#x27;s driver seat as a gunfight lights up the street ahead" loading="lazy" width="1600" height="882">
+          <span class="cap"><span>Behind the Wheel · Night Drive</span><em>View</em></span>
+        </button>
+        <button class="shot" type="button" data-src="/assets/shots/09-trattoria-ambush.webp" data-cap="Ambush at the Trattoria">
+          <img src="/assets/shots/09-trattoria-ambush.webp" alt="Gunfire across the cobbles outside Trattoria Da Marco as a black sedan takes cover behind crates" loading="lazy" width="1600" height="897">
+          <span class="cap"><span>Ambush at the Trattoria</span><em>View</em></span>
+        </button>
+      </div>
+    </div>
+  </section>
 
   <!-- 04 · Official Development Partners -->
   <section class="band alt" id="partners" aria-label="Development partners">
