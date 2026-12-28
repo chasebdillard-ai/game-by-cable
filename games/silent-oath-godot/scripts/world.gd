@@ -946,7 +946,7 @@ const SHOTS := {
 ## City expansion screenshots: [camera, look-at, player position, fov]; render with the tod in the comment
 ## (sun behind the camera). CI: label:g6_<name>:<tod>:0:30
 const CITY_SHOTS := {
-	"g6_corso": [Vector3(30.0, 4.0, -232.0), Vector3(240.0, 8.0, -240.0), Vector3(36.0, 0.0, -229.0), 64.0],         # tod 15.5 (below the trolley wires)
+	"g6_corso": [Vector3(30.0, 4.0, -234.0), Vector3(240.0, 8.0, -241.0), Vector3(36.0, 0.0, -229.0), 64.0],         # tod 15.5 (below the trolley wires)
 	"g6_duomo": [Vector3(-196.0, 2.6, 3.5), Vector3(-214.0, 20.0, -45.0), Vector3(-200.0, 0.0, 6.0), 70.0],          # tod 12.5
 	"g6_monte": [Vector3(-812.0, 24.0, 60.0), Vector3(-300.0, 8.0, -120.0), Vector3(-818.0, 0.0, 56.0), 58.0],       # tod 15.0 (y = hill + 24, over the slope to the city)
 	"g6_docks": [Vector3(320.0, 6.0, 100.0), Vector3(420.0, 2.0, -10.0), Vector3(316.0, 0.15, 97.0), 66.0],          # tod 14.5
@@ -1743,6 +1743,17 @@ func _drivetest() -> void:
 		var seg := Vector2((route[i] as Vector3).x, (route[i] as Vector3).z).distance_to(Vector2((route[i + 1] as Vector3).x, (route[i + 1] as Vector3).z))
 		if dn < seg and dn < di + 2.0:
 			i += 1
+	# a corner taken early or wide: the car is already on the next stretch (past route[i] along it and within
+	# 12 m of its line), so route[i] is behind it - do not count it as stuck there, aim down the next stretch
+	if i < route.size() - 1:
+		var r0 := Vector2((route[i] as Vector3).x, (route[i] as Vector3).z)
+		var r1 := Vector2((route[i + 1] as Vector3).x, (route[i + 1] as Vector3).z)
+		var sv := r1 - r0
+		if sv.length() > 1.0:
+			var rel := Vector2(cp.x, cp.z) - r0
+			var along := rel.dot(sv.normalized())
+			if along > 2.0 and along < sv.length() and absf(rel.cross(sv.normalized())) < 12.0:
+				i += 1
 	var legs: Array = _dt["legs"]
 	while int(_dt["leg"]) < legs.size() and i > int(legs[int(_dt["leg"])]):
 		var ln := int(_dt["leg"])
@@ -1757,7 +1768,7 @@ func _drivetest() -> void:
 	_dt["i"] = i
 	if i >= route.size() - 1:
 		var avg := float(_dt["summs"]) / maxf(float(_dt["n"]), 1.0)
-		print("DRIVE done: %d legs, %.0f m driven in %.0f s game time, %d teleports, frame avg %.1f ms max %.1f ms, wall %d s, car health ok, cells %d" % [(_dt["reached"] as Array).size(), _dt["dist"], _dt["t"], _dt["teleports"], avg, _dt["maxms"], (Time.get_ticks_msec() - int(_dt["t0"])) / 1000, city.cells.size()])
+		print("DRIVE done: %d legs, %.0f m driven in %.0f s game time, %d teleports, %d traffic clears, frame avg %.1f ms max %.1f ms, wall %d s, car health ok, cells %d" % [(_dt["reached"] as Array).size(), _dt["dist"], _dt["t"], _dt["teleports"], int(_dt.get("clears", 0)), avg, _dt["maxms"], (Time.get_ticks_msec() - int(_dt["t0"])) / 1000, city.cells.size()])
 		print("DRIVETEST %s" % ("PASS" if int(_dt["teleports"]) <= 3 else "FAILED (%d teleports)" % _dt["teleports"]))
 		get_tree().quit()
 		return
@@ -1812,6 +1823,16 @@ func _drivetest() -> void:
 		_dt["since"] = 0.0
 	else:
 		_dt["since"] = float(_dt["since"]) + dt
+	# traffic deadlock: the bot and a traffic car each wait for the other (traffic yields to physics cars, the bot
+	# has no overtaking). After 12 s without progress with a traffic car within 9 m, that traffic car is moved
+	# to a lane out of the way (counted as a traffic clear, not a teleport)
+	if float(_dt["since"]) > 12.0 and not bool(_dt.get("cleared", false)) and traffic:
+		var nclr := _dt_clear_traffic(cp, 9.0)
+		_dt["cleared"] = true
+		if nclr > 0:
+			_dt["clears"] = int(_dt.get("clears", 0)) + nclr
+			_dt["since"] = 0.0
+			print("DRIVE traffic clear at %s: moved %d traffic car(s)" % [cp, nclr])
 	if float(_dt["since"]) > 25.0 or cp.y < -3.0:
 		var nxt: Vector3 = route[mini(i + 1, route.size() - 1)]
 		var a: Vector3 = route[i]
@@ -1851,6 +1872,7 @@ func _drivetest() -> void:
 		c.global_transform = Transform3D(Basis.looking_at(-dir.normalized() if dir.length() > 0.1 else Vector3.FORWARD, Vector3.UP), a + Vector3(0, 0.6, 0))
 		c.linear_velocity = Vector3.ZERO
 		c.angular_velocity = Vector3.ZERO
+		_dt_clear_traffic(a, 8.0)      # never land on (or inside) a traffic car
 		_dt["teleports"] = int(_dt["teleports"]) + 1
 		_dt["i"] = mini(i + 1, route.size() - 1)
 		_dt["best"] = INF
@@ -1859,3 +1881,20 @@ func _drivetest() -> void:
 		_dt["pi"] = i
 		_dt["best"] = INF
 		_dt["since"] = 0.0
+		_dt["cleared"] = false
+
+## drivetest: move traffic cars within `r` m of `p` to a lane 60-220 m from the player; returns how many moved
+func _dt_clear_traffic(p: Vector3, r: float) -> int:
+	var n := 0
+	for tcv in traffic.cars:
+		var tc := tcv as TrafficCar
+		if not is_instance_valid(tc) or Vector2(tc.global_position.x, tc.global_position.z).distance_to(Vector2(p.x, p.z)) > r:
+			continue
+		for tries in 6:
+			var spot := traffic.pick_spot(60.0, 220.0)
+			if spot.is_empty():
+				continue
+			tc.place(spot[0], spot[1])
+			n += 1
+			break
+	return n
