@@ -1742,7 +1742,7 @@ func _m_silkSheets() -> Array:
 	var pts: Array = course["path"]
 	var dy: float = course["y"]
 	var stops := []
-	for n in [["Western Union", Vector3(150, 0.15, -30)], ["Cinema Odeon", Vector3(150, 0.15, 40)], ["Hotel Esperia", Vector3(160, 0.15, 30)]]:
+	for n in [["Porto Wire & Telegraph", Vector3(150, 0.15, -30)], ["Cinema Odeon", Vector3(150, 0.15, 40)], ["Hotel Esperia", Vector3(160, 0.15, 30)]]:
 		stops.append(P(n[0], n[1]))
 	return [
 		{"t": "hour", "h": 16.5},

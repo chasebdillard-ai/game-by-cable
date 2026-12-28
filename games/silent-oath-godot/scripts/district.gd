@@ -8,9 +8,9 @@ extends Street
 
 
 
-const GARMENT_NAMES := ["Mulberry Court Lofts", "Bellini Textiles", "Porto Vero Garment Co.", "Sorelle Marino Dresses", "Union Hall Local 54", "Buttons & Trims", "Gallo Shirt Works", "Singer Sewing Machines", "Wool Exchange", "Moda Ferraro", "Cutting Room", "Pressing & Cleaning", "Hat Blocks · Caputo", "Thread & Needle", "Fur Storage", "Coats · Wholesale Only", "Diner 24 Hrs"]
+const GARMENT_NAMES := ["Mulberry Court Lofts", "Bellini Textiles", "Porto Vero Garment Co.", "Sorelle Marino Dresses", "Union Hall Local 54", "Buttons & Trims", "Gallo Shirt Works", "Sartori Sewing Machines", "Wool Exchange", "Moda Ferraro", "Cutting Room", "Pressing & Cleaning", "Hat Blocks · Caputo", "Thread & Needle", "Fur Storage", "Coats · Wholesale Only", "Diner 24 Hrs"]
 const PIER_NAMES := ["Russo Auto Wrecking", "Pier Row Fish Market", "Harbor Bar", "Ship Chandler", "Porto Vero Ice Co.", "Seamen's Hall", "Customs Broker", "Rope & Canvas", "Bait & Tackle", "Stevedores Union", "Coffee · Open Early", "Marine Engines", "Cold Storage"]
-const PORTO_NAMES := ["Valli Motors", "Club Corallo", "Halo Gasoline", "9th Precinct", "The Alabaster Room", "Hotel Esperia", "Western Union", "Pharmacy", "Barber", "Silver Star Diner", "Cigars", "Delicatessen", "Bank of Porto Vero", "Cinema Odeon", "Hardware"]
+const PORTO_NAMES := ["Valli Motors", "Club Corallo", "Halo Gasoline", "9th Precinct", "The Alabaster Room", "Hotel Esperia", "Porto Wire & Telegraph", "Pharmacy", "Barber", "Silver Star Diner", "Cigars", "Delicatessen", "Bank of Porto Vero", "Cinema Odeon", "Hardware"]
 
 var walk_extra: Array = []      # pedestrian lanes added by the districts
 var park_extra: Array = []      # parking spots [pos, yaw]

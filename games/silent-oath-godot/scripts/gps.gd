@@ -60,7 +60,7 @@ const KINDS := {
 	"rail": ["Rail yard / works", Color(0.38, 0.34, 0.3)],
 }
 const CLUBS := ["Club Corallo", "The Alabaster Room", "Harbor Bar", "Caffè Napoli"]
-const LANDMARKS := ["Torre Bianca", "Piazza Santa Lucella", "Bank of Porto Vero", "Cinema Odeon", "Hotel Esperia", "Union Hall Local 54", "Western Union", "Pier 9", "Pier 8"]
+const LANDMARKS := ["Torre Bianca", "Piazza Santa Lucella", "Bank of Porto Vero", "Cinema Odeon", "Hotel Esperia", "Union Hall Local 54", "Porto Wire & Telegraph", "Pier 9", "Pier 8"]
 
 func setup(w: Node) -> void:
 	world = w
