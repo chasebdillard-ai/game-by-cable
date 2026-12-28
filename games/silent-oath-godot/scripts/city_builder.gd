@@ -329,9 +329,10 @@ func _roads_and_walks() -> void:
 					var c1 := b - dir * (_clear_for(e[1], e) + 2.0)
 					if (c1 - c0).dot(dir) > 4.0:
 						var mc := (c0 + c1) * 0.5
-						var ms := Vector3(absf((c1 - c0).x) + absf(right.x) * 2.0, 0.3, absf((c1 - c0).z) + absf(right.z) * 2.0)
-						_bat(mc).box("median", median, Transform3D.IDENTITY, mc + Vector3(0, 0.15, 0), ms, 1.0, ["ny"])
-						_cbox(mc + Vector3(0, 0.15, 0), ms)
+						# a low kerbed median (0.18 m, like the sidewalk curbs) that a car can bump over
+						var ms := Vector3(absf((c1 - c0).x) + absf(right.x) * 2.0, 0.18, absf((c1 - c0).z) + absf(right.z) * 2.0)
+						_bat(mc).box("median", median, Transform3D.IDENTITY, mc + Vector3(0, 0.09, 0), ms, 1.0, ["ny"])
+						_cbox(mc + Vector3(0, 0.09, 0), ms)
 				else:
 					var s := _clear_for(e[0], e) + 3.0
 					while s < L - _clear_for(e[1], e) - 3.0:

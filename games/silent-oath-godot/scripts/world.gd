@@ -1759,7 +1759,9 @@ func _drivetest() -> void:
 		sd.y = 0
 		if sd.length() > 0.5:
 			sd = sd.normalized()
-			goal += Vector3(-sd.z, 0, sd.x) * 2.8
+			var ge: int = gps.snap(goal)[1]
+			var half: float = float(gps.edges[ge][3]) if ge >= 0 and (gps.edges[ge] as Array).size() > 3 else 5.0
+			goal += Vector3(-sd.z, 0, sd.x) * clampf(half * 0.5, 1.6, 5.5)
 	c.ai_goal = goal
 	# stuck watchdog: no progress toward route[i] for 25 s -> teleport onto the next point (counted)
 	var d := Vector2(cp.x, cp.z).distance_to(Vector2((route[i] as Vector3).x, (route[i] as Vector3).z))
