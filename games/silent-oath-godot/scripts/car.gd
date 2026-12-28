@@ -1,5 +1,6 @@
 class_name Car
 extends VehicleBody3D
+const SkidMarks = preload("res://scripts/skids.gd")
 ## A 1954 sedan on real suspension (VehicleBody3D raycast wheels). Grab3D CC0 body, separate wheels.
 ## Speed-sensitive steering, weight transfer from the suspension, lights, a synthesized engine note.
 
@@ -47,7 +48,7 @@ func _ready() -> void:
 		var L := float(bb[1][2]) - float(bb[0][2])
 		var W := float(bb[1][0]) - float(bb[0][0])
 		var Hh := float(bb[1][1])
-		center_of_mass = Vector3(0, minf(0.55, Hh * 0.33), 0.05)
+		center_of_mass = Vector3(0, minf(0.48, Hh * 0.28), 0.05)
 		var boxes := [[Vector3(0, Hh * 0.3 + 0.12, 0), Vector3(W * 0.92, Hh * 0.5, L * 0.96)], [Vector3(0, Hh * 0.72, -L * 0.04), Vector3(W * 0.8, Hh * 0.42, L * 0.5)]]
 		if layout == "bike":
 			boxes = [[Vector3(0, 0.55, 0), Vector3(0.6, 0.8, L * 0.92)]]
@@ -59,8 +60,17 @@ func _ready() -> void:
 			cs.position = bx_[0]
 			add_child(cs)
 	else:
-		# collision: lower body + cabin
-		for b in [[Vector3(0, 0.78, 0.03), Vector3(1.95, 0.75, 5.4)], [Vector3(0, 1.3, -0.4), Vector3(1.6, 0.45, 2.3)]]:
+		# collision: lower body + cabin (sized from the model's bounds when cars.json has them: trucks, limousine)
+		var cb := [[Vector3(0, 0.78, 0.03), Vector3(1.95, 0.75, 5.4)], [Vector3(0, 1.3, -0.4), Vector3(1.6, 0.45, 2.3)]]
+		if meta.has("bounds"):
+			var bb2: Array = meta["bounds"]
+			var L2 := float(bb2[1][2]) - float(bb2[0][2])
+			var W2 := float(bb2[1][0]) - float(bb2[0][0])
+			var H2 := float(bb2[1][1])
+			var zc := (float(bb2[1][2]) + float(bb2[0][2])) * 0.5
+			center_of_mass = Vector3(0, minf(0.6, H2 * 0.3), zc)
+			cb = [[Vector3(0, H2 * 0.3 + 0.14, zc), Vector3(W2 * 0.94, H2 * 0.42, L2 * 0.97)], [Vector3(0, H2 * 0.7, zc - L2 * 0.04), Vector3(W2 * 0.9, H2 * 0.5, L2 * 0.62)]]
+		for b in cb:
 			var cs := CollisionShape3D.new()
 			var bx := BoxShape3D.new()
 			bx.size = b[1]
@@ -82,20 +92,26 @@ func _ready() -> void:
 			phys.append([w.substr(0, 1) + "r", p + Vector3(-off, 0, 0), r, null])
 		else:
 			phys.append([w, p, r, mi])
+	# 2026-12-27 polish: softer 1950s springs with real damping (body rolls, pitches under braking and settles
+	# instead of riding like a brick), and the wheel mount raised by the static sag so at rest each wheel sits
+	# exactly where the model draws it, centred in its arch (it used to sink ~8 cm into the fender).
+	var k_spring := 24.0 if layout == "car" else 36.0
+	var rest_len := 0.2 if layout == "car" else 0.14
+	var sag := 9.8 / (k_spring * float(phys.size()))
 	for ph in phys:
 		var w: String = ph[0]
 		var vw := VehicleWheel3D.new()
 		vw.name = "wheel_" + w
-		vw.position = (ph[1] as Vector3) + Vector3(0, 0.16, 0)
+		vw.position = (ph[1] as Vector3) + Vector3(0, rest_len - sag, 0)
 		vw.wheel_radius = float(ph[2])
-		vw.wheel_rest_length = 0.16
-		vw.suspension_travel = 0.18 if layout == "car" else 0.12
-		vw.suspension_stiffness = 32.0 if layout == "car" else 40.0
-		vw.suspension_max_force = 9000.0 * maxf(power, 0.25)
-		vw.damping_compression = 0.9
-		vw.damping_relaxation = 1.2
-		vw.wheel_friction_slip = 2.4
-		vw.wheel_roll_influence = 0.25 if layout == "car" else 0.05
+		vw.wheel_rest_length = rest_len
+		vw.suspension_travel = 0.24 if layout == "car" else 0.12
+		vw.suspension_stiffness = k_spring
+		vw.suspension_max_force = 12000.0 * maxf(power, 0.25)
+		vw.damping_compression = 0.42 if layout == "car" else 0.5
+		vw.damping_relaxation = 0.62 if layout == "car" else 0.7
+		vw.wheel_friction_slip = 3.1 if w.begins_with("f") else 2.9
+		vw.wheel_roll_influence = 0.12 if layout == "car" else 0.05
 		vw.use_as_steering = w.begins_with("f")
 		vw.use_as_traction = w.begins_with("r")
 		add_child(vw)
@@ -639,7 +655,9 @@ func _physics_process(dt: float) -> void:
 		st = 0.0
 	var max_steer := lerpf(0.6, 0.16, clampf(absf(fwd_speed) / 30.0, 0, 1))
 	steer_target = clampf(st, -1, 1) * max_steer
-	steering = move_toward(steering, steer_target, dt * 1.8)
+	# quicker turn-in, quicker self-centring (was a sluggish 1.8 rad/s both ways)
+	var st_rate := 2.6 if absf(steer_target) > absf(steering) else 3.6
+	steering = move_toward(steering, steer_target, dt * st_rate)
 	var torque := 3400.0 * power * (0.55 + 0.45 * health / 100.0)
 	if acc > 0.05:
 		engine_force = torque * acc * (1.0 - clampf(fwd_speed / top_speed, 0, 0.92))
@@ -660,9 +678,21 @@ func _physics_process(dt: float) -> void:
 	_rpm = lerpf(_rpm, 800.0 + absf(fwd_speed) * 140.0 + acc * 900.0, clampf(dt * 4.0, 0, 1))
 
 var _t := 0.0
+var _braking := false
 func _process(dt: float) -> void:
 	_fill_audio()
 	_t += dt
+	# brake lights and skid marks / tyre squeal when a wheel slides
+	var braking := brake > 3.0 and linear_velocity.length() > 1.0
+	if braking != _braking:
+		_braking = braking
+		for l in _tail:
+			(l as OmniLight3D).light_energy = 1.8 if braking else (0.6 if lights_on else 0.0)
+	if linear_velocity.length() > 4.0 and visible:
+		for vw in _vw:
+			var v: VehicleWheel3D = vw
+			if v.is_in_contact() and v.get_skidinfo() < 0.55:
+				SkidMarks.mark(self, v)
 	for f in _follow:
 		var a: VehicleWheel3D = _vw[int(f[2])]
 		var rest: Transform3D = f[1]

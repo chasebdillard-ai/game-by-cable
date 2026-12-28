@@ -52,6 +52,18 @@ static func stream(kind: String) -> AudioStreamWAV:
 				var t := float(i) / 22050.0
 				var f := 1318.5 if t < 0.12 else 1760.0
 				out[i] = sin(t * TAU * f) * exp(-fmod(t, 0.12) * 18.0) * 0.4
+		"skid":
+			# tyre squeal: a wavering ~1 kHz screech over rough noise
+			var n := int(22050 * 0.4)
+			out.resize(n)
+			var ph := 0.0
+			var lp := 0.0
+			for i in n:
+				var t := float(i) / 22050.0
+				ph += TAU * (980.0 + sin(t * TAU * 7.0) * 60.0 + rng.randf_range(-40.0, 40.0)) / 22050.0
+				lp = lerpf(lp, rng.randf_range(-1.0, 1.0), 0.3)
+				var env := minf(1.0, t * 25.0) * minf(1.0, (0.4 - t) * 8.0)
+				out[i] = (sin(ph) * 0.35 + lp * 0.25) * env
 		"blip":
 			var n := int(22050 * 0.35)
 			out.resize(n)
