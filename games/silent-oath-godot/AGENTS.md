@@ -239,6 +239,45 @@ Import caps: the committed `.import` files hold `process/size_limit=2048` (deskt
 - **t_guns** is staged: `hud_level` drives the HUD stars (a real `police.level` spawns cruisers that drive into
   frame), traffic within 90 m of Club Corallo is disabled, one frozen patrol car with siren lights up the street.
 
+## Polish pass 4 (2026-12-27 late night): bounce fill, car glass/chrome/interior boxes, mask compression
+
+- **Bounce fill** (`world.gd`, `fill`, a DirectionalLight3D "BounceFill"): shaded facades/streets were lit by the blue
+  sky alone and read navy/black (t_race shaded facade L~22-40, Corso south side ~8). With SDFGI on, the
+  environment ambient term is mostly replaced by SDFGI, so raising `ambient_light_energy` (polish 3) barely
+  moved them. The fill is shadowless, warm (1.0, 0.9, 0.78), from the anti-sun azimuth ~35 deg above the horizon,
+  energy 1.42 x day (scaled down by cloud/fog), specular 0.15, no volumetric fog. Sun-facing surfaces get N.L ~ 0
+  from it, so the sunlit side is unchanged and highlights stay unclipped (p99 ~200-217 in every check shot).
+  It has no shadows, so it would shine through walls: `_cam_indoors()` (camera inside the trattoria, any Venue
+  box or `hideout.inside`) fades it out. Shots take `--fill <x>` to scale it for A/B renders.
+- **Car mask overrides** (`tools/car_masks.py`, keys in `data/cars.json`, boxes as
+  `[|x|min, ymin, zmin, |x|max, ymax, zmax, nx, ny, nz, min dot]`, x mirrored):
+  `glass_boxes` now also used for the luxury coupe (side glass, windscreen, rear window) and roadster (wrap
+  windscreen, front + back faces); `glass_only_boxes: true` = glass only inside the boxes (stray glass on seat
+  tops / trim strips goes back to paint/bake); `chrome_boxes` = chrome whatever the bake says (tailfin front/rear
+  bumpers + grille, sedan grille); `keep_boxes` = keep the bake, never paint (tailfin cockpit: seats, door cards,
+  floor - the seats took the body colour). Tailfin windscreen box reaches the cowl (z 1.06). Check boxes with an
+  orthographic splat of the classes before rendering (sandbox `/workspace/work/so-polish4/ortho.py <model>`).
+- **Mask compression** (`tools/texture_limits.py`): masks stay 1024 and import as high-quality BPTC/ASTC. Plain
+  S3TC/ETC2 fits each 4x4 block to one colour line, so blocks where paint, chrome and bake meet came out
+  half-paint and the bake's cream/white showed as specks along seams (red sedan rear quarter, tailfin rear).
+  The shader also caps the mask mip at 1 (`car_paint.gdshader`).
+- **Shots CI watchdog**: 60 s after `SHOT_SAVED`/`SHOT_DONE` appears in the log and Godot is still running, the
+  workflow kills it (it used to hang on exit to the 100-min timeout); the WAV is dropped in that case.
+- CI check (runs 52222116733 A/B, 52224285339 fill 1.42, 52226469359 final 37cad14, city stills 52226471836; sandbox
+  sheets `/workspace/work/so-polish/compare_*_p4.jpg`, `compare_city_p4.jpg`): t_race mean 57->65 / 42->63, the
+  shaded facades read as brick instead of navy, foreground asphalt in shade still ~40-50; t_guns 40->64 / 49->76,
+  street and storefronts readable, Renzo's black suit seen from behind stays dark; Corso (g6_corso) south side
+  8->41 (camera also moved 3 m by the city pass), aerial 68->72; t_carclose / t_cars: coupe + roadster glass,
+  tailfin white seats + chrome bumpers, sedan seam specks mostly gone; t_pursuit2 (52222116733) renders and the
+  pursuit convertible reads red, not navy.
+- Still open on cars: in game the red sedan's front bumper and grille read red (car_preview shows them chrome -
+  probably the mirror chrome reflecting the body / bake through SSR or the paint mask's chrome box not reaching;
+  unverified), faint light dashes along the sedan's waist trim at distance, the tailfin rear reads very bright
+  (chrome box + sun), generated meshes stay soft-edged.
+- Merged main (59e1339 + polish 4, sandbox headless): mtest 22/22 + bonus firstFavor PASS, gpstest PASS, pt_hats /
+  pt_anims / pt_walls / pt_roll PASS, drivetest PASS with 3 teleports (limit 3: Freight Yards (310,85) collider
+  Cell_1_0/Col, Borgo Fiore (157,-368) nothing ahead, Causeway (893,15) parked car).
+
 ## Status
 
 - 2026-12-27 V1 visual pass + map/GPS (prerelease `godot-v1-2026-12-27`): Mint CC0 cars incl. scooter/motocarro/trolleybus with a paint shader and in-car view (V), Piazza Santa Lucella, palazzo facades, Drogheria Ferri, church steps, Torre Bianca, Googie Halo Gasoline, Silver Star Diner, streamline moderne block, Pensione Lucia interior (Renzo's room), run-down hideout apartment, Rocketbox 2k textures + clothing variants, closer camera, film grade, wet streets, chase cam, speedometer; full-screen map + GPS (above). Headless: mtest 22/22, gpstest PASS. Rim light on avatars is Forward+ only (Godot 4.8 Mobile fails to compile rim + normal map; found when trying the Mobile renderer).
