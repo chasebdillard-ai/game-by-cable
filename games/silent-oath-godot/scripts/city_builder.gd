@@ -141,6 +141,38 @@ func _cbox(c: Vector3, s: Vector3, rot_y := 0.0) -> void:
 	cs.transform = Transform3D(Basis(Vector3.UP, rot_y), c)
 	(_cell(_ck(c))["body"] as StaticBody3D).add_child(cs)
 
+## Sidewalk collision: a slab whose kerb face (toward `out`, the road side) and both ends slope over 0.4 m,
+## so a wheel or a bumper riding into the kerb climbs it instead of catching on a square 15 cm step.
+func _walk_col(c: Vector3, s: Vector3, road: Vector3, along: Vector3) -> void:
+	var hx := s.x * 0.5
+	var hz := s.z * 0.5
+	var hy := s.y * 0.5
+	var bev := 0.4
+	var pts := PackedVector3Array()
+	# road side = -road; inset the top on that side and along both ends
+	var ix0 := bev if road.x > 0.5 else 0.0      # road on -x side
+	var ix1 := bev if road.x < -0.5 else 0.0
+	var iz0 := bev if road.z > 0.5 else 0.0
+	var iz1 := bev if road.z < -0.5 else 0.0
+	if absf(along.x) > 0.5:
+		ix0 = bev
+		ix1 = bev
+	else:
+		iz0 = bev
+		iz1 = bev
+	for sx in [-1.0, 1.0]:
+		for sz in [-1.0, 1.0]:
+			pts.append(Vector3(sx * hx, -hy, sz * hz))
+			var tx: float = sx * (hx - (ix0 if sx < 0 else ix1))
+			var tz: float = sz * (hz - (iz0 if sz < 0 else iz1))
+			pts.append(Vector3(tx, hy, tz))
+	var cs := CollisionShape3D.new()
+	var sh := ConvexPolygonShape3D.new()
+	sh.points = pts
+	cs.shape = sh
+	cs.position = c
+	(_cell(_ck(c))["body"] as StaticBody3D).add_child(cs)
+
 # ======================================================================================= materials
 const FSTYLE := {
 	# style: [tile width m, tile height m, roughness]
@@ -193,9 +225,16 @@ func _ground_and_water() -> void:
 				if not OLD.grow(-2.0).encloses(Rect2(x, z, x1 - x, z1 - z)):
 					var b := _bat(c)
 					b.quad_uv("ground", g, Vector3(x, -0.06, z), Vector3(x1, -0.06, z), Vector3(x1, -0.06, z1), Vector3(x, -0.06, z1), Vector2.ZERO, Vector2.ONE, Vector2.ONE, Vector2.ZERO)
-				_cbox(Vector3((x + x1) * 0.5, -0.5, (z + z1) * 0.5), Vector3(x1 - x, 1.0, z1 - z))
+				# 6 m thick (top at y 0): a car squeezed down against a wall (Borgo Fiore drivetest, 2026-12-27)
+				# was pushed out through the bottom of the old 1 m slab and fell under the street
+				_cbox(Vector3((x + x1) * 0.5, -3.0, (z + z1) * 0.5), Vector3(x1 - x, 6.0, z1 - z))
 				z = z1
 			x = x1
+	# under the west half of Viale Monte Sereno (x -436..-432), where the land slab ends and the hill terrain
+	# only starts rising: a ray found no ground there (roadcheck, 2026-12-27)
+	for z0 in range(-560, 90, 160):
+		var z1 := minf(90.0, z0 + 160.0)
+		_cbox(Vector3(-438.0, -3.0, (z0 + z1) * 0.5), Vector3(12.0, 6.0, z1 - z0))
 	# quay walls where land meets water (sampled along every land edge)
 	var stone := Mats.surface("stone_wall", 2.5, Color(0.7, 0.68, 0.64))
 	for r in plan.land:
@@ -394,7 +433,7 @@ func _roads_and_walks() -> void:
 				var c := (pa + pb) * 0.5
 				var sz := Vector3(absf((pb - pa).x) + absf(right.x) * WALK, 0.4, absf((pb - pa).z) + absf(right.z) * WALK)
 				_bat(c).box("walk", walk, Transform3D.IDENTITY, Vector3(c.x, CURB_H - 0.2, c.z), sz, 1.0, ["ny"])
-				_cbox(Vector3(c.x, CURB_H - 0.2, c.z), sz)
+				_walk_col(Vector3(c.x, CURB_H - 0.2, c.z), sz, right * side, dir)
 				var cc: Vector3 = c - right * side * (WALK * 0.5 - 0.12)
 				var csz := Vector3(absf((pb - pa).x) + absf(right.x) * 0.24, CURB_H + 0.14, absf((pb - pa).z) + absf(right.z) * 0.24)
 				_bat(c).box("curb", curb, Transform3D.IDENTITY, Vector3(cc.x, CURB_H * 0.5 - 0.06, cc.z), csz, 1.0, ["ny"])
@@ -402,20 +441,28 @@ func _roads_and_walks() -> void:
 				var lane_off: Vector3 = right * side * (half + WALK * 0.55)
 				city_walk.append([a + dir * float(rn[0]) + lane_off + Vector3(0, CURB_H, 0), a + dir * float(rn[1]) + lane_off + Vector3(0, CURB_H, 0)])
 				var yaw := atan2(dir.x, dir.z) + (0.0 if side > 0 else PI)
-				if not f["trolley"] and half >= 5.0 and half <= 7.0:
-					var ps := float(rn[0]) + 9.0
-					while ps < float(rn[1]) - 9.0:
-						city_park.append([a + dir * ps + right * side * (half - 1.25), yaw + (PI if side > 0 else 0.0)])
-						ps += 23.0 + rng.randf() * 14.0
-				var ls := float(rn[0]) + 6.0 + (12.0 if side > 0 else 0.0)
-				while ls < float(rn[1]) - 3.0:
-					var lp: Vector3 = a + dir * ls + right * side * (half + 0.55)
+				# parking along the kerb only where a parked car leaves the traffic lane clear: 6-7 m half-width
+				# streets (lane centre at half/2, the car's inner side ~half-2.1) and the Corso's outer lanes
+				# (traffic keeps to the inner lane); never on 5 m streets, where a parked car filled the lane
+				# and squeezed cars onto the sidewalk (Lido drivetest, 2026-12-27)
+				if (half >= 6.0 and half <= 7.0) or half >= 9.0:
+					var ps := float(rn[0]) + 12.0
+					var pgap := 16.0 if half >= 9.0 else 23.0
+					while ps < float(rn[1]) - 12.0:
+						city_park.append([a + dir * ps + right * side * (half - 1.1), yaw + (PI if side > 0 else 0.0)])
+						ps += pgap + rng.randf() * 14.0
+				# lamps 1.1 m in from the kerb and 12+ m from the corners, where cars cut across the kerb
+				var ls := float(rn[0]) + 12.0 + (12.0 if side > 0 else 0.0)
+				while ls < float(rn[1]) - 12.0:
+					var lp: Vector3 = a + dir * ls + right * side * (half + 1.1)
 					_job(lp, "_lamp", [Vector3(lp.x, CURB_H, lp.z), atan2(-right.x * side, -right.z * side)])
 					lamp_pts.append(Vector3(lp.x, CURB_H + 3.62 * 1.18, lp.z))
 					_cbox(Vector3(lp.x, 2.0, lp.z), Vector3(0.25, 4.0, 0.25))
 					ls += 34.0
 				# street furniture and trees on wide sidewalks (detail)
 				_job(c, "_furniture", [pa + right * side * (WALK * 0.35), pb + right * side * (WALK * 0.35), String(e[3]), half])
+				if String(e[3]) == "Corso Vittoria":
+					_job(c, "_corso_dress", [pa, pb, right * side])
 
 # ======================================================================================= Monte Sereno terrain
 func _terrain() -> void:
@@ -915,9 +962,75 @@ func _special_proxies() -> void:
 	for p in plan.pois:
 		var k2: String = p["kind"]
 		if k2 in ["diner", "gas", "police"]:
-			var pos: Vector3 = p["pos"]
-			_job(pos, "_poi_building", [p])
-			_cbox(pos + Vector3(0, 2.5, 0) + _poi_back(pos) * 9.0, Vector3(14, 5, 10) if k2 != "police" else Vector3(16, 9, 12))
+			# the building stands behind the sidewalk of its street and clear of the other streets (the plan's
+			# POI points sit inside wide carriageways; roadcheck found diners / gas stations 1-3 m into the road)
+			var an: Array = _poi_anchor(p["pos"], 20.0 if k2 == "gas" else 16.0)
+			var pos: Vector3 = an[0]
+			var bk: Vector3 = an[1]
+			var q: Dictionary = (p as Dictionary).duplicate()
+			q["pos"] = pos
+			q["back"] = bk
+			_job(pos, "_poi_building", [q])
+			var bsz := Vector3(14, 5, 10) if k2 != "police" else Vector3(16, 9, 12)
+			if absf(bk.x) > 0.5:
+				bsz = Vector3(bsz.z, bsz.y, bsz.x)
+			_cbox(pos + Vector3(0, bsz.y * 0.5, 0) + bk * (9.0 if k2 != "police" else 7.2), bsz)
+
+## Where a POI building's street front goes: the point at the back of the nearest street's sidewalk (half +
+## WALK - 0.4 from its centre line), slid along that street until a `w`-wide, 15 m deep lot behind it keeps
+## 2.5 m clear of every other carriageway. Returns [anchor, back].
+func _poi_anchor(p0: Vector3, w: float) -> Array:
+	var back := _poi_back(p0)
+	var best_e: Array = []
+	var bd := INF
+	for e in plan.edges:
+		if String((e[4] as Dictionary)["surf"]) == "none":
+			continue
+		var a := plan.npos(e[0])
+		var b := plan.npos(e[1])
+		var a2 := Vector2(a.x, a.z)
+		var ab := Vector2(b.x, b.z) - a2
+		var t := clampf((Vector2(p0.x, p0.z) - a2).dot(ab) / maxf(ab.length_squared(), 0.001), 0.0, 1.0)
+		var d := (a2 + ab * t).distance_to(Vector2(p0.x, p0.z))
+		var dir := ab.normalized()
+		# the street the building faces runs across `back`
+		if absf(dir.dot(Vector2(back.x, back.z))) < 0.3 and d < bd:
+			bd = d
+			best_e = e
+	if best_e.is_empty():
+		return [p0, back]
+	var half: float = best_e[2]
+	var ea := plan.npos(best_e[0])
+	var eb := plan.npos(best_e[1])
+	var along := Vector3(eb.x - ea.x, 0, eb.z - ea.z).normalized()
+	# foot of p0 on the street line, then out to the back of the sidewalk
+	var foot := ea + along * (p0 - ea).dot(along)
+	foot.y = p0.y
+	var base := foot + back * (half + WALK - 0.4)
+	for k in 31:
+		var off := float((k + 1) / 2) * 2.0 * (1.0 if k % 2 == 1 else -1.0)
+		var c := base + along * off
+		if _lot_clear(c, back, along, w, best_e):
+			return [c, back]
+	return [base, back]
+
+func _lot_clear(c: Vector3, back: Vector3, along: Vector3, w: float, own: Array) -> bool:
+	for e in plan.edges:
+		if e == own or String((e[4] as Dictionary)["surf"]) == "none":
+			continue
+		var a := plan.npos(e[0])
+		var b := plan.npos(e[1])
+		var a2 := Vector2(a.x, a.z)
+		var ab := Vector2(b.x, b.z) - a2
+		var lim := float(e[2]) + 2.5
+		for u in [-0.5, 0.0, 0.5]:
+			for v in [0.0, 7.5, 15.0]:
+				var q := c + along * (w * float(u) + signf(float(u)) * 1.0) + back * float(v)
+				var q2 := Vector2(q.x, q.z)
+				var t := clampf((q2 - a2).dot(ab) / maxf(ab.length_squared(), 0.001), 0.0, 1.0)
+				if (a2 + ab * t).distance_to(q2) < lim:
+					return false
+	return true
 
 ## Unit vector from a POI on the sidewalk to the lot behind it (away from the nearest street).
 func _poi_back(p: Vector3) -> Vector3:
@@ -1007,7 +1120,16 @@ func _trees_and_lamps() -> void:
 			kind = "pine"
 			gap = 24.0
 		if nm == "Corso Vittoria":
-			_job((a + b) * 0.5, "_trolley", [a, b])
+			# overhead in self-contained spans (two poles + the wires between them), each a job in its own cell,
+			# so streaming never shows a stretch of wire without its poles (two floated over the Corso)
+			var t0 := _clear_for(e[0], e) + WALK + 1.5
+			var t1 := L - _clear_for(e[1], e) - WALK - 1.5
+			if t1 - t0 > 8.0:
+				var nsp := maxi(1, int(round((t1 - t0) / 35.0)))
+				for k in nsp:
+					var pa := a + dir * lerpf(t0, t1, float(k) / nsp)
+					var pb := a + dir * lerpf(t0, t1, float(k + 1) / nsp)
+					_job((pa + pb) * 0.5, "_trolley", [pa, pb, k == 0])
 		if kind == "":
 			continue
 		var s := 10.0
@@ -1069,7 +1191,35 @@ func _trees_and_lamps() -> void:
 		if vc.z > 88.0:
 			continue
 		var out := -right * side
-		_villa(vc, out, rng.randi())
+		var sd := rng.randi()
+		# keep the plinth off every carriageway (one stood 1.8 m into Salita dei Pini at a bend; roadcheck)
+		var pw := 22.0 + float(sd % 6)
+		var pd := 18.0 + float(sd % 4)
+		if _rect_near_road(Rect2(vc.x - pw * 0.5, vc.z - pd * 0.5, pw, pd), 1.0):
+			continue
+		_villa(vc, out, sd)
+
+## True when any point of `r` (sampled every ~2 m) is within half + `margin` of a street's centre line.
+func _rect_near_road(r: Rect2, margin: float) -> bool:
+	var nx := int(ceil(r.size.x / 2.0))
+	var nz := int(ceil(r.size.y / 2.0))
+	for e in plan.edges:
+		var a := plan.npos(e[0])
+		var b := plan.npos(e[1])
+		var a2 := Vector2(a.x, a.z)
+		var ab := Vector2(b.x, b.z) - a2
+		var lim := float(e[2]) + margin
+		# quick reject: segment bbox vs rect grown by lim
+		var bb := Rect2(a2, Vector2.ZERO).expand(a2 + ab).grow(lim)
+		if not bb.intersects(r):
+			continue
+		for ix in nx + 1:
+			for iz in nz + 1:
+				var q := r.position + Vector2(r.size.x * float(ix) / nx, r.size.y * float(iz) / nz)
+				var t := clampf((q - a2).dot(ab) / maxf(ab.length_squared(), 0.001), 0.0, 1.0)
+				if (a2 + ab * t).distance_to(q) < lim:
+					return true
+	return false
 
 func _villa(c: Vector3, out: Vector3, seed_i: int) -> void:
 	var w := 16.0 + float(seed_i % 6)
@@ -1118,7 +1268,7 @@ var _life_rng := RandomNumberGenerator.new()
 func setup_life() -> void:
 	_life_rng.seed = 77
 	var avatars := ["Business_Male_02", "Business_Female_03:polka", "Male_Adult_02", "Business_Female_01", "Business_Male_03:pinstripe", "Female_Adult_09", "Male_Adult_03", "Business_Female_03:polka_red", "Business_Male_04", "Male_Adult_14"]
-	var n := 10 if Settings.preset >= 2 else (7 if Settings.preset == 1 else 4)
+	var n := 18 if Settings.preset >= 2 else (12 if Settings.preset == 1 else 6)
 	for i in n:
 		var p := Pedestrian.new()
 		p.name = "CityLocal_%d" % i
@@ -1131,7 +1281,7 @@ func setup_life() -> void:
 		ped_pool.append(p)
 		(world.get("peds") as Array).append(p)
 	var models := ["1950s-sedan", "two-tone-hardtop", "1950s-station-wagon", "lead-sled", "classic-car", "1950s-pickup-truck", "luxury-coupe", "forties-convertible", "cinquina", "tailfin-convertible"]
-	var nc := 8 if Settings.preset >= 1 else 5
+	var nc := 14 if Settings.preset >= 2 else (10 if Settings.preset == 1 else 6)
 	for i in nc:
 		var c := Car.new()
 		c.model_name = models[i % models.size()]
@@ -1211,6 +1361,45 @@ func _life_tick(pp: Vector3) -> void:
 			car.linear_velocity = Vector3.ZERO
 			car.angular_velocity = Vector3.ZERO
 			car.visible = true
+			break
+
+## Screenshots only (g6_* shots): put the street-life pools (locals, parked cars) where the camera looks,
+## 12-110 m ahead, the way the game's bubble would have them around a player standing there.
+func stage_view(from: Vector3, at: Vector3) -> void:
+	var fwd := Vector3(at.x - from.x, 0, at.z - from.z).normalized()
+	var ok := func(q: Vector3, dmin: float, dmax: float) -> bool:
+		var v := Vector3(q.x - from.x, 0, q.z - from.z)
+		var d := v.length()
+		return d > dmin and d < dmax and v.normalized().dot(fwd) > 0.8
+	for p in ped_pool:
+		for tries in 60:
+			var ln: Array = city_walk[_life_rng.randi() % city_walk.size()]
+			var q: Vector3 = (ln[0] as Vector3).lerp(ln[1], _life_rng.randf())
+			if ok.call(q, 12.0, 90.0):
+				var pd := p as Pedestrian
+				pd.lane = ln
+				pd.global_position = q
+				pd.call("_pick")
+				pd.visible = true
+				pd.process_mode = Node.PROCESS_MODE_INHERIT
+				pd.remove_meta("parked")
+				break
+	var used: Array = []
+	for c in car_pool:
+		for tries in 60:
+			var sp: Array = city_park[_life_rng.randi() % city_park.size()]
+			var q: Vector3 = sp[0]
+			var busy := false
+			for u in used:
+				if (u as Vector3).distance_to(q) < 8.0:
+					busy = true
+			if busy or not ok.call(q, 10.0, 130.0):
+				continue
+			var car := c as Car
+			car.freeze = false
+			car.global_transform = Transform3D(Basis(Vector3.UP, sp[1]), q + Vector3(0, 0.08, 0))
+			car.visible = true
+			used.append(q)
 			break
 
 # ======================================================================================= streaming
@@ -1421,6 +1610,41 @@ func _furniture(a: Vector3, b: Vector3, street: String, half: float) -> void:
 		p.y = CURB_H
 		_mm_add("f_" + it, _model_parts(it), Transform3D(Basis(Vector3.UP, yaw + (PI * 0.5 if it == "painted_wooden_bench" else 0.0)), p), 120.0)
 		s += rng.randf_range(16.0, 34.0)
+
+## Corso Vittoria street life on the building side of a sidewalk run (pa..pb on the sidewalk centre line,
+## `out` toward the buildings): café tables under umbrellas, newsstand kiosks, planters and menu boards.
+func _corso_dress(pa: Vector3, pb: Vector3, out: Vector3) -> void:
+	var L := pa.distance_to(pb)
+	if L < 24.0:
+		return
+	var dir := (pb - pa) / L
+	var yaw := atan2(dir.x, dir.z)
+	var s := rng.randf_range(10.0, 18.0)
+	var k := rng.randi() % 3
+	while s < L - 10.0:
+		var p := pa + dir * s + out * 0.95
+		p.y = CURB_H
+		match k % 3:
+			0:
+				# café: two bistro tables with chairs under an umbrella, a menu board by the door
+				for j in [-1.3, 1.3]:
+					var t := p + dir * float(j)
+					_mm_add("c_table", _model_parts("cafe-bistro-table"), Transform3D(Basis(Vector3.UP, yaw), t), 120.0)
+					for cj in [-0.55, 0.55]:
+						_mm_add("c_chair", _model_parts("stackable-cafe-chair"), Transform3D(Basis(Vector3.UP, yaw + (PI * 0.5 if cj > 0 else -PI * 0.5)), t + dir * float(cj)), 100.0)
+				_mm_add("c_umb", _model_parts("patio-umbrella"), Transform3D(Basis(Vector3.UP, yaw), p), 160.0)
+				_mm_add("c_board", _model_parts("standing_chalkboard_01"), Transform3D(Basis(Vector3.UP, yaw + 0.4), p + dir * 2.9 - out * 0.9), 90.0)
+			1:
+				# newsstand kiosk against the building line
+				_mm_add("c_kiosk", _model_parts("street-newsstand-kiosk"), Transform3D(Basis(Vector3.UP, atan2(-out.x, -out.z)), p + out * 0.2), 200.0)
+				_col_box(p + out * 0.2 + Vector3(0, 1.2, 0), Vector3(2.2, 2.4, 2.2))
+			2:
+				# planters either side of a shop door
+				for j in [-2.2, 2.2]:
+					_mm_add("c_planter", _model_parts("planter_box_01"), Transform3D(Basis(Vector3.UP, yaw), p + dir * float(j) + out * 0.3), 110.0)
+				_mm_add("c_pot", _model_parts("potted_plant_02"), Transform3D(Basis(Vector3.UP, yaw), p + dir * 3.4 + out * 0.4), 90.0)
+		k += 1 + rng.randi() % 2
+		s += rng.randf_range(22.0, 34.0)
 
 func _tree(p: Vector3, kind: String, yaw: float, sc: float) -> void:
 	var parts := _tree_parts(kind)
@@ -1678,13 +1902,13 @@ func _hill_edge(a: Vector3, b: Vector3, half: float) -> void:
 ## Diners, gas stations, police stations at their POIs (built with the Landmarks kits).
 func _poi_building(p: Dictionary) -> void:
 	var pos: Vector3 = p["pos"]
-	var back := _poi_back(pos)
+	var back: Vector3 = p["back"] if p.has("back") else _poi_back(pos)
 	var out := -back
 	# frame: origin at the facade's left corner seen from the street, +Z into the lot (Street convention)
 	var w := 16.0
 	var yaw := atan2(back.x, back.z)
 	var bs := Basis(Vector3.UP, yaw)
-	var origin := pos + back * 1.2 - (bs * Vector3(w * 0.5, 0, 0))
+	var origin := pos + back * 0.4 - (bs * Vector3(w * 0.5, 0, 0))
 	var xf := Transform3D(bs, Vector3(origin.x, 0, origin.z))
 	shop_names = [String(p["name"])]
 	_used = {}
@@ -1978,7 +2202,9 @@ func _sp_bank(sp: Dictionary) -> void:
 
 func _sp_department(sp: Dictionary) -> void:
 	var r: Rect2 = sp["rect"]
-	Landmarks.streamline(self, Transform3D(Basis(Vector3.UP, PI), Vector3(r.end.x, 0, r.position.y)), r.size.x, 6, 0)
+	# Street frame (+Z into the building, front at z = 0 facing the Corso to the north); it was turned PI,
+	# which stood its 12 m deep front block out in the Corso's carriageway (roadcheck, 2026-12-27)
+	Landmarks.streamline(self, Transform3D(Basis.IDENTITY, Vector3(r.position.x, 0, r.position.y)), r.size.x, 6, 0)
 	var l := Landmarks._neon_text(self, Transform3D.IDENTITY, Vector3.ZERO, "GRANDI MAGAZZINI VITTORIA", 0.022, Color(1.0, 0.9, 0.6))
 	l.transform = Transform3D(Basis(Vector3.UP, PI), Vector3(r.get_center().x, 26.5, r.position.y - 0.4))
 	l.visibility_range_end = 400.0
@@ -2186,6 +2412,53 @@ func _sp_cranes(sp: Dictionary) -> void:
 		# jib out over the water
 		batch.box("crane", paint, Transform3D(Basis(Vector3.RIGHT, -0.25), Vector3(cx, 24.0, 106)), Vector3.ZERO, Vector3(1.2, 1.2, 30))
 		batch.box("crane", Mats.plain(Color(0.1, 0.1, 0.1), 0.5, 0.6, "cable"), I, Vector3(cx, 17, 118), Vector3(0.06, 12, 0.06))
+	# working quay: iron bollards along the water's edge, cargo stacked against the warehouses and by the
+	# gantry legs on the quay side, life rings on posts (CC0 props; stacks get a collision box)
+	var iron := Mats.plain(Color(0.12, 0.12, 0.13), 0.55, 0.6, "bollard")
+	var x := r.position.x + 6.0
+	while x < r.end.x - 4.0:
+		if absf(x - 290.0) > 12.0:
+			batch.box("bollard", iron, I, Vector3(x, CURB_H + 0.3, 102.6), Vector3(0.36, 0.6, 0.36))
+			batch.box("bollard", iron, I, Vector3(x, CURB_H + 0.63, 102.6), Vector3(0.5, 0.08, 0.5))
+			_col_box(Vector3(x, CURB_H + 0.3, 102.6), Vector3(0.36, 0.6, 0.36))
+		x += 9.0
+	var cx_list: Array = CRANE_X
+	var dspots: Array = []
+	for i in cx_list.size():
+		var cx: float = cx_list[i]
+		dspots.append([cx + 9.5, 83.6, 0])       # against the warehouse wall
+		dspots.append([cx - 8.5, 101.6, 1])      # quay side, between bollards and the gantry
+		if i < cx_list.size() - 1:
+			dspots.append([(cx + float(cx_list[i + 1])) * 0.5, 83.6, 2])
+	for ds in dspots:
+		var px: float = ds[0]
+		if absf(px - 290.0) < 14.0 or px < r.position.x + 4.0 or px > r.end.x - 4.0:
+			continue
+		var p := Vector3(px, CURB_H, float(ds[1]))
+		var yw := rng.randf_range(-0.15, 0.15)
+		match int(ds[2]):
+			0:
+				for j in 3:
+					for h in (2 if j < 2 else 1):
+						_mm_add("d_crate2", _model_parts("wooden_crate_02"), Transform3D(Basis(Vector3.UP, PI * 0.5 + yw), p + Vector3(-1.3 + j * 1.3, h * 0.46, 0)), 140.0)
+				_mm_add("d_barrels", _model_parts("wooden_barrels_01"), Transform3D(Basis(Vector3.UP, yw), p + Vector3(2.6, 0, 0.1)), 140.0)
+				_col_box(p + Vector3(0.6, 0.5, 0), Vector3(5.2, 1.0, 1.1))
+			1:
+				for j in 4:
+					_mm_add("d_barrel", _model_parts("barrel_03"), Transform3D(Basis(Vector3.UP, rng.randf() * TAU), p + Vector3(-1.2 + (j % 2) * 0.75, 0, -0.4 + (j / 2) * 0.75)), 120.0)
+				_mm_add("d_crate1", _model_parts("wooden_crate_01"), Transform3D(Basis(Vector3.UP, yw), p + Vector3(1.0, 0, 0)), 100.0)
+				_mm_add("d_crate1", _model_parts("wooden_crate_01"), Transform3D(Basis(Vector3.UP, yw + 0.1), p + Vector3(1.05, 0.33, 0.02)), 100.0)
+				_mm_add("d_jerry", _model_parts("metal_jerrycan"), Transform3D(Basis(Vector3.UP, yw), p + Vector3(1.9, 0, 0.2)), 80.0)
+				_col_box(p + Vector3(0, 0.5, 0), Vector3(3.6, 1.0, 1.6))
+				# a life ring on a post at the edge
+				batch.box("ringpost", iron, I, p + Vector3(4.0, 0.7, 1.0), Vector3(0.1, 1.4, 0.1))
+				_mm_add("d_buoy", _model_parts("lifebuoy"), Transform3D(Basis(Vector3.UP, 0.0), p + Vector3(4.0, 1.1, 0.92)), 100.0)
+			2:
+				_mm_add("d_crate2", _model_parts("wooden_crate_02"), Transform3D(Basis(Vector3.UP, PI * 0.5 + yw), p), 140.0)
+				_mm_add("d_crate1", _model_parts("wooden_crate_01"), Transform3D(Basis(Vector3.UP, yw), p + Vector3(0.05, 0.46, 0)), 100.0)
+				_mm_add("d_box", _model_parts("cardboard_box_01"), Transform3D(Basis(Vector3.UP, yw * 3.0), p + Vector3(1.2, 0, 0.1)), 80.0)
+				_mm_add("d_tyre", _model_parts("old_tyre"), Transform3D(Basis(Vector3.UP, 0.0), p + Vector3(-1.4, 0, 0.1)), 80.0)
+				_col_box(p + Vector3(0, 0.45, 0), Vector3(3.4, 0.9, 1.0))
 
 func _sp_beach(sp: Dictionary) -> void:
 	var r: Rect2 = sp["rect"]
@@ -2380,7 +2653,7 @@ func _sp_promenade(sp: Dictionary) -> void:
 	city_walk.append([Vector3(r.position.x + 4, 0.14, 96.5), Vector3(r.end.x - 4, 0.14, 96.5)])
 
 ## Corso Vittoria trolleybus overhead: two pairs of wires, span wires between poles every 35 m.
-func _trolley(a: Vector3, b: Vector3) -> void:
+func _trolley(a: Vector3, b: Vector3, first := true) -> void:
 	var wire := Mats.plain(Color(0.06, 0.06, 0.06), 0.4, 0.6, "wire")
 	var steel := Mats.plain(Color(0.2, 0.22, 0.2), 0.5, 0.5, "trolleypole")
 	var L := a.distance_to(b)
@@ -2390,10 +2663,9 @@ func _trolley(a: Vector3, b: Vector3) -> void:
 	for off in [-3.8, -3.2, 3.2, 3.8]:
 		var p: Vector3 = mid + right * off + Vector3(0, 7.4, 0)
 		batch.box("wire", wire, Transform3D.IDENTITY, p, Vector3(absf(dir.x) * L + 0.03, 0.03, absf(dir.z) * L + 0.03))
-	var s := 8.0
-	while s < L - 4.0:
-		var c := a + dir * s
+	# poles at both ends of the span (the first span of a stretch draws its start pole too)
+	for c in ([a, b] if first else [b]):
 		for side in [-1.0, 1.0]:
-			batch.box("tpole", steel, Transform3D.IDENTITY, c + right * side * 11.6 + Vector3(0, 4.2, 0), Vector3(0.24, 8.4, 0.24))
-		batch.box("wire", wire, Transform3D.IDENTITY, c + Vector3(0, 7.6, 0), Vector3(absf(right.x) * 23.2 + 0.03, 0.03, absf(right.z) * 23.2 + 0.03))
-		s += 35.0
+			batch.box("tpole", steel, Transform3D.IDENTITY, c + right * side * 11.7 + Vector3(0, 4.2, 0), Vector3(0.24, 8.4, 0.24))
+			_col_box(c + right * side * 11.7 + Vector3(0, 4.2, 0), Vector3(0.24, 8.4, 0.24))
+		batch.box("wire", wire, Transform3D.IDENTITY, c + Vector3(0, 7.6, 0), Vector3(absf(right.x) * 23.4 + 0.03, 0.03, absf(right.z) * 23.4 + 0.03))
