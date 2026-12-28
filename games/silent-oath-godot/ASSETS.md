@@ -229,11 +229,11 @@ Built with Godot Engine 4.8 (https://godotengine.org), MIT License, Copyright (c
 
 ## Trailer (site trailer video, not shipped in the game)
 
-Launch trailer (site/trailer/silent-oath-trailer.mp4, 2026-12-27): gameplay captured from this build with Godot Movie Maker on the CI runner (scripts/trailer.gd, `--shot t_*`, godot-shots workflow movie mode); in-game sound effects from the same capture (engine, siren, gunshots, punches); rain, thunder, restaurant and city-night ambience from the game's own CC0 library (games/silent-oath/public/audio/sfx: weather/rain_heavy_city by conleec, weather/thunder_rolling and weather/thunder_clap by craigsmith, ambience/italian_restaurant by magnesium1, ambience/city_night by leonelmail — all CC0 1.0; sources logged in sfx.json); impact/riser effects synthesized for the edit.
+Launch trailer v2 (site/trailer/silent-oath-trailer-v2.mp4, 45 s, 2026-12-27; replaces the 30 s v1): gameplay captured from this build with Godot Movie Maker on the CI runner (scripts/trailer.gd, `--shot t_*`, godot-shots workflow movie mode); in-game sound effects from the same capture (engine, siren, gunshots, punches); rain, thunder, restaurant and city-night ambience from the game's own CC0 library (games/silent-oath/public/audio/sfx: weather/rain_heavy_city by conleec, weather/thunder_rolling and weather/thunder_clap by craigsmith, ambience/italian_restaurant by magnesium1, ambience/city_night by leonelmail — all CC0 1.0; sources logged in sfx.json); impact/riser effects synthesized for the edit.
 
 | Asset | Source | Licence |
 |---|---|---|
-| Music: "Hard Boiled" (intro) | Kevin MacLeod, https://incompetech.com | Creative Commons Attribution 4.0 (CC BY 4.0) — "Hard Boiled" Kevin MacLeod (incompetech.com), Licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/ |
-| Music: "Volatile Reaction" (action section + ending) | Kevin MacLeod, https://incompetech.com | Creative Commons Attribution 4.0 (CC BY 4.0) — "Volatile Reaction" Kevin MacLeod (incompetech.com), Licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/ |
+| Music: "Five Armies" (whole trailer v2) | Kevin MacLeod, https://incompetech.com | Creative Commons Attribution 4.0 (CC BY 4.0) — "Five Armies" Kevin MacLeod (incompetech.com), Licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/ |
+| Character lines (v2) | The game's own ElevenLabs voice files (Gino, Don Aurelio, Ottavia, Pasquale, Renzo x2) | Owner's paid ElevenLabs plan (commercial use) |
 | Voice-over: Narrator ("Lorenzo Prada") and Renzo ("Rocco G.") | ElevenLabs eleven_multilingual_v2, voice ids in games/silent-oath/tools/voices/cast.json | Owner's paid ElevenLabs plan (commercial use) |
 | Title/end cards | Silent Oath logo and GAME by Cable logo (owner), Oswald + Playfair Display (OFL) | Owned by Game by Cable / SIL OFL 1.1 |
