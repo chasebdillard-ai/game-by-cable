@@ -13,7 +13,8 @@
    loaded from scripts (Mats.tex, Rocketbox people, GLB-extracted props) are never "detected" as 3D by a
    headless import, so without this they stayed Lossless WebP with no mipmaps: ~210 MB of the V1 APK,
    uncompressed in video memory and shimmering at a distance.
-   UI images, fonts and the sky HDRI are left as they are.
+   UI images, fonts and the sky HDRI are left as they are. Car paint masks (assets/cars/masks) stay 1024 and
+   use high-quality BPTC/ASTC (plain S3TC smeared paint/chrome/bake boundaries into specks).
 
 Rewrites the .import files (including the ones Godot writes for textures it extracts from GLB models on
 the first import); the caller re-runs `godot --headless --import`. The sandbox shot project uses 256-512.
@@ -117,6 +118,12 @@ for d, dirs, files in os.walk(root):
             n = setp(n, "mipmaps/generate", "true")
             if is_normal:
                 n = setp(n, "compress/normal_map", 1)
+            if rel.startswith("assets/cars/masks/"):
+                # car paint masks (R paint / G chrome / B glass / A shade, tools/car_masks.py): full 1024 and
+                # high-quality BPTC / ASTC. Plain S3TC/ETC2 fit each 4x4 block to one colour line, so blocks
+                # where paint, chrome and bake meet came out half-paint: white specks along panel seams.
+                n = setp(n, "process/size_limit", 1024)
+                n = setp(n, "compress/high_quality", "true")
         else:
             n = setp(n, "process/size_limit", limit)
         if n != s:
