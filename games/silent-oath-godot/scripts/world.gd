@@ -50,6 +50,7 @@ func _mem(tag: String) -> void:
 	print("MEM %s static=%dMB tex=%dMB buf=%dMB vid=%dMB objs=%d" % [tag, Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576, Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576, Performance.get_monitor(Performance.RENDER_BUFFER_MEM_USED) / 1048576, Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576, Performance.get_monitor(Performance.OBJECT_COUNT)])
 
 func _ready() -> void:
+	var t_ready := Time.get_ticks_msec()
 	_parse_args()
 	_environment()
 	_mem("env")
@@ -132,6 +133,7 @@ func _ready() -> void:
 	else:
 		city.update_stream(player.global_position, true)
 		ui.show_title()
+	print("STARTUP world ready in %d ms (engine start to here %d ms)" % [Time.get_ticks_msec() - t_ready, Time.get_ticks_msec()])
 
 # -------------------------------------------------------------------------- args / save
 func _parse_args() -> void:
@@ -1745,10 +1747,19 @@ func _drivetest() -> void:
 		return
 	# lookahead goal: first route point >= 14 m away
 	var goal: Vector3 = route[i]
+	var jg := i
 	for j in range(i, mini(i + 6, route.size())):
 		goal = route[j]
+		jg = j
 		if Vector2(cp.x, cp.z).distance_to(Vector2(goal.x, goal.z)) >= 14.0:
 			break
+	# keep right (the Corso has a raised median): offset the goal 2.8 m to the right of its segment
+	if jg > 0:
+		var sd: Vector3 = goal - (route[jg - 1] as Vector3)
+		sd.y = 0
+		if sd.length() > 0.5:
+			sd = sd.normalized()
+			goal += Vector3(-sd.z, 0, sd.x) * 2.8
 	c.ai_goal = goal
 	# stuck watchdog: no progress toward route[i] for 25 s -> teleport onto the next point (counted)
 	var d := Vector2(cp.x, cp.z).distance_to(Vector2((route[i] as Vector3).x, (route[i] as Vector3).z))
@@ -1760,7 +1771,10 @@ func _drivetest() -> void:
 	if float(_dt["since"]) > 25.0 or cp.y < -3.0:
 		var nxt: Vector3 = route[mini(i + 1, route.size() - 1)]
 		var a: Vector3 = route[i]
-		print("DRIVE stuck at %s (target %s, i=%d) -> teleport" % [cp, a, i])
+		var fw := c.global_basis.z
+		var hq := PhysicsRayQueryParameters3D.create(cp + Vector3(0, 0.8, 0), cp + Vector3(0, 0.8, 0) + fw * 8.0, 0xFFFFFFFF, [c.get_rid()])
+		var hit := get_world_3d().direct_space_state.intersect_ray(hq)
+		print("DRIVE stuck at %s (target %s, i=%d, speed %.1f) ahead: %s -> teleport" % [cp, a, i, c.linear_velocity.length(), ("%s at %s" % [(hit["collider"] as Node).get_path(), hit["position"]]) if not hit.is_empty() else "nothing"])
 		var dir := (nxt - a)
 		dir.y = 0
 		c.global_transform = Transform3D(Basis.looking_at(-dir.normalized() if dir.length() > 0.1 else Vector3.FORWARD, Vector3.UP), a + Vector3(0, 0.6, 0))
