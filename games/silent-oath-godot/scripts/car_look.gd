@@ -2,8 +2,10 @@ class_name CarLook
 extends RefCounted
 ## How a car looks: clear-coated paint (repaint / two-tone), chrome, glass, tyres. Shared by driven/parked
 ## cars (car.gd), traffic (traffic_car.gd) and the tools/car_preview.gd contact sheet. No autoload use.
-##  - Mint models (cars.json "src": "mint") carry one generated texture; shaders/car_paint.gdshader finds the
-##    primary and cream panels and redraws them as clean paint under a glossy clear coat, chrome as a mirror.
+##  - Mint models (cars.json "src": "mint") carry one generated texture; shaders/car_paint.gdshader redraws the
+##    paint as one clean colour (two-tone roof above "belt" when "roof" is set) under a glossy clear coat,
+##    chrome as a mirror and glass lighter + reflective, from a mask baked per model (tools/car_masks.py,
+##    assets/cars/masks/<model>_mask.png). Re-run the bake after changing a model or its cars.json colours.
 ##  - The armored truck (Grab3D-style named materials): body gets a clear coat, tyres become dark rubber
 ##    (their texture is mid grey and read as plastic), rims satin steel, hub caps chrome.
 
@@ -38,6 +40,12 @@ static func dress_model(inst: Node3D, tint, model := "") -> Dictionary:
 				paint_body(mi, tint)
 		elif n.contains("_wheel_") and m.get("src", "") != "mint":
 			dress_wheel(mi)
+		elif n.contains("_wheel_") and m.get("src", "") == "mint":
+			# the wheel shares the body texture and the baked mask (a fender chunk on it gets the paint)
+			var body := inst.find_child("*_body", true, false) as MeshInstance3D
+			if body != null:
+				mint_paint(body, tint, model, m)
+				(mi as MeshInstance3D).set_surface_override_material(0, body.get_surface_override_material(0))
 	return wheels
 
 ## Period glass: a faint smoke tint you can see the cabin through, with a strong sky/street reflection at
@@ -49,7 +57,7 @@ static func glass_mat() -> StandardMaterial3D:
 		_glass = StandardMaterial3D.new()
 		_glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		_glass.blend_mode = BaseMaterial3D.BLEND_MODE_PREMULT_ALPHA
-		_glass.albedo_color = Color(0.1, 0.12, 0.13, 0.32)
+		_glass.albedo_color = Color(0.17, 0.19, 0.21, 0.3)   # a touch lighter (cabin + sky read)
 		_glass.roughness = 0.02
 		_glass.metallic = 0.0
 		_glass.metallic_specular = 1.0
@@ -73,8 +81,10 @@ static func mint_paint(mi: MeshInstance3D, tint, model: String, m: Dictionary) -
 		sm.set_shader_parameter("normal_tex", src.normal_texture)
 		var pc: Array = m.get("prim", [128, 128, 128])
 		sm.set_shader_parameter("src_col", Color8(int(pc[0]), int(pc[1]), int(pc[2])))
-		var sc: Array = m.get("sec", [235, 230, 215])
-		sm.set_shader_parameter("sec_col", Color8(int(sc[0]), int(sc[1]), int(sc[2])))
+		# paint / chrome / glass mask baked in 3D by tools/car_masks.py (no per-texel colour guessing)
+		var mp := "res://assets/cars/masks/%s_mask.png" % model
+		if ResourceLoader.exists(mp):
+			sm.set_shader_parameter("mask_tex", load(mp))
 		var b: Array = m.get("bounds", [[0, 0, 0], [0, 1.6, 0]])
 		sm.set_shader_parameter("belt_y", float(m.get("belt", float(b[1][1]) * 0.62)))
 		if tint != null and (tint as Color) != Color(1, 1, 1):
@@ -85,6 +95,8 @@ static func mint_paint(mi: MeshInstance3D, tint, model: String, m: Dictionary) -
 		if m.has("roof"):
 			var rc: Array = m["roof"]
 			sm.set_shader_parameter("roof_col", Color(rc[0], rc[1], rc[2], 1.0))
+			if m.has("roof_z"):
+				sm.set_shader_parameter("roof_z", Vector2(m["roof_z"][0], m["roof_z"][1]))
 		_paints[key] = sm
 	mi.set_surface_override_material(0, _paints[key])
 

@@ -2,16 +2,85 @@ extends SceneTree
 ## Contact sheet of dressed car models (paint shader, glass, wheels) under the game's daylight sky, no city.
 ## godot --path . --script tools/car_preview.gd -- --out /tmp/cars.png --models 1950s-sedan,classic-car
 ##   [--tints 0.6,0.07,0.08;1,1,1] [--hour 16] [--yaw 0.6] [--w 1600 --h 700]
+##   [--tiles 1 --cols 5 --tw 640 --th 400]  one close tile per model (own world each), --models all = every model
 var frame := 0
 var args := {}
+var tiles: Array = []
 
 func _initialize() -> void:
 	var a := OS.get_cmdline_user_args()
 	for i in a.size():
 		if a[i].begins_with("--") and i + 1 < a.size():
 			args[a[i].substr(2)] = a[i + 1]
+	if args.get("models", "") == "all":
+		var f := FileAccess.open("res://data/cars.json", FileAccess.READ)
+		args["models"] = ",".join(PackedStringArray((JSON.parse_string(f.get_as_text()) as Dictionary).keys()))
+	if args.get("tiles", "0") == "1":
+		_tiles()
+		return
 	var root := Node3D.new()
 	get_root().add_child(root)
+	_stage(root)
+	var models: PackedStringArray = String(args.get("models", "1950s-sedan,classic-car,tailfin-convertible,armored-truck")).split(",")
+	var tints: PackedStringArray = String(args.get("tints", "")).split(";", false)
+	var n := models.size()
+	var yaw := float(args.get("yaw", "0.6"))
+	for i in n:
+		var inst := _car(models[i], tints[i] if i < tints.size() else "-")
+		inst.position = Vector3((i - (n - 1) * 0.5) * 6.2, 0, 0)
+		inst.rotation.y = yaw
+		root.add_child(inst)
+	var cam := Camera3D.new()
+	cam.fov = float(args.get("fov", "34"))
+	root.add_child(cam)
+	var w := n * 6.2
+	var dist := maxf(7.0, w * 0.5 / tan(deg_to_rad(cam.fov * 0.5 * 16.0 / 9.0)) + 3.0)
+	cam.look_at_from_position(Vector3(0, float(args.get("cy", "2.2")), dist), Vector3(0, 0.8, 0), Vector3.UP)
+	cam.make_current()
+	get_root().size = Vector2i(int(args.get("w", "1600")), int(args.get("h", "700")))
+
+func _car(model: String, tint_s: String) -> Node3D:
+	var inst: Node3D = load("res://assets/cars/%s.glb" % model).instantiate()
+	var tint = null
+	if tint_s != "-" and tint_s != "":
+		var c := tint_s.split(",")
+		tint = Color(float(c[0]), float(c[1]), float(c[2]))
+	CarLook.dress_model(inst, tint, model)
+	return inst
+
+## One SubViewport per model, each its own world, composed into a grid.
+func _tiles() -> void:
+	var models: PackedStringArray = String(args["models"]).split(",")
+	var tints: PackedStringArray = String(args.get("tints", "")).split(";", false)
+	var tw := int(args.get("tw", "640"))
+	var th := int(args.get("th", "400"))
+	for i in models.size():
+		var sv := SubViewport.new()
+		sv.size = Vector2i(tw, th)
+		sv.own_world_3d = true
+		sv.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+		sv.msaa_3d = Viewport.MSAA_4X if args.get("msaa", "0") == "1" else Viewport.MSAA_DISABLED
+		get_root().add_child(sv)
+		var root := Node3D.new()
+		sv.add_child(root)
+		_stage(root)
+		var inst := _car(models[i], tints[i] if i < tints.size() else "-")
+		inst.rotation.y = float(args.get("yaw", "0.6"))
+		root.add_child(inst)
+		var m := CarLook.meta(models[i])
+		var b: Array = m.get("bounds", [[-1, 0, -2.4], [1, 1.5, 2.4]])
+		var size := Vector3(b[1][0] - b[0][0], b[1][1] - b[0][1], b[1][2] - b[0][2]).length()
+		var cam := Camera3D.new()
+		cam.fov = 30.0
+		root.add_child(cam)
+		var dist := size * 0.62 / tan(deg_to_rad(15.0)) * float(args.get("zoom", "0.5"))
+		var ca := float(args.get("cyaw", "0.0"))
+		cam.look_at_from_position(Vector3(sin(ca) * dist, size * 0.3 + 0.4, cos(ca) * dist), Vector3(0, size * 0.1 + 0.25, 0), Vector3.UP)
+		cam.current = true
+		tiles.append([sv, models[i]])
+	get_root().size = Vector2i(320, 200)
+
+func _stage(root: Node3D) -> void:
 	var we := WorldEnvironment.new()
 	var env := Environment.new()
 	var sky_mat := PhysicalSkyMaterial.new()
@@ -52,33 +121,20 @@ func _initialize() -> void:
 		fm.roughness = 0.8
 		floor_mi.material_override = fm
 	root.add_child(floor_mi)
-	var models: PackedStringArray = String(args.get("models", "1950s-sedan,classic-car,tailfin-convertible,armored-truck")).split(",")
-	var tints: PackedStringArray = String(args.get("tints", "")).split(";", false)
-	var n := models.size()
-	var yaw := float(args.get("yaw", "0.6"))
-	for i in n:
-		var inst: Node3D = load("res://assets/cars/%s.glb" % models[i]).instantiate()
-		var tint = null
-		if i < tints.size() and tints[i] != "-":
-			var c := tints[i].split(",")
-			tint = Color(float(c[0]), float(c[1]), float(c[2]))
-		CarLook.dress_model(inst, tint, models[i])
-		inst.position = Vector3((i - (n - 1) * 0.5) * 6.2, 0, 0)
-		inst.rotation.y = yaw
-		root.add_child(inst)
-	var cam := Camera3D.new()
-	cam.fov = float(args.get("fov", "34"))
-	root.add_child(cam)
-	var w := n * 6.2
-	var dist := maxf(7.0, w * 0.5 / tan(deg_to_rad(cam.fov * 0.5 * 16.0 / 9.0)) + 3.0)
-	cam.look_at_from_position(Vector3(0, float(args.get("cy", "2.2")), dist), Vector3(0, 0.8, 0), Vector3.UP)
-	cam.make_current()
-	get_root().size = Vector2i(int(args.get("w", "1600")), int(args.get("h", "700")))
 
 func _process(_dt: float) -> bool:
 	frame += 1
 	if frame == int(args.get("frames", "20")):
-		var img := get_root().get_texture().get_image()
+		var img: Image
+		if tiles.size() > 0:
+			var cols := int(args.get("cols", "5"))
+			var t0: Image = (tiles[0][0] as SubViewport).get_texture().get_image()
+			img = Image.create(t0.get_width() * cols, t0.get_height() * ceili(tiles.size() / float(cols)), false, t0.get_format())
+			for k in tiles.size():
+				var ti: Image = (tiles[k][0] as SubViewport).get_texture().get_image()
+				img.blit_rect(ti, Rect2i(Vector2i.ZERO, ti.get_size()), Vector2i((k % cols) * ti.get_width(), (k / cols) * ti.get_height()))
+		else:
+			img = get_root().get_texture().get_image()
 		img.save_png(String(args.get("out", "/tmp/cars.png")))
 		print("CARS saved ", args.get("out", "/tmp/cars.png"))
 		return true

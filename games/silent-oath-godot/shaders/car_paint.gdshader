@@ -1,80 +1,61 @@
 shader_type spatial;
-// Period car body: deep glossy clear-coated paint, mirror chrome, optional repaint / two-tone.
-// The Mint car bodies carry one baked (generated) texture whose painted panels are speckled and patchy.
-// Paint texels are found by their colour being close to the model's primary colour (src_col) or its
-// cream secondary (sec_col); the test runs on a slightly blurred read (mip bias) so dust speckle and
-// single stray texels classify with their panel. Painted texels are then re-drawn as one clean colour
-// with only the soft baked shading kept, under a glossy clear coat; chrome is bright, grey and metallic
-// in the MR map and becomes a near-mirror.
+// Period car body: deep glossy clear-coated paint, mirror chrome, brighter reflective glass, optional
+// repaint / two-tone. The Mint car bodies carry one generated texture whose panels are speckled, patchy and
+// split into many small UV islands; which texels are paint / chrome / glass is NOT guessed here any more but
+// read from a mask baked per model by tools/car_masks.py (classified on the car in 3D, so islands that meet
+// across a UV seam agree; R paint, G chrome, B glass, A soft baked shade / 1.25). Paint is redrawn as one
+// clean colour (body below belt_y, roof_col above it when set) with only that soft shade.
 render_mode cull_back;
 
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic;
 uniform sampler2D mr_tex : hint_default_white, filter_linear_mipmap_anisotropic;
 uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap_anisotropic;
+uniform sampler2D mask_tex : hint_default_black, filter_linear_mipmap;
 uniform vec3 src_col = vec3(0.5);
-uniform vec3 sec_col = vec3(0.92, 0.9, 0.84);
 uniform vec4 body_col = vec4(0.0);   // a = 1: repaint the primary colour
 uniform vec4 roof_col = vec4(0.0);   // a = 1: second tone above belt_y (model space)
 uniform float belt_y = 1.05;
-uniform float tol = 0.34;
+uniform vec2 roof_z = vec2(-99.0, 99.0);  // the roof tone only between these z (keeps it off the bonnet)
 uniform float dirt = 0.0;
-uniform float blur_bias = 1.6;       // mip bias of the classification read (1.6 ~ 3x3 texels)
 
 varying float vy;
+varying float vz;
 
 void vertex() {
 	vy = VERTEX.y;
-}
-
-float lum(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
-float satur(vec3 c) {
-	float mx = max(c.r, max(c.g, c.b));
-	return (mx - min(c.r, min(c.g, c.b))) / max(mx, 0.01);
-}
-// 1 = this colour belongs to the panel painted `ref`
-float match(vec3 c, vec3 ref, float t) {
-	float l = max(lum(c), 0.01);
-	float lr = max(lum(ref), 0.02);
-	float chroma = length(c / l - ref / lr) * 0.5;
-	// greys (black/grey/silver factory paint) have no hue to compare: lean on brightness instead
-	float grey = 1.0 - smoothstep(0.08, 0.18, satur(ref));
-	chroma = mix(chroma, abs(satur(c) - satur(ref)) * 2.0, grey);
-	float d = chroma + abs(log(l / lr)) * mix(0.1, 0.45, grey);
-	return 1.0 - smoothstep(t * 0.55, t, d);
+	vz = VERTEX.z;
 }
 
 void fragment() {
 	vec3 c = texture(albedo_tex, UV).rgb;
-	vec3 cb = texture(albedo_tex, UV, blur_bias).rgb;     // soft read: no speckle
 	vec3 mr = texture(mr_tex, UV).rgb;
-	float l = lum(c);
-	float ls = max(lum(src_col), 0.02);
-	float lsec = max(lum(sec_col), 0.02);
-	float chrome = smoothstep(0.55, 0.75, l) * (1.0 - smoothstep(0.08, 0.16, satur(c))) * smoothstep(0.3, 0.7, mr.b);
-	float prim = max(match(cb, src_col, tol), match(c, src_col, tol * 0.8));
-	float sec = match(cb, sec_col, tol * 0.8) * (1.0 - prim) * (1.0 - chrome);
-	prim *= (1.0 - chrome);
-	float paint = clamp(prim + sec, 0.0, 1.0);
-	// target colours
-	vec4 tgt = (roof_col.a > 0.5 && vy > belt_y) ? roof_col : body_col;
-	vec3 prim_out = tgt.a > 0.5 ? tgt.rgb : src_col;
-	vec3 sec_out = (roof_col.a > 0.5 && vy > belt_y) ? roof_col.rgb : sec_col;
-	// keep only the soft baked shading (panel AO, creases), not the texture's blotches
-	float shade_p = clamp(lum(cb) / ls, 0.72, 1.12);
-	float shade_s = clamp(lum(cb) / lsec, 0.72, 1.06);
-	vec3 col = c;
-	col = mix(col, prim_out * shade_p, prim);
-	col = mix(col, sec_out * shade_s, sec);
+	vec4 mk = texture(mask_tex, UV);
+	float paint = smoothstep(0.25, 0.75, mk.r);
+	float chrome = smoothstep(0.3, 0.7, mk.g) * (1.0 - paint);
+	float glass = smoothstep(0.3, 0.7, mk.b) * (1.0 - paint) * (1.0 - chrome);
+	float shade = clamp(mk.a * 1.25, 0.7, 1.12);
+	// two-tone line: a soft 1.5 cm blend instead of a texel-ragged edge
+	float roof = roof_col.a * smoothstep(belt_y - 0.008, belt_y + 0.008, vy)
+		* smoothstep(roof_z.x - 0.01, roof_z.x + 0.01, vz) * (1.0 - smoothstep(roof_z.y - 0.01, roof_z.y + 0.01, vz));
+	vec3 body = body_col.a > 0.5 ? body_col.rgb : src_col;
+	vec3 paint_col = mix(body, roof_col.rgb, roof) * shade;
+	vec3 col = mix(c, paint_col, paint);
+	// chrome: bright neutral mirror (the bake's chrome texels carry grime and colour casts)
+	col = mix(col, vec3(0.86, 0.87, 0.88) * clamp(dot(c, vec3(0.333)) * 1.3, 0.75, 1.05), chrome);
+	// glass: lighter smoked tint so the cabin and the sky reflection read, not a black hole
+	col = mix(col, c * 0.9 + vec3(0.07, 0.085, 0.095), glass);
 	col = mix(col, col * vec3(0.78, 0.74, 0.68), dirt);
 	ALBEDO = col;
 	float rough = mr.g;
-	rough = mix(rough, 0.2, paint);
-	rough = mix(rough, 0.06, chrome);
+	rough = mix(rough, 0.18, paint);
+	rough = mix(rough, 0.05, chrome);
+	rough = mix(rough, 0.03, glass);
 	ROUGHNESS = rough + dirt * 0.25;
-	METALLIC = mix(max(mr.b * (1.0 - paint), chrome), 0.0, paint * (1.0 - chrome));
-	NORMAL_MAP = texture(normal_tex, UV).rgb;
-	NORMAL_MAP_DEPTH = mix(1.0, 0.35, paint);           // smooth panels: the baked normal map is lumpy
-	CLEARCOAT = paint * (1.0 - dirt);
+	float metal = mr.b * (1.0 - paint) * (1.0 - glass);
+	METALLIC = mix(metal, 1.0, chrome);
+	NORMAL_MAP = mix(texture(normal_tex, UV).rgb, vec3(0.5, 0.5, 1.0), max(glass, chrome * 0.6));
+	NORMAL_MAP_DEPTH = mix(1.0, 0.3, paint);            // smooth panels: the baked normal map is lumpy
+	CLEARCOAT = max(paint, glass) * (1.0 - dirt);
 	CLEARCOAT_ROUGHNESS = 0.03;
-	SPECULAR = mix(0.5, 0.65, paint);
+	SPECULAR = mix(mix(0.5, 0.65, paint), 0.9, glass);
 }
