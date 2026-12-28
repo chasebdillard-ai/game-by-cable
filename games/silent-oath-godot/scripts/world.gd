@@ -1302,7 +1302,7 @@ func _stage_g3(n: String) -> void:
 		ui.hud.visible = true
 	elif n.begins_with("g4_ok_") and Extras.pack:
 		Extras.pack.call("stage_shot", n)     # Oath Keeper Pack shots (run with --extras all)
-	elif n.begins_with("g5_"):
+	elif n.begins_with("g5_") or n.begins_with("g6_"):
 		_stage_v1(n)
 		return
 	elif n == "g4_aim" or n == "g4_aimdbg":
