@@ -223,6 +223,15 @@ Oath Keeper Pack (2026-12-27). Period-style pieces by Kevin MacLeod (incompetech
 |---|---|---|
 | ui/logo.jpg, ui/icon.png | Official Silent Oath logo and icon supplied by the owner | Owned by Game by Cable |
 
+## Animation (assets/people/anims_ual_m.json, anims_ual_f.json)
+
+Retargeted onto the Rocketbox rigs by `tools/retarget_ual.py` (2026-12-27): pistol idle/aim (up/down)/shoot/reload, jab/cross/hook, hit reactions, knock-back, fall, get up, crouch idle/walk, sitting, driving, jog/sprint/formal walk, talking, folded arms, nod/shake.
+
+| Asset | Source | Licence |
+|---|---|---|
+| Universal Animation Library (Standard), UAL1_Standard_RM.glb, 32 clips | Quaternius, https://quaternius.itch.io/universal-animation-library (zip sha256 cc73fc4e…a537724) | CC0 1.0 |
+| Universal Animation Library 2 (Standard), UAL2_Standard_RM.glb, 10 clips | Quaternius, https://quaternius.itch.io/universal-animation-library-2 (zip sha256 4008ea20…68e95f2a68) | CC0 1.0 |
+
 ## Engine
 
 Built with Godot Engine 4.8 (https://godotengine.org), MIT License, Copyright (c) 2014-present Godot Engine contributors; Juan Linietsky, Ariel Manzur. Physics: Jolt Physics, MIT License. Third-party engine notices: https://godotengine.org/license.

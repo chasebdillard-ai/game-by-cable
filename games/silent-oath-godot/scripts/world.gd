@@ -40,6 +40,7 @@ var _area := ""
 var venues := {}               # name -> Venue (walk-in mission venues, G4)
 var hideout: Hideout
 var gps: Gps                   # map + GPS route (gps.gd, map_screen.gd)
+var cinematic := false         # trailer/cutscene cameras: hide mission markers, beams and HUD props
 
 func _mem(tag: String) -> void:
 	if _shot.is_empty():
@@ -1020,6 +1021,9 @@ func _shot_tick() -> void:
 		return
 	if _shot["shot"] == "gpstest":
 		_gpstest()
+		return
+	if String(_shot["shot"]).begins_with("pt_"):
+		load("res://scripts/polish_test.gd").tick(self, String(_shot["shot"]))      # headless checks: scripts/polish_test.gd
 		return
 	_shot_frames -= 1
 	if _shot["shot"] == "g4_aimdbg" and _shot_frames % 5 == 0:

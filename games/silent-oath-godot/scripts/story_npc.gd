@@ -52,7 +52,7 @@ func setup(p_world: Node, avatar: String, p_name: String, hat := "") -> void:
 	if hat == "fedora":
 		person.add_hat(Color(0.2, 0.18, 0.16))
 	elif hat == "flatcap":
-		person.add_cap(Color(0.3, 0.26, 0.2))
+		person.add_flatcap(Color(0.3, 0.26, 0.2))
 
 func arm(kind: String) -> void:
 	weapon = kind
@@ -88,6 +88,8 @@ func hurt(dmg: float, from: Vector3, by: Object = null) -> void:
 		_die(from)
 	elif dmg > 20.0 and randf() < 0.3:
 		person.knock_down(global_position - from, 1.6)
+	else:
+		person.hit_react(randf() < 0.35)
 
 func _die(from: Vector3) -> void:
 	mode = "dead"
@@ -173,6 +175,10 @@ func _physics_process(dt: float) -> void:
 	elif mode == "idle":
 		_yaw = lerp_angle(_yaw, face_yaw, clampf(dt * 3.0, 0, 1))
 	person.rotation.y = _yaw
+	if weapon == "fists":
+		person.upper = "guard" if mode == "fight" else ""
+	if mode != "fight":
+		person.crouching = false
 	person.locomote(hv.length(), _yaw, dt)
 	_update_gun()
 
@@ -190,13 +196,13 @@ func _fight(dt: float) -> Vector3:
 	if _strafe_t <= 0.0:
 		_strafe_t = randf_range(1.2, 3.0)
 		_strafe = -_strafe if randf() < 0.6 else _strafe
+		# gunmen duck into a crouch now and then (behind a car, a stoop) instead of standing in the open
+		person.crouching = weapon != "fists" and d > 5.0 and randf() < 0.35
 	if weapon == "fists":
 		if d > 1.25:
 			return to.normalized() * (4.2 if d > 4.0 else 2.0)
 		if _cd <= 0.0:
 			_cd = randf_range(0.9, 1.4)
-			if person.rig:
-				person.rig.arm_target = target.global_position + Vector3(0, 1.45, 0)
 			_punch_anim()
 			Combat.punch(world, self, to.normalized(), melee_dmg)
 		return Vector3.ZERO
@@ -208,6 +214,8 @@ func _fight(dt: float) -> Vector3:
 	elif d < pref - 3.0:
 		mv = -to.normalized() * 2.0
 	mv += Vector3(-to.z, 0, to.x).normalized() * _strafe * 1.3
+	if person.crouching:
+		mv = mv.limit_length(1.0)
 	if _cd <= 0.0 and d < float(Combat.WEAPONS[weapon]["range"]) * 0.9:
 		_cd = float(Combat.WEAPONS[weapon]["rate"]) * (2.6 if weapon != "tommy" else 1.0) + randf_range(0.2, 0.9)
 		var muzzle := global_position + Vector3(0, 1.45, 0) + to.normalized() * 0.5
@@ -215,22 +223,23 @@ func _fight(dt: float) -> Vector3:
 		var moving := target is Player and Vector3((target as Player).velocity.x, 0, (target as Player).velocity.z).length() > 2.0
 		var miss := (1.0 - accuracy) * (0.08 if not moving else 0.14)
 		Combat.fire(world, self, weapon, muzzle, (aim - muzzle).normalized(), miss)
+		if weapon != "tommy":
+			person.fire_kick()
 	return mv
 
 func _punch_anim() -> void:
-	if person.rig:
-		var tw := create_tween()
-		tw.tween_property(person.rig, "arm_weight", 1.0, 0.08)
-		tw.tween_property(person.rig, "arm_weight", 0.0, 0.25)
+	person.punch()
 
 func _update_gun() -> void:
 	if _gun == null:
 		return
 	var armed_pose := mode == "fight"
+	person.upper = "aim" if armed_pose else "pistol"
+	if armed_pose and target:
+		var dv := target.global_position + Vector3(0, 1.2, 0) - (global_position + Vector3(0, 1.4, 0))
+		person.aim_pitch = clampf(atan2(dv.y, Vector2(dv.x, dv.z).length()) / 1.3, -1.0, 1.0)
 	if person.rig:
-		person.rig.arm_weight = move_toward(person.rig.arm_weight, 1.0 if armed_pose else 0.0, 0.1)
-		if armed_pose and target:
-			person.rig.arm_target = target.global_position + Vector3(0, 1.3, 0)
+		person.rig.arm_weight = 0.0
 	var dir := (Vector3(sin(_yaw), 0, cos(_yaw)) + Vector3(0, -0.8, 0)).normalized()
 	if armed_pose and target:
 		dir = (target.global_position + Vector3(0, 1.2, 0) - (global_position + Vector3(0, 1.4, 0))).normalized()

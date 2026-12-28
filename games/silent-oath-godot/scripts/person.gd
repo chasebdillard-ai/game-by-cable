@@ -8,6 +8,9 @@ extends Node3D
 const FEMALE := ["Business_Female_01", "Business_Female_03", "Female_Adult_04", "Female_Adult_09"]
 
 static var _libs := {}        # "m"/"f" -> AnimationLibrary
+const LOOPS := ["Idle", "Breathe", "Walk", "Stroll", "Run", "Sprint", "Talk", "Listen", "Sit", "Look",
+	"Idle2", "Walk2", "WalkFormal", "Jog", "Sprint2", "Talk2", "PistolIdle", "PistolAim", "PistolAimUp", "PistolAimDown",
+	"CrouchIdle", "CrouchWalk", "SitIdle", "SitTalk", "Drive", "Push", "FoldArms", "Phone", "WalkCarry", "JumpLoop", "Guard"]
 static var _stride := {}      # "m"/"f" -> {clip: metres per second}
 
 var avatar := ""
@@ -35,7 +38,6 @@ var held_grip := Vector3.ZERO
 var _hand_b := -1
 var _fore_b := -1
 var _head_b := -1
-var _pending_hats: Array = []   # [attachment, hat, frames to wait]
 
 var variant := ""     # V1: clothing texture variant ("Avatar:polka" -> assets/people/Avatar/polka/body_color.webp)
 
@@ -59,8 +61,7 @@ func setup(p_avatar: String) -> void:
 	anim.root_node = NodePath("..")
 	anim.add_animation_library("", _library(sex, anim_root))
 	anim.playback_default_blend_time = 0.25
-	anim.play("Idle")
-	anim.seek(randf() * 4.0, true)
+	_build_tree(anim_root)
 	for mi in model.find_children("*", "MeshInstance3D", true, false):
 		(mi as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	if use_rig:
@@ -88,21 +89,6 @@ func _on_skel_updated() -> void:
 		var d := held_dir.normalized() if held_dir.length() > 0.01 else global_transform.basis.z
 		var b := Basis.looking_at(-d, Vector3.UP if absf(d.y) < 0.95 else Vector3.FORWARD)
 		held.global_transform = Transform3D(b, palm - b * held_grip)
-	if not _pending_hats.is_empty() and _head_b >= 0:
-		for e in _pending_hats.duplicate():
-			e[2] -= 1
-			if e[2] > 0:
-				continue
-			_pending_hats.erase(e)
-			var hat: Node3D = e[1]
-			if not is_instance_valid(hat):
-				continue
-			# hat placed level on the skull facing forward, expressed relative to the head bone's
-			# final pose, so it is correct whatever the attachment had cached
-			var head_w := skel.global_transform * skel.get_bone_global_pose(_head_b)
-			var top := head_w.origin + Vector3.UP * float(hat.get_meta("lift", 0.125)) - global_transform.basis.z * 0.012
-			var want := Transform3D(global_transform.basis.orthonormalized(), top)
-			hat.transform = head_w.affine_inverse() * want
 
 
 func _apply_materials() -> void:
@@ -116,9 +102,13 @@ func _apply_materials() -> void:
 			if n.begins_with("opacity"):
 				m.albedo_texture = load(dir + "opacity.webp")
 				m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-				m.alpha_scissor_threshold = 0.5
+				m.alpha_scissor_threshold = 0.4
+				m.alpha_antialiasing_mode = BaseMaterial3D.ALPHA_ANTIALIASING_ALPHA_TO_COVERAGE
 				m.cull_mode = BaseMaterial3D.CULL_DISABLED
 				m.roughness = 0.9
+				# hair cards: no glossy streaks (they read as white stripes on dark braids)
+				m.metallic_specular = 0.2
+				m.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT_WRAP
 			else:
 				var part := "head" if n.begins_with("head") else "body"
 				if part == "body" and variant != "" and ResourceLoader.exists(dir + variant + "/body_color.webp"):
@@ -175,6 +165,11 @@ static func _library(sx: String, anim_root: Node) -> AnimationLibrary:
 		for c in JSON.parse_string(fm.get_as_text()):
 			if not have.has(c["key"]) and c["key"] in ["Sit", "Listen", "Look", "Angry", "Crouch", "Stroll", "Sprint"]:
 				clips.append(c)
+	# Quaternius Universal Animation Library (CC0), retargeted onto this rig by tools/retarget_ual.py:
+	# combat (pistol idle/aim/shoot, punches, hits, death), crouch, sitting, driving, alternative gaits
+	var fu := FileAccess.open("res://assets/people/anims_ual_%s.json" % sx, FileAccess.READ)
+	if fu:
+		clips.append_array(JSON.parse_string(fu.get_as_text()))
 	var bip: Node3D = anim_root.find_child("Bip01", true, false)
 	var sk: Skeleton3D = bip.find_children("*", "Skeleton3D", true, false)[0]
 	var bip_path := String(anim_root.get_path_to(bip))
@@ -183,7 +178,7 @@ static func _library(sx: String, anim_root: Node) -> AnimationLibrary:
 	for c in clips:
 		var a := Animation.new()
 		a.length = float(c["d"])
-		var loop := ["Idle", "Breathe", "Walk", "Stroll", "Run", "Sprint", "Talk", "Listen", "Sit", "Look"].has(c["key"])
+		var loop := LOOPS.has(c["key"])
 		a.loop_mode = Animation.LOOP_LINEAR if loop else Animation.LOOP_NONE
 		for tr in c["tracks"]:
 			var nm: String = tr["n"]
@@ -235,33 +230,223 @@ func stride(clip: String) -> float:
 func has_clip(n: String) -> bool:
 	return anim.has_animation(n)
 
+# ------------------------------------------------------------------------------------------- animation tree
+## AnimationTree (2026-12-27 polish): locomotion is a synced BlendSpace1D whose points sit at each gait's own
+## stride speed (Idle 0, Walk, Run, Sprint), so the blend weight itself matches foot speed to ground speed and
+## gaits cross-fade continuously instead of snapping; above the fastest gait a TimeScale keeps the feet honest.
+## On top: an upper-body layer (pistol low-ready / two-hand aim with up/down pitch / boxing guard, filtered to
+## spine, arms and head) and a filtered one-shot for punches, recoil and hit reactions. A Transition picks
+## locomotion, crouch (cover), mood idles (talk/listen/look/angry, cross-faded) or a full-body "special"
+## clip (sitting, driving, falling, getting up). Combat/crouch/sit/drive/death clips are Quaternius' Universal
+## Animation Library (CC0) retargeted to the Rocketbox rig (tools/retarget_ual.py).
+var tree: AnimationTree
+var _speed_s := 0.0
+var _bs_top := 5.6
+var _mood_node: AnimationNodeAnimation
+var _upper_node: AnimationNodeAnimation
+var _act_node: AnimationNodeAnimation
+var _spec_node: AnimationNodeAnimation
+var upper := ""                 # "" / "pistol" (low ready) / "aim" (two-hand aim) / "guard" (fists up)
+var aim_pitch := 0.0            # -1 (down) .. 1 (up) while aiming
+var crouching := false
+var _upper_w := 0.0
+var _state := "loco"
+var _special_left := 0.0        # seconds until the special clip hands back to locomotion (INF = hold)
+var _getting_up := false
+var _punch_i := 0
+
+const UPPER_BONES := ["Bip01_Spine", "Bip01_Spine1", "Bip01_Spine2", "Bip01_Neck", "Bip01_Head"]
+
+func _upper_filter(n: AnimationNode, sk_path: String, with_spine := true) -> void:
+	n.filter_enabled = true
+	var bones: Array = []
+	if with_spine:
+		bones.append_array(UPPER_BONES)
+	for side in ["L", "R"]:
+		for b in ["Clavicle", "UpperArm", "Forearm", "Hand"]:
+			bones.append("Bip01_%s_%s" % [side, b])
+		for f in 5:
+			for k in ["", "1", "2"]:
+				bones.append("Bip01_%s_Finger%d%s" % [side, f, k])
+	for b in bones:
+		if skel.find_bone(b) >= 0:
+			n.set_filter_path(NodePath(sk_path + ":" + b), true)
+
+func _clip_node(clip: String) -> AnimationNodeAnimation:
+	var n := AnimationNodeAnimation.new()
+	n.animation = clip if has_clip(clip) else "Idle"
+	return n
+
+func _build_tree(anim_root: Node) -> void:
+	var sk_path := String(anim_root.get_path_to(skel))
+	var bt := AnimationNodeBlendTree.new()
+	# locomotion
+	var bs := AnimationNodeBlendSpace1D.new()
+	bs.sync = true
+	bs.min_space = 0.0
+	var gaits := ["Walk", "Run", "Sprint"] if has_clip("Sprint") else ["Walk", "Run"]
+	bs.add_blend_point(_clip_node("Idle"), 0.0, -1, &"idle")
+	var last := 0.0
+	for g in gaits:
+		var sp := maxf(stride(g), last + 0.4)
+		bs.add_blend_point(_clip_node(g), sp, -1, StringName(g.to_lower()))
+		last = sp
+	_bs_top = last
+	bs.max_space = last
+	bt.add_node("loco", bs, Vector2(0, 0))
+	var ts := AnimationNodeTimeScale.new()
+	bt.add_node("loco_ts", ts, Vector2(200, 0))
+	bt.connect_node("loco_ts", 0, "loco")
+	# crouch (cover)
+	var cbs := AnimationNodeBlendSpace1D.new()
+	cbs.sync = true
+	cbs.min_space = 0.0
+	cbs.max_space = 1.2
+	cbs.add_blend_point(_clip_node("CrouchIdle"), 0.0, -1, &"idle")
+	cbs.add_blend_point(_clip_node("CrouchWalk"), 1.2, -1, &"walk")
+	bt.add_node("crouch", cbs, Vector2(0, 150))
+	_mood_node = _clip_node("Idle")
+	bt.add_node("mood", _mood_node, Vector2(0, 300))
+	_spec_node = _clip_node("Idle")
+	bt.add_node("special", _spec_node, Vector2(0, 450))
+	var seek := AnimationNodeTimeSeek.new()
+	bt.add_node("spec_seek", seek, Vector2(200, 450))
+	bt.connect_node("spec_seek", 0, "special")
+	var base := AnimationNodeTransition.new()
+	for nm in ["loco", "crouch", "mood", "special"]:
+		base.add_input(nm)
+	base.xfade_time = 0.3
+	bt.add_node("base", base, Vector2(400, 150))
+	bt.connect_node("base", 0, "loco_ts")
+	bt.connect_node("base", 1, "crouch")
+	bt.connect_node("base", 2, "mood")
+	bt.connect_node("base", 3, "spec_seek")
+	# upper-body layer: centre clip swapped (PistolIdle / PistolAim / Guard), pitch blends aim up/down
+	var ubs := AnimationNodeBlendSpace1D.new()
+	ubs.min_space = -1.0
+	ubs.max_space = 1.0
+	ubs.sync = true
+	_upper_node = _clip_node("PistolIdle")
+	ubs.add_blend_point(_clip_node("PistolAimDown"), -1.0, -1, &"down")
+	ubs.add_blend_point(_upper_node, 0.0, -1, &"mid")
+	ubs.add_blend_point(_clip_node("PistolAimUp"), 1.0, -1, &"up")
+	bt.add_node("upper", ubs, Vector2(400, 350))
+	var ub := AnimationNodeBlend2.new()
+	_upper_filter(ub, sk_path)
+	bt.add_node("upper_blend", ub, Vector2(600, 150))
+	bt.connect_node("upper_blend", 0, "base")
+	bt.connect_node("upper_blend", 1, "upper")
+	# one-shot actions (punch, recoil, hit react) over the upper body
+	_act_node = _clip_node("PunchJab")
+	bt.add_node("act", _act_node, Vector2(600, 350))
+	var os := AnimationNodeOneShot.new()
+	os.fadein_time = 0.06
+	os.fadeout_time = 0.18
+	_upper_filter(os, sk_path)
+	bt.add_node("shot", os, Vector2(800, 150))
+	bt.connect_node("shot", 0, "upper_blend")
+	bt.connect_node("shot", 1, "act")
+	bt.connect_node("output", 0, "shot")
+	tree = AnimationTree.new()
+	tree.name = "AnimTree"
+	anim_root.add_child(tree)
+	tree.root_node = NodePath("..")
+	tree.anim_player = tree.get_path_to(anim)
+	tree.tree_root = bt
+	tree.active = true
+	tree.set("parameters/loco/blend_position", 0.0)
+	tree.set("parameters/loco_ts/scale", 1.0)
+	tree.set("parameters/upper_blend/blend_amount", 0.0)
+	tree.set("parameters/upper/blend_position", 0.0)
+	tree.set("parameters/crouch/blend_position", 0.0)
+	tree.advance(randf() * 4.0)
+
+func _go(state: String) -> void:
+	if state != _state:
+		_state = state
+		tree.set("parameters/base/transition_request", state)
+
+## Full-body clip (sitting, driving, a fall). `hold` keeps it until something else is asked for.
+func special(clip: String, hold := true, from := 0.0) -> void:
+	if not has_clip(clip):
+		return
+	_spec_node.animation = clip
+	tree.set("parameters/spec_seek/seek_request", from)
+	_special_left = INF if hold else maxf(0.1, anim.get_animation(clip).length - from - 0.15)
+	_state = ""
+	_go("special")
+
+func _act(clip: String) -> void:
+	if not has_clip(clip):
+		return
+	_act_node.animation = clip
+	tree.set("parameters/shot/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
+
+## A punch (jab, cross, hook in turn).
+func punch() -> void:
+	var seq := ["PunchJab", "PunchCross", "PunchJab", "PunchHook"]
+	_act(seq[_punch_i % seq.size()])
+	_punch_i += 1
+
+## Recoil of a single shot (pistol / revolver / shotgun); the tommy gun just shakes.
+func fire_kick() -> void:
+	_act("PistolShoot")
+
+## Flinch: hit in the head or the body.
+func hit_react(head := false) -> void:
+	_act("HitHead" if head else "HitChest")
+
 ## Call every frame with the actor's horizontal ground speed (m/s) and yaw.
 func locomote(speed: float, yaw: float, dt: float) -> void:
 	ground_speed = speed
+	_speed_s = lerpf(_speed_s, speed, clampf(dt * 9.0, 0.0, 1.0))
+	# upper-body layer weight
+	var want_w := 1.0 if upper != "" and not down and not _seated else 0.0
+	_upper_w = move_toward(_upper_w, want_w, dt * 5.0)
+	tree.set("parameters/upper_blend/blend_amount", _upper_w)
+	if upper != "":
+		var clip: String = {"pistol": "PistolIdle", "aim": "PistolAim", "guard": "Guard"}.get(upper, "PistolIdle")
+		if not has_clip(clip):
+			clip = "PistolIdle"
+		if _upper_node.animation != clip:
+			_upper_node.animation = clip
+		tree.set("parameters/upper/blend_position", clampf(aim_pitch, -1.0, 1.0) if upper == "aim" else 0.0)
 	if down:
 		_down_t -= dt
+		if _down_t <= 0.0 and not _getting_up:
+			_getting_up = true
+			special("GetUp", false) if has_clip("GetUp") else _got_up()
+		elif _getting_up:
+			_special_left -= dt
+			if _special_left <= 0.0:
+				_got_up()
 		return
 	if _seated:
 		return
-	var want := ""
-	if speed < 0.12:
-		want = mood if not talking else "Talk"
+	if _state == "special":
+		_special_left -= dt
+		if _special_left > 0.0:
+			return
+	if crouching:
+		tree.set("parameters/crouch/blend_position", clampf(_speed_s, 0.0, 1.2))
+		_go("crouch")
+	elif _speed_s < 0.15 and speed < 0.15 and (talking or mood != "Idle"):
+		var want := "Talk" if talking else mood
 		if not has_clip(want):
 			want = "Idle"
-	elif speed < 2.3:
-		want = "Walk"
-	elif speed < 4.6 or not has_clip("Sprint"):
-		want = "Run"
+		if _state != "mood" and _mood_node.animation != want:
+			_mood_node.animation = want
+			tree.set("parameters/base/transition_request", "mood")
+			_state = "mood"
+		elif _state == "mood" and _mood_node.animation != want:
+			_go("loco")       # fade out, the next frame fades the new mood in
+		else:
+			_go("mood")
 	else:
-		want = "Sprint"
-	if want != _gait:
-		var blend := 0.3 if (_gait == "" or want in ["Idle", "Talk", "Listen"] or _gait in ["Idle", "Talk", "Listen"]) else 0.22
-		anim.play(want, blend)
-		_gait = want
-	if want in ["Walk", "Run", "Sprint"]:
-		anim.speed_scale = clampf(speed / stride(want), 0.55, 1.6)
-	else:
-		anim.speed_scale = 1.0
+		_go("loco")
+	tree.set("parameters/loco/blend_position", minf(_speed_s, _bs_top))
+	tree.set("parameters/loco_ts/scale", clampf(_speed_s / _bs_top, 1.0, 1.5) if _speed_s > _bs_top else 1.0)
+	_gait = "Walk" if _speed_s > 0.2 else "Idle"
 	# lean into turns (body roll proportional to yaw rate * speed)
 	var yaw_rate := wrapf(yaw - _last_yaw, -PI, PI) / maxf(dt, 0.001)
 	_last_yaw = yaw
@@ -269,99 +454,201 @@ func locomote(speed: float, yaw: float, dt: float) -> void:
 	model.rotation.z = _lean
 
 func play_once(clip: String) -> void:
-	if has_clip(clip):
-		anim.play(clip, 0.3)
-		_gait = clip
+	special(clip, LOOPS.has(clip))
 
-## Fedora for Renzo (original geometry), fitted to the head bone at runtime.
-func add_hat(col: Color) -> void:
-	var hb := skel.find_bone("Bip01_Head")
-	if hb < 0:
+## Freeze a pose for stills (tools/pose_preview.gd).
+func hold_pose(clip: String, u: float) -> void:
+	if has_clip(clip):
+		((tree.tree_root as AnimationNodeBlendTree).get_node("base") as AnimationNodeTransition).xfade_time = 0.0
+		special(clip, true, u * anim.get_animation(clip).length)
+		tree.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+		tree.advance(0.0)
+
+## Hats (original geometry) sit on the measured skull of each avatar (data/head_fit.json, made by
+## tools/head_fit.py from the GLB: top of skull/hair, cranium centre, band width/depth). The offset is
+## worked out once against the head bone's REST pose and parented to a BoneAttachment3D, so the hat follows
+## every head turn/nod exactly and never depends on the pose of the frame it was fitted in (the old fit read
+## the animated pose two frames in, which left hats tilted or floating above the hair).
+static var _fits := {}
+
+static func head_fit(av: String) -> Dictionary:
+	if _fits.is_empty():
+		var f := FileAccess.open("res://data/head_fit.json", FileAccess.READ)
+		if f:
+			_fits = JSON.parse_string(f.get_as_text())
+	return _fits.get(av, {"top": [0.0, 1.8, 0.015], "width": 0.19, "depth": 0.215, "front": 0.127, "fwd": 1.0})
+
+## Transform of a hat (origin = band/brim plane centre, +Y up, +Z front) relative to the head bone.
+## `sink` = how far the band sits below the top of the skull (metres, before scaling).
+func _hat_xf(sink: float, tilt := -0.06) -> Array:
+	var fit := head_fit(avatar)
+	var top: Array = fit["top"]
+	var sx := clampf(float(fit["width"]) / 0.19, 0.88, 1.12)
+	var sz := clampf(float(fit["depth"]) / 0.215, 0.9, 1.12)
+	var fw := float(fit.get("fwd", 1.0))
+	var basis := Basis(Vector3.UP, 0.0 if fw > 0 else PI) * Basis(Vector3.RIGHT, -tilt)
+	basis = basis.scaled(Vector3(sx, (sx + sz) * 0.5, sz))
+	var origin := Vector3(float(top[0]), float(top[1]) - sink * (sx + sz) * 0.5, float(top[2]) + 0.004 * fw)
+	var want_model := Transform3D(basis, origin)
+	# head bone rest pose in model space (Skeleton3D may sit under scaled/rotated nodes)
+	var model_from_skel := Transform3D.IDENTITY
+	var n: Node = skel
+	while n != null and n != model:
+		model_from_skel = (n as Node3D).transform * model_from_skel
+		n = n.get_parent()
+	var head_rest := model_from_skel * skel.get_bone_global_rest(_head_b)
+	return [head_rest.affine_inverse() * want_model, sx]
+
+func _attach_head(hat: Node3D, sink: float, tilt := -0.06) -> void:
+	if _head_b < 0:
 		return
 	var att := BoneAttachment3D.new()
+	att.name = "HeadWear"
 	att.bone_name = "Bip01_Head"
 	skel.add_child(att)
-	var hat := Node3D.new()
-	var felt := StandardMaterial3D.new()
-	felt.albedo_color = col
-	felt.roughness = 0.85
-	felt.rim_enabled = true
-	felt.rim = 0.3
-	var brim := MeshInstance3D.new()
-	var bm := CylinderMesh.new()
-	bm.top_radius = 0.175
-	bm.bottom_radius = 0.18
-	bm.height = 0.012
-	bm.radial_segments = 32
-	brim.mesh = bm
-	brim.material_override = felt
-	hat.add_child(brim)
-	var crown := MeshInstance3D.new()
-	var cm := CylinderMesh.new()
-	cm.top_radius = 0.085
-	cm.bottom_radius = 0.105
-	cm.height = 0.13
-	cm.radial_segments = 24
-	crown.mesh = cm
-	crown.position.y = 0.065
-	crown.scale = Vector3(1.0, 1.0, 1.18)
-	crown.material_override = felt
-	hat.add_child(crown)
-	var band := MeshInstance3D.new()
-	var bandm := CylinderMesh.new()
-	bandm.top_radius = 0.104
-	bandm.bottom_radius = 0.106
-	bandm.height = 0.025
-	band.mesh = bandm
-	band.position.y = 0.017
-	band.scale = Vector3(1.0, 1.0, 1.18)
-	band.material_override = Mats.plain(Color(0.08, 0.06, 0.05), 0.6)
-	hat.add_child(band)
 	att.add_child(hat)
-	_queue_fit(att, hat)
-
-func _queue_fit(att: BoneAttachment3D, hat: Node3D) -> void:
+	hat.transform = _hat_xf(sink, tilt)[0]
 	for mi in hat.find_children("*", "MeshInstance3D", true, false):
 		(mi as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-	_pending_hats.append([att, hat, 2])
+
+## Lathe a closed profile [(r, y), ...] around Y; `shape` bends each vertex (angle a: 0 = front/+Z).
+static func _lathe(prof: Array, segs: int, shape: Callable) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rows := prof.size()
+	var grid: Array = []
+	for i in rows:
+		var row: Array = []
+		for k in segs + 1:
+			var a := TAU * float(k) / segs
+			var pr: Vector2 = prof[i]
+			row.append(shape.call(pr.x, pr.y, a))
+		grid.append(row)
+	for i in rows - 1:
+		for k in segs:
+			var p00: Vector3 = grid[i][k]
+			var p01: Vector3 = grid[i][k + 1]
+			var p10: Vector3 = grid[i + 1][k]
+			var p11: Vector3 = grid[i + 1][k + 1]
+			var v0 := float(i) / (rows - 1)
+			var v1 := float(i + 1) / (rows - 1)
+			for tri in [[p00, Vector2(float(k) / segs, v0)], [p10, Vector2(float(k) / segs, v1)], [p11, Vector2(float(k + 1) / segs, v1)], [p00, Vector2(float(k) / segs, v0)], [p11, Vector2(float(k + 1) / segs, v1)], [p01, Vector2(float(k + 1) / segs, v0)]]:
+				st.set_uv(tri[1])
+				st.add_vertex(tri[0])
+	st.generate_normals()
+	return st.commit()
+
+static var _hat_meshes := {}
+
+## Fedora: oval crown with a centre crease and front pinch, a snap brim (down in front, up at the back),
+## grosgrain band. Inner band fits a 19 cm wide head; scaled per avatar.
+static func fedora_meshes() -> Array:
+	if _hat_meshes.has("fedora"):
+		return _hat_meshes["fedora"]
+	var shape := func(r: float, y: float, a: float) -> Vector3:
+		var ca := cos(a)
+		var sa := sin(a)
+		var rr := r
+		var yy := y
+		if r > 0.112:
+			var u := (r - 0.112) / 0.072
+			yy += (0.026 * sa * sa - 0.012 * maxf(ca, 0.0) + 0.014 * maxf(-ca, 0.0)) * u * u
+		if y > 0.045 and r <= 0.112:
+			var up := clampf((y - 0.045) / 0.08, 0.0, 1.0)
+			var pinch := exp(-pow((absf(wrapf(a, -PI, PI)) - 0.62) / 0.3, 2.0)) * (1.0 if ca > 0.0 else 0.0)
+			rr *= 1.0 - 0.16 * pinch * up
+		var x := rr * sa
+		var z := rr * ca * 1.06
+		if r < 0.095 and y > 0.09:
+			var top := clampf((0.095 - r) / 0.095, 0.0, 1.0)
+			yy -= 0.03 * exp(-pow(x / 0.032, 2.0)) * smoothstep(0.0, 0.5, top) * (0.75 + 0.25 * ca)
+		return Vector3(x, yy, z)
+	var crown := [Vector2(0.184, 0.012), Vector2(0.168, 0.006), Vector2(0.14, 0.002), Vector2(0.114, 0.0),
+		Vector2(0.108, 0.004), Vector2(0.106, 0.03), Vector2(0.102, 0.075), Vector2(0.096, 0.108),
+		Vector2(0.084, 0.124), Vector2(0.06, 0.13), Vector2(0.03, 0.126), Vector2(0.0, 0.122)]
+	var under := [Vector2(0.105, -0.004), Vector2(0.14, -0.004), Vector2(0.168, 0.0), Vector2(0.184, 0.008)]
+	var band := [Vector2(0.1095, 0.003), Vector2(0.1085, 0.016), Vector2(0.1075, 0.03)]
+	var out := [_lathe(crown, 48, shape), _lathe(under, 48, shape), _lathe(band, 48, shape)]
+	_hat_meshes["fedora"] = out
+	return out
+
+## Fedora for Renzo and the men of 1954 (original geometry).
+func add_hat(col: Color) -> void:
+	var hat := Node3D.new()
+	hat.name = "Fedora"
+	var felt := StandardMaterial3D.new()
+	felt.albedo_color = col
+	felt.roughness = 0.88
+	felt.cull_mode = BaseMaterial3D.CULL_DISABLED
+	felt.rim_enabled = Person.forward_plus()
+	felt.rim = 0.3
+	felt.rim_tint = 0.8
+	var ms := Person.fedora_meshes()
+	for i in 3:
+		var mi := MeshInstance3D.new()
+		mi.mesh = ms[i]
+		mi.material_override = felt if i < 2 else Mats.plain(Color(0.07, 0.055, 0.045), 0.55)
+		hat.add_child(mi)
+	_attach_head(hat, 0.072)
 
 ## Peaked patrolman's cap (original geometry).
 func add_cap(col: Color) -> void:
-	var att := BoneAttachment3D.new()
-	att.bone_name = "Bip01_Head"
-	skel.add_child(att)
 	var cap := Node3D.new()
+	cap.name = "PatrolCap"
 	var cloth := StandardMaterial3D.new()
 	cloth.albedo_color = col
 	cloth.roughness = 0.8
+	cloth.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var plain := func(r: float, y: float, a: float) -> Vector3:
+		return Vector3(r * sin(a), y, r * cos(a) * 1.08)
 	var crown := MeshInstance3D.new()
-	var cm := CylinderMesh.new()
-	cm.top_radius = 0.125
-	cm.bottom_radius = 0.1
-	cm.height = 0.09
-	crown.mesh = cm
+	crown.mesh = Person._lathe([Vector2(0.104, 0.0), Vector2(0.106, 0.04), Vector2(0.125, 0.085), Vector2(0.128, 0.095), Vector2(0.08, 0.1), Vector2(0.0, 0.1)], 40, plain)
 	crown.material_override = cloth
-	crown.position.y = 0.045
-	crown.scale = Vector3(1.0, 1.0, 1.12)
 	cap.add_child(crown)
 	var visor := MeshInstance3D.new()
 	var vm := BoxMesh.new()
-	vm.size = Vector3(0.17, 0.012, 0.08)
+	vm.size = Vector3(0.17, 0.008, 0.075)
 	visor.mesh = vm
 	visor.material_override = Mats.plain(Color(0.03, 0.03, 0.03), 0.2, 0.0, "visor")
-	visor.position = Vector3(0, 0.004, 0.125)
-	visor.rotation.x = 0.25
+	visor.position = Vector3(0, -0.004, 0.135)
+	visor.rotation.x = 0.28
 	cap.add_child(visor)
 	var badge := MeshInstance3D.new()
 	var bm := BoxMesh.new()
-	bm.size = Vector3(0.035, 0.035, 0.01)
+	bm.size = Vector3(0.032, 0.034, 0.008)
 	badge.mesh = bm
 	badge.material_override = Mats.plain(Color(0.8, 0.65, 0.3), 0.3, 1.0, "brass")
-	badge.position = Vector3(0, 0.05, 0.115)
+	badge.position = Vector3(0, 0.055, 0.118)
+	badge.rotation.x = -0.35
 	cap.add_child(badge)
-	att.add_child(cap)
-	cap.set_meta("lift", 0.115)
-	_queue_fit(att, cap)
+	_attach_head(cap, 0.07)
+
+## Wool flat cap (newsboy): low crown pulled forward over a short stiff peak (original geometry).
+func add_flatcap(col: Color) -> void:
+	var cap := Node3D.new()
+	cap.name = "FlatCap"
+	var wool := StandardMaterial3D.new()
+	wool.albedo_color = col
+	wool.roughness = 0.95
+	wool.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var lean := func(r: float, y: float, a: float) -> Vector3:
+		var ca := cos(a)
+		var fwd := 0.035 * clampf(y / 0.07, 0.0, 1.0)
+		var rr := r * (1.0 + 0.12 * clampf(y / 0.07, 0.0, 1.0) * maxf(ca, 0.0))
+		return Vector3(rr * sin(a), y - 0.012 * maxf(ca, 0.0) * clampf(y / 0.07, 0.0, 1.0), rr * ca * 1.1 + fwd)
+	var crown := MeshInstance3D.new()
+	crown.mesh = Person._lathe([Vector2(0.104, 0.0), Vector2(0.11, 0.03), Vector2(0.112, 0.055), Vector2(0.09, 0.072), Vector2(0.0, 0.076)], 40, lean)
+	crown.material_override = wool
+	cap.add_child(crown)
+	var peak := MeshInstance3D.new()
+	var pm := BoxMesh.new()
+	pm.size = Vector3(0.15, 0.007, 0.06)
+	peak.mesh = pm
+	peak.material_override = wool
+	peak.position = Vector3(0, 0.004, 0.135)
+	peak.rotation.x = 0.18
+	cap.add_child(peak)
+	_attach_head(cap, 0.07, -0.1)
 
 ## Multiply the clothing texture (not skin) by a colour — uniforms, period suits.
 func tint_clothes(c: Color) -> void:
@@ -374,29 +661,35 @@ func sit_at(xf: Transform3D) -> void:
 	global_transform = xf
 	if rig:
 		rig.feet_enabled = false
-	anim.play("Sit", 0.0)
-	anim.seek(randf() * 6.0, true)
-	anim.speed_scale = 1.0
+	special("Sit")
+	tree.advance(randf() * 6.0)
 	_gait = "Sit"
 
-## Knocked down (hit by a car, punched out): the body falls back and lies still, then gets up.
+## Knocked down (hit by a car, punched out): a real fall (Death clip, UAL), lies still, then gets up
+## (LayToIdle) unless `secs` is huge (dead).
 func knock_down(from_dir: Vector3, secs := 5.0) -> void:
 	if down:
 		return
 	down = true
+	_getting_up = false
 	_down_t = secs
-	anim.play("Crouch" if has_clip("Crouch") else "Idle", 0.15)
-	var away := from_dir
-	away.y = 0
-	var local := global_transform.basis.inverse() * away.normalized()
-	var tw := create_tween()
-	tw.tween_property(model, "rotation", Vector3(-PI * 0.47 * signf(local.z + 0.001), 0, 0), 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	tw.parallel().tween_property(model, "position", Vector3(0, 0.12, -0.5 * signf(local.z + 0.001)), 0.45)
-	tw.tween_interval(maxf(0.5, secs - 1.2))
-	tw.tween_property(model, "rotation", Vector3.ZERO, 0.8).set_trans(Tween.TRANS_SINE)
-	tw.parallel().tween_property(model, "position", Vector3.ZERO, 0.8)
-	tw.tween_callback(_got_up)
+	upper = ""
+	if has_clip("HitKnock") and randf() < 0.5:
+		_act("HitKnock")
+	if has_clip("Death"):
+		special("Death")
+	else:
+		var away := from_dir
+		away.y = 0
+		var local := global_transform.basis.inverse() * away.normalized()
+		var tw := create_tween()
+		tw.tween_property(model, "rotation", Vector3(-PI * 0.47 * signf(local.z + 0.001), 0, 0), 0.45)
 
 func _got_up() -> void:
 	down = false
+	_getting_up = false
+	model.rotation = Vector3.ZERO
+	model.position = Vector3.ZERO
+	_state = ""
+	_go("loco")
 	_gait = ""

@@ -38,6 +38,8 @@ var aiming := false
 var push := Vector3.ZERO        # external shove (ledge wind gusts), decays by itself
 var walk_only := false         # no running (ledges, rooftop planks)
 var _fire_cd := 0.0
+var _guard_t := 0.0             # seconds the boxing guard stays up after a punch
+var _ready_t := 0.0             # seconds the gun stays at low ready after a shot
 var _hurt_t := 10.0
 var _gun: Node3D
 
@@ -65,6 +67,8 @@ func hurt(dmg: float, from: Vector3) -> void:
 	var ui = get_parent().get("ui")
 	if ui:
 		ui.hurt_flash()
+	if vehicle == null and health > dmg:
+		person.hit_react(randf() < 0.3)
 	if health <= 0.0:
 		health = 0.0
 		dead = true
@@ -106,11 +110,8 @@ func _combat(dt: float) -> void:
 	if want_fire and _fire_cd <= 0.0 and not input_locked:
 		_fire_cd = float(w["rate"])
 		if weapon == "fists":
-			if person.rig:
-				person.rig.arm_target = global_position + Vector3(0, 1.45, 0) + fwd * 0.9
-				var tw := create_tween()
-				tw.tween_property(person.rig, "arm_weight", 1.0, 0.07)
-				tw.tween_property(person.rig, "arm_weight", 0.0, 0.22)
+			person.punch()
+			_guard_t = 3.0
 			Combat.punch(get_parent(), self, fwd, float(w["dmg"]))
 		elif int(ammo.get(weapon, 0)) > 0:
 			ammo[weapon] = int(ammo[weapon]) - 1
@@ -121,15 +122,28 @@ func _combat(dt: float) -> void:
 			var aim_pt: Vector3 = hit["position"] if hit else origin + cam_fwd * 150.0
 			var muzzle := global_position + Vector3(0, 1.42, 0) + fwd * 0.55
 			Combat.fire(get_parent(), self, weapon, muzzle, (aim_pt - muzzle).normalized(), 0.0 if aiming else 0.05)
+			if weapon != "tommy":
+				person.fire_kick()
+			_ready_t = 4.0
 			get_parent().call("player_fired", muzzle)
 			if int(ammo[weapon]) <= 0:
 				_cycle_weapon(-1)
 		else:
 			_cycle_weapon(-1)
-	# arm + gun pose
-	if person.rig and weapon != "fists":
-		person.rig.arm_weight = move_toward(person.rig.arm_weight, 1.0 if aiming else 0.0, dt * 6.0)
-		person.rig.arm_target = global_position + Vector3(0, 1.4, 0) + (cam_fwd if aiming else fwd) * 1.0
+	# upper-body pose (retargeted UAL clips): two-hand aim with pitch, low ready after firing, boxing guard
+	_guard_t -= dt
+	_ready_t -= dt
+	if vehicle != null:
+		person.upper = ""
+	elif weapon == "fists":
+		person.upper = "guard" if _guard_t > 0.0 else ""
+	elif aiming:
+		person.upper = "aim"
+		person.aim_pitch = clampf(asin(clampf(cam_fwd.y, -1.0, 1.0)) / 1.3, -1.0, 1.0)
+	else:
+		person.upper = "pistol" if _ready_t > 0.0 else ""
+	if person.rig:
+		person.rig.arm_weight = 0.0
 	if _gun:
 		_gun.visible = vehicle == null
 		# placed in the palm by Person after the arm IK (skeleton_updated)
