@@ -251,6 +251,8 @@ func _build() -> void:
 		Rect2(900, -560, 120, 300),           # x 900..1020, z -560..-260 (land at the causeway's north end)
 		Rect2(950, -262, 20, 362),            # the causeway embankment
 		Rect2(900, 86, 70, 14),               # Lungomare over the inlet
+		Rect2(898, -260, 54, 35),             # Corso Vittoria embankment out to the causeway (x 898..952)
+		Rect2(898, 10, 54, 20),               # Viale delle Palme embankment out to the causeway
 	]
 	water = [Rect2(560, -40, 40, 140), Rect2(900, -260, 50, 346), Rect2(970, -260, 200, 460), Rect2(900, 100, 300, 300)]
 	# old-core facades removed to open Via del Porto (north) and Garment Mile (east)
