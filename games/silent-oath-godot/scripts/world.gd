@@ -1674,6 +1674,12 @@ func _drivetest() -> void:
 		for sp in CityPlan.get_plan().smoke_points():
 			pts.append(sp[1])
 		pts.append(Vector3(100, 0, 2.4))
+		# --dtlegs a-b: drive only smoke points a..b (0 = the start on Via Lucella), for quick re-checks
+		var lg: PackedStringArray = String(_shot.get("dtlegs", "")).split("-")
+		var leg0 := 0
+		if lg.size() == 2:
+			leg0 = clampi(int(lg[0]), 0, pts.size() - 2)
+			pts = pts.slice(leg0, clampi(int(lg[1]), leg0 + 1, pts.size() - 1) + 1)
 		var route: Array = []
 		var legs: Array = []
 		for i in pts.size() - 1:
@@ -1682,14 +1688,19 @@ func _drivetest() -> void:
 				var q := r[j]
 				route.append(Vector3(q.x, CityPlan.height(q.x, q.z), q.z))
 			legs.append(route.size() - 1)
-		c.global_transform = Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(-60, 0.4, 2.4))
+		var r1: Vector3 = route[mini(1, route.size() - 1)]
+		var st0: Vector3 = route[0]
+		var sdir := Vector3(r1.x - st0.x, 0, r1.z - st0.z)
+		c.global_transform = Transform3D(Basis.looking_at(-sdir.normalized() if sdir.length() > 0.1 else Vector3.FORWARD, Vector3.UP), st0 + Vector3(0, 0.6, 0))
 		c.linear_velocity = Vector3.ZERO
 		c.health = 1.0e9
 		c.ai_max_speed = 19.0
 		c.set_lights(true)
-		player.global_position = Vector3(-60, 30, 2.4)
+		player.global_position = st0 + Vector3(0, 30, 0)
 		player.set_physics_process(false)
-		_dt = {"car": c, "route": route, "legs": legs, "i": 0, "leg": 0, "best": INF, "since": 0.0, "teleports": 0,
+		if leg0 > 0:
+			c.freeze = true                 # let the city cells around a mid-route start stream in first
+		_dt = {"car": c, "route": route, "legs": legs, "i": 0, "leg": 0, "leg0": leg0, "best": INF, "since": 0.0, "teleports": 0,
 			"reached": [], "t": 0.0, "dist": 0.0, "last": c.global_position, "maxms": 0.0, "summs": 0.0, "n": 0, "slow": 0,
 			"t0": Time.get_ticks_msec()}
 		var cam := get_viewport().get_camera_3d()
@@ -1700,6 +1711,10 @@ func _drivetest() -> void:
 		return
 	var c: Car = _dt["car"]
 	var route: Array = _dt["route"]
+	if c.freeze:
+		if f > 90:
+			c.freeze = false
+		return
 	var dt := get_process_delta_time()
 	var ms := dt * 1000.0
 	_dt["t"] = float(_dt["t"]) + dt
@@ -1731,9 +1746,10 @@ func _drivetest() -> void:
 	var legs: Array = _dt["legs"]
 	while int(_dt["leg"]) < legs.size() and i > int(legs[int(_dt["leg"])]):
 		var ln := int(_dt["leg"])
-		var nm: String = "start" if ln == 0 else "end"
-		if ln < CityPlan.get_plan().smoke_points().size():
-			nm = CityPlan.get_plan().smoke_points()[ln][0]
+		var sl := ln + int(_dt.get("leg0", 0))
+		var nm: String = "start" if sl == 0 else "end"
+		if sl < CityPlan.get_plan().smoke_points().size():
+			nm = CityPlan.get_plan().smoke_points()[sl][0]
 		var area: Array = CityLayout.area_at(cp)
 		print("DRIVE reached %s at %s t=%.0fs dist=%.0f m teleports=%d cells loaded=%d HUD=%s fps~%.0f" % [nm, cp, _dt["t"], _dt["dist"], _dt["teleports"], city.loaded_cells(), area, 1000.0 / maxf(float(_dt["summs"]) / maxf(float(_dt["n"]), 1.0), 0.1)])
 		(_dt["reached"] as Array).append(nm)
@@ -1761,7 +1777,16 @@ func _drivetest() -> void:
 			sd = sd.normalized()
 			var ge: int = gps.snap(goal)[1]
 			var half: float = float(gps.edges[ge][3]) if ge >= 0 and (gps.edges[ge] as Array).size() > 3 else 5.0
-			goal += Vector3(-sd.z, 0, sd.x) * clampf(half * 0.5, 1.6, 5.5)
+			var off := clampf(half * 0.5, 1.6, 5.5)
+			if half >= 5.0 and half <= 7.0:
+				off = maxf(1.2, (half - 2.5) * 0.5)      # streets with cars parked along the kerb: the lane inside them
+			# a right turn at the goal: keep the offset small so the car does not cut the kerb on the inside
+			if jg + 1 < route.size():
+				var nd: Vector3 = (route[jg + 1] as Vector3) - goal
+				nd.y = 0
+				if nd.length() > 0.5 and nd.normalized().dot(Vector3(-sd.z, 0, sd.x)) > 0.35:
+					off = 1.0
+			goal += Vector3(-sd.z, 0, sd.x) * off
 	c.ai_goal = goal
 	# stuck watchdog: no progress toward route[i] for 25 s -> teleport onto the next point (counted)
 	var d := Vector2(cp.x, cp.z).distance_to(Vector2((route[i] as Vector3).x, (route[i] as Vector3).z))
@@ -1777,6 +1802,33 @@ func _drivetest() -> void:
 		var hq := PhysicsRayQueryParameters3D.create(cp + Vector3(0, 0.8, 0), cp + Vector3(0, 0.8, 0) + fw * 8.0, 0xFFFFFFFF, [c.get_rid()])
 		var hit := get_world_3d().direct_space_state.intersect_ray(hq)
 		print("DRIVE stuck at %s (target %s, i=%d, speed %.1f) ahead: %s -> teleport" % [cp, a, i, c.linear_velocity.length(), ("%s at %s" % [(hit["collider"] as Node).get_path(), hit["position"]]) if not hit.is_empty() else "nothing"])
+		# what the car body touches (a box 0.3 m larger than the car), for finding the obstacle
+		var bq := PhysicsShapeQueryParameters3D.new()
+		var bx := BoxShape3D.new()
+		bx.size = Vector3(2.4, 1.6, 5.2)
+		bq.shape = bx
+		bq.transform = Transform3D(c.global_basis, cp + c.global_basis.y * 0.7)
+		bq.exclude = [c.get_rid()]
+		for th in get_world_3d().direct_space_state.intersect_shape(bq, 8):
+			var co: Object = th["collider"]
+			var sh := ""
+			if co is CollisionObject3D:
+				var ow: Object = (co as CollisionObject3D).shape_owner_get_owner((co as CollisionObject3D).shape_find_owner(int(th["shape"])))
+				if ow is Node3D:
+					sh = " shape at %s" % (ow as Node3D).global_position
+			print("DRIVE   touching %s%s" % [(co as Node).get_path() if co is Node else co, sh])
+		# the ground ahead (rays down every 1.5 m) and how the car sits
+		var prof := []
+		for k in 7:
+			var gp := cp + c.global_basis.z * (1.5 * k - 3.0)
+			var gq := PhysicsRayQueryParameters3D.create(gp + Vector3(0, 3, 0), gp + Vector3(0, -3, 0), 0xFFFFFFFF, [c.get_rid()])
+			var gh := get_world_3d().direct_space_state.intersect_ray(gq)
+			prof.append(snappedf(float((gh["position"] as Vector3).y), 0.01) if not gh.is_empty() else "-")
+		var wc := []
+		for wn in c.get_children():
+			if wn is VehicleWheel3D:
+				wc.append(int((wn as VehicleWheel3D).is_in_contact()))
+		print("DRIVE   ground -3..+6 m: %s  up %s  wheels in contact %s  road y %.2f" % [prof, c.global_basis.y.snapped(Vector3.ONE * 0.01), wc, CityPlan.height(cp.x, cp.z)])
 		var dir := (nxt - a)
 		dir.y = 0
 		c.global_transform = Transform3D(Basis.looking_at(-dir.normalized() if dir.length() > 0.1 else Vector3.FORWARD, Vector3.UP), a + Vector3(0, 0.6, 0))

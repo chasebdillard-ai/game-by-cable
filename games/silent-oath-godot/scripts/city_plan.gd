@@ -84,9 +84,13 @@ func _street(name: String, pts: Array, half: float, flags := {}) -> void:
 	for i in pts.size():
 		var q: Vector2 = pts[i]
 		if i > 0 and f["hill"]:
-			var n := int(ceil(pp.distance_to(q) / 24.0))
+			# hill roads follow a Catmull-Rom curve through their points (every given point, so junctions,
+			# stays on the road) in <= 20 m pieces: bends are rounded instead of kinked
+			var p0: Vector2 = pts[i - 2] if i >= 2 else pp * 2.0 - q
+			var p3: Vector2 = pts[i + 1] if i + 1 < pts.size() else q * 2.0 - pp
+			var n := int(ceil(pp.distance_to(q) / 20.0))
 			for k in range(1, n):
-				var m := pp.lerp(q, float(k) / n)
+				var m := _catmull(p0, pp, q, p3, float(k) / n)
 				var mid := _node_at(Vector3(m.x, height(m.x, m.y), m.y))
 				edges.append([prev, mid, half, name, f])
 				prev = mid
@@ -95,6 +99,20 @@ func _street(name: String, pts: Array, half: float, flags := {}) -> void:
 			edges.append([prev, id, half, name, f])
 		prev = id
 		pp = q
+
+## Centripetal Catmull-Rom point between p1 and p2 at t (0..1); never overshoots on uneven spacing.
+static func _catmull(p0: Vector2, p1: Vector2, p2: Vector2, p3: Vector2, t: float) -> Vector2:
+	var t0 := 0.0
+	var t1 := t0 + sqrt(maxf(p0.distance_to(p1), 0.01))
+	var t2 := t1 + sqrt(maxf(p1.distance_to(p2), 0.01))
+	var t3 := t2 + sqrt(maxf(p2.distance_to(p3), 0.01))
+	var u := lerpf(t1, t2, t)
+	var a1 := p0 * ((t1 - u) / (t1 - t0)) + p1 * ((u - t0) / (t1 - t0))
+	var a2 := p1 * ((t2 - u) / (t2 - t1)) + p2 * ((u - t1) / (t2 - t1))
+	var a3 := p2 * ((t3 - u) / (t3 - t2)) + p3 * ((u - t2) / (t3 - t2))
+	var b1 := a1 * ((t2 - u) / (t2 - t0)) + a2 * ((u - t0) / (t2 - t0))
+	var b2 := a2 * ((t3 - u) / (t3 - t1)) + a3 * ((u - t1) / (t3 - t1))
+	return b1 * ((t2 - u) / (t2 - t1)) + b2 * ((u - t1) / (t2 - t1))
 
 ## Split every edge where another edge's node lies on it (T-junctions) or where two edges cross.
 func _split_crossings() -> void:
