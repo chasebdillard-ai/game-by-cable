@@ -227,15 +227,39 @@ static func cafe(st: Street, p: Vector3, along: Vector3, n: int) -> void:
 		st._col_box(t + Vector3(0, 0.38, 0), Vector3(0.8, 0.76, 0.8))
 
 ## Market stall with produce: baskets, melons, crates under the striped awning of the stall.
+## Goods rest ON the counter / crate top (heights measured from the models, data/prop_fit.json via
+## tools/prop_fit.py) instead of a guessed 0.95 m that left them floating 18 cm above the counter.
 static func stall(st: Street, xf: Transform3D, k: int) -> void:
 	st.world.call("place_model", "wooden-market-stall", xf, 1.0)
 	var goods := ["wicker-fruit-basket", "whole-watermelon", "wicker-fruit-basket", "wicker_basket_01"]
 	for j in 3:
-		var gp := xf * Vector3(-0.6 + j * 0.6, 0.95, 0.35)
-		st.world.call("place_model", goods[(k + j) % goods.size()], Transform3D(Basis(Vector3.UP, j * 1.3), gp), 1.0)
-	st.world.call("place_model", "wooden_crate_01", xf * Transform3D(Basis(Vector3.UP, 0.3), Vector3(1.35, 0, 0.6)), 1.0)
-	st.world.call("place_model", "whole-watermelon", Transform3D(Basis.IDENTITY, xf * Vector3(1.35, 0.42, 0.6)), 1.0)
+		var lx := -0.6 + j * 0.6
+		var item: String = goods[(k + j) % goods.size()]
+		var gy := Landmarks.rest_y("wooden-market-stall", lx, 0.35, item, 0.77)
+		st.world.call("place_model", item, Transform3D(xf.basis * Basis(Vector3.UP, j * 1.3), xf * Vector3(lx, gy, 0.35)), 1.0)
+	var cxf := xf * Transform3D(Basis(Vector3.UP, 0.3), Vector3(1.35, 0, 0.6))
+	st.world.call("place_model", "wooden_crate_01", cxf, 1.0)
+	var my := Landmarks.rest_y("wooden_crate_01", 0.0, 0.0, "whole-watermelon", 0.34)
+	st.world.call("place_model", "whole-watermelon", Transform3D(Basis.IDENTITY, cxf * Vector3(0, my, 0)), 1.0)
 	st._col_box(xf * Vector3(0, 1.0, 0), Vector3(2.2, 2.0, 2.2), xf.basis.get_euler().y)
+
+static var _pfit := {}
+## Height (support model space) at which `item`'s origin must sit for it to rest on `support` at local x,z.
+static func rest_y(support: String, x: float, z: float, item: String, fallback: float) -> float:
+	if _pfit.is_empty():
+		var f := FileAccess.open("res://data/prop_fit.json", FileAccess.READ)
+		_pfit = JSON.parse_string(f.get_as_text()) if f else {"supports": {}, "items": {}}
+	var sp: Dictionary = _pfit["supports"].get(support, {})
+	var h := fallback
+	if not sp.is_empty():
+		var ix := int(round((x - float(sp["x0"])) / float(sp["step"])))
+		var iz := int(round((z - float(sp["z0"])) / float(sp["step"])))
+		if iz >= 0 and iz < int(sp["nz"]) and ix >= 0 and ix < int(sp["nx"]):
+			var v := float(sp["h"][iz][ix])
+			if v > 0.0:
+				h = v
+	var it: Dictionary = _pfit["items"].get(item, {})
+	return h - float(it.get("min_y", 0.0))
 
 ## A washing line between two points with sheets, shirts and towels pegged on it.
 static func laundry(st: Street, a: Vector3, b: Vector3, seed_i: int) -> void:
@@ -286,8 +310,9 @@ static func dress_lucella(st: Street) -> void:
 		sx += 3.4
 	# crates of produce stacked at shop doors
 	for p in [Vector3(-33.5, y, F - 0.55), Vector3(-41.0, y, -F + 0.5), Vector3(12.0, y, -F + 0.5), Vector3(-52.0, y, F - 0.5)]:
-		st.world.call("place_model", "wooden_crate_02", Transform3D(Basis(Vector3.UP, randf() * 0.4), p), 1.0)
-		st.world.call("place_model", "wicker-fruit-basket", Transform3D(Basis.IDENTITY, p + Vector3(0, 0.5, 0)), 1.0)
+		var cb := Basis(Vector3.UP, randf() * 0.4)
+		st.world.call("place_model", "wooden_crate_02", Transform3D(cb, p), 1.0)
+		st.world.call("place_model", "wicker-fruit-basket", Transform3D(cb, p + Vector3(0, Landmarks.rest_y("wooden_crate_02", 0.0, 0.0, "wicker-fruit-basket", 0.45), 0)), 1.0)
 	# laundry across Via Lucella (between opposite upper windows)
 	var lx := -46.0
 	var i := 0

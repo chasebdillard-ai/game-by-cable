@@ -520,7 +520,7 @@ func _process(dt: float) -> void:
 		_fit_accessories()
 	var m: Missions = world.get("missions")
 	if marker and m:
-		marker.visible = m.active == "" and not m.is_done(FirstFavor.ID)
+		marker.visible = m.active == "" and not m.is_done(FirstFavor.ID) and world.get("cinematic") != true
 	# the bonus mission's score cue (CC-BY, assets/audio/music/covert_affair.ogg), ducked under dialogue
 	var want := -60.0
 	if m and m.active == FirstFavor.ID:

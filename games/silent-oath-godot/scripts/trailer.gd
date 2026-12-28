@@ -47,6 +47,7 @@ func setup(w: Node3D, name: String, args: Dictionary) -> void:
 	var ui: GameUI = world.ui
 	ui.hud.visible = false
 	world.player.input_locked = false
+	world.cinematic = true          # no mission markers / beams in the shot
 	_v2_look_setup(args)
 	call("_s_" + shot.substr(2))
 	if keys.size() > 0 or follow:

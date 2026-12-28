@@ -198,7 +198,7 @@ func _build_marker() -> void:
 
 func _refresh_marker() -> void:
 	var d := next_def()
-	_marker.visible = active == "" and not d.is_empty()
+	_marker.visible = active == "" and not d.is_empty() and world.get("cinematic") != true
 	if not d.is_empty():
 		_marker.global_position = start_pos(d)
 		(_marker.get_node("Letter") as Label3D).text = d[3]
@@ -217,6 +217,9 @@ func _process(dt: float) -> void:
 				_retry_t = 0.0
 				start(_retry_id, true)
 				return
+	# cinematics (trailer shots, cutscene cameras): no gameplay markers floating in frame
+	var cine: bool = world.get("cinematic") == true
+	_marker.visible = _marker.visible and not cine
 	if active == "":
 		_beam.visible = false
 		_beam_label.visible = false
@@ -228,7 +231,7 @@ func _process(dt: float) -> void:
 					start(d[0])
 		return
 	# objective beam
-	if _target != null:
+	if _target != null and not cine:
 		var t: Vector3 = _target
 		_beam.visible = true
 		_beam.global_position = t + Vector3(0, 15.0, 0)
