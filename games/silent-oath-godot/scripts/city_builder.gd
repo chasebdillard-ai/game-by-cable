@@ -308,7 +308,7 @@ func _roads_and_walks() -> void:
 			var mat := _surf_mat(f["surf"])
 			var key := "road_" + String(f["surf"])
 			# carriageway strip, extended by half its width at each end so crossings are paved
-			var ext := half if not f["hill"] else 0.6
+			var ext := half if not f["hill"] else 1.6
 			var n := maxi(1, int(ceil(L / 40.0)))
 			for k in n:
 				var t0 := float(k) / n
@@ -325,14 +325,37 @@ func _roads_and_walks() -> void:
 			# centre line (dashed) or the Corso's median
 			if not f["hill"] and String(f["surf"]) == "asphalt":
 				if half >= 10.0:
-					var c0 := a + dir * (_clear_for(e[0], e) + 2.0)
-					var c1 := b - dir * (_clear_for(e[1], e) + 2.0)
-					if (c1 - c0).dot(dir) > 4.0:
+					var c0 := a + dir * (_clear_for(e[0], e) + 3.0)
+					var c1 := b - dir * (_clear_for(e[1], e) + 3.0)
+					var ml := (c1 - c0).dot(dir)
+					if ml > 10.0:
+						# a low kerbed median (0.18 m, like the sidewalk curbs) that a car can bump over, with
+						# tapered noses at both ends (3 m, stepping down and narrowing) so a car cutting the
+						# corner of a junction rides up onto it instead of hanging on a square end
+						var yaw := atan2(dir.x, dir.z)
 						var mc := (c0 + c1) * 0.5
-						# a low kerbed median (0.18 m, like the sidewalk curbs) that a car can bump over
-						var ms := Vector3(absf((c1 - c0).x) + absf(right.x) * 2.0, 0.18, absf((c1 - c0).z) + absf(right.z) * 2.0)
-						_bat(mc).box("median", median, Transform3D.IDENTITY, mc + Vector3(0, 0.09, 0), ms, 1.0, ["ny"])
-						_cbox(mc + Vector3(0, 0.09, 0), ms)
+						var body := Vector3(2.0, 0.18, ml - 6.0)
+						_bat(mc).box("median", median, Transform3D(Basis(Vector3.UP, yaw), mc + Vector3(0, 0.09, 0)), Vector3.ZERO, body, 1.0, ["ny"])
+						for endp in [[c0, 1.0], [c1, -1.0]]:
+							for k in 3:
+								var w := 1.5 - k * 0.5
+								var h := 0.14 - k * 0.04
+								var pc: Vector3 = (endp[0] as Vector3) + dir * float(endp[1]) * (2.5 - k) + Vector3(0, h * 0.5, 0)
+								_bat(pc).box("median", median, Transform3D(Basis(Vector3.UP, yaw), pc), Vector3.ZERO, Vector3(w, h, 1.0), 1.0, ["ny"])
+						# collision: one low frustum with sloped sides and ends (3.2 m wide at the road, 1.6 m on
+						# top, 0.16 m high, the ends ramping down over 3 m), so wheels roll up onto it and the car
+						# body slides over instead of beaching on a vertical edge
+						var hull := PackedVector3Array()
+						for sx in [-1.0, 1.0]:
+							for sz in [-1.0, 1.0]:
+								hull.append(Vector3(sx * 1.6, -0.02, sz * ml * 0.5))
+								hull.append(Vector3(sx * 0.8, 0.16, sz * (ml * 0.5 - 3.0)))
+						var cs := CollisionShape3D.new()
+						var sh := ConvexPolygonShape3D.new()
+						sh.points = hull
+						cs.shape = sh
+						cs.transform = Transform3D(Basis(Vector3.UP, yaw), mc)
+						(_cell(_ck(mc))["body"] as StaticBody3D).add_child(cs)
 				else:
 					var s := _clear_for(e[0], e) + 3.0
 					while s < L - _clear_for(e[1], e) - 3.0:
