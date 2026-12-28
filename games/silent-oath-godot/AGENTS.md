@@ -205,6 +205,32 @@ Import caps: the committed `.import` files hold `process/size_limit=2048` (deskt
 - **Trailer before/after**: CI `Godot shots` with labels `p_t_<shot>` / `q_t_<shot>` and `--tdebug_1` (prints
   `TDBG` actor/camera positions); sandbox `so-polish/compare.py <dir> [prefix] [suffix]` builds BEFORE|AFTER sheets.
 
+## Polish pass 3 (2026-12-27 night): car paint masks, boxing, shaded streets, gunfight staging
+
+- **Car paint = baked masks, not shader guessing.** `tools/car_masks.py` (numpy + Pillow) writes
+  `assets/cars/masks/<model>_mask.png` (1024 px, R paint / G chrome / B glass / A soft shade / 1.25) for every Mint
+  body. Each texel of the body (and of the wheel meshes, which share the atlas and sometimes carry a fender chunk -
+  that was the teal patch on the sedan's rear arch) is rasterised back to its 3D point, classified from the albedo +
+  metal-rough maps, then decided by a vote over 5 cm voxels split by facing (inside/outside skins never vote
+  together), plus a 45 cm vote for big light bake blotches. Chrome only low / at the ends (bumpers, grille, trim);
+  glass only in the greenhouse z-range (auto from the roof line) or in `glass_boxes`; underside stays its dark bake.
+  `shaders/car_paint.gdshader` paints R as one colour x A, roof tone above `belt` inside `roof_z`, G as mirror chrome,
+  B as lighter reflective glass. **Re-run `python3 tools/car_masks.py` after changing a car model or its cars.json
+  colours** (all 16 take ~2 min). cars.json keys used by the bake: `prim` (main paint), `sec`/`sec_paint` (cream
+  counts as paint unless false), `metal_paint` (bake marks white paint metallic), `glass_boxes`
+  ([|x|min,ymin,zmin,|x|max,ymax,zmax,nx,ny,nz,min dot]), `belt`, `roof`, `roof_z`.
+- Visual check: `tools/car_preview.gd -- --tiles 1 --models all --cols 3 --tw 560 --th 340 [--tints ...] [--yaw 2.2 --zoom 0.32]`
+  (one SubViewport per model; 6 tiles per run fit the sandbox in ~90 s).
+- Known left on cars: luxury coupe and roadster windows stay painted (no glass signal in their bakes); the
+  tailfin's seats take the paint colour (pink/cream are indistinguishable in its bake); generated meshes stay
+  soft-edged (geometry, not texture).
+- **Boxing**: `Person.punch()` = jab / cross combinations; the UAL `Melee_Hook` (retargeted as `PunchHook`) is an
+  overhead weapon swing and is no longer used. Fedora brim ~5 cm (outer radius 0.162, was 0.184).
+- **Shaded streets** (`world.gd _update_sky`): by day ambient 1.32, SDFGI energy 1.45, SSIL 1.15; SSAO 1.35 / power
+  1.25 / light_affect 0.
+- **t_guns** is staged: `hud_level` drives the HUD stars (a real `police.level` spawns cruisers that drive into
+  frame), traffic within 90 m of Club Corallo is disabled, one frozen patrol car with siren lights up the street.
+
 ## Status
 
 - 2026-12-27 V1 visual pass + map/GPS (prerelease `godot-v1-2026-12-27`): Mint CC0 cars incl. scooter/motocarro/trolleybus with a paint shader and in-car view (V), Piazza Santa Lucella, palazzo facades, Drogheria Ferri, church steps, Torre Bianca, Googie Halo Gasoline, Silver Star Diner, streamline moderne block, Pensione Lucia interior (Renzo's room), run-down hideout apartment, Rocketbox 2k textures + clothing variants, closer camera, film grade, wet streets, chase cam, speedometer; full-screen map + GPS (above). Headless: mtest 22/22, gpstest PASS. Rim light on avatars is Forward+ only (Godot 4.8 Mobile fails to compile rim + normal map; found when trying the Mobile renderer).
