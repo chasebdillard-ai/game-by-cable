@@ -91,11 +91,25 @@ static func _inside(space: PhysicsDirectSpaceState3D, p: Vector3, exclude: Array
 	q.exclude = exclude
 	for hit in space.intersect_shape(q, 8):
 		var c: Object = hit["collider"]
-		if c is StaticBody3D:
+		if c is StaticBody3D and not (c is AnimatableBody3D):
 			return c
 	return null
 
 static func _walls(w: Node) -> void:
+	if f == 4 and OS.get_cmdline_user_args().has("--probe"):
+		var space0: PhysicsDirectSpaceState3D = (w as Node3D).get_world_3d().direct_space_state
+		for pp in [Vector3(31, 1.15, 21), Vector3(-9, 1.15, 7.5), Vector3(30, 1.15, 19)]:
+			var q := PhysicsShapeQueryParameters3D.new()
+			var sh := SphereShape3D.new()
+			sh.radius = 0.12
+			q.shape = sh
+			q.transform = Transform3D(Basis.IDENTITY, pp)
+			for hit in space0.intersect_shape(q, 8):
+				var co: CollisionObject3D = hit["collider"]
+				var own := co.shape_find_owner(int(hit["shape"]))
+				var node = co.shape_owner_get_owner(own)
+				var shp: Shape3D = co.shape_owner_get_shape(own, 0)
+				print("WALLPROBE ", pp, " ", co.name, " ", node.name if node else "", " ", (node as Node3D).global_position if node is Node3D else Vector3.ZERO, " ", (shp as BoxShape3D).size if shp is BoxShape3D else shp)
 	if f == 5:
 		for p in w.get("peds"):
 			actors.append(p)
@@ -111,6 +125,8 @@ static func _walls(w: Node) -> void:
 			if not is_instance_valid(a):
 				continue
 			var n: Node3D = a
+			if not n.is_visible_in_tree():
+				continue
 			var ex: Array = [(n as CollisionObject3D).get_rid()] if n is CollisionObject3D else []
 			var c := _inside(space, n.global_position + Vector3(0, 1.0, 0), ex)
 			if c:

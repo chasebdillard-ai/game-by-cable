@@ -57,9 +57,100 @@ func setup(avatar: String, p_lane: Array, start_t: float, p_player: Node3D) -> v
 func _pick() -> void:
 	var a: Vector3 = lane[0]
 	var b: Vector3 = lane[1]
-	target = a.lerp(b, randf()) + Vector3(0, 0, randf_range(-0.6, 0.6))
+	var side := (b - a).cross(Vector3.UP).normalized()
+	# a free spot on the lane (not inside a market stall, kiosk or wall)
+	for k in 8:
+		target = a.lerp(b, randf()) + side * randf_range(-0.6, 0.6)
+		if is_inside_tree() and not _blocked_at(target):
+			return
+
+## Static geometry (walls, stalls, kiosks, parked cars) at chest height around p.
+func _blocked_at(p: Vector3, r := 0.3) -> bool:
+	var q := PhysicsShapeQueryParameters3D.new()
+	var sh := SphereShape3D.new()
+	sh.radius = r
+	q.shape = sh
+	q.transform = Transform3D(Basis.IDENTITY, Vector3(p.x, global_position.y + 1.0, p.z))
+	q.collision_mask = 1
+	q.exclude = [get_rid()]
+	for h in get_world_3d().direct_space_state.intersect_shape(q, 6):
+		var c: Object = h["collider"]
+		if _solid(c):
+			return true
+	return false
+
+static func _solid(c: Object) -> bool:
+	return (c is StaticBody3D and not (c is AnimatableBody3D)) or c is VehicleBody3D
+
+## Is the way ahead (heading yaw, `dist` metres) clear at knee and chest height?
+func _clear(yaw: float, dist: float) -> bool:
+	var space := get_world_3d().direct_space_state
+	var dir := Vector3(sin(yaw), 0, cos(yaw))
+	for h in [0.45, 1.1]:
+		var from := global_position + Vector3(0, h, 0)
+		var q := PhysicsRayQueryParameters3D.create(from, from + dir * dist, 1, [get_rid()])
+		var hit := space.intersect_ray(q)
+		if hit and _solid(hit["collider"]):
+			return false
+	return true
+
+var _spawn_checked := false
+func _ready() -> void:
+	_fix_lane.call_deferred()
+
+func _fix_lane() -> void:
+	if _spawn_checked or not is_inside_tree():
+		return
+	_spawn_checked = true
+	# the city's collision reaches the physics server on the next physics steps; query after them
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	if not is_inside_tree():
+		return
+	# keep only the longest stretch of the lane that is clear of buildings/stalls (some lanes were laid
+	# before landmarks replaced row houses and ran straight through them); a lane with no clear stretch
+	# hands this local to another sidewalk
+	var cands: Array = [lane]
+	var w := get_parent()
+	if w and w.get("street") and w.street.get("walk_lanes"):
+		var more: Array = (w.street.walk_lanes as Array).duplicate()
+		more.shuffle()
+		cands.append_array(more)
+	for cl in cands:
+		var fr := _free_run(cl[0], cl[1])
+		if fr.is_empty():
+			continue
+		lane = fr
+		if cl != cands[0] or _blocked_at(global_position, 0.25) or Geometry3D.get_closest_point_to_segment(global_position, lane[0], lane[1]).distance_to(global_position) > 1.0:
+			var p: Vector3 = (lane[0] as Vector3).lerp(lane[1], randf())
+			global_position = Vector3(p.x, (lane[0] as Vector3).y, p.z)
+		_pick()
+		return
+	visible = false
+	process_mode = Node.PROCESS_MODE_DISABLED
+	collision_layer = 0
+
+func _free_run(a: Vector3, b: Vector3) -> Array:
+	var n := maxi(8, int(a.distance_to(b) / 0.5))
+	var best := [-1, -1]
+	var run := -1
+	for k in n + 1:
+		var free := not _blocked_at(a.lerp(b, float(k) / n), 0.32)
+		if free and run < 0:
+			run = k
+		if run >= 0 and (not free or k == n):
+			var end := k if free else k - 1
+			if end - run > best[1] - best[0]:
+				best = [run, end]
+			run = -1
+	if best[0] < 0 or best[1] - best[0] < 4:
+		return []
+	return [a.lerp(b, float(best[0]) / n), a.lerp(b, float(best[1]) / n)]
 
 func _physics_process(dt: float) -> void:
+	if not _spawn_checked:
+		_fix_lane()
+		return
 	if person.down:
 		_vel = 0.0
 		return
@@ -93,8 +184,24 @@ func _physics_process(dt: float) -> void:
 	_vel = move_toward(_vel, want, dt * (5.0 if flee_t > 0.0 else 2.5))
 	if to.length() > 0.05:
 		var yaw_t := atan2(to.x, to.z)
+		# walk around stalls, kiosks, parked cars and corners instead of through them
+		if _vel > 0.05 and not _clear(yaw_t, 0.55 + _vel * 0.3):
+			var found := false
+			for off in [0.5, -0.5, 1.0, -1.0, 1.5, -1.5]:
+				if _clear(yaw_t + off, 0.7):
+					yaw_t += off
+					found = true
+					break
+			if not found:
+				_vel = 0.0
+				wait = 0.6
+				_pick()
 		_yaw = lerp_angle(_yaw, yaw_t, clampf(dt * 5.0, 0, 1))
 	var step := Vector3(sin(_yaw), 0, cos(_yaw)) * _vel * dt
+	if _vel > 0.05 and not _clear(_yaw, 0.32):
+		step = Vector3.ZERO
+		_vel = 0.0
+		_pick()
 	global_position += step
 	person.rotation.y = _yaw
 	person.locomote(_vel, _yaw, dt)
