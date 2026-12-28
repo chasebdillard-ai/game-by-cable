@@ -957,7 +957,7 @@ const CITY_SHOTS := {
 	"g6_duomo": [Vector3(-196.0, 2.6, 3.5), Vector3(-214.0, 20.0, -45.0), Vector3(-200.0, 0.0, 6.0), 70.0],          # tod 12.5
 	"g6_monte": [Vector3(-812.0, 24.0, 60.0), Vector3(-300.0, 8.0, -120.0), Vector3(-818.0, 0.0, 56.0), 58.0],       # tod 13.0 (y = hill + 24, over the slope to the city; 15.0 read dusky)
 	"g6_docks": [Vector3(320.0, 6.0, 100.0), Vector3(420.0, 2.0, -10.0), Vector3(316.0, 0.15, 97.0), 66.0],          # tod 14.5
-	"g6_stadium": [Vector3(668.0, 34.0, -262.0), Vector3(545.0, 2.0, -158.0), Vector3(646.0, 0.0, -246.0), 66.0],    # tod 9.5 (raised over the Corso / Viale del Lido corner, into the bowl)
+	"g6_stadium": [Vector3(690.0, 36.0, -20.0), Vector3(545.0, 2.0, -158.0), Vector3(640.0, 0.0, -30.0), 66.0],      # tod 9.5 (raised south-east of the stadium, morning sun behind, into the bowl)
 	"g6_lido": [Vector3(772.0, 7.0, 215.0), Vector3(760.0, 6.0, 40.0), Vector3(775.0, 1.5, 200.0), 66.0],             # tod 12.5
 	"g6_borgo": [Vector3(205.0, 7.0, -378.0), Vector3(120.0, 0.0, -470.0), Vector3(212.0, 0.0, -380.0), 64.0],        # tod 9.5
 	"g6_aerial": [Vector3(260.0, 420.0, 520.0), Vector3(60.0, 0.0, -180.0), Vector3(-12.0, 0.0, -6.5), 58.0],         # tod 12.5
