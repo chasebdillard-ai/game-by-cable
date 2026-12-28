@@ -232,6 +232,7 @@ func _process(dt: float) -> void:
 	if frame == warm - 10 and kick > 0.0:
 		_kick()
 	if frame >= total + 2:
+		print("SHOT_DONE trailer frames=%d" % frame)    # CI watchdog: kills Godot if it then hangs on exit
 		get_tree().quit()
 	for e in kin:
 		_kin_step(e, dt)

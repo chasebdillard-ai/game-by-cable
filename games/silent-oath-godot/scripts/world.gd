@@ -11,6 +11,8 @@ var time_flow := true
 var wetness := 0.75
 var rain := 0.0
 var env: Environment
+var fill: DirectionalLight3D     # polish 4: shadowless warm bounce from the anti-sun side (lifts shaded facades/streets)
+var fill_scale := 1.0           # --fill <x> (shots): scales the bounce fill for A/B renders
 var shot_fog_scale := 1.0      # screenshots only: the 420 m aerial looks through ~1 km of air (g6_aerial)
 var cam_attr: CameraAttributesPractical
 var sun: DirectionalLight3D
@@ -152,6 +154,7 @@ func _parse_args() -> void:
 		weather.next_change_h = 999.0
 		wetness = float(_shot.get("wet", "0.8" if rain > 0.0 else "0.7"))
 		time_flow = false
+		fill_scale = float(_shot.get("fill", "1"))
 		if _shot.has("preset"):
 			Settings.preset = int(_shot["preset"])
 	else:
@@ -333,6 +336,18 @@ func _environment() -> void:
 	sun.shadow_normal_bias = 1.2
 	sun.light_volumetric_fog_energy = 1.4
 	add_child(sun)
+	# Polish 4: the shadow side of a street was lit by the blue sky alone (SDFGI replaces the ambient term,
+	# so ambient_light_energy barely moved it): race shot shaded facade L~22-40 of 255, deep navy. A
+	# shadowless, warm "bounce" light from the anti-sun side, a little above the horizon, stands in for the
+	# sunlit street and facades reflecting into the shade. Surfaces facing the sun get N.L ~ 0 from it, so the
+	# sunlit side is unchanged.
+	fill = DirectionalLight3D.new()
+	fill.name = "BounceFill"
+	fill.shadow_enabled = false
+	fill.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
+	fill.light_specular = 0.15
+	fill.light_volumetric_fog_energy = 0.0
+	add_child(fill)
 	moon = DirectionalLight3D.new()
 	moon.name = "Moon"
 	moon.light_color = Color(0.55, 0.65, 0.9)
@@ -353,6 +368,23 @@ func _apply_settings() -> void:
 	if player:
 		player.cam.fov = Settings.fov
 
+var _fill_in := 0.0
+## Camera inside the trattoria, a walk-in venue or the hideout (garage + apartment)?
+func _cam_indoors() -> bool:
+	var vp := get_viewport()
+	var c := vp.get_camera_3d() if vp else null
+	if c == null:
+		return false
+	var p := c.global_position
+	var rooms: Array = venues.values()
+	if tratt:
+		rooms.append(tratt)
+	for r in rooms:
+		var l: Vector3 = (r.xf as Transform3D).affine_inverse() * p
+		if l.x > -0.2 and l.x < float(r.w) + 0.2 and l.z > -0.2 and l.z < float(r.D) + 0.2 and l.y > -1.5 and l.y < 7.0:
+			return true
+	return hideout != null and hideout.inside(p)
+
 func _update_sky(dt: float) -> void:
 	var cloud := weather.cloud
 	var fog := weather.fog
@@ -367,6 +399,16 @@ func _update_sky(dt: float) -> void:
 	sun.light_energy = 2.4 * day * (1.0 - cloud * 0.72) * (1.0 - fog * 0.3)
 	sun.shadow_opacity = 1.0 - cloud * 0.55
 	sun.visible = day > 0.001
+	var adir := Vector3(-dir.x, 0.0, -dir.z)
+	adir = (adir.normalized() if adir.length() > 0.01 else Vector3.BACK) * 0.82 + Vector3.UP * 0.57
+	fill.look_at_from_position(Vector3.ZERO, -adir.normalized(), Vector3.UP)
+	fill.light_color = Color(1.0, 0.9, 0.78).lerp(Color(0.86, 0.88, 0.9), cloud * 0.7)
+	fill.light_energy = 0.62 * day * (1.0 - cloud * 0.5) * (1.0 - fog * 0.4) * fill_scale
+	# the fill has no shadows, so it would shine through walls: off while the camera is in an interior
+	var ink := 1.0 if _cam_indoors() else 0.0
+	_fill_in = ink if dt <= 0.0 else move_toward(_fill_in, ink, dt * 2.5)
+	fill.light_energy *= 1.0 - _fill_in
+	fill.visible = fill.light_energy > 0.005
 	var mdir := Vector3(-cos(t) * 0.6, 0.75, -0.3).normalized()
 	moon.look_at_from_position(Vector3.ZERO, -mdir, Vector3.UP)
 	moon.light_energy = 0.045 * (1.0 - day) * (1.0 - cloud * 0.8)

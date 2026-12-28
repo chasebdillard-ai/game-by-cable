@@ -158,6 +158,19 @@ def classify(alb, mr, m, P, Nn):
     return a, L, paint, chrome, glass   # paint may overlap chrome: the 3D vote decides (white metallic bakes)
 
 
+def in_boxes(P, Nn, boxes):
+    """Texels inside any box [|x|min, ymin, zmin, |x|max, ymax, zmax, nx, ny, nz, min dot(normal, n)]
+    (x mirrored, so one box covers both sides; nd = |Nx|*|nx| + Ny*ny + Nz*nz)."""
+    out = np.zeros(P.shape[:2], bool)
+    ax = np.abs(P[..., 0])
+    for bx in boxes:
+        inb = (ax >= bx[0]) & (ax <= bx[3]) & (P[..., 1] >= bx[1]) & (P[..., 1] <= bx[4]) \
+            & (P[..., 2] >= bx[2]) & (P[..., 2] <= bx[5])
+        nd = np.abs(Nn[..., 0]) * abs(bx[6]) + Nn[..., 1] * bx[7] + Nn[..., 2] * bx[8]
+        out |= inb & (nd >= bx[9])
+    return out
+
+
 def vote(cov, P, Nn, cls, bounds, vox=VOX):
     """Smoothed class shares over 3x3x3 voxels of the same facing (6 bins)."""
     lo = np.asarray(bounds[0]) - 0.1
@@ -271,6 +284,21 @@ def bake(model, m, cars_dir, out_dir):
     lm = voxel_mean(cov, L, w, key)
     med = np.median(L[pnt]) if pnt.any() else 0.5
     shade = np.clip(0.8 * lm / med + 0.2 * np.clip(L / med, 0.6, 1.2), 0.72, 1.1)
+    # hand-placed overrides (cars.json), for bakes whose colours cannot tell the parts apart:
+    #   glass_only_boxes: glass only inside glass_boxes (stray 'glass' on seat tops / trim strips -> paint/other)
+    #   chrome_boxes: bumpers / grille the bake left unmetallic (tailfin: painted bumpers, white patches)
+    #   keep_boxes: keep the bake (interior: seats, dash, door cards), never paint / chrome / glass
+    if m.get('glass_only_boxes') and m.get('glass_boxes'):
+        gb = in_boxes(P, Nn, m['glass_boxes'])
+        stray = g & ~gb
+        g &= gb
+        pnt |= stray & (sp > 0.25)
+    if m.get('chrome_boxes'):
+        cb = cov & in_boxes(P, Nn, m['chrome_boxes'])
+        c |= cb; pnt &= ~cb; g &= ~cb
+    if m.get('keep_boxes'):
+        kb = cov & in_boxes(P, Nn, m['keep_boxes'])
+        pnt &= ~kb; c &= ~kb; g &= ~kb
     out = np.zeros((N, N, 4))
     out[..., 0] = pnt; out[..., 1] = c; out[..., 2] = g; out[..., 3] = shade / 1.25
     out[~cov] = 0

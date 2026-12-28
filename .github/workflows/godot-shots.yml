@@ -140,9 +140,19 @@ jobs:
                 --frames $FR --out "$OUTD/$NAME.png" $X > "$OUTD/$NAME.log" 2>&1 ; echo "exit $?" >> "$OUTD/$NAME.log" ) &
             P=$!
             : > "$OUTD/$NAME.mem"
+            DONE_AT=""
             while kill -0 $P 2>/dev/null; do
               R=$(ps -C godot -o rss= | sort -n | tail -1)
               echo "$(( $(date +%s) - T0 ))s ${R:-0}kB" >> "$OUTD/$NAME.mem"
+              # Watchdog: wide city / trailer shots print SHOT_SAVED / SHOT_DONE and then Godot sometimes never
+              # exits (job ran to the 100-min timeout). 60 s after the marker, kill it; frames are already on disk.
+              if [ -z "$DONE_AT" ] && grep -qE "SHOT_SAVED|SHOT_DONE" "$OUTD/$NAME.log" 2>/dev/null; then DONE_AT=$(date +%s); fi
+              if [ -n "$DONE_AT" ] && [ $(( $(date +%s) - DONE_AT )) -gt 60 ]; then
+                echo "WATCHDOG: Godot still running 60 s after the shot finished - killed" >> "$OUTD/$NAME.log"
+                rm -f "$OUTD/$NAME.frames/f.wav"   # WAV header is only finalised on a clean exit
+                pkill -9 -x godot || true
+                DONE_AT=999999999999
+              fi
               sleep 5
             done
             wait $P || true

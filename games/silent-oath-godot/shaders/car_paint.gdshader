@@ -29,7 +29,12 @@ void vertex() {
 void fragment() {
 	vec3 c = texture(albedo_tex, UV).rgb;
 	vec3 mr = texture(mr_tex, UV).rgb;
-	vec4 mk = texture(mask_tex, UV);
+	// mask mip capped at 1: at distance the full mip chain averaged small paint islands with their UV
+	// neighbours (chrome / tyre / interior islands), R fell to ~0.5 and the bake's cream/white showed through
+	// as specks along seams (red sedan rear quarter, tailfin rear)
+	vec2 mt = UV * vec2(textureSize(mask_tex, 0));
+	float mlod = 0.5 * log2(max(max(dot(dFdx(mt), dFdx(mt)), dot(dFdy(mt), dFdy(mt))), 1e-8));
+	vec4 mk = textureLod(mask_tex, UV, clamp(mlod, 0.0, 1.0));
 	float paint = smoothstep(0.25, 0.75, mk.r);
 	float chrome = smoothstep(0.3, 0.7, mk.g) * (1.0 - paint);
 	float glass = smoothstep(0.3, 0.7, mk.b) * (1.0 - paint) * (1.0 - chrome);
