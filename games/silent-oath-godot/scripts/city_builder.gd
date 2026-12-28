@@ -1371,37 +1371,51 @@ func stage_view(from: Vector3, at: Vector3) -> void:
 	var ok := func(q: Vector3, dmin: float, dmax: float) -> bool:
 		var v := Vector3(q.x - from.x, 0, q.z - from.z)
 		var d := v.length()
-		return d > dmin and d < dmax and v.normalized().dot(fwd) > 0.8
-	for p in ped_pool:
-		for tries in 60:
-			var ln: Array = city_walk[_life_rng.randi() % city_walk.size()]
-			var q: Vector3 = (ln[0] as Vector3).lerp(ln[1], _life_rng.randf())
+		return d > dmin and d < dmax and v.normalized().dot(fwd) > 0.82
+	# every sidewalk point (4 m apart) and parking spot in the view cone, then a random pick for each actor
+	var walk_pts: Array = []
+	for ln in city_walk:
+		var a: Vector3 = ln[0]
+		var b: Vector3 = ln[1]
+		var n := maxi(1, int(a.distance_to(b) / 4.0))
+		for k in n + 1:
+			var q := a.lerp(b, float(k) / n)
 			if ok.call(q, 12.0, 90.0):
-				var pd := p as Pedestrian
-				pd.lane = ln
-				pd.global_position = q
-				pd.call("_pick")
-				pd.visible = true
-				pd.process_mode = Node.PROCESS_MODE_INHERIT
-				pd.remove_meta("parked")
-				break
+				walk_pts.append([ln, q])
+	var park_pts: Array = []
+	for sp in city_park:
+		if ok.call(sp[0], 10.0, 130.0):
+			park_pts.append(sp)
+	print("STAGE view: %d sidewalk points, %d parking spots in view" % [walk_pts.size(), park_pts.size()])
+	if not walk_pts.is_empty():
+		for p in ped_pool:
+			var w: Array = walk_pts[_life_rng.randi() % walk_pts.size()]
+			var pd := p as Pedestrian
+			pd.lane = w[0]
+			pd.global_position = w[1]
+			pd.call("_pick")
+			pd.visible = true
+			pd.process_mode = Node.PROCESS_MODE_INHERIT
+			pd.remove_meta("parked")
+	park_pts.shuffle()
 	var used: Array = []
-	for c in car_pool:
-		for tries in 60:
-			var sp: Array = city_park[_life_rng.randi() % city_park.size()]
-			var q: Vector3 = sp[0]
-			var busy := false
-			for u in used:
-				if (u as Vector3).distance_to(q) < 8.0:
-					busy = true
-			if busy or not ok.call(q, 10.0, 130.0):
-				continue
-			var car := c as Car
-			car.freeze = false
-			car.global_transform = Transform3D(Basis(Vector3.UP, sp[1]), q + Vector3(0, 0.08, 0))
-			car.visible = true
-			used.append(q)
+	var ci := 0
+	for sp in park_pts:
+		if ci >= car_pool.size():
 			break
+		var q: Vector3 = sp[0]
+		var busy := false
+		for u in used:
+			if (u as Vector3).distance_to(q) < 8.0:
+				busy = true
+		if busy:
+			continue
+		var car := car_pool[ci] as Car
+		car.freeze = false
+		car.global_transform = Transform3D(Basis(Vector3.UP, sp[1]), q + Vector3(0, 0.08, 0))
+		car.visible = true
+		used.append(q)
+		ci += 1
 
 # ======================================================================================= streaming
 func tick(dt: float) -> void:
@@ -2428,6 +2442,8 @@ func _sp_cranes(sp: Dictionary) -> void:
 	for i in cx_list.size():
 		var cx: float = cx_list[i]
 		dspots.append([cx + 9.5, 83.6, 0])       # against the warehouse wall
+		dspots.append([cx + 21.0, 83.6, 2])
+		dspots.append([cx - 12.0, 83.6, 0])
 		dspots.append([cx - 8.5, 101.6, 1])      # quay side, between bollards and the gantry
 		if i < cx_list.size() - 1:
 			dspots.append([(cx + float(cx_list[i + 1])) * 0.5, 83.6, 2])
