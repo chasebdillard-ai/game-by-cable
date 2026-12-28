@@ -85,7 +85,7 @@ func build_city(parent: Node3D) -> void:
 	stats = plan.stats()
 	stats["cells"] = cells.size()
 	stats["build_ms"] = Time.get_ticks_msec() - t0
-	print("CITY built %d cells, %.1f km of streets, %.0f m² road, %d ms" % [cells.size(), stats["km"], stats["area_m2"], stats["build_ms"]])
+	print("CITY built %d cells, %.1f km of streets, %.0f m² road, %d ms, %d base vertices" % [cells.size(), stats["km"], stats["area_m2"], stats["build_ms"], FastBatch.verts_total])
 	for i in (12 if Settings.preset >= 2 else (8 if Settings.preset == 1 else 5)):
 		var l := OmniLight3D.new()
 		l.light_color = Color(1.0, 0.73, 0.45)
