@@ -294,8 +294,9 @@ func _environment() -> void:
 	env.ssr_fade_out = 2.5
 	env.ssr_depth_tolerance = 0.25
 	env.ssao_radius = 1.1
-	env.ssao_intensity = 1.8
-	env.ssao_power = 1.4
+	env.ssao_intensity = 1.35
+	env.ssao_power = 1.25
+	env.ssao_light_affect = 0.0
 	env.ssao_detail = 0.6
 	env.ssil_radius = 4.0
 	env.ssil_intensity = 0.9
@@ -375,7 +376,12 @@ func _update_sky(dt: float) -> void:
 	var want_stars: Texture2D = _stars if day < 0.25 else null
 	if sky_mat.night_sky != want_stars:
 		sky_mat.night_sky = want_stars
-	env.ambient_light_energy = lerpf(0.35, 1.0, day) * (1.0 + cloud * 0.15)
+	# Shaded streets (2026-12-27 polish 3): a stronger sky/bounce fill by day so the shadow side of a street
+	# reads (race / pursuit streets sat at L~35-45 of 255) while the sunlit side is unchanged: more ambient,
+	# more SDFGI bounce, a little less SSAO darkening.
+	env.ambient_light_energy = lerpf(0.35, 1.32, day) * (1.0 + cloud * 0.15)
+	env.sdfgi_energy = lerpf(1.0, 1.45, day)
+	env.ssil_intensity = lerpf(0.9, 1.15, day)
 	cam_attr.auto_exposure_max_sensitivity = lerpf(380.0, 1100.0, day)
 	# clouds: a hazier, greyer sky (the physical sky has no cloud layer; turbidity + grey rayleigh read as overcast)
 	sky_mat.turbidity = lerpf(5.5, 30.0, maxf(cloud, rain))

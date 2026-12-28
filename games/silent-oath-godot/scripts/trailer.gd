@@ -527,6 +527,7 @@ var hours_per_s := 0.0         # time-lapse
 var door_from := -1.0          # hideout door opening window (seconds)
 var door_to := -1.0
 var hud_wanted := false
+var hud_level := 0              # staged wanted stars (HUD only, no cruisers spawned)
 var talkers: Array = []        # [Person, t_on, t_off]
 
 var A := {}
@@ -589,7 +590,7 @@ func _v2_late() -> void:
 		world.hideout.door_pivot.scale = Vector3(1.0, maxf(0.04, 1.0 - e), 1.0)
 		world.hideout.door_col.disabled = u > 0.8
 	if hud_wanted:
-		world.ui.set_wanted(world.police.level, false)
+		world.ui.set_wanted(maxi(world.police.level, hud_level), false)
 		world.ui.set_health(world.player.health, world.player.weapon, int(world.player.ammo.get(world.player.weapon, 0)))
 
 func _g(v: Vector3) -> Vector3:
@@ -857,16 +858,26 @@ func _s_guns() -> void:
 		e.invulnerable = true
 	fire_every = 0.11
 	world.ui.hud.visible = true
+	world.ui.objective("")
 	hud_wanted = true
+	# Staged, not simulated: the stars climb on the HUD only (a real wanted level spawned cruisers that
+	# drove up beside Renzo and filled the frame), traffic is taken off this block (it ploughed into the
+	# gunmen), and one patrol car waits with its lights going up the street behind them.
 	for k in 4:
 		var lv := k + 2
-		at(0.5 + k * 1.0, func(): world.police.level = maxi(world.police.level, lv))
-	var pc := _car("1950s-sedan", cc + Vector3(10.0, 0.25, 40.0), PI, true)
-	pc.start_engine()
+		at(0.5 + k * 1.0, func(): hud_level = maxi(hud_level, lv))
+	for tc in world.traffic.cars:
+		if (tc as Node3D).global_position.distance_to(cc) < 90.0:
+			(tc as Node3D).global_position += Vector3(0, -60, 0)
+			(tc as Node).process_mode = Node.PROCESS_MODE_DISABLED
+	for c in world.cars:
+		if c is Car and (c as Node3D).global_position.distance_to(cc + Vector3(9.0, 0, 9.0)) < 9.0:
+			(c as Node3D).global_position += Vector3(0, -50, 0)
+	var pc := _car("1950s-sedan", cc + Vector3(10.0, 0.25, 17.0), PI * 0.82, true)
 	pc.siren_on = true
 	pc.set_lights(true)
-	pc.ai_max_speed = 16.0
-	ai_cars.append([pc, [cc + Vector3(10.0, 0.25, 40.0), cc + Vector3(10.0, 0.25, 12.0), cc + Vector3(8.0, 0.25, 8.0)]])
+	pc.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
+	pc.freeze = true
 	kick = 14.0
 	p.cam.make_current()
 
