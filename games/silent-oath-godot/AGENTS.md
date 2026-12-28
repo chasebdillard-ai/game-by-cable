@@ -16,7 +16,7 @@ The owner wants a much more realistic look than the three.js browser build ("as 
 ## Engine and rendering
 
 - Godot **4.8 stable**, Forward+ on PC (Vulkan; D3D12 can be enabled later), Mobile renderer on Android (`rendering_method.mobile="mobile"`).
-- Look stack (Forward+, scaled by preset in `scripts/settings.gd`): SDFGI bounce light (High+), SSIL (Ultra), SSAO, SSR (High+), volumetric fog with lamp halos (Medium+), AgX tonemapping, auto-exposure (CameraAttributesPractical), glow, 4-split sun shadows, soft shadows, physical sky with a CC0 night-sky panorama, wet-street shader with puddles + rain ripples (`shaders/wet_ground.gdshader`), interior reflection probe, TAA/SMAA, FSR 2 when render scale < 1.
+- Look stack (Forward+, scaled by preset in `scripts/settings.gd`): SDFGI bounce light (High+), SSIL (Ultra), SSAO, SSR (High+), volumetric fog with lamp halos (Medium+), Filmic tonemapping (see Polish pass), auto-exposure (CameraAttributesPractical), glow, 4-split sun shadows, soft shadows, physical sky with a CC0 night-sky panorama, wet-street shader with puddles + rain ripples (`shaders/wet_ground.gdshader`), interior reflection probe, TAA/SMAA, FSR 2 when render scale < 1.
 - Physics: Jolt. Physics interpolation on.
 
 ## Layout
@@ -34,6 +34,9 @@ scripts/
   person.gd       Rocketbox avatar + Rocketbox clips converted from the browser JSON; speed-matched gaits
   player.gd       Renzo: CharacterBody3D, third/first person (V / R3), smooth spring-arm camera
   car.gd          VehicleBody3D sedan: suspension, speed-sensitive steering, lights, synthesized engine
+  car_look.gd     car paint/glass/tyre materials (no autoloads; used by car.gd, traffic_car.gd, tools/car_preview.gd)
+  body_rig.gd     SkeletonModifier3D: foot IK, right-arm aim IK, head levelling while aiming
+  polish_test.gd  headless pt_hats / pt_anims / pt_walls checks
   pedestrian.gd   locals strolling the sidewalks, giving way to the player
   ui.gd           HUD (health, weapon, minimap, title cards), title, pause, settings, credits, dialogue + voice, touch
   gps.gd          street graph (CityLayout + west ends, quay, piers), A* routes, points of interest, waypoint,
@@ -133,6 +136,58 @@ Import caps: the committed `.import` files hold `process/size_limit=2048` (deskt
 - **Fog**: rain/storm fog was cut (exp 0.0012 + rain*0.0022, volumetric 0.003 + rain*0.005, plus fog-state terms) so streets read to the end of the block; only the "fog" weather closes in.
 - **Shots workflow** (`.github/workflows/godot-shots.yml`, Actions > Godot shots): one runner per shot (matrix), Xvfb + lavapipe Forward+, ~7 min per shot at High; inputs ref (**use a branch, tag or full 40-char SHA** - a short SHA fails checkout), preset, tex_limit, suffix, shots (`label:shot:tod:rain:frames[:args]`). Each artifact holds the PNG, the log and a memory trace; the log prints `SHOTCAM` (current camera, heading, spring-arm length, vehicle transform) every 5 frames.
 - **Known open (2026-12-27)**: chase/GPS sideways camera fixed in ccf96ee (t_pursuit2 renders a proper chase cam). Still broken on CI renders: `t_pursuit` (lower half of frame is an empty void), `t_piazza` (camera inside a wall / empty dark square); too dark to use: `t_guns` (L~16-25, street in shadow), `t_garage`, `t_rain2`, `t_ottavia` (L~33-55). Trailer v2 (site/trailer/silent-oath-trailer-v2.mp4, 45 s) uses the v1 `t_shootout` capture for the gunfight. Edit scripts live in the sandbox (/workspace/work/so-trailer2/assemble2.py), not in the repo.
+
+## Polish pass (2026-12-27 evening): animation, hats, cars, lighting, checks
+
+- **Animation system** (`scripts/person.gd`): every actor is an AnimationTree. Base = Transition `loco` (stride-matched
+  synced BlendSpace1D Idle/Walk/Run/Sprint + TimeScale) / `crouch` / `mood` (talk, listen, angry...) / `special`
+  (full-body clip: sit, drive, fall, get up); over it an upper-body Blend2 (`upper`: PistolIdle / PistolAim with
+  up/down pitch / Guard, filtered to spine+arms+head) and a filtered OneShot (`act`: punches, recoil, hit reacts).
+  Combat/crouch/sit/drive/death clips are Quaternius UAL 1+2 (CC0) retargeted by `tools/retarget_ual.py`.
+  **The Transition must be given a state at build time** (`transition_request = "loco"`): without it an actor who
+  only ever locomoted evaluated nothing and lay in the rig's rest pose (the "floating hat / invisible Renzo /
+  gunmen missing" in the first polish CI run). Turning on the spot feeds a short walk cycle so feet step round.
+  Protected story characters (`StoryNPC.invulnerable`) still play a hit react when shot.
+- **BodyRig** (`scripts/body_rig.gd`, SkeletonModifier3D after the AnimationTree): foot IK onto the real ground,
+  right-arm IK for aim/punch, and `_level_head` - while `upper` is aim/pistol/guard the head is pitched back up to
+  at most ~8 deg below level (the UAL clips sight with the chin on the chest, so the brim hid the face).
+  `BodyRig.level_heads = false` shows the raw clip.
+- **Hats**: lathed fedora / patrol cap / flat cap, fitted per avatar from `data/head_fit.json` (`tools/head_fit.py`)
+  against the head bone REST pose and parented to a BoneAttachment3D, so they follow every nod.
+- **Cars** (`scripts/car_look.gd`, wrapped by `Car.dress_model/meta/wheel_r/glass_mat`): Mint bodies use
+  `shaders/car_paint.gdshader` - primary (`prim`) and cream (`sec`) panels are classified on a blurred read
+  (mip bias 1.6, so the generated texture's speckle and stray texels go with their panel) and redrawn as one clean
+  colour with only soft baked shading, glossy clear coat (roughness 0.2, coat 0.03), smoothed normal map; chrome =
+  near-mirror. Glass: smoke tint, premultiplied alpha so the reflection stays (plain alpha read as black holes).
+  Armored truck (named materials): black rubber tyres, steel rims, chrome hubs. Brake/tail glow sits 35 cm behind
+  the bumper (it lit the car's own wheels red). AI side whiskers ignore other cars (race cars shoved each other
+  over). Chase camera: focus 1.55 m above the car, arm 5.9 m growing to 7 m and FOV +12 deg with speed (eased),
+  pitch -0.17, follows the direction of travel when moving forward, no high-frequency shake.
+- **Anti-roll** (`Car._anti_roll`): roll influence 0.03 (was 0.12), centre of mass at 20% of body height
+  (<= 0.34 m Mint, <= 0.45 m trucks), tyre slip 2.7/2.55, plus an anti-roll-bar torque about the long axis
+  (k 14 x mass, x (height/1.6)^2 for tall bodies, roll-rate damping) while >= 2 wheels touch and roll < 69 deg.
+  Armored truck mass 3800 kg. `pt_roll`: 15 models, full lock at ~70 km/h + handbrake flick + slalom, and a 15 cm
+  kerb at 45 km/h / 30 deg on a pad at y = -300; FAIL past 45 deg. Before the fix (`--legacyroll`) all 15 rolled
+  (87-90 deg); after: worst 16.6 deg (motocarro), cars ~9-12 deg.
+- **Lighting** (`world.gd _environment/_update_sky`, `film_look.gd`): Filmic tonemap (white 6), auto-exposure
+  scale 0.32, glow only above HDR 1.35; clear sky turbidity 5.5, rayleigh (0.24, 0.42, 0.74), sky energy 1.22 by day
+  (1.0 read as dull slate under auto-exposure), fog sky affect 0.12;
+  scene saturation 1.04 and film LUT saturation 0.96 / black lift 0.02 (0.94 x 0.86 before washed daylight grey);
+  contrast 1.06. **Stars**: PhysicalSkyMaterial adds `night_sky` at a fixed 0.04 whatever the sun does, which put
+  white specks in the daytime sky; the HDRI is only attached while `day < 0.25`.
+- **Loose props**: `World.LOOSE_PROPS` (crates, bins, barrels, hydrant, kiosks' small neighbours...) placed through
+  `place_model` are ray-snapped onto the real ground on the 3rd frame (`SNAP loose props N, moved M` in the log);
+  moves over 35 cm are skipped so stacked crates stay stacked. Stall goods/fruit use measured tops
+  (`tools/prop_fit.py` -> `data/prop_fit.json`).
+- **World.cinematic**: set by trailer shots; hides mission markers ('G' sign, ring, beam, First Favor marker).
+- **Checks** (headless, `--shot <name> --frames 99999`): `mtest` (22/22 missions + bonus firstFavor), `gpstest`,
+  `pt_hats` (every avatar x hat: band below skull top, tilt, width), `pt_anims` (clips present, aim hand reach),
+  `pt_walls` (23 actors for 40 s: nobody inside static geometry), `pt_roll` (cars do not flip). Visual tools (need Xvfb + lavapipe):
+  `tools/pose_preview.gd` (pose sheet; `--clips Idle,up:aim,up:guard --rig 1 --levelhead 0|1`) and
+  `tools/car_preview.gd` (car contact sheet under the daylight sky; `--models a,b --tints r,g,b;-`). Both run with
+  `--script`, so autoloads (Settings...) are not available to anything they load.
+- **Trailer before/after**: CI `Godot shots` with labels `p_t_<shot>` / `q_t_<shot>` and `--tdebug_1` (prints
+  `TDBG` actor/camera positions); sandbox `so-polish/compare.py <dir> [prefix] [suffix]` builds BEFORE|AFTER sheets.
 
 ## Status
 

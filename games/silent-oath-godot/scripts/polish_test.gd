@@ -6,6 +6,8 @@ extends RefCounted
 ##   pt_walls  locals, story NPCs and Renzo for 40 s: reports anyone whose body is inside static geometry
 ##             (prints WALLTEST ... and WALLTEST PASS/FAIL)
 ##   pt_anims  retargeted combat/locomotion clips exist for both sexes (ANIMTEST PASS/FAIL)
+##   pt_roll   every car model on a test pad: full-lock turn at ~70 km/h, handbrake flick, slalom, and a 15 cm
+##             kerb hit at 45 km/h / 30 deg; FAIL if any car rolls past 45 deg (ROLLTEST ... PASS/FAIL)
 
 static var f := 0
 static var actors: Array = []
@@ -21,6 +23,8 @@ static func tick(w: Node, shot: String) -> void:
 			_walls(w)
 		"pt_anims":
 			_anims(w)
+		"pt_roll":
+			_roll(w)
 		_:
 			w.get_tree().quit()
 
@@ -169,4 +173,94 @@ static func _anims(w: Node) -> void:
 			bad += 1
 			print("ANIMTEST aim arm not forward")
 		print("ANIMTEST ", "PASS" if bad == 0 else "FAIL %d" % bad)
+		w.get_tree().quit()
+
+# ------------------------------------------------------------------------------------------------ roll
+## Test pad far below the city (y = -300). Each model gets its own lane; all run the same script at once.
+const ROLL_MODELS := ["1950s-sedan", "classic-car", "1950s-roadster", "1950s-station-wagon", "1950s-pickup-truck", "delivery-truck", "limousine", "armored-truck", "tailfin-convertible", "luxury-coupe", "forties-convertible", "lead-sled", "two-tone-hardtop", "cinquina", "motocarro"]
+static var cars: Array = []
+static var tt := 0.0
+static var legacy := false
+static func _roll(w: Node) -> void:
+	var Y := -300.0
+	if f == 2:
+		var pad := StaticBody3D.new()
+		var cs := CollisionShape3D.new()
+		var bx := BoxShape3D.new()
+		bx.size = Vector3(1400, 1, 1400)
+		cs.shape = bx
+		pad.add_child(cs)
+		w.add_child(pad)
+		pad.global_position = Vector3(0, Y - 0.5, 0)
+		for i in ROLL_MODELS.size():
+			# turn lane
+			var c := Car.new()
+			c.model_name = ROLL_MODELS[i]
+			c.test_drive = true
+			w.add_child(c)
+			c.global_transform = Transform3D(Basis.IDENTITY, Vector3(-600 + i * 80.0, Y + 0.2, -500))
+			cars.append([c, "turn"])
+			# kerb lane: a 15 cm kerb 40 m ahead, met at 30 deg
+			var k := Car.new()
+			k.model_name = ROLL_MODELS[i]
+			k.test_drive = true
+			w.add_child(k)
+			k.global_transform = Transform3D(Basis(Vector3.UP, deg_to_rad(30)), Vector3(-600 + i * 80.0, Y + 0.2, 200))
+			var kb := StaticBody3D.new()
+			var kcs := CollisionShape3D.new()
+			var kbx := BoxShape3D.new()
+			kbx.size = Vector3(60, 0.15, 30)
+			kcs.shape = kbx
+			kb.add_child(kcs)
+			w.add_child(kb)
+			kb.global_position = Vector3(-600 + i * 80.0, Y + 0.075, 200 + 40 + 15)
+			cars.append([k, "kerb"])
+		return
+	if f < 2:
+		return
+	if f == 3:
+		# --legacyroll: the suspension as it was before the anti-roll fix, for a before/after
+		legacy = OS.get_cmdline_user_args().has("--legacyroll")
+		if legacy:
+			for e in cars:
+				var c: Car = e[0]
+				c.anti_roll = false
+				c.center_of_mass.y = c.center_of_mass.y / 0.2 * 0.28
+				for vw in c.find_children("*", "VehicleWheel3D", false, false):
+					(vw as VehicleWheel3D).wheel_roll_influence = 0.12
+					(vw as VehicleWheel3D).wheel_friction_slip = 3.1 if String(vw.name).begins_with("wheel_f") else 2.9
+	tt += w.get_process_delta_time()
+	var t := tt
+	for e in cars:
+		var c: Car = e[0]
+		var sp := c.linear_velocity.length()
+		if e[1] == "turn":
+			if t < 6.0:
+				c.test_input = Vector3(1.0 if sp < 19.5 else 0.0, 0, 0)        # build up to ~70 km/h
+			elif t < 10.0:
+				c.test_input = Vector3(1.0 if sp < 19.5 else 0.3, 0, 1.0)      # full lock, foot down
+			elif t < 10.6:
+				c.test_input = Vector3(0, 1.0, -1.0)                           # handbrake flick the other way
+			elif t < 12.0:
+				c.test_input = Vector3(1.0, 0, 0)
+			elif t < 18.0:
+				c.test_input = Vector3(1.0 if sp < 19.5 else 0.0, 0, 1.0 if fmod(t, 1.2) < 0.6 else -1.0)   # slalom
+			else:
+				c.test_input = Vector3(0, 0.5, 0)
+		else:
+			c.test_input = Vector3(1.0 if sp < 12.5 else 0.0, 0, 0)              # ~45 km/h into the kerb
+	if t >= 20.0 and t - w.get_process_delta_time() < 20.0:
+		var worst := 0.0
+		var fails := 0
+		for e in cars:
+			var c: Car = e[0]
+			var deg := rad_to_deg(c.max_roll)
+			var up := c.global_transform.basis.y.y
+			var ok := deg < 45.0 and up > 0.7
+			if not ok:
+				fails += 1
+			worst = maxf(worst, deg)
+			print("ROLLTEST %-20s %-4s max roll %5.1f deg, upright %.2f %s" % [c.model_name, e[1], deg, up, "ok" if ok else "FLIPPED"])
+		print("ROLLTEST worst %.1f deg%s" % [worst, " (legacy suspension)" if legacy else ""])
+		print("ROLLTEST PASS" if fails == 0 else "ROLLTEST FAIL %d" % fails)
 		w.get_tree().quit()

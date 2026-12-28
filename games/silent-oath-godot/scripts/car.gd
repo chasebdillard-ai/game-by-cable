@@ -19,7 +19,7 @@ var _vw: Array = []
 var _follow: Array = []       # [visible centre wheel, rest transform, index of its hidden physics pair]
 var rider: Person = null
 ## [mass kg, top speed m/s] per model; everything else is a 1950s sedan.
-const SPECS := {"scooter": [120.0, 21.0], "motocarro": [420.0, 17.0], "cinquina": [520.0, 26.0], "1950s-roadster": [700.0, 36.0], "1950s-pickup-truck": [1700.0, 34.0], "delivery-truck": [1900.0, 30.0], "limousine": [2100.0, 40.0]}          # 0 = wrecked: the engine dies and the car stops driving
+const SPECS := {"scooter": [120.0, 21.0], "motocarro": [420.0, 17.0], "cinquina": [520.0, 26.0], "1950s-roadster": [700.0, 36.0], "1950s-pickup-truck": [1700.0, 34.0], "delivery-truck": [1900.0, 30.0], "limousine": [2100.0, 40.0], "armored-truck": [3800.0, 30.0]}          # 0 = wrecked: the engine dies and the car stops driving
 var _head: Array = []
 var _tail: Array = []
 var _gen: AudioStreamGeneratorPlayback
@@ -40,6 +40,8 @@ func _ready() -> void:
 	var meta: Dictionary = Car.meta(model_name)
 	layout = String(meta.get("layout", "car"))
 	var spec: Array = SPECS.get(model_name, [1480.0, 42.0])
+	var bh: Array = meta.get("bounds", [[0, 0, 0], [0, 1.6, 0]])
+	_body_h = float(bh[1][1])
 	mass = float(spec[0])
 	top_speed = float(spec[1])
 	power = mass / 1480.0
@@ -48,7 +50,7 @@ func _ready() -> void:
 		var L := float(bb[1][2]) - float(bb[0][2])
 		var W := float(bb[1][0]) - float(bb[0][0])
 		var Hh := float(bb[1][1])
-		center_of_mass = Vector3(0, minf(0.48, Hh * 0.28), 0.05)
+		center_of_mass = Vector3(0, minf(0.34, Hh * 0.2), 0.05)      # low, like the heavy chassis/engine block
 		var boxes := [[Vector3(0, Hh * 0.3 + 0.12, 0), Vector3(W * 0.92, Hh * 0.5, L * 0.96)], [Vector3(0, Hh * 0.72, -L * 0.04), Vector3(W * 0.8, Hh * 0.42, L * 0.5)]]
 		if layout == "bike":
 			boxes = [[Vector3(0, 0.55, 0), Vector3(0.6, 0.8, L * 0.92)]]
@@ -68,7 +70,7 @@ func _ready() -> void:
 			var W2 := float(bb2[1][0]) - float(bb2[0][0])
 			var H2 := float(bb2[1][1])
 			var zc := (float(bb2[1][2]) + float(bb2[0][2])) * 0.5
-			center_of_mass = Vector3(0, minf(0.6, H2 * 0.3), zc)
+			center_of_mass = Vector3(0, minf(0.45, H2 * 0.2), zc)
 			cb = [[Vector3(0, H2 * 0.3 + 0.14, zc), Vector3(W2 * 0.94, H2 * 0.42, L2 * 0.97)], [Vector3(0, H2 * 0.7, zc - L2 * 0.04), Vector3(W2 * 0.9, H2 * 0.5, L2 * 0.62)]]
 		for b in cb:
 			var cs := CollisionShape3D.new()
@@ -110,8 +112,10 @@ func _ready() -> void:
 		vw.suspension_max_force = 12000.0 * maxf(power, 0.25)
 		vw.damping_compression = 0.42 if layout == "car" else 0.5
 		vw.damping_relaxation = 0.62 if layout == "car" else 0.7
-		vw.wheel_friction_slip = 3.1 if w.begins_with("f") else 2.9
-		vw.wheel_roll_influence = 0.12 if layout == "car" else 0.05
+		vw.wheel_friction_slip = 2.7 if w.begins_with("f") else 2.55
+		# side forces act near the centre of mass (roll influence 0.03, was 0.12): with soft springs and grippy
+		# tyres the old value levered cars onto their side at junctions and kerbs
+		vw.wheel_roll_influence = 0.03 if layout == "car" else 0.02
 		vw.use_as_steering = w.begins_with("f")
 		vw.use_as_traction = w.begins_with("r")
 		add_child(vw)
@@ -555,6 +559,34 @@ func _ai(dt: float, fwd_speed: float) -> void:
 		_stuck = maxf(0.0, _stuck - dt)
 	_rpm = lerpf(_rpm, 800.0 + absf(fwd_speed) * 140.0 + 600.0, clampf(dt * 4.0, 0, 1))
 
+## Anti-roll bar: while the wheels are on the ground a torque about the car's long axis resists body roll
+## (spring on the roll angle + damper on the roll rate), scaled by mass, so soft 1950s springs lean into a
+## corner but do not tip the car over at junctions or when a wheel clips a kerb. Off the ground (airborne,
+## already on its side) it does nothing, so crashes still look like crashes.
+var anti_roll := true
+var test_drive := false
+var test_input := Vector3.ZERO
+var _body_h := 1.6
+var max_roll := 0.0                 # largest roll (rad) seen, for pt_roll
+func _anti_roll(_dt: float) -> void:
+	if layout == "bike":
+		return
+	var grounded := 0
+	for vw in _vw:
+		if (vw as VehicleWheel3D).is_in_contact():
+			grounded += 1
+	var b := global_transform.basis.orthonormalized()
+	var roll := asin(clampf(b.x.y, -1.0, 1.0))      # + = right side up
+	max_roll = maxf(max_roll, absf(roll))
+	if not anti_roll or grounded < 2 or absf(roll) > 1.2:
+		return
+	var rate := angular_velocity.dot(b.z)
+	# tall bodies (vans, the armored truck) lever harder over the same track: stiffer bar
+	var tall := clampf(_body_h / 1.6, 1.0, 2.0)
+	var k := (14.0 if layout == "car" else 9.0) * tall * tall
+	var torque := -b.z * (roll * k + rate * 2.2 * tall) * mass
+	apply_torque(torque)
+
 func _physics_process(dt: float) -> void:
 	# impacts: a sudden change of velocity in one tick is a crash
 	var dv := (linear_velocity - _last_v).length()
@@ -563,6 +595,14 @@ func _physics_process(dt: float) -> void:
 		damage((dv - 5.0) * 4.5)
 		impacted.emit(self, dv)
 	var fwd_speed := linear_velocity.dot(global_transform.basis.z)
+	_anti_roll(dt)
+	if driver == null and test_drive:
+		# scripted driver for headless checks (pt_roll): x = throttle, y = brake, z = steer (-1..1), as the player
+		var ms := lerpf(0.6, 0.16, clampf(absf(fwd_speed) / 30.0, 0, 1))
+		steering = move_toward(steering, clampf(test_input.z, -1, 1) * ms, dt * 3.0)
+		engine_force = 3400.0 * power * test_input.x * (1.0 - clampf(fwd_speed / top_speed, 0, 0.92))
+		brake = 40.0 * power * test_input.y
+		return
 	if driver == null:
 		if ai_goal != null:
 			_ai(dt, fwd_speed)

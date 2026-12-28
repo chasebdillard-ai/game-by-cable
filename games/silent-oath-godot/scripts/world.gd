@@ -227,7 +227,7 @@ func _environment() -> void:
 	sky_mat.rayleigh_coefficient = 2.2
 	sky_mat.mie_coefficient = 0.006
 	sky_mat.mie_eccentricity = 0.82
-	sky_mat.turbidity = 6.5
+	sky_mat.turbidity = 5.5
 	sky_mat.sun_disk_scale = 1.2
 	sky_mat.ground_color = Color(0.12, 0.11, 0.1)
 	sky_mat.energy_multiplier = 1.0
@@ -351,16 +351,17 @@ func _update_sky(dt: float) -> void:
 	moon.look_at_from_position(Vector3.ZERO, -mdir, Vector3.UP)
 	moon.light_energy = 0.045 * (1.0 - day) * (1.0 - cloud * 0.8)
 	moon.visible = day < 0.999
-	sky_mat.energy_multiplier = lerpf(0.06, 1.0, day) * (1.0 - cloud * 0.35)
+	# clear day: a brighter, cleaner blue (1.0 and a greyer rayleigh read as dull slate under auto-exposure)
+	sky_mat.energy_multiplier = lerpf(0.06, 1.22, day) * (1.0 - cloud * 0.4)
 	var want_stars: Texture2D = _stars if day < 0.25 else null
 	if sky_mat.night_sky != want_stars:
 		sky_mat.night_sky = want_stars
 	env.ambient_light_energy = lerpf(0.35, 1.0, day) * (1.0 + cloud * 0.15)
 	cam_attr.auto_exposure_max_sensitivity = lerpf(380.0, 1100.0, day)
 	# clouds: a hazier, greyer sky (the physical sky has no cloud layer; turbidity + grey rayleigh read as overcast)
-	sky_mat.turbidity = lerpf(6.5, 30.0, maxf(cloud, rain))
+	sky_mat.turbidity = lerpf(5.5, 30.0, maxf(cloud, rain))
 	sky_mat.mie_coefficient = lerpf(0.006, 0.05, cloud)
-	sky_mat.rayleigh_color = Color(0.27, 0.4, 0.64).lerp(Color(0.52, 0.54, 0.57), maxf(cloud * 0.85, rain))
+	sky_mat.rayleigh_color = Color(0.24, 0.42, 0.74).lerp(Color(0.52, 0.54, 0.57), maxf(cloud * 0.85, rain))
 	sky_mat.sun_disk_scale = lerpf(1.2, 0.0, cloud)
 	env.background_energy_multiplier = lerpf(1.0, 0.7, maxf(rain, cloud * 0.6))
 	# clear daylight reads in colour (was 0.94 on top of a desaturating LUT: grey stucco, grey cars)
