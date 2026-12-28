@@ -399,7 +399,10 @@ func hit_react(head := false) -> void:
 ## Call every frame with the actor's horizontal ground speed (m/s) and yaw.
 func locomote(speed: float, yaw: float, dt: float) -> void:
 	ground_speed = speed
-	_speed_s = lerpf(_speed_s, speed, clampf(dt * 9.0, 0.0, 1.0))
+	# turning on the spot steps the feet round (a short walk cycle) instead of spinning on planted soles
+	var turn := absf(wrapf(yaw - _last_yaw, -PI, PI)) / maxf(dt, 0.001)
+	var eff := maxf(speed, clampf((turn - 1.2) * 0.45, 0.0, 0.9)) if speed < 0.6 and not crouching else speed
+	_speed_s = lerpf(_speed_s, eff, clampf(dt * 9.0, 0.0, 1.0))
 	# upper-body layer weight
 	var want_w := 1.0 if upper != "" and not down and not _seated else 0.0
 	_upper_w = move_toward(_upper_w, want_w, dt * 5.0)
@@ -430,7 +433,7 @@ func locomote(speed: float, yaw: float, dt: float) -> void:
 	if crouching:
 		tree.set("parameters/crouch/blend_position", clampf(_speed_s, 0.0, 1.2))
 		_go("crouch")
-	elif _speed_s < 0.15 and speed < 0.15 and (talking or mood != "Idle"):
+	elif _speed_s < 0.15 and eff < 0.15 and (talking or mood != "Idle"):
 		var want := "Talk" if talking else mood
 		if not has_clip(want):
 			want = "Idle"

@@ -71,7 +71,10 @@ func place(p: Vector3, yaw: float) -> void:
 	person.rotation.y = yaw
 
 func hurt(dmg: float, from: Vector3, by: Object = null) -> void:
-	if invulnerable or mode in ["dead", "hidden"]:
+	if mode in ["dead", "hidden"]:
+		return
+	if invulnerable:
+		person.hit_react(randf() < 0.35)     # scripted/protected characters still flinch
 		return
 	if mode == "down" and ko_only:
 		return
