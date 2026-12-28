@@ -33,8 +33,10 @@ var _seq := 0
 
 static func get_plan() -> CityPlan:
 	if _inst == null:
+		var t0 := Time.get_ticks_msec()
 		_inst = CityPlan.new()
 		_inst._build()
+		print("CITY plan %d nodes, %d edges, %d blocks in %d ms" % [_inst.nodes.size(), _inst.edges.size(), _inst.blocks.size(), Time.get_ticks_msec() - t0])
 	return _inst
 
 # ------------------------------------------------------------------------------------------ heights

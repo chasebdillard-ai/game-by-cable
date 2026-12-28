@@ -14,6 +14,7 @@ extends District
 ## Reuses the Street/District/Landmarks kits (diner, gas station, fountain, café, market stalls, labels).
 
 const CELL := 160.0
+const CRANE_X := [222.0, 335.0, 405.0, 475.0, 540.0]   # dock gantries, clear of the Viale del Mercato junction
 const LOAD_R := 430.0
 const DROP_R := 700.0
 const H0C := 4.4                 # ground floor
@@ -876,8 +877,8 @@ func _special_proxies() -> void:
 					_hlod(c).box("hl", Mats.plain(Color(0.92, 0.92, 0.9), 0.8, 0.0, "screenproxy"), Transform3D.IDENTITY, Vector3(c.x, 9, r.position.y + 4), Vector3(36, 16, 1.5))
 					_cbox(Vector3(c.x, 9, r.position.y + 4), Vector3(36, 16, 1.5))
 				"cranes":
-					for k2 in 5:
-						var cx := r.position.x + 30 + k2 * 72.0
+					for cx0 in CRANE_X:
+						var cx: float = cx0
 						_hlod(Vector3(cx, 0, 98)).box("hl", Mats.plain(Color(0.55, 0.22, 0.12), 0.6, 0.4, "craneproxy"), Transform3D.IDENTITY, Vector3(cx, 16, 96), Vector3(10, 32, 3))
 						for lx in [cx - 5.0, cx + 5.0]:
 							_cbox(Vector3(lx, 8, 84.2), Vector3(0.8, 16, 0.8))
@@ -2150,8 +2151,9 @@ func _sp_cranes(sp: Dictionary) -> void:
 	var r: Rect2 = sp["rect"]
 	var I := Transform3D.IDENTITY
 	var paint := Mats.plain(Color(0.6, 0.24, 0.12), 0.55, 0.4, "cranepaint")
-	for k in 5:
-		var cx := r.position.x + 30 + k * 72.0
+	# gantries stand clear of the Viale del Mercato junction (x 283..297)
+	for cx0 in CRANE_X:
+		var cx: float = cx0
 		for lx in [cx - 5.0, cx + 5.0]:
 			batch.box("crane", paint, I, Vector3(lx, 8, 84.2), Vector3(0.8, 16, 0.8))
 			batch.box("crane", paint, I, Vector3(lx, 8, 99.5), Vector3(0.8, 16, 0.8))
