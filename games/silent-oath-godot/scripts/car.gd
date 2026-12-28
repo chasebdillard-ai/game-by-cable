@@ -127,96 +127,19 @@ func _ready() -> void:
 	if police:
 		_police_dress()
 
-static var _meta := {}
+## Looks (paint, chrome, glass, tyres) live in car_look.gd (no autoload dependencies, so the
+## tools/car_preview.gd contact sheet can use them); these wrappers keep the old call sites.
 static func wheel_r(model: String, w: String) -> float:
-	if _meta.is_empty():
-		var f := FileAccess.open("res://data/cars.json", FileAccess.READ)
-		_meta = JSON.parse_string(f.get_as_text())
-	return float(_meta.get(model, {}).get("wheels", {}).get(w, {}).get("r", 0.36))
+	return CarLook.wheel_r(model, w)
 
-## Shared by parked/driven cars and traffic: glass, clear-coat paint (optional repaint), wheel lookup.
-## Mint models (cars.json "src": "mint") use shaders/car_paint.gdshader: the colour close to the model's
-## primary colour is repainted (two-tone above the belt line where the model asks for it), chrome stays chrome.
 static func dress_model(inst: Node3D, tint, model := "") -> Dictionary:
-	var wheels := {}
-	var meta: Dictionary = Car.meta(model)
-	Mats.fix_tangents(inst)
-	for mi in inst.find_children("*", "MeshInstance3D", true, false):
-		var n := String(mi.name)
-		(mi as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-		for w in ["fl", "fr", "rl", "rr"]:
-			if n.ends_with("_wheel_" + w):
-				wheels[w] = mi
-		if n.ends_with("_windows"):
-			(mi as MeshInstance3D).material_override = Car.glass_mat()
-		elif n.ends_with("_body"):
-			if meta.get("src", "") == "mint":
-				Car.mint_paint(mi, tint, model, meta)
-			else:
-				Car.paint_body(mi, tint)
-	return wheels
+	return CarLook.dress_model(inst, tint, model)
 
 static func meta(model: String) -> Dictionary:
-	if _meta.is_empty():
-		wheel_r("", "fl")
-	return _meta.get(model, {})
+	return CarLook.meta(model)
 
-static var _glass: StandardMaterial3D
 static func glass_mat() -> StandardMaterial3D:
-	if _glass == null:
-		_glass = StandardMaterial3D.new()
-		_glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		_glass.albedo_color = Color(0.05, 0.06, 0.07, 0.45)
-		_glass.roughness = 0.03
-		_glass.metallic_specular = 1.0
-	return _glass
-
-static var _paint_shader: Shader
-static func mint_paint(mi: MeshInstance3D, tint, model: String, meta: Dictionary) -> void:
-	var key := "mint_%s_%s" % [model, str(tint)]
-	if not _paints.has(key):
-		var src: StandardMaterial3D = mi.mesh.surface_get_material(0) as StandardMaterial3D
-		if src == null:
-			return
-		if _paint_shader == null:
-			_paint_shader = load("res://shaders/car_paint.gdshader")
-		var m := ShaderMaterial.new()
-		m.shader = _paint_shader
-		m.set_shader_parameter("albedo_tex", src.albedo_texture)
-		m.set_shader_parameter("mr_tex", src.roughness_texture if src.roughness_texture else src.metallic_texture)
-		m.set_shader_parameter("normal_tex", src.normal_texture)
-		var pc: Array = meta.get("prim", [128, 128, 128])
-		m.set_shader_parameter("src_col", Color8(int(pc[0]), int(pc[1]), int(pc[2])))
-		var b: Array = meta.get("bounds", [[0, 0, 0], [0, 1.6, 0]])
-		m.set_shader_parameter("belt_y", float(meta.get("belt", float(b[1][1]) * 0.62)))
-		if tint != null and (tint as Color) != Color(1, 1, 1):
-			m.set_shader_parameter("body_col", Color(tint.r, tint.g, tint.b, 1.0))
-		elif meta.has("factory"):
-			var fc: Array = meta["factory"]
-			m.set_shader_parameter("body_col", Color(fc[0], fc[1], fc[2], 1.0))
-		if meta.has("roof"):
-			var rc: Array = meta["roof"]
-			m.set_shader_parameter("roof_col", Color(rc[0], rc[1], rc[2], 1.0))
-		_paints[key] = m
-	mi.set_surface_override_material(0, _paints[key])
-
-static var _paints := {}
-static func paint_body(mi: MeshInstance3D, tint) -> void:
-	for s in mi.mesh.get_surface_count():
-		var src: Material = mi.mesh.surface_get_material(s)
-		if not (src is StandardMaterial3D):
-			continue
-		var key := "%d_%s" % [src.get_instance_id(), str(tint)]
-		if not _paints.has(key):
-			var m: StandardMaterial3D = (src as StandardMaterial3D).duplicate()
-			if String(src.resource_name).contains("body"):
-				if tint != null:
-					m.albedo_color = tint
-				m.clearcoat_enabled = true
-				m.clearcoat = 0.8
-				m.clearcoat_roughness = 0.08
-			_paints[key] = m
-		mi.set_surface_override_material(s, _paints[key])
+	return CarLook.glass_mat()
 
 ## Period paint colours (repaint the body's main colour; white = factory colour).
 const PAINTS := [Color(1, 1, 1), Color(0.25, 0.62, 0.6), Color(0.86, 0.4, 0.34), Color(0.55, 0.78, 0.68), Color(0.42, 0.6, 0.82), Color(0.6, 0.07, 0.08), Color(0.06, 0.06, 0.07), Color(0.92, 0.88, 0.76), Color(0.92, 0.76, 0.3), Color(0.9, 0.6, 0.66)]
@@ -239,10 +162,13 @@ func _lights() -> void:
 		add_child(sl)
 		_head.append(sl)
 		var tl := OmniLight3D.new()
-		tl.position = Vector3(sx * 0.9, 0.8, zr)
+		# a little behind the bumper with a short reach: the brake glow lands on the road behind, not on
+		# the car's own rear wheels (they used to glow red under the armored truck)
+		tl.position = Vector3(sx * 0.9, 0.8, zr - 0.35)
 		tl.light_color = Color(1.0, 0.12, 0.06)
 		tl.light_energy = 0.0
-		tl.omni_range = 2.2
+		tl.omni_range = 1.7
+		tl.light_specular = 0.3
 		add_child(tl)
 		_tail.append(tl)
 
@@ -592,10 +518,14 @@ func _ai(dt: float, fwd_speed: float) -> void:
 	for side in [-1.0, 1.0]:
 		var o := global_position + Vector3(0, 0.8, 0) + fwd * 2.6
 		var dir: Vector3 = (fwd + global_transform.basis.x * side * 0.45).normalized()
-		var q := PhysicsRayQueryParameters3D.create(o, o + dir * (6.0 + absf(fwd_speed) * 0.4), 1, [get_rid()])
+		var reach := 6.0 + absf(fwd_speed) * 0.4
+		var q := PhysicsRayQueryParameters3D.create(o, o + dir * reach, 1, [get_rid()])
 		var hit := space.intersect_ray(q)
-		if hit and not (hit["collider"] is Player):
-			ang -= side * 0.5
+		# walls and parked things only: a car racing alongside in the next lane is not an obstacle (two AI
+		# racers used to shove each other off the line and one rolled), and the push grows as it gets close
+		if hit and not (hit["collider"] is Player) and not (hit["collider"] is VehicleBody3D):
+			var near := 1.0 - clampf(o.distance_to(hit["position"]) / reach, 0.0, 1.0)
+			ang -= side * (0.15 + 0.4 * near)
 	var max_steer := lerpf(0.6, 0.2, clampf(absf(fwd_speed) / 30.0, 0, 1))
 	if _reverse > 0.0:
 		_reverse -= dt
@@ -717,20 +647,30 @@ func _process(dt: float) -> void:
 		if Input.is_action_just_pressed("headlights"):
 			set_lights(not lights_on)
 	elif driver != null:
-		# V1: lower chase camera, a touch of shake and FOV kick at speed, tyre spray in the rain
-		driver.update_camera(global_position + Vector3(0, 1.2 if layout == "car" else 1.35, 0), dt, 5.4 if layout == "car" else 3.6, 0.0)
+		# Chase camera (2026-12-27 polish): behind and a little above the car, looking slightly down over the
+		# roof; it pulls back a touch and the FOV opens up with speed (eased, no snapping). The old 27-31 Hz
+		# sine "shake" read as jitter in captures and is gone; only a slow, tiny sway remains at top speed.
 		var sp := linear_velocity.length()
-		var k := clampf((sp - 8.0) / 30.0, 0.0, 1.0)
-		driver.cam.h_offset = sin(_t * 31.0) * 0.012 * k + sin(_t * 13.7) * 0.008 * k
-		driver.cam.v_offset = sin(_t * 27.0 + 1.3) * 0.01 * k
-		driver.cam.fov = lerpf(driver.cam.fov, Settings.fov + 9.0 * k, clampf(dt * 3.0, 0, 1))
+		var k := clampf((sp - 6.0) / 30.0, 0.0, 1.0)
+		var ks := k * k * (3.0 - 2.0 * k)
+		var is_car := layout == "car"
+		var arm_len := (5.9 if is_car else 3.8) + ks * (1.1 if is_car else 0.6)
+		driver.update_camera(global_position + Vector3(0, 1.55 if is_car else 1.4, 0), dt, arm_len, 0.0)
+		driver.cam.h_offset = sin(_t * 1.7) * 0.03 * ks
+		driver.cam.v_offset = sin(_t * 2.3 + 1.3) * 0.02 * ks
+		driver.cam.fov = lerpf(driver.cam.fov, Settings.fov + 12.0 * ks, 1.0 - exp(-dt * 2.0))
 		_spray_update(sp)
 		# camera swings behind the car when the player is not steering the view
 		var look := Input.get_vector("look_left", "look_right", "look_up", "look_down")
-		if look.length() < 0.1 and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED or linear_velocity.length() > 3.0:
-			var behind := global_rotation.y + PI
-			var f := 1.0 - exp(-dt * 1.6)          # frame-rate independent swing-behind
+		if look.length() < 0.1 and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED or sp > 3.0:
+			var heading := global_rotation.y
+			# moving forward: follow the direction of travel, so a slide or a spin does not whip the view round
+			var hv := Vector3(linear_velocity.x, 0, linear_velocity.z)
+			if hv.length() > 6.0 and hv.normalized().dot(global_transform.basis.z) > 0.5:
+				heading = atan2(hv.x, hv.z)
+			var behind := heading + PI
+			var f := 1.0 - exp(-dt * (1.8 + ks * 1.4))     # frame-rate independent swing-behind
 			driver.yaw = lerp_angle(driver.yaw, behind, f)
-			driver.pitch = lerpf(driver.pitch, -0.11, f)
+			driver.pitch = lerpf(driver.pitch, -0.17, f)
 		if Input.is_action_just_pressed("headlights"):
 			set_lights(not lights_on)

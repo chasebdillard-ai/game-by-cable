@@ -14,6 +14,7 @@ var keys: Array = []          # [t, from, at, fov]
 var follow: Node3D            # when set: camera = follow.xf * f_off, looks at follow.xf * f_look
 var f_off := Vector3.ZERO
 var f_look := Vector3.ZERO
+var _f_aim := Vector3.ZERO
 var warm := 45
 var frame := 0
 var t := 0.0                  # seconds since the warm-up ended
@@ -70,7 +71,9 @@ func _apply_cam(tt: float) -> void:
 		var p := xf.origin + b * f_off
 		var a := xf.origin + b * f_look
 		cam.global_position = cam.global_position.lerp(p, 0.25) if frame > warm else p
-		cam.look_at(a, Vector3.UP)
+		# the aim point is eased too: a body that rocks on its springs no longer shakes the whole frame
+		_f_aim = _f_aim.lerp(a, 0.2) if frame > warm and _f_aim != Vector3.ZERO else a
+		cam.look_at(_f_aim, Vector3.UP)
 		return
 	if look_node and is_instance_valid(look_node) and keys.size() > 0:
 		var want := look_node.global_position + look_off
