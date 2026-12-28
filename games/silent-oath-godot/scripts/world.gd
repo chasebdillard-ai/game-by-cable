@@ -11,6 +11,7 @@ var time_flow := true
 var wetness := 0.75
 var rain := 0.0
 var env: Environment
+var shot_fog_scale := 1.0      # screenshots only: the 420 m aerial looks through ~1 km of air (g6_aerial)
 var cam_attr: CameraAttributesPractical
 var sun: DirectionalLight3D
 var moon: DirectionalLight3D
@@ -387,9 +388,9 @@ func _update_sky(dt: float) -> void:
 	env.fog_light_color = Color(0.55, 0.6, 0.7).lerp(Color(0.85, 0.62, 0.45), (1.0 - warm) * day).lerp(Color(0.62, 0.64, 0.66), fog * day).lerp(Color(0.05, 0.06, 0.09), 1.0 - day)
 	# Rain/storm keep the street readable to the far end of the block (~120 m); only the "fog" weather
 	# state really closes in. (Before: rain alone gave exp fog 0.016 + volumetric 0.035, a white wall at 40 m.)
-	env.fog_density = 0.0012 + rain * 0.0022 + (1.0 - day) * 0.001 + fog * 0.018
+	env.fog_density = (0.0012 + rain * 0.0022 + (1.0 - day) * 0.001 + fog * 0.018) * shot_fog_scale
 	env.fog_sky_affect = 0.12 + fog * 0.68
-	env.volumetric_fog_density = 0.003 + rain * 0.005 + (1.0 - day) * 0.006 + fog * 0.03
+	env.volumetric_fog_density = (0.003 + rain * 0.005 + (1.0 - day) * 0.006 + fog * 0.03) * shot_fog_scale
 	# street lamps, lit windows, shop interiors
 	var night := 1.0 - smoothstep(-0.02, 0.16, el)
 	var dim := maxf(night, clampf((cloud - 0.6) * 0.8 + fog * 0.5, 0.0, 0.6) * (1.0 - night))
@@ -948,9 +949,9 @@ const SHOTS := {
 const CITY_SHOTS := {
 	"g6_corso": [Vector3(30.0, 4.0, -234.0), Vector3(240.0, 8.0, -241.0), Vector3(36.0, 0.0, -229.0), 64.0],         # tod 15.5 (below the trolley wires)
 	"g6_duomo": [Vector3(-196.0, 2.6, 3.5), Vector3(-214.0, 20.0, -45.0), Vector3(-200.0, 0.0, 6.0), 70.0],          # tod 12.5
-	"g6_monte": [Vector3(-812.0, 24.0, 60.0), Vector3(-300.0, 8.0, -120.0), Vector3(-818.0, 0.0, 56.0), 58.0],       # tod 15.0 (y = hill + 24, over the slope to the city)
+	"g6_monte": [Vector3(-812.0, 24.0, 60.0), Vector3(-300.0, 8.0, -120.0), Vector3(-818.0, 0.0, 56.0), 58.0],       # tod 13.0 (y = hill + 24, over the slope to the city; 15.0 read dusky)
 	"g6_docks": [Vector3(320.0, 6.0, 100.0), Vector3(420.0, 2.0, -10.0), Vector3(316.0, 0.15, 97.0), 66.0],          # tod 14.5
-	"g6_stadium": [Vector3(612.0, 5.0, -70.0), Vector3(540.0, 10.0, -170.0), Vector3(614.0, 0.0, -74.0), 66.0],      # tod 9.5
+	"g6_stadium": [Vector3(668.0, 34.0, -262.0), Vector3(545.0, 2.0, -158.0), Vector3(646.0, 0.0, -246.0), 66.0],    # tod 9.5 (raised over the Corso / Viale del Lido corner, into the bowl)
 	"g6_lido": [Vector3(772.0, 7.0, 215.0), Vector3(760.0, 6.0, 40.0), Vector3(775.0, 1.5, 200.0), 66.0],             # tod 12.5
 	"g6_borgo": [Vector3(205.0, 7.0, -378.0), Vector3(120.0, 0.0, -470.0), Vector3(212.0, 0.0, -380.0), 64.0],        # tod 9.5
 	"g6_aerial": [Vector3(260.0, 420.0, 520.0), Vector3(60.0, 0.0, -180.0), Vector3(-12.0, 0.0, -6.5), 58.0],         # tod 12.5
@@ -1387,6 +1388,7 @@ func _stage_v1(n: String) -> void:
 		_shot_cam(from, at, float(cs[3]))
 		if n == "g6_aerial":
 			(get_viewport().get_camera_3d() as Camera3D).far = 4000.0
+			shot_fog_scale = 0.2
 	elif n == "g6_map":
 		# the whole expanded city on the full-screen map, route from Via Lucella to the stadium
 		if _shot.has("no3d"):
