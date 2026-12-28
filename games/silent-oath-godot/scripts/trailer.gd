@@ -859,6 +859,7 @@ func _s_guns() -> void:
 	fire_every = 0.11
 	world.ui.hud.visible = true
 	world.ui.objective("")
+	p.no_damage = true              # the gunmen's misses no longer flood the frame with the red hurt flash
 	hud_wanted = true
 	# Staged, not simulated: the stars climb on the HUD only (a real wanted level spawned cruisers that
 	# drove up beside Renzo and filled the frame), traffic is taken off this block (it ploughed into the
@@ -874,6 +875,7 @@ func _s_guns() -> void:
 		if c is Car and (c as Node3D).global_position.distance_to(cc + Vector3(9.0, 0, 9.0)) < 9.0:
 			(c as Node3D).global_position += Vector3(0, -50, 0)
 	var pc := _car("1950s-sedan", cc + Vector3(10.0, 0.25, 17.0), PI * 0.82, true)
+	pc.health = 1.0e9               # stray tommy-gun rounds no longer set it smoking
 	pc.siren_on = true
 	pc.set_lights(true)
 	pc.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC

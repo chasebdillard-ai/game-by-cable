@@ -57,8 +57,10 @@ func _refresh_gun() -> void:
 		add_child(_gun)
 		person.hold(_gun, Combat.grip(weapon))
 
+var no_damage := false          # trailer shots: shots fired at Renzo land nowhere (no red hurt flash)
+
 func hurt(dmg: float, from: Vector3) -> void:
-	if dead or input_locked:
+	if dead or input_locked or no_damage:
 		return
 	if vehicle:
 		dmg *= 0.4                    # the car body stops most of it

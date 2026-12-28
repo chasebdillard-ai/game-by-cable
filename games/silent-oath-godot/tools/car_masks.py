@@ -285,6 +285,7 @@ def bake(model, m, cars_dir, out_dir):
         r = np.asarray(m['prim'], float) / 255.0
         sr = sat(r[None])[0]
         wpaint = wcov & (chroma_d(a, r) < 0.4) & (np.abs(sat(a) - sr) < 0.6 * sr + 0.08) & (sr >= 0.15) \
+            & (sat(a) > 0.6 * sr) & (L < 0.85) \
             & (L > lum(r[None])[0] * 0.3)
         out[wcov, 0] = wpaint[wcov]; out[wcov, 1] = 0; out[wcov, 2] = 0; out[wcov, 3] = 1.0 / 1.25
         cov = cov | wcov
