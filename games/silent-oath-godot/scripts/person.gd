@@ -359,6 +359,9 @@ func _build_tree(anim_root: Node) -> void:
 	tree.set("parameters/upper_blend/blend_amount", 0.0)
 	tree.set("parameters/upper/blend_position", 0.0)
 	tree.set("parameters/crouch/blend_position", 0.0)
+	# the Transition has no current state until one is requested: an actor that only ever locomotes
+	# (never sat, talked or crouched) evaluated nothing and lay in the rig's rest pose
+	tree.set("parameters/base/transition_request", "loco")
 	tree.advance(randf() * 4.0)
 
 func _go(state: String) -> void:

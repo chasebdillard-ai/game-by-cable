@@ -38,12 +38,13 @@ func _initialize() -> void:
 	fm.albedo_color = Color(0.4, 0.38, 0.35)
 	floor_mi.material_override = fm
 	root.add_child(floor_mi)
+	BodyRig.level_heads = args.get("levelhead", "1") == "1"
 	var clips: PackedStringArray = String(args.get("clips", "Idle,Walk,Run,PistolAim,PunchJab,HitChest")).split(",")
 	var avs: PackedStringArray = String(args.get("avatar", "Business_Male_01")).split(",")
 	var n := clips.size()
 	for i in n:
 		var p := Person.new()
-		p.use_rig = false
+		p.use_rig = args.get("rig", "0") == "1"
 		root.add_child(p)
 		p.setup(avs[i % avs.size()])
 		if args.get("hat", "1") == "1" and p.sex == "m":
@@ -61,12 +62,22 @@ func _initialize() -> void:
 	cam.make_current()
 	get_root().size = Vector2i(int(args.get("w", "1600")), int(args.get("h", "700")))
 
-func _process(_dt: float) -> bool:
+func _process(dt: float) -> bool:
 	frame += 1
+	for e in people:
+		# "up:aim" / "up:pistol" / "up:guard": the live upper-body layer (AnimationTree + BodyRig), standing
+		if String(e[1]).begins_with("up:"):
+			var p0: Person = e[0]
+			p0.upper = String(e[1]).substr(3)
+			p0.locomote(0.0, p0.rotation.y, 1.0 / 30.0)
+			p0.tree.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+			p0.tree.advance(1.0 / 30.0)
 	if frame == 2:
 		for e in people:
 			var p: Person = e[0]
 			var c: String = e[1]
+			if c.begins_with("up:"):
+				continue
 			if p.has_clip(c):
 				p.hold_pose(c, float(args.get("t", "0.3")))
 			else:

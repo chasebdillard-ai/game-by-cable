@@ -21,6 +21,10 @@ var _foot := [-1, -1]
 var _calf := [-1, -1]
 var _shoulder := -1
 var _drop := 0.0
+var _head := -1
+var _head_f := Vector3.ZERO     # head bone's face-forward axis in its own space (from the rest pose)
+var _head_w := 0.0
+static var level_heads := true   # tools/pose_preview.gd --levelhead 0 shows the raw clip
 var _off := [0.0, 0.0]
 
 static func attach(p: Node3D, sk: Skeleton3D) -> BodyRig:
@@ -36,6 +40,7 @@ func _setup(sk: Skeleton3D) -> void:
 	_foot = [sk.find_bone("Bip01_L_Foot"), sk.find_bone("Bip01_R_Foot")]
 	_calf = [sk.find_bone("Bip01_L_Calf"), sk.find_bone("Bip01_R_Calf")]
 	_shoulder = sk.find_bone("Bip01_R_UpperArm")
+	_head = sk.find_bone("Bip01_Head")
 	for i in 2:
 		var m := Marker3D.new()
 		person.add_child(m)
@@ -126,3 +131,36 @@ func _process_modification_with_delta(dt: float) -> void:
 		arm.influence = arm_weight
 	else:
 		arm.influence = 0.0
+	_level_head(sk, skx, dt)
+
+## Aim / low-ready / guard: the retargeted UAL clips sight down the barrel with the chin on the chest, so
+## under a hat brim the face disappeared. While the upper-body layer is on, the head is pitched back up
+## to at most ~8 deg below level (the eyes still follow the gun); it eases in/out with the layer.
+func _level_head(sk: Skeleton3D, skx: Transform3D, dt: float) -> void:
+	if _head < 0 or not level_heads:
+		return
+	var S := skx.basis.orthonormalized()
+	if _head_f == Vector3.ZERO:
+		var f_sk := S.inverse() * person.global_transform.basis.z.normalized()
+		_head_f = (sk.get_bone_global_rest(_head).basis.orthonormalized().inverse() * f_sk).normalized()
+	var up_mode := String(person.get("upper")) if person.get("upper") != null else ""
+	var down_now: bool = person.get("down") == true
+	var want := 1.0 if up_mode in ["aim", "pistol", "guard"] and not down_now else 0.0
+	_head_w = move_toward(_head_w, want, dt * 4.0)
+	if _head_w < 0.01:
+		return
+	var g := sk.get_bone_global_pose(_head)
+	var gb := g.basis.orthonormalized()
+	var fw := (S * gb * _head_f).normalized()
+	var pitch_down := asin(clampf(-fw.y, -1.0, 1.0))
+	var fix := (pitch_down - 0.14) * _head_w
+	if fix <= 0.0:
+		return
+	var axis := fw.cross(Vector3.UP)
+	if axis.length() < 0.01:
+		return
+	var axis_sk := (S.inverse() * axis.normalized()).normalized()
+	var nb := Basis(axis_sk, fix) * gb
+	var par := sk.get_bone_parent(_head)
+	var pb := sk.get_bone_global_pose(par).basis.orthonormalized() if par >= 0 else Basis.IDENTITY
+	sk.set_bone_pose_rotation(_head, (pb.inverse() * nb).get_rotation_quaternion())
