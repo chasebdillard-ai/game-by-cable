@@ -1694,7 +1694,7 @@ func _drivetest() -> void:
 		c.global_transform = Transform3D(Basis.looking_at(-sdir.normalized() if sdir.length() > 0.1 else Vector3.FORWARD, Vector3.UP), st0 + Vector3(0, 0.6, 0))
 		c.linear_velocity = Vector3.ZERO
 		c.health = 1.0e9
-		c.ai_max_speed = 19.0
+		c.ai_max_speed = 16.0
 		c.set_lights(true)
 		player.global_position = st0 + Vector3(0, 30, 0)
 		player.set_physics_process(false)
@@ -1788,6 +1788,23 @@ func _drivetest() -> void:
 					off = 1.0
 			goal += Vector3(-sd.z, 0, sd.x) * off
 	c.ai_goal = goal
+	# brake for bends like a driver would: the sharpest turn of the route in the next ~30 m sets the speed
+	# (the polish suspension - softer springs, more grip - rolls the car in a 60+ km/h corner)
+	var sharp := 0.0
+	var acc := 0.0
+	var pv := Vector3(cp.x, 0, cp.z)
+	for j in range(i, mini(i + 8, route.size() - 1)):
+		var q0: Vector3 = route[j]
+		var q1: Vector3 = route[j + 1]
+		var sd0 := Vector3(q0.x, 0, q0.z) - pv
+		var sd1 := Vector3(q1.x - q0.x, 0, q1.z - q0.z)
+		acc += sd0.length()
+		if acc > 32.0:
+			break
+		if sd0.length() > 0.5 and sd1.length() > 0.5:
+			sharp = maxf(sharp, sd0.normalized().angle_to(sd1.normalized()))
+		pv = Vector3(q0.x, 0, q0.z)
+	c.ai_max_speed = lerpf(16.0, 7.0, clampf((sharp - 0.25) / 1.0, 0.0, 1.0))
 	# stuck watchdog: no progress toward route[i] for 25 s -> teleport onto the next point (counted)
 	var d := Vector2(cp.x, cp.z).distance_to(Vector2((route[i] as Vector3).x, (route[i] as Vector3).z))
 	if d < float(_dt["best"]) - 1.0:
