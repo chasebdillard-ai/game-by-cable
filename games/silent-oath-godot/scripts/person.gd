@@ -385,9 +385,11 @@ func _act(clip: String) -> void:
 	_act_node.animation = clip
 	tree.set("parameters/shot/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
 
-## A punch (jab, cross, hook in turn).
+## A punch (jab / cross combinations).
 func punch() -> void:
-	var seq := ["PunchJab", "PunchCross", "PunchJab", "PunchHook"]
+	# (the UAL "Melee_Hook" is an overhead weapon swing - it read as a wild haymaker with the other arm
+	# flung back - so a boxer throws jab / cross combinations at head height with the guard up)
+	var seq := ["PunchJab", "PunchCross", "PunchJab", "PunchJab", "PunchCross"]
 	_act(seq[_punch_i % seq.size()])
 	_punch_i += 1
 
@@ -557,7 +559,7 @@ static func fedora_meshes() -> Array:
 		var rr := r
 		var yy := y
 		if r > 0.112:
-			var u := (r - 0.112) / 0.072
+			var u := (r - 0.112) / 0.05
 			yy += (0.026 * sa * sa - 0.012 * maxf(ca, 0.0) + 0.014 * maxf(-ca, 0.0)) * u * u
 		if y > 0.045 and r <= 0.112:
 			var up := clampf((y - 0.045) / 0.08, 0.0, 1.0)
@@ -569,10 +571,11 @@ static func fedora_meshes() -> Array:
 			var top := clampf((0.095 - r) / 0.095, 0.0, 1.0)
 			yy -= 0.03 * exp(-pow(x / 0.032, 2.0)) * smoothstep(0.0, 0.5, top) * (0.75 + 0.25 * ca)
 		return Vector3(x, yy, z)
-	var crown := [Vector2(0.184, 0.012), Vector2(0.168, 0.006), Vector2(0.14, 0.002), Vector2(0.114, 0.0),
+	# 1950s brim: ~5 cm all round (2 in; the 7.6 cm brim read as a sombrero on screen)
+	var crown := [Vector2(0.162, 0.009), Vector2(0.152, 0.005), Vector2(0.132, 0.002), Vector2(0.114, 0.0),
 		Vector2(0.108, 0.004), Vector2(0.106, 0.03), Vector2(0.102, 0.075), Vector2(0.096, 0.108),
 		Vector2(0.084, 0.124), Vector2(0.06, 0.13), Vector2(0.03, 0.126), Vector2(0.0, 0.122)]
-	var under := [Vector2(0.105, -0.004), Vector2(0.14, -0.004), Vector2(0.168, 0.0), Vector2(0.184, 0.008)]
+	var under := [Vector2(0.105, -0.004), Vector2(0.132, -0.004), Vector2(0.152, 0.0), Vector2(0.162, 0.006)]
 	var band := [Vector2(0.1095, 0.003), Vector2(0.1085, 0.016), Vector2(0.1075, 0.03)]
 	var out := [_lathe(crown, 48, shape), _lathe(under, 48, shape), _lathe(band, 48, shape)]
 	_hat_meshes["fedora"] = out
