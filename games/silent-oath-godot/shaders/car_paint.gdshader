@@ -55,7 +55,8 @@ void fragment() {
 	METALLIC = mix(metal, 1.0, chrome);
 	NORMAL_MAP = mix(texture(normal_tex, UV).rgb, vec3(0.5, 0.5, 1.0), max(glass, chrome * 0.6));
 	NORMAL_MAP_DEPTH = mix(1.0, 0.3, paint);            // smooth panels: the baked normal map is lumpy
-	CLEARCOAT = max(paint, glass) * (1.0 - dirt);
+	// clear coat at 0.7: at 1.0 a red car in a shaded street mirrored the blue sky and read navy
+	CLEARCOAT = max(paint * 0.7, glass) * (1.0 - dirt);
 	CLEARCOAT_ROUGHNESS = 0.03;
-	SPECULAR = mix(mix(0.5, 0.65, paint), 0.9, glass);
+	SPECULAR = mix(0.5, 0.9, glass);
 }
