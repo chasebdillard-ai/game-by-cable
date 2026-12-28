@@ -99,7 +99,7 @@ func _ready() -> void:
 	traffic.name = "Traffic"
 	add_child(traffic)
 	if not _shot.has("notraffic"):
-		traffic.setup(self, roadnet, 14 if Settings.preset >= 2 else (9 if Settings.preset == 1 else 6))
+		traffic.setup(self, roadnet, 18 if Settings.preset >= 2 else (12 if Settings.preset == 1 else 6))
 	police = Police.new()
 	police.name = "Police"
 	add_child(police)
@@ -1110,6 +1110,9 @@ func _shot_tick() -> void:
 	if _shot["shot"] == "drivetest":
 		_drivetest()
 		return
+	if _shot["shot"] == "roadcheck":
+		_roadcheck()
+		return
 	_shot_frames -= 1
 	if _shot["shot"] == "g4_aimdbg" and _shot_frames % 5 == 0:
 		_aim_debug()
@@ -1392,6 +1395,8 @@ func _stage_v1(n: String) -> void:
 		missions.active = ""
 		missions._busy = false
 		_shot_cam(from, at, float(cs[3]))
+		if n != "g6_aerial":
+			city.stage_view(from, at)
 		if n == "g6_aerial":
 			(get_viewport().get_camera_3d() as Camera3D).far = 4000.0
 			shot_fog_scale = 0.2
@@ -1671,6 +1676,76 @@ func _gpstest() -> void:
 
 ## City smoke drive (2026-12-27): an AI-driven car follows GPS routes through every district of the city
 ## expansion (CityPlan.smoke_points) while the detail cells stream in and out around it.
+## godot --headless -- --shot roadcheck. Scans every new-city carriageway (and its junction squares) for
+## solid static colliders a car could hit between 0.3 and 1.5 m above the road, and for holes where a ray
+## down finds no ground near the road height. Prints ROADCHECK lines and ROADCHECK PASS/FAILED.
+func _roadcheck() -> void:
+	_st_frame += 1
+	if _st_frame != 30:
+		return
+	var plan := CityPlan.get_plan()
+	var space := get_world_3d().direct_space_state
+	var box := BoxShape3D.new()
+	box.size = Vector3(0.5, 1.1, 0.5)
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = box
+	q.collide_with_areas = false
+	var hits := {}
+	var holes := {}
+	var n := 0
+	# west to east so the streamed detail (kiosks, stations, posts) is built around each street as it is scanned
+	var order: Array = plan.edges.duplicate()
+	order.sort_custom(func(x, y): return plan.npos(x[0]).x + plan.npos(x[1]).x < plan.npos(y[0]).x + plan.npos(y[1]).x)
+	for e in order:
+		var f: Dictionary = e[4]
+		if String(f["surf"]) == "none":
+			continue
+		city.update_stream((plan.npos(e[0]) + plan.npos(e[1])) * 0.5, true)
+		var a := plan.npos(e[0])
+		var b := plan.npos(e[1])
+		var half: float = e[2]
+		var d2 := Vector2(b.x - a.x, b.z - a.z)
+		var L := d2.length()
+		if L < 1.0:
+			continue
+		var dir := Vector3(d2.x, 0, d2.y) / L
+		var right := Vector3(-dir.z, 0, dir.x)
+		var s := 0.0
+		while s <= L:
+			var lat := -half + 0.8
+			while lat <= half - 0.8:
+				var p := a.lerp(b, s / L) + right * lat
+				var y := p.y + (0.02 if f["hill"] else 0.0)
+				if f["bridge"]:
+					y = 0.0
+				n += 1
+				q.transform = Transform3D(Basis(Vector3.UP, atan2(dir.x, dir.z)), Vector3(p.x, y + 0.9, p.z))
+				for h in space.intersect_shape(q, 8):
+					var co: Object = h["collider"]
+					if (co is StaticBody3D and not co is AnimatableBody3D) or (co is RigidBody3D and (co as RigidBody3D).freeze):
+						var key := "%s#%d" % [(co as Node).get_path(), int(h["shape"])]
+						if not hits.has(key):
+							var sh_owner: Node = (co as CollisionObject3D).shape_owner_get_owner((co as CollisionObject3D).shape_find_owner(int(h["shape"])))
+							hits[key] = [Vector3(p.x, y, p.z), String(e[3]), (sh_owner as Node3D).global_position if sh_owner is Node3D else Vector3.ZERO, half, lat]
+				var rq := PhysicsRayQueryParameters3D.create(Vector3(p.x, y + 2.5, p.z), Vector3(p.x, y - 2.5, p.z))
+				var rh := space.intersect_ray(rq)
+				if not rh.is_empty() and (rh["collider"] is AnimatableBody3D or rh["collider"] is CharacterBody3D or (rh["collider"] is RigidBody3D and not (rh["collider"] as RigidBody3D).freeze)):
+					rh = {"position": Vector3(p.x, y, p.z)}     # a traffic car / person standing there, not a hole
+				if rh.is_empty() or absf((rh["position"] as Vector3).y - y) > (0.6 if f["hill"] else 0.35):
+					var hk := "%d_%d" % [int(p.x / 4.0), int(p.z / 4.0)]
+					if not holes.has(hk):
+						holes[hk] = [Vector3(p.x, y, p.z), String(e[3]), (rh["position"] as Vector3).y if not rh.is_empty() else -99.0, (rh["collider"] as Node).get_path() if rh.has("collider") else ""]
+				lat += 1.5
+			s += 2.0
+	for k in hits:
+		var v: Array = hits[k]
+		print("ROADCHECK obstacle %s on %s at %s (shape at %s, half %.1f, lat %.1f)" % [k, v[1], v[0], v[2], v[3], v[4]])
+	for k in holes:
+		var v: Array = holes[k]
+		print("ROADCHECK hole on %s at %s ground %.2f %s" % [v[1], v[0], v[2], v[3]])
+	print("ROADCHECK %s: %d samples, %d obstacles, %d holes" % ["PASS" if hits.is_empty() and holes.is_empty() else "FAILED", n, hits.size(), holes.size()])
+	get_tree().quit()
+
 ## godot --headless -- --shot drivetest. Prints DRIVE lines and DRIVETEST PASS/FAILED.
 var _dt := {}
 func _drivetest() -> void:

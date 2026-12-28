@@ -48,7 +48,7 @@ func _add_lane(f: String, t: String, half: float, nm: String, traffic := true) -
 	var off := half * 0.5 if half < 9.0 else half * 0.32   # the wide Corso: inner lane of two
 	var a := pa + d * float(node_half[f]) + right * off
 	var b := pb - d * float(node_half[t]) + right * off
-	var lane := {"from": f, "to": t, "a": a, "b": b, "dir": d, "len": a.distance_to(b), "name": nm, "axis": 0 if absf(d.z) > absf(d.x) else 1, "right": right, "traffic": traffic}
+	var lane := {"half": half, "from": f, "to": t, "a": a, "b": b, "dir": d, "len": a.distance_to(b), "name": nm, "axis": 0 if absf(d.z) > absf(d.x) else 1, "right": right, "traffic": traffic}
 	lanes.append(lane)
 	out_lanes[f].append(lanes.size() - 1)
 
@@ -132,6 +132,15 @@ func _build_signal(id: String) -> void:
 		var d: Vector3 = l["dir"]
 		var r: Vector3 = l["right"]
 		var p := c - d * h + r * (h + 0.3)
+		if id.begins_with("X"):
+			# new city (city_plan.gd): the post stands on the approach's own sidewalk, 1 m in from its kerb and
+			# behind the crossing street's sidewalk, instead of on the corner where cars cutting a right turn
+			# climbed onto it (Stadium District drivetest, 2026-12-27)
+			var cross := 0.0
+			for e in CityLayout.EDGES:
+				if (e[0] == id or e[1] == id) and absf((CityLayout.NODES[e[1] if e[0] == id else e[0]] - c).normalized().dot(d)) < 0.5:
+					cross = maxf(cross, float(e[2]))
+			p = c - d * (cross + 3.5 + 2.0) + r * (float(l["half"]) + 1.0)
 		var tl := TrafficLight3D.new()
 		tl.axis = int(l["axis"])
 		add_child(tl)
