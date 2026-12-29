@@ -246,6 +246,19 @@
      }
     }
    }
+  },
+  "teamSize": {
+   "type": "integer",
+   "enum": [
+    1,
+    2,
+    3
+   ],
+   "description": "holders: 1 singles, 2 tag team, 3 trios / six-man (falls back to the division text)"
+  },
+  "women": {
+   "type": "boolean",
+   "description": "women's division title"
   }
  }
 }

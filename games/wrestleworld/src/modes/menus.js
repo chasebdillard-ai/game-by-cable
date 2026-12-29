@@ -2,8 +2,9 @@
 import { el, pick, uid } from '../engine/util.js';
 import { show, back, btn, opt, foot, toast, refresh, focusFirst, root } from './ui.js';
 import { DB, wrestler, promo, settings, saveSettings, lastSetup, saveLastSetup } from '../data/store.js';
-import { defaultRules, RULE_TYPES } from '../data/data.js';
-import { holderCount } from '../data/titles.js';
+import { defaultRules, RULE_TYPES, CAGE_ESCAPES, LADDER_ITEMS, cageEscapeMode } from '../data/data.js';
+import { holderCount, titleRules, eligibleTitles } from '../data/titles.js';
+import { Champions, Roster } from './universe.js';
 import { drawBelt } from '../render/belt.js';
 import { EditMenu } from './edit/edit-menu.js';
 import { drawWrestler, getPose } from '../render/sprite.js';
@@ -11,7 +12,7 @@ import { crispPortrait } from '../render/crisp.js';
 import * as input from '../input/input.js';
 import { sfx, playTheme, stopMusic, settings as aset, applyVolumes, initAudio, THEMES } from '../audio/audio.js';
 import { showTouch, isTouch } from '../input/touch.js';
-export const VERSION = 'v0.2 · Phase 2';
+export const VERSION = 'v0.3 · Phase 3';
 let G = null; export function bind(game) { G = game; }
 
 export function portrait(w, cw = 36, ch = 44, pose = 'stance') { const c = el('canvas', { width: cw, height: ch }); if (w) crispPortrait(c, w.look, getPose(pose), 1, 0.92); return c; }
@@ -22,21 +23,27 @@ export const Title = { render() { return el('div', { class: 'screen title', oncl
   el('div', { class: 'press' }, isTouch() ? 'TAP TO START' : 'PRESS START'), el('div', { class: 'ver' }, VERSION + ' · © 2026 Game by Cable · all wrestlers, promotions and art in this build are fictional')); },
   onStart() { initAudio(); sfx('select'); playTheme('Arcade Hero'); show(ModeSelect); }, onBack() {} };
 // ---------------- Mode select ----------------
-const MODE_INFO = { exh: ['EXHIBITION', 'Singles, tag and multi-man matches. Pick wrestlers, rules and the ring, then fight — or set every slot to CPU and watch.'], watch: ['CPU vs CPU', 'Quick watch mode with a random match. Speed 1x/2x/4x, pause and skip to the finish from the pause menu.'], edit: ['EDIT', 'Create and edit wrestlers, championships, rings and promotions. Export and import everything as JSON.'], opt: ['OPTIONS', 'Controls, gamepads, HUD and sound.'] };
+const MODE_INFO = { champs: ['CHAMPIONS', 'Every championship by promotion: current holders, belt, reign length, defenses and the full lineage. Title changes from any match type land here and stay in your save.'], roster: ['ROSTER & RECORDS', 'Every wrestler with win/loss/draw record, recent matches and title history in this save.'], exh: ['EXHIBITION', 'Singles, tag and multi-man matches. Pick wrestlers, rules and the ring, then fight — or set every slot to CPU and watch.'], watch: ['CPU vs CPU', 'Quick watch mode with a random match. Speed 1x/2x/4x, pause and skip to the finish from the pause menu.'], edit: ['EDIT', 'Create and edit wrestlers, championships, rings and promotions. Export and import everything as JSON.'], opt: ['OPTIONS', 'Controls, gamepads, HUD and sound.'] };
 export const ModeSelect = { render() { const info = el('div', { class: 'modeinfo' }, el('div', { class: 'big' }, 'MODE SELECT'), el('div', { id: 'minfo' }, MODE_INFO.exh[1]));
   const mk = (k, f, dis) => { const b = btn(MODE_INFO[k][0], f, { 'data-key': k, disabled: dis || null }); b.addEventListener('focus', () => { const i = document.getElementById('minfo'); if (i) i.textContent = MODE_INFO[k][1]; }); return b; };
   return el('div', { class: 'screen' }, el('div', { class: 'hdr' }, 'WRESTLEWORLD 2027', el('small', {}, 'MODE SELECT')),
-    el('div', { class: 'modes' }, el('div', { class: 'panel' }, el('h3', {}, 'MAIN MENU'), mk('exh', () => show(Exhibition, true)), mk('watch', () => quickWatch()), mk('edit', () => show(EditMenu, true)), mk('opt', () => show(Options, true))), info),
+    el('div', { class: 'modes' }, el('div', { class: 'panel' }, el('h3', {}, 'MAIN MENU'), mk('exh', () => show(Exhibition, true)), mk('watch', () => quickWatch()), mk('champs', () => show(Champions, true)), mk('roster', () => show(Roster, true)), mk('edit', () => show(EditMenu, true)), mk('opt', () => show(Options, true))), info),
     foot(['↑↓', 'Select'], ['A/✕/Enter', 'Confirm'], ['B/○/Esc', 'Back'])); }, onBack() { show(Title); } };
-function quickWatch() { const ws = DB.wrestlers; const a = pick(ws), b = pick(ws.filter(x => x !== a)); const r = defaultRules(); r.type = pick(['normal', 'normal', 'nodq', 'fca', 'cage']); G.startMatch({ size: 1, teams: [[a.id], [b.id]], ctrl: [['cpu'], ['cpu']], rules: r, arenaId: (DB.arenas.find(x => x.promo === a.promo) || DB.arenas[0]).id, watch: true }); }
+function quickWatch() { const ws = DB.wrestlers; const a = pick(ws), b = pick(ws.filter(x => x !== a)); const r = defaultRules(); r.type = pick(['normal', 'normal', 'nodq', 'fca', 'cage', 'ladder', 'wargames']); G.startMatch({ size: 1, teams: [[a.id], [b.id]], ctrl: [['cpu'], ['cpu']], rules: r, arenaId: (DB.arenas.find(x => x.promo === a.promo) || DB.arenas[0]).id, watch: true }); }
 // ---------------- Exhibition ----------------
-function defaultSetup() { const ws = DB.wrestlers; return { size: 1, teams: [[ws[0].id], [ws[1].id]], ctrl: [[0], ['cpu']], rules: defaultRules(), arenaId: DB.arenas[0].id }; }
-let S = null;
-function fixSetup() { const ws = DB.wrestlers; for (let t = 0; t < 2; t++) { while (S.teams[t].length < S.size) S.teams[t].push(pick(ws).id); S.teams[t].length = S.size; while (S.ctrl[t].length < S.size) S.ctrl[t].push('cpu'); S.ctrl[t].length = S.size; S.teams[t] = S.teams[t].map(id => wrestler(id) ? id : pick(ws).id); } if (!DB.arenas.find(a => a.id === S.arenaId)) S.arenaId = DB.arenas[0].id; }
+function defaultSetup() { const ws = DB.wrestlers; return { size: 1, sides: 2, teams: [[ws[0].id], [ws[1].id]], ctrl: [[0], ['cpu']], rules: defaultRules(), arenaId: DB.arenas[0].id }; }
+let S = null; export function __resetExh() { S = null; } // tests: reload the setup from the save
+export const CORNER_NAMES = ['RED CORNER', 'BLUE CORNER', 'GREEN CORNER', 'GOLD CORNER'];
+export const SIDES = [[2, 'Two sides'], [3, 'Triple Threat (3 sides)'], [4, 'Fatal 4-Way (4 sides)']];
+/** titles that can be on the line for this setup: singles titles for 1-per-side, tag/trios titles when the teams are big enough */
+export function titleChoices(size) { return eligibleTitles(DB.titles, size, S && S.rules && S.rules.type); }
+function fixSetup() { const ws = DB.wrestlers; S.sides = S.sides || 2; while (S.teams.length < S.sides) { S.teams.push([]); S.ctrl.push([]); } S.teams.length = S.sides; S.ctrl.length = S.sides; if (S.rules.type === 'wargames' && S.sides > 2) S.sides = 2, S.teams.length = 2, S.ctrl.length = 2;
+  S.rules.cageEscape = cageEscapeMode(S.rules.cageEscape); if (S.rules.title && !titleChoices(S.size).some(t => t.id === S.rules.title)) S.rules.title = null;
+  for (let t = 0; t < S.teams.length; t++) { while (S.teams[t].length < S.size) S.teams[t].push(pick(ws).id); S.teams[t].length = S.size; while (S.ctrl[t].length < S.size) S.ctrl[t].push('cpu'); S.ctrl[t].length = S.size; S.teams[t] = S.teams[t].map(id => wrestler(id) ? id : pick(ws).id); } if (!DB.arenas.find(a => a.id === S.arenaId)) S.arenaId = DB.arenas[0].id; }
 const CTRL = [[0, 'P1'], [1, 'P2'], ['cpu', 'CPU']];
 export const Exhibition = { render() {
   if (!S) S = lastSetup() || defaultSetup(); S.rules = Object.assign(defaultRules(), S.rules); fixSetup();
-  const teamCol = t => el('div', { class: 'team t' + t }, el('h4', {}, t ? 'BLUE CORNER' : 'RED CORNER'), ...S.teams[t].map((id, i) => { const w = wrestler(id); const ct = S.ctrl[t][i];
+  const teamCol = t => el('div', { class: 'team t' + t }, el('h4', {}, CORNER_NAMES[t]), ...S.teams[t].map((id, i) => { const w = wrestler(id); const ct = S.ctrl[t][i];
     const s = el('div', { class: 'slot nav', tabindex: 0, 'data-key': `s${t}${i}`, onclick: () => openPicker(t, i) }, portrait(w), el('div', { class: 'nm' }, w.name, el('small', {}, (promo(w.promo)?.short || 'CUSTOM') + (w.nick ? ' · ' + w.nick : ''))),
       el('span', { class: 'ct ' + (ct === 0 ? 'p1' : ct === 1 ? 'p2' : ''), onclick: e => { e.stopPropagation(); const k = CTRL.findIndex(c => c[0] === ct); S.ctrl[t][i] = CTRL[(k + 1) % 3][0]; refresh(); } }, ct === 0 ? 'P1' : ct === 1 ? 'P2' : 'CPU'));
     s.addEventListener('keydown', e => { if (e.code === 'KeyC' || e.code === 'Tab') { e.preventDefault(); const k = CTRL.findIndex(c => c[0] === S.ctrl[t][i]); S.ctrl[t][i] = CTRL[(k + 1) % 3][0]; refresh(); } }); return s; }));
@@ -44,18 +51,23 @@ export const Exhibition = { render() {
   const rulesP = el('div', { class: 'panel', style: { flex: '1 1 300px' } }, el('h3', {}, 'MATCH RULES'),
     opt('Team size', [1, 2, 3, 4, 5, 6].map(n => [n, n + ' vs ' + n]), () => S.size, v => { S.size = v; fixSetup(); refresh(); }, 'size'),
     S.size > 1 ? opt('Tag format', [[false, 'Tag (legal man + apron)'], [true, 'Tornado (all in)']], () => R.tornado, v => R.tornado = v) : null,
-    opt('Match type', RULE_TYPES, () => R.type, v => R.type = v),
+    opt('Sides', SIDES, () => S.sides || 2, v => { S.sides = v; if (v > 2 && R.type === 'wargames') R.type = 'normal'; fixSetup(); refresh(); }, 'sides'),
+    opt('Match type', RULE_TYPES, () => R.type, v => { R.type = v; fixSetup(); refresh(); }, 'type'),
+    R.type === 'wargames' && S.size > 1 ? opt('WarGames entries', [[true, 'Staggered (coin toss, timed)'], [false, 'Everyone starts']], () => R.staggered !== false, v => { R.staggered = v; refresh(); }, 'stag') : null,
+    R.type === 'wargames' && S.size > 1 && R.staggered !== false ? opt('Entry interval', [[0.5, '0:30'], [1, '1:00'], [2, '2:00'], [3, '3:00']], () => R.entryEvery || 1, v => R.entryEvery = v, 'every') : null,
+    R.type === 'ladder' && !R.title ? opt('Hanging item', LADDER_ITEMS, () => R.item || 'briefcase', v => R.item = v, 'item') : null,
     opt('Barbed wire ropes', [[false, 'Off'], [true, 'On']], () => R.barbed, v => R.barbed = v),
     opt('Time limit', [[0, 'None'], [10, '10 min'], [15, '15 min'], [20, '20 min'], [30, '30 min'], [60, '60 min']], () => R.timeLimit, v => R.timeLimit = v),
     opt('Disqualification', [[true, 'On'], [false, 'Off']], () => R.dq, v => R.dq = v), opt('Count-out', [[true, 'On'], [false, 'Off']], () => R.countout, v => R.countout = v),
     opt('Rope breaks', [[true, 'On'], [false, 'Off']], () => R.ropeBreaks, v => R.ropeBreaks = v), opt('Weapons under ring', [[true, 'On'], [false, 'Off']], () => R.weapons, v => R.weapons = v),
-    opt('Blood', [[true, 'On'], [false, 'Off']], () => R.blood, v => R.blood = v), R.type === 'cage' ? opt('Cage escape wins', [[true, 'On'], [false, 'Off']], () => R.cageEscape, v => R.cageEscape = v) : null,
+    opt('Blood', [[true, 'On'], [false, 'Off']], () => R.blood, v => R.blood = v), R.type === 'cage' ? opt('Cage escape', CAGE_ESCAPES, () => cageEscapeMode(R.cageEscape), v => R.cageEscape = v, 'escape') : null,
     opt('CPU difficulty', [['easy', 'Easy'], ['normal', 'Normal'], ['hard', 'Hard'], ['expert', 'Expert']], () => R.difficulty, v => R.difficulty = v),
     opt('Ring', DB.arenas.map(a => [a.id, a.name + (a.sides === 6 ? ' (6-sided)' : '')]), () => S.arenaId, v => S.arenaId = v),
-    opt('Championship', [[null, 'Non-title'], ...DB.titles.filter(t => holderCount(t) === S.size || (S.size > 3 && holderCount(t) === 1 && false)).map(t => [t.id, t.name])], () => R.title || null, v => R.title = v, 'title'),
+    opt('Championship', [[null, 'Non-title'], ...titleChoices(S.size).map(t => [t.id, t.name + ((t.holders || []).length ? '' : ' (vacant)')])], () => R.title || null, v => { R.title = v; refresh(); }, 'title'),
+    R.title ? el('div', { class: 'keys titlerule', 'data-key': 'trule' }, '🏆 ' + titleRules(R.type, { sides: S.sides, barbed: R.barbed, teamSize: S.size, holders: holderCount(DB.titles.find(t => t.id === R.title) || {}) }).text) : null,
     opt('Entrances', [[true, settings().entrances ? 'On' : 'On (off in Options)'], [false, 'Off']], () => S.entrances !== false, v => S.entrances = v, 'ent'));
   return el('div', { class: 'screen' }, el('div', { class: 'hdr' }, 'EXHIBITION', el('small', {}, 'MATCH SETUP')),
-    el('div', { class: 'body' }, el('div', { class: 'panel', style: { flex: '2 1 420px' } }, el('h3', {}, 'WRESTLERS — select a slot to change · tap P1/P2/CPU to switch control'), el('div', { class: 'slots' }, teamCol(0), el('div', { class: 'vs' }, 'VS'), teamCol(1)),
+    el('div', { class: 'body' }, el('div', { class: 'panel', style: { flex: '2 1 420px' } }, el('h3', {}, 'WRESTLERS — select a slot to change · tap P1/P2/CPU to switch control'), el('div', { class: 'slots' + (S.teams.length > 2 ? ' multi' : '') }, ...S.teams.flatMap((_, t) => t ? [el('div', { class: 'vs' }, 'VS'), teamCol(t)] : [teamCol(0)])),
       el('div', { style: { marginTop: '12px' } }, btn('▶  START MATCH', () => { saveLastSetup(S); G.startMatch(JSON.parse(JSON.stringify(S))); }, { 'data-key': 'go' }), btn('RANDOMIZE WRESTLERS', () => { S.teams = S.teams.map(t => t.map(() => pick(DB.wrestlers).id)); refresh(); }, { 'data-key': 'rnd' }))), rulesP),
     foot(['A', 'Change / select'], ['C or Tab', 'Toggle P1/P2/CPU on a slot'], ['←→', 'Change rule'], ['B', 'Back'])); }, onBack() { back(); } };
 function openPicker(t, i) {
@@ -63,7 +75,7 @@ function openPicker(t, i) {
   const draw = () => { box.innerHTML = ''; const tabs = el('div', { class: 'tabs' }, ...[['all', 'ALL'], ...DB.promos.map(p => [p.id, p.short || p.name]), ['custom', 'CUSTOM']].map(([id, n]) => el('button', { class: 'tab nav' + (tab === id ? ' on' : ''), onclick: () => { tab = id; draw(); } }, n)));
     const list = DB.wrestlers.filter(w => tab === 'all' || (tab === 'custom' ? w.custom : w.promo === tab));
     const grid = el('div', { class: 'grid' }, ...list.map(w => el('button', { class: 'card nav', onclick: () => { S.teams[t][i] = w.id; box.remove(); sfx('select'); refresh(); } }, portrait(w, 72, 88), w.name, el('small', {}, (promo(w.promo)?.short || 'CUSTOM') + ' · ' + w.style))));
-    box.append(el('div', { class: 'hdr' }, 'SELECT WRESTLER', el('small', {}, `${t ? 'BLUE' : 'RED'} CORNER · SLOT ${i + 1}`)), tabs, grid, foot(['A', 'Pick'], ['LB/RB', 'Promotion'], ['B', 'Cancel'])); setTimeout(() => (grid.querySelector('.nav') || tabs.querySelector('.nav')).focus(), 0); };
+    box.append(el('div', { class: 'hdr' }, 'SELECT WRESTLER', el('small', {}, `${CORNER_NAMES[t]} · SLOT ${i + 1}`)), tabs, grid, foot(['A', 'Pick'], ['LB/RB', 'Promotion'], ['B', 'Cancel'])); setTimeout(() => (grid.querySelector('.nav') || tabs.querySelector('.nav')).focus(), 0); };
   draw(); root().append(box);
 }
 // ---------------- Options ----------------
@@ -98,7 +110,7 @@ export const CONTROL_HELP = 'Move: WASD / stick · Weak J/□/X · Medium K/✕/
 function titleBlock(o) { const c = el('canvas', { width: 520, height: 170, class: 'beltc' }); drawBelt(c.getContext('2d'), o.belt, 260, 85, 500);
   const head = o.outcome === 'new' ? 'AND NEW ' + (o.belt.name || 'CHAMPION').toUpperCase() : o.outcome === 'vacant-filled' ? 'NEW ' + (o.belt.name || 'CHAMPION').toUpperCase() : 'AND STILL ' + (o.belt.name || 'CHAMPION').toUpperCase();
   const sub = o.outcome === 'retain' ? (o.note || `Successful defense #${o.reign ? o.reign.defenses : 1}`) : `Reign #${o.reign.reign} · ${o.reign.names.join(' & ')}${o.reign.from && o.reign.from.length ? ' · defeated ' + o.reign.from.join(' & ') : ''}`;
-  return el('div', { class: 'titleres' }, c, el('div', { class: 'tr-h' }, head), el('div', { class: 'tr-s' }, sub)); }
+  return el('div', { class: 'titleres' }, c, el('div', { class: 'tr-h' }, head), el('div', { class: 'tr-s' }, sub), o.rules ? el('div', { class: 'tr-s', style: { opacity: 0.7, fontSize: '.8em' } }, o.rules.text) : null); }
 export function Results(play) { return { render() {
   const m = play.m, r = m.result; const names = t => m.teams[t].map(w => w.name).join(' & ');
   const winTxt = r.winTeam < 0 ? 'DRAW' : names(r.winTeam); const stars = r.rating; const full = Math.floor(stars), part = stars - full;
@@ -111,5 +123,5 @@ export function Results(play) { return { render() {
       el('div', { class: 'win' }, r.winTeam < 0 ? 'DRAW' : 'WINNER: ' + winTxt),
       play.titleOutcome ? titleBlock(play.titleOutcome) : null, el('div', { class: 'how' }, `${r.method.toUpperCase()} · ${tStr}`), el('div', { class: 'how', style: { color: '#cdd' } }, 'MATCH RATING'), starEl,
       el('table', { class: 'st' }, el('tr', {}, el('th', {}, ''), ...ws.map(w => el('th', {}, w.name))), ...rows.map(([n, f]) => el('tr', {}, el('td', {}, n), ...ws.map(w => el('td', {}, String(f(w))))))),
-      el('div', { class: 'row' }, btn('REMATCH', () => G.startMatch(play.setup), { 'data-key': 're' }), btn('MATCH SETUP', () => { G.quit(); show(ModeSelect); show(Exhibition, true); }), btn('MAIN MENU', () => G.quit()))),
+      el('div', { class: 'row' }, btn('REMATCH', () => G.startMatch(play.setup), { 'data-key': 're' }), btn('MATCH SETUP', () => { G.quit(); show(ModeSelect); show(Exhibition, true); }), btn('CHAMPIONS', () => { G.quit(); show(ModeSelect); show(Champions, true); }), btn('MAIN MENU', () => G.quit()))),
     foot(['A', 'Select'])); }, onBack() { G.quit(); } }; }

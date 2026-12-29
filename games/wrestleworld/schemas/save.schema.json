@@ -1,0 +1,23 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "ww27-save",
+ "title": "WrestleWorld 2027 save file (one per slot; local now, cloud later)",
+ "type": "object",
+ "required": ["format", "version", "slot", "data"],
+ "properties": {
+  "format": { "const": "ww27-save" },
+  "version": { "type": "integer", "minimum": 1, "description": "SAVE_VERSION in src/data/save.js; migrate() upgrades older docs" },
+  "slot": { "type": "string" }, "name": { "type": "string" },
+  "created": { "type": "string", "format": "date-time" }, "updated": { "type": "string", "format": "date-time" },
+  "rev": { "type": "integer", "description": "increments on every write; cloud sync compares rev + updated" },
+  "data": { "type": "object", "properties": {
+   "wrestlers": { "type": "array", "items": { "$ref": "wrestler.schema.json" } },
+   "arenas": { "type": "array", "items": { "$ref": "arena.schema.json" } },
+   "titles": { "type": "array", "items": { "$ref": "belt.schema.json" } },
+   "promos": { "type": "array" },
+   "titleState": { "type": "object", "additionalProperties": { "type": "object", "properties": { "holders": { "type": "array", "items": { "type": "string" } }, "history": { "type": "array" } } } },
+   "records": { "type": "object", "description": "wrestlerId -> { w, l, d, matches, titles: [{title,name,won,lost,method}], last: [{date,opp,res,method,type,title}] }" },
+   "settings": { "type": "object" }, "controls": { "type": ["object", "null"] }, "lastSetup": { "type": ["object", "null"] }
+  } }
+ }
+}

@@ -1,0 +1,43 @@
+// The save-file universe: Champions (every title by promotion, holders, belt, reign stats, lineage) and
+// Roster & Records (W/L/D, recent matches, title history per wrestler). Data comes from the save via store.js.
+import { el } from '../engine/util.js';
+import { show, back, btn, foot, refresh } from './ui.js';
+import { DB, wrestler, promo, recordOf } from '../data/store.js';
+import { localDate } from '../data/titles.js';
+import { daysBetween } from '../data/records.js';
+import { drawBelt } from '../render/belt.js';
+import { crispPortrait } from '../render/crisp.js';
+import { getPose } from '../render/sprite.js';
+const nameOf = id => (wrestler(id) || {}).name || id;
+const portrait = (w, cw = 40, ch = 48) => { const c = el('canvas', { width: cw, height: ch }); if (w) crispPortrait(c, w.look, getPose('stance'), 1, 0.92); return c; };
+function beltCanvas(t, w = 300, h = 100) { const c = el('canvas', { width: w, height: h, class: 'beltc' }); try { drawBelt(c.getContext('2d'), t, w / 2, h / 2, w * 0.96); } catch (e) { } return c; }
+export function reignStats(t) { const h = (t.history || []); const cur = h[h.length - 1]; const today = localDate(); if (!(t.holders || []).length) return { vacant: true, cur };
+  const won = cur && cur.won; return { cur, days: won ? daysBetween(won, today) : null, defenses: cur ? cur.defenses || 0 : 0, reignNo: cur ? cur.reign : 1, times: cur ? cur.timesHeld || 1 : 1, won }; }
+let promoTab = null, open = null;
+export const Champions = { render() {
+  const promos = [...new Set(DB.titles.map(t => t.promo))]; if (!promoTab || !promos.includes(promoTab)) promoTab = promos[0];
+  const tabs = el('div', { class: 'tabs' }, ...promos.map(p => el('button', { class: 'tab nav' + (p === promoTab ? ' on' : ''), 'data-key': 'tab-' + p, onclick: () => { promoTab = p; open = null; refresh(); } }, (promo(p) || {}).short || (promo(p) || {}).name || (p === 'custom' ? 'CUSTOM' : p))));
+  const list = DB.titles.filter(t => t.promo === promoTab);
+  const card = t => { const st = reignStats(t); const hold = (t.holders || []);
+    const who = hold.length ? hold.map(nameOf).join(' & ') : 'VACANT';
+    const stat = st.vacant ? 'Vacant — win it in any title match' : [st.won ? `since ${st.won}` : 'champion when this save began', st.days !== null ? `${st.days} day${st.days === 1 ? '' : 's'}` : null, `${st.defenses} defense${st.defenses === 1 ? '' : 's'}`, `reign #${st.reignNo}`, st.times > 1 ? `${st.times}× champion` : null].filter(Boolean).join(' · ');
+    const lineage = open === t.id ? el('table', { class: 'st lineage' }, el('tr', {}, el('th', {}, '#'), el('th', {}, 'Champion'), el('th', {}, 'Won'), el('th', {}, 'Lost'), el('th', {}, 'Days'), el('th', {}, 'Def.'), el('th', {}, 'How')),
+      ...(t.history || []).slice().reverse().map(r => el('tr', {}, el('td', {}, String(r.reign || '')), el('td', {}, (r.names || []).join(' & ')), el('td', {}, r.won || '—'), el('td', {}, r.lost || (r.holders && r.holders.length ? 'current' : '—')), el('td', {}, r.won ? String(daysBetween(r.won, r.lost || localDate())) : '—'), el('td', {}, String(r.defenses || 0)), el('td', {}, [r.method, r.from && r.from.length ? 'def. ' + r.from.join(' & ') : '', r.event || ''].filter(Boolean).join(' · ')))) ) : null;
+    return el('div', { class: 'champ nav', tabindex: 0, 'data-key': 'c-' + t.id, onclick: () => { open = open === t.id ? null : t.id; refresh(); } },
+      el('div', { class: 'ch-row' }, beltCanvas(t), el('div', { class: 'ch-info' }, el('div', { class: 'ch-t' }, t.name), el('div', { class: 'ch-d' }, (t.division || 'Singles')),
+        el('div', { class: 'ch-h' }, ...hold.map(id => portrait(wrestler(id))), el('span', {}, who)), el('div', { class: 'ch-s' }, stat), el('div', { class: 'ch-s dim' }, open === t.id ? 'Tap to close lineage' : `Lineage: ${(t.history || []).length} reign${(t.history || []).length === 1 ? '' : 's'} — tap to view`))), lineage); };
+  return el('div', { class: 'screen' }, el('div', { class: 'hdr' }, 'CHAMPIONS', el('small', {}, 'THIS SAVE · ' + (list.length) + ' TITLES')), tabs,
+    el('div', { class: 'body col champs' }, ...list.map(card), list.length ? null : el('div', { class: 'keys' }, 'No titles in this promotion yet — create one in Edit → Championships.')),
+    foot(['A', 'Lineage'], ['LB/RB', 'Promotion'], ['B', 'Back'])); }, onBack() { back(); } };
+let rosterTab = 'all', sel = null;
+export const Roster = { render() {
+  const promos = [...new Set(DB.wrestlers.map(w => w.custom ? 'custom' : w.promo))];
+  const tabs = el('div', { class: 'tabs' }, ...[['all', 'ALL'], ...promos.map(p => [p, (promo(p) || {}).short || (p === 'custom' ? 'CUSTOM' : p)])].map(([id, n]) => el('button', { class: 'tab nav' + (rosterTab === id ? ' on' : ''), onclick: () => { rosterTab = id; refresh(); } }, n)));
+  const list = DB.wrestlers.filter(w => rosterTab === 'all' || (rosterTab === 'custom' ? w.custom : w.promo === rosterTab && !w.custom));
+  const row = w => { const r = recordOf(w.id); const held = DB.titles.filter(t => (t.holders || []).includes(w.id)); const pct = r.matches ? Math.round(r.w / r.matches * 100) : 0;
+    const det = sel === w.id ? el('div', { class: 'rs-det' },
+      el('div', { class: 'rs-h' }, 'TITLE HISTORY'), (r.titles || []).length ? el('table', { class: 'st' }, ...(r.titles || []).slice().reverse().map(t => el('tr', {}, el('td', {}, t.name), el('td', {}, (t.won || '—') + ' → ' + (t.lost || 'current')), el('td', {}, t.method || '')))) : el('div', { class: 'keys' }, held.length ? 'Champion since before this save began.' : 'No title reigns in this save yet.'),
+      el('div', { class: 'rs-h' }, 'RECENT MATCHES'), (r.last || []).length ? el('table', { class: 'st' }, ...(r.last || []).map(m => el('tr', {}, el('td', { class: 'res-' + m.res }, m.res), el('td', {}, 'vs ' + m.opp), el('td', {}, m.method + (m.title ? ' · ' + m.title : '')), el('td', {}, m.date || '')))) : el('div', { class: 'keys' }, 'No matches yet.')) : null;
+    return el('div', { class: 'rs nav', tabindex: 0, 'data-key': 'w-' + w.id, onclick: () => { sel = sel === w.id ? null : w.id; refresh(); } },
+      el('div', { class: 'rs-row' }, portrait(w), el('div', { class: 'rs-n' }, w.name, el('small', {}, ((promo(w.promo) || {}).short || 'CUSTOM') + ' · ' + w.style)), el('div', { class: 'rs-r' }, `${r.w}-${r.l}-${r.d}`, el('small', {}, r.matches ? pct + '% wins' : 'W-L-D')), el('div', { class: 'rs-t' }, ...held.map(t => el('span', { class: 'gold' }, '🏆 ' + t.name)))), det); };
+  return el('div', { class: 'screen' }, el('div', { class: 'hdr' }, 'ROSTER & RECORDS', el('small', {}, list.length + ' WRESTLERS')), tabs, el('div', { class: 'body col roster' }, ...list.map(row)), foot(['A', 'Details'], ['LB/RB', 'Promotion'], ['B', 'Back'])); }, onBack() { back(); } };

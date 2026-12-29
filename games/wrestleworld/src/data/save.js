@@ -1,0 +1,73 @@
+// The save file. EVERY piece of player data goes through this module: creations (wrestlers, belts, rings, promotions),
+// the championship universe (title holders + lineage), win/loss records, settings, controls and the last match setup.
+//
+// Shape (versioned JSON, one document per save slot):
+//   { format: 'ww27-save', version: SAVE_VERSION, slot, name, created, updated, rev,
+//     data: { wrestlers: [], arenas: [], titles: [], promos: [], titleState: {id:{holders,history}},
+//             records: {wrestlerId:{w,l,d,matches,titles:[...],last:[...]}}, settings: {}, controls: null, lastSetup: null } }
+//
+// Backends: LocalBackend (localStorage, now). A CloudBackend (Phase 3.5: Worker API + D1, see TODO.md "Accounts & cloud
+// save") implements the same 3 calls — load(slot) / store(slot, doc) / list() — and merges by `rev` + `updated`.
+// The game never touches localStorage directly; it calls get/set/update below. `onChange` listeners fire after
+// every write so a sync layer can push the dirty document later.
+export const SAVE_VERSION = 1;
+export const SAVE_FORMAT = 'ww27-save';
+export const SECTIONS = ['wrestlers', 'arenas', 'titles', 'promos', 'titleState', 'records', 'settings', 'controls', 'lastSetup'];
+const DEFAULTS = { wrestlers: [], arenas: [], titles: [], promos: [], titleState: {}, records: {}, settings: {}, controls: null, lastSetup: null };
+// pre-save-file keys (Phase 1–2) → migrated into the first slot once
+const LEGACY = { wrestlers: 'ww27.wrestlers', arenas: 'ww27.arenas', titles: 'ww27.titles', promos: 'ww27.promos', titleState: 'ww27.titleState', settings: 'ww27.settings', lastSetup: 'ww27.lastSetup', controls: 'ww27.controls' };
+const INDEX_KEY = 'ww27.saveIndex', SLOT_KEY = s => 'ww27.save.' + s;
+
+export class LocalBackend {
+  constructor(store) { this.s = store || (typeof localStorage !== 'undefined' ? localStorage : memStore()); }
+  load(slot) { try { const v = this.s.getItem(SLOT_KEY(slot)); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
+  store(slot, doc) { try { this.s.setItem(SLOT_KEY(slot), JSON.stringify(doc)); return true; } catch (e) { console.warn('save failed', e); return false; } }
+  remove(slot) { try { this.s.removeItem(SLOT_KEY(slot)); } catch (e) { } }
+  index() { try { return JSON.parse(this.s.getItem(INDEX_KEY) || 'null'); } catch (e) { return null; } }
+  setIndex(ix) { try { this.s.setItem(INDEX_KEY, JSON.stringify(ix)); } catch (e) { } }
+  legacy(k) { try { const v = this.s.getItem(k); return v ? JSON.parse(v) : undefined; } catch (e) { return undefined; } }
+  size(slot) { try { return (this.s.getItem(SLOT_KEY(slot)) || '').length; } catch (e) { return 0; } }
+}
+export function memStore() { const m = new Map(); return { getItem: k => m.has(k) ? m.get(k) : null, setItem: (k, v) => m.set(k, String(v)), removeItem: k => m.delete(k) }; }
+
+export function newSave(slot = 'slot1', name = 'Save 1') { const now = new Date().toISOString(); return { format: SAVE_FORMAT, version: SAVE_VERSION, slot, name, created: now, updated: now, rev: 0, data: JSON.parse(JSON.stringify(DEFAULTS)) }; }
+/** Bring any older/partial document up to the current version (add new sections, keep unknown ones). */
+export function migrate(doc) { if (!doc || doc.format !== SAVE_FORMAT) return null; const o = JSON.parse(JSON.stringify(doc)); o.data = Object.assign(JSON.parse(JSON.stringify(DEFAULTS)), o.data || {});
+  // v0 → v1: nothing to transform yet; future versions add steps here (`if (o.version < 2) {...}`)
+  o.version = SAVE_VERSION; o.rev = o.rev || 0; return o; }
+
+let backend = null, doc = null, listeners = [];
+export function initSave(b) { backend = b || new LocalBackend(); let ix = backend.index();
+  if (!ix) { ix = { current: 'slot1', slots: [{ slot: 'slot1', name: 'Save 1' }] }; const d = newSave('slot1', 'Save 1'); let any = false; // one-time migration from the Phase 1–2 keys
+    for (const [k, key] of Object.entries(LEGACY)) { const v = backend.legacy(key); if (v !== undefined) { d.data[k] = v; any = true; } } if (any) d.migratedFrom = 'phase2-keys';
+    backend.store('slot1', d); backend.setIndex(ix); }
+  doc = migrate(backend.load(ix.current)) || newSave(ix.current, (ix.slots.find(s => s.slot === ix.current) || {}).name || ix.current); return doc; }
+function ensure() { if (!doc) initSave(); }
+export function get(section, dflt) { ensure(); const v = doc.data[section]; return v === undefined || v === null ? (dflt !== undefined ? dflt : DEFAULTS[section]) : v; }
+export function set(section, value) { ensure(); doc.data[section] = value; return commit([section]); }
+/** read-modify-write one section */
+export function update(section, fn) { const v = JSON.parse(JSON.stringify(get(section))); const r = fn(v); return set(section, r === undefined ? v : r); }
+function commit(sections) { doc.updated = new Date().toISOString(); doc.rev = (doc.rev || 0) + 1; const ok = backend.store(doc.slot, doc); for (const f of listeners) try { f(doc, sections); } catch (e) { } return ok; }
+export function onChange(f) { listeners.push(f); return () => { listeners = listeners.filter(x => x !== f); }; }
+export function current() { ensure(); return doc; }
+export function bytes() { ensure(); return backend.size(doc.slot); }
+// ---- save slots ----
+export function slots() { ensure(); return backend.index().slots.map(s => Object.assign({}, s, { current: s.slot === doc.slot })); }
+export function createSlot(name, copyCurrent = false) { ensure(); const ix = backend.index(); let n = ix.slots.length + 1; while (ix.slots.some(s => s.slot === 'slot' + n)) n++; const slot = 'slot' + n;
+  const d = copyCurrent ? Object.assign(JSON.parse(JSON.stringify(doc)), { slot, name: name || 'Save ' + n, created: new Date().toISOString(), rev: 0 }) : newSave(slot, name || 'Save ' + n);
+  backend.store(slot, d); ix.slots.push({ slot, name: d.name }); backend.setIndex(ix); return slot; }
+export function switchSlot(slot) { ensure(); const ix = backend.index(); if (!ix.slots.some(s => s.slot === slot)) return false; ix.current = slot; backend.setIndex(ix); doc = migrate(backend.load(slot)) || newSave(slot); for (const f of listeners) try { f(doc, SECTIONS); } catch (e) { } return true; }
+export function renameSlot(slot, name) { const ix = backend.index(); const s = ix.slots.find(x => x.slot === slot); if (!s) return; s.name = name; backend.setIndex(ix); if (doc.slot === slot) { doc.name = name; commit([]); } }
+export function deleteSlot(slot) { const ix = backend.index(); if (ix.slots.length <= 1) return false; ix.slots = ix.slots.filter(s => s.slot !== slot); backend.remove(slot); if (ix.current === slot) ix.current = ix.slots[0].slot; backend.setIndex(ix); if (doc.slot === slot) switchSlot(ix.current); return true; }
+// ---- whole-save export / import (kept when cloud saves arrive) ----
+export function exportSave() { ensure(); return JSON.parse(JSON.stringify(doc)); }
+/** import a whole save: 'replace' the current slot, or 'merge' (union of creations by id, newer title state wins, records summed) */
+export function importSave(d, mode = 'replace') { const m = migrate(d); if (!m) return false; ensure();
+  if (mode === 'replace') { doc.data = m.data; return commit(SECTIONS); }
+  doc.data = mergeData(doc.data, m.data); return commit(SECTIONS); }
+/** Merge two save `data` objects (used by import-merge now and by the first-sign-in upload later). */
+export function mergeData(a, b) { const o = JSON.parse(JSON.stringify(a)); const byId = (x, y) => { const m = new Map((x || []).map(i => [i.id, i])); for (const i of y || []) m.set(i.id, i); return [...m.values()]; };
+  for (const k of ['wrestlers', 'arenas', 'titles', 'promos']) o[k] = byId(o[k], b[k]);
+  o.titleState = Object.assign({}, o.titleState); for (const [id, st] of Object.entries(b.titleState || {})) { const mine = o.titleState[id]; if (!mine || (st.history || []).length >= (mine.history || []).length) o.titleState[id] = st; }
+  o.records = Object.assign({}, o.records); for (const [id, r] of Object.entries(b.records || {})) { const m = o.records[id]; o.records[id] = m ? { w: m.w + r.w, l: m.l + r.l, d: m.d + r.d, matches: m.matches + r.matches, titles: [...(m.titles || []), ...(r.titles || [])], last: [...(r.last || []), ...(m.last || [])].slice(0, 10) } : r; }
+  o.settings = Object.assign({}, b.settings, a.settings); o.controls = a.controls || b.controls; o.lastSetup = a.lastSetup || b.lastSetup; return o; }

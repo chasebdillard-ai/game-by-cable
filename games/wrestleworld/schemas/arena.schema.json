@@ -239,6 +239,45 @@
   "double": {
    "type": "boolean",
    "description": "double-ring layout: a second dressed ring beside the main one (WarGames-style structures)"
+  },
+  "venue": {
+   "type": "string",
+   "enum": [
+    "arena",
+    "soundstage",
+    "stadium",
+    "bar",
+    "backyard",
+    "beach",
+    "outdoor"
+   ],
+   "description": "venue type: floor, backdrop, crowd size/style"
+  },
+  "timeOfDay": {
+   "type": "string",
+   "enum": [
+    "night",
+    "day",
+    "dusk"
+   ]
+  },
+  "houseLights": {
+   "type": "number",
+   "minimum": 0,
+   "maximum": 1
+  },
+  "wash": {
+   "type": "string",
+   "description": "colour wash over the ring, '' for none"
+  },
+  "strobe": {
+   "type": "boolean"
+  },
+  "haze": {
+   "type": "number",
+   "minimum": 0,
+   "maximum": 1,
+   "description": "smoke / haze / fog level"
   }
  }
 }
