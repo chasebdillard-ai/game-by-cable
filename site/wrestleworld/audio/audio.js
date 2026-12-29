@@ -59,6 +59,9 @@ export function sfx(name, v = 1) {
     case 'floor': tone(t, 0.25, 95, 'sine', 0.9 * v, 50); noise(t, 0.18, 700, 0.8, 'lowpass', 0.9 * v, sfxBus, 200); noise(t, 0.08, 1800, 1, 'bandpass', 0.3 * v); break; // padded mat on concrete — dead, short
     case 'rope_padded': tone(t, 0.3, 62, 'triangle', 0.55 * v, 44); noise(t, 0.25, 260, 2, 'bandpass', 0.35 * v); noise(t + 0.05, 0.2, 900, 4, 'bandpass', 0.12 * v); break; // soft creak, thick rubber
     case 'rope_cable': tone(t, 0.25, 85, 'triangle', 0.4 * v, 60); for (const f of [1180, 1760, 2650]) tone(t, 0.55, f, 'sine', 0.06 * v, f * 0.985); noise(t, 0.12, 3000, 6, 'bandpass', 0.2 * v); break; // metallic ring of the steel cable
+    case 'rope_taped': tone(t, 0.28, 66, 'triangle', 0.55 * v, 46); noise(t, 0.24, 320, 2.5, 'bandpass', 0.33 * v); noise(t + 0.04, 0.12, 1400, 5, 'bandpass', 0.08 * v); break; // taped bullrope: thick thump with a little tape squeak
+    case 'rope_barbwrap': tone(t, 0.25, 70, 'triangle', 0.45 * v, 50); noise(t, 0.28, 420, 3, 'bandpass', 0.3 * v, sfxBus, 260); for (const f of [2400, 3300]) tone(t, 0.18, f, 'sine', 0.04 * v, f * 0.97); break; // rope twang + wire jingle
+    case 'rope_barbed': for (const f of [1900, 2700, 3600]) tone(t, 0.35, f, 'sine', 0.06 * v, f * 0.96); noise(t, 0.2, 2600, 5, 'bandpass', 0.3 * v); tone(t, 0.15, 110, 'triangle', 0.25 * v, 80); break; // taut wire snag
     case 'rope_twisted': tone(t, 0.25, 70, 'triangle', 0.5 * v, 50); noise(t, 0.28, 420, 3, 'bandpass', 0.35 * v, sfxBus, 260); break; // fibrous twang
     case 'buckle': tone(t, 0.3, 110, 'sine', 0.8 * v, 60); noise(t, 0.2, 500, 1, 'lowpass', 0.8 * v); tone(t + 0.02, 0.4, 70, 'triangle', 0.3 * v, 50); break; // padded turnbuckle thump + rope shake
     case 'steel': for (const f of [520, 1310, 2210, 3400]) tone(t, 0.9, f, 'sine', 0.12 * v, f * 0.99); noise(t, 0.08, 4000, 1, 'highpass', 0.7 * v); break; // exposed steel / ring post clang

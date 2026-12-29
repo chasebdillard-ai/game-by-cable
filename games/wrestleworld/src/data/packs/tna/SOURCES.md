@@ -8,7 +8,7 @@ Fan-made recreation for WrestleWorld 2027 (owner's decision). Roster and champio
 
 Wrestler sprites are original pixel art generated from the roster data (billed height/weight where published; blank otherwise) with colours sampled from the official roster photos; the photos are not part of this repo. Game ratings and movesets are derived by formula — they are not real statistics.
 
-Belts are original pixel art drawn in code (render/belt-pixel.js), using owner-supplied photos only as a shape/colour reference (photos not committed). Logos (logo.png, shows/*.png) are the promotion's own marks, used on the owner's decision.
+Belts are cut-outs of owner-supplied belt photos (background removed, cropped; belts/*.webp; the photos themselves are not committed); a belt with no photo yet is a clearly marked generic placeholder. Logos (logo.png, shows/*.png) are the promotion's own marks, used on the owner's decision.
 
 Champions as aired on TV (2026-12-28): TNA World Championship: Leon Slater; TNA World Tag Team Championship: Nic Nemeth & Ryan Nemeth; TNA X Division Championship: Amazing Red; TNA International Championship: AJ Francis; TNA Knockouts World Championship: Indi Hartwell; TNA Knockouts World Tag Team Championship: Zoey Serrano & Shayna Baszler; TNA Knockouts Television Championship: Elayna Black.
 

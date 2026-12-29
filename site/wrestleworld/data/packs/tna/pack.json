@@ -57,6 +57,14 @@
   "apron": "#111113",
   "apronText": "",
   "apronLogo": "data/packs/tna/shows/tna-impact.png",
+  "apronLogoSide": "data/packs/tna/logo.png",
+  "apronTrim": [
+   "#c8102e",
+   "#f0d020"
+  ],
+  "postStyle": "square",
+  "padStyle": "long",
+  "ringHeight": "tall",
   "apronSides": null,
   "floor": "#1a1a20",
   "mats": "#121216",

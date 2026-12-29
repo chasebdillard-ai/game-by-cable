@@ -48,6 +48,8 @@
   ],
   "ropeType": "padded",
   "posts": "#1a1a1c",
+  "postStyle": "square",
+  "padStyle": "long",
   "postAccent": "",
   "postLogo": "data/packs/roh/logo-skirt.png",
   "pads": [

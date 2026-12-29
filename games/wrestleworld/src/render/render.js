@@ -46,7 +46,7 @@ export class Renderer {
     if (this.m) this.buildLayers();
   }
   /** logos on the ring (pack files load async): rebuild the static layers once each arrives */
-  waitLogos(m) { const A = this.arena; const srcs = [A.matLogo, A.apronLogo, A.padLogo, A.postLogo, A.stageLogo, A.barricadeLogo, ...(A.apronLogos || []), ...(A.padLogos || [])].filter(s => s && !cachedImg(s));
+  waitLogos(m) { const A = this.arena; const srcs = [A.matLogo, A.apronLogo, A.apronLogoSide, A.padLogo, A.postLogo, A.stageLogo, A.barricadeLogo, ...(A.apronLogos || []), ...(A.padLogos || [])].filter(s => s && !cachedImg(s));
     for (const s of new Set(srcs)) whenImg(s, () => { if (this.m === m) { clearTimeout(this._lt); this._lt = setTimeout(() => this.m === m && this.buildLayers(), 30); } }); }
   setMatch(m) { this.m = m; this.arena = normArena(m.arena); this.props = this.placeProps(); this.buildLayers(); this.waitLogos(m); this.decalCount = 0; this.cam.x = 0; this.cam.y = -10; this.sparks = []; this.banners = []; this.ropeFx = {}; this.tint = null; this.spot = null; }
   P(x, y, z = 0) { return { x: (x - y) * KX + OX, y: (x + y) * KY + OY - z }; }

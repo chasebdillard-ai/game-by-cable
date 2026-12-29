@@ -18,7 +18,7 @@ const P = {
   // here the black GCW logo), black skirts with the white GCW logo, black ropes, black pads and posts, crowd seated right at ringside on a
   // bare concrete floor behind a low black rail, big LED screen on the stage
   arenas: [{ id: 'gcw-ring', name: 'GCW ring', sides: 4, mat: '#a9c6dc', matLogo: LB, matLogoSize: 0.95, matText: '', matWear: 0.8, ropes: ['#1c1c20', '#1c1c20', '#1c1c20'], tapes: ['#1c1c20', '#1c1c20', '#1c1c20'], ropeType: 'twisted',
-    posts: '#18181a', postAccent: '#2a2a2e', postLogo: L, pads: [BLK, BLK, BLK], padLogo: L, apron: '#141416', apronText: '', apronLogo: L, apronSides: null, floor: '#5e574d', mats: '#5e574d',
+    posts: '#18181a', postStyle: 'square', padStyle: 'long', postAccent: '#2a2a2e', postLogo: L, pads: [BLK, BLK, BLK], padLogo: L, apron: '#141416', apronText: '', apronLogo: L, apronSides: null, floor: '#5e574d', mats: '#5e574d',
     barricade: '#18181a', barricadeTop: '#2a2a2e', barricadeStyle: 'padded', barricadeLogo: L, barricadeText: '', crowd: 0.95, crowdRows: 6, crowdColors: ['#1a1a1a', '#2a2a30', '#3a3a44', '#e8e8e8', RED, '#6a4a8a'], stage: '#0e0e14', stageAccent: '#ff3cc8', stageLogo: L, stageText: 'GCW',
     light: 0.8, lightColor: '#f4ecff', venue: 'arena', timeOfDay: 'night', houseLights: 0.2, wash: '#6a3cff', haze: 0.15 }],
   titles: [

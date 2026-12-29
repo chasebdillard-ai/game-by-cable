@@ -9,6 +9,14 @@ export class Brain {
   get D() { return this.m.diff; }
   L(k) { return (this.w.L[k] ?? 50) / 100; }
   out() { return { wx: 0, wy: 0, pressed: {}, held: {}, dirFlag: false }; }
+  /** walk to a floor spot around the ring instead of into the apron: when the straight line passes the ring, follow the ringside
+   *  floor the short way round (Tables tag stall: a CPU aimed at a lying table on the far side pushed into the apron for 20+ min) */
+  walkFloor(o, x, y, stop = 0.7) { const w = this.w, R = this.m.ring; const d = dist(w.x, w.y, x, y); if (d <= stop) return d; const lim = R.apronW + 0.7;
+    let blocked = false; for (let k = 1; k < 8; k++) { const t = k / 8; if (R.sd(w.x + (x - w.x) * t, w.y + (y - w.y) * t) < lim) { blocked = true; break; } }
+    if (!blocked) return this.toward(o, x, y, stop);
+    const c = R.center ? R.center() : { x: 0, y: 0 }; const a0 = Math.atan2(w.y - c.y, w.x - c.x), a1 = Math.atan2(y - c.y, x - c.x); let da = a1 - a0; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
+    const s = da >= 0 ? 1 : -1; const rx = w.x - c.x, ry = w.y - c.y, L = Math.hypot(rx, ry) || 1; let tx = -ry / L * s, ty = rx / L * s; // tangent, the short way round
+    const sd = R.sd(w.x, w.y), out = sd < R.apronW + 1.1 ? 0.6 : sd > R.apronW + 2.4 ? -0.3 : 0; tx += rx / L * out; ty += ry / L * out; const n = Math.hypot(tx, ty) || 1; o.wx = tx / n; o.wy = ty / n; return d; }
   toward(o, x, y, stop = 0.7) { const w = this.w, d = dist(w.x, w.y, x, y); if (d > stop) { o.wx = (x - w.x) / d; o.wy = (y - w.y) / d; } return d; }
   onLockup(L, key) { // decide when and what to press in the timing window
     const w = this.w; const good = chance(this.D.timing * (0.75 + w.S.tech / 200));
@@ -190,7 +198,7 @@ export class Brain {
     if (w.held && w.held.type !== 'table') { if (chance(0.015 + m.urgency() * 0.03)) { m.dropHeld(w); } return null; } // a chair/ladder is a means, not the goal: put it down before long
     if (w.held) { if (this.heldTab !== w.held) { this.heldTab = w.held; this.heldSince = m.time; }
       if (m.time - this.heldSince > 5 && w.area !== 'apron') { o.pressed.use = true; return o; } // carried it long enough (opponent dodging around): stand it up right here
-      if (opp.state === 'down' ? d < 2.2 : (d < 3.2 && chance(0.4)) || d < 1.6) { o.pressed.use = true; return o; } if (w.area !== opp.area && !(w.area !== 'floor' && opp.area !== 'floor')) return this.followTo(o, opp); this.toward(o, opp.x, opp.y, 1.2); return o; }
+      if (opp.state === 'down' ? d < 2.2 : (d < 3.2 && chance(0.4)) || d < 1.6) { o.pressed.use = true; return o; } if (w.area !== opp.area && !(w.area !== 'floor' && opp.area !== 'floor')) return this.followTo(o, opp); if (w.area === 'floor' && opp.area === 'floor') this.walkFloor(o, opp.x, opp.y, 1.2); else this.toward(o, opp.x, opp.y, 1.2); return o; }
     const setup = m.objects.filter(t => t.type === 'table' && t.state === 'setup' && free(t)); const reach = m.tableReach ? m.tableReach() : 2.4; const near = setup.find(t => dist(t.x, t.y, opp.x, opp.y) < reach && Math.abs(t.z - opp.base) < (m.urgency() > 0.5 ? 20 : 6));
     if (opp.state === 'down' && !opp.onTable && near) return null; // generic logic lays them on it
     if (opp.onTable) return null;
@@ -213,7 +221,7 @@ export class Brain {
     if (!T) { this.tableT = null; if (oppFloor && w.area !== 'floor') return this.followTo(o, opp); return this.goUnderRing(o) || null; } this.tableT = T; this.tableUntil = m.time + 4; const ta = R.area(T.x, T.y), dd = dist(w.x, w.y, T.x, T.y);
     if (dd < 0.97 && (ta === w.area || (ta !== 'floor' && w.area !== 'floor'))) { o.pressed.use = true; return o; }
     if (w.area !== 'floor' && ta === 'floor') return this.followTo(o, { x: T.x, y: T.y, area: 'floor' }); if (w.area === 'floor' && ta !== 'floor') return this.goInside(o);
-    this.toward(o, T.x, T.y, 0.3); return o; }
+    if (w.area === 'floor' && ta === 'floor') { this.walkFloor(o, T.x, T.y, 0.3); return o; } this.toward(o, T.x, T.y, 0.3); return o; }
   /** Ladder match plan: (1) knock anyone climbing/grabbing off (tip or strike); (2) climb a ladder set under the item when
    *  the coast is clear (or contest from the other side); (3) otherwise fetch a ladder (ring, floor or under the ring) and set it up. */
   ladderPlan(o, opp, d) { const w = this.w, m = this.m, R = m.ring, it = m.item; if (!it || it.taken) return null;

@@ -55,6 +55,8 @@
   ],
   "ropeType": "padded",
   "posts": "#18181a",
+  "postStyle": "square",
+  "padStyle": "long",
   "postAccent": "#2a2a30",
   "postLogo": "data/packs/aew/logo.png",
   "pads": [
@@ -126,6 +128,8 @@
    ],
    "ropeType": "padded",
    "posts": "#18181a",
+   "postStyle": "square",
+   "padStyle": "long",
    "postAccent": "#d0202a",
    "postLogo": "data/packs/aew/logo.png",
    "pads": [

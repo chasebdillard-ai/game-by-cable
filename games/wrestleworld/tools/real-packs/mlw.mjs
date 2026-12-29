@@ -16,10 +16,11 @@ const P = {
     'https://mlw.com/2026/12/03/mlw-fusion-recap-austin-aries-claims-opera-cup-immortality (Opera Cup final aired Dec 3; accessed 2026-12-29)',
     'https://wrestlingnews.com/story/mlw-fusion-taping-results-nov-8-riddle-beats-aries-for-national-title/ (Riddle title win taped Nov 8, not aired; accessed 2026-12-29)',
     'https://www.fightful.com/wrestling-news/mlw-fusion-results-11-26-thanksgiving-special (Joe Coffey wins the Southern Crown on air, Nov 26; accessed 2026-12-29)'],
-  // preset ring: original approximation in MLW colours with the owner-supplied logos (MLW logo on the white canvas; the Fusion logo on the black skirts/pads/posts/barricades/screen, where the black MLW letters would vanish; no ring photo yet) — black skirt + red trim, white canvas, red/white/black ropes
-  arenas: [{ id: 'mlw-fusion', name: 'MLW Fusion ring', sides: 4, mat: '#ecebe6', matLogo: L, matLogoSize: 1.0, matText: '', ropes: [RED, '#f2f2f2', '#18181a'], tapes: ['#18181a', '#18181a', '#18181a'], ropeType: 'padded',
-    posts: '#1a1a1c', postAccent: RED, postLogo: FUSION, pads: [BLK, BLK, BLK], padLogo: FUSION, apron: BLK, apronText: '', apronLogo: FUSION, apronSides: null, floor: '#18181e', mats: '#121216',
-    barricade: '#121214', barricadeTop: RED, barricadeStyle: 'padded', barricadeLogo: FUSION, barricadeText: '', crowd: 0.8, crowdColors: [RED, '#e8e8e8', '#202838', '#3a3a48', '#111111'], stage: '#0e0e12', stageAccent: RED, stageLogo: FUSION, stageText: 'MLW',
+  // preset ring from the owner's MLW Fusion ring photo: light-grey canvas with the MLW logo, black skirt with the MLW logo (white outline) + MAJOR LEAGUE WRESTLING,
+  // thick black taped ropes, long black pads with the MLW logo (white outline), round galvanised steel posts with connector bars, red stage wash + haze
+  arenas: [{ id: 'mlw-fusion', name: 'MLW Fusion ring', sides: 4, mat: '#d6d8dc', matLogo: L, matLogoSize: 1.0, matText: '', ropes: ['#17171a', '#17171a', '#17171a'], tapes: ['#2a2a2e', '#2a2a2e', '#2a2a2e'], ropeType: 'taped',
+    posts: '#b4b8be', postAccent: '', postLogo: '', pads: [BLK, BLK, BLK], padLogo: L, padLogoOutline: '#f2f2f2', postStyle: 'round', padStyle: 'long', ringHeight: 'tall', apron: BLK, apronText: 'MAJOR|LEAGUE|WRESTLING', apronTextColor: '#f2f2f2', apronLogo: L, apronLogoOutline: '#f2f2f2', apronSides: null, floor: '#18181e', mats: '#121216',
+    barricade: '#121214', barricadeTop: RED, barricadeStyle: 'padded', barricadeLogo: FUSION, barricadeText: '', crowd: 0.8, crowdColors: [RED, '#e8e8e8', '#202838', '#3a3a48', '#111111'], stage: '#0e0e12', stageAccent: RED, stageLogo: FUSION, stageText: 'MLW', wash: '#ff1e2e', haze: 0.18,
     light: 0.8, lightColor: '#fff0d8', venue: 'arena', timeOfDay: 'night', houseLights: 0.1 }],
   titles: [
     { id: 'mlw-world-heavyweight', name: 'MLW World Heavyweight Championship', short: 'World', artFlag: VELVET, holders: ['Josh Bishop'],

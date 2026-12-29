@@ -1,6 +1,10 @@
 // Ring geometry: 4-sided or 6-sided rings as convex polygons in world units (1 unit ~ 1 m).
 export const KX = 11, KY = 5.5;          // isometric projection
-export const RING_Z = 16;                // mat height above the floor in screen px
+// mat height above the floor in screen px. A live binding: Match sets it from the arena's ringHeight ('tall' pro ring = 28,
+// 'low' = the old 16) before anything is laid out, and every importer sees the new value (ES module live binding).
+export let RING_Z = 28;
+export const RING_HEIGHTS_PX = { tall: 28, low: 16 };
+export function setRingHeight(h) { RING_Z = RING_HEIGHTS_PX[h] || RING_HEIGHTS_PX.tall; return RING_Z; }
 export const ROPE_Z = [9, 17, 25];       // bottom / middle / top rope heights above the mat
 export const POST_Z = 31;
 export function iso(x, y) { return { x: (x - y) * KX, y: (x + y) * KY }; }
@@ -33,6 +37,10 @@ export class RingGeo {
   /** unit vector from the ring centre toward corner i */
   cornerDir(i) { const v = this.verts[i]; const X = v.x - this.cx, Y = v.y - this.cy, L = Math.hypot(X, Y); return { x: X / L, y: Y / L }; }
   center() { return { x: this.cx, y: this.cy }; }
+  /** ring post position: out at the true corner of the platform (just inside the apron corner), not on the rope line */
+  postPos(i) { const v = this.verts[i], d = this.cornerDir(i), k = Math.max(0.3, this.apronW - 0.16) / Math.cos(Math.PI / this.sides); return { x: v.x + d.x * k, y: v.y + d.y * k }; }
+  /** turnbuckle pad position: where the ropes meet, a little outside the rope corner */
+  padPos(i, k = 0.14) { const v = this.verts[i], d = this.cornerDir(i); return { x: v.x + d.x * k, y: v.y + d.y * k }; }
   // signed distance to the rope line (>0 outside the ropes)
   sd(x, y) { let m = -1e9; for (const e of this.edges) { const d = (x - e.a.x) * e.n.x + (y - e.a.y) * e.n.y; if (d > m) m = d; } return m; }
   nearestEdge(x, y) { let best = null, m = -1e9; for (const e of this.edges) { const d = (x - e.a.x) * e.n.x + (y - e.a.y) * e.n.y; if (d > m) { m = d; best = e; } } return best; }
@@ -112,6 +120,8 @@ export class MultiRing {
   cornerApron(i, k) { const s = this.sub(i); return s.R.cornerApron(s.li, k); }
   apronSpots(ci, count) { const s = this.sub(ci); return s.R.apronSpots(s.li, count); }
   isRingside(x, y) { const d = this.sd(x, y); return d > this.apronW && d < this.apronW + 1.1; }
+  postPos(i) { const s = this.sub(i); return s.R.postPos(s.li); }
+  padPos(i, k) { const s = this.sub(i); return s.R.padPos(s.li, k); }
   offset(d) { return this.outline.offset(d); }
   center() { return { x: this.cx, y: this.cy }; }
 }

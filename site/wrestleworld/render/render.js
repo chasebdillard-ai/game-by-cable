@@ -46,7 +46,7 @@ export class Renderer {
     if (this.m) this.buildLayers();
   }
   /** logos on the ring (pack files load async): rebuild the static layers once each arrives */
-  waitLogos(m) { const A = this.arena; const srcs = [A.matLogo, A.apronLogo, A.padLogo, A.postLogo, A.stageLogo, A.barricadeLogo, ...(A.apronLogos || []), ...(A.padLogos || [])].filter(s => s && !cachedImg(s));
+  waitLogos(m) { const A = this.arena; const srcs = [A.matLogo, A.apronLogo, A.apronLogoSide, A.padLogo, A.postLogo, A.stageLogo, A.barricadeLogo, ...(A.apronLogos || []), ...(A.padLogos || [])].filter(s => s && !cachedImg(s));
     for (const s of new Set(srcs)) whenImg(s, () => { if (this.m === m) { clearTimeout(this._lt); this._lt = setTimeout(() => this.m === m && this.buildLayers(), 30); } }); }
   setMatch(m) { this.m = m; this.arena = normArena(m.arena); this.props = this.placeProps(); this.buildLayers(); this.waitLogos(m); this.decalCount = 0; this.cam.x = 0; this.cam.y = -10; this.sparks = []; this.banners = []; this.ropeFx = {}; this.tint = null; this.spot = null; }
   P(x, y, z = 0) { return { x: (x - y) * KX + OX, y: (x + y) * KY + OY - z }; }
@@ -161,7 +161,7 @@ export class Renderer {
     if (e.k === 'w') { const w = e.w; const p = this.P(w.x, w.y, w.z); const gp = this.P(w.x, w.y, w.surf);
       g.fillStyle = 'rgba(0,0,0,0.28)'; g.beginPath(); g.ellipse(gp.x, gp.y, 9, 3.4, 0, 0, 7); g.fill();
       if (w.special > 0 && Math.floor(m.time * 8) % 2) { g.fillStyle = 'rgba(255,210,60,0.35)'; g.beginPath(); g.ellipse(gp.x, gp.y, 12, 4.6, 0, 0, 7); g.fill(); }
-      drawCrisp(g, w.look, w.pose, p.x * Z + this.ox, p.y * Z + this.oy, w.face, SPRITE_SCALE * Z, { blood: m.rules.blood ? w.blood : 0, tacks: w.tacks, flash: w.flashT > 0, belt: w.beltShow || null });
+      drawCrisp(g, w.look, w.pose, p.x * Z + this.ox, p.y * Z + this.oy, w.face, SPRITE_SCALE * Z, { blood: m.rules.blood ? w.blood : 0, tacks: w.tacks, flash: w.flashT > 0, belt: w.beltShow || null, robe: w.state === 'entering' });
       this.world(); if (w.held) this.drawObj(w.held, p.x + w.face * 6, p.y - 26, true, w.face);
       return; }
     if (e.k === 'ref') { const r = e.r || m.ref; const p = this.P(r.x, r.y, r.z); g.fillStyle = 'rgba(0,0,0,0.25)'; g.beginPath(); g.ellipse(p.x, p.y, 8, 3, 0, 0, 7); g.fill(); drawCrisp(g, REF_LOOK, r.pose, p.x * Z + this.ox, p.y * Z + this.oy, r.face, 1.0 * Z, {}); this.world(); return; }

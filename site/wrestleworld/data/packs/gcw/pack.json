@@ -43,6 +43,8 @@
   ],
   "ropeType": "twisted",
   "posts": "#18181a",
+  "postStyle": "square",
+  "padStyle": "long",
   "postAccent": "#2a2a2e",
   "postLogo": "data/packs/gcw/logo.png",
   "pads": [

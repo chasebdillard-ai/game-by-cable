@@ -15,10 +15,11 @@ const P = {
     'Roster teams/factions: https://www.nationalwrestlingalliance.com/roster-main (accessed 2026-12-28)',
     'Women\'s tag title change aired Nov 5: https://www.nationalwrestlingalliance.com/post/nwa-powerrr-november-5th-recap-no-dq-chaos-between-the-slimeballz-and-bft-la-princesa-defends-the (accessed 2026-12-29)',
     'Junior Heavyweight title aired Aug 29: https://www.nationalwrestlingalliance.com/post/copy-of-nwa-powerrr-august-29th-recap-nwa-78-is-officially-underway-in-philly-contract-s-signed-t (accessed 2026-12-29)'],
-  // preset ring: original approximation of the Powerrr studio ring in NWA colours, with the owner-supplied NWA + Powerrr logos (no ring photo yet)
-  arenas: [{ id: 'nwa-powerrr', name: 'NWA Powerrr studio ring', sides: 4, mat: '#ecebe6', matLogo: L, matLogoSize: 1.0, matText: '', ropes: [RED, '#f2f2f2', '#1f3c9a'], tapes: ['#f2f2f2', '#f2f2f2', '#f2f2f2'], ropeType: 'twisted',
-    posts: '#1a1a1c', postAccent: RED, postLogo: L, pads: [RED, '#f2f2f2', '#1f3c9a'], padLogo: L, apron: BLK, apronText: '', apronLogo: POWERRR, apronSides: null, floor: '#141418', mats: '#121216',
-    barricade: '#121214', barricadeTop: RED, barricadeStyle: 'padded', barricadeLogo: L, barricadeText: '', crowd: 0.55, crowdRows: 3, crowdColors: [RED, '#e8e8e8', NAVY, '#3a3a48', '#111111'], stage: '#0e0e12', stageAccent: RED, stageLogo: POWERRR, stageText: 'NWA',
+  // preset ring from the owner's NWA ring photo (ballroom TV taping): plain blue canvas, red skirt with big white NWA letters + white trim line,
+  // red / white / blue classic ropes, white square posts with blue rounded turnbuckle pads, steel guard rails, wooden ballroom floor; Powerrr logo on the big screen
+  arenas: [{ id: 'nwa-powerrr', name: 'NWA Powerrr studio ring', sides: 4, mat: '#4f86d8', matLogo: '', matLogoSize: 1.0, matText: '', matWear: 0.35, ropes: [RED, '#f2f2f2', '#2a56c0'], tapes: ['#f2f2f2', '#f2f2f2', '#f2f2f2'], ropeType: 'twisted',
+    posts: '#e8e8ea', postAccent: '', postLogo: '', pads: ['#2a62d0', '#2a62d0', '#2a62d0'], padLogo: '', postStyle: 'square', padStyle: 'felt', ringHeight: 'tall', apron: '#c41e2a', apronText: 'N W A', apronTextColor: '#f4f4f4', apronLogo: '', apronTrim: ['#c41e2a', '#f4f4f4'], apronSides: null, floor: '#6a4628', mats: '#2a2a30',
+    barricade: '#8a9098', barricadeTop: '#c9ccd4', barricadeStyle: 'steel', barricadeLogo: '', barricadeText: '', crowd: 0.7, crowdRows: 4, crowdColors: [RED, '#e8e8e8', NAVY, '#3a3a48', '#111111', '#6a5a4a'], stage: '#0e0e12', stageAccent: RED, stageLogo: POWERRR, stageText: 'NWA',
     light: 0.8, lightColor: '#fff0d8', venue: 'soundstage', timeOfDay: 'night', houseLights: 0.15 }],
   titles: [
     { id: 'nwa-worlds-heavyweight', name: "NWA World's Heavyweight Championship", short: "World's", holders: ['Silas Mason'],

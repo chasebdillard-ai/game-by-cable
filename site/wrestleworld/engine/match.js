@@ -1,6 +1,6 @@
 // WrestleWorld 2027 match engine: Fire Pro-style timing grapples, body-part damage, rules & stipulations.
 import { clamp, lerp, rnd, chance, pick, angDiff, dist } from './util.js';
-import { RingGeo, MultiRing, RING_Z } from './ring.js';
+import { RingGeo, MultiRing, RING_Z, setRingHeight } from './ring.js';
 import { MOVES, anim, PXU, DIVES } from '../data/moves.js';
 import { getPose, mixPose, walkPose, breathe } from '../render/sprite.js';
 import { sample } from './frames.js';
@@ -51,7 +51,9 @@ export class Wrestler {
 export const onTableTop = (T, x, y) => Math.abs(x - T.x) <= 0.85 && Math.abs(y - T.y) <= 0.42;
 export class Match {
   constructor(cfg) {
-    this.cfg = cfg; this.rules = effectiveRules(cfg.rules, cfg.teams.length); this.arena = cfg.arena; this.rope = ropeStyle(cfg.arena && cfg.arena.ropeType);
+    this.cfg = cfg; this.rules = effectiveRules(cfg.rules, cfg.teams.length); this.arena = cfg.arena; this.rope = ropeStyle(cfg.arena && cfg.arena.ropeType); setRingHeight(cfg.arena && cfg.arena.ringHeight);
+    // the ring's ropes shape the rules: barbed wire (in place of / wrapped round the ropes) cuts like the barbed-wire option (and is No DQ like it); no ropes = no rope breaks
+    if (this.rope.hurts) { this.rules.barbed = true; this.rules.dq = false; } if (this.rope.none) this.rules.ropeBreaks = false;
     this.ring = this.rules.warcage ? new MultiRing(cfg.arena?.sides || 4) : new RingGeo(cfg.arena?.sides || 4);
     this.diff = DIFF[cfg.rules.difficulty || 'normal'] || DIFF.normal;
     this.time = 0; this.clock = 0; this.phase = 'fight'; this.events = []; this.result = null; this.heat = 0.25; this.momentum = 0; this.swings = 0;
@@ -88,7 +90,7 @@ export class Match {
     this.emit({ type: 'sfx', name: 'bell' }); this.banner('FIGHT!');
   }
   emit(e) { this.events.push(e); }
-  sfx(n, v) { this.emit({ type: 'sfx', name: n, v }); }
+  sfx(n, v) { if (n === 'rope' && this.rope && this.rope.none) return; this.emit({ type: 'sfx', name: n, v }); }
   /** a body hits a surface: canvas (boomy, rattles; scaled by impact × body weight) or the floor mats outside */
   thud(w, impact = 1) { const kg = (w.d && w.d.weightKg) || 100; const v = impact * (0.7 + kg / 330); this.sfx(w.area === 'floor' ? 'floor' : 'canvas', v); }
   banner(t, c) { this.emit({ type: 'banner', text: t, color: c }); }
@@ -296,20 +298,30 @@ export class Match {
       if (sd > -0.42 && f.x * e.n.x + f.y * e.n.y > 0) { // at ropes
         const outT = this.oppsOf(w).find(o => o.area === 'floor' && R.sd(o.x, o.y) < R.apronW + 4.5 && dist(w.x, w.y, o.x, o.y) < 5.6 && ((o.x - w.x) * e.n.x + (o.y - w.y) * e.n.y) > 0.5);
         if (outT && (w.inp.pressed.strong || w.inp.pressed.med || (this.time - (w.pressT.strong || -9) < 0.3))) return this.startDive(w, outT, w.set.outDive, true);
-        this.rebound(w, e); }
+        this.rebound(w, e); if (w.state !== 'run') return; }
       this.keepIn(w);
     } else this.keepIn(w);
     if (w.stam < 4 || w.rebounds > 4) return w.setState('stand');
     if (w.inp.pressed.pin || w.inp.pressed.use) return w.setState('stand');
     this.checkRunContact(w, false);
   }
-  rebound(w, e) { const f = w.fv(); const d = f.x * e.n.x + f.y * e.n.y; const rx = f.x - 2 * d * e.n.x, ry = f.y - 2 * d * e.n.y; w.dir = Math.atan2(ry, rx); w.rebounds++; const rs = this.rope; w.ropeK = rs.bounce; this.sfx('rope_' + ((this.arena && this.arena.ropeType) || 'padded'), rs.sfx + 0.2); if (this.cage) this.sfx('cage', 0.4); this.emit({ type: 'rope', edge: e.i, t: this.time });
+  /** running / whipped into a side with nothing to bounce off: barbed wire snags and cuts you; no ropes = you pull up at
+   *  the edge when running, or get sent tumbling out to the floor when whipped (inside a cage/structure you crash at the edge) */
+  ropeless(w, e) { const rs = this.rope, R = this.ring, whipped = w.state === 'whipped'; const sd = R.sd(w.x, w.y); w.x -= e.n.x * (sd + 0.35); w.y -= e.n.y * (sd + 0.35); w.rebounds = 0;
+    if (rs.hurts) { this.sfx('rope_barbed', 0.9); this.sfx('wire'); this.emit({ type: 'rope', edge: e.i, t: this.time }); this.hurt(w, null, 'body', whipped ? 6 : 4); this.bleedMaybe(w, whipped ? 0.4 : 0.25); this.pop(w, 'CAUGHT IN THE WIRE!', '#f66'); this.heat = clamp(this.heat + 0.06, 0, 1);
+      if (whipped) w.setState('down', { downT: 1.5, downFace: 'up', fall: 0.3 }); else w.setState('stun', { stunT: 0.7, stunPose: 'reel' }); return; }
+    const boxed = this.cage || this.rules.warcage || this.ch || (e.inner && R.multi);
+    if (!whipped || boxed) { if (whipped) { this.hurt(w, null, 'body', 3); this.thud(w, 0.8); w.setState('down', { downT: 1.2, downFace: 'down', fall: 0.3 }); } else w.setState('stun', { stunT: 0.35, stunPose: 'reel' }); return; }
+    const out = R.apronW + 0.95; const p = { x: w.x + e.n.x * (out - R.sd(w.x, w.y)), y: w.y + e.n.y * (out - R.sd(w.x, w.y)) }; this.startTrans(w, p, 0.55, 'roll', 'down');
+    w.tr.after = () => { w.downT = 1.8; w.downFace = 'up'; this.hurt(w, null, 'body', 5); this.thud(w, 1.4); this.emit({ type: 'shake', amt: 2 }); };
+    this.pop(w, 'OUT TO THE FLOOR!', '#ffd23c'); this.emit({ type: 'crowd', kind: 'ooh' }); this.heat = clamp(this.heat + 0.05, 0, 1); }
+  rebound(w, e) { if (this.rope.noRebound) return this.ropeless(w, e); const f = w.fv(); const d = f.x * e.n.x + f.y * e.n.y; const rx = f.x - 2 * d * e.n.x, ry = f.y - 2 * d * e.n.y; w.dir = Math.atan2(ry, rx); w.rebounds++; const rs = this.rope; w.ropeK = rs.bounce; this.sfx('rope_' + ((this.arena && this.arena.ropeType) || 'padded'), rs.sfx + 0.2); if (this.cage) this.sfx('cage', 0.4); this.emit({ type: 'rope', edge: e.i, t: this.time });
     const sd = this.ring.sd(w.x, w.y); w.x -= e.n.x * (sd + rs.push); w.y -= e.n.y * (sd + rs.push);
-    if (this.rules.barbed) { this.hurt(w, null, 'body', 4); this.sfx('wire'); if (this.rules.blood && chance(0.25)) this.bleed(w); this.pop(w, 'BARBED WIRE!', '#f66'); this.heat = clamp(this.heat + 0.04, 0, 1); } }
+    if (this.rules.barbed) { this.hurt(w, null, 'body', 4); this.sfx(this.rope.hurts ? 'rope_barbwrap' : 'wire'); if (this.rules.blood && chance(0.25)) this.bleed(w); this.pop(w, 'BARBED WIRE!', '#f66'); this.heat = clamp(this.heat + 0.04, 0, 1); } }
   ctrlWhipped(w) {
     const R = this.ring, f = w.fv(), sp = RUN * 0.95 * (w.rebounds ? (w.ropeK || 1) : 1); w.x += f.x * sp * DT; w.y += f.y * sp * DT; w.walkPh += DT * 14; w.pose = walkPose(w.walkPh, 1);
     if (w.whipCorner !== undefined) { const p = R.cornerInside(w.whipCorner, 0.55); if (dist(w.x, w.y, p.x, p.y) < 0.35 || R.sd(w.x, w.y) > -0.3) { w.x = p.x; w.y = p.y; w.dir = Math.atan2(-p.y, -p.x); w.setState('cornered', { stunT: 2.2 - w.S.recovery / 100 }); this.sfx(this.arena && this.arena.exposedBuckles ? 'steel' : 'buckle', 0.9); if (this.rules.barbed) { this.hurt(w, null, 'body', 4); this.bleedMaybe(w, 0.2); } return; } }
-    else if (R.sd(w.x, w.y) > -0.42) { const e = R.nearestEdge(w.x, w.y); if (f.x * e.n.x + f.y * e.n.y > 0) { this.rebound(w, e); if (w.rebounds > 1) return w.setState('stand'); } }
+    else if (R.sd(w.x, w.y) > -0.42) { const e = R.nearestEdge(w.x, w.y); if (f.x * e.n.x + f.y * e.n.y > 0) { this.rebound(w, e); if (w.state !== 'whipped') return; if (w.rebounds > 1) return w.setState('stand'); } }
     if (w.t > 3.5) return w.setState('stand');
     this.keepIn(w); this.checkRunContact(w, true);
   }

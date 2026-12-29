@@ -88,9 +88,25 @@
    "pattern": "^#[0-9a-fA-F]{6}$"
   },
   "apronFx": {
-   "type": ["object", "null"],
+   "type": [
+    "object",
+    "null"
+   ],
    "description": "Printed skirt graphics for pack rings: kind 'bands' (slanted colour bands at both skirt ends) or 'neon' (thin glowing lines); colors = list of hex colours.",
-   "properties": { "kind": { "enum": ["bands", "neon"] }, "colors": { "type": "array", "items": { "type": "string" } } }
+   "properties": {
+    "kind": {
+     "enum": [
+      "bands",
+      "neon"
+     ]
+    },
+    "colors": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    }
+   }
   },
   "apronSides": {
    "type": [
@@ -182,11 +198,15 @@
   },
   "ropeType": {
    "enum": [
+    "taped",
     "padded",
     "cable",
-    "twisted"
+    "twisted",
+    "barbwrap",
+    "barbed",
+    "none"
    ],
-   "description": "padded = Modern padded (thick taped rubber sleeves, big covers, bounciest); cable = steel cable in hose + tape wraps, tight, metal connectors; twisted = classic rope"
+   "description": "taped bullrope, modern padded, cable, classic (twisted), barbed-wire-wrapped ropes, barbed wire in place of ropes, or no ropes (posts only)"
   },
   "tapes": {
    "type": "array",
@@ -298,6 +318,50 @@
   "matBorder": {
    "type": "string",
    "description": "colour of a border stripe just inside the canvas edge ('' = none)"
+  },
+  "postStyle": {
+   "enum": [
+    "round",
+    "square"
+   ],
+   "description": "round posts with connector bars (big-promotion look) or square posts (indie/TNA look). Missing: round, except real-promotion pack rings (square)."
+  },
+  "padStyle": {
+   "enum": [
+    "felt",
+    "long",
+    "classic"
+   ],
+   "description": "turnbuckle pads: rounded felt, long thick horizontal rectangles, or the classic covers sized by rope type. Missing: felt, except real-promotion pack rings (long)."
+  },
+  "ringHeight": {
+   "enum": [
+    "tall",
+    "low"
+   ],
+   "description": "'tall' pro ring (high apron, default) or 'low' (the pre-2026-12-29 height)"
+  },
+  "apronLogoSide": {
+   "type": "string",
+   "description": "logo printed at both ends of every skirt (centre logo/text sits between)"
+  },
+  "apronLogoOutline": {
+   "type": "string",
+   "description": "outline colour drawn around skirt logos (blank = none)"
+  },
+  "padLogoOutline": {
+   "type": "string",
+   "description": "outline colour drawn around turnbuckle-pad logos (blank = none)"
+  },
+  "apronTrim": {
+   "type": [
+    "string",
+    "array"
+   ],
+   "items": {
+    "type": "string"
+   },
+   "description": "skirt trim: [bottom band colour, thin line colour] (either may be '')"
   }
  }
 }

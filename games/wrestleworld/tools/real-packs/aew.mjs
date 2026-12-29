@@ -21,13 +21,13 @@ const P = {
     // Dynamite: light-grey canvas with the AEW logo in dark grey, white ropes, black pads/posts with the white AEW logo, navy LED skirts with
     // orange/red/purple/blue bands and the Dynamite logo, navy barricades with the AEW logo, blue-lit crowd
     { id: 'aew-dynamite', name: 'AEW Dynamite ring', sides: 4, mat: '#d8dadd', matLogo: LM, matLogoSize: 1.15, matText: '', ropes: ['#f2f2f4', '#f2f2f4', '#f2f2f4'], tapes: ['#f2f2f4', '#f2f2f4', '#f2f2f4'], ropeType: 'padded',
-      posts: '#18181a', postAccent: '#2a2a30', postLogo: L, pads: [BLK, BLK, BLK], padLogo: L, apron: '#141c4c', apronFx: { kind: 'bands', colors: ['#ff8a1a', '#e8282a', '#b02ad0', '#3a5ae8'] }, apronText: '', apronLogo: DYN, apronSides: null,
+      posts: '#18181a', postStyle: 'square', padStyle: 'long', postAccent: '#2a2a30', postLogo: L, pads: [BLK, BLK, BLK], padLogo: L, apron: '#141c4c', apronFx: { kind: 'bands', colors: ['#ff8a1a', '#e8282a', '#b02ad0', '#3a5ae8'] }, apronText: '', apronLogo: DYN, apronSides: null,
       floor: '#16161c', mats: '#121216', barricade: '#141a3e', barricadeTop: '#26306a', barricadeStyle: 'padded', barricadeLogo: L, barricadeText: '', crowd: 0.9, crowdRows: 9,
       crowdColors: ['#2a3a8a', '#3a4ab0', '#1c2458', '#e8e8f0', '#5a3a9a', '#141830'], stage: '#0c0e1a', stageAccent: '#ff8a1a', stageLogo: DYN, stageText: 'AEW', light: 0.85, lightColor: '#eef0ff', venue: 'arena', timeOfDay: 'night', houseLights: 0.1, wash: '#2a46ff', haze: 0.1 },
     // Collision: light-grey canvas with the AEW logo in grey, red ropes, black pads/posts with the white AEW logo, dark navy skirts with red neon
     // lines and the Collision logo, black barricades with the AEW logo, warm-lit crowd
     { id: 'aew-collision', name: 'AEW Collision ring', sides: 4, mat: '#cfd1d4', matLogo: LM, matLogoSize: 1.15, matText: '', ropes: ['#d0202a', '#d0202a', '#d0202a'], tapes: ['#b81a24', '#b81a24', '#b81a24'], ropeType: 'padded',
-      posts: '#18181a', postAccent: '#d0202a', postLogo: L, pads: [BLK, BLK, BLK], padLogo: L, apron: '#10142e', apronFx: { kind: 'neon', colors: ['#ff2a2a', '#c8142a'] }, apronText: '', apronLogo: COL, apronSides: null,
+      posts: '#18181a', postStyle: 'square', padStyle: 'long', postAccent: '#d0202a', postLogo: L, pads: [BLK, BLK, BLK], padLogo: L, apron: '#10142e', apronFx: { kind: 'neon', colors: ['#ff2a2a', '#c8142a'] }, apronText: '', apronLogo: COL, apronSides: null,
       floor: '#141418', mats: '#121216', barricade: '#121214', barricadeTop: '#2a2a2e', barricadeStyle: 'padded', barricadeLogo: L, barricadeText: '', crowd: 0.9, crowdRows: 9,
       crowdColors: ['#1a1a1a', '#e8e8e8', '#8a2a2a', '#3a3a44', '#c8a060', '#2a3a5a'], stage: '#0e0e12', stageAccent: '#ff2a2a', stageLogo: COL, stageText: 'AEW', light: 0.85, lightColor: '#fff0dc', venue: 'arena', timeOfDay: 'night', houseLights: 0.15 },
   ],

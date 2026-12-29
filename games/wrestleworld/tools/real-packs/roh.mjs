@@ -63,7 +63,7 @@ const P = {
   // WRESTLING in the centre; black skirts with red corner end panels and the big RING OF HONOR + red-outlined ROH; red ropes; black
   // turnbuckle pads and posts; black padded barricades carrying the logo; dark floor mats; red-banner arena with blue/white beams.
   arenas: [{ id: 'roh-ring', name: 'Ring of Honor ring', sides: 4, mat: '#1e1e22', matLogo: LM, matLogoSize: 1.12, matText: '', matBorder: RED, matWear: 0.25,
-    ropes: [RED, RED, RED], tapes: ['#1a1a1c', '#1a1a1c', '#1a1a1c'], ropeType: 'padded', posts: '#1a1a1c', postAccent: '', postLogo: LS,
+    ropes: [RED, RED, RED], tapes: ['#1a1a1c', '#1a1a1c', '#1a1a1c'], ropeType: 'padded', posts: '#1a1a1c', postStyle: 'square', padStyle: 'long', postAccent: '', postLogo: LS,
     pads: [BLK, BLK, BLK], padLogo: LS, apron: BLK, apronEnds: RED, apronText: '', apronLogo: LS, apronSides: null,
     floor: '#16161a', mats: '#1a1a1e', barricade: '#141416', barricadeTop: '#202024', barricadeStyle: 'padded', barricadeLogo: LS, barricadeText: '',
     crowd: 0.85, crowdColors: ['#202024', RED, '#3a3a44', '#e8e8e8', '#6a4a8a', '#2a4a8a'], signs: 0.05,

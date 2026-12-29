@@ -63,9 +63,23 @@ export function platform(r, g, A, R, P) {
         if (fx.kind === 'neon') cs.forEach((c, k) => { const y1 = Z * (0.72 - k * 0.16), y2 = Z * (0.34 - k * 0.1), x0 = 1.5, xa = 12 + k * 3, xb = 17 + k * 3, xc = 30 - k * 2;
           for (const [lw, al] of [[1.8, 0.28], [0.6, 0.95]]) { g.strokeStyle = rgba(c, al); g.lineWidth = lw; g.beginPath(); g.moveTo(X(x0), y1); g.lineTo(X(xa), y1); g.lineTo(X(xb), y2); g.lineTo(X(xc), y2); g.stroke(); } });
         else cs.forEach((c, k) => { const x = 1 + k * 3.4, w = 2.6, sl = 5; g.fillStyle = rgba(c, 0.85); g.beginPath(); g.moveTo(X(x), Z - 1); g.lineTo(X(x + w), Z - 1); g.lineTo(X(x + w + sl), 2.4); g.lineTo(X(x + sl), 2.4); g.closePath(); g.fill(); }); } }
-    // printed logo or text
-    const img = cachedImg((A.apronLogos && A.apronLogos[i]) || A.apronLogo); if (img) { const h = RING_Z - 6, w = Math.min(96 - endW * 2, img.width / img.height * h * (100 / (L * 12.3))); g.globalAlpha = 0.93; g.drawImage(img, 50 - w / 2, 3.6, w, h); g.globalAlpha = 1; }
-    else if (A.apronText) { g.fillStyle = (A.apronTextColors && A.apronTextColors[i]) || A.apronTextColor || '#ffd23c'; g.font = 'bold 9px "Arial Black", Impact, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.scale(0.55, 1); g.fillText(A.apronText, 50 / 0.55, RING_Z / 2 + 1.2, 100 / 0.55 - 8); }
+    // trim: a band along the bottom (+ an optional thin line above it), e.g. ['#c8102e', '#f0d020']
+    const trim = A.apronTrim ? (Array.isArray(A.apronTrim) ? A.apronTrim : [A.apronTrim]) : []; const tb = trim[0] ? Math.max(1.2, RING_Z * 0.09) : 0;
+    if (trim[0]) { g.fillStyle = trim[0]; g.fillRect(0, RING_Z - tb, 100, tb); if (trim[1]) { g.fillStyle = trim[1]; g.fillRect(0, RING_Z - tb - 1.1, 100, 0.6); g.fillRect(0, 2.6, 100, 0.5); } }
+    // printed logo(s) / text — big and readable (owner, 2026-12-29): the logo fills most of the skirt height and is resampled
+    // once to its exact pixel size (fitImage) so it stays crisp; aspect kept
+    const kx = Math.abs(p2.x - p1.x) * r.ZM / 100 || 1, kz = r.ZM; const y0 = 2.7, y1 = RING_Z - tb - (trim[1] ? 1.3 : 0.6), H = y1 - y0;
+    const put = (im, x, w, hh, outline) => { const sm = fitImage(im, w * kx, hh * kz, outline); const dw = sm.width / kx, dh = sm.height / kz; g.drawImage(sm, x + (w - dw) / 2, y0 + (H - dh) / 2, dw, dh); return dw; };
+    const wOf = (im, hh) => im.width / im.height * hh * kz / kx;
+    const img = cachedImg((A.apronLogos && A.apronLogos[i]) || A.apronLogo), side = cachedImg(A.apronLogoSide); const ol = A.apronLogoOutline || '';
+    let x0 = 2 + endW, x1 = 98 - endW;
+    if (side) { const hs = H * 0.78, ws = Math.min(24, wOf(side, hs)); put(side, x0 + 1, ws, hs, ol); put(side, x1 - 1 - ws, ws, hs, ol); x0 += 4 + ws; x1 -= 4 + ws; }
+    const txt = (A.apronTextColors && A.apronTextColors[i]) || A.apronTextColor || '#ffd23c';
+    const drawText = (t, xa, xb) => { const lines = String(t).split('|').filter(Boolean); if (!lines.length) return; const lh = H / lines.length, fs = lh * (lines.length > 1 ? 1.0 : 0.92); g.fillStyle = txt; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.save(); const sx = 0.5; g.scale(sx, 1); g.font = `900 ${fs.toFixed(2)}px "Arial Black", Impact, sans-serif`; lines.forEach((ln, k) => g.fillText(ln, (xa + xb) / 2 / sx, y0 + H / 2 + (k - (lines.length - 1) / 2) * lh + lh * 0.06, (xb - xa) / sx)); g.restore(); };
+    if (img && A.apronText) { const hl = H * 0.96, wl = Math.min((x1 - x0) * 0.56, wOf(img, hl)); const used = put(img, x0, wl, hl, ol); drawText(A.apronText, x0 + used + 3, x1); }
+    else if (img) put(img, x0, x1 - x0, H * 0.96, ol);
+    else if (A.apronText) drawText(A.apronText, x0, x1);
     g.restore(); });
   // apron top strip + canvas
   const mat = A.mat || '#e9e4d8';
@@ -154,36 +168,55 @@ export function barricades(r, b, fg, A, R, floorP) {
     g.restore(); });
 }
 
-// ---------------- steel ring post (pre-rendered pixel sprite) ----------------
+// ---------------- ring post (pre-rendered pixel sprite) ----------------
+// Posts stand at the true corners of the platform (RingGeo.postPos) and the skirt wraps them, so only the part above the
+// mat is drawn: a round steel post (with connector bars out to the turnbuckles — the big-promotion look) or a square post
+// (indie look). Logo plate / accent band sit on the post between the mat and the bottom turnbuckle, where it shows.
 export function postSprite(r, A) {
-  const Z = r.ZM, w = Math.max(4, Math.round(4.4 * Z)), h = Math.round((RING_Z + POST_Z) * Z) + 2; const c = document.createElement('canvas'); c.width = w + 2; c.height = h + 2; const g = c.getContext('2d');
+  const Z = r.ZM, round = A.postStyle !== 'square', w = Math.max(4, Math.round((round ? 4.0 : 4.6) * Z)), h = Math.round((POST_Z + 1) * Z) + 2; const c = document.createElement('canvas'); c.width = w + 2; c.height = h + 2; const g = c.getContext('2d');
   const col = A.posts || '#8a9098';
   g.fillStyle = OUT; g.fillRect(0, 1, w + 2, h + 1);
-  for (let x = 0; x < w; x++) { const t = x / (w - 1); const k = t < 0.2 ? -0.42 : t < 0.38 ? 0.4 : t < 0.55 ? 0.12 : t < 0.85 ? -0.12 : -0.38; g.fillStyle = shade(col, k); g.fillRect(x + 1, 2, 1, h - 1); }
-  g.fillStyle = shade(col, 0.5); g.fillRect(0, 0, w + 2, Math.max(2, Math.round(1.4 * Z))); g.fillStyle = shade(col, -0.2); g.fillRect(0, Math.max(2, Math.round(1.4 * Z)), w + 2, 1);
-  // collar bands (post pad mounts) and base plate
-  for (const zz of [RING_Z + ROPE_Z[0] - 3, RING_Z + ROPE_Z[2] + 3]) { const y = h - Math.round(zz * Z); g.fillStyle = shade(col, -0.5); g.fillRect(1, y, w, 1); }
-  g.fillStyle = '#2a2c30'; g.fillRect(0, h - Math.round(1.2 * Z), w + 2, Math.round(1.2 * Z) + 2);
-  // logo plate on the lower post (visible below the apron line on the front posts)
-  const lg = cachedImg(A.postLogo); const ly = h - Math.round((RING_Z - 2) * Z), lh = Math.round(9 * Z);
-  if (lg) { g.imageSmoothingEnabled = false; const lw = w; g.drawImage(lg, 1, ly, lw, Math.min(lh, lw * lg.height / lg.width)); }
-  else if (A.postAccent) { g.fillStyle = A.postAccent; g.fillRect(1, ly, w, Math.round(2 * Z)); }
+  if (round) { for (let x = 0; x < w; x++) { const t = x / (w - 1); const k = t < 0.14 ? -0.45 : t < 0.32 ? 0.42 : t < 0.5 ? 0.16 : t < 0.8 ? -0.1 : -0.4; g.fillStyle = shade(col, k); g.fillRect(x + 1, 2, 1, h - 1); }
+    g.fillStyle = shade(col, 0.5); g.fillRect(2, 0, w - 2, 1); g.fillRect(1, 1, w, Math.max(1, Math.round(Z))); g.fillStyle = OUT; g.fillRect(0, 0, 2, 1); g.fillRect(w, 0, 2, 1); } // rounded cap
+  else { const fw = Math.round(w * 0.55); for (let x = 0; x < w; x++) { const lit = x < fw; g.fillStyle = shade(col, lit ? (x === 0 ? 0.32 : 0.12) : (x === w - 1 ? -0.5 : -0.3)); g.fillRect(x + 1, 2, 1, h - 1); }
+    g.fillStyle = shade(col, 0.15); g.fillRect(fw + 1, 2, 1, h - 1); // hard corner edge
+    g.fillStyle = shade(col, 0.45); g.fillRect(0, 0, w + 2, Math.max(2, Math.round(1.1 * Z))); g.fillStyle = shade(col, -0.25); g.fillRect(0, Math.max(2, Math.round(1.1 * Z)), w + 2, 1); }
+  const lg = cachedImg(A.postLogo); const ly = h - Math.round((ROPE_Z[0] - 1.5) * Z), lh = Math.round((ROPE_Z[0] - 3.5) * Z);
+  if (A.postAccent) { const bw = Math.max(1, Math.round(0.8 * Z)); g.fillStyle = A.postAccent; g.fillRect(1, ly - bw, w, bw); g.fillRect(1, h - bw, w, bw); }
+  if (lg) { const sm = fitImage(lg, w - 2, lh, ''); g.drawImage(sm, 1 + Math.round((w - sm.width) / 2) + 1, ly + Math.round((lh - sm.height) / 2)); }
   c.post = { w: w + 2, h: h + 2 }; return c;
 }
+/** An image resampled ONCE with smoothing to an exact pixel box (aspect kept), optionally with a 1-px outline in `outline`
+ *  colour; drawn 1:1 afterwards so logos stay crisp and readable at any size (no nearest-neighbour shimmer). Cached. */
+const fitCache = new Map();
+export function fitImage(img, bw, bh, outline) { bw = Math.max(1, Math.round(bw)); bh = Math.max(1, Math.round(bh)); const key = String(img.src || '').slice(-80) + '|' + img.width + 'x' + img.height + '|' + bw + 'x' + bh + '|' + (outline || '');
+  const hit = fitCache.get(key); if (hit) return hit; const o = outline ? 1 : 0; const s = Math.min((bw - 2 * o) / img.width, (bh - 2 * o) / img.height); const w = Math.max(1, Math.round(img.width * s)), h = Math.max(1, Math.round(img.height * s));
+  let src = img, sw = img.width, sh = img.height; while (sw / 2 > w && sh / 2 > h) { const t = document.createElement('canvas'); t.width = Math.round(sw / 2); t.height = Math.round(sh / 2); const tg = t.getContext('2d'); tg.imageSmoothingEnabled = true; tg.imageSmoothingQuality = 'high'; tg.drawImage(src, 0, 0, t.width, t.height); src = t; sw = t.width; sh = t.height; } // halve down for a clean downscale
+  const c = document.createElement('canvas'); c.width = w + 2 * o; c.height = h + 2 * o; const g = c.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  if (o) { const t = document.createElement('canvas'); t.width = w; t.height = h; const tg = t.getContext('2d'); tg.imageSmoothingEnabled = true; tg.drawImage(src, 0, 0, w, h); tg.globalCompositeOperation = 'source-in'; tg.fillStyle = outline; tg.fillRect(0, 0, w, h);
+    for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, 1], [-1, 1], [1, -1]]) g.drawImage(t, o + dx, o + dy); }
+  g.drawImage(src, o, o, w, h);
+  try { const id = g.getImageData(0, 0, c.width, c.height), d = id.data; for (let i = 3; i < d.length; i += 4) d[i] = d[i] < 70 ? 0 : d[i] > 170 ? 255 : d[i]; g.putImageData(id, 0, 0); } catch (e) { } // hard print edge, not blur
+  if (fitCache.size > 160) fitCache.clear(); fitCache.set(key, c); return c; }
 
 // ---------------- turnbuckle covers ----------------
-export function padSprite(r, kind, color, stitch, logo) {
-  const key = kind + color + (logo || ''); if (r.padCache.has(key)) return r.padCache.get(key);
+/** style: 'felt' (rounded plush felt pads), 'long' (long thick horizontal rectangular pads), 'classic' (sized by rope type: kind).
+ *  wpx/hpx = the pad's on-screen size for this corner (a long pad seen end-on in a side corner is narrow). */
+export function padSprite(r, kind, color, stitch, logo, style = 'classic', wpx = 0, hpx = 0, outline = '') {
+  const key = style + kind + color + (stitch || '') + (logo || '') + wpx + 'x' + hpx + outline; if (r.padCache.has(key)) return r.padCache.get(key);
   const Z = r.ZM; const dims = { big: [7.4, 6.6], mid: [5.6, 4.8], small: [4.4, 3.8] }[kind] || [5, 4.4];
-  const w = Math.max(4, Math.round(dims[0] * Z)), h = Math.max(4, Math.round(dims[1] * Z)); const c = document.createElement('canvas'); c.width = w + 2; c.height = h + 2; const g = c.getContext('2d');
-  const rr = kind === 'big' ? Math.max(2, Math.round(Z * 1.6)) : Math.max(1, Math.round(Z * 0.8));
+  const w = Math.max(4, wpx || Math.round(dims[0] * Z)), h = Math.max(4, hpx || Math.round(dims[1] * Z)); const c = document.createElement('canvas'); c.width = w + 2; c.height = h + 2; const g = c.getContext('2d');
+  const rr = style === 'felt' ? Math.max(2, Math.round(Math.min(w, h) * 0.42)) : style === 'long' ? Math.max(1, Math.round(Z * 0.7)) : kind === 'big' ? Math.max(2, Math.round(Z * 1.6)) : Math.max(1, Math.round(Z * 0.8));
   const inRound = (x, y) => { const cx = x < rr ? rr - x : x >= w - rr ? x - (w - rr - 1) : 0, cy = y < rr ? rr - y : y >= h - rr ? y - (h - rr - 1) : 0; return cx * cx + cy * cy <= rr * rr + 0.5; };
   for (let y = -1; y <= h; y++) for (let x = -1; x <= w; x++) { const ins = x >= 0 && y >= 0 && x < w && y < h && inRound(x, y); if (!ins) { const nb = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => { const X = x + dx, Y = y + dy; return X >= 0 && Y >= 0 && X < w && Y < h && inRound(X, Y); }); if (nb) { g.fillStyle = OUT; g.fillRect(x + 1, y + 1, 1, 1); } continue; }
-    let k = 0; if (y <= 0 || x <= 0) k = 0.28; else if (y >= h - 2) k = -0.35; else if (x >= w - 2) k = -0.22; if (kind === 'big' && y === 1 && x > rr && x < w - rr) k = 0.45;
+    let k = 0;
+    if (style === 'felt') { const u = x / Math.max(1, w - 1), v = y / Math.max(1, h - 1); k = 0.22 - (u * 0.3 + v * 0.42); if (y <= 0) k += 0.12; if ((x * 7 + y * 13) % 5 === 0) k += 0.05; } // soft plush light + felt grain
+    else if (style === 'long') { if (y <= 0) k = 0.32; else if (y === 1) k = 0.14; else if (y >= h - 2) k = -0.4; else if (x <= 0) k = 0.1; else if (x >= w - 1) k = -0.28; if (y === (h >> 1)) k -= 0.12; } // thick block, centre seam
+    else { if (y <= 0 || x <= 0) k = 0.28; else if (y >= h - 2) k = -0.35; else if (x >= w - 2) k = -0.22; if (kind === 'big' && y === 1 && x > rr && x < w - rr) k = 0.45; }
     g.fillStyle = shade(color, k); g.fillRect(x + 1, y + 1, 1, 1); }
-  // stitching: dashed inset seam
-  if (w >= 6 && h >= 5) { g.fillStyle = stitch || shade(color, kind === 'big' ? 0.5 : 0.42); const i = Math.max(1, Math.round(Z * (kind === 'big' ? 1.1 : 0.8))); for (let x = i + 1; x < w - i; x += 2) { g.fillRect(x + 1, i + 1, 1, 1); g.fillRect(x + 1, h - i, 1, 1); } for (let y = i + 2; y < h - i; y += 2) { g.fillRect(i + 1, y + 1, 1, 1); g.fillRect(w - i, y + 1, 1, 1); } }
-  const img = cachedImg(logo); if (img) { g.imageSmoothingEnabled = false; const lw = w - 4, lh = h - 4; const s = Math.min(lw / img.width, lh / img.height); g.drawImage(img, 1 + 2 + (lw - img.width * s) / 2, 1 + 2 + (lh - img.height * s) / 2, img.width * s, img.height * s); }
+  if (w >= 6 && h >= 5) { g.fillStyle = stitch || shade(color, style === 'felt' ? 0.35 : kind === 'big' ? 0.5 : 0.42); const i = Math.max(1, Math.round(Z * (style === 'felt' ? 1.3 : style === 'long' ? 0.7 : kind === 'big' ? 1.1 : 0.8))); // dashed inset seam
+    for (let x = i + 1; x < w - i; x += 2) { if (inRound(x, i)) g.fillRect(x + 1, i + 1, 1, 1); if (inRound(x, h - i - 1)) g.fillRect(x + 1, h - i, 1, 1); } for (let y = i + 2; y < h - i; y += 2) { if (inRound(i, y)) g.fillRect(i + 1, y + 1, 1, 1); if (inRound(w - i - 1, y)) g.fillRect(w - i, y + 1, 1, 1); } }
+  const img = cachedImg(logo); if (img && w >= 6) { const m = style === 'long' ? 1 : 2; const sm = fitImage(img, w - 2 * m - 1, h - 2 * m - 1, outline); g.drawImage(sm, 1 + Math.round((w - sm.width) / 2), 1 + Math.round((h - sm.height) / 2)); }
   r.padCache.set(key, c); return c;
 }
 
@@ -192,37 +225,54 @@ export function padSprite(r, kind, color, stitch, logo) {
 export function ropeSpan(g, a, b, sag, th, col, tape, st) {
   const dx = b.x - a.x, dy = b.y - a.y, horiz = Math.abs(dx) >= Math.abs(dy); const steps = Math.max(1, Math.ceil(Math.max(Math.abs(dx), Math.abs(dy))));
   const L = steps; const tapes = st.tapes || 0, tw = Math.max(1, Math.round(st.tapeW * (th / Math.max(1, st.th)) * 1.1));
-  const isTape = d => { if (!tapes) return false; for (let j = 0; j < tapes; j++) { const c = (j + 0.5) / tapes * L; if (Math.abs(d - c) <= tw / 2) return true; } return false; };
-  const out = new Path2D(), base = new Path2D(), hi = new Path2D(), lo = new Path2D(), tp = new Path2D(), tpHi = new Path2D(), tw2 = new Path2D();
+  const band = Math.max(2, Math.round(th * 1.2)); // taped bullrope: tape-colour bands near each end
+  const isTape = d => { if (st.wrap) return (d > band && d <= band * 2) || (d >= L - band * 2 && d < L - band); if (!tapes) return false; for (let j = 0; j < tapes; j++) { const c = (j + 0.5) / tapes * L; if (Math.abs(d - c) <= tw / 2) return true; } return false; };
+  const out = new Path2D(), base = new Path2D(), hi = new Path2D(), lo = new Path2D(), tp = new Path2D(), tpHi = new Path2D(), tw2 = new Path2D(), barb = new Path2D();
+  const bstep = st.wire ? 6 : 7;
   for (let s = 0; s <= steps; s++) { const u = s / steps; const x = Math.round(a.x + dx * u), y = Math.round(a.y + dy * u + sag * 4 * u * (1 - u)); const t = isTape(s);
-    if (horiz) { out.rect(x, y - 1, 1, th + 2); const P = t ? tp : base; P.rect(x, y, 1, th); if (!t) { if (st.gloss > 0.4) hi.rect(x, y, 1, 1); else if (th > 2 && (x & 1)) hi.rect(x, y, 1, 1); lo.rect(x, y + th - 1, 1, 1); if (st.twist && ((x + (th > 2 ? 0 : 1)) % 3 === 0)) tw2.rect(x, y + ((x / 3 | 0) % th), 1, 1); } else { tpHi.rect(x, y, 1, 1); } }
-    else { out.rect(x - 1, y, th + 2, 1); const P = t ? tp : base; P.rect(x, y, th, 1); if (!t) { hi.rect(x, y, 1, 1); lo.rect(x + th - 1, y, 1, 1); } } }
-  g.fillStyle = OUT; g.fill(out); g.fillStyle = col; g.fill(base); g.fillStyle = shade(col, -0.38); g.fill(lo); g.fillStyle = shade(col, st.gloss > 0.4 ? 0.62 : 0.22); g.fill(hi);
-  if (st.twist) { g.fillStyle = shade(col, -0.25); g.fill(tw2); }
-  if (tapes) { g.fillStyle = tape; g.fill(tp); g.fillStyle = shade(tape, 0.35); g.fill(tpHi); }
+    if (horiz) { out.rect(x, y - 1, 1, th + 2); const P = t ? tp : base; P.rect(x, y, 1, th);
+      if (!t) { if (st.gloss > 0.4) hi.rect(x, y, 1, 1); else if (th > 2 && (x & 1)) hi.rect(x, y, 1, 1); if (th > 1) lo.rect(x, y + th - 1, 1, 1); if (st.twist && ((x + (th > 2 ? 0 : 1)) % 3 === 0)) tw2.rect(x, y + ((x / 3 | 0) % th), 1, 1); if (st.wrap && th > 2 && (x % 4) === 0) tw2.rect(x, y + 1 + ((x / 4 | 0) % (th - 1)), 1, 1); } else { tpHi.rect(x, y, 1, 1); }
+      if (st.barbs && s > 2 && s < steps - 2 && s % bstep === 0) { barb.rect(x - 1, y - 2, 1, 1); barb.rect(x + 1, y - 2, 1, 1); barb.rect(x, y - 1, 1, th + 2); barb.rect(x - 1, y + th + 1, 1, 1); barb.rect(x + 1, y + th + 1, 1, 1); }
+      if (st.barbs && !st.wire && s % 3 === 1) barb.rect(x, y + (s / 3 | 0) % Math.max(1, th), 1, 1); }
+    else { out.rect(x - 1, y, th + 2, 1); const P = t ? tp : base; P.rect(x, y, th, 1); if (!t) { hi.rect(x, y, 1, 1); if (th > 1) lo.rect(x + th - 1, y, 1, 1); }
+      if (st.barbs && s > 2 && s < steps - 2 && s % bstep === 0) { barb.rect(x - 2, y - 1, 1, 1); barb.rect(x - 2, y + 1, 1, 1); barb.rect(x - 1, y, th + 2, 1); barb.rect(x + th + 1, y - 1, 1, 1); barb.rect(x + th + 1, y + 1, 1, 1); } } }
+  if (!st.wire) { g.fillStyle = OUT; g.fill(out); }
+  g.fillStyle = col; g.fill(base); if (th > 1) { g.fillStyle = shade(col, -0.38); g.fill(lo); } g.fillStyle = shade(col, st.gloss > 0.4 ? 0.62 : 0.22); g.fill(hi);
+  if (st.twist || st.wrap) { g.fillStyle = shade(col, -0.25); g.fill(tw2); }
+  if (tapes || st.wrap) { g.fillStyle = tape; g.fill(tp); g.fillStyle = shade(tape, 0.35); g.fill(tpHi); }
+  if (st.barbs) { g.fillStyle = st.wire ? '#e4e8ee' : '#b8bec8'; g.fill(barb); }
 }
-/** turnbuckle hardware (eyebolt + connector) from post pixel `p` toward pad pixel `q` */
-export function hardware(g, p, q, Z, hidden) { const dx = q.x - p.x, dy = q.y - p.y, n = Math.max(1, Math.round(Math.hypot(dx, dy)));
-  for (let s = 0; s <= n; s++) { const x = Math.round(p.x + dx * s / n), y = Math.round(p.y + dy * s / n); g.fillStyle = OUT; g.fillRect(x - 1, y - 1, 3, 3); }
-  for (let s = 0; s <= n; s++) { const x = Math.round(p.x + dx * s / n), y = Math.round(p.y + dy * s / n); g.fillStyle = hidden ? '#26282e' : s % 3 === 0 ? '#eef2f6' : '#9aa2ac'; g.fillRect(x, y, 1, 1); } if (hidden) return;
-  const r = Math.max(1, Math.round(Z * 0.9)); g.fillStyle = '#5c636c'; g.fillRect(Math.round(p.x) - r, Math.round(p.y) - r, r * 2 + 1, r * 2 + 1); g.fillStyle = '#d8dde3'; g.fillRect(Math.round(p.x) - r, Math.round(p.y) - r, r, 1);
+/** turnbuckle hardware from post pixel `p` toward pad pixel `q`: thin eyebolt/turnbuckle, or (bar) a round-post connector bar */
+export function hardware(g, p, q, Z, hidden, bar) { const dx = q.x - p.x, dy = q.y - p.y, n = Math.max(1, Math.round(Math.hypot(dx, dy))); const t = bar ? Math.max(2, Math.round(Z * 0.9)) : 1;
+  for (let s = 0; s <= n; s++) { const x = Math.round(p.x + dx * s / n), y = Math.round(p.y + dy * s / n); g.fillStyle = OUT; g.fillRect(x - 1, y - 1, t + 2, t + 2); }
+  for (let s = 0; s <= n; s++) { const x = Math.round(p.x + dx * s / n), y = Math.round(p.y + dy * s / n); if (bar) { g.fillStyle = '#aab2bc'; g.fillRect(x, y, t, t); g.fillStyle = '#e8edf2'; g.fillRect(x, y, t, 1); if (t > 2) { g.fillStyle = '#6a727c'; g.fillRect(x, y + t - 1, t, 1); } } else { g.fillStyle = hidden ? '#26282e' : s % 3 === 0 ? '#eef2f6' : '#9aa2ac'; g.fillRect(x, y, 1, 1); } } if (hidden && !bar) return;
+  const r = Math.max(1, Math.round(Z * (bar ? 1.2 : 0.9))); g.fillStyle = bar ? '#7c848e' : '#5c636c'; g.fillRect(Math.round(p.x) - r, Math.round(p.y) - r, r * 2 + 1, r * 2 + 1); g.fillStyle = '#d8dde3'; g.fillRect(Math.round(p.x) - r, Math.round(p.y) - r, r * 2 + 1, 1);
 }
+/** on-screen size of a turnbuckle pad at corner i: long pads are wide when you face them, narrow seen end-on */
+function padDims(R, i, style, kind, Z) { if (style !== 'felt' && style !== 'long') return [0, 0]; const d = R.cornerDir(i); const t = { x: -d.y, y: d.x };
+  const faceW = style === 'long' ? 0.95 : 0.56, depth = style === 'long' ? 0.32 : 0.4, hgt = style === 'long' ? 5.2 : 7.4;
+  const w = Math.max(Math.abs(t.x - t.y) * KX * faceW, Math.abs(d.x - d.y) * KX * depth, style === 'long' ? 4.2 : 4.6);
+  return [Math.round(w * Z), Math.round(hgt * Z)]; }
 /** draw posts, hardware, pads and ropes of one ring into g (pixel space). which: 'back' | 'front' | 'all'. X(x,y,z) -> canvas pixel. */
 export function ringRopes(r, g, A, R, X, which, ropeFx) {
   const st = ropeStyle(A.ropeType), Z = r.ZM; const ropes = A.ropes || ['#d01c28', '#f4f4f4', '#1f48c8']; const tapes = A.tapes || [A.tape || '#f2f2f2', A.tape || '#f2f2f2', A.tape || '#f2f2f2']; const pads = A.pads || ropes;
-  const th = Math.max(2, Math.round(st.th * Z)); const n = R.verts.length; const inset = st.pad === 'big' ? 0.962 : 0.955;
-  const post = r.postSprite;
-  const drawPost = (i, back) => { const v = R.verts[i]; const t = X(v.x, v.y, RING_Z + POST_Z); const ph = back ? Math.round((POST_Z + 1) * Z) : post.post.h; g.drawImage(post, 0, 0, post.post.w, ph, Math.round(t.x - post.post.w / 2), Math.round(t.y) - 1, post.post.w, ph);
-    ROPE_Z.forEach((rz, k) => { const pi = 2 - k; const q = X(v.x * inset, v.y * inset, RING_Z + rz); const pc = (A.padColors && A.padColors[i] && A.padColors[i][pi]) || pads[pi] || '#c00';
-      hardware(g, X(v.x, v.y, RING_Z + rz), q, Z, !st.connectors);
-      const sp = padSprite(r, st.pad, pc, A.padStitch, pi === 0 ? ((A.padLogos && A.padLogos[i]) || A.padLogo) : null); g.drawImage(sp, Math.round(q.x - sp.width / 2), Math.round(q.y - sp.height / 2)); }); };
-  const drawEdge = e => { let wob = 0; const fx = ropeFx && ropeFx[e.i]; if (fx) { fx.t += 1 / 60; wob = Math.sin(fx.t * 40) * Math.max(0, 1 - fx.t * 2.5) * 2.2 * st.wobble; if (fx.t > 0.5) delete ropeFx[e.i]; }
-    ROPE_Z.forEach((rz, k) => { const ri = 2 - k; const a = X(e.a.x * inset, e.a.y * inset, RING_Z + rz), b = X(e.b.x * inset, e.b.y * inset, RING_Z + rz);
-      ropeSpan(g, a, b, (st.sag + Math.abs(wob) * 0.5) * Z, th, ropes[ri] || '#eee', tapes[ri] || '#eee', st);
-      if (r.m && r.m.rules && r.m.rules.barbed) { g.fillStyle = '#c8ccd4'; const nn = 12; for (let s = 1; s < nn; s++) { const px = a.x + (b.x - a.x) * s / nn, py = a.y + (b.y - a.y) * s / nn + st.sag * Z * 4 * (s / nn) * (1 - s / nn); g.fillRect(Math.round(px), Math.round(py) - 2, 1, th + 4); g.fillRect(Math.round(px) - 1, Math.round(py) + (th >> 1), 3, 1); } } }); };
+  const th = st.wire ? Math.max(1, Math.round(st.th * Z)) : Math.max(2, Math.round(st.th * Z)); const n = R.verts.length; const padStyle = A.padStyle || 'classic', bar = A.postStyle !== 'square';
+  const post = r.postSprite; const barbedOpt = r.m && r.m.rules && r.m.rules.barbed && !st.barbs && !st.none;
+  const drawPost = i => { const v = R.postPos(i); const t = X(v.x, v.y, RING_Z + POST_Z); g.drawImage(post, Math.round(t.x - post.post.w / 2), Math.round(t.y) - 1);
+    if (st.none) return; // posts only
+    ROPE_Z.forEach((rz, k) => { const pi = 2 - k; const pp = R.padPos(i); const q = X(pp.x, pp.y, RING_Z + rz); const pc = (A.padColors && A.padColors[i] && A.padColors[i][pi]) || pads[pi] || '#c00';
+      hardware(g, X(v.x, v.y, RING_Z + rz), q, Z, !st.connectors && !bar, bar);
+      if (st.wire && padStyle === 'classic') return; // bare wire strands: no covers in the classic look
+      const [pw, ph] = padDims(R, i, padStyle, st.pad, Z);
+      const sp = padSprite(r, st.pad, pc, A.padStitch, pi === 0 || padStyle === 'long' ? ((A.padLogos && A.padLogos[i]) || A.padLogo) : null, padStyle, pw, ph, A.padLogoOutline || ''); g.drawImage(sp, Math.round(q.x - sp.width / 2), Math.round(q.y - sp.height / 2)); }); };
+  const drawEdge = e => { if (st.none) return; let wob = 0; const fx = ropeFx && ropeFx[e.i]; if (fx) { fx.t += 1 / 60; wob = Math.sin(fx.t * 40) * Math.max(0, 1 - fx.t * 2.5) * 2.2 * st.wobble; if (fx.t > 0.5) delete ropeFx[e.i]; }
+    const ia = R.verts.indexOf(e.a), ib = R.verts.indexOf(e.b); const pa = ia >= 0 ? R.padPos(ia, 0.04) : e.a, pb = ib >= 0 ? R.padPos(ib, 0.04) : e.b;
+    ROPE_Z.forEach((rz, k) => { const ri = 2 - k; const a = X(pa.x, pa.y, RING_Z + rz), b = X(pb.x, pb.y, RING_Z + rz);
+      ropeSpan(g, a, b, (st.sag + Math.abs(wob) * 0.5) * Z, th, st.wire ? '#9aa2ac' : (ropes[ri] || '#eee'), tapes[ri] || '#eee', st);
+      if (barbedOpt) { g.fillStyle = '#c8ccd4'; const nn = 12; for (let s = 1; s < nn; s++) { const px = a.x + (b.x - a.x) * s / nn, py = a.y + (b.y - a.y) * s / nn + st.sag * Z * 4 * (s / nn) * (1 - s / nn); g.fillRect(Math.round(px), Math.round(py) - 2, 1, th + 4); g.fillRect(Math.round(px) - 1, Math.round(py) + (th >> 1), 3, 1); } } }); };
   const isFrontPost = i => R.edges[i].front && R.edges[(i - 1 + n) % n].front;
-  if (which !== 'front') { R.edges.forEach(e => { if (!e.front) drawEdge(e); }); R.verts.forEach((v, i) => { if (!isFrontPost(i)) drawPost(i, true); }); }
-  if (which !== 'back') { R.verts.forEach((v, i) => { if (isFrontPost(i)) drawPost(i, false); }); R.edges.forEach(e => { if (e.front) drawEdge(e); }); }
+  if (which !== 'front') { R.edges.forEach(e => { if (!e.front) drawEdge(e); }); R.verts.forEach((v, i) => { if (!isFrontPost(i)) drawPost(i); }); }
+  if (which !== 'back') { R.verts.forEach((v, i) => { if (isFrontPost(i)) drawPost(i); }); R.edges.forEach(e => { if (e.front) drawEdge(e); }); }
 }
 export function staticRopes(r, g, A, R, P) { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); const Z = r.ZM; ringRopes(r, g, A, R, (x, y, z) => { const p = P(x, y, z); return { x: p.x * Z, y: p.y * Z }; }, 'all', null); g.restore(); }
 

@@ -76,7 +76,7 @@ const BUILDS = {
   heavy: { arm: 4.6, leg: 6.0, waist: 11, chest: 12, belly: 2.5 }, super: { arm: 5.3, leg: 6.8, waist: 13.4, chest: 13.6, belly: 4.5 },
 };
 export const BUILD_NAMES = Object.keys(BUILDS);
-export const HAIR_STYLES = ['bald', 'buzz', 'short', 'crew', 'spiky', 'mohawk', 'faux', 'slick', 'curly', 'afro', 'mullet', 'shoulder', 'long', 'ponytail', 'bun', 'topknot', 'dreads', 'braids', 'sidecut', 'bob', 'pigtails', 'wild'];
+export const HAIR_STYLES = ['bald', 'buzz', 'short', 'crew', 'spiky', 'mohawk', 'faux', 'slick', 'curly', 'afro', 'mullet', 'shoulder', 'long', 'ponytail', 'bun', 'topknot', 'dreads', 'braids', 'sidecut', 'bob', 'pigtails', 'wild', 'twists', 'quiff', 'halfshave', 'locs'];
 export const FACIAL = ['none', 'stubble', 'mustache', 'horseshoe', 'goatee', 'beard', 'fullbeard', 'longbeard', 'chinstrap'];
 export const FACE = ['none', 'paint', 'halfpaint', 'eyepaint', 'mask', 'halfmask', 'openmask', 'sunglasses', 'visor', 'eyepatch'];
 export const TOPS = ['bare', 'tank', 'tee', 'singlet', 'jacket', 'vest', 'rashguard', 'top', 'hoodie', 'gi'];
@@ -87,6 +87,8 @@ export const GLOVES = ['none', 'wrist', 'fingerless', 'mma', 'boxing', 'tape'];
 export const KNEES = ['none', 'pads', 'bigpads', 'brace', 'legwarmers'];
 export const BOOTS = ['short', 'tall', 'kick', 'sneakers', 'bare', 'mma', 'shoes', 'cowboy'];
 export const TATTOOS = ['none', 'sleeve', 'tribal', 'forearm', 'chest', 'full', 'back', 'leg'];
+/** entrance attire, worn only while the wrestler makes the entrance (drawWrestler option `robe`) */
+export const ROBES = ['none', 'robe', 'jacket', 'coat', 'hoodie', 'vest', 'tee'];
 export const HEADS = ['round', 'square', 'long', 'wide'];
 
 export function defaultLook() {
@@ -97,9 +99,9 @@ export function defaultLook() {
     bottom: { style: 'trunks', c1: '#1840b0', c2: '#ffffff', c3: '#c0182a', pattern: 'stripe' },
     arms: { style: 'bare', c1: '#202020' }, gloves: { style: 'none', c1: '#f0f0f0' },
     knees: { style: 'pads', c1: '#202020', c2: '#ffffff' }, boots: { style: 'tall', c1: '#202020', c2: '' },
-    tattoo: { style: 'none', c1: '#203050' }, decals: [] };
+    tattoo: { style: 'none', c1: '#203050' }, robe: { style: 'none', c1: '#202020', c2: '#d4af37' }, decals: [] };
 }
-export function normLook(l) { const d = defaultLook(); l = l || {}; const o = Object.assign({}, d, l); for (const k of ['hair', 'facial', 'face', 'top', 'bottom', 'arms', 'gloves', 'knees', 'boots', 'tattoo']) o[k] = Object.assign({}, d[k], l[k] || {}); o.decals = (l.decals || []).slice(0, 6); return o; }
+export function normLook(l) { const d = defaultLook(); l = l || {}; const o = Object.assign({}, d, l); for (const k of ['hair', 'facial', 'face', 'top', 'bottom', 'arms', 'gloves', 'knees', 'boots', 'tattoo', 'robe']) o[k] = Object.assign({}, d[k], l[k] || {}); o.decals = (l.decals || []).slice(0, 6); return o; }
 
 function dirv(a) { return { x: Math.sin(a), y: -Math.cos(a) }; }
 export function joints(p, L) {
@@ -135,8 +137,13 @@ function patternOver(ctx, kind, a, b, w, c2, c3, t) {
   else if (kind === 'lace') { ctx.fillStyle = c2; for (let i = 0; i < 4; i++) { const p0 = part(a, b, 0.15 + i * 0.22); ctx.fillRect(p0.x - 0.3, p0.y - 0.3, 1.1, 0.6); } }
 }
 
-// Draw one wrestler. sx,sy = screen position of the feet; face = +1 right / -1 left.
+// entrance attire: the look with its top swapped for the robe/jacket (cached per look object, no per-frame allocation)
+const ROBE_TOP = { robe: 'jacket', jacket: 'jacket', coat: 'jacket', hoodie: 'hoodie', vest: 'vest', tee: 'tee' }; const robeCache = new WeakMap();
+export function robedLook(look) { const r = look && look.robe; if (!r || !ROBE_TOP[r.style]) return look; let l = robeCache.get(look); if (l) return l;
+  l = Object.assign({}, look, { top: { style: ROBE_TOP[r.style], c1: r.c1, c2: r.c2 || r.c1, c3: r.c2 || r.c1 }, _hem: r.style === 'robe' ? 1.35 : r.style === 'coat' ? 1.0 : 0 }); robeCache.set(look, l); return l; }
+// Draw one wrestler. sx,sy = screen position of the feet; face = +1 right / -1 left. o.robe = wear the entrance attire (look.robe).
 export function drawWrestler(ctx, look, pose, sx, sy, face, o = {}) {
+  if (o.robe) look = robedLook(look);
   const L0 = BUILDS[look.build] || BUILDS.normal, hs = (look.height || 185) / 185, S = (o.scale || 0.92) * hs;
   const L = { torso: 14, neck: 6.2, ua: 7.6, fa: 7.4, th: 10, sh: 10 };
   const p = Object.assign({}, BASE, pose); const J = joints(p, L);
@@ -186,6 +193,7 @@ export function drawWrestler(ctx, look, pose, sx, sy, face, o = {}) {
     if (kp.style === 'pads' || kp.style === 'bigpads') { ctx.fillStyle = sk || (back ? shade(kp.c1, -0.2) : kp.c1); cap(ctx, part(Lg[0], kn, 0.82), part(kn, foot, 0.22), w + (kp.style === 'bigpads' ? 1.8 : 1)); if (kp.c2 && kp.style === 'bigpads') { ctx.fillStyle = kp.c2; const q = part(kn, foot, 0.02); ctx.fillRect(q.x - 0.6, q.y - 0.6, 1.4, 1.4); } }
     else if (kp.style === 'brace') { ctx.fillStyle = sk || kp.c1; cap(ctx, part(Lg[0], kn, 0.85), part(kn, foot, 0.15), w + 0.4); }
     else if (kp.style === 'legwarmers') { ctx.fillStyle = sk || kp.c1; cap(ctx, part(kn, foot, 0.35), foot, w + 1.2); }
+    if (look._hem) { const e = look._hem > 1 ? part(kn, foot, look._hem - 1) : kn; ctx.fillStyle = sk || (back ? shade(look.top.c1, -0.2) : look.top.c1); cap(ctx, Lg[0], e, w + 1.6); if (!sk && look.top.c2 !== look.top.c1) { ctx.fillStyle = look.top.c2; cap(ctx, part(Lg[0], e, 0.88), e, w + 1.7); } } // robe / long coat skirt
     const bt = look.boots; const bc = back ? shade(bt.c1, -0.2) : bt.c1;
     if (bt.style === 'bare') { ctx.fillStyle = sk || (back ? skinD : skin); cap(ctx, foot, toe, 3.2); }
     else if (bt.style === 'mma') { ctx.fillStyle = sk || bc; cap(ctx, part(kn, foot, 0.7), foot, w + 0.4); ctx.fillStyle = sk || (back ? skinD : skin); cap(ctx, foot, toe, 3); }
@@ -283,7 +291,7 @@ function limbDecals(ctx, look, slot, a, b, c, w) { for (const d of (look.decals 
   const m = part(a, b, slot === 'leg' ? 0.55 : 0.5), ang = Math.atan2(b.y - a.y, b.x - a.x); const sz = (d.size || 1) * (slot === 'leg' ? 5 : 4.2);
   ctx.save(); ctx.translate(m.x, m.y); ctx.rotate(ang + Math.PI / 2); ctx.scale(1, -1); ctx.globalAlpha *= d.kind === 'tattoo' ? 0.85 : 1; ctx.drawImage(im, -sz * 0.4, -sz / 2, sz * 0.8, sz); ctx.restore(); } }
 function hairShape(ctx, st, rx, ry, outline, c1, c2, masked) {
-  if (st === 'bald' || (masked && !['ponytail', 'long', 'mohawk', 'shoulder', 'dreads', 'braids'].includes(st))) return;
+  if (st === 'bald' || (masked && !['ponytail', 'long', 'mohawk', 'shoulder', 'dreads', 'braids', 'locs'].includes(st))) return;
   ctx.fillStyle = outline ? OUT : c1; const o = outline ? 0 : 0;
   // hair cap over the top of the head: from the back (lower for larger k) over the crown to the brow line at the front (+x)
   const cap = (k = 0.2) => { ctx.beginPath(); ctx.ellipse(-0.3, 0.4, rx + 0.2, ry + 0.3, 0, Math.PI * (1 + Math.max(-0.1, k) * 0.5) + 0.12, 0.42, true); ctx.fill(); };
@@ -304,7 +312,11 @@ function hairShape(ctx, st, rx, ry, outline, c1, c2, masked) {
     case 'sidecut': ctx.beginPath(); ctx.ellipse(0.8, ry - 0.6, rx - 0.6, 2.2, 0, 0, 7); ctx.fill(); break;
     case 'bob': cap(0.3); ctx.fillRect(-rx - 0.8, -3.6, 3, 6); ctx.fillRect(rx - 2.2, -2.2, 2.6, 3); break;
     case 'pigtails': cap(0.15); ctx.beginPath(); ctx.arc(-rx - 1, -1, 2, 0, 7); ctx.fill(); ctx.beginPath(); ctx.arc(-rx + 0.6, -4.2, 1.8, 0, 7); ctx.fill(); break;
+    case 'twists': cap(0.05); for (let i = 0; i < 4; i++) ctx.fillRect(-2.6 + i * 1.6, ry - 0.6, 1.2, 2.4 - (i % 2) * 0.6); break; // short twists / locs on top, faded sides
+    case 'locs': cap(0.2); for (let i = 0; i < 5; i++) ctx.fillRect(-rx - 0.8 + i * 1.2, -6.5 + i * 0.3, 1.0, 8.5); for (let i = 0; i < 3; i++) ctx.fillRect(-1.5 + i * 1.6, ry - 0.4, 1.1, 1.8); break; // shoulder-length locs, tops visible
+    case 'quiff': cap(0.1); ctx.beginPath(); ctx.ellipse(1.2, ry + 0.4, 3.4, 1.9, -0.2, 0, 7); ctx.fill(); break; // pompadour / swept-up front
+    case 'halfshave': cap(0.25); ctx.fillRect(-rx - 1, -7.5, 3.6, 9); if (!outline) { ctx.fillStyle = shade(c1, 0.3); ctx.fillRect(-0.6, -1.4, 2.4, 2.2); } break; // long hair, one side shaved
     case 'wild': cap(0.3); for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.moveTo(-rx + i * 1.6, ry - 0.5); ctx.lineTo(-rx - 2.5 + i * 1.4, ry + 2.5 - i * 1.6); ctx.lineTo(-rx + 1 + i * 1.6, ry - 1); ctx.fill(); } ctx.fillRect(-rx - 1.4, -6, 3, 7); break;
   }
-  if (!outline && c2 && c2 !== c1 && ['long', 'shoulder', 'mullet', 'ponytail', 'mohawk', 'spiky', 'wild', 'bob', 'dreads'].includes(st)) { ctx.fillStyle = c2; ctx.fillRect(-rx - 0.6, st === 'mohawk' || st === 'spiky' ? ry + 0.5 : -4, 1.2, st === 'mohawk' || st === 'spiky' ? 2 : 4); }
+  if (!outline && c2 && c2 !== c1 && ['long', 'shoulder', 'mullet', 'ponytail', 'mohawk', 'spiky', 'wild', 'bob', 'dreads', 'locs', 'halfshave'].includes(st)) { ctx.fillStyle = c2; ctx.fillRect(-rx - 0.6, st === 'mohawk' || st === 'spiky' ? ry + 0.5 : -4, 1.2, st === 'mohawk' || st === 'spiky' ? 2 : 4); }
 }

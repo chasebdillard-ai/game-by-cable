@@ -7,9 +7,9 @@ const P = {
   name: 'TNA Wrestling', short: 'TNA', asOf: '2026-12-28', colors: { primary: '#d0202a', secondary: '#f0c81e' }, palette: ['#d0202a', '#f0c81e', '#111111', '#f2f2f2', '#16204a'],
   shows: [{ name: 'TNA iMPACT!', logo: IMPACT }, { name: 'TNA Xplosion', logo: 'data/packs/tna/shows/tna-xplosion.png' }],
   sourceLinks: ['Champions: https://en.wikipedia.org/wiki/List_of_current_champions_in_Total_Nonstop_Action_Wrestling + tnawrestling.com champions (accessed 2026-12-28)', 'Divisions: https://en.wikipedia.org/wiki/List_of_Total_Nonstop_Action_Wrestling_personnel (accessed 2026-12-28)'],
-  // preset ring from the iMPACT! ring photo: white canvas with the red logo, black skirt with the show logo, yellow cable ropes, black pads/posts
+  // preset ring from the owner's iMPACT! ring photo: white canvas with the red logo, black skirt with the Thursday Night iMPACT! show logo flanked by TNA logos, red bottom band + yellow trim line, yellow cable ropes, square black posts, long black pads (owner rule for non-WWE rings)
   arenas: [{ id: 'tna-impact-zone', name: 'TNA iMPACT! ring', sides: 4, mat: '#eeede8', matLogo: L, matLogoSize: 1.05, matText: '', ropes: ['#efcd1c', '#efcd1c', '#efcd1c'], tapes: ['#151515', '#151515', '#151515'], ropeType: 'cable',
-    posts: '#1a1a1c', postAccent: '#d0202a', postLogo: L, pads: ['#151515', '#151515', '#151515'], padLogo: L, apron: '#111113', apronText: '', apronLogo: IMPACT, apronSides: null, floor: '#1a1a20', mats: '#121216',
+    posts: '#1a1a1c', postAccent: '#d0202a', postLogo: L, pads: ['#151515', '#151515', '#151515'], padLogo: L, apron: '#111113', apronText: '', apronLogo: IMPACT, apronLogoSide: L, apronTrim: ['#c8102e', '#f0d020'], postStyle: 'square', padStyle: 'long', ringHeight: 'tall', apronSides: null, floor: '#1a1a20', mats: '#121216',
     barricade: '#121214', barricadeTop: '#d0202a', barricadeStyle: 'padded', barricadeLogo: L, barricadeText: '', crowd: 0.85, crowdColors: ['#d0202a', '#f0c81e', '#202838', '#e8e8e8', '#3a3a48'], stage: '#0e0e12', stageAccent: '#d0202a', stageLogo: IMPACT, stageText: 'TNA',
     light: 0.82, lightColor: '#fff2d0', venue: 'arena', timeOfDay: 'night', houseLights: 0.12 }],
   titles: [

@@ -51,21 +51,37 @@ export function defaultArena() {
     floor: '#2a2630', mats: '#3a3446', barricade: '#2b2f3a', barricadeTop: '#c9ccd4', barricadeText: '', crowd: 0.8, crowdColors: ['#c84050', '#3a6ad0', '#e0c040', '#40a060', '#e0e0e0', '#a050c0'],
     stage: '#1c1c28', stageAccent: '#ffd23c', stageText: 'WRESTLEWORLD', stageLogo: '', ramp: true, lighting: 'arena', lightColor: '#ffe9b0', light: 0.85,
     // Phase 2 detail fields (all editable in the ring editor)
-    ropeType: 'padded', apronFx: null, tapes: ['#f2f2f2', '#f2f2f2', '#f2f2f2'], padColors: null, padStitch: '', postLogo: '', postAccent: '', apronSides: null, apronTextColors: null,
+    ropeType: 'taped', apronFx: null, tapes: ['#f2f2f2', '#f2f2f2', '#f2f2f2'], padColors: null, padStitch: '', postLogo: '', postAccent: '', apronSides: null, apronTextColors: null,
     skirtFolds: true, apronEnds: '', matBorder: '', matWeave: true, matWear: 0.5, matLogoSize: 1, barricadeStyle: 'steel', signs: 0.07, double: false,
     // Phase 3 Build-An-Arena: venue + lighting (saved with the arena in the save file)
+    // 2026-12-29 ring overhaul (owner): post / turnbuckle-pad style + ring height; a new ring = round posts + rounded felt pads + taped ropes
+    postStyle: 'round', padStyle: 'felt', ringHeight: 'tall', apronLogoSide: '', apronTrim: '', apronLogoOutline: '', padLogoOutline: '',
     venue: 'arena', timeOfDay: 'night', houseLights: 0.15, wash: '', strobe: false, haze: 0, crowdRows: 9, sway: false /* cruise venue: gentle roll */ };
 }
 // Rope types (ring editor). Labels are generic on purpose — no promotion names in-game.
-export const ROPE_TYPES = [['padded', 'Modern padded'], ['cable', 'Cable'], ['twisted', 'Classic rope']];
+export const ROPE_TYPES = [['taped', 'Taped bullrope'], ['cable', 'Cable'], ['twisted', 'Classic rope'], ['padded', 'Modern padded'], ['barbwrap', 'Barbed-wire-wrapped ropes'], ['barbed', 'Barbed wire (in place of ropes)'], ['none', 'No ropes (posts only)']];
 // th/sag/tapeW in design px; bounce = run speed after a rebound; push = how far the ropes throw you back in; wobble = visual shake.
+// wrap = taped end to end (tape-colour bands near the corners); wire = drawn as thin wire strands; barbs = barbs drawn on it;
+// hurts = every contact cuts like the barbed-wire match option (and it is No DQ like it); noRebound = nothing to bounce off
+// (bare barbed wire snags you, no ropes = nothing there); none = no ropes at all (no rope breaks either).
 export const ROPE_STYLE = {
+  taped: { th: 2.4, sag: 1.3, tapes: 0, tapeW: 0, wrap: true, gloss: 0.2, pad: 'big', connectors: true, bounce: 1.06, push: 0.52, wobble: 1.2, sfx: 0.55 },
   padded: { th: 2.7, sag: 1.6, tapes: 5, tapeW: 3.2, gloss: 0.12, pad: 'big', connectors: false, bounce: 1.1, push: 0.55, wobble: 1.35, sfx: 0.5 },
   cable: { th: 1.8, sag: 0.5, tapes: 4, tapeW: 2.4, gloss: 0.6, pad: 'mid', connectors: true, bounce: 0.96, push: 0.42, wobble: 0.6, sfx: 0.75 },
   twisted: { th: 2.1, sag: 1.1, tapes: 0, tapeW: 0, gloss: 0.3, twist: true, pad: 'small', connectors: true, bounce: 1.0, push: 0.48, wobble: 1.0, sfx: 0.6 },
+  barbwrap: { th: 2.1, sag: 1.1, tapes: 0, tapeW: 0, gloss: 0.3, twist: true, barbs: true, hurts: true, pad: 'small', connectors: true, bounce: 0.9, push: 0.45, wobble: 0.9, sfx: 0.6 },
+  barbed: { th: 1, sag: 0.6, tapes: 0, tapeW: 0, gloss: 0.7, wire: true, barbs: true, hurts: true, noRebound: true, pad: 'small', connectors: true, bounce: 0, push: 0.35, wobble: 0.5, sfx: 0.55 },
+  none: { th: 0, sag: 0, tapes: 0, tapeW: 0, gloss: 0, none: true, noRebound: true, pad: 'small', connectors: true, bounce: 0, push: 0, wobble: 0, sfx: 0 },
 };
 export function ropeStyle(t) { return ROPE_STYLE[t] || ROPE_STYLE.padded; }
-export function normArena(a) { return Object.assign(defaultArena(), a || {}); }
+export const POST_STYLES = [['round', 'Round posts with connector bars'], ['square', 'Square posts']];
+export const PAD_STYLES = [['felt', 'Rounded felt pads'], ['long', 'Long rectangular pads'], ['classic', 'Classic (matches the rope type)']];
+export const RING_HEIGHTS = [['tall', 'Tall pro ring (high apron)'], ['low', 'Low ring (old look)']];
+export const APRON_FX = [['', 'None'], ['bands', 'LED colour bands (slanted, both ends)'], ['neon', 'Neon lines']];
+/** Real-promotion packs default to square posts + long rectangular pads unless their preset says otherwise (owner, 2026-12-29). */
+export const REAL_PACK_IDS = ['tna', 'mlw', 'nwa', 'roh', 'gcw', 'aew'];
+export function normArena(a) { const o = Object.assign(defaultArena(), a || {}); if (a && REAL_PACK_IDS.includes(a.promo) && !a.custom) { if (!a.postStyle) o.postStyle = 'square'; if (!a.padStyle) o.padStyle = 'long'; }
+  if (a && !a.ropeType) o.ropeType = 'padded'; /* rings saved before the overhaul keep their old ropes */ return o; }
 export function defaultBelt() {
   return { id: '', name: 'New Championship', promo: 'custom', division: 'Singles', short: '', strap: '#16110e', strapTex: 'leather', strapEdge: '#3a2a20', stitch: '#c9a64a',
     plate: { shape: 'oval', w: 1, h: 1, color: '#e2b84a', edge: '#8a6418', inner: '#f3d37a', points: null },
@@ -91,4 +107,9 @@ export const VENUES = {
   outdoor: { name: 'Outdoor music venue', set: { crowdRows: 7, crowd: 0.8, ramp: true, floor: '#3a6a2c', mats: '#3a3446', barricadeStyle: 'steel', timeOfDay: 'dusk', houseLights: 0.5, wash: '#ff8a3c', haze: 0.2 } },
 };
 export const VENUE_LIST = Object.entries(VENUES).map(([k, v]) => [k, v.name]);
+/** Exhibition "Arena size": crowd rows + density laid over any ring/venue (nothing locked: any size with any ring and match type). */
+export const ARENA_SIZES = [['tiny', 'Tiny (a few fans)', 1, 0.45], ['small', 'Small', 3, 0.6], ['medium', 'Medium', 6, 0.75], ['large', 'Large', 10, 0.85], ['huge', 'Huge (stadium)', 16, 0.95]];
+/** The arena a match actually uses: the ring as built, optionally moved to another venue and/or resized. The ring itself
+ *  (canvas, skirts, ropes, pads, posts, logos, sides) is never touched; only the surroundings change. */
+export function matchArena(a, venue, size) { const o = Object.assign({}, a); if (venue && VENUES[venue] && venue !== a.venue) applyVenue(o, venue); const z = ARENA_SIZES.find(x => x[0] === size); if (z) { o.crowdRows = z[2]; o.crowd = z[3]; } return o; }
 export function applyVenue(a, v) { const V = VENUES[v] || VENUES.arena; return Object.assign(a, JSON.parse(JSON.stringify(V.set)), { venue: v in VENUES ? v : 'arena' }); }
