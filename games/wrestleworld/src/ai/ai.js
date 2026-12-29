@@ -26,12 +26,17 @@ export class Brain {
   onWhipped(att) { this.react = { kind: 'whipped', target: att }; }
   onDive(att) { if (this.w.state !== 'down' && chance(this.D.react * 0.45)) this.react = { kind: 'dodge', t: 0 }; }
   onPinned(P) { const w = this.w; const dr = w.dmgRatio(); let p = clamp((1 - Math.pow(dr, 2.6)) * this.D.kick + (w.spirit > 80 ? 0.1 : 0) - (P.att.special > 0 ? 0.1 : 0), 0.02, 0.995);
-    if (this.m.clock < 120) p = Math.max(p, 0.97); this.kick = chance(p) ? rnd(0.6, chance(0.4) ? 2.35 : 1.8) : 99; }
+    if (this.m.clock - (this.m.fallsClock || 0) < 120 + (this.m.rules.wargames ? 150 : 0)) p = Math.max(p, 0.97); this.kick = chance(p) ? rnd(0.6, chance(0.4) ? 2.35 : 1.8) : 99; }
   kickMash(P) { if (P.t >= this.kick) return 900; return 0; }
   onSub(S) { this.subPlan = 0; }
   subMash() { return this.D.mash * (0.7 + rnd(0.6)); }
   climbBoost() { return this.D.mash * 0.6; }
   grabMash() { return this.D.mash * 0.9; }
+  // ladder mini-game: CPU waits for the needle to enter the zone, presses with a skill-based chance of a clean grip
+  onGrab(G) { this.grabT = rnd(0.15, 0.45); }
+  grabPress(G) { this.grabT = (this.grabT || 0) - 1 / 60; if (this.grabT > 0) return false; const z = G.zone; const inZ = G.pos >= z.a + 0.02 && G.pos <= z.a + z.w - 0.02; const acc = this.D.timing * (0.8 + this.w.S.tech / 250);
+    if (inZ && chance(acc * 0.2)) { this.grabT = rnd(0.15, 0.35); return true; } if (!inZ && chance((1 - acc) * 0.02)) { this.grabT = rnd(0.3, 0.6); return true; } return false; }
+  brawlPunch() { return chance(this.D.mash * 0.022 * (0.7 + this.w.L.aggression / 150)) ? 1 : 0; }
   think(dt) {
     const w = this.w, m = this.m, o = this.out(); this.cool -= dt;
     // lock-up timing
@@ -39,9 +44,10 @@ export class Brain {
     if (w.state !== 'lockup') this.lock = null;
     if (w.state === 'down') { if (chance(this.D.mash * dt * 0.7)) o.pressed.weak = true; return o; }
     if (w.state === 'subD' || w.state === 'subA' || w.state === 'pin' || w.state === 'pinned') {
-      if (w.state === 'subD' && m.subs) { const e = m.ring.nearestEdge(w.x, w.y); o.wx = e.n.x; o.wy = e.n.y; } return o; }
-    if (w.state === 'climbCage' || w.state === 'climbLadder' || w.state === 'grab') return o;
-    if (w.state === 'apron') { if (!w.legal && m.tagMode) return o; const e = m.ring.nearestEdge(w.x, w.y); if (chance(dt * 2)) o.pressed.use = true; return o; }
+      if (w.state === 'subD' && m.subs && m.rules.ropeBreaks && m.ropeBreakLeft(w)) { const e = m.ring.nearestEdge(w.x, w.y); o.wx = e.n.x; o.wy = e.n.y; } return o; }
+    if (['climbCage', 'climbLadder', 'grab', 'ladderBrawl', 'doorExit', 'waiting'].includes(w.state)) return o;
+    if (w.state === 'cageTop') { const tg = m.nearestOpp(w); if (tg && tg.state === 'down' && dist(w.x, w.y, tg.x, tg.y) < 5 && w.t > 0.8 && chance(0.04)) o.pressed.strong = true; else if (w.t > 3) o.pressed.use = true; return o; }
+    if (w.state === 'apron') { if (!w.legal && m.tagMode) return o; const e = m.ring.nearestEdge(w.x, w.y); if (this.wantFloor()) { o.wx = e.n.x; o.wy = e.n.y; return o; } if (chance(dt * 2)) o.pressed.use = true; return o; }
     // reactions to runners
     const R = this.react;
     if (R && R.kind === 'whipper') { R.t -= dt; const tg = R.target; if (tg.state !== 'whipped') this.react = null; else { const d = dist(w.x, w.y, tg.x, tg.y);
@@ -53,12 +59,15 @@ export class Brain {
     // counter an incoming runner
     for (const op of m.oppsOf(w)) if ((op.state === 'run') && w.state === 'stand') { const d = dist(w.x, w.y, op.x, op.y); const f = op.fv(); const toMe = ((w.x - op.x) * f.x + (w.y - op.y) * f.y) / (d || 1); if (d < 1.7 && toMe > 0.6 && chance(this.D.react * dt * 8)) { o.pressed[pick(['strong', 'med'])] = true; return o; } }
     if (!['stand', 'run', 'top', 'onLadder'].includes(w.state)) return o;
+    // stop an escape / break up a pin in multi-person & WarGames
+    if (w.state === 'stand') { const esc = m.oppsOf(w).find(x => x.state === 'doorExit' || (x.state === 'climbCage' && m.rules.cage)); if (esc) { const d = this.toward(o, esc.x, esc.y, 0.5); if (d < 1.3) o.pressed.use = true; return o; }
+      if (m.tornado && (m.pins || m.subs)) { const P = m.pins || m.subs; if (P.att.team !== w.team && P.def.team !== w.team || (P.def.team === w.team && P.def !== w)) { if (P.att.team !== w.team) { const d = this.toward(o, P.att.x, P.att.y, 0.5); if (d < 1.2) o.pressed.weak = true; return o; } } } }
     if (w.state === 'run') { const tg = m.nearestOpp(w); if (tg) { const d = dist(w.x, w.y, tg.x, tg.y); if (d < 1.4 && tg.state !== 'down') { o.pressed[pick(['weak', 'med', 'strong'])] = true; } else if (tg.state === 'down' || d > 7) o.pressed.pin = true; } return o; }
     // save partner (illegal man run-in)
     if (this.saveTarget) { const t = this.saveTarget; if (!m.pins || m.pins.att !== t) { this.saveTarget = null; this.returnHome = true; } else { const d = this.toward(o, t.x, t.y, 0.6); if (d < 0.9) { m.breakPin(false); m.pop(w, 'SAVE!', '#7cf'); m.hurt(t, w, 'body', 4); m.sfx('hit'); this.saveTarget = null; this.returnHome = true; } return o; } }
     if (this.returnHome && m.tagMode && !w.legal) { const spot = w.saveFrom || w.apronSpot; if (spot) { const ip = m.ring.clampTo(spot.x, spot.y, -0.4); const d = this.toward(o, ip.x, ip.y, 0.3); if (d < 0.5) { m.startTrans(w, spot, 0.5, 'apron', 'apron'); w.apronSpot = spot; this.returnHome = false; m.saving = false; } } return o; }
     if (w.state === 'top') { const tg = m.nearestOpp(w); if (tg && (tg.state === 'down' || dist(w.x, w.y, tg.x, tg.y) < 5) && this.cool < 0) { o.pressed.strong = true; this.cool = 1; } else if (!tg || w.t > 3.5) o.pressed.use = true; return o; }
-    if (w.state === 'onLadder') { if (chance(dt * 1.5)) o.pressed.strong = true; return o; }
+    if (w.state === 'onLadder') { if (w.lad && m.ladderUnderItem(w.lad)) return o; if (chance(dt * 1.5)) o.pressed.strong = true; return o; }
     if (this.cool > 0) { return this.idleMove(o); }
     this.cool = rnd(0.18, 0.45) / (0.5 + this.D.react);
     const r = this.decide(o); const pr = r.pressed; this.lastMove = (pr.weak || pr.med || pr.strong || pr.use || pr.pin || pr.taunt) ? null : (r.wx || r.wy ? { wx: r.wx, wy: r.wy } : null); return r;
@@ -71,8 +80,14 @@ export class Brain {
     if ((w.tacks.skin > 6 || w.tacks.soles > 4) && d > 3 && chance(0.35)) { o.pressed.taunt = true; return o; }
     // ladder match plan
     if (m.rules.ladder) { const r = this.ladderPlan(o, opp, d); if (r) return r; }
-    // cage escape
-    if (m.rules.cage && m.rules.cageEscape && opp.state === 'down' && opp.downT > 2 && myArea === 'ring' && w.stam > 30 && chance(0.4)) { const e = R.nearestEdge(w.x, w.y); const sd = R.sd(w.x, w.y); if (sd > -0.8) { o.pressed.use = true; return o; } o.wx = e.n.x; o.wy = e.n.y; this.goal = { x: w.x + e.n.x * 2, y: w.y + e.n.y * 2, until: m.time + 1.2 }; return o; }
+    // cage escape: the door (close, slower to get through) or over the top (always possible, can be knocked off)
+    const esc = m.rules.escape; if (m.rules.cage && esc !== 'off' && opp.state === 'down' && opp.downT > 1.6 && myArea === 'ring' && w.stam > 25 && (opp.dmgRatio() > 0.35 || m.clock > 480) && (this.escaping || chance(0.45))) { this.escaping = true; const dr = m.door; const useDoor = (esc === 'door' || esc === 'both') && (esc === 'door' || dist(w.x, w.y, dr.x, dr.y) < 6 || this.viaDoor);
+      if (useDoor) { this.viaDoor = true; const d = this.toward(o, dr.x - dr.e.n.x * 0.6, dr.y - dr.e.n.y * 0.6, 0.25); if (d < 0.7) { o.pressed.use = true; this.escaping = false; this.viaDoor = false; } return o; }
+      const e = R.nearestEdge(w.x, w.y); const sd = R.sd(w.x, w.y); if (sd > -0.8) { o.pressed.use = true; this.escaping = false; return o; } o.wx = e.n.x; o.wy = e.n.y; return o; }
+    if (opp.state !== 'down') this.escaping = false;
+    // lay a downed opponent on a set-up table, then put them through it
+    if (!w.held && opp.state === 'down' && !opp.onTable) { const T = m.objects.find(t => t.type === 'table' && t.state === 'setup' && dist(t.x, t.y, opp.x, opp.y) < 2.4 && Math.abs(t.z - opp.base) < 6); if (T && d < 1.7) { o.pressed.use = true; return o; } }
+    if (opp.onTable && opp.state === 'down') { if (d < 1.5) { if (myArea !== 'floor' && opp.area === 'floor' && R.sd(w.x, w.y) < R.apronW + 0.2) { o.pressed.run = true; o.wx = (opp.x - w.x) / d; o.wy = (opp.y - w.y) / d; return o; } o.pressed[chance(0.6) ? 'strong' : 'med'] = true; return o; } this.toward(o, opp.x, opp.y, 1.0); return o; }
     // tag out when tired
     if (m.tagMode && w.legal && myArea === 'ring') { const ci = w.team === 0 ? R.cornerA : R.cornerB, v = R.verts[ci]; const tired = w.stam < 35 || w.dmgRatio() > 0.55 || chance(this.L('tag') * 0.02);
       if (tired && opp.state !== 'pinned' && (opp.isDown() || d > 3)) { const mates = m.teams[w.team].filter(x => !x.legal && x.state === 'apron'); if (mates.length) { const dd = dist(w.x, w.y, v.x, v.y); if (dd < 1.8) { o.pressed.use = true; return o; } const ip = R.cornerInside(ci, 1.0); this.goal = { x: ip.x, y: ip.y, until: m.time + 2 }; this.toward(o, ip.x, ip.y, 0.2); return o; } } }
@@ -83,13 +98,13 @@ export class Brain {
     // opponent down
     if (opp.state === 'down' || opp.state === 'getup') {
       if (opp.state === 'getup') { this.toward(o, opp.x, opp.y, 1.2); return o; }
-      const canPin = m.rules.pins && (oArea === 'ring' || m.rules.fca) && (!m.tagMode || (w.legal && opp.legal));
+      const canPin = m.rules.pins && m.falls && (oArea === 'ring' || m.rules.fca) && (!m.tagMode || (w.legal && opp.legal));
       if (canPin && (dr > 0.42 || (opp.lastBig && chance(0.3))) && chance(0.35 + this.L('pinEager') * 0.5)) { if (d < 1.6) { o.pressed.pin = true; return o; } this.toward(o, opp.x, opp.y, 1.0); return o; }
       // climb for a dive
       if (myArea === 'ring' && oArea === 'ring' && opp.downT > 1.6 && chance(this.L('highfly') * 0.35)) { const c = R.nearestCorner(w.x, w.y); if (c.d < 1.4) { o.pressed.use = true; return o; } if (c.d < 4.5) { this.goal = { x: c.v.x * 0.86, y: c.v.y * 0.86, until: m.time + 1.6 }; return this.idleMove(o); } }
       // fetch weapon from under the ring
       if ((m.rules.weapons) && (!m.rules.dq || chance(this.L('weapons') * 0.15)) && chance(this.L('weapons') * 0.25) && opp.downT > 1.5) { const r = this.goUnderRing(o); if (r) return r; }
-      if (d < 1.5) { const sub = m.rules.subs && chance(this.L('submission') * 0.55 + (m.rules.type === 'submission' ? 0.35 : 0)); o.pressed[sub ? 'strong' : chance(0.5 + this.L('strikes') * 0.3) ? 'weak' : 'med'] = true; return o; }
+      if (d < 1.5) { const sub = m.rules.subs && m.falls && chance(this.L('submission') * 0.55 + (m.rules.type === 'submission' ? 0.45 + Math.min(0.3, opp.dmgRatio()) : 0)); o.pressed[sub ? 'strong' : chance(0.5 + this.L('strikes') * 0.3) ? 'weak' : 'med'] = true; return o; }
       if (oArea !== myArea && !(oArea !== 'floor' && myArea !== 'floor')) return this.followTo(o, opp);
       this.toward(o, opp.x, opp.y, 1.0); return o;
     }
@@ -114,6 +129,11 @@ export class Brain {
     this.toward(o, opp.x, opp.y, 0.2); if (d > 2.5 && chance(0.3)) { const a = Math.atan2(opp.y - w.y, opp.x - w.x) + rnd(-0.6, 0.6); o.wx = Math.cos(a); o.wy = Math.sin(a); }
     return o;
   }
+  /** on the apron: drop to the floor (going for a ladder / opponent outside) or climb back in? */
+  wantFloor() { const w = this.w, m = this.m, R = m.ring; const opp = m.nearestOpp(w); if (m.rules.cage || m.rules.wargames) return false;
+    if (m.rules.ladder && m.item && !m.item.taken && !w.held) { const setup = m.objects.some(x => x.type === 'ladder' && x.state === 'setup' && dist(x.x, x.y, m.item.x, m.item.y) < 1.5); const inRing = m.objects.some(x => x.type === 'ladder' && x.state === 'floor' && R.area(x.x, x.y) !== 'floor');
+      if (!setup && !inRing && (this.fetch || !opp || opp.area === 'floor' || opp.isDown())) return true; if (setup || inRing) return false; }
+    return !!(opp && opp.area === 'floor' && (!m.rules.countout || m.countout < 9)); }
   followTo(o, opp) { const w = this.w, m = this.m, R = m.ring; const myArea = w.area;
     if (myArea === 'ring') { const e = R.nearestEdge(opp.x, opp.y); const tx = opp.x - e.n.x * (R.sd(opp.x, opp.y) + 0.6), ty = opp.y - e.n.y * (R.sd(opp.x, opp.y) + 0.6); const d = this.toward(o, tx, ty, 0.15); if (d < 0.6) { o.wx = e.n.x; o.wy = e.n.y; } return o; }
     if (myArea === 'floor') { if (opp.area === 'floor') { this.toward(o, opp.x, opp.y, 0.2); return o; } return this.goInside(o); }
@@ -128,13 +148,36 @@ export class Brain {
     if (t === 'ladder' && m.rules.ladder) { const ldr = this.ladderPlanHeld(o); if (ldr) return ldr; }
     if (w.area === 'floor' && opp.area !== 'floor') { const e = R.nearestEdge(w.x, w.y); if (R.sd(w.x, w.y) < R.apronW + 1.3) { o.pressed.use = true; o.wx = -e.n.x; o.wy = -e.n.y; return o; } }
     if (d < 1.4) { o.pressed.weak = true; return o; } this.toward(o, opp.x, opp.y, 1.0); return o; }
-  ladderPlanHeld(o) { const w = this.w, R = this.m.ring; if (w.area !== 'ring') { const e = R.nearestEdge(w.x, w.y); if (R.sd(w.x, w.y) < R.apronW + 1.3) { o.pressed.use = true; o.wx = -e.n.x; o.wy = -e.n.y; return o; } this.toward(o, 0, 0, 0.1); return o; }
-    const d = this.toward(o, -Math.cos(w.dir) * 0.9, -Math.sin(w.dir) * 0.9, 0.35); if (Math.hypot(w.x, w.y) < 1.3) { o.wx = -w.x; o.wy = -w.y; o.pressed.use = true; } return o; }
-  ladderPlan(o, opp, d) { const w = this.w, m = this.m, R = m.ring;
-    const setup = m.objects.find(x => x.type === 'ladder' && x.state === 'setup' && Math.hypot(x.x, x.y) < 1.5 && !x.climber);
-    const oppDown = opp.state === 'down' || opp.state === 'getup' || d > 4;
-    if (setup && oppDown && w.area !== 'floor') { const dd = dist(w.x, w.y, setup.x, setup.y); if (dd < 1.0) { o.pressed.use = true; return o; } this.toward(o, setup.x, setup.y, 0.3); return o; }
-    if (!setup && !w.held && chance(0.6)) { const lad = m.objects.filter(x => x.type === 'ladder' && x.state === 'floor').sort((a, b) => dist(w.x, w.y, a.x, a.y) - dist(w.x, w.y, b.x, b.y))[0];
-      if (lad) { const dd = dist(w.x, w.y, lad.x, lad.y); if (dd < 0.9) { o.pressed.use = true; return o; } if (w.area === 'ring' && R.area(lad.x, lad.y) === 'floor') return this.followTo(o, lad.__fake || (lad.__fake = { x: lad.x, y: lad.y, area: 'floor' })); if (w.area === 'floor' && R.area(lad.x, lad.y) !== 'floor') return this.goInside(o); this.toward(o, lad.x, lad.y, 0.2); return o; } }
+  ladderPlanHeld(o) { const w = this.w, m = this.m, R = m.ring, it = m.item; const already = m.objects.find(x => x.type === 'ladder' && x.state === 'setup' && dist(x.x, x.y, it.x, it.y) < 1.5);
+    if (already) return null; // someone set one up — use this one as a weapon instead
+    if (w.area !== 'ring') { const e = R.nearestEdge(w.x, w.y); if (R.sd(w.x, w.y) < R.apronW + 1.3) { o.pressed.use = true; o.wx = -e.n.x; o.wy = -e.n.y; return o; } this.toward(o, w.x - e.n.x * 2, w.y - e.n.y * 2, 0.1); return o; }
+    const dc = dist(w.x, w.y, it.x, it.y); if (dc < 1.05 && dc > 0.5) { o.wx = (it.x - w.x) / dc; o.wy = (it.y - w.y) / dc; w.dir = Math.atan2(o.wy, o.wx); o.pressed.use = true; return o; }
+    if (dc <= 0.5) { o.wx = -(it.x - w.x) / (dc || 1); o.wy = -(it.y - w.y) / (dc || 1); if (!o.wx && !o.wy) o.wx = 1; return o; }
+    this.toward(o, it.x, it.y, 0.2); return o; }
+  /** Ladder match plan: (1) knock anyone climbing/grabbing off (tip or strike); (2) climb a ladder set under the item when
+   *  the coast is clear (or contest from the other side); (3) otherwise fetch a ladder (ring, floor or under the ring) and set it up. */
+  ladderPlan(o, opp, d) { const w = this.w, m = this.m, R = m.ring, it = m.item; if (!it || it.taken) return null;
+    const early = m.clock < 360; // first ~4 game-min: wrestle, set up ladders, but don't climb unless the opponent is in real trouble
+    const setup = m.objects.find(x => x.type === 'ladder' && x.state === 'setup' && dist(x.x, x.y, it.x, it.y) < 1.5);
+    const climber = m.oppsOf(w).find(x => x.lad && ['climbLadder', 'onLadder', 'grab', 'ladderBrawl'].includes(x.state));
+    if (climber && w.area !== 'floor') { const L = climber.lad; const dd = dist(w.x, w.y, L.x, L.y);
+      if (!L.climber2 && (climber.state === 'grab' && climber.grab && climber.grab.grips >= 1) && chance(0.35 + this.L('highfly') * 0.3) && dd < 1.1) { o.pressed.use = true; this.contest = true; return o; } // climb the other side
+      if (dd < 1.25) { if (chance(0.55)) o.pressed.use = true; else o.pressed[chance(0.5) ? 'strong' : 'med'] = true; return o; }
+      this.toward(o, L.x, L.y, 0.6); return o; }
+    if (climber && w.area === 'floor') return this.goInside(o);
+    if (!opp.isDown() && d < 2.6 && opp.area === w.area && !w.held && chance(0.75)) return null; // standing opponent in my face: wrestle first
+    const busy = setup && setup.climber && setup.climber.team === w.team;
+    if (setup && !busy && w.area !== 'floor') { const clear = early ? (opp.isDown() && opp.downT > 2.5 && opp.dmgRatio() > 0.3) : (opp.isDown() || d > 3.2 || opp.area !== 'ring' || chance(0.004 + this.L('highfly') * 0.004)); const dd = dist(w.x, w.y, setup.x, setup.y);
+      if (clear || dd < 1.2) { if (dd < 0.95) { o.pressed.use = true; return o; } this.toward(o, setup.x, setup.y, 0.3); return o; } return null; }
+    if (setup && w.area === 'floor') return this.goInside(o);
+    if (this.fetch && (this.fetch.state !== 'floor' || setup || w.held)) this.fetch = null;
+    if (!setup && !w.held && (this.fetch || opp.isDown() || d > 2.2 || chance(0.35))) { const lad = this.fetch || m.objects.filter(x => x.type === 'ladder' && x.state === 'floor').sort((a, b) => dist(w.x, w.y, a.x, a.y) - dist(w.x, w.y, b.x, b.y))[0]; this.fetch = lad || null;
+      if (lad && d < 1.3 && !opp.isDown() && chance(0.5)) return null; // fight back when the opponent is in my face
+      if (!lad) return this.goUnderRing(o) || null;
+      const la = R.area(lad.x, lad.y), dd = dist(w.x, w.y, lad.x, lad.y);
+      if (dd < 0.85 && (la === w.area || (la !== 'floor' && w.area !== 'floor'))) { o.pressed.use = true; return o; }
+      if (w.area !== 'floor' && la === 'floor') return this.followTo(o, lad.__fake || (lad.__fake = { x: lad.x, y: lad.y, area: 'floor' }));
+      if (w.area === 'floor' && la !== 'floor') return this.goInside(o);
+      this.toward(o, lad.x, lad.y, 0.2); return o; }
     return null; }
 }

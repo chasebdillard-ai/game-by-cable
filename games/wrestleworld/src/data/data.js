@@ -28,12 +28,19 @@ export function normWrestler(w) {
   o.entrance = Object.assign(entranceFor(o), w && w.entrance);
   return o;
 }
-export const RULE_TYPES = [['normal', 'Normal'], ['nodq', 'No Disqualification'], ['submission', 'Submission Only'], ['fca', 'Falls Count Anywhere'], ['cage', 'Steel Cage'], ['ladder', 'Ladder Match']];
-export function defaultRules() { return { type: 'normal', barbed: false, blood: true, weapons: true, dq: true, countout: true, ropeBreaks: true, timeLimit: 30, tornado: false, cageEscape: true, item: 'briefcase', title: null, difficulty: 'normal', weaponSet: { chair: true, tube: true, tacks: true, table: true, ladder: true } }; }
-export function effectiveRules(r) {
-  const o = Object.assign({}, r); const hardcore = ['nodq', 'fca', 'cage', 'ladder'].includes(r.type) || r.barbed;
-  if (hardcore) o.dq = false; if (['fca', 'cage', 'ladder'].includes(r.type)) o.countout = false; if (r.type === 'fca') o.ropeBreaks = false;
-  o.pins = !['submission', 'ladder'].includes(r.type); o.subs = r.type !== 'ladder'; o.fca = r.type === 'fca'; o.cage = r.type === 'cage'; o.ladder = r.type === 'ladder';
+export const RULE_TYPES = [['normal', 'Normal'], ['nodq', 'No Disqualification'], ['submission', 'Submission Only'], ['fca', 'Falls Count Anywhere'], ['cage', 'Steel Cage'], ['ladder', 'Ladder Match'], ['wargames', 'WarGames (double ring, roofed cage)']];
+// Cage escape: 'both' = through the door or over the top, 'door', 'top', 'off' (old saves used true/false).
+export const CAGE_ESCAPES = [['both', 'Door or over the top'], ['door', 'Door only'], ['top', 'Over the top only'], ['off', 'Off (pin/submission only)']];
+export const LADDER_ITEMS = [['briefcase', 'Briefcase'], ['trophy', 'Trophy']];
+export function cageEscapeMode(v) { return v === true || v === undefined ? 'both' : v === false ? 'off' : v; }
+export function defaultRules() { return { type: 'normal', barbed: false, blood: true, weapons: true, dq: true, countout: true, ropeBreaks: true, timeLimit: 30, tornado: false, cageEscape: 'both', item: 'briefcase', title: null, difficulty: 'normal',
+  staggered: true, entryEvery: 1, weaponSet: { chair: true, tube: true, tacks: true, table: true, ladder: true } }; }
+/** Rules as the engine reads them. `sides` = number of teams (3+ = triple threat / fatal four-way: everyone legal, no DQ/count-out). */
+export function effectiveRules(r, sides = 2) {
+  const o = Object.assign({}, r); const hardcore = ['nodq', 'fca', 'cage', 'ladder', 'wargames'].includes(r.type) || r.barbed || sides > 2;
+  if (hardcore) o.dq = false; if (['fca', 'cage', 'ladder', 'wargames'].includes(r.type) || sides > 2) o.countout = false; if (r.type === 'fca' || r.type === 'wargames') o.ropeBreaks = false;
+  o.pins = !['submission', 'ladder'].includes(r.type); o.subs = r.type !== 'ladder'; o.fca = r.type === 'fca'; o.cage = r.type === 'cage'; o.ladder = r.type === 'ladder'; o.wargames = r.type === 'wargames';
+  o.escape = o.cage ? cageEscapeMode(r.cageEscape) : 'off'; o.multi = sides > 2;
   return o;
 }
 export function defaultArena() {
@@ -43,7 +50,9 @@ export function defaultArena() {
     stage: '#1c1c28', stageAccent: '#ffd23c', stageText: 'WRESTLEWORLD', stageLogo: '', ramp: true, lighting: 'arena', lightColor: '#ffe9b0', light: 0.85,
     // Phase 2 detail fields (all editable in the ring editor)
     ropeType: 'padded', tapes: ['#f2f2f2', '#f2f2f2', '#f2f2f2'], padColors: null, padStitch: '', postLogo: '', postAccent: '', apronSides: null, apronTextColors: null,
-    skirtFolds: true, matWeave: true, matWear: 0.5, matLogoSize: 1, barricadeStyle: 'steel', signs: 0.07, double: false };
+    skirtFolds: true, matWeave: true, matWear: 0.5, matLogoSize: 1, barricadeStyle: 'steel', signs: 0.07, double: false,
+    // Phase 3 Build-An-Arena: venue + lighting (saved with the arena in the save file)
+    venue: 'arena', timeOfDay: 'night', houseLights: 0.15, wash: '', strobe: false, haze: 0, crowdRows: 9 };
 }
 // Rope types (ring editor). Labels are generic on purpose — no promotion names in-game.
 export const ROPE_TYPES = [['padded', 'Modern padded'], ['cable', 'Cable'], ['twisted', 'Classic rope']];
@@ -65,3 +74,17 @@ export const BELT_SHAPES = ['oval', 'round', 'shield', 'diamond', 'hexagon', 'oc
 export const SIDE_SHAPES = ['rect', 'round', 'shield', 'diamond', 'oval', 'tab'];
 export const STRAP_TEX = ['leather', 'snake', 'croc', 'studded', 'stitched', 'tooled', 'velvet'];
 export const LAYER_KINDS = ['ring', 'globe', 'star', 'eagle', 'crown', 'text', 'band', 'dots', 'laurel', 'bolt', 'shape', 'image'];
+
+/** Venue presets (Build-An-Arena). Picking a venue in the ring editor applies `set` to the arena; the renderer paints
+ *  the backdrop/floor texture from `paint` and the crowd size from crowdRows/crowd. Everything stays editable after. */
+export const VENUES = {
+  arena: { name: 'Full-size arena', set: { crowdRows: 9, crowd: 0.85, ramp: true, barricadeStyle: 'steel', timeOfDay: 'night', houseLights: 0.15 } },
+  soundstage: { name: 'Soundstage / TV studio', set: { crowdRows: 3, crowd: 0.55, ramp: true, floor: '#141418', mats: '#26262e', barricadeStyle: 'padded', barricade: '#1c1c24', timeOfDay: 'night', houseLights: 0.05, wash: '#5a3cff', haze: 0.25 } },
+  stadium: { name: 'Stadium (open sky)', set: { crowdRows: 14, crowd: 0.95, ramp: true, floor: '#3e7a34', mats: '#3a3446', barricadeStyle: 'steel', timeOfDay: 'night', houseLights: 0.4 } },
+  bar: { name: 'Bar', set: { crowdRows: 2, crowd: 0.6, ramp: false, floor: '#5a3a22', mats: '#3a2a20', barricadeStyle: 'padded', barricade: '#2a1c14', barricadeTop: '#8a5a30', timeOfDay: 'night', houseLights: 0.3, wash: '#ff3c8c', haze: 0.35, crowdColors: ['#3a3a3a', '#5a2a2a', '#2a3a5a', '#7a6a50', '#d0c0a0', '#202020'] } },
+  backyard: { name: 'Backyard', set: { crowdRows: 1, crowd: 0.35, ramp: false, floor: '#4a8a34', mats: '#4a8a34', barricadeStyle: 'padded', barricade: '#a07a4a', barricadeTop: '#c89a60', timeOfDay: 'day', houseLights: 1, wash: '', haze: 0, crowdColors: ['#f05050', '#50a0f0', '#f0d040', '#ffffff', '#70c060', '#f090c0'] } },
+  beach: { name: 'Beach', set: { crowdRows: 3, crowd: 0.5, ramp: false, floor: '#e6cf98', mats: '#e6cf98', barricadeStyle: 'padded', barricade: '#2a8ac0', barricadeTop: '#f0f0f0', timeOfDay: 'day', houseLights: 1, haze: 0, crowdColors: ['#ff5a5a', '#ffd23c', '#40c0e0', '#ff90c0', '#ffffff', '#60e090'] } },
+  outdoor: { name: 'Outdoor music venue', set: { crowdRows: 7, crowd: 0.8, ramp: true, floor: '#3a6a2c', mats: '#3a3446', barricadeStyle: 'steel', timeOfDay: 'dusk', houseLights: 0.5, wash: '#ff8a3c', haze: 0.2 } },
+};
+export const VENUE_LIST = Object.entries(VENUES).map(([k, v]) => [k, v.name]);
+export function applyVenue(a, v) { const V = VENUES[v] || VENUES.arena; return Object.assign(a, JSON.parse(JSON.stringify(V.set)), { venue: v in VENUES ? v : 'arena' }); }
