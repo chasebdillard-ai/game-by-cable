@@ -163,6 +163,14 @@ export class Renderer {
     this.drawSparks(dt);
     if (this.h) { if (this.hideHud) this.h.clearRect(0, 0, this.hud.width, this.hud.height); else this.drawHud(dt); }
   }
+  /** banner text always fits the screen width (1920 px TVs, phone portrait): split at ' · ' / ' — ' onto two lines, then shrink. Cached per banner. */
+  fitBanner(h, b, Wd, fs) { if (b.fitW === Wd && b.fitFs === fs) return; const max = Wd * 0.92, f = sz => `900 italic ${Math.round(sz)}px "Arial Black", Impact, sans-serif`;
+    let size = fs * 2.1, lines = [b.text]; h.font = f(size);
+    if (h.measureText(b.text).width > max) { const m = b.text.match(/^(.*?)\s+[·—–-]\s+(.*)$/); if (m) lines = [m[1], m[2]]; }
+    const widest = () => Math.max(...lines.map(l => h.measureText(l).width)); h.font = f(size); let w = widest();
+    if (w > max) { size = Math.max(fs * 0.7, size * max / w); h.font = f(size); }
+    if (lines.length > 1) size = Math.min(size, fs * 1.3); // two lines stay inside the dark band
+    b.size = size; b.font = f(size); b.lines = lines; b.fitW = Wd; b.fitFs = fs; }
   handleEvents(dt) { const m = this.m; for (const e of m.events) { if (e.type === 'shake') this.cam.shake = Math.max(this.cam.shake, e.amt); else if (e.type === 'banner') { for (const b0 of this.banners) b0.t = Math.max(b0.t, 1.6); this.banners.push({ text: e.text, c: e.color || '#fff', t: 0, low: !!e.low, hold: e.hold || 0 }); } else if (e.type === 'spark') this.sparks.push({ x: e.x, y: e.y, z: e.z, t: 0, kind: 'spark' }); else if (e.type === 'dust') for (let i = 0; i < 8; i++) this.sparks.push({ x: e.x + (Math.random() - 0.5), y: e.y + (Math.random() - 0.5), z: e.z + 2, t: 0, kind: 'dust', vz: 10 + Math.random() * 14 }); else if (e.type === 'glass') for (let i = 0; i < 18; i++) this.sparks.push({ x: e.x, y: e.y, z: e.z, t: 0, kind: 'glass', vx: (Math.random() - 0.5) * 3, vy: (Math.random() - 0.5) * 3, vz: 20 + Math.random() * 30 }); else if (e.type === 'debris') for (let i = 0; i < 16; i++) this.sparks.push({ x: e.x, y: e.y, z: e.z, t: 0, kind: 'wood', vx: (Math.random() - 0.5) * 4, vy: (Math.random() - 0.5) * 4, vz: 20 + Math.random() * 40 }); else if (e.type === 'rope') this.ropeFx[e.edge] = { t: 0, u: e.u, amp: e.amp || 1 }; else if (e.type === 'ring') this.ringImpact(e); else if (e.type === 'flash') this.flashA = Math.max(this.flashA || 0, e.a || 0.2); else if (e.type === 'crowd' && (e.kind === 'pop' || e.kind === 'cheer')) this.cheerT = 1.6; else if (e.type === 'pyro') this.pyro(e.x, e.y, e.z || 0, e.color, e.kind); } }
   pyro(x, y, z, c, kind) { const n = kind === 'smoke' ? 26 : 34; for (let i = 0; i < n; i++) this.sparks.push(kind === 'smoke' ? { x: x + (Math.random() - 0.5) * 3, y: y + (Math.random() - 0.5) * 3, z, t: 0, kind: 'smoke', vz: 8 + Math.random() * 12, c: c || '#cfd4dc' } : { x, y, z: z + 10, t: 0, kind: 'pyro', vx: (Math.random() - 0.5) * 4, vy: (Math.random() - 0.5) * 4, vz: 60 + Math.random() * 70, c: c || '#ffcc33' }); }
   /** Phase 5 ring give: an impact pushes the ring's spring (whole platform, apron, ropes and posts bob ∝ impact × weight) and leaves a
@@ -409,7 +417,8 @@ export class Renderer {
     if (m.countout > 0.5 && m.rules.countout) { h.font = `900 ${Math.round(fs * 1.1)}px "Arial Black", Impact, sans-serif`; h.fillStyle = '#ffd23c'; h.strokeStyle = '#000'; h.lineWidth = 4; const s = 'COUNT ' + Math.floor(m.countout); h.strokeText(s, Wd / 2, Hd * 0.14); h.fillText(s, Wd / 2, Hd * 0.14); }
     // banners (critical / finisher flashes)
     for (const b of this.banners) { b.t += dt; const ht = 1.6 + (b.hold || 0); const a = b.t < 0.15 ? b.t / 0.15 : b.t > ht ? Math.max(0, 1 - (b.t - ht) / 0.4) : 1; h.globalAlpha = a; h.fillStyle = 'rgba(0,0,0,0.55)'; const y = Hd * (b.low ? 0.8 : 0.32); h.fillRect(0, y - fs * 1.4, Wd, fs * 2.8);
-      h.fillStyle = b.c; h.font = `900 italic ${Math.round(fs * 2.1)}px "Arial Black", Impact, sans-serif`; const sx = (1 - Math.min(1, b.t * 5)) * Wd * 0.3; h.fillText(b.text, Wd / 2 + sx, y); }
+      h.fillStyle = b.c; const sx = (1 - Math.min(1, b.t * 5)) * Wd * 0.3; this.fitBanner(h, b, Wd, fs); h.font = b.font;
+      if (b.lines.length > 1) { const lh = b.size * 1.05; b.lines.forEach((ln, i) => h.fillText(ln, Wd / 2 + sx, y + (i - (b.lines.length - 1) / 2) * lh)); } else h.fillText(b.text, Wd / 2 + sx, y); }
     h.globalAlpha = 1; this.banners = this.banners.filter(b => b.t < 2.1 + (b.hold || 0));
     // names (FPWW-style minimal HUD) + optional bars
     const teams = this.plate ? [] : m.teams; const pad = fs * 0.8;

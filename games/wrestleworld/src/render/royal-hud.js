@@ -10,7 +10,7 @@ export function drawRoyalHud(r, h, Wd, Hd, fs, toS) { const m = r.m, Y = m.ry; i
   const pad = fs * 0.8; h.save(); h.textBaseline = 'middle';
   // wrestlers left (under the clock)
   const left = m.all.filter(w => !w.out).length; h.textAlign = 'center'; h.font = `900 ${Math.round(fs * 0.72)}px "Arial Black", Impact, sans-serif`; h.lineWidth = 3; h.strokeStyle = '#000';
-  const s = m.phase === 'fight' ? `${left} LEFT IN THE RING` : 'BATTLE ROYAL'; h.strokeText(s, Wd / 2, pad * 2.25); h.fillStyle = '#ffd23c'; h.fillText(s, Wd / 2, pad * 2.25);
+  const s = m.phase === 'fight' ? `${left} LEFT IN THE RING` : 'BATTLE ROYAL'; h.strokeText(s, Wd / 2, fs * 2.9); h.fillStyle = '#ffd23c'; h.fillText(s, Wd / 2, fs * 2.9); // below the crowd meter label
   // elimination feed (top-left): newest at the bottom, the last five, each fades after ~12 s while the match is on
   const feed = Y.feed.filter(f => m.phase !== 'fight' || f.age < 12).slice(-5); h.textAlign = 'left';
   feed.forEach((f, i) => { const e = f.e; const a = m.phase !== 'fight' ? 1 : Math.min(1, f.age * 4, (12 - f.age) / 1.5); const y = pad * 1.2 + i * fs * 1.05; h.globalAlpha = Math.max(0, a) * 0.95;
