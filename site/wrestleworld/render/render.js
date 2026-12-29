@@ -104,7 +104,7 @@ export class Renderer {
     const m = this.m, g = this.g, R = m && m.ring, Z = this.ZM; if (!m) return; const A0 = this.arena;
     this.handleEvents(dt); this.paintDecals();
     let act = m.all.filter(w => (w.legal || m.tornado) && !w.out && !w.hidden && w.state !== 'waiting'); if (!act.length) act = m.all.filter(w => !w.hidden); let cx = 0, cy = 0; act.forEach(w => { const p = this.P(w.x, w.y, w.z); cx += p.x; cy += p.y; }); cx /= act.length || 1; cy /= act.length || 1;
-    let tx = clamp(cx - OX, -230, 230), ty = clamp(cy - 22 - OY, -150, 140); if (this.camLock) { tx = this.camLock.x; ty = this.camLock.y; }
+    let tx = clamp(cx - OX, -230, 230), ty = clamp(cy - 22 - OY - (m.item && m.all.some(w => w.lad && (w.climbZ || 0) > 20) ? 34 : 0), -190, 140); /* ladder climbs: frame the hanging prize too */ if (this.camLock) { tx = this.camLock.x; ty = this.camLock.y; }
     const k = this.camLock && this.camLock.snap ? 1 : 0.06; this.cam.x = lerp(this.cam.x, tx, k); this.cam.y = lerp(this.cam.y, ty, k);
     let sx = this.cam.shake > 0 ? (Math.random() - 0.5) * this.cam.shake * 2 : 0, sy = this.cam.shake > 0 ? (Math.random() - 0.5) * this.cam.shake : 0; this.cam.shake = Math.max(0, this.cam.shake - dt * 12);
     this.ox = Math.round((DW / 2 - OX - this.cam.x + sx) * Z); this.oy = Math.round((this.DHv / 2 - OY - this.cam.y + sy) * Z);
@@ -246,7 +246,7 @@ export class Renderer {
     if (it.taken) { const w = m.all.find(x => x.id === (m.result && m.result.winner)); if (!w) return; hook.x = this.P(w.x, w.y, w.z + 66).x; hook.y = this.P(w.x, w.y, w.z + 66).y - 4; }
     const y = Math.round(hook.y + 6), x = Math.round(hook.x);
     if (it.kind === 'belt' && this.belt) { // real proportion: ~30 cm plate hanging from the hook, strap ends hanging down behind it
-      const pw = Math.round(0.32 * DU_PER_M * Z); const bt = plateThumb(this.belt, pw); const bw = bt.width / Z, bh = bt.height / Z; const sl = 0.42 * DU_PER_M; g.fillStyle = this.belt.strap || '#16110e'; g.fillRect(Math.round(x - bw * 0.42), y + 2, 2, Math.round(sl)); g.fillRect(Math.round(x + bw * 0.42) - 2, y + 2, 2, Math.round(sl * 0.92)); g.save(); g.translate(x, y + bh / 2 + 1); g.rotate(Math.sin(m.time * 1.7) * 0.06); g.drawImage(bt, -bw / 2, -bh / 2, bw, bh); g.restore();
+      const pw = Math.round(0.32 * DU_PER_M * Z); const bt = plateThumb(this.belt, pw); const bw = bt.width / Z, bh = bt.height / Z; const sl = 0.3 * DU_PER_M; g.fillStyle = this.belt.strap || '#16110e'; g.fillRect(Math.round(x - bw * 0.42), y + 2, 2, Math.round(sl)); g.fillRect(Math.round(x + bw * 0.42) - 2, y + 2, 2, Math.round(sl * 0.92)); g.save(); g.translate(x, y + bh / 2 + 1); g.rotate(Math.sin(m.time * 1.7) * 0.06); g.drawImage(bt, -bw / 2, -bh / 2, bw, bh); g.restore();
       g.strokeStyle = '#2a2018'; g.beginPath(); g.moveTo(x - 6, y); g.lineTo(x, y - 4); g.lineTo(x + 6, y); g.stroke(); return; }
     if (it.kind === 'belt') { g.fillStyle = '#1a1410'; g.fillRect(x - 12, y + 2, 24, 5); g.fillStyle = '#e2b84a'; g.beginPath(); g.ellipse(x, y + 4, 6, 5, 0, 0, 7); g.fill(); g.fillStyle = '#d01020'; g.fillRect(x - 1, y + 3, 2, 2); return; }
     if (it.kind === 'trophy') { g.setTransform(1, 0, 0, 1, 0, 0); drawTrophy(g, it.trophy || { id: 'ladder-cup', style: 'loving', metal: 'gold' }, Math.round(x * Z + this.ox), Math.round((y + 0.66 * DU_PER_M) * Z + this.oy), Math.round(0.66 * DU_PER_M * Z)); this.world(); return; }
@@ -261,12 +261,17 @@ export class Renderer {
       else if (s.kind === 'smoke') { g.fillStyle = `rgba(210,214,222,${Math.max(0, 0.45 - s.t * 0.3)})`; g.beginPath(); g.arc(p.x, p.y, 2 + s.t * 7, 0, 7); g.fill(); }
       else if (s.kind === 'wood') { g.fillStyle = '#7a5530'; g.fillRect(Math.round(p.x), Math.round(p.y), 3, 1); } }
     this.sparks = this.sparks.filter(s => s.t < (s.kind === 'smoke' ? 1.6 : 1.2)); g.setTransform(1, 0, 0, 1, 0, 0); }
+  /** HUD-space box of the hanging ladder prize (hook to the bottom of the belt/briefcase/trophy), so tags and popups can step aside */
+  prizeBox(toS) { const m = this.m, it = m.item; if (!it || it.taken) return null; const a = toS(it.x, it.y, RING_Z + it.z - 22), b = toS(it.x, it.y, RING_Z + it.z - 22 - 0.75 * DU_PER_M); const hw = Math.abs(b.y - a.y) * 0.75; return { x0: a.x - hw, x1: a.x + hw, y0: a.y - 6, y1: b.y + 4, cx: a.x }; }
+  /** move a label of half-width hw centred at p sideways off the prize box (keeps it readable, keeps the belt visible) */
+  dodgePrize(box, p, hw, hh) { if (!box) return; if (p.x + hw < box.x0 || p.x - hw > box.x1 || p.y + hh < box.y0 || p.y - hh > box.y1) return; p.x = p.x <= box.cx ? box.x0 - hw - 4 : box.x1 + hw + 4; }
   // name tag / colour indicator above each wrestler (Options → Name tags: name | colour | off)
   drawTags(h, toS, fs) { const m = this.m, mode = this.opts.tags || 'off'; if (mode === 'off' || this.hideTags) return;
-    const placed = [];
+    const placed = []; const box = this.prizeBox(toS);
     for (const w of m.all) { if (w.hidden || w.out) continue; if (m.tagMode && !w.legal && mode === 'color') continue;
       const hs = (w.look.height || 185) / 185; const top = ['down', 'pinned', 'subD'].includes(w.state) ? 26 : (this.present && this.present.ids.includes(w.d.id) ? 64 + 0.75 * DU_PER_M : 64) * hs; const p = toS(w.x, w.y, (w.z || 0) + top); const col = TEAM_COLORS[w.team] || '#fff';
       for (let it = 0; it < 4; it++) { const hit = placed.find(q => Math.abs(q.x - p.x) < fs * 4.5 && Math.abs(q.y - p.y) < fs * 1.25); if (!hit) break; p.y = hit.y - fs * 1.3; } placed.push({ x: p.x, y: p.y });
+      if (box) { h.font = `900 ${Math.round(fs * 0.62)}px "Arial Black", Impact, sans-serif`; const tw0 = mode === 'name' ? h.measureText(w.name.toUpperCase()).width / 2 + fs * 0.3 : fs * 0.5; const q = { x: p.x, y: p.y - fs * 0.6 }; this.dodgePrize(box, q, tw0, fs * 0.8); p.x = q.x; }
       const who = w.ctrl === 0 ? 'P1' : w.ctrl === 1 ? 'P2' : ''; const s = Math.max(6, fs * 0.38);
       h.globalAlpha = (!w.legal && m.tagMode) ? 0.55 : 0.95;
       h.fillStyle = '#000'; h.beginPath(); h.moveTo(p.x - s - 2, p.y - s * 1.1 - 2); h.lineTo(p.x + s + 2, p.y - s * 1.1 - 2); h.lineTo(p.x, p.y + 2); h.closePath(); h.fill();
@@ -301,7 +306,7 @@ export class Renderer {
     if (this.plate) this.drawPlate(h, Wd, Hd, fs);
     // popups
     h.textAlign = 'center'; h.textBaseline = 'middle';
-    for (const t of m.texts) { const p = toS(t.x, t.y, t.z); h.globalAlpha = Math.min(1, t.life * 2); h.font = `900 italic ${Math.round(fs * 0.95)}px "Arial Black", Impact, system-ui, sans-serif`; h.lineWidth = Math.max(3, fs / 4); h.strokeStyle = '#000'; h.strokeText(t.text, p.x, p.y); h.fillStyle = t.c; h.fillText(t.text, p.x, p.y); }
+    const pbox = this.prizeBox(toS); for (const t of m.texts) { const p = toS(t.x, t.y, t.z); h.globalAlpha = Math.min(1, t.life * 2); h.font = `900 italic ${Math.round(fs * 0.95)}px "Arial Black", Impact, system-ui, sans-serif`; if (pbox) this.dodgePrize(pbox, p, h.measureText(t.text).width / 2 + 4, fs * 0.6); h.lineWidth = Math.max(3, fs / 4); h.strokeStyle = '#000'; h.strokeText(t.text, p.x, p.y); h.fillStyle = t.c; h.fillText(t.text, p.x, p.y); }
     h.globalAlpha = 1;
     // ref count bubble
     const r = m.ref; if (r.sayT > 0 && r.say) { const p = toS(r.x, r.y, r.z + 58); h.font = `900 ${Math.round(fs * 1.6)}px "Arial Black", Impact, sans-serif`; h.lineWidth = 5; h.strokeStyle = '#000'; h.strokeText(r.say, p.x, p.y); h.fillStyle = '#fff'; h.fillText(r.say, p.x, p.y); }

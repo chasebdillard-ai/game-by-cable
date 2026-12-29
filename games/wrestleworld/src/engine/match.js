@@ -73,7 +73,8 @@ export class Match {
     if (this.rules.warcage) { const c = R.rings[1]; this.refs.push(Object.assign({}, this.ref, { x: c.cx + c.verts[2].x * 0.0 - (c.verts[2].x - c.cx) * 0.5, y: c.cy - (c.verts[2].y - c.cy) * 0.5, pose: getPose('idle'), ring: 1 })); this.ref2 = this.refs[1]; }
     // stipulation props
     if (this.rules.ladder) { const n = Math.max(2, Math.min(4, this.teams.length + 1)); for (let i = 0; i < n; i++) { const e = R.edges[(i * 2 + 1) % R.edges.length]; const mx = (e.a.x + e.b.x) / 2, my = (e.a.y + e.b.y) / 2; this.addObj('ladder', mx + e.n.x * (R.apronW + 1.6), my + e.n.y * (R.apronW + 1.6)); }
-      this.item = { x: 0, y: 0, z: LADDER_Z + 96, taken: false, kind: cfg.rules.title ? 'belt' : (cfg.rules.item === 'trophy' ? 'trophy' : 'briefcase'), sway: 0 }; }
+      this.item = { x: 0, y: 0, z: LADDER_Z + 108, // hook height: the prize hangs just above a top-step climber's head, so the grab reads as reaching up
+      taken: false, kind: cfg.rules.title ? 'belt' : (cfg.rules.item === 'trophy' ? 'trophy' : 'briefcase'), sway: 0 }; }
     if (this.rules.cage) this.cage = true;
     if (this.rules.cage || this.rules.warcage) this.setupDoor();
     if (this.rules.warcage) this.setupWarCage();

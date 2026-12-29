@@ -201,3 +201,4 @@ canvas.trc{width:90px;height:100px;image-rendering:pixelated;flex:none}
 .tz-ent .btn.mini{padding:3px 6px;font-size:11px;min-width:0;width:auto;margin:0}
 .tz-hub .row .btn,.tz-champ .btn{width:auto;display:inline-block}
 .ch-s.contender .btn{width:auto;display:inline-block;padding:4px 10px;font-size:12px}.ch-s.contender .btn:focus,.ch-s.contender .btn:hover{transform:none}
+@media (max-height:450px){.tz-prize canvas{width:80px;height:35px}.tz-prize{font-size:10px}.tz-champ canvas{width:120px;height:66px}.tz-bar{padding:3px 12px}.tz-bar .btn{padding:5px 10px;font-size:12px}}

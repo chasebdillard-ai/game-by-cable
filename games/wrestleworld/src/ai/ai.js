@@ -73,8 +73,24 @@ export class Brain {
     const r = this.decide(o); const pr = r.pressed; this.lastMove = (pr.weak || pr.med || pr.strong || pr.use || pr.pin || pr.taunt) ? null : (r.wx || r.wy ? { wx: r.wx, wy: r.wy } : null); return r;
   }
   idleMove(o) { const w = this.w, m = this.m; if (!this.goal && this.lastMove && w.state === 'stand') { o.wx = this.lastMove.wx; o.wy = this.lastMove.wy; const op = m.nearestOpp(w); if (op && dist(w.x, w.y, op.x, op.y) < 0.75 && op.state !== 'stand') { o.wx = 0; o.wy = 0; } } if (this.goal) { const g = this.goal; const d = this.toward(o, g.x, g.y, 0.25); if (d < 0.3 || (g.until && m.time > g.until)) this.goal = null; } return o; }
+  /** WarCage: spread the fight over BOTH rings — pair off (one opponent per wrestler), prefer the emptier ring, run to help a
+   *  partner who is down or pinned in the other ring. Walking into the ropes between the rings climbs across (Match.crossOver). */
+  warTarget() { const w = this.w, m = this.m, R = m.ring; const opps = m.oppsOf(w); if (!opps.length) return null;
+    if (this.tgt && opps.includes(this.tgt) && m.time < (this.tgtUntil || 0)) return this.tgt;
+    const act = m.all.filter(x => !x.out && x.state !== 'waiting' && !x.hidden); const inRing = rg => act.filter(x => R.ringAt(x.x, x.y) === rg).length;
+    const mates = m.teams[w.team].filter(x => x !== w && x.brain); let best = null, bs = 1e9;
+    for (const o of opps) { const rg = R.ringAt(o.x, o.y); let sc = dist(w.x, w.y, o.x, o.y) * 0.5;
+      sc += mates.filter(x => x.brain.tgt === o).length * 7;                        // pair off: one opponent each
+      sc -= (act.length / 2 - inRing(rg)) * 2.2;                                        // the emptier ring needs bodies
+      if (mates.some(x => ['down', 'pinned', 'subD'].includes(x.state) && R.ringAt(x.x, x.y) === rg && dist(x.x, x.y, o.x, o.y) < 2.5)) sc -= 6; // help a partner in trouble
+      if (sc < bs) { bs = sc; best = o; } }
+    this.tgt = best; this.tgtUntil = m.time + rnd(4, 8); return best; }
   decide(o) {
-    const w = this.w, m = this.m, R = m.ring; const opp = m.nearestOpp(w); if (!opp) return o;
+    const w = this.w, m = this.m, R = m.ring; const opp = m.rules.warcage && R.multi ? this.warTarget() : m.nearestOpp(w); if (!opp) return o;
+    // WarCage: if my ring is the crowded one, take the fight across the middle ropes into the other ring (my opponent follows)
+    if (m.rules.warcage && R.multi) { if (this.goal && this.goal.war) { if (R.ringAt(w.x, w.y) === this.goal.rg) this.goal = null; else return this.idleMove(o); }
+      if (w.state === 'stand' && opp.state !== 'down' && !w.held && chance(0.3)) { const act = m.all.filter(x => !x.out && x.state !== 'waiting' && !x.hidden); const my = R.ringAt(w.x, w.y); const here = act.filter(x => R.ringAt(x.x, x.y) === my).length;
+        if (here > act.length / 2 + 0.5) { const other = R.rings[1 - R.rings.indexOf(my)]; this.goal = { x: other.cx + rnd(-1.5, 1.5), y: other.cy + rnd(-1.5, 1.5), until: m.time + 6, war: true, rg: other }; this.tgtUntil = m.time + 8; return this.idleMove(o); } } }
     const d = dist(w.x, w.y, opp.x, opp.y); const myArea = w.area, oArea = opp.area; const dr = opp.dmgRatio();
     // tacks in me?
     if ((w.tacks.skin > 6 || w.tacks.soles > 4) && d > 3 && chance(0.35)) { o.pressed.taunt = true; return o; }
