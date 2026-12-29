@@ -35,7 +35,8 @@ export function RingEditor(startId) {
       el('p', { class: 'hint' }, 'Double ring is the layout used by two-ring structures. In Phase 2 matches use the main ring; the second ring is fully drawn and dressed.'));
     if (tab === 'venue') P.push(choice('Venue', VENUE_LIST, () => A.venue || 'arena', v => { applyVenue(A, v); preview(true); refresh(); }, 'venue'),
       el('p', { class: 'hint' }, 'A venue sets the floor, backdrop, crowd size and lighting; everything stays editable afterwards.'),
-      choice('Time of day', [['night', 'Night'], ['dusk', 'Dusk'], ['day', 'Day']], () => A.timeOfDay || 'night', v => { A.timeOfDay = v; preview(true); }, 'tod'),
+      choice('Time of day', [['night', 'Night'], ['dusk', A.venue === 'cruise' ? 'Sunset' : 'Dusk'], ['day', 'Day']], () => A.timeOfDay || 'night', v => { A.timeOfDay = v; preview(true); }, 'tod'),
+      A.venue === 'cruise' ? choice('Ship sway', [[false, 'Off'], [true, 'Gentle roll']], () => !!A.sway, v => { A.sway = v; }, 'sway') : null,
       slider('House lights', 0, 1, () => A.houseLights ?? 0.15, v => { A.houseLights = v; }, 0.05, 'house', v => Math.round(v * 100) + '%'),
       color('Colour wash (blank = none)', () => A.wash || '', v => { A.wash = v; }, 'wash'), choice('Strobe / entrance lights on big moments', [[false, 'Off'], [true, 'On']], () => !!A.strobe, v => { A.strobe = v; }, 'strobe'),
       slider('Smoke / haze / fog', 0, 1, () => A.haze || 0, v => { A.haze = v; }, 0.05, 'haze', v => Math.round(v * 100) + '%'),

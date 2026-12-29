@@ -67,6 +67,7 @@ export class Renderer {
     this.ring2 = A.double && !R.multi ? { R: new RingGeo(R.sides), dx: 14.5, dy: -14.5 } : null;
     if (A.ramp !== false) T.stage(this, b, A, RR[0]);
     b.fillStyle = A.floor || '#2a2630'; this.poly(b, floorP, 0);
+    if (A.venue && A.venue !== 'arena') T.venueFloor(this, b, A, G, floorP);
     if (this.ring2) { const r2 = this.ring2; const P2 = (x, y, z) => P(x + r2.dx, y + r2.dy, z); b.fillStyle = A.floor || '#2a2630'; this.poly(b, r2.R.offset(r2.R.apronW + r2.R.floorW), 0, P2); T.floorMats(this, b, A, r2.R, P2); }
     if (R.multi) { b.fillStyle = A.mats || '#3a3446'; this.poly(b, G.offset(R.apronW + 1.6), 0); for (const rg of RR) T.floorMats(this, b, A, rg, P); } else T.floorMats(this, b, A, R, P);
     // ---- crowd: three frames (idle, bob, cheer) of readable pixel fans
@@ -108,7 +109,7 @@ export class Renderer {
     let act = m.all.filter(w => (w.legal || m.tornado) && !w.out && !w.hidden && w.state !== 'waiting'); if (!act.length) act = m.all.filter(w => !w.hidden); let cx = 0, cy = 0; act.forEach(w => { const p = this.P(w.x, w.y, w.z); cx += p.x; cy += p.y; }); cx /= act.length || 1; cy /= act.length || 1;
     let tx = clamp(cx - OX, -230, 230), ty = clamp(cy - 22 - OY - (m.item && m.all.some(w => w.lad && (w.climbZ || 0) > 20) ? 52 : 0), -210, 140); /* ladder climbs: frame the hanging prize too */ if (this.camLock) { tx = this.camLock.x; ty = this.camLock.y; }
     const k = this.camLock && this.camLock.snap ? 1 : 0.06; this.cam.x = lerp(this.cam.x, tx, k); this.cam.y = lerp(this.cam.y, ty, k);
-    let sx = this.cam.shake > 0 ? (Math.random() - 0.5) * this.cam.shake * 2 : 0, sy = this.cam.shake > 0 ? (Math.random() - 0.5) * this.cam.shake : 0; this.cam.shake = Math.max(0, this.cam.shake - dt * 12);
+    let sx = this.cam.shake > 0 ? (Math.random() - 0.5) * this.cam.shake * 2 : 0, sy = this.cam.shake > 0 ? (Math.random() - 0.5) * this.cam.shake : 0; this.cam.shake = Math.max(0, this.cam.shake - dt * 12); const sw = T.venueSway(this.arena, m.time || 0); if (sw) { sx += sw.x; sy += sw.y; }
     this.ox = Math.round((DW / 2 - OX - this.cam.x + sx) * Z); this.oy = Math.round((this.DHv / 2 - OY - this.cam.y + sy) * Z);
     const ox = this.ox, oy = this.oy;
     g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; g.fillStyle = '#07070c'; g.fillRect(0, 0, this.c.width, this.c.height);

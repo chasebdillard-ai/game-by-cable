@@ -25,7 +25,11 @@ try {
   // ring editor: each rope type renders; save
   await pg.evaluate(async () => { const ui = await import('./modes/ui.js'); const m = await import('./modes/edit/ring-editor.js'); window.__re = m.RingEditor(); ui.show(window.__re, true); });
   for (const rt of ['padded', 'cable', 'twisted']) { await pg.evaluate(rt => { __re.A.ropeType = rt; __re.A.sides = rt === 'cable' ? 6 : 4; __re.A.double = rt === 'twisted'; __re.preview(true); }, rt); await pg.waitForTimeout(250); ok(await pg.evaluate(() => WW.mode === 'ringedit' && WW.r.m.ring.sides === WW.r.arena.sides), 'ring editor preview: ' + rt); }
-  await pg.click('[data-key=save]'); ok(await pg.evaluate(async () => (await import('./data/store.js')).DB.arenas.some(a => a.name === 'My Ring' && a.custom)), 'ring saved');
+  // Build-An-Arena: the baseball stadium and cruise ship venues draw for every time of day (cruise last, with sway on, then saved)
+  for (const [v, tods] of [['baseball', ['day', 'dusk', 'night']], ['cruise', ['night', 'dusk', 'day']]]) for (const tod of tods) {
+    await pg.evaluate(async ([v, tod]) => { const D = await import('./data/data.js'); __re.A.sides = 4; __re.A.double = false; D.applyVenue(__re.A, v); __re.A.timeOfDay = tod; if (v === 'cruise') __re.A.sway = true; __re.preview(true); }, [v, tod]); await pg.waitForTimeout(250);
+    ok(await pg.evaluate(v => WW.r.arena.venue === v && !!WW.r.bg, v), `venue preview: ${v} (${tod})`); }
+  await pg.click('[data-key=save]'); ok(await pg.evaluate(async () => (await import('./data/store.js')).DB.arenas.some(a => a.name === 'My Ring' && a.custom && a.venue === 'cruise' && a.timeOfDay === 'day' && a.sway === true)), 'ring saved (with its venue, time of day and sway)');
   await pg.keyboard.press('Escape'); await pg.waitForTimeout(200); ok(await pg.evaluate(() => WW.mode === 'attract'), 'leaving the ring editor restores the attract match');
   // promotion editor: create + save
   await pg.evaluate(async () => { const ui = await import('./modes/ui.js'); const m = await import('./modes/edit/promo-editor.js'); window.__pe = m.PromoEditor(); ui.show(window.__pe, true); __pe.P.name = 'Test Promo'; __pe.P.short = 'TP'; });

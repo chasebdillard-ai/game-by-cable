@@ -5,6 +5,8 @@
 import { KX, KY, RING_Z, ROPE_Z, POST_Z } from '../engine/ring.js';
 import { shade, cachedImg, seeded } from '../engine/util.js';
 import { ropeStyle } from '../data/data.js';
+import { EXTRA_VENUES } from './venues-extra.js';
+export { venueSway } from './venues-extra.js';
 const OUT = '#0d0a0e';
 const rgba = (hex, a) => { const c = shade(hex, 0).slice(1); return `rgba(${parseInt(c.slice(0, 2), 16)},${parseInt(c.slice(2, 4), 16)},${parseInt(c.slice(4, 6), 16)},${a})`; };
 function pattern(r, w, h, paint) { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); paint(g); const p = r.g.createPattern(c, 'repeat'); try { p.setTransform(new DOMMatrix().scale(1 / r.ZM)); } catch (e) { } return p; }
@@ -216,6 +218,7 @@ export function staticRopes(r, g, A, R, P) { g.save(); g.setTransform(1, 0, 0, 1
 const SKY = { day: ['#5aa8ec', '#bfe4ff'], dusk: ['#2a2058', '#f08a4a'], night: ['#05060f', '#141a34'] };
 /** Backdrop + floor texture for the arena's venue, painted into the static background layer (b) behind everything. */
 export function venueBackdrop(r, b, A, G, LW, LH) { const v = A.venue || 'arena', P = r.P.bind(r); const tod = A.timeOfDay || 'night'; const rng = seeded(777);
+  if (EXTRA_VENUES[v]) return EXTRA_VENUES[v].backdrop(r, b, A, G, LW, LH);
   const open = ['stadium', 'backyard', 'beach', 'outdoor'].includes(v);
   if (open) { const sk = SKY[tod] || SKY.night; const gr = b.createLinearGradient(0, 0, 0, LH * 0.55); gr.addColorStop(0, sk[0]); gr.addColorStop(1, sk[1]); b.fillStyle = gr; b.fillRect(0, 0, LW, LH);
     if (tod === 'night') { b.fillStyle = '#e8ecff'; for (let i = 0; i < 90; i++) b.fillRect(Math.round(rng() * LW), Math.round(rng() * LH * 0.45), 1, 1); b.fillStyle = '#f4f0d8'; b.beginPath(); b.arc(LW * 0.82, 50, 10, 0, 7); b.fill(); }
@@ -244,6 +247,8 @@ export function venueBackdrop(r, b, A, G, LW, LH) { const v = A.venue || 'arena'
     // camera on a dolly + floor tape marks
     const cam = P(-10, 10, 0); b.fillStyle = '#2a2c34'; b.fillRect(cam.x - 8, cam.y - 22, 16, 10); b.fillRect(cam.x - 1, cam.y - 12, 2, 12); b.fillStyle = '#c03030'; b.fillRect(cam.x + 5, cam.y - 21, 2, 2); }
 }
+/** ringside-floor detail for venues that have it (baseball infield, ship's teak) — painted over the floor colour, under the mats */
+export function venueFloor(r, b, A, G, floorP) { const V = EXTRA_VENUES[A.venue]; if (V && V.floor) V.floor(r, b, A, G, floorP); }
 /** Per-frame lighting for the venue: house-light level, colour wash on the ring, strobes on big moments, haze/fog drift. */
 export function venueLight(r, g, A, m, cheer, W, H) { const tod = A.timeOfDay || 'night'; const day = tod === 'day' ? 1 : tod === 'dusk' ? 0.5 : 0; g.setTransform(1, 0, 0, 1, 0, 0);
   const dark = Math.max(0, 0.32 * (1 - Math.max(A.houseLights ?? 0.15, day)) - 0.05); if (dark > 0) { g.fillStyle = `rgba(0,0,8,${dark.toFixed(3)})`; g.fillRect(0, 0, W, H); }

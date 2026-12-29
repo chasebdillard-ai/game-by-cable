@@ -3,7 +3,7 @@
 import assert from 'assert/strict'; import fs from 'fs';
 import { Match, GRIPS, LADDER_SIZES } from '../src/engine/match.js';
 import { RingGeo, MultiRing } from '../src/engine/ring.js';
-import { normWrestler, defaultRules, defaultArena, effectiveRules, RULE_TYPES } from '../src/data/data.js';
+import { normWrestler, defaultRules, defaultArena, effectiveRules, RULE_TYPES, VENUES, applyVenue } from '../src/data/data.js';
 import { applyTitleResult, titleRules, newHolders, holderCount, eligibleTitles } from '../src/data/titles.js';
 import { applyRecords, daysBetween } from '../src/data/records.js';
 import * as SAVE from '../src/data/save.js';
@@ -60,4 +60,8 @@ t('records: W/L/D, recent matches and title history (won / lost)', () => { const
   assert.equal(r.a.w, 1); assert.equal(r.b.l, 1); assert.equal(r.a.titles[0].won, '2026-12-28'); assert.equal(r.b.titles[0].lost, '2026-12-28'); assert.equal(r.a.last[0].opp, 'B');
   applyRecords(r, { date: '2026-12-29', method: 'Time Limit Draw', teams: [['a'], ['b']], winTeam: -1 }); assert.equal(r.a.d, 1); assert.equal(daysBetween('2026-12-28', '2027-01-04'), 7); });
 t('schemas cover the new fields', () => { const b = JSON.parse(fs.readFileSync('schemas/belt.schema.json')); assert.ok(b.properties.teamSize && b.properties.women); const s = JSON.parse(fs.readFileSync('schemas/save.schema.json')); assert.ok(s.properties.data.properties.records); const a = JSON.parse(fs.readFileSync('schemas/arena.schema.json')); assert.ok(a.properties.venue); });
+t('Build-An-Arena venues incl. baseball stadium + cruise ship: presets apply, sway defaults off, schema lists every venue', () => { for (const v of ['baseball', 'cruise']) { assert.ok(VENUES[v]); const a = applyVenue(defaultArena(), v); assert.equal(a.venue, v); assert.equal(a.ramp, false); }
+  assert.equal(defaultArena().sway, false); assert.equal(applyVenue(defaultArena(), 'cruise').sway, false); assert.equal(applyVenue(defaultArena(), 'baseball').timeOfDay, 'night');
+  const a = JSON.parse(fs.readFileSync('schemas/arena.schema.json')); assert.deepEqual([...a.properties.venue.enum].sort(), Object.keys(VENUES).sort()); assert.ok(a.properties.sway);
+  const m = match({ type: 'normal' }, 1, 2, applyVenue(defaultArena(), 'cruise')); assert.equal(m.arena.venue, 'cruise'); });
 console.log(`phase 3: ${n} passed`);

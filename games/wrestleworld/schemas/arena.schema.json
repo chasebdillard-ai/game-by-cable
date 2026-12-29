@@ -249,9 +249,11 @@
     "bar",
     "backyard",
     "beach",
+    "baseball",
+    "cruise",
     "outdoor"
    ],
-   "description": "venue type: floor, backdrop, crowd size/style"
+   "description": "venue type (Build-An-Arena): floor, backdrop, crowd size/style. baseball = ring on the infield (bases, foul poles, outfield wall, stands, scoreboard, light towers); cruise = ring on a cruise ship's open top deck (teak, pool, rail, ocean, funnel)"
   },
   "timeOfDay": {
    "type": "string",
@@ -259,7 +261,8 @@
     "night",
     "day",
     "dusk"
-   ]
+   ],
+   "description": "night | day | dusk (shown as 'Sunset' for the cruise venue)"
   },
   "houseLights": {
    "type": "number",
@@ -278,6 +281,10 @@
    "minimum": 0,
    "maximum": 1,
    "description": "smoke / haze / fog level"
+  },
+  "sway": {
+   "type": "boolean",
+   "description": "cruise venue only: gentle roll of the camera like a ship at sea (default false)"
   }
  }
 }

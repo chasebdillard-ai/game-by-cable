@@ -54,7 +54,7 @@ export function defaultArena() {
     ropeType: 'padded', tapes: ['#f2f2f2', '#f2f2f2', '#f2f2f2'], padColors: null, padStitch: '', postLogo: '', postAccent: '', apronSides: null, apronTextColors: null,
     skirtFolds: true, matWeave: true, matWear: 0.5, matLogoSize: 1, barricadeStyle: 'steel', signs: 0.07, double: false,
     // Phase 3 Build-An-Arena: venue + lighting (saved with the arena in the save file)
-    venue: 'arena', timeOfDay: 'night', houseLights: 0.15, wash: '', strobe: false, haze: 0, crowdRows: 9 };
+    venue: 'arena', timeOfDay: 'night', houseLights: 0.15, wash: '', strobe: false, haze: 0, crowdRows: 9, sway: false /* cruise venue: gentle roll */ };
 }
 // Rope types (ring editor). Labels are generic on purpose — no promotion names in-game.
 export const ROPE_TYPES = [['padded', 'Modern padded'], ['cable', 'Cable'], ['twisted', 'Classic rope']];
@@ -86,6 +86,8 @@ export const VENUES = {
   bar: { name: 'Bar', set: { crowdRows: 2, crowd: 0.6, ramp: false, floor: '#5a3a22', mats: '#3a2a20', barricadeStyle: 'padded', barricade: '#2a1c14', barricadeTop: '#8a5a30', timeOfDay: 'night', houseLights: 0.3, wash: '#ff3c8c', haze: 0.35, crowdColors: ['#3a3a3a', '#5a2a2a', '#2a3a5a', '#7a6a50', '#d0c0a0', '#202020'] } },
   backyard: { name: 'Backyard', set: { crowdRows: 1, crowd: 0.35, ramp: false, floor: '#4a8a34', mats: '#4a8a34', barricadeStyle: 'padded', barricade: '#a07a4a', barricadeTop: '#c89a60', timeOfDay: 'day', houseLights: 1, wash: '', haze: 0, crowdColors: ['#f05050', '#50a0f0', '#f0d040', '#ffffff', '#70c060', '#f090c0'] } },
   beach: { name: 'Beach', set: { crowdRows: 3, crowd: 0.5, ramp: false, floor: '#e6cf98', mats: '#e6cf98', barricadeStyle: 'padded', barricade: '#2a8ac0', barricadeTop: '#f0f0f0', timeOfDay: 'day', houseLights: 1, haze: 0, crowdColors: ['#ff5a5a', '#ffd23c', '#40c0e0', '#ff90c0', '#ffffff', '#60e090'] } },
+  baseball: { name: 'Baseball stadium', set: { crowdRows: 3, crowd: 0.8, ramp: false, floor: '#4f8f3a', mats: '#2a3a5a', barricadeStyle: 'padded', barricade: '#1f3f7a', barricadeTop: '#e8e8e8', timeOfDay: 'night', houseLights: 0.5, wash: '', strobe: false, haze: 0, crowdColors: ['#e04848', '#f0f0f0', '#3a6ad0', '#1f3f7a', '#f0c040', '#40a060', '#202020'] } },
+  cruise: { name: 'Cruise ship (top deck)', set: { crowdRows: 2, crowd: 0.6, ramp: false, floor: '#b07a46', mats: '#1d3f78', barricadeStyle: 'padded', barricade: '#f2f4f6', barricadeTop: '#1d3f78', timeOfDay: 'day', houseLights: 1, wash: '', strobe: false, haze: 0, sway: false, crowdColors: ['#ffffff', '#ff6a6a', '#40c0e0', '#ffd23c', '#ff90c0', '#60d090', '#1d3f78'] } },
   outdoor: { name: 'Outdoor music venue', set: { crowdRows: 7, crowd: 0.8, ramp: true, floor: '#3a6a2c', mats: '#3a3446', barricadeStyle: 'steel', timeOfDay: 'dusk', houseLights: 0.5, wash: '#ff8a3c', haze: 0.2 } },
 };
 export const VENUE_LIST = Object.entries(VENUES).map(([k, v]) => [k, v.name]);
