@@ -24,7 +24,7 @@ export class Play {
     if (tz && this.m.item && this.m.item.kind === 'trophy' && this.r.podium && this.r.podium.kind === 'trophy') this.m.item.trophy = this.r.podium.trophy;
     // champions wear their belt; a title match names the title and who is defending it
     const title = setup.rules && setup.rules.title ? DB.titles.find(t => t.id === setup.rules.title) : null; this.title = title || null; let champTeam = -1;
-    for (const w of this.m.all) { const held = titlesOf(DB.titles, w.d.id)[0]; if (held) w.beltShow = { strap: held.strap, plate: (held.plate && held.plate.color) || '#e7c14a' }; if (title && (title.holders || []).includes(w.d.id)) champTeam = w.team; }
+    for (const w of this.m.all) { const held = titlesOf(DB.titles, w.d.id)[0]; if (held) w.beltShow = { id: held.id, strap: held.strap, plate: (held.plate && held.plate.color) || '#e7c14a', photoSmall: held.photo && !held.photoOff && !held.image ? held.photoSmall : null }; /* worn belt = the photo cut-out when there is one */ if (title && (title.holders || []).includes(w.d.id)) champTeam = w.team; }
     if (!opts.attract) { stopMusic(); crowd(true, 0.3);
       if (show && !title) this.m.events.push({ type: 'banner', text: show.name.toUpperCase(), color: '#ffd23c' });
       if (title) this.m.events.push({ type: 'banner', text: title.name.toUpperCase(), color: '#ffd23c' });

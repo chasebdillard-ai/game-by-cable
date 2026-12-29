@@ -52,7 +52,7 @@ creations (wrestlers, belts, promotions), Build-An-Arena rings, the championship
 ## Phase 4 — Promotion packs (real, owner's call; never WWE)
 - [x] Pack 1/6 TNA (bdba8a4) · [x] Pack 2/6 MLW (`mlw`, 33 wrestlers, 6 titles as aired, Opera Cup) · [x] Pack 3/6 NWA (`nwa`, 50 wrestlers, 10 titles as aired) · [ ] ROH · [ ] GCW · [ ] AEW
 - **OWNER RULE (Chase, 2026-12-29 03:23): no pixel-art belts anywhere.** Every belt comes from a real belt photo cut-out — including the belt worn on a wrestler's waist/shoulder in matches. Belts without a photo keep a clearly marked placeholder until a photo arrives.
-- [ ] Worn belt in matches drawn from the photo cut-out (waist + shoulder), cached per belt/pose so iPhone stays at 60 Hz.
+- [x] Worn belt in matches drawn from the photo cut-out (waist; cached per belt + pixel size) — 2026-12-29. [ ] Over-the-shoulder carry pose with the photo belt.
 - [x] **NWA owner files:** 10 belt photo cut-outs, NWA logo + Powerrr show logo on the Powerrr ring (2026-12-29). [ ] NWA ring photo (preset is still an approximation).
 - [x] **MLW owner files:** 6 belt photo cut-outs, MLW logo + Fusion show logo on the Fusion ring, Opera Cup photo (2026-12-29). [ ] MLW ring photo (preset is still an approximation). [ ] Owner check: World Heavyweight / World Tag replica flags, Opera Cup render flag.
 - [ ] TNA Wrestling, Major League Wrestling, National Wrestling Alliance, Ring of Honor, Game Changer Wrestling (GCW — replaced CZW, Chase 2026-12-29), All Elite Wrestling (AEW — added by Chase 2026-12-28). Pack ids: `tna, mlw, nwa, roh, gcw, aew`.

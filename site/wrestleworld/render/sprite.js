@@ -271,7 +271,10 @@ export function drawWrestler(ctx, look, pose, sx, sy, face, o = {}) {
     else { drawLimbArm(J.ba, true, 0); drawLeg(J.bl, true, 0); drawTorso(0); drawLeg(J.fl, false, 0); drawHead(0); drawLimbArm(J.fa, false, 0); }
   }
   if (o.blood > 0.5 && !o.flash) { const c = part(J.hip, J.sh, 0.8); ctx.fillStyle = '#9e0016'; ctx.globalAlpha = 0.8; ctx.fillRect(c.x + Math.cos(J.tang) * 3.2, c.y - Math.sin(J.tang) * 3.2 - 3, 1.1, 4); ctx.globalAlpha = 1; }
-  if (o.belt && !o.flash) { const c = part(J.hip, J.sh, 0.12); ctx.fillStyle = o.belt.strap || '#111'; quad(ctx, part(J.hip, J.sh, 0.05), part(J.hip, J.sh, 0.2), W.waist + 1.6, W.waist + 1.6); ctx.fillStyle = o.belt.plate || '#e7c14a'; ctx.beginPath(); ctx.arc(c.x + Math.cos(J.tang) * (W.waist / 2), c.y - Math.sin(J.tang) * (W.waist / 2), 2.3, 0, 7); ctx.fill(); }
+  // worn belt: the real belt photo cut-out (owner rule, no pixel belts) — record the waist band geometry (local sprite units) and let
+  // drawCrisp paste the photo after palette snapping; the pixel band below only shows for photo-less placeholders / before the photo loads
+  if (o.belt && !o.flash && o.beltGeo && o.belt.photoSmall && cachedImg(o.belt.photoSmall)) { const G = o.beltGeo; G.ok = true; G.a = part(J.hip, J.sh, 0.04); G.b = part(J.hip, J.sh, 0.21); G.w = W.waist + 1.6; }
+  else if (o.belt && !o.flash) { const c = part(J.hip, J.sh, 0.12); ctx.fillStyle = o.belt.strap || '#111'; quad(ctx, part(J.hip, J.sh, 0.05), part(J.hip, J.sh, 0.2), W.waist + 1.6, W.waist + 1.6); ctx.fillStyle = o.belt.plate || '#e7c14a'; ctx.beginPath(); ctx.arc(c.x + Math.cos(J.tang) * (W.waist / 2), c.y - Math.sin(J.tang) * (W.waist / 2), 2.3, 0, 7); ctx.fill(); }
   ctx.restore();
   return J;
 }
