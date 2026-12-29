@@ -83,9 +83,11 @@ prices and files above are unchanged.
   https://game.cable-tv.workers.dev/wrestleworld/purchase/?paid=1. Created + verified (order total 225 USD, location
   L4EA384DBRWAY) by cable workflow run 52502007628 on 2026-12-29.
 - Location: the same "Game by Cable" location `L4EA384DBRWAY` as Silent Oath. Square payment links can't set a per-link
-  statement descriptor, so **card statements read `SQ *GBC SILENT OATH`** (the location's business name). For
+  statement descriptor or checkout title, so **the checkout page header reads "GbC SILENT OATH" and card statements read
+  `SQ *GBC SILENT OATH`** (the location's business name; the line item itself reads `GAME by Cable | WRESTLEWORLD – One More Run (DLC)`). For
   `SQ *GBC WRESTLEWORLD` a separate location with business name `GbC WRESTLEWORLD` is needed (owner decision; then
-  re-create the link there with `create-link` + confirm=yes and update `checkout_url` in `games/wrestleworld/src/store.json`).
+  re-create the link there with `create-link` + confirm=yes and update `checkout_url` in `games/wrestleworld/src/store.json`;
+  cable workflow mode `create-location` + confirm=yes does the first step). Best done before the first sale.
 - Lives in chasebdillard-ai/cable: `scripts/wrestleworld_square.py` (reuses `silent_oath_square.py` helpers, which are not
   modified), tests `scripts/test_wrestleworld_square.py`, workflow `.github/workflows/wrestleworld-square.yml`
   (modes diagnose / create-link / sync; **sync every 15 min**), config `store/wrestleworld.json`. Same `SQUARE_ACCESS_TOKEN`
