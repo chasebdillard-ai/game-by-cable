@@ -1,5 +1,6 @@
 // WrestleWorld 2027 — a GAME by Cable original. Entry point: boot, main loop, routing between menus and matches.
-import { loadAll, DB, settings } from './data/store.js';
+import { loadAll, DB, settings, setTitleState } from './data/store.js';
+import { applyTitleResult, localDate } from './data/titles.js';
 import { Renderer, fitCanvas } from './render/render.js';
 import { Play } from './modes/play.js';
 import * as ui from './modes/ui.js';
@@ -43,13 +44,18 @@ const game = {
     const humans = setup.ctrl.flat().some(c => c !== 'cpu'); const st = this.settings; showTouch(humans && (st.touch === 'on' || (st.touch === 'auto' && isTouch())));
     if (!humans) ui.toast('CPU vs CPU — press Start / Esc / tap for speed & pause', 2600);
   },
+  // title match bookkeeping: champions retain or a new reign starts (lineage kept in localStorage)
+  recordTitle(m) { const t = this.play.title; this.play.titleOutcome = null; if (!t || !m.result) return; const r = m.result; const ids = ti => m.teams[ti].map(w => w.d.id);
+    const winners = r.winTeam >= 0 ? ids(r.winTeam) : [], losers = r.winTeam >= 0 ? m.teams.flatMap((tm, ti) => ti === r.winTeam ? [] : ids(ti)) : m.all.map(w => w.d.id);
+    const names = Object.fromEntries(m.all.map(w => [w.d.id, w.name])); const out = applyTitleResult(t, { winners, losers, method: r.method, names, draw: r.winTeam < 0, date: localDate() });
+    setTitleState(t.id, out.title.holders, out.title.history); this.play.titleOutcome = Object.assign({ belt: DB.titles.find(x => x.id === t.id) || t }, out); },
   pause() { if (this.mode !== 'match') return; this.mode = 'paused'; showTouch(false); ui.show(menus.Pause(this.play)); },
   resume() { ui.root().innerHTML = ''; this.mode = 'match'; const humans = this.play.humanCount(); const st = this.settings; showTouch(humans && (st.touch === 'on' || (st.touch === 'auto' && isTouch()))); input.clearPressed(); },
-  onMatchEnd(m) { this.mode = 'results'; showTouch(false); crowd(false); playTheme('Final Bell'); ui.show(menus.Results(this.play)); },
+  onMatchEnd(m) { this.recordTitle(m); this.mode = 'results'; showTouch(false); crowd(false); playTheme('Final Bell'); ui.show(menus.Results(this.play)); },
   quit() { showTouch(false); crowd(false); this.attract(); ui.show(menus.ModeSelect); playTheme('Arcade Hero'); },
 };
 // Esc / tap on the canvas pauses a CPU-only match
-document.addEventListener('keydown', e => { if (e.code === 'Escape' && game.mode === 'match' && game.play.humanCount() === 0) game.pause(); });
-document.addEventListener('pointerdown', e => { if (game.mode === 'match' && game.play.humanCount() === 0 && !e.target.closest('#touch')) game.pause(); });
+document.addEventListener('keydown', e => { if (game.mode === 'match' && game.play.inEntrance()) { game.play.skipEntrance = true; return; } if (e.code === 'Escape' && game.mode === 'match' && game.play.humanCount() === 0) game.pause(); });
+document.addEventListener('pointerdown', e => { if (game.mode === 'match' && game.play.inEntrance()) { game.play.skipEntrance = true; return; } if (game.mode === 'match' && game.play.humanCount() === 0 && !e.target.closest('#touch')) game.pause(); });
 game.boot();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('./sw.js').catch(() => {});
