@@ -43,7 +43,7 @@ npm run dev | npm run build | npm test | npm run test:engine | node tests/human.
 | CPU vs CPU setup | `openExhibition('watch')` in `src/modes/menus.js` (same screen as Exhibition, all slots CPU; `quickWatch` = RANDOM MATCH) |
 | menus | `src/modes/menus.js` (+ `ui.js` for focus navigation) |
 | controls | `src/input/input.js` (`DEFAULT_KB`, `DEFAULT_PAD`), touch in `input/touch.js` |
-| sound/music | `src/audio/audio.js` |
+| sound/music | `src/audio/audio.js` (+ recorded sample bank `src/audio/sfx/*.mp3`, credits `ASSETS.md` / `src/audio/sfx/CREDITS.txt`, cutter `tools/sfx-bank.py`) |
 | save file (slots, versions, export/import, merge) | `src/data/save.js` (+ `schemas/save.schema.json`) |
 | W/L records, reign days | `src/data/records.js` |
 | Champions / Roster & Records screens | `src/modes/universe.js` |
@@ -78,6 +78,8 @@ npm run dev | npm run build | npm test | npm run test:engine | node tests/human.
 - **Venues:** `VENUES` / `applyVenue` in `data.js`; painting in `arena-tex.js` (`venueBackdrop`, `venueLight`).
 - **Balance:** `npm run balance [N] [caseJSON]` prints finish rate + average length per stipulation; `node tools/trace.mjs '{"rules":{"type":"ladder"}}'` prints wrestler states over time. Run both after touching AI or damage.
 - **Sounds:** use `Match.thud(w, impact)` for bodies hitting a surface; rope sounds are `rope_<ropeType>`; every SFX gets ±6% pitch variation in `audio.js`.
+- **Real sound (owner 2026-12-29: "more realistic sound effects"):** `audio.js` plays short CC0 recordings (`src/audio/sfx/`, ~470 KB, mono MP3 — every browser decodes MP3) layered over the original synthesis: wrestling-ring bumps picked/pitched by impact × weight (`canvas`), punches/kicks/chops, ref count = hand slap + boards, ring bell (`bells` = three rings), steel chair / post / cage / barricade / table, entrance `pyro` + `sparks`, crowd `pop`/`cheer`/`boo`/`ooh`/`nearfall` and three crowd beds (murmur / reacting / hot) cross-faded by `m.heat` with swells after pops (`crowd()`). Every name still has its synthesized fallback (no fetch / no decode / old TV browser = synth). **Only CC0 or CC-BY sounds, credited in ASSETS.md + `sfx/CREDITS.txt`; never TV/promotion audio.** Near-fall/kick-out crowd sizing lives in `Play.events`/`Play.kickPop` (count 2 → `nearfall`, kick-out after 2 → big pop) so the engine stays untouched.
+- **iPhone audio:** the AudioContext starts/resumes on the first real tap (`touchend`/`click`/`keydown`/`pointerup` listeners in `audio.js`, a silent buffer in the same gesture) and again after calls/app switches (`visibilitychange`/`pageshow`); `navigator.audioSession.type = 'playback'` (iOS 17+) so the silent switch doesn't mute the game. Mix chain: high-pass (105 Hz on phones / 28 Hz desktop) → low-mid thump + presence lift on phones → compressor → limiter. `node tests/audio-browser.mjs` checks the gesture rule (iPhone emulation), that all recordings decode, every sound name, and a match.
 
 ## 2026-12-29 notes for collaborators
 - **Every screen must be escapable on a phone.** A screen object with `onBack` (or pushed with `show(x, true)`) gets the ◀ BACK button automatically; set `noBack: true` only for the title. Don't hide `.backbtn`/`#mpause`; keep `.hdr` titles clear of it (`body.has-back .hdr` adds left padding). `npm run test:back` checks iPhone portrait + landscape.
