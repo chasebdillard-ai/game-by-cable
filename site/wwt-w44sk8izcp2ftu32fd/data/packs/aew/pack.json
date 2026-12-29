@@ -8164,8 +8164,8 @@
      "c2": "#3a8ad8"
     },
     "tattoo": {
-     "style": "none",
-     "c1": "#203050"
+     "style": "forearm",
+     "c1": "#1e1e26"
     },
     "auto": "hand-matched to the official roster photo"
    },
@@ -8872,8 +8872,8 @@
      "c2": "#2a6ad8"
     },
     "tattoo": {
-     "style": "none",
-     "c1": "#203050"
+     "style": "forearm",
+     "c1": "#2a2a34"
     },
     "auto": "hand-matched to the official roster photo",
     "robe": {
@@ -9432,8 +9432,8 @@
      "c2": ""
     },
     "tattoo": {
-     "style": "none",
-     "c1": "#203050"
+     "style": "tribal",
+     "c1": "#4a2a2a"
     },
     "auto": "hand-matched to the official roster photo",
     "robe": {
