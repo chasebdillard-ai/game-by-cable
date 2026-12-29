@@ -88,7 +88,7 @@
      "properties": {
       "style": {
        "type": "string",
-       "description": "one of: bald, buzz, short, crew, spiky, mohawk, faux, slick, curly, afro, mullet, shoulder, long, ponytail, bun, topknot, dreads, braids, sidecut, bob, pigtails, wild, twists, quiff, halfshave, locs"
+       "description": "one of: bald, buzz, short, crew, spiky, mohawk, faux, slick, curly, afro, mullet, shoulder, long, ponytail, bun, topknot, dreads, braids, sidecut, bob, pigtails, wild, twists, quiff, halfshave, locs, swept (medium-length, swept back with volume, ends at the collar), medium (collar length, ears showing)"
       },
       "c1": {
        "type": "string",
