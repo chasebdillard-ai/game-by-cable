@@ -18,8 +18,17 @@
 `Brain.think()` returns the same input object a human produces (`{wx, wy, pressed, held}`), so CPU and players share every code path. Decisions are shaped by the wrestler's 10 logic sliders and the match difficulty (`DIFF` in match.js: lock-up timing accuracy, reaction, mash rate, kick-out).
 
 ## Rendering (`render/`)
+- **Resolution (Phase 2):** `main.js fit()` measures the 16:9 view box in device pixels and calls `fitCanvas()`: the canvas gets `devicePixels / n` pixels (n = whole number, ~640 px wide), and its CSS size is set so the browser scales by exactly n with `image-rendering: pixelated`. No fractional scaling → no blur on desktop or iPhone retina. World drawing is authored in design units (416×234) and scaled by `renderer.ZM`. The HUD canvas covers the same box at full device resolution.
+- `crisp.js` — every wrestler/ref is rendered into a small buffer at its real pixel size, alpha is hard-thresholded, each pixel snapped to that wrestler's own palette, and a 1-px outline added; then blitted at integer coordinates.
+- `arena-tex.js` — canvas weave pattern, scuffs/wear, fabric skirts (pleats, seam, stitching, printed logos), padded floor mats, steel post sprite, stitched turnbuckle covers + metal hardware, ropes drawn as pixel spans per rope type (padded / cable / twisted) with sag, tape and wobble, pixel fans (idle/bob/cheer frames, signs, varied sizes/hair), steel or padded barricades, stage with truss lights, optional second ring.
+- `belt.js` — procedural belts (plate silhouettes incl. custom polygon, engraving layers, side plates, strap textures, gems, or a picture drop-in).
 - `sprite.js` — procedural layered pixel wrestlers: a 2D skeleton (hip, torso, head, 2-segment arms/legs) posed by named poses, drawn twice (outline pass + fill pass) with part styles/colours from `look`. Everything in the editor maps to a field here.
 - `render.js` — static layers are pre-rendered once per match (crowd ×2 bob frames, floor, ring platform/apron/mat, front barricade, lighting); per frame it draws depth-bucketed entities (back floor → ring platform → back apron → back ropes → in-ring → front ropes → front apron → front floor), the cage, particles, and a crisp high-DPI HUD canvas (names, optional bars, popups, ref counts, banners).
+
+## Modes added in Phase 2
+- `modes/entrance.js` — runs before a match while the engine is paused: stage pose with lighting tint + pyro/smoke, ramp walk (walk/strut/run/slow), apron, through the ropes, corner pose; champions raise the belt; tag teams enter together; any button/tap skips. Toggle: Options → Entrances and per match in Exhibition.
+- `modes/edit/*` — DOM editors over the game. The ring editor uses the live `Renderer` as its preview (a paused `Match` with `camLock`), so the preview is exactly the in-match look.
+- Title matches: Exhibition → Championship sets `rules.title`; `Play.start` marks champions (belt on the waist), `main.recordTitle` applies `titles.applyTitleResult` (no change on DQ/count-out) and stores holders + lineage in `ww27.titleState`.
 
 ## Data (`data/`)
 - `moves.js` — 170 moves: templates (`STRIKE`, `G` grapples, `GS` ground strikes, `SUB` holds, `DIVES`, `TAUNTS`) + the library table + `SLOTS` (35 moveset slots).

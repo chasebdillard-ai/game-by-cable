@@ -188,19 +188,19 @@ export function ropeSpan(g, a, b, sag, th, col, tape, st) {
   if (tapes) { g.fillStyle = tape; g.fill(tp); g.fillStyle = shade(tape, 0.35); g.fill(tpHi); }
 }
 /** turnbuckle hardware (eyebolt + connector) from post pixel `p` toward pad pixel `q` */
-export function hardware(g, p, q, Z) { const dx = q.x - p.x, dy = q.y - p.y, n = Math.max(1, Math.round(Math.hypot(dx, dy)));
+export function hardware(g, p, q, Z, hidden) { const dx = q.x - p.x, dy = q.y - p.y, n = Math.max(1, Math.round(Math.hypot(dx, dy)));
   for (let s = 0; s <= n; s++) { const x = Math.round(p.x + dx * s / n), y = Math.round(p.y + dy * s / n); g.fillStyle = OUT; g.fillRect(x - 1, y - 1, 3, 3); }
-  for (let s = 0; s <= n; s++) { const x = Math.round(p.x + dx * s / n), y = Math.round(p.y + dy * s / n); g.fillStyle = s % 3 === 0 ? '#eef2f6' : '#9aa2ac'; g.fillRect(x, y, 1, 1); }
+  for (let s = 0; s <= n; s++) { const x = Math.round(p.x + dx * s / n), y = Math.round(p.y + dy * s / n); g.fillStyle = hidden ? '#26282e' : s % 3 === 0 ? '#eef2f6' : '#9aa2ac'; g.fillRect(x, y, 1, 1); } if (hidden) return;
   const r = Math.max(1, Math.round(Z * 0.9)); g.fillStyle = '#5c636c'; g.fillRect(Math.round(p.x) - r, Math.round(p.y) - r, r * 2 + 1, r * 2 + 1); g.fillStyle = '#d8dde3'; g.fillRect(Math.round(p.x) - r, Math.round(p.y) - r, r, 1);
 }
 /** draw posts, hardware, pads and ropes of one ring into g (pixel space). which: 'back' | 'front' | 'all'. X(x,y,z) -> canvas pixel. */
 export function ringRopes(r, g, A, R, X, which, ropeFx) {
   const st = ropeStyle(A.ropeType), Z = r.ZM; const ropes = A.ropes || ['#d01c28', '#f4f4f4', '#1f48c8']; const tapes = A.tapes || [A.tape || '#f2f2f2', A.tape || '#f2f2f2', A.tape || '#f2f2f2']; const pads = A.pads || ropes;
-  const th = Math.max(2, Math.round(st.th * Z)); const n = R.verts.length; const inset = st.pad === 'big' ? 0.93 : 0.955;
+  const th = Math.max(2, Math.round(st.th * Z)); const n = R.verts.length; const inset = st.pad === 'big' ? 0.962 : 0.955;
   const post = r.postSprite;
   const drawPost = (i, back) => { const v = R.verts[i]; const t = X(v.x, v.y, RING_Z + POST_Z); const ph = back ? Math.round((POST_Z + 1) * Z) : post.post.h; g.drawImage(post, 0, 0, post.post.w, ph, Math.round(t.x - post.post.w / 2), Math.round(t.y) - 1, post.post.w, ph);
     ROPE_Z.forEach((rz, k) => { const pi = 2 - k; const q = X(v.x * inset, v.y * inset, RING_Z + rz); const pc = (A.padColors && A.padColors[i] && A.padColors[i][pi]) || pads[pi] || '#c00';
-      if (st.connectors) hardware(g, X(v.x, v.y, RING_Z + rz), q, Z);
+      hardware(g, X(v.x, v.y, RING_Z + rz), q, Z, !st.connectors);
       const sp = padSprite(r, st.pad, pc, A.padStitch, pi === 0 ? ((A.padLogos && A.padLogos[i]) || A.padLogo) : null); g.drawImage(sp, Math.round(q.x - sp.width / 2), Math.round(q.y - sp.height / 2)); }); };
   const drawEdge = e => { let wob = 0; const fx = ropeFx && ropeFx[e.i]; if (fx) { fx.t += 1 / 60; wob = Math.sin(fx.t * 40) * Math.max(0, 1 - fx.t * 2.5) * 2.2 * st.wobble; if (fx.t > 0.5) delete ropeFx[e.i]; }
     ROPE_Z.forEach((rz, k) => { const ri = 2 - k; const a = X(e.a.x * inset, e.a.y * inset, RING_Z + rz), b = X(e.b.x * inset, e.b.y * inset, RING_Z + rz);

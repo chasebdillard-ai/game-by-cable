@@ -3,7 +3,7 @@
 A browser pro-wrestling game in the spirit of the classic Japanese 2D wrestling sims: fixed isometric 3/4 camera, pixel-art wrestlers, timing-based grapples, deep edit mode. **100% original code and art** — no third-party game assets, fonts, sprites or logos.
 
 - **Play (live):** https://game.cable-tv.workers.dev/wrestleworld/
-- **Status:** Phase 1 (playable singles + tag/multi-man engine). See `progress.md` and `TODO.md`.
+- **Status:** Phase 2 (edit mode: wrestlers, belts/titles, rings, promotions; entrances; crisp pixel rendering and detailed rings). See `progress.md` and `TODO.md`.
 - **Tech:** plain ES modules + Canvas 2D + WebAudio + Gamepad API. No framework, no bundler, no runtime dependencies. Works offline once loaded (service worker).
 
 ## Run it
@@ -12,7 +12,7 @@ A browser pro-wrestling game in the spirit of the classic Japanese 2D wrestling 
 cd games/wrestleworld
 npm run dev        # http://localhost:8080  (zero-dependency static server, serves src/ directly)
 npm run build      # copies src/ -> ../../site/wrestleworld/ and generates the offline service worker
-npm test           # headless engine sims (CPU vs CPU across rule sets) + browser smoke test (Playwright, optional)
+npm test           # engine sims + editor/title/rope tests + browser smoke + editor browser test (Playwright, optional)
 npm run packs      # regenerate the original fictional promotion packs from tools/build-default-packs.mjs
 ```
 

@@ -22,7 +22,7 @@ export function RingEditor(startId) {
   function setView(v, keep) { view = v; const g = G(); if (!g || !m) return; const R = m.ring; const P = (x, y, z) => g.r.P(x, y, z); const sh = innerWidth > innerHeight ? -Math.min(150, 0.24 * 416) : 0; let c = { x: sh, y: -10 };
     if (v === 'corner') { const i = R.verts.reduce((bi, p, k) => (p.x - p.y) > (R.verts[bi].x - R.verts[bi].y) ? k : bi, 0); const q = P(R.verts[i].x, R.verts[i].y, 30); c = { x: q.x - 480 + sh * 0.7, y: q.y - 300 }; }
     if (v === 'apron') { const q = P(R.verts[2 % R.verts.length].x, R.verts[2 % R.verts.length].y, 0); c = { x: q.x - 480 + sh * 0.7, y: q.y - 300 - 10 }; }
-    if (v === 'crowd') c = { x: -150 + sh * 0.5, y: -150 }; if (v === 'ring2') c = { x: A.double ? 230 : 0, y: 0 };
+    if (v === 'crowd') c = { x: -150 + sh * 0.5, y: -150 }; if (v === 'ring2') c = { x: A.double ? 290 : 0, y: 0 };
     g.r.camLock = { x: c.x, y: c.y, snap: true }; }
   function anim() { raf = requestAnimationFrame(anim); if (!document.querySelector('.ringed')) { cancelAnimationFrame(raf); return; } if (m) { const t = performance.now() / 1000; m.time = t; for (const w of m.all) { w.pose = breathe(getPose('stance'), t + w.team); w.face = w.team ? -1 : 1; } } }
   const C = (label, key, k) => color(label, () => A[key], v => { A[key] = v; rebuild(); }, k || key);
