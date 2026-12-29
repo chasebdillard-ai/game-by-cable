@@ -28,7 +28,7 @@ try {
   await pg.click('.picker .card.locked >> nth=0', { force: true }); await pg.waitForTimeout(200);
   ok(await pg.evaluate(b4 => !!document.querySelector('.picker') && JSON.stringify(WW && null) !== 'x' && b4 === b4, before) && await pg.evaluate(async b4 => JSON.stringify((await import('./modes/menus.js')).__exh().teams) === b4, before), 'tapping a locked legend does not pick them (slot unchanged, picker stays open)');
   await pg.evaluate(() => { window.__opened = []; window.open = (u) => { window.__opened.push(u); return {}; }; }); await pg.click('.picker [data-key="dlc-buy"]'); await pg.waitForTimeout(150);
-  ok(await pg.evaluate(() => window.__opened[0] === 'https://square.link/u/fiTqzYpH'), 'store live: the DLC button opens the Square payment link (' + await pg.evaluate(() => window.__opened[0]) + ')');
+  ok(await pg.evaluate(() => window.__opened[0] === 'https://square.link/u/qEgTH8s5'), 'store live: the DLC button opens the Square payment link (' + await pg.evaluate(() => window.__opened[0]) + ')');
   await pg.evaluate(async () => { const { DLC } = await import('./data/store.js'); DLC.setStoreConfig(Object.assign({}, DLC.storeConfig(), { mode: 'auto' })); }); await pg.click('.picker .tab:has-text("ALL")'); await pg.click('.picker .tab:has-text("LEGENDS")'); await pg.waitForTimeout(200);
   ok(await pg.evaluate(() => { const bt = document.querySelector('.picker [data-key="dlc-buy"]'); return Date.now() >= Date.parse('2027-01-04T22:00:00Z') ? !bt.disabled : bt.disabled && /Jan 4/.test(bt.textContent); }), 'store auto: before launch the button shows "Mon Jan 4, 5 PM ET" and is not clickable');
   await pg.evaluate(() => { const p = document.querySelector('.picker'); p && p.remove(); });

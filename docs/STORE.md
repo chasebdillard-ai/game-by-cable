@@ -78,19 +78,22 @@ Owner, 5:27 AM ET: "Let's make the game free, but the One More Run DLC pack will
 prices and files above are unchanged.
 
 ## Square
-- Payment link `NJA3FKAU7IN5PTHJ` **https://square.link/u/fiTqzYpH** — line item `GAME by Cable | WRESTLEWORLD – One More Run (DLC)`,
+- Payment link `LX6DTLB2UASMS3ZM` **https://square.link/u/qEgTH8s5** — line item `GAME by Cable | WRESTLEWORLD – One More Run (DLC)`,
   $2.25, reference `GBC-WW-OMR`, payment note `GbC WRESTLEWORLD OMR`; redirect after paying:
   https://game.cable-tv.workers.dev/wrestleworld/purchase/?paid=1. Created + verified (order total 225 USD, location
-  L4EA384DBRWAY) by cable workflow run 52502007628 on 2026-12-29.
-- Location: the same "Game by Cable" location `L4EA384DBRWAY` as Silent Oath. Square payment links can't set a per-link
-  statement descriptor or checkout title, so **the checkout page header reads "GbC SILENT OATH" and card statements read
-  `SQ *GBC SILENT OATH`** (the location's business name; the line item itself reads `GAME by Cable | WRESTLEWORLD – One More Run (DLC)`). For
-  `SQ *GBC WRESTLEWORLD` a separate location with business name `GbC WRESTLEWORLD` is needed (owner decision; then
-  re-create the link there with `create-link` + confirm=yes and update `checkout_url` in `games/wrestleworld/src/store.json`;
-  cable workflow mode `create-location` + confirm=yes does the first step). Best done before the first sale.
+  L54J763CR93ER) by cable workflow run 52505763149 on 2026-12-29.
+- Location: its own Square location `L54J763CR93ER` "Game by Cable - WrestleWorld '27", business name **`GbC WrestleWorld '27`**
+  (Chase approved the name 2026-12-29 5:54 AM ET; created by cable workflow mode `create-location`, run 52505659980). The checkout
+  page header reads "GbC WrestleWorld '27"; card statements use that business name (Square adds `SQ *` and may uppercase or
+  shorten it; the Locations API has no separate statement-descriptor field, so nothing else can be set).
+- The first link `NJA3FKAU7IN5PTHJ` (https://square.link/u/fiTqzYpH, on the shared Silent Oath location `L4EA384DBRWAY`, header
+  "GbC SILENT OATH") was replaced and **deleted** (cable mode `delete-old-links`, run 52505895174; Square cancelled its order
+  template, the link now 404s). It never took a payment; sync still reads `L4EA384DBRWAY` for WrestleWorld payments anyway
+  (cable `store/wrestleworld.json` `old_links`). Silent Oath's location and links are untouched (`delete-old-links` refuses any
+  id in `store/silent-oath.json`).
 - Lives in chasebdillard-ai/cable: `scripts/wrestleworld_square.py` (reuses `silent_oath_square.py` helpers, which are not
   modified), tests `scripts/test_wrestleworld_square.py`, workflow `.github/workflows/wrestleworld-square.yml`
-  (modes diagnose / create-link / sync; **sync every 15 min**), config `store/wrestleworld.json`. Same `SQUARE_ACCESS_TOKEN`
+  (modes diagnose / create-link / create-location / delete-old-links / sync; **sync every 15 min**), config `store/wrestleworld.json`. Same `SQUARE_ACCESS_TOKEN`
   secret; no extra secret needed.
 - **Paid-only**: a payment counts only when COMPLETED + card CAPTURED + not fully refunded + $2.25 USD + matched by note,
   order reference or line-item name. A full refund drops the buyer's entry and code hash on the next sync.
