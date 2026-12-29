@@ -1,0 +1,101 @@
+// All sound is generated live with WebAudio: SFX, crowd and chiptune entrance themes. No audio files.
+import { seeded, hashStr } from '../engine/util.js';
+let ctx = null, master, sfxBus, musBus, crowdBus, noiseBuf, crowdSrc, crowdFilt, crowdGain;
+export const settings = { sfx: 0.8, music: 0.55, crowd: 0.6, muted: false };
+export function initAudio() {
+  if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
+  const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+  ctx = new AC(); master = ctx.createGain(); master.connect(ctx.destination);
+  sfxBus = ctx.createGain(); musBus = ctx.createGain(); crowdBus = ctx.createGain();
+  const comp = ctx.createDynamicsCompressor(); sfxBus.connect(comp); musBus.connect(comp); crowdBus.connect(comp); comp.connect(master);
+  noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  applyVolumes();
+}
+export function applyVolumes() { if (!ctx) return; master.gain.value = settings.muted ? 0 : 1; sfxBus.gain.value = settings.sfx; musBus.gain.value = settings.music * 0.5; crowdBus.gain.value = settings.crowd; }
+const now = () => ctx.currentTime;
+function noise(t, dur, f, q = 1, type = 'bandpass', vol = 1, bus = sfxBus, f2) {
+  const s = ctx.createBufferSource(); s.buffer = noiseBuf; s.loop = true; const fl = ctx.createBiquadFilter(); fl.type = type; fl.frequency.setValueAtTime(f, t); if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t + dur); fl.Q.value = q;
+  const g = ctx.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  s.connect(fl); fl.connect(g); g.connect(bus); s.start(t, Math.random()); s.stop(t + dur + 0.05);
+}
+function tone(t, dur, f, type = 'sine', vol = 0.5, f2, bus = sfxBus, attack = 0.002) {
+  const o = ctx.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+  const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + attack); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(g); g.connect(bus); o.start(t); o.stop(t + dur + 0.05);
+}
+export function sfx(name, v = 1) {
+  if (!ctx || settings.muted) return; const t = now();
+  switch (name) {
+    case 'hit': noise(t, 0.09, 1800, 1.2, 'bandpass', 0.9 * v); tone(t, 0.12, 140, 'sine', 0.7 * v, 60); break;
+    case 'chop': noise(t, 0.07, 3500, 2, 'highpass', 1.1 * v); tone(t, 0.05, 900, 'triangle', 0.25 * v, 500); break;
+    case 'kick': noise(t, 0.1, 1100, 1, 'bandpass', 0.9 * v); tone(t, 0.16, 110, 'sine', 0.9 * v, 45); break;
+    case 'slam': tone(t, 0.45, 90, 'sine', 1.0 * v, 35); noise(t, 0.35, 600, 0.7, 'lowpass', 1.0 * v, sfxBus, 120); noise(t + 0.02, 0.25, 2400, 3, 'bandpass', 0.3 * v); break; // ring boards rattle
+    case 'bigslam': tone(t, 0.7, 80, 'sine', 1.2 * v, 28); noise(t, 0.6, 900, 0.6, 'lowpass', 1.2 * v, sfxBus, 90); noise(t + 0.03, 0.4, 2600, 4, 'bandpass', 0.4 * v); break;
+    case 'whoosh': noise(t, 0.25, 600, 1, 'bandpass', 0.3 * v, sfxBus, 2400); break;
+    case 'step': noise(t, 0.04, 400, 1, 'lowpass', 0.15 * v); break;
+    case 'rope': tone(t, 0.25, 70, 'triangle', 0.5 * v, 50); noise(t, 0.2, 300, 2, 'bandpass', 0.3 * v); break;
+    case 'bell': for (const [f, a] of [[880, 0.5], [1325, 0.3], [2120, 0.2], [2960, 0.12]]) tone(t, 1.8, f, 'sine', a * v, null, sfxBus, 0.001); break;
+    case 'bells': for (let i = 0; i < 3; i++) for (const [f, a] of [[880, 0.4], [1325, 0.25], [2120, 0.15]]) tone(t + i * 0.28, 1.2, f, 'sine', a * v, null, sfxBus, 0.001); break;
+    case 'count': noise(t, 0.08, 900, 1, 'lowpass', 1.0 * v); tone(t, 0.1, 160, 'sine', 0.7 * v, 80); break;
+    case 'kickout': noise(t, 0.18, 1200, 0.8, 'bandpass', 0.6 * v); break;
+    case 'chair': for (const f of [420, 663, 1011, 1520, 2400]) tone(t, 0.6, f, 'square', 0.07 * v, f * 0.98); noise(t, 0.12, 3000, 1, 'highpass', 0.7 * v); break;
+    case 'glass': for (let i = 0; i < 14; i++) tone(t + Math.random() * 0.25, 0.12 + Math.random() * 0.2, 2500 + Math.random() * 5000, 'sine', 0.12 * v); noise(t, 0.4, 5000, 0.7, 'highpass', 0.9 * v, sfxBus, 9000); break;
+    case 'table': tone(t, 0.6, 70, 'sine', 1.1 * v, 30); for (let i = 0; i < 6; i++) noise(t + i * 0.03, 0.15, 500 + i * 300, 3, 'bandpass', 0.7 * v); noise(t, 0.5, 900, 0.5, 'lowpass', 1.0 * v); break;
+    case 'ladder': for (const f of [180, 271, 440, 701]) tone(t, 0.5, f, 'square', 0.08 * v, f * 0.97); noise(t, 0.15, 1500, 1, 'bandpass', 0.6 * v); break;
+    case 'cage': for (let i = 0; i < 8; i++) tone(t + i * 0.02, 0.4, 600 + Math.random() * 2400, 'square', 0.04 * v); noise(t, 0.4, 2000, 1, 'bandpass', 0.6 * v); break;
+    case 'tacks': for (let i = 0; i < 30; i++) tone(t + Math.random() * 0.4, 0.05, 3000 + Math.random() * 4000, 'square', 0.05 * v); break;
+    case 'wire': noise(t, 0.3, 2500, 4, 'bandpass', 0.6 * v); tone(t, 0.3, 300, 'sawtooth', 0.15 * v, 200); break;
+    case 'menu': tone(t, 0.06, 880, 'square', 0.12 * v, 1320, sfxBus); break;
+    case 'select': tone(t, 0.08, 660, 'square', 0.14 * v); tone(t + 0.07, 0.12, 990, 'square', 0.14 * v); break;
+    case 'back': tone(t, 0.1, 500, 'square', 0.12 * v, 300); break;
+    case 'special': for (let i = 0; i < 5; i++) tone(t + i * 0.05, 0.12, 520 * Math.pow(1.26, i), 'square', 0.12 * v); break;
+    case 'pop': noise(t, 1.6, 900, 0.4, 'bandpass', 1.1 * v, crowdBus, 1400); break; // crowd pop
+    case 'ooh': noise(t, 1.0, 500, 6, 'bandpass', 0.9 * v, crowdBus, 300); break;
+    case 'boo': noise(t, 1.3, 260, 5, 'bandpass', 0.9 * v, crowdBus, 200); break;
+    case 'cheer': noise(t, 2.6, 1200, 0.3, 'bandpass', 1.3 * v, crowdBus, 900); for (let i = 0; i < 10; i++) noise(t + Math.random() * 1.5, 0.3, 2500 + Math.random() * 2000, 8, 'bandpass', 0.3 * v, crowdBus); break;
+  }
+}
+export function crowd(on, heat = 0.3) {
+  if (!ctx) return;
+  if (on && !crowdSrc) { crowdSrc = ctx.createBufferSource(); crowdSrc.buffer = noiseBuf; crowdSrc.loop = true; crowdFilt = ctx.createBiquadFilter(); crowdFilt.type = 'bandpass'; crowdFilt.frequency.value = 700; crowdFilt.Q.value = 0.5; crowdGain = ctx.createGain(); crowdGain.gain.value = 0.05; crowdSrc.connect(crowdFilt); crowdFilt.connect(crowdGain); crowdGain.connect(crowdBus); crowdSrc.start(); }
+  if (!on && crowdSrc) { try { crowdSrc.stop(); } catch (e) {} crowdSrc = null; return; }
+  if (crowdGain) { crowdGain.gain.setTargetAtTime(0.04 + heat * 0.22, now(), 0.4); crowdFilt.frequency.setTargetAtTime(600 + heat * 700, now(), 0.4); }
+}
+// ---------- chiptune ----------
+export const THEMES = ['Neon Rush', 'Iron Will', 'Rising Sun Riot', 'Southern Storm', 'Masked Avenger', 'Graveyard Shift', 'Highflyer', 'Big Man Walk', 'Technician', 'Street Brawl', 'Champion March', 'Wild Card', 'Midnight Express', 'Thunder Road', 'Lucha Fiesta', 'Strong Style', 'Cold Steel', 'Hardcore Heaven', 'Diva Spark', 'Shadow Ninja', 'Monster Truck', 'Golden Era', 'Arcade Hero', 'Final Bell'];
+const SCALES = { minor: [0, 2, 3, 5, 7, 8, 10], major: [0, 2, 4, 5, 7, 9, 11], dorian: [0, 2, 3, 5, 7, 9, 10], phryg: [0, 1, 3, 5, 7, 8, 10], harm: [0, 2, 3, 5, 7, 8, 11] };
+function makeTheme(name) {
+  const r = seeded(hashStr(name)); const sk = Object.keys(SCALES); const scale = SCALES[sk[Math.floor(r() * sk.length)]];
+  const tempo = 112 + Math.floor(r() * 60), root = 45 + Math.floor(r() * 8);
+  const prog = [0, [3, 4, 5][Math.floor(r() * 3)], [5, 6, 3][Math.floor(r() * 3)], [4, 6, 1][Math.floor(r() * 3)]];
+  const lead = []; let deg = 7; for (let i = 0; i < 32; i++) { if (r() < 0.25) { lead.push(null); continue; } deg += Math.floor(r() * 5) - 2; deg = Math.max(2, Math.min(13, deg)); lead.push(deg); }
+  const bassPat = [0, null, 0, 0, null, 0, 4, null].map(x => x); const drum = Math.floor(r() * 3);
+  return { scale, tempo, root, prog, lead, bassPat, drum, lead2: r() < 0.5 };
+}
+const midi = n => 440 * Math.pow(2, (n - 69) / 12);
+let musTimer = null, musStep = 0, musNext = 0, musTheme = null;
+export function playTheme(name) {
+  if (!ctx) return; stopMusic(); musTheme = makeTheme(name || THEMES[0]); musStep = 0; musNext = now() + 0.05;
+  musTimer = setInterval(schedule, 40);
+}
+export function stopMusic() { if (musTimer) clearInterval(musTimer); musTimer = null; }
+function schedule() {
+  const th = musTheme, spb = 60 / th.tempo / 4;
+  while (musNext < now() + 0.15) {
+    const s = musStep, bar = Math.floor(s / 16) % 4, chord = th.prog[bar], t = musNext, sc = th.scale;
+    const note = d => { const o = Math.floor(d / 7); return th.root + sc[((d % 7) + 7) % 7] + 12 * o; };
+    // drums
+    const st = s % 16;
+    if (st === 0 || st === 8 || (th.drum === 1 && st === 10) || (th.drum === 2 && st === 6)) { tone(t, 0.12, 120, 'sine', 0.8, 40, musBus); }
+    if (st === 4 || st === 12) noise(t, 0.1, 1800, 0.8, 'bandpass', 0.5, musBus);
+    if (st % 2 === 0) noise(t, 0.03, 8000, 1, 'highpass', 0.18, musBus);
+    // bass (triangle)
+    const bp = th.bassPat[st % 8]; if (bp !== null) tone(t, spb * 1.8, midi(note(chord + bp) - 12), 'triangle', 0.35, null, musBus, 0.004);
+    // arp (pulse)
+    if (st % 2 === 1) tone(t, spb * 0.9, midi(note(chord + [0, 2, 4, 7][(st >> 1) % 4]) + 12), 'square', 0.045, null, musBus);
+    // lead
+    const li = (s >> 1) % 32; if (s % 2 === 0 && th.lead[li] !== null && th.lead[li] !== undefined) { tone(t, spb * 1.9, midi(note(th.lead[li] + chord) + 12), 'square', 0.07, null, musBus, 0.004); if (th.lead2) tone(t, spb * 1.9, midi(note(th.lead[li] + chord + 2) + 12), 'square', 0.03, null, musBus, 0.004); }
+    musStep++; musNext += spb;
+  }
+}
+export function audioReady() { return !!ctx; }
