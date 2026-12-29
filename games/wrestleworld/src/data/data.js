@@ -32,8 +32,20 @@ export function defaultArena() {
   return { id: 'default', name: 'WrestleWorld Arena', sides: 4, mat: '#e9e4d8', matLogo: '', matText: 'WRESTLEWORLD', matTextColor: '#b8b2a4',
     ropes: ['#d01c28', '#f4f4f4', '#1f48c8'], posts: '#8a9098', pads: ['#c8102e', '#f2f2f2', '#1f48c8'], padLogo: '', padLogos: [], apron: '#141824', apronText: 'WRESTLEWORLD 2027', apronTextColor: '#ffd23c', apronLogos: [], apronLogo: '',
     floor: '#2a2630', mats: '#3a3446', barricade: '#2b2f3a', barricadeTop: '#c9ccd4', barricadeText: '', crowd: 0.8, crowdColors: ['#c84050', '#3a6ad0', '#e0c040', '#40a060', '#e0e0e0', '#a050c0'],
-    stage: '#1c1c28', stageAccent: '#ffd23c', stageText: 'WRESTLEWORLD', stageLogo: '', ramp: true, lighting: 'arena', lightColor: '#ffe9b0', light: 0.85 };
+    stage: '#1c1c28', stageAccent: '#ffd23c', stageText: 'WRESTLEWORLD', stageLogo: '', ramp: true, lighting: 'arena', lightColor: '#ffe9b0', light: 0.85,
+    // Phase 2 detail fields (all editable in the ring editor)
+    ropeType: 'padded', tapes: ['#f2f2f2', '#f2f2f2', '#f2f2f2'], padColors: null, padStitch: '', postLogo: '', postAccent: '', apronSides: null, apronTextColors: null,
+    skirtFolds: true, matWeave: true, matWear: 0.5, matLogoSize: 1, barricadeStyle: 'steel', signs: 0.07, double: false };
 }
+// Rope types (ring editor). Labels are generic on purpose — no promotion names in-game.
+export const ROPE_TYPES = [['padded', 'Modern padded'], ['cable', 'Cable'], ['twisted', 'Classic rope']];
+// th/sag/tapeW in design px; bounce = run speed after a rebound; push = how far the ropes throw you back in; wobble = visual shake.
+export const ROPE_STYLE = {
+  padded: { th: 2.7, sag: 1.6, tapes: 5, tapeW: 3.2, gloss: 0.12, pad: 'big', connectors: false, bounce: 1.1, push: 0.55, wobble: 1.35, sfx: 0.5 },
+  cable: { th: 1.8, sag: 0.5, tapes: 4, tapeW: 2.4, gloss: 0.6, pad: 'mid', connectors: true, bounce: 0.96, push: 0.42, wobble: 0.6, sfx: 0.75 },
+  twisted: { th: 2.1, sag: 1.1, tapes: 0, tapeW: 0, gloss: 0.3, twist: true, pad: 'small', connectors: true, bounce: 1.0, push: 0.48, wobble: 1.0, sfx: 0.6 },
+};
+export function ropeStyle(t) { return ROPE_STYLE[t] || ROPE_STYLE.padded; }
 export function normArena(a) { return Object.assign(defaultArena(), a || {}); }
 export function defaultBelt() {
   return { id: '', name: 'New Championship', promo: 'custom', division: 'Singles', short: '', strap: '#16110e', strapTex: 'leather', strapEdge: '#3a2a20', stitch: '#c9a64a',

@@ -34,7 +34,7 @@ export function saveTitle(t) { const list = ls.get(K.titles, []); const i = list
 export function deleteTitle(id) { ls.set(K.titles, ls.get(K.titles, []).filter(a => a.id !== id)); rebuild(); }
 export function setTitleState(id, holders, history) { const s = ls.get(K.titleState, {}); s[id] = { holders, history: (history || []).slice(-50) }; ls.set(K.titleState, s); rebuild(); }
 export function savePromo(p) { const list = ls.get(K.promos, []); const i = list.findIndex(x => x.id === p.id); if (i >= 0) list[i] = p; else list.push(p); ls.set(K.promos, list); rebuild(); }
-export function settings() { return Object.assign({ bars: false, entrances: true, sfx: 0.8, music: 0.55, crowd: 0.6, difficulty: 'normal', touch: 'auto' }, ls.get(K.settings, {})); }
+export function settings() { return Object.assign({ bars: false, tags: 'name', entrances: true, sfx: 0.8, music: 0.55, crowd: 0.6, difficulty: 'normal', touch: 'auto' }, ls.get(K.settings, {})); }
 export function saveSettings(s) { ls.set(K.settings, s); }
 export function lastSetup() { return ls.get(K.last, null); }
 export function saveLastSetup(s) { ls.set(K.last, s); }

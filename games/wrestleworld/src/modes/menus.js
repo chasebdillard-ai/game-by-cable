@@ -4,13 +4,14 @@ import { show, back, btn, opt, foot, toast, refresh, focusFirst, root } from './
 import { DB, wrestler, promo, settings, saveSettings, lastSetup, saveLastSetup } from '../data/store.js';
 import { defaultRules, RULE_TYPES } from '../data/data.js';
 import { drawWrestler, getPose } from '../render/sprite.js';
+import { crispPortrait } from '../render/crisp.js';
 import * as input from '../input/input.js';
 import { sfx, playTheme, stopMusic, settings as aset, applyVolumes, initAudio, THEMES } from '../audio/audio.js';
 import { showTouch, isTouch } from '../input/touch.js';
 export const VERSION = 'v0.1 · Phase 1';
 let G = null; export function bind(game) { G = game; }
 
-export function portrait(w, cw = 36, ch = 44, pose = 'stance') { const c = el('canvas', { width: cw, height: ch }); const g = c.getContext('2d'); g.imageSmoothingEnabled = false; if (w) drawWrestler(g, w.look, getPose(pose), cw / 2, ch - 3, 1, { scale: ch / 50 * 0.92 * 185 / (w.look.height || 185) }); return c; }
+export function portrait(w, cw = 36, ch = 44, pose = 'stance') { const c = el('canvas', { width: cw, height: ch }); if (w) crispPortrait(c, w.look, getPose(pose), 1, 0.92); return c; }
 
 // ---------------- Title ----------------
 export const Title = { render() { return el('div', { class: 'screen title', onclick: () => Title.onStart() },
