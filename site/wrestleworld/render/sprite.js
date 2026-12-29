@@ -78,7 +78,7 @@ const BUILDS = {
 export const BUILD_NAMES = Object.keys(BUILDS);
 export const HAIR_STYLES = ['bald', 'buzz', 'short', 'crew', 'spiky', 'mohawk', 'faux', 'slick', 'curly', 'afro', 'mullet', 'shoulder', 'long', 'ponytail', 'bun', 'topknot', 'dreads', 'braids', 'sidecut', 'bob', 'pigtails', 'wild', 'twists', 'quiff', 'halfshave', 'locs'];
 export const FACIAL = ['none', 'stubble', 'mustache', 'horseshoe', 'goatee', 'beard', 'fullbeard', 'longbeard', 'chinstrap'];
-export const FACE = ['none', 'paint', 'halfpaint', 'eyepaint', 'mask', 'halfmask', 'openmask', 'sunglasses', 'visor', 'eyepatch'];
+export const FACE = ['none', 'paint', 'halfpaint', 'eyepaint', 'mask', 'halfmask', 'openmask', 'sunglasses', 'visor', 'eyepatch', 'skull'];
 export const TOPS = ['bare', 'tank', 'tee', 'singlet', 'jacket', 'vest', 'rashguard', 'top', 'hoodie', 'gi'];
 export const BOTTOMS = ['briefs', 'trunks', 'shorts', 'tights', 'pants', 'mma', 'jeans', 'kilt', 'skirt'];
 export const PATTERNS = ['solid', 'stripe', 'side', 'flame', 'stars', 'split', 'check', 'camo', 'lace'];
@@ -245,11 +245,12 @@ export function drawWrestler(ctx, look, pose, sx, sy, face, o = {}) {
       if (f.style === 'paint') { ctx.fillStyle = f.c1; ctx.beginPath(); ctx.ellipse(0.5, 0, rx - 0.3, ry - 0.3, 0, 0, 7); ctx.fill(); ctx.fillStyle = f.c2; ctx.fillRect(1.5, 0.2, 3, 1.2); ctx.fillRect(1.6, -2.5, 2.4, 0.9); }
       if (f.style === 'halfpaint') { ctx.fillStyle = f.c1; ctx.fillRect(0, -1, rx, ry); }
       if (f.style === 'eyepaint') { ctx.fillStyle = f.c1; ctx.fillRect(1.2, 0, 3.4, 2); }
+      if (f.style === 'skull') { ctx.fillStyle = f.c1; ctx.beginPath(); ctx.ellipse(0.5, 0, rx - 0.2, ry - 0.2, 0, 0, 7); ctx.fill(); ctx.fillStyle = f.c2; ctx.fillRect(1.3, -0.6, 3.2, 2.9); ctx.fillRect(2.2, -3.4, 2.4, 1.3); if (f.c3 && f.c3 !== f.c2) { ctx.fillStyle = f.c3; ctx.fillRect(-0.4, 2.4, 4.6, 0.9); } } // full skull paint: base, eye socket + mouth, forehead accent
       if (f.style === 'mask' || f.style === 'openmask') { ctx.fillStyle = f.c1; ctx.beginPath(); ctx.ellipse(0, 0.2, rx + 0.2, ry + 0.2, 0, 0, 7); ctx.fill(); ctx.fillStyle = f.c2; ctx.fillRect(1.2, -0.4, 3.3, 2.4); ctx.fillRect(-rx, 1.2, rx * 2, 0.9);
         if (f.style === 'openmask') { ctx.fillStyle = skin; ctx.fillRect(1.6, -3.6, 2.8, 2.4); } ctx.fillStyle = f.c3 || '#111'; ctx.fillRect(-0.8, ry - 1.2, 1.6, 2.4); }
       if (f.style === 'halfmask') { ctx.fillStyle = f.c1; ctx.beginPath(); ctx.ellipse(0, 1, rx + 0.2, ry - 0.8, 0, Math.PI, 0, true); ctx.fill(); ctx.fillRect(-rx, -0.4, rx * 2 + 0.2, 1.8); ctx.fillStyle = f.c2; ctx.fillRect(1.6, 0.1, 2.8, 1.2); }
       const masked = f.style === 'mask' || f.style === 'halfmask' || f.style === 'openmask';
-      if (!masked && f.style !== 'paint') { ctx.fillStyle = shade(skin, -0.18); ctx.fillRect(-1.2, -0.8, 1.3, 1.9); /* ear */ ctx.fillRect(rx - 0.5, -1.3, 0.9, 1.3); /* nose */ }
+      if (!masked && f.style !== 'paint' && f.style !== 'skull') { ctx.fillStyle = shade(skin, -0.18); ctx.fillRect(-1.2, -0.8, 1.3, 1.9); /* ear */ ctx.fillRect(rx - 0.5, -1.3, 0.9, 1.3); /* nose */ }
       if (!masked) { ctx.fillStyle = look.hair.style === 'bald' ? shade(skin, -0.45) : look.hair.c1; ctx.fillRect(1.6, 1.7, 2.4, 0.6); /* brow */ }
       if (f.style !== 'sunglasses' && f.style !== 'visor') { ctx.fillStyle = '#f4f4f4'; ctx.fillRect(1.9, 0.25, 1.9, 1.35); }
       // eye

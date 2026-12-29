@@ -26,7 +26,11 @@ npm run dev | npm run build | npm test | npm run test:engine | node tests/human.
 | grapple timing | `WIN0`, `WIN1`, `LOCK_MAX` in `src/engine/match.js` |
 | balance (damage, match length) | `DMG`, `CLOCK`, `downTime`, `successChance`, `startPin.need` |
 | CPU behaviour | `src/ai/ai.js` |
-| ring look | arena objects in packs; drawing in `src/render/render.js` |
+| ring look | arena objects in packs; drawing in `src/render/render.js` + `arena-tex.js` |
+| ring height, post / pad positions | `RING_Z` (live binding) + `setRingHeight`, `RingGeo.postPos/padPos` in `src/engine/ring.js` |
+| post style, pad shape, skirt print (big logos) | `postSprite`, `padSprite`/`padDims`, `fitImage`, skirt block in `platform` (`src/render/arena-tex.js`); option lists `POST_STYLES`, `PAD_STYLES`, `RING_HEIGHTS`, `APRON_FX` in `data.js` |
+| any ring in any venue / arena size | `matchArena`, `ARENA_SIZES` in `data.js`; Exhibition Venue / Arena size; `Play.start` |
+| CPU vs CPU setup | `openExhibition('watch')` in `src/modes/menus.js` (same screen as Exhibition, all slots CPU; `quickWatch` = RANDOM MATCH) |
 | menus | `src/modes/menus.js` (+ `ui.js` for focus navigation) |
 | controls | `src/input/input.js` (`DEFAULT_KB`, `DEFAULT_PAD`), touch in `input/touch.js` |
 | sound/music | `src/audio/audio.js` |
@@ -40,7 +44,7 @@ npm run dev | npm run build | npm test | npm run test:engine | node tests/human.
 | canvas resolution / integer pixel scaling | `fitCanvas` in `src/render/render.js` (+ `fit()` in `main.js`) |
 | crisp sprites (palette snap, outline) | `src/render/crisp.js` (`drawCrisp`, `crispPortrait`) |
 | ring textures, ropes, pads, posts, fans, barricades | `src/render/arena-tex.js` (all colours/logos come from the arena object) |
-| rope types + rope physics | `ROPE_TYPES`, `ROPE_STYLE` in `src/data/data.js`; `Match.rebound` uses `m.rope` |
+| rope types + rope physics | `ROPE_TYPES`, `ROPE_STYLE` in `src/data/data.js` (flags wrap / wire / barbs / hurts / noRebound / none); `Match.rebound` + `Match.ropeless` use `m.rope` |
 | belt drawing | `src/render/belt.js` (`drawBelt`, `beltThumb`) |
 | titles, title changes, lineage | `src/data/titles.js` (pure); recorded by `recordTitle` in `main.js` |
 | entrances | `src/modes/entrance.js` (`Entrance`), defaults `entranceFor` in `data.js` |
@@ -66,6 +70,14 @@ npm run dev | npm run build | npm test | npm run test:engine | node tests/human.
 - **New match types:** add to `RULE_TYPES`, `effectiveRules`, `titleRules` (titles can be on the line in every type), a `FINISH_CASES` row in `tests/finish.mjs` (no draws, no time limits — every match must end with a winner), and the CPU plan in `ai.js`.
 - **Tables:** never break a table on proximity alone — use `onTableTop` / `def.onTable`.
 - **New venues:** add a preset to `VENUES`, painters to `EXTRA_VENUES` (original pixel art drawn in code; no image assets, no real venue/brand names), the id to `schemas/arena.schema.json` (`tests/phase3.mjs` checks the enum matches `VENUES`).
+
+## Ring rules (owner, Chase, 2026-12-29) — keep them
+- **Rings sit high with a tall apron** (`ringHeight: 'tall'` default) and **posts stand at the true corners** of the platform — never on the rope line (that reads like a boxing ring).
+- **Skirt logos must be big and readable:** fill most of the skirt height, crisp (resample once with `fitImage`, keep aspect). Don't shrink them back.
+- **WWE-style look** = round posts with connector bars + taped bullropes (any tape colour) + rounded felt pads. **A new custom ring uses exactly that** (promised to the owner).
+- **TNA and most non-WWE rings** = square posts + longer, thicker horizontal rectangular pads. **Real-promotion packs get square posts + long rectangular pads unless that promotion's ring photo shows otherwise** (set `postStyle`/`padStyle` in `tools/real-packs/<id>.mjs`; `normArena` fills square/long for pack rings that don't say).
+- Ring editor choices stay available for every ring: 4/6 sides, square/round posts, pad shapes (felt / long / classic), ropes (taped, cable, classic, padded, barbed-wire-wrapped, barbed wire in place of ropes, no ropes). Physics must match the ropes (no ropes = no rebounds / rope breaks; barbed = cuts + bleeding).
+- **Nothing locked:** any match type in any venue, any promotion's ring, any arena size, and CPU vs CPU goes through the same full setup as Exhibition (every slot Human or CPU). Add new match types / venues so they work everywhere (`tests/rings.mjs`, `tests/watch-browser.mjs`).
 
 ## Phase 4 notes (promotion packs) for collaborators
 - **Never hand-edit `src/data/packs/<real id>/pack.json`.** Edit `tools/real-packs/<id>.mjs` (promotion, shows, preset rings, titles + holders as AIRED, pixel belt specs, heels, masks) or `<id>.roster.json` (roster facts + sampled colours), then `npm run packs:real [id]`. `tools/build-default-packs.mjs` only rewrites the three fictional packs and keeps the real ones in `index.json`.

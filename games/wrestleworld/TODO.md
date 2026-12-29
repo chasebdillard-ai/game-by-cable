@@ -1,5 +1,13 @@
 # WrestleWorld 2027 — backlog (mirrors progress.md)
 
+## Ring overhaul ✅ (2026-12-29)
+- [x] Taller ring (ringHeight tall/low), posts at the true corners, much bigger readable skirt logos (side logos, outline, trim, logo + text).
+- [x] Post style round (connector bars) / square; pad shape rounded felt / long rectangular / classic; ropes taped bullrope / cable / classic / padded / barbed-wire-wrapped / barbed wire in place of ropes / no ropes, with physics + sounds.
+- [x] New ring defaults round + felt + taped; real packs square + long unless the photo shows otherwise; TNA / NWA / MLW presets from the owner's ring photos; GCW / AEW / ROH posts + pads per their photos.
+- [x] Nothing locked: Exhibition Venue + Arena size; any match type in any ring / venue / size (`tests/rings.mjs`). CPU vs CPU uses the full setup (`tests/watch-browser.mjs`).
+- [x] Tables tag CPU stall fixed.
+- [ ] Ring editor: per-corner post colours; exposed-turnbuckle toggle; WarCage shared middle posts; ropes visibly snagging (wire) animation.
+
 ## Next up (Chase's late Phase 3 asks, 2026-12-28)
 - [ ] **Build-An-Arena venues, round 2.** Shipped: 9 venue types (full-size arena, soundstage/TV studio, stadium, bar, backyard, beach, outdoor music venue; baseball stadium + cruise ship top deck added 2026-12-29) with floor, backdrop, crowd rows/density/palette, time of day, house lights, colour wash, strobe on big moments and smoke/haze. Still to do: venue-specific crowd *styles* (seated vs standing, lawn chairs, swimwear sprites), stadium day/night sky with light-tower beams on the ring, beach waves animation, bar tables/stools props, backyard trampoline/pool props usable as weapons, venue-aware camera framing so the backdrop is visible in matches.
 - [ ] **Surface SFX, round 2.** Shipped: canvas thud + spring rattle scaled by impact × weight, floor thud, Modern padded / Cable (metallic ring) / Classic rope creaks, padded turnbuckle thump, steel/post clang, barricade crash, wood crack on table breaks, light-tube pop + shatter, ±6% pitch variation. Still to do: exposed-turnbuckle toggle in the ring editor (`exposedBuckles` already switches the sound), per-weapon sounds for kendo stick / trash can when those weapons exist, cage rattle on wrestler-into-cage contact.
