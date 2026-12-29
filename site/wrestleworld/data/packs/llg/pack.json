@@ -1,0 +1,616 @@
+{
+ "id": "llg",
+ "name": "Lucha Libre Galáctica",
+ "short": "LLG",
+ "original": true,
+ "colors": {
+  "primary": "#ff2a8a",
+  "secondary": "#20d0f0"
+ },
+ "logo": null,
+ "arena": {
+  "id": "llg-arena",
+  "name": "Arena Galáctica",
+  "sides": 6,
+  "mat": "#f2eadc",
+  "matText": "GALÁCTICA",
+  "matTextColor": "#e0b0d0",
+  "ropes": [
+   "#ff2a8a",
+   "#20d0f0",
+   "#ffe040"
+  ],
+  "posts": "#ff2a8a",
+  "pads": [
+   "#20d0f0",
+   "#ffe040",
+   "#ff2a8a"
+  ],
+  "apron": "#3a0a5a",
+  "apronText": "LUCHA LIBRE GALÁCTICA",
+  "apronTextColor": "#20d0f0",
+  "floor": "#1a1030",
+  "mats": "#2a1a50",
+  "barricade": "#2a0a3a",
+  "barricadeTop": "#ff2a8a",
+  "crowd": 1,
+  "crowdColors": [
+   "#ff2a8a",
+   "#20d0f0",
+   "#ffe040",
+   "#40e070",
+   "#ffffff",
+   "#a050ff"
+  ],
+  "stage": "#1a0a2a",
+  "stageAccent": "#20d0f0",
+  "stageText": "GALÁCTICA",
+  "light": 0.7
+ },
+ "events": [
+  "Noche de Estrellas",
+  "Supernova",
+  "Eclipse Total",
+  "Aniversario Galáctico"
+ ],
+ "belts": [
+  {
+   "id": "llg-galactico",
+   "name": "Campeonato Galáctico",
+   "division": "Singles",
+   "strap": "#2a0a3a",
+   "strapTex": "velvet",
+   "stitch": "#20d0f0",
+   "plate": {
+    "shape": "star",
+    "w": 1.1,
+    "h": 1.1,
+    "color": "#e9c459",
+    "edge": "#8a6418",
+    "inner": "#fff0b0"
+   },
+   "layers": [
+    {
+     "kind": "globe",
+     "color": "#20d0f0",
+     "r": 0.36
+    },
+    {
+     "kind": "ring",
+     "color": "#ff2a8a",
+     "r": 0.5
+    },
+    {
+     "kind": "text",
+     "text": "GALÁCTICO",
+     "color": "#3a0a5a",
+     "y": 0.72,
+     "size": 0.12
+    }
+   ],
+   "sides": {
+    "count": 4,
+    "shape": "round",
+    "color": "#e9c459",
+    "edge": "#8a6418",
+    "inner": "#ff2a8a",
+    "gap": 0.08
+   },
+   "gems": {
+    "color": "#20d0f0",
+    "count": 6,
+    "pattern": "ring"
+   },
+   "holders": [
+    "llg-cometa"
+   ]
+  }
+ ],
+ "roster": [
+  {
+   "id": "llg-cometa",
+   "name": "Cometa Azul",
+   "nick": "El Cometa",
+   "promo": "llg",
+   "gender": "m",
+   "heightCm": 173,
+   "weightKg": 82,
+   "align": "face",
+   "style": "Luchador",
+   "music": "Lucha Fiesta",
+   "look": {
+    "build": "athletic",
+    "skin": "#c88a5e",
+    "hair": {
+     "style": "bald"
+    },
+    "face": {
+     "style": "mask",
+     "c1": "#1f68e8",
+     "c2": "#ffffff",
+     "c3": "#ffd23c"
+    },
+    "bottom": {
+     "style": "tights",
+     "c1": "#1f68e8",
+     "c2": "#ffd23c",
+     "c3": "#ffffff",
+     "pattern": "stars"
+    },
+    "boots": {
+     "style": "tall",
+     "c1": "#ffffff",
+     "c2": "#1f68e8"
+    },
+    "knees": {
+     "style": "none"
+    }
+   },
+   "stats": {
+    "power": 55,
+    "tech": 76,
+    "speed": 92,
+    "strike": 62,
+    "sub": 55,
+    "aerial": 96,
+    "tough": 62,
+    "stamina": 82,
+    "recovery": 76,
+    "charisma": 88
+   },
+   "moves": {
+    "strA": "chop",
+    "strA2": "slapS",
+    "strB": "dropkickS",
+    "strB2": "spinKick",
+    "strC": "enzuigiri",
+    "strC2": "highKick",
+    "grA": "armDrag",
+    "grA2": "hiptoss",
+    "grB": "frontRana",
+    "grB2": "jumpNeck",
+    "grC": "jumpingDDT",
+    "grC2": "fishermanBuster",
+    "fin": "frontRana",
+    "fin2": "jumpingDDT",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "reverseDDT",
+    "runA": "runDropkick",
+    "runB": "runCrossbody",
+    "runC": "runRana",
+    "ctrRun": "catchArmDrag",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerDropkick",
+    "topGr": "topRana",
+    "gHeadA": "stomp",
+    "gHeadB": "liftUp",
+    "gHeadC": "dragonSleeper",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "indianDeath",
+    "topDown": "corkscrew",
+    "topStand": "diveCrossbody",
+    "outDive": "topeCon",
+    "taunt": "tRaise"
+   },
+   "logic": {
+    "aggression": 60,
+    "strikes": 40,
+    "highfly": 95,
+    "submission": 35,
+    "weapons": 10,
+    "outside": 55,
+    "pinEager": 50,
+    "finisher": 60,
+    "taunt": 55,
+    "tag": 55
+   },
+   "bio": ""
+  },
+  {
+   "id": "llg-halcon",
+   "name": "El Halcón Negro",
+   "nick": "Rudo Supremo",
+   "promo": "llg",
+   "gender": "m",
+   "heightCm": 178,
+   "weightKg": 90,
+   "align": "heel",
+   "style": "Luchador",
+   "music": "Graveyard Shift",
+   "look": {
+    "build": "muscle",
+    "skin": "#b87a50",
+    "hair": {
+     "style": "bald"
+    },
+    "face": {
+     "style": "mask",
+     "c1": "#101010",
+     "c2": "#c8102e",
+     "c3": "#e2b84a"
+    },
+    "top": {
+     "style": "bare"
+    },
+    "bottom": {
+     "style": "tights",
+     "c1": "#101010",
+     "c2": "#c8102e",
+     "pattern": "flame"
+    },
+    "boots": {
+     "style": "tall",
+     "c1": "#101010",
+     "c2": "#c8102e"
+    }
+   },
+   "stats": {
+    "power": 70,
+    "tech": 72,
+    "speed": 74,
+    "strike": 66,
+    "sub": 70,
+    "aerial": 72,
+    "tough": 72,
+    "stamina": 78,
+    "recovery": 70,
+    "charisma": 80
+   },
+   "moves": {
+    "strA": "chop",
+    "strA2": "slapS",
+    "strB": "dropkickS",
+    "strB2": "spinKick",
+    "strC": "enzuigiri",
+    "strC2": "highKick",
+    "grA": "armDrag",
+    "grA2": "hiptoss",
+    "grB": "frontRana",
+    "grB2": "jumpNeck",
+    "grC": "jumpingDDT",
+    "grC2": "fishermanBuster",
+    "fin": "frontRana",
+    "fin2": "jumpingDDT",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "reverseDDT",
+    "runA": "runDropkick",
+    "runB": "runCrossbody",
+    "runC": "runRana",
+    "ctrRun": "catchArmDrag",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerDropkick",
+    "topGr": "topRana",
+    "gHeadA": "stomp",
+    "gHeadB": "liftUp",
+    "gHeadC": "dragonSleeper",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "indianDeath",
+    "topDown": "corkscrew",
+    "topStand": "diveCrossbody",
+    "outDive": "topeCon",
+    "taunt": "tRaise"
+   },
+   "logic": {
+    "aggression": 60,
+    "strikes": 40,
+    "highfly": 95,
+    "submission": 35,
+    "weapons": 55,
+    "outside": 60,
+    "pinEager": 50,
+    "finisher": 60,
+    "taunt": 55,
+    "tag": 55
+   },
+   "bio": ""
+  },
+  {
+   "id": "llg-tormenta",
+   "name": "Rey Tormenta",
+   "nick": "Storm King",
+   "promo": "llg",
+   "gender": "m",
+   "heightCm": 170,
+   "weightKg": 78,
+   "align": "face",
+   "style": "High-Flyer",
+   "music": "Highflyer",
+   "look": {
+    "build": "slim",
+    "skin": "#c98e62",
+    "face": {
+     "style": "openmask",
+     "c1": "#20b050",
+     "c2": "#ffe040",
+     "c3": "#101010"
+    },
+    "hair": {
+     "style": "ponytail",
+     "c1": "#101010"
+    },
+    "bottom": {
+     "style": "tights",
+     "c1": "#20b050",
+     "c2": "#ffe040",
+     "pattern": "split"
+    },
+    "boots": {
+     "style": "kick",
+     "c1": "#ffe040",
+     "c2": "#20b050"
+    }
+   },
+   "stats": {
+    "power": 48,
+    "tech": 70,
+    "speed": 94,
+    "strike": 60,
+    "sub": 45,
+    "aerial": 95,
+    "tough": 58,
+    "stamina": 80,
+    "recovery": 74,
+    "charisma": 82
+   },
+   "moves": {
+    "strA": "chop",
+    "strA2": "slapS",
+    "strB": "dropkickS",
+    "strB2": "spinKick",
+    "strC": "enzuigiri",
+    "strC2": "highKick",
+    "grA": "armDrag",
+    "grA2": "hiptoss",
+    "grB": "frontRana",
+    "grB2": "jumpNeck",
+    "grC": "jumpingDDT",
+    "grC2": "fishermanBuster",
+    "fin": "frontRana",
+    "fin2": "jumpingDDT",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "reverseDDT",
+    "runA": "runDropkick",
+    "runB": "runCrossbody",
+    "runC": "runRana",
+    "ctrRun": "catchArmDrag",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerDropkick",
+    "topGr": "topRana",
+    "gHeadA": "stomp",
+    "gHeadB": "liftUp",
+    "gHeadC": "dragonSleeper",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "indianDeath",
+    "topDown": "corkscrew",
+    "topStand": "diveCrossbody",
+    "outDive": "topeCon",
+    "taunt": "tRaise"
+   },
+   "logic": {
+    "aggression": 60,
+    "strikes": 40,
+    "highfly": 95,
+    "submission": 35,
+    "weapons": 10,
+    "outside": 55,
+    "pinEager": 50,
+    "finisher": 60,
+    "taunt": 55,
+    "tag": 55
+   },
+   "bio": ""
+  },
+  {
+   "id": "llg-fuego",
+   "name": "Señorita Fuego",
+   "nick": "La Flama",
+   "promo": "llg",
+   "gender": "f",
+   "heightCm": 163,
+   "weightKg": 58,
+   "align": "face",
+   "style": "Luchador",
+   "music": "Diva Spark",
+   "look": {
+    "body": "f",
+    "build": "slim",
+    "skin": "#d29a6e",
+    "hair": {
+     "style": "long",
+     "c1": "#2a0a0a",
+     "c2": "#ff5020"
+    },
+    "face": {
+     "style": "halfmask",
+     "c1": "#ff5020",
+     "c2": "#ffe040"
+    },
+    "top": {
+     "style": "top",
+     "c1": "#ff5020",
+     "c2": "#ffe040"
+    },
+    "bottom": {
+     "style": "tights",
+     "c1": "#ff5020",
+     "c2": "#ffe040",
+     "pattern": "flame"
+    },
+    "boots": {
+     "style": "tall",
+     "c1": "#ffe040",
+     "c2": "#ff5020"
+    }
+   },
+   "stats": {
+    "power": 46,
+    "tech": 74,
+    "speed": 88,
+    "strike": 64,
+    "sub": 60,
+    "aerial": 90,
+    "tough": 60,
+    "stamina": 78,
+    "recovery": 74,
+    "charisma": 86
+   },
+   "moves": {
+    "strA": "chop",
+    "strA2": "slapS",
+    "strB": "dropkickS",
+    "strB2": "spinKick",
+    "strC": "enzuigiri",
+    "strC2": "highKick",
+    "grA": "armDrag",
+    "grA2": "hiptoss",
+    "grB": "frontRana",
+    "grB2": "jumpNeck",
+    "grC": "jumpingDDT",
+    "grC2": "fishermanBuster",
+    "fin": "frontRana",
+    "fin2": "jumpingDDT",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "reverseDDT",
+    "runA": "runDropkick",
+    "runB": "runCrossbody",
+    "runC": "runRana",
+    "ctrRun": "catchArmDrag",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerDropkick",
+    "topGr": "topRana",
+    "gHeadA": "stomp",
+    "gHeadB": "liftUp",
+    "gHeadC": "dragonSleeper",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "indianDeath",
+    "topDown": "corkscrew",
+    "topStand": "diveCrossbody",
+    "outDive": "topeCon",
+    "taunt": "tRaise"
+   },
+   "logic": {
+    "aggression": 60,
+    "strikes": 40,
+    "highfly": 95,
+    "submission": 35,
+    "weapons": 10,
+    "outside": 55,
+    "pinEager": 50,
+    "finisher": 60,
+    "taunt": 55,
+    "tag": 55
+   },
+   "bio": ""
+  },
+  {
+   "id": "llg-coloso",
+   "name": "Gran Coloso",
+   "nick": "El Gigante",
+   "promo": "llg",
+   "gender": "m",
+   "heightCm": 205,
+   "weightKg": 150,
+   "align": "heel",
+   "style": "Giant",
+   "music": "Monster Truck",
+   "look": {
+    "build": "super",
+    "skin": "#b07448",
+    "face": {
+     "style": "mask",
+     "c1": "#6a1a8a",
+     "c2": "#e2b84a",
+     "c3": "#101010"
+    },
+    "top": {
+     "style": "bare"
+    },
+    "bottom": {
+     "style": "pants",
+     "c1": "#6a1a8a",
+     "c2": "#e2b84a",
+     "pattern": "stripe"
+    },
+    "boots": {
+     "style": "tall",
+     "c1": "#101010"
+    }
+   },
+   "stats": {
+    "power": 94,
+    "tech": 45,
+    "speed": 30,
+    "strike": 72,
+    "sub": 35,
+    "aerial": 10,
+    "tough": 92,
+    "stamina": 66,
+    "recovery": 60,
+    "charisma": 74
+   },
+   "moves": {
+    "strA": "punch",
+    "strA2": "forearm",
+    "strB": "kneeStrike",
+    "strB2": "headbuttS",
+    "strC": "bigBoot",
+    "strC2": "discus",
+    "grA": "bearhug",
+    "grA2": "gutKnees",
+    "grB": "bodySlam",
+    "grB2": "powerslam",
+    "grC": "chokeslam",
+    "grC2": "spinebuster",
+    "fin": "highBomb",
+    "fin2": "chokeslam",
+    "bkA": "backRake",
+    "bkB": "atomicDrop",
+    "bkC": "olympicSlam",
+    "runA": "shoulderTackle",
+    "runB": "runBoot",
+    "runC": "runPowerslam",
+    "ctrRun": "catchSpine",
+    "cnA": "cornerShoulders",
+    "cnC": "cornerBomb",
+    "cnRun": "cornerSplash",
+    "topGr": "avalancheBomb",
+    "gHeadA": "stomps",
+    "gHeadB": "liftUp",
+    "gHeadC": "camelClutch",
+    "gLegA": "stomp",
+    "gLegB": "liftUp",
+    "gLegC": "bostonCrab",
+    "topDown": "diveSplash",
+    "topStand": "axeHandle",
+    "outDive": "plancha",
+    "taunt": "tFlex"
+   },
+   "logic": {
+    "aggression": 75,
+    "strikes": 45,
+    "highfly": 5,
+    "submission": 25,
+    "weapons": 30,
+    "outside": 35,
+    "pinEager": 60,
+    "finisher": 70,
+    "taunt": 45,
+    "tag": 30
+   },
+   "bio": ""
+  }
+ ],
+ "schema": "wrestleworld.pack/1"
+}

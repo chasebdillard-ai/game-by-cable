@@ -1,0 +1,140 @@
+// CPU logic. A Brain "presses buttons" through the same input interface as a human player.
+// Behaviour is shaped by the wrestler's logic sliders (0-100) and the match CPU difficulty.
+import { chance, rnd, dist, clamp, pick } from '../engine/util.js';
+import { MOVES } from '../data/moves.js';
+
+export class Brain {
+  constructor(w) { this.w = w; this.cool = rnd(0.2, 0.6); this.plan = null; this.planT = 0; this.lock = null; this.react = null; this.saveTarget = null; this.mashAcc = 0; }
+  get m() { return this.w.m; }
+  get D() { return this.m.diff; }
+  L(k) { return (this.w.L[k] ?? 50) / 100; }
+  out() { return { wx: 0, wy: 0, pressed: {}, held: {}, dirFlag: false }; }
+  toward(o, x, y, stop = 0.7) { const w = this.w, d = dist(w.x, w.y, x, y); if (d > stop) { o.wx = (x - w.x) / d; o.wy = (y - w.y) / d; } return d; }
+  onLockup(L, key) { // decide when and what to press in the timing window
+    const w = this.w; const good = chance(this.D.timing * (0.75 + w.S.tech / 200));
+    const t = good ? rnd(0.11, 0.3) : chance(0.5) ? rnd(0.0, 0.09) : rnd(0.45, 0.7);
+    const opp = key === 'a' ? L.b : L.a; const dr = opp.dmgRatio(); const mins = this.m.clock / 60;
+    let b; const r = Math.random();
+    if (w.special > 0 && chance(0.55 + this.L('finisher') * 0.4)) b = 3;
+    else if (dr > 0.5 || mins > 14) b = r < 0.15 ? 1 : r < 0.5 ? 2 : 3;
+    else if (dr > 0.25 || mins > 6) b = r < 0.3 ? 1 : r < 0.75 ? 2 : 3;
+    else b = r < 0.62 ? 1 : r < 0.92 ? 2 : 3;
+    const whip = chance(0.14 + this.L('highfly') * 0.08) && L.type === 'front';
+    this.lock = { L, t, b, whip, dir: chance(0.5) };
+  }
+  onWhip(def) { this.react = { kind: 'whipper', t: rnd(0.1, 0.4), target: def, run: chance(0.25 + this.L('aggression') * 0.3) }; }
+  onWhipped(att) { this.react = { kind: 'whipped', target: att }; }
+  onDive(att) { if (this.w.state !== 'down' && chance(this.D.react * 0.45)) this.react = { kind: 'dodge', t: 0 }; }
+  onPinned(P) { const w = this.w; const dr = w.dmgRatio(); let p = clamp((1 - Math.pow(dr, 2.6)) * this.D.kick + (w.spirit > 80 ? 0.1 : 0) - (P.att.special > 0 ? 0.1 : 0), 0.02, 0.995);
+    if (this.m.clock < 120) p = Math.max(p, 0.97); this.kick = chance(p) ? rnd(0.6, chance(0.4) ? 2.35 : 1.8) : 99; }
+  kickMash(P) { if (P.t >= this.kick) return 900; return 0; }
+  onSub(S) { this.subPlan = 0; }
+  subMash() { return this.D.mash * (0.7 + rnd(0.6)); }
+  climbBoost() { return this.D.mash * 0.6; }
+  grabMash() { return this.D.mash * 0.9; }
+  think(dt) {
+    const w = this.w, m = this.m, o = this.out(); this.cool -= dt;
+    // lock-up timing
+    if (w.state === 'lockup' && this.lock) { const L = this.lock; if (L.L.t >= L.t && !L.done) { L.done = true; if (L.whip) { o.pressed.run = true; o.dirFlag = false; } else { o.pressed[['', 'weak', 'med', 'strong'][L.b]] = true; o.dirFlag = L.dir; } } return o; }
+    if (w.state !== 'lockup') this.lock = null;
+    if (w.state === 'down') { if (chance(this.D.mash * dt * 0.7)) o.pressed.weak = true; return o; }
+    if (w.state === 'subD' || w.state === 'subA' || w.state === 'pin' || w.state === 'pinned') {
+      if (w.state === 'subD' && m.subs) { const e = m.ring.nearestEdge(w.x, w.y); o.wx = e.n.x; o.wy = e.n.y; } return o; }
+    if (w.state === 'climbCage' || w.state === 'climbLadder' || w.state === 'grab') return o;
+    if (w.state === 'apron') { if (!w.legal && m.tagMode) return o; const e = m.ring.nearestEdge(w.x, w.y); if (chance(dt * 2)) o.pressed.use = true; return o; }
+    // reactions to runners
+    const R = this.react;
+    if (R && R.kind === 'whipper') { R.t -= dt; const tg = R.target; if (tg.state !== 'whipped') this.react = null; else { const d = dist(w.x, w.y, tg.x, tg.y);
+      if (R.run && w.state === 'stand' && R.t < 0 && d > 3) { o.pressed.run = true; o.wx = (tg.x - w.x) / d; o.wy = (tg.y - w.y) / d; R.run = false; return o; }
+      if (d < 1.55 + rnd(0.3)) { if (chance(this.D.react * 0.9 + 0.1)) o.pressed[pick(w.state === 'run' ? ['weak', 'med', 'strong'] : ['strong', 'med'])] = true; this.react = null; } return o; } }
+    if (R && R.kind === 'whipped') { if (w.state !== 'whipped') { this.react = null; } else { const tg = R.target, d = dist(w.x, w.y, tg.x, tg.y); if (d < 1.4 && chance(this.D.react * 0.35)) { o.pressed[pick(['weak', 'med', 'strong'])] = true; this.react = null; } return o; } }
+    if (R && R.kind === 'dodge') { this.react = null; if (w.state === 'stand') { const a = Math.random() * 6.28; o.wx = Math.cos(a); o.wy = Math.sin(a); this.dodgeT = 0.4; } }
+    if (this.dodgeT > 0) { this.dodgeT -= dt; o.wx = Math.cos(w.dir); o.wy = Math.sin(w.dir); return o; }
+    // counter an incoming runner
+    for (const op of m.oppsOf(w)) if ((op.state === 'run') && w.state === 'stand') { const d = dist(w.x, w.y, op.x, op.y); const f = op.fv(); const toMe = ((w.x - op.x) * f.x + (w.y - op.y) * f.y) / (d || 1); if (d < 1.7 && toMe > 0.6 && chance(this.D.react * dt * 8)) { o.pressed[pick(['strong', 'med'])] = true; return o; } }
+    if (!['stand', 'run', 'top', 'onLadder'].includes(w.state)) return o;
+    if (w.state === 'run') { const tg = m.nearestOpp(w); if (tg) { const d = dist(w.x, w.y, tg.x, tg.y); if (d < 1.4 && tg.state !== 'down') { o.pressed[pick(['weak', 'med', 'strong'])] = true; } else if (tg.state === 'down' || d > 7) o.pressed.pin = true; } return o; }
+    // save partner (illegal man run-in)
+    if (this.saveTarget) { const t = this.saveTarget; if (!m.pins || m.pins.att !== t) { this.saveTarget = null; this.returnHome = true; } else { const d = this.toward(o, t.x, t.y, 0.6); if (d < 0.9) { m.breakPin(false); m.pop(w, 'SAVE!', '#7cf'); m.hurt(t, w, 'body', 4); m.sfx('hit'); this.saveTarget = null; this.returnHome = true; } return o; } }
+    if (this.returnHome && m.tagMode && !w.legal) { const spot = w.saveFrom || w.apronSpot; if (spot) { const ip = m.ring.clampTo(spot.x, spot.y, -0.4); const d = this.toward(o, ip.x, ip.y, 0.3); if (d < 0.5) { m.startTrans(w, spot, 0.5, 'apron', 'apron'); w.apronSpot = spot; this.returnHome = false; m.saving = false; } } return o; }
+    if (w.state === 'top') { const tg = m.nearestOpp(w); if (tg && (tg.state === 'down' || dist(w.x, w.y, tg.x, tg.y) < 5) && this.cool < 0) { o.pressed.strong = true; this.cool = 1; } else if (!tg || w.t > 3.5) o.pressed.use = true; return o; }
+    if (w.state === 'onLadder') { if (chance(dt * 1.5)) o.pressed.strong = true; return o; }
+    if (this.cool > 0) { return this.idleMove(o); }
+    this.cool = rnd(0.18, 0.45) / (0.5 + this.D.react);
+    const r = this.decide(o); const pr = r.pressed; this.lastMove = (pr.weak || pr.med || pr.strong || pr.use || pr.pin || pr.taunt) ? null : (r.wx || r.wy ? { wx: r.wx, wy: r.wy } : null); return r;
+  }
+  idleMove(o) { const w = this.w, m = this.m; if (!this.goal && this.lastMove && w.state === 'stand') { o.wx = this.lastMove.wx; o.wy = this.lastMove.wy; const op = m.nearestOpp(w); if (op && dist(w.x, w.y, op.x, op.y) < 0.75 && op.state !== 'stand') { o.wx = 0; o.wy = 0; } } if (this.goal) { const g = this.goal; const d = this.toward(o, g.x, g.y, 0.25); if (d < 0.3 || (g.until && m.time > g.until)) this.goal = null; } return o; }
+  decide(o) {
+    const w = this.w, m = this.m, R = m.ring; const opp = m.nearestOpp(w); if (!opp) return o;
+    const d = dist(w.x, w.y, opp.x, opp.y); const myArea = w.area, oArea = opp.area; const dr = opp.dmgRatio();
+    // tacks in me?
+    if ((w.tacks.skin > 6 || w.tacks.soles > 4) && d > 3 && chance(0.35)) { o.pressed.taunt = true; return o; }
+    // ladder match plan
+    if (m.rules.ladder) { const r = this.ladderPlan(o, opp, d); if (r) return r; }
+    // cage escape
+    if (m.rules.cage && m.rules.cageEscape && opp.state === 'down' && opp.downT > 2 && myArea === 'ring' && w.stam > 30 && chance(0.4)) { const e = R.nearestEdge(w.x, w.y); const sd = R.sd(w.x, w.y); if (sd > -0.8) { o.pressed.use = true; return o; } o.wx = e.n.x; o.wy = e.n.y; this.goal = { x: w.x + e.n.x * 2, y: w.y + e.n.y * 2, until: m.time + 1.2 }; return o; }
+    // tag out when tired
+    if (m.tagMode && w.legal && myArea === 'ring') { const ci = w.team === 0 ? R.cornerA : R.cornerB, v = R.verts[ci]; const tired = w.stam < 35 || w.dmgRatio() > 0.55 || chance(this.L('tag') * 0.02);
+      if (tired && opp.state !== 'pinned' && (opp.isDown() || d > 3)) { const mates = m.teams[w.team].filter(x => !x.legal && x.state === 'apron'); if (mates.length) { const dd = dist(w.x, w.y, v.x, v.y); if (dd < 1.8) { o.pressed.use = true; return o; } const ip = R.cornerInside(ci, 1.0); this.goal = { x: ip.x, y: ip.y, until: m.time + 2 }; this.toward(o, ip.x, ip.y, 0.2); return o; } } }
+    // held weapon
+    if (w.held) return this.weaponPlan(o, opp, d);
+    // countout awareness
+    if (m.rules.countout && myArea !== 'ring' && m.countout > 11 - this.L('outside') * 4) return this.goInside(o);
+    // opponent down
+    if (opp.state === 'down' || opp.state === 'getup') {
+      if (opp.state === 'getup') { this.toward(o, opp.x, opp.y, 1.2); return o; }
+      const canPin = m.rules.pins && (oArea === 'ring' || m.rules.fca) && (!m.tagMode || (w.legal && opp.legal));
+      if (canPin && (dr > 0.42 || (opp.lastBig && chance(0.3))) && chance(0.35 + this.L('pinEager') * 0.5)) { if (d < 1.6) { o.pressed.pin = true; return o; } this.toward(o, opp.x, opp.y, 1.0); return o; }
+      // climb for a dive
+      if (myArea === 'ring' && oArea === 'ring' && opp.downT > 1.6 && chance(this.L('highfly') * 0.35)) { const c = R.nearestCorner(w.x, w.y); if (c.d < 1.4) { o.pressed.use = true; return o; } if (c.d < 4.5) { this.goal = { x: c.v.x * 0.86, y: c.v.y * 0.86, until: m.time + 1.6 }; return this.idleMove(o); } }
+      // fetch weapon from under the ring
+      if ((m.rules.weapons) && (!m.rules.dq || chance(this.L('weapons') * 0.15)) && chance(this.L('weapons') * 0.25) && opp.downT > 1.5) { const r = this.goUnderRing(o); if (r) return r; }
+      if (d < 1.5) { const sub = m.rules.subs && chance(this.L('submission') * 0.55 + (m.rules.type === 'submission' ? 0.35 : 0)); o.pressed[sub ? 'strong' : chance(0.5 + this.L('strikes') * 0.3) ? 'weak' : 'med'] = true; return o; }
+      if (oArea !== myArea && !(oArea !== 'floor' && myArea !== 'floor')) return this.followTo(o, opp);
+      this.toward(o, opp.x, opp.y, 1.0); return o;
+    }
+    // opponent in corner / on top
+    if (opp.state === 'cornered' && d < 1.5) { o.pressed[chance(0.5) ? 'strong' : 'weak'] = true; return o; }
+    if (opp.state === 'cornered' && d > 3 && chance(0.5)) { o.pressed.run = true; o.wx = (opp.x - w.x) / d; o.wy = (opp.y - w.y) / d; return o; }
+    if (['top', 'climbCage', 'climbLadder', 'onLadder', 'grab'].includes(opp.state)) { if (d < 1.45) { o.pressed[opp.state === 'top' && chance(0.6) ? 'strong' : 'weak'] = true; return o; } this.toward(o, opp.x, opp.y, 0.9); return o; }
+    // opponent outside / I'm outside
+    if (oArea !== myArea && !(oArea !== 'floor' && myArea !== 'floor')) {
+      if (myArea === 'ring' && oArea === 'floor') {
+        if (chance(this.L('highfly') * 0.25) && R.sd(opp.x, opp.y) < R.apronW + 3.5) { const e = R.nearestEdge(opp.x, opp.y); const sx = -e.n.x * 3.2 + opp.x - e.n.x * (R.sd(opp.x, opp.y)), sy = -e.n.y * 3.2 + opp.y - e.n.y * R.sd(opp.x, opp.y); const dd = dist(w.x, w.y, sx, sy); if (dd < 1.2) { o.pressed.run = true; o.wx = e.n.x; o.wy = e.n.y; this.plannedDive = true; return o; } this.goal = { x: sx, y: sy, until: m.time + 2 }; return this.idleMove(o); }
+        if (!m.rules.countout || chance(0.3 + this.L('outside') * 0.6) || m.rules.fca) return this.followTo(o, opp);
+        if (chance(0.3)) { o.pressed.taunt = true; } return o; }
+      return this.followTo(o, opp);
+    }
+    // standing opponent
+    if (myArea === 'floor' && (m.rules.weapons) && !w.held && (!m.rules.dq) && chance(this.L('weapons') * 0.08)) { const r = this.goUnderRing(o); if (r) return r; }
+    if (w.spirit < 60 && d > 3 && chance(this.L('taunt') * 0.04)) { o.pressed.taunt = true; return o; }
+    if (d > 3.2 && d < 7 && myArea === 'ring' && chance(0.06 + this.L('aggression') * 0.08)) { o.pressed.run = true; o.wx = (opp.x - w.x) / d; o.wy = (opp.y - w.y) / d; return o; }
+    if (d < 1.35 && opp.state !== 'lockup' && chance(0.35 + this.L('strikes') * 0.5)) { o.pressed[pick(['weak', 'weak', 'med', 'strong'])] = true; o.dirFlag = chance(0.5); return o; }
+    // walk into lock-up
+    this.toward(o, opp.x, opp.y, 0.2); if (d > 2.5 && chance(0.3)) { const a = Math.atan2(opp.y - w.y, opp.x - w.x) + rnd(-0.6, 0.6); o.wx = Math.cos(a); o.wy = Math.sin(a); }
+    return o;
+  }
+  followTo(o, opp) { const w = this.w, m = this.m, R = m.ring; const myArea = w.area;
+    if (myArea === 'ring') { const e = R.nearestEdge(opp.x, opp.y); const tx = opp.x - e.n.x * (R.sd(opp.x, opp.y) + 0.6), ty = opp.y - e.n.y * (R.sd(opp.x, opp.y) + 0.6); const d = this.toward(o, tx, ty, 0.15); if (d < 0.6) { o.wx = e.n.x; o.wy = e.n.y; } return o; }
+    if (myArea === 'floor') { if (opp.area === 'floor') { this.toward(o, opp.x, opp.y, 0.2); return o; } return this.goInside(o); }
+    const e = R.nearestEdge(w.x, w.y); o.wx = opp.area === 'floor' ? e.n.x : -e.n.x; o.wy = opp.area === 'floor' ? e.n.y : -e.n.y; return o; }
+  goInside(o) { const w = this.w, R = this.m.ring; if (w.area === 'apron') { const e = R.nearestEdge(w.x, w.y); o.wx = -e.n.x; o.wy = -e.n.y; return o; } const e = R.nearestEdge(w.x, w.y); o.wx = -e.n.x; o.wy = -e.n.y; return o; }
+  goUnderRing(o) { const w = this.w, R = this.m.ring; if (this.m.rules.cage) return null;
+    if (w.area === 'floor') { if (R.isRingside(w.x, w.y)) { o.pressed.use = true; return o; } const e = R.nearestEdge(w.x, w.y); o.wx = -e.n.x; o.wy = -e.n.y; return o; }
+    const e = R.nearestEdge(w.x, w.y); o.wx = e.n.x; o.wy = e.n.y; return o; }
+  weaponPlan(o, opp, d) { const w = this.w, m = this.m, R = m.ring, t = w.held.type;
+    if (t === 'table' || t === 'tacks') { if (w.area === 'floor' && chance(0.5) && !m.rules.ladder) { const e = R.nearestEdge(w.x, w.y); if (R.sd(w.x, w.y) < R.apronW + 1.3) { o.pressed.use = true; o.wx = -e.n.x; o.wy = -e.n.y; return o; } this.toward(o, w.x - e.n.x, w.y - e.n.y, 0.1); return o; }
+      if (d > 1.8 || chance(0.3)) { o.pressed.use = true; return o; } o.wx = -(opp.x - w.x) / d; o.wy = -(opp.y - w.y) / d; return o; }
+    if (t === 'ladder' && m.rules.ladder) { const ldr = this.ladderPlanHeld(o); if (ldr) return ldr; }
+    if (w.area === 'floor' && opp.area !== 'floor') { const e = R.nearestEdge(w.x, w.y); if (R.sd(w.x, w.y) < R.apronW + 1.3) { o.pressed.use = true; o.wx = -e.n.x; o.wy = -e.n.y; return o; } }
+    if (d < 1.4) { o.pressed.weak = true; return o; } this.toward(o, opp.x, opp.y, 1.0); return o; }
+  ladderPlanHeld(o) { const w = this.w, R = this.m.ring; if (w.area !== 'ring') { const e = R.nearestEdge(w.x, w.y); if (R.sd(w.x, w.y) < R.apronW + 1.3) { o.pressed.use = true; o.wx = -e.n.x; o.wy = -e.n.y; return o; } this.toward(o, 0, 0, 0.1); return o; }
+    const d = this.toward(o, -Math.cos(w.dir) * 0.9, -Math.sin(w.dir) * 0.9, 0.35); if (Math.hypot(w.x, w.y) < 1.3) { o.wx = -w.x; o.wy = -w.y; o.pressed.use = true; } return o; }
+  ladderPlan(o, opp, d) { const w = this.w, m = this.m, R = m.ring;
+    const setup = m.objects.find(x => x.type === 'ladder' && x.state === 'setup' && Math.hypot(x.x, x.y) < 1.5 && !x.climber);
+    const oppDown = opp.state === 'down' || opp.state === 'getup' || d > 4;
+    if (setup && oppDown && w.area !== 'floor') { const dd = dist(w.x, w.y, setup.x, setup.y); if (dd < 1.0) { o.pressed.use = true; return o; } this.toward(o, setup.x, setup.y, 0.3); return o; }
+    if (!setup && !w.held && chance(0.6)) { const lad = m.objects.filter(x => x.type === 'ladder' && x.state === 'floor').sort((a, b) => dist(w.x, w.y, a.x, a.y) - dist(w.x, w.y, b.x, b.y))[0];
+      if (lad) { const dd = dist(w.x, w.y, lad.x, lad.y); if (dd < 0.9) { o.pressed.use = true; return o; } if (w.area === 'ring' && R.area(lad.x, lad.y) === 'floor') return this.followTo(o, lad.__fake || (lad.__fake = { x: lad.x, y: lad.y, area: 'floor' })); if (w.area === 'floor' && R.area(lad.x, lad.y) !== 'floor') return this.goInside(o); this.toward(o, lad.x, lad.y, 0.2); return o; } }
+    return null; }
+}
