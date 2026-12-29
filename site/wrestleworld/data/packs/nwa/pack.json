@@ -1,0 +1,7294 @@
+{
+ "schema": "wrestleworld.pack/1",
+ "id": "nwa",
+ "name": "National Wrestling Alliance",
+ "short": "NWA",
+ "original": false,
+ "real": true,
+ "colors": {
+  "primary": "#c8102e",
+  "secondary": "#f2f2f2"
+ },
+ "logo": null,
+ "logoPending": true,
+ "sources": "SOURCES.md",
+ "asOf": "2026-12-28",
+ "shows": [
+  {
+   "name": "NWA Powerrr"
+  }
+ ],
+ "events": [
+  "NWA Powerrr",
+  "NWA Anniversary Show",
+  "Crockett Cup",
+  "Hard Times",
+  "Samhain"
+ ],
+ "arena": {
+  "id": "nwa-powerrr",
+  "name": "NWA Powerrr studio ring",
+  "sides": 4,
+  "mat": "#ecebe6",
+  "matLogo": "",
+  "matText": "NWA",
+  "matTextColor": "#cfcac0",
+  "ropes": [
+   "#c8102e",
+   "#f2f2f2",
+   "#1f3c9a"
+  ],
+  "tapes": [
+   "#f2f2f2",
+   "#f2f2f2",
+   "#f2f2f2"
+  ],
+  "ropeType": "twisted",
+  "posts": "#1a1a1c",
+  "postAccent": "#c8102e",
+  "pads": [
+   "#c8102e",
+   "#f2f2f2",
+   "#1f3c9a"
+  ],
+  "padLogo": "",
+  "apron": "#111114",
+  "apronText": "NWA POWERRR",
+  "apronTextColor": "#f2f2f2",
+  "apronLogo": "",
+  "apronSides": null,
+  "floor": "#141418",
+  "mats": "#121216",
+  "barricade": "#121214",
+  "barricadeTop": "#c8102e",
+  "barricadeStyle": "padded",
+  "barricadeLogo": "",
+  "barricadeText": "NWA",
+  "crowd": 0.55,
+  "crowdRows": 3,
+  "crowdColors": [
+   "#c8102e",
+   "#e8e8e8",
+   "#1a2a5a",
+   "#3a3a48",
+   "#111111"
+  ],
+  "stage": "#0e0e12",
+  "stageAccent": "#c8102e",
+  "stageLogo": "",
+  "stageText": "POWERRR",
+  "light": 0.8,
+  "lightColor": "#fff0d8",
+  "venue": "soundstage",
+  "timeOfDay": "night",
+  "houseLights": 0.15
+ },
+ "arenas": [],
+ "belts": [
+  {
+   "id": "nwa-worlds-heavyweight",
+   "name": "NWA World's Heavyweight Championship",
+   "short": "World's",
+   "division": "Singles",
+   "teamSize": 1,
+   "women": false,
+   "holders": [
+    "nwa-silas-mason"
+   ],
+   "pixel": {
+    "strap": "#1a1a1e",
+    "stitch": "#8a8a90",
+    "metal": "gold",
+    "swell": false,
+    "plate": {
+     "shape": "oval",
+     "w": 40,
+     "h": 30,
+     "top": {
+      "text": "WORLD'S",
+      "bg": "#3a3a40",
+      "fg": "#e8e8e8"
+     },
+     "mid": {
+      "kind": "text",
+      "text": "TITLE",
+      "fg": "#4a4a52",
+      "outline": null
+     },
+     "bot": {
+      "text": "BELT",
+      "bg": "#3a3a40",
+      "fg": "#e8e8e8"
+     }
+    },
+    "sides": [
+     {
+      "shape": "tab",
+      "w": 11,
+      "h": 13,
+      "metal": "gold"
+     }
+    ],
+    "placeholder": true
+   },
+   "placeholder": true,
+   "aired": "Silas Mason: beat Thom Latimer at NWA 77 (Aug 16, 2025); aired Nov 18, 2025 (Powerrr special).",
+   "strap": "#1a1a1e",
+   "strapTex": "leather",
+   "stitch": "#8a8a90",
+   "plate": {
+    "shape": "oval",
+    "w": 1.1,
+    "h": 1,
+    "color": "#e2b84a",
+    "edge": "#5a4a2a",
+    "inner": "#e2b84a"
+   },
+   "layers": [
+    {
+     "kind": "text",
+     "text": "WORLD'S",
+     "color": "#2a2a2a",
+     "y": 0,
+     "size": 0.13
+    }
+   ],
+   "sides": {
+    "count": 2,
+    "shape": "rect",
+    "color": "#e2b84a",
+    "edge": "#5a4a2a",
+    "inner": "#e2b84a"
+   },
+   "gems": {
+    "count": 0
+   }
+  },
+  {
+   "id": "nwa-national",
+   "name": "NWA National Heavyweight Championship",
+   "short": "National",
+   "division": "Singles",
+   "teamSize": 1,
+   "women": false,
+   "holders": [
+    "nwa-bryan-idol"
+   ],
+   "pixel": {
+    "strap": "#2a2a30",
+    "stitch": "#8a8a90",
+    "metal": "gold",
+    "swell": false,
+    "plate": {
+     "shape": "oval",
+     "w": 40,
+     "h": 30,
+     "top": {
+      "text": "NATIONAL",
+      "bg": "#3a3a40",
+      "fg": "#e8e8e8"
+     },
+     "mid": {
+      "kind": "text",
+      "text": "TITLE",
+      "fg": "#4a4a52",
+      "outline": null
+     },
+     "bot": {
+      "text": "BELT",
+      "bg": "#3a3a40",
+      "fg": "#e8e8e8"
+     }
+    },
+    "sides": [
+     {
+      "shape": "tab",
+      "w": 11,
+      "h": 13,
+      "metal": "gold"
+     }
+    ],
+    "placeholder": true
+   },
+   "placeholder": true,
+   "aired": "Bryan Idol: beat Mike Mondo at Hard Times 6 (Jun 6, 2026); aired Aug 15, 2026.",
+   "strap": "#2a2a30",
+   "strapTex": "leather",
+   "stitch": "#8a8a90",
+   "plate": {
+    "shape": "oval",
+    "w": 1.1,
+    "h": 1,
+    "color": "#e2b84a",
+    "edge": "#5a4a2a",
+    "inner": "#e2b84a"
+   },
+   "layers": [
+    {
+     "kind": "text",
+     "text": "NATIONAL",
+     "color": "#2a2a2a",
+     "y": 0,
+     "size": 0.13
+    }
+   ],
+   "sides": {
+    "count": 2,
+    "shape": "rect",
+    "color": "#e2b84a",
+    "edge": "#5a4a2a",
+    "inner": "#e2b84a"
+   },
+   "gems": {
+    "count": 0
+   }
+  },
+  {
+   "id": "nwa-world-tv",
+   "name": "NWA World Television Championship",
+   "short": "TV",
+   "division": "Singles",
+   "teamSize": 1,
+   "women": false,
+   "holders": [
+    "nwa-heath"
+   ],
+   "pixel": {
+    "strap": "#1e2430",
+    "stitch": "#8a8a90",
+    "metal": "silver",
+    "swell": false,
+    "plate": {
+     "shape": "oval",
+     "w": 40,
+     "h": 30,
+     "top": {
+      "text": "TV",
+      "bg": "#3a3a40",
+      "fg": "#e8e8e8"
+     },
+     "mid": {
+      "kind": "text",
+      "text": "TITLE",
+      "fg": "#4a4a52",
+      "outline": null
+     },
+     "bot": {
+      "text": "BELT",
+      "bg": "#3a3a40",
+      "fg": "#e8e8e8"
+     }
+    },
+    "sides": [
+     {
+      "shape": "tab",
+      "w": 11,
+      "h": 13,
+      "metal": "silver"
+     }
+    ],
+    "placeholder": true
+   },
+   "placeholder": true,
+   "aired": "Heath: beat Mzry at Samhain: Part IV (Sep 28, 2026); aired Dec 5, 2026.",
+   "strap": "#1e2430",
+   "strapTex": "leather",
+   "stitch": "#8a8a90",
+   "plate": {
+    "shape": "oval",
+    "w": 1.1,
+    "h": 1,
+    "color": "#c8ced6",
+    "edge": "#5a4a2a",
+    "inner": "#c8ced6"
+   },
+   "layers": [
+    {
+     "kind": "text",
+     "text": "TV",
+     "color": "#2a2a2a",
+     "y": 0,
+     "size": 0.13
+    }
+   ],
+   "sides": {
+    "count": 2,
+    "shape": "rect",
+    "color": "#c8ced6",
+    "edge": "#5a4a2a",
+    "inner": "#c8ced6"
+   },
+   "gems": {
+    "count": 0
+   }
+  },
+  {
+   "id": "nwa-mid-america",
+   "name": "NWA Mid-America Heavyweight Championship",
+   "short": "Mid-America",
+   "division": "Singles",
+   "teamSize": 1,
+   "women": false,
+   "holders": [
+    "nwa-kerry-morton"
+   ],
+   "pixel": {
+    "strap": "#2a1e14",
+    "stitch": "#8a8a90",
+    "metal": "gold",
+    "swell": false,
+    "plate": {
+     "shape": "oval",
+     "w": 40,
+     "h": 30,
+     "top": {
+      "text": "MID-AMER",
+      "bg": "#3a3a40",
+      "fg": "#e8e8e8"
+     },
+     "mid": {
+      "kind": "text",
+      "text": "TITLE",
+      "fg": "#4a4a52",
+      "outline": null
+     },
+     "bot": {
+      "text": "BELT",
+      "bg": "#3a3a40",
+      "fg": "#e8e8e8"
+     }
+    },
+    "sides": [
+     {
+      "shape": "tab",
+      "w": 11,
+      "h": 13,
+      "metal": "gold"
+     }
+    ],
+    "placeholder": true
+   },
+   "placeholder": true,
+   "aired": "Kerry Morton: beat Jeremiah Plunkett in Bristol, TN (Sep 18, 2026); highlights aired on Powerrr Dec 4, 2026.",
+   "strap": "#2a1e14",
+   "strapTex": "leather",
+   "stitch": "#8a8a90",
+   "plate": {
+    "shape": "oval",
+    "w": 1.1,
+    "h": 1,
+    "color": "#e2b84a",
+    "edge": "#5a4a2a",
+    "inner": "#e2b84a"
+   },
+   "layers": [
+    {
+     "kind": "text",
+     "text": "MID-AMERICA",
+     "color": "#2a2a2a",
+     "y": 0,
+     "size": 0.13
+    }
+   ],
+   "sides": {
+    "count": 2,
+    "shape": "rect",
+    "color": "#e2b84a",
+    "edge": "#5a4a2a",
+    "inner": "#e2b84a"
+   },
+   "gems": {
+    "count": 0
+   }
+  },
+  {
+   "id": "nwa-world-junior",
+   "name": "NWA World Junior Heavyweight Championship",
+   "short": "Junior",
+   "division": "Singles",
+   "teamSize": 1,
+   "women": false,
+   "holders": [
+    "nwa-hayden-backlund"
+   ],
+   "pixel": {
+    "strap": "#1a1a1e",
+    "stitch": "#8a8a90",
+    "metal": "silver",
+    "swell": false,
+    "plate": {
+     "shape": "oval",
+     "w": 40,
+     "h": 30,
+     "top": {
+      "text": "JUNIOR",
+      "bg": "#3a3a40",
+      "fg": "#e8e8e8"
+     },
+     "mid": {
+      "kind": "text",
+      "text": "TITLE",
+      "fg": "#4a4a52",
+      "outline": null
+     },
+     "bot": {
+      "text": "BELT",
+      "bg": "#3a3a40",
+      "fg": "#e8e8e8"
+     }
+    },
+    "sides": [
+     {
+      "shape": "tab",
+      "w": 11,
+      "h": 13,
+      "metal": "silver"
+     }
+    ],
+    "placeholder": true
+   },
+   "placeholder": true,
+   "aired": "Hayden Backlund: won the vacant title in a four-way at NWA 78 (Jul 25, 2026); aired Aug 29, 2026.",
+   "strap": "#1a1a1e",
+   "strapTex": "leather",
+   "stitch": "#8a8a90",
+   "plate": {
+    "shape": "oval",
+    "w": 1.1,
+    "h": 1,
+    "color": "#c8ced6",
+    "edge": "#5a4a2a",
+    "inner": "#c8ced6"
+   },
+   "layers": [
+    {
+     "kind": "text",
+     "text": "JUNIOR",
+     "color": "#2a2a2a",
+     "y": 0,
+     "size": 0.13
+    }
+   ],
+   "sides": {
+    "count": 2,
+    "shape": "rect",
+    "color": "#c8ced6",
+    "edge": "#5a4a2a",
+    "inner": "#c8ced6"
+   },
+   "gems": {
+    "count": 0
+   }
+  },
+  {
+   "id": "nwa-world-tag",
+   "name": "NWA World Tag Team Championship",
+   "short": "World Tag",
+   "division": "Tag",
+   "teamSize": 2,
+   "women": false,
+   "holders": [
+    "nwa-aj-cazana",
+    "nwa-kc-cazana"
+   ],
+   "pixel": {
+    "strap": "#1a1a1e",
+    "stitch": "#8a8a90",
+    "metal": "gold",
+    "swell": false,
+    "plate": {
+     "shape": "oval",
+     "w": 40,
+     "h": 30,
+     "top": {
+      "text": "WORLD TAG",
+      "bg": "#3a3a40",
+      "fg": "#e8e8e8"
+     },
+     "mid": {
+      "kind": "text",
+      "text": "TITLE",
+      "fg": "#4a4a52",
+      "outline": null
+     },
+     "bot": {
+      "text": "TEAM",
+      "bg": "#3a3a40",
+      "fg": "#e8e8e8"
+     }
+    },
+    "sides": [
+     {
+      "shape": "tab",
+      "w": 11,
+      "h": 13,
+      "metal": "gold"
+     }
+    ],
+    "placeholder": true
+   },
+   "placeholder": true,
+   "aired": "The Country Gentlemen: beat The Immortals on Powerrr (Apr 25, 2026); aired May 30, 2026.",
+   "strap": "#1a1a1e",
+   "strapTex": "leather",
+   "stitch": "#8a8a90",
+   "plate": {
+    "shape": "oval",
+    "w": 1.1,
+    "h": 1,
+    "color": "#e2b84a",
+    "edge": "#5a4a2a",
+    "inner": "#e2b84a"
+   },
+   "layers": [
+    {
+     "kind": "text",
+     "text": "WORLD TAG",
+     "color": "#2a2a2a",
+     "y": 0,
+     "size": 0.13
+    }
+   ],
+   "sides": {
+    "count": 2,
+    "shape": "rect",
+    "color": "#e2b84a",
+    "edge": "#5a4a2a",
+    "inner": "#e2b84a"
+   },
+   "gems": {
+    "count": 0
+   }
+  },
+  {
+   "id": "nwa-us-tag",
+   "name": "NWA United States Tag Team Championship",
+   "short": "US Tag",
+   "division": "Tag",
+   "teamSize": 2,
+   "women": false,
+   "holders": [
+    "nwa-jack-vaughn",
+    "nwa-dalton-mckenzie"
+   ],
+   "pixel": {
+    "strap": "#1a2a5a",
+    "stitch": "#8a8a90",
+    "metal": "silver",
+    "swell": false,
+    "plate": {
+     "shape": "oval",
+     "w": 40,
+     "h": 30,
+     "top": {
+      "text": "US TAG",
+      "bg": "#3a3a40",
+      "fg": "#e8e8e8"
+     },
+     "mid": {
+      "kind": "text",
+      "text": "TITLE",
+      "fg": "#4a4a52",
+      "outline": null
+     },
+     "bot": {
+      "text": "TEAM",
+      "bg": "#3a3a40",
+      "fg": "#e8e8e8"
+     }
+    },
+    "sides": [
+     {
+      "shape": "tab",
+      "w": 11,
+      "h": 13,
+      "metal": "silver"
+     }
+    ],
+    "placeholder": true
+   },
+   "placeholder": true,
+   "aired": "The Hardway: beat The Slimeballz at Hard Times 6 (Jun 6, 2026); aired Aug 1, 2026.",
+   "strap": "#1a2a5a",
+   "strapTex": "leather",
+   "stitch": "#8a8a90",
+   "plate": {
+    "shape": "oval",
+    "w": 1.1,
+    "h": 1,
+    "color": "#c8ced6",
+    "edge": "#5a4a2a",
+    "inner": "#c8ced6"
+   },
+   "layers": [
+    {
+     "kind": "text",
+     "text": "US TAG",
+     "color": "#2a2a2a",
+     "y": 0,
+     "size": 0.13
+    }
+   ],
+   "sides": {
+    "count": 2,
+    "shape": "rect",
+    "color": "#c8ced6",
+    "edge": "#5a4a2a",
+    "inner": "#c8ced6"
+   },
+   "gems": {
+    "count": 0
+   }
+  },
+  {
+   "id": "nwa-womens-world",
+   "name": "NWA World Women's Championship",
+   "short": "Women's",
+   "division": "Singles",
+   "teamSize": 1,
+   "women": true,
+   "holders": [
+    "nwa-tiffany-nieves"
+   ],
+   "pixel": {
+    "strap": "#2a1a24",
+    "stitch": "#8a8a90",
+    "metal": "gold",
+    "swell": false,
+    "plate": {
+     "shape": "oval",
+     "w": 40,
+     "h": 30,
+     "top": {
+      "text": "WOMEN'S",
+      "bg": "#3a3a40",
+      "fg": "#e8e8e8"
+     },
+     "mid": {
+      "kind": "text",
+      "text": "TITLE",
+      "fg": "#4a4a52",
+      "outline": null
+     },
+     "bot": {
+      "text": "BELT",
+      "bg": "#3a3a40",
+      "fg": "#e8e8e8"
+     }
+    },
+    "sides": [
+     {
+      "shape": "tab",
+      "w": 11,
+      "h": 13,
+      "metal": "gold"
+     }
+    ],
+    "placeholder": true
+   },
+   "placeholder": true,
+   "aired": "Tiffany Nieves: cashed in to beat Natalia Markova at the Crockett Cup (Apr 4, 2026); aired May 16, 2026.",
+   "strap": "#2a1a24",
+   "strapTex": "leather",
+   "stitch": "#8a8a90",
+   "plate": {
+    "shape": "oval",
+    "w": 1.1,
+    "h": 1,
+    "color": "#e2b84a",
+    "edge": "#5a4a2a",
+    "inner": "#e2b84a"
+   },
+   "layers": [
+    {
+     "kind": "text",
+     "text": "WOMEN'S",
+     "color": "#2a2a2a",
+     "y": 0,
+     "size": 0.13
+    }
+   ],
+   "sides": {
+    "count": 2,
+    "shape": "rect",
+    "color": "#e2b84a",
+    "edge": "#5a4a2a",
+    "inner": "#e2b84a"
+   },
+   "gems": {
+    "count": 0
+   }
+  },
+  {
+   "id": "nwa-womens-tv",
+   "name": "NWA World Women's Television Championship",
+   "short": "Women's TV",
+   "division": "Singles",
+   "teamSize": 1,
+   "women": true,
+   "holders": [
+    "nwa-sirena-veil"
+   ],
+   "pixel": {
+    "strap": "#2a1a2a",
+    "stitch": "#8a8a90",
+    "metal": "silver",
+    "swell": false,
+    "plate": {
+     "shape": "oval",
+     "w": 40,
+     "h": 30,
+     "top": {
+      "text": "W. TV",
+      "bg": "#3a3a40",
+      "fg": "#e8e8e8"
+     },
+     "mid": {
+      "kind": "text",
+      "text": "TITLE",
+      "fg": "#4a4a52",
+      "outline": null
+     },
+     "bot": {
+      "text": "BELT",
+      "bg": "#3a3a40",
+      "fg": "#e8e8e8"
+     }
+    },
+    "sides": [
+     {
+      "shape": "tab",
+      "w": 11,
+      "h": 13,
+      "metal": "silver"
+     }
+    ],
+    "placeholder": true
+   },
+   "placeholder": true,
+   "aired": "Sirena Veil: beat Gisele Shaw at NWA 78 (Jul 25, 2026); aired Sep 12, 2026.",
+   "strap": "#2a1a2a",
+   "strapTex": "leather",
+   "stitch": "#8a8a90",
+   "plate": {
+    "shape": "oval",
+    "w": 1.1,
+    "h": 1,
+    "color": "#c8ced6",
+    "edge": "#5a4a2a",
+    "inner": "#c8ced6"
+   },
+   "layers": [
+    {
+     "kind": "text",
+     "text": "WOMEN'S TV",
+     "color": "#2a2a2a",
+     "y": 0,
+     "size": 0.13
+    }
+   ],
+   "sides": {
+    "count": 2,
+    "shape": "rect",
+    "color": "#c8ced6",
+    "edge": "#5a4a2a",
+    "inner": "#c8ced6"
+   },
+   "gems": {
+    "count": 0
+   }
+  },
+  {
+   "id": "nwa-womens-tag",
+   "name": "NWA World Women's Tag Team Championship",
+   "short": "Women's Tag",
+   "division": "Tag",
+   "teamSize": 2,
+   "women": true,
+   "holders": [
+    "nwa-liviyah",
+    "nwa-mackenzie-morgan"
+   ],
+   "pixel": {
+    "strap": "#2a1a24",
+    "stitch": "#8a8a90",
+    "metal": "silver",
+    "swell": false,
+    "plate": {
+     "shape": "oval",
+     "w": 40,
+     "h": 30,
+     "top": {
+      "text": "W. TAG",
+      "bg": "#3a3a40",
+      "fg": "#e8e8e8"
+     },
+     "mid": {
+      "kind": "text",
+      "text": "TITLE",
+      "fg": "#4a4a52",
+      "outline": null
+     },
+     "bot": {
+      "text": "TEAM",
+      "bg": "#3a3a40",
+      "fg": "#e8e8e8"
+     }
+    },
+    "sides": [
+     {
+      "shape": "tab",
+      "w": 11,
+      "h": 13,
+      "metal": "silver"
+     }
+    ],
+    "placeholder": true
+   },
+   "placeholder": true,
+   "aired": "Liviyah & Mackenzie Morgan: beat Pretty Empowered 2–0 on Powerrr (Aug 22, 2026); aired Nov 5, 2026.",
+   "strap": "#2a1a24",
+   "strapTex": "leather",
+   "stitch": "#8a8a90",
+   "plate": {
+    "shape": "oval",
+    "w": 1.1,
+    "h": 1,
+    "color": "#c8ced6",
+    "edge": "#5a4a2a",
+    "inner": "#c8ced6"
+   },
+   "layers": [
+    {
+     "kind": "text",
+     "text": "WOMEN'S TAG",
+     "color": "#2a2a2a",
+     "y": 0,
+     "size": 0.13
+    }
+   ],
+   "sides": {
+    "count": 2,
+    "shape": "rect",
+    "color": "#c8ced6",
+    "edge": "#5a4a2a",
+    "inner": "#c8ced6"
+   },
+   "gems": {
+    "count": 0
+   }
+  }
+ ],
+ "teams": [
+  {
+   "id": "nwa-team-the-country-gentlemen",
+   "name": "The Country Gentlemen",
+   "kind": "tag",
+   "members": [
+    "nwa-kc-cazana",
+    "nwa-aj-cazana"
+   ]
+  },
+  {
+   "id": "nwa-team-hardway",
+   "name": "Hardway",
+   "kind": "tag",
+   "members": [
+    "nwa-jack-vaughn",
+    "nwa-dalton-mckenzie"
+   ]
+  },
+  {
+   "id": "nwa-team-the-slimeballz",
+   "name": "The Slimeballz",
+   "kind": "tag",
+   "members": [
+    "nwa-sage-chantz",
+    "nwa-tommy-rant"
+   ]
+  },
+  {
+   "id": "nwa-team-liviyah-mackenzie-morgan",
+   "name": "Liviyah & Mackenzie Morgan",
+   "kind": "tag",
+   "members": [
+    "nwa-liviyah",
+    "nwa-mackenzie-morgan"
+   ]
+  },
+  {
+   "id": "nwa-team-pretty-empowered",
+   "name": "Pretty Empowered",
+   "kind": "tag",
+   "members": [
+    "nwa-kenzie-paige",
+    "nwa-kylie-paige"
+   ]
+  }
+ ],
+ "trophies": [],
+ "roster": [
+  {
+   "id": "nwa-colby-corino",
+   "name": "Colby Corino",
+   "nick": "",
+   "promo": "nwa",
+   "gender": "m",
+   "align": "face",
+   "style": "All-Rounder",
+   "music": "Thunder Road",
+   "look": {
+    "build": "athletic",
+    "skin": "#b07564",
+    "head": "round",
+    "hair": {
+     "style": "spiky",
+     "c1": "#281e19",
+     "c2": "#1a1410"
+    },
+    "facial": {
+     "style": "goatee",
+     "c1": "#281e19"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#2d1a0e",
+     "c2": "#31474f"
+    },
+    "bottom": {
+     "style": "pants",
+     "c1": "#2d1a0e",
+     "c2": "#31474f",
+     "c3": "#f2f2f2",
+     "pattern": "split"
+    },
+    "arms": {
+     "style": "tape",
+     "c1": "#2d1a0e"
+    },
+    "gloves": {
+     "style": "fingerless",
+     "c1": "#202020"
+    },
+    "knees": {
+     "style": "bigpads",
+     "c1": "#2d1a0e",
+     "c2": "#31474f"
+    },
+    "boots": {
+     "style": "kick",
+     "c1": "#1a1a1a",
+     "c2": "#31474f"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 68,
+    "tech": 64,
+    "speed": 68,
+    "strike": 66,
+    "sub": 58,
+    "aerial": 53,
+    "tough": 61,
+    "stamina": 65,
+    "recovery": 63,
+    "charisma": 68
+   },
+   "moves": {
+    "strA": "forearm",
+    "strA2": "chop",
+    "strB": "midKick",
+    "strB2": "elbowStrike",
+    "strC": "rollingElbow",
+    "strC2": "highKick",
+    "grA": "headlock",
+    "grA2": "gutKnees",
+    "grB": "suplex",
+    "grB2": "backbreaker",
+    "grC": "brainbuster",
+    "grC2": "germanHold",
+    "fin": "kneelDriver",
+    "fin2": "superkick",
+    "bkA": "backRake",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "runKnee",
+    "runC": "runLariat",
+    "ctrRun": "catchSlam",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerKnee",
+    "topGr": "superplex",
+    "gHeadA": "soccerKick",
+    "gHeadB": "liftUp",
+    "gHeadC": "crossface",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "kneebar",
+    "topDown": "diveHeadbutt",
+    "topStand": "missileDK",
+    "outDive": "tope",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 10,
+    "outside": 25,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": ""
+  },
+  {
+   "id": "nwa-dalton-mckenzie",
+   "name": "Dalton McKenzie",
+   "nick": "",
+   "promo": "nwa",
+   "gender": "m",
+   "align": "face",
+   "style": "All-Rounder",
+   "music": "Big Man Walk",
+   "look": {
+    "build": "athletic",
+    "skin": "#7a4a2c",
+    "head": "wide",
+    "hair": {
+     "style": "buzz",
+     "c1": "#2a1a10",
+     "c2": "#2a1a10"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#2a1a10"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#1a2a5a",
+     "c2": "#d4af37"
+    },
+    "bottom": {
+     "style": "tights",
+     "c1": "#1a2a5a",
+     "c2": "#d4af37",
+     "c3": "#111111",
+     "pattern": "solid"
+    },
+    "arms": {
+     "style": "bare",
+     "c1": "#202020"
+    },
+    "gloves": {
+     "style": "none",
+     "c1": "#f0f0f0"
+    },
+    "knees": {
+     "style": "brace",
+     "c1": "#202020",
+     "c2": "#d4af37"
+    },
+    "boots": {
+     "style": "short",
+     "c1": "#1a2a5a",
+     "c2": "#d4af37"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "no roster photo — promotion palette"
+   },
+   "stats": {
+    "power": 70,
+    "tech": 68,
+    "speed": 67,
+    "strike": 68,
+    "sub": 64,
+    "aerial": 57,
+    "tough": 65,
+    "stamina": 73,
+    "recovery": 66,
+    "charisma": 67
+   },
+   "moves": {
+    "strA": "jab",
+    "strA2": "uppercut",
+    "strB": "frontKick",
+    "strB2": "elbowStrike",
+    "strC": "highKick",
+    "strC2": "dropkickS",
+    "grA": "headlock",
+    "grA2": "armDrag",
+    "grB": "northernLights",
+    "grB2": "snapSuplex",
+    "grC": "exploder",
+    "grC2": "germanHold",
+    "fin": "tigerBomb",
+    "fin2": "germanHold",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "shoulderTackle",
+    "runC": "runNeck",
+    "ctrRun": "dropToehold",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerLariat",
+    "topGr": "superplex",
+    "gHeadA": "kneeDropG",
+    "gHeadB": "rollUp",
+    "gHeadC": "stf",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "figureFour",
+    "topDown": "diveElbow",
+    "topStand": "diveCrossbody",
+    "outDive": "plancha",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 10,
+    "outside": 25,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": "",
+   "sourceNote": "not in the roster-main gallery as served without JavaScript (gallery lazy-loads); photo is the profile-page graphic"
+  },
+  {
+   "id": "nwa-el-dragon-nihan",
+   "name": "El Dragon Nihan",
+   "nick": "",
+   "promo": "nwa",
+   "gender": "m",
+   "align": "face",
+   "style": "All-Rounder",
+   "music": "Street Brawl",
+   "look": {
+    "build": "athletic",
+    "skin": "#8d5c4d",
+    "head": "wide",
+    "hair": {
+     "style": "buzz",
+     "c1": "#2c1c28",
+     "c2": "#2c1c28"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#2c1c28"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#2a1727",
+     "c2": "#2f0f18"
+    },
+    "bottom": {
+     "style": "tights",
+     "c1": "#2a1727",
+     "c2": "#2f0f18",
+     "c3": "#f2f2f2",
+     "pattern": "solid"
+    },
+    "arms": {
+     "style": "tape",
+     "c1": "#202020"
+    },
+    "gloves": {
+     "style": "none",
+     "c1": "#f0f0f0"
+    },
+    "knees": {
+     "style": "none",
+     "c1": "#202020",
+     "c2": "#2f0f18"
+    },
+    "boots": {
+     "style": "short",
+     "c1": "#1a1a1a",
+     "c2": "#2f0f18"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 67,
+    "tech": 68,
+    "speed": 68,
+    "strike": 70,
+    "sub": 55,
+    "aerial": 55,
+    "tough": 68,
+    "stamina": 68,
+    "recovery": 61,
+    "charisma": 66
+   },
+   "moves": {
+    "strA": "jab",
+    "strA2": "uppercut",
+    "strB": "frontKick",
+    "strB2": "elbowStrike",
+    "strC": "highKick",
+    "strC2": "dropkickS",
+    "grA": "headlock",
+    "grA2": "armDrag",
+    "grB": "northernLights",
+    "grB2": "snapSuplex",
+    "grC": "exploder",
+    "grC2": "germanHold",
+    "fin": "tigerBomb",
+    "fin2": "germanHold",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "shoulderTackle",
+    "runC": "runNeck",
+    "ctrRun": "dropToehold",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerLariat",
+    "topGr": "superplex",
+    "gHeadA": "kneeDropG",
+    "gHeadB": "rollUp",
+    "gHeadC": "stf",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "figureFour",
+    "topDown": "diveElbow",
+    "topStand": "diveCrossbody",
+    "outDive": "plancha",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 10,
+    "outside": 25,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": ""
+  },
+  {
+   "id": "nwa-kenzie-paige",
+   "name": "Kenzie Paige",
+   "nick": "",
+   "promo": "nwa",
+   "gender": "f",
+   "align": "heel",
+   "style": "All-Rounder",
+   "music": "Big Man Walk",
+   "look": {
+    "build": "slim",
+    "skin": "#90705b",
+    "head": "square",
+    "hair": {
+     "style": "long",
+     "c1": "#292a2d",
+     "c2": "#292a2d"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#292a2d"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "top",
+     "c1": "#2f292b",
+     "c2": "#271a17"
+    },
+    "bottom": {
+     "style": "tights",
+     "c1": "#2f292b",
+     "c2": "#271a17",
+     "pattern": "stripe"
+    },
+    "arms": {
+     "style": "elbowpad",
+     "c1": "#2f292b"
+    },
+    "gloves": {
+     "style": "tape",
+     "c1": "#202020"
+    },
+    "knees": {
+     "style": "none",
+     "c1": "#202020",
+     "c2": "#271a17"
+    },
+    "boots": {
+     "style": "tall",
+     "c1": "#1a1a1a",
+     "c2": "#271a17"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 62,
+    "tech": 64,
+    "speed": 67,
+    "strike": 68,
+    "sub": 54,
+    "aerial": 59,
+    "tough": 67,
+    "stamina": 67,
+    "recovery": 67,
+    "charisma": 65
+   },
+   "moves": {
+    "strA": "chop",
+    "strA2": "palm",
+    "strB": "dropkickS",
+    "strB2": "spinKick",
+    "strC": "enzuigiri",
+    "strC2": "superkick",
+    "grA": "armDrag",
+    "grA2": "snapmare",
+    "grB": "snapSuplex",
+    "grB2": "jumpNeck",
+    "grC": "frontRana",
+    "grC2": "fishermanBuster",
+    "fin": "dragonSuplex",
+    "fin2": "jumpingDDT",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "dragonSuplex",
+    "runA": "runDropkick",
+    "runB": "runCrossbody",
+    "runC": "runRana",
+    "ctrRun": "catchArmDrag",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerDropkick",
+    "topGr": "topRana",
+    "gHeadA": "stomp",
+    "gHeadB": "liftUp",
+    "gHeadC": "triangle",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "heelHook",
+    "topDown": "fourFifty",
+    "topStand": "diveCrossbody",
+    "outDive": "outMoonsault",
+    "taunt": "tRaise"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 10,
+    "outside": 25,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": ""
+  },
+  {
+   "id": "nwa-wb-legursky",
+   "name": "WB Legursky",
+   "nick": "",
+   "promo": "nwa",
+   "gender": "m",
+   "align": "face",
+   "style": "Giant",
+   "music": "Technician",
+   "look": {
+    "build": "super",
+    "skin": "#5a3420",
+    "head": "round",
+    "hair": {
+     "style": "short",
+     "c1": "#2a1a10",
+     "c2": "#1a1410"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#2a1a10"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#1a2a5a",
+     "c2": "#1f48c8"
+    },
+    "bottom": {
+     "style": "shorts",
+     "c1": "#1a2a5a",
+     "c2": "#1f48c8",
+     "c3": "#c8102e",
+     "pattern": "split"
+    },
+    "arms": {
+     "style": "tape",
+     "c1": "#f0f0f0"
+    },
+    "gloves": {
+     "style": "fingerless",
+     "c1": "#202020"
+    },
+    "knees": {
+     "style": "bigpads",
+     "c1": "#1a2a5a",
+     "c2": "#1f48c8"
+    },
+    "boots": {
+     "style": "kick",
+     "c1": "#1a1a1a",
+     "c2": "#1f48c8"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "no roster photo — promotion palette"
+   },
+   "stats": {
+    "power": 96,
+    "tech": 59,
+    "speed": 31,
+    "strike": 66,
+    "sub": 60,
+    "aerial": 30,
+    "tough": 86,
+    "stamina": 70,
+    "recovery": 67,
+    "charisma": 63
+   },
+   "moves": {
+    "strA": "punch",
+    "strA2": "forearm",
+    "strB": "kneeStrike",
+    "strB2": "headbuttS",
+    "strC": "bigBoot",
+    "strC2": "discus",
+    "grA": "bearhug",
+    "grA2": "gutKnees",
+    "grB": "bodySlam",
+    "grB2": "powerslam",
+    "grC": "chokeslam",
+    "grC2": "spinebuster",
+    "fin": "highBomb",
+    "fin2": "chokeslam",
+    "bkA": "backRake",
+    "bkB": "atomicDrop",
+    "bkC": "olympicSlam",
+    "runA": "shoulderTackle",
+    "runB": "runBoot",
+    "runC": "runPowerslam",
+    "ctrRun": "catchSpine",
+    "cnA": "cornerShoulders",
+    "cnC": "cornerBomb",
+    "cnRun": "cornerSplash",
+    "topGr": "avalancheBomb",
+    "gHeadA": "stomps",
+    "gHeadB": "liftUp",
+    "gHeadC": "camelClutch",
+    "gLegA": "stomp",
+    "gLegB": "liftUp",
+    "gLegC": "bostonCrab",
+    "topDown": "diveSplash",
+    "topStand": "axeHandle",
+    "outDive": "plancha",
+    "taunt": "tFlex"
+   },
+   "logic": {
+    "aggression": 75,
+    "strikes": 45,
+    "highfly": 5,
+    "submission": 25,
+    "weapons": 30,
+    "outside": 35,
+    "pinEager": 60,
+    "finisher": 70,
+    "taunt": 45,
+    "tag": 30
+   },
+   "weightKg": 181,
+   "unknown": [
+    "height"
+   ],
+   "bio": "",
+   "sourceNote": "not in the roster-main gallery as served without JavaScript (gallery lazy-loads); photo is the profile-page graphic"
+  },
+  {
+   "id": "nwa-hayden-backlund",
+   "name": "Hayden Backlund",
+   "nick": "",
+   "promo": "nwa",
+   "gender": "m",
+   "align": "face",
+   "style": "All-Rounder",
+   "music": "Thunder Road",
+   "look": {
+    "build": "athletic",
+    "skin": "#8a5737",
+    "head": "long",
+    "hair": {
+     "style": "faux",
+     "c1": "#2b1d0e",
+     "c2": "#1a1410"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#2b1d0e"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#2f1a0b",
+     "c2": "#1f48c8"
+    },
+    "bottom": {
+     "style": "trunks",
+     "c1": "#2f1a0b",
+     "c2": "#1f48c8",
+     "c3": "#c8102e",
+     "pattern": "side"
+    },
+    "arms": {
+     "style": "elbowpad",
+     "c1": "#f0f0f0"
+    },
+    "gloves": {
+     "style": "wrist",
+     "c1": "#2f1a0b"
+    },
+    "knees": {
+     "style": "none",
+     "c1": "#2f1a0b",
+     "c2": "#1f48c8"
+    },
+    "boots": {
+     "style": "tall",
+     "c1": "#1a1a1a",
+     "c2": "#1f48c8"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 72,
+    "tech": 78,
+    "speed": 70,
+    "strike": 74,
+    "sub": 70,
+    "aerial": 66,
+    "tough": 71,
+    "stamina": 73,
+    "recovery": 69,
+    "charisma": 70
+   },
+   "moves": {
+    "strA": "forearm",
+    "strA2": "chop",
+    "strB": "midKick",
+    "strB2": "elbowStrike",
+    "strC": "rollingElbow",
+    "strC2": "highKick",
+    "grA": "headlock",
+    "grA2": "gutKnees",
+    "grB": "suplex",
+    "grB2": "backbreaker",
+    "grC": "brainbuster",
+    "grC2": "germanHold",
+    "fin": "kneelDriver",
+    "fin2": "superkick",
+    "bkA": "backRake",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "runKnee",
+    "runC": "runLariat",
+    "ctrRun": "catchSlam",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerKnee",
+    "topGr": "superplex",
+    "gHeadA": "soccerKick",
+    "gHeadB": "liftUp",
+    "gHeadC": "crossface",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "kneebar",
+    "topDown": "diveHeadbutt",
+    "topStand": "missileDK",
+    "outDive": "tope",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 10,
+    "outside": 25,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": ""
+  },
+  {
+   "id": "nwa-mike-mondo",
+   "name": "Mike Mondo",
+   "nick": "",
+   "promo": "nwa",
+   "gender": "m",
+   "align": "face",
+   "style": "All-Rounder",
+   "music": "Technician",
+   "look": {
+    "build": "athletic",
+    "skin": "#a8704c",
+    "head": "round",
+    "hair": {
+     "style": "spiky",
+     "c1": "#2a1a10",
+     "c2": "#1a1410"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#2a1a10"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#1a2a5a",
+     "c2": "#1f48c8"
+    },
+    "bottom": {
+     "style": "pants",
+     "c1": "#1a2a5a",
+     "c2": "#1f48c8",
+     "c3": "#f2f2f2",
+     "pattern": "flame"
+    },
+    "arms": {
+     "style": "bare",
+     "c1": "#1a2a5a"
+    },
+    "gloves": {
+     "style": "fingerless",
+     "c1": "#1a2a5a"
+    },
+    "knees": {
+     "style": "pads",
+     "c1": "#1a2a5a",
+     "c2": "#1f48c8"
+    },
+    "boots": {
+     "style": "short",
+     "c1": "#1a1a1a",
+     "c2": "#1f48c8"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "no roster photo — promotion palette"
+   },
+   "stats": {
+    "power": 65,
+    "tech": 66,
+    "speed": 68,
+    "strike": 70,
+    "sub": 57,
+    "aerial": 56,
+    "tough": 65,
+    "stamina": 65,
+    "recovery": 62,
+    "charisma": 67
+   },
+   "moves": {
+    "strA": "forearm",
+    "strA2": "chop",
+    "strB": "midKick",
+    "strB2": "elbowStrike",
+    "strC": "rollingElbow",
+    "strC2": "highKick",
+    "grA": "headlock",
+    "grA2": "gutKnees",
+    "grB": "suplex",
+    "grB2": "backbreaker",
+    "grC": "brainbuster",
+    "grC2": "germanHold",
+    "fin": "kneelDriver",
+    "fin2": "superkick",
+    "bkA": "backRake",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "runKnee",
+    "runC": "runLariat",
+    "ctrRun": "catchSlam",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerKnee",
+    "topGr": "superplex",
+    "gHeadA": "soccerKick",
+    "gHeadB": "liftUp",
+    "gHeadC": "crossface",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "kneebar",
+    "topDown": "diveHeadbutt",
+    "topStand": "missileDK",
+    "outDive": "tope",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 10,
+    "outside": 25,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": "",
+   "sourceNote": "not in the roster-main gallery as served without JavaScript (gallery lazy-loads); photo is the profile-page graphic"
+  },
+  {
+   "id": "nwa-alex-taylor",
+   "name": "Alex Taylor",
+   "nick": "",
+   "promo": "nwa",
+   "gender": "m",
+   "align": "face",
+   "style": "All-Rounder",
+   "music": "Technician",
+   "look": {
+    "build": "athletic",
+    "skin": "#ad6c5a",
+    "head": "round",
+    "hair": {
+     "style": "spiky",
+     "c1": "#281e19",
+     "c2": "#1a1410"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#281e19"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#32170e",
+     "c2": "#f0f0f0"
+    },
+    "bottom": {
+     "style": "pants",
+     "c1": "#32170e",
+     "c2": "#f0f0f0",
+     "c3": "#1a2a5a",
+     "pattern": "solid"
+    },
+    "arms": {
+     "style": "tape",
+     "c1": "#32170e"
+    },
+    "gloves": {
+     "style": "fingerless",
+     "c1": "#202020"
+    },
+    "knees": {
+     "style": "bigpads",
+     "c1": "#32170e",
+     "c2": "#f0f0f0"
+    },
+    "boots": {
+     "style": "short",
+     "c1": "#1a1a1a",
+     "c2": "#f0f0f0"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 66,
+    "tech": 65,
+    "speed": 65,
+    "strike": 66,
+    "sub": 59,
+    "aerial": 57,
+    "tough": 64,
+    "stamina": 64,
+    "recovery": 67,
+    "charisma": 64
+   },
+   "moves": {
+    "strA": "forearm",
+    "strA2": "chop",
+    "strB": "midKick",
+    "strB2": "elbowStrike",
+    "strC": "rollingElbow",
+    "strC2": "highKick",
+    "grA": "headlock",
+    "grA2": "gutKnees",
+    "grB": "suplex",
+    "grB2": "backbreaker",
+    "grC": "brainbuster",
+    "grC2": "germanHold",
+    "fin": "kneelDriver",
+    "fin2": "superkick",
+    "bkA": "backRake",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "runKnee",
+    "runC": "runLariat",
+    "ctrRun": "catchSlam",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerKnee",
+    "topGr": "superplex",
+    "gHeadA": "soccerKick",
+    "gHeadB": "liftUp",
+    "gHeadC": "crossface",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "kneebar",
+    "topDown": "diveHeadbutt",
+    "topStand": "missileDK",
+    "outDive": "tope",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 10,
+    "outside": 25,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": ""
+  },
+  {
+   "id": "nwa-kratos",
+   "name": "Kratos",
+   "nick": "",
+   "promo": "nwa",
+   "gender": "m",
+   "align": "face",
+   "style": "All-Rounder",
+   "music": "Big Man Walk",
+   "look": {
+    "build": "athletic",
+    "skin": "#c99068",
+    "head": "wide",
+    "hair": {
+     "style": "crew",
+     "c1": "#2a1a10",
+     "c2": "#2a1a10"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#2a1a10"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#c8102e",
+     "c2": "#202020"
+    },
+    "bottom": {
+     "style": "tights",
+     "c1": "#c8102e",
+     "c2": "#202020",
+     "c3": "#1a2a5a",
+     "pattern": "flame"
+    },
+    "arms": {
+     "style": "bare",
+     "c1": "#202020"
+    },
+    "gloves": {
+     "style": "none",
+     "c1": "#202020"
+    },
+    "knees": {
+     "style": "pads",
+     "c1": "#202020",
+     "c2": "#202020"
+    },
+    "boots": {
+     "style": "kick",
+     "c1": "#1a1a1a",
+     "c2": "#202020"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "no roster photo — promotion palette"
+   },
+   "stats": {
+    "power": 68,
+    "tech": 65,
+    "speed": 65,
+    "strike": 64,
+    "sub": 56,
+    "aerial": 52,
+    "tough": 61,
+    "stamina": 67,
+    "recovery": 62,
+    "charisma": 63
+   },
+   "moves": {
+    "strA": "jab",
+    "strA2": "uppercut",
+    "strB": "frontKick",
+    "strB2": "elbowStrike",
+    "strC": "highKick",
+    "strC2": "dropkickS",
+    "grA": "headlock",
+    "grA2": "armDrag",
+    "grB": "northernLights",
+    "grB2": "snapSuplex",
+    "grC": "exploder",
+    "grC2": "germanHold",
+    "fin": "tigerBomb",
+    "fin2": "germanHold",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "shoulderTackle",
+    "runC": "runNeck",
+    "ctrRun": "dropToehold",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerLariat",
+    "topGr": "superplex",
+    "gHeadA": "kneeDropG",
+    "gHeadB": "rollUp",
+    "gHeadC": "stf",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "figureFour",
+    "topDown": "diveElbow",
+    "topStand": "diveCrossbody",
+    "outDive": "plancha",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 10,
+    "outside": 25,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": "",
+   "sourceNote": "not in the roster-main gallery as served without JavaScript (gallery lazy-loads); photo is the profile-page graphic"
+  },
+  {
+   "id": "nwa-sage-chantz",
+   "name": "Sage Chantz",
+   "nick": "",
+   "promo": "nwa",
+   "gender": "m",
+   "align": "heel",
+   "style": "All-Rounder",
+   "music": "Big Man Walk",
+   "look": {
+    "build": "athletic",
+    "skin": "#7a4a2c",
+    "head": "square",
+    "hair": {
+     "style": "crew",
+     "c1": "#2a1a10",
+     "c2": "#2a1a10"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#2a1a10"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#c8102e",
+     "c2": "#f0f0f0"
+    },
+    "bottom": {
+     "style": "tights",
+     "c1": "#c8102e",
+     "c2": "#f0f0f0",
+     "c3": "#111111",
+     "pattern": "solid"
+    },
+    "arms": {
+     "style": "elbowpad",
+     "c1": "#c8102e"
+    },
+    "gloves": {
+     "style": "tape",
+     "c1": "#202020"
+    },
+    "knees": {
+     "style": "none",
+     "c1": "#202020",
+     "c2": "#f0f0f0"
+    },
+    "boots": {
+     "style": "mma",
+     "c1": "#1a1a1a",
+     "c2": "#f0f0f0"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "no roster photo — promotion palette"
+   },
+   "stats": {
+    "power": 67,
+    "tech": 70,
+    "speed": 61,
+    "strike": 70,
+    "sub": 62,
+    "aerial": 55,
+    "tough": 63,
+    "stamina": 66,
+    "recovery": 64,
+    "charisma": 67
+   },
+   "moves": {
+    "strA": "chop",
+    "strA2": "palm",
+    "strB": "dropkickS",
+    "strB2": "spinKick",
+    "strC": "enzuigiri",
+    "strC2": "superkick",
+    "grA": "armDrag",
+    "grA2": "snapmare",
+    "grB": "snapSuplex",
+    "grB2": "jumpNeck",
+    "grC": "frontRana",
+    "grC2": "fishermanBuster",
+    "fin": "dragonSuplex",
+    "fin2": "jumpingDDT",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "dragonSuplex",
+    "runA": "runDropkick",
+    "runB": "runCrossbody",
+    "runC": "runRana",
+    "ctrRun": "catchArmDrag",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerDropkick",
+    "topGr": "topRana",
+    "gHeadA": "stomp",
+    "gHeadB": "liftUp",
+    "gHeadC": "triangle",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "heelHook",
+    "topDown": "fourFifty",
+    "topStand": "diveCrossbody",
+    "outDive": "outMoonsault",
+    "taunt": "tRaise"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 10,
+    "outside": 25,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": "",
+   "sourceNote": "not in the roster-main gallery as served without JavaScript (gallery lazy-loads); photo is the profile-page graphic"
+  },
+  {
+   "id": "nwa-buster",
+   "name": "Buster",
+   "nick": "",
+   "promo": "nwa",
+   "gender": "m",
+   "align": "face",
+   "style": "Giant",
+   "music": "Thunder Road",
+   "look": {
+    "build": "super",
+    "skin": "#ae7470",
+    "head": "round",
+    "hair": {
+     "style": "short",
+     "c1": "#293842",
+     "c2": "#1a1410"
+    },
+    "facial": {
+     "style": "fullbeard",
+     "c1": "#293842"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "singlet",
+     "c1": "#334453",
+     "c2": "#2e64ae"
+    },
+    "bottom": {
+     "style": "shorts",
+     "c1": "#334453",
+     "c2": "#2e64ae",
+     "c3": "#c8102e",
+     "pattern": "stripe"
+    },
+    "arms": {
+     "style": "armband",
+     "c1": "#202020"
+    },
+    "gloves": {
+     "style": "fingerless",
+     "c1": "#f0f0f0"
+    },
+    "knees": {
+     "style": "pads",
+     "c1": "#334453",
+     "c2": "#2e64ae"
+    },
+    "boots": {
+     "style": "kick",
+     "c1": "#334453",
+     "c2": "#2e64ae"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 96,
+    "tech": 64,
+    "speed": 30,
+    "strike": 65,
+    "sub": 58,
+    "aerial": 30,
+    "tough": 91,
+    "stamina": 66,
+    "recovery": 61,
+    "charisma": 64
+   },
+   "moves": {
+    "strA": "punch",
+    "strA2": "forearm",
+    "strB": "kneeStrike",
+    "strB2": "headbuttS",
+    "strC": "bigBoot",
+    "strC2": "discus",
+    "grA": "bearhug",
+    "grA2": "gutKnees",
+    "grB": "bodySlam",
+    "grB2": "powerslam",
+    "grC": "chokeslam",
+    "grC2": "spinebuster",
+    "fin": "highBomb",
+    "fin2": "chokeslam",
+    "bkA": "backRake",
+    "bkB": "atomicDrop",
+    "bkC": "olympicSlam",
+    "runA": "shoulderTackle",
+    "runB": "runBoot",
+    "runC": "runPowerslam",
+    "ctrRun": "catchSpine",
+    "cnA": "cornerShoulders",
+    "cnC": "cornerBomb",
+    "cnRun": "cornerSplash",
+    "topGr": "avalancheBomb",
+    "gHeadA": "stomps",
+    "gHeadB": "liftUp",
+    "gHeadC": "camelClutch",
+    "gLegA": "stomp",
+    "gLegB": "liftUp",
+    "gLegC": "bostonCrab",
+    "topDown": "diveSplash",
+    "topStand": "axeHandle",
+    "outDive": "plancha",
+    "taunt": "tFlex"
+   },
+   "logic": {
+    "aggression": 75,
+    "strikes": 45,
+    "highfly": 5,
+    "submission": 25,
+    "weapons": 30,
+    "outside": 35,
+    "pinEager": 60,
+    "finisher": 70,
+    "taunt": 45,
+    "tag": 30
+   },
+   "weightKg": 170,
+   "unknown": [
+    "height",
+    "division"
+   ],
+   "bio": ""
+  },
+  {
+   "id": "nwa-mackenzie-morgan",
+   "name": "Mackenzie Morgan",
+   "nick": "",
+   "promo": "nwa",
+   "gender": "f",
+   "align": "face",
+   "style": "All-Rounder",
+   "music": "Graveyard Shift",
+   "look": {
+    "build": "slim",
+    "skin": "#a8704c",
+    "head": "long",
+    "hair": {
+     "style": "ponytail",
+     "c1": "#2a1a10",
+     "c2": "#1a1410"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#2a1a10"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "top",
+     "c1": "#f2f2f2",
+     "c2": "#202020"
+    },
+    "bottom": {
+     "style": "shorts",
+     "c1": "#f2f2f2",
+     "c2": "#202020",
+     "pattern": "flame"
+    },
+    "arms": {
+     "style": "armband",
+     "c1": "#202020"
+    },
+    "gloves": {
+     "style": "wrist",
+     "c1": "#f0f0f0"
+    },
+    "knees": {
+     "style": "bigpads",
+     "c1": "#f2f2f2",
+     "c2": "#202020"
+    },
+    "boots": {
+     "style": "tall",
+     "c1": "#1a1a1a",
+     "c2": "#202020"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "no roster photo — promotion palette"
+   },
+   "stats": {
+    "power": 66,
+    "tech": 75,
+    "speed": 68,
+    "strike": 74,
+    "sub": 60,
+    "aerial": 62,
+    "tough": 71,
+    "stamina": 75,
+    "recovery": 67,
+    "charisma": 68
+   },
+   "moves": {
+    "strA": "forearm",
+    "strA2": "chop",
+    "strB": "midKick",
+    "strB2": "elbowStrike",
+    "strC": "rollingElbow",
+    "strC2": "highKick",
+    "grA": "headlock",
+    "grA2": "gutKnees",
+    "grB": "suplex",
+    "grB2": "backbreaker",
+    "grC": "brainbuster",
+    "grC2": "germanHold",
+    "fin": "kneelDriver",
+    "fin2": "superkick",
+    "bkA": "backRake",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "runKnee",
+    "runC": "runLariat",
+    "ctrRun": "catchSlam",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerKnee",
+    "topGr": "superplex",
+    "gHeadA": "soccerKick",
+    "gHeadB": "liftUp",
+    "gHeadC": "crossface",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "kneebar",
+    "topDown": "diveHeadbutt",
+    "topStand": "missileDK",
+    "outDive": "tope",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 10,
+    "outside": 25,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": "",
+   "sourceNote": "not in the roster-main gallery as served without JavaScript (gallery lazy-loads); photo is the profile-page graphic"
+  },
+  {
+   "id": "nwa-aj-cazana",
+   "name": "AJ Cazana",
+   "nick": "",
+   "promo": "nwa",
+   "gender": "m",
+   "align": "face",
+   "style": "All-Rounder",
+   "music": "Graveyard Shift",
+   "look": {
+    "build": "athletic",
+    "skin": "#996058",
+    "head": "long",
+    "hair": {
+     "style": "spiky",
+     "c1": "#8691a4",
+     "c2": "#1a1410"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#8691a4"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#acb6c9",
+     "c2": "#2b1a15"
+    },
+    "bottom": {
+     "style": "briefs",
+     "c1": "#acb6c9",
+     "c2": "#2b1a15",
+     "c3": "#c8102e",
+     "pattern": "stripe"
+    },
+    "arms": {
+     "style": "armband",
+     "c1": "#f0f0f0"
+    },
+    "gloves": {
+     "style": "wrist",
+     "c1": "#f0f0f0"
+    },
+    "knees": {
+     "style": "bigpads",
+     "c1": "#acb6c9",
+     "c2": "#2b1a15"
+    },
+    "boots": {
+     "style": "short",
+     "c1": "#1a1a1a",
+     "c2": "#2b1a15"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 72,
+    "tech": 73,
+    "speed": 67,
+    "strike": 72,
+    "sub": 65,
+    "aerial": 62,
+    "tough": 67,
+    "stamina": 71,
+    "recovery": 68,
+    "charisma": 66
+   },
+   "moves": {
+    "strA": "forearm",
+    "strA2": "chop",
+    "strB": "midKick",
+    "strB2": "elbowStrike",
+    "strC": "rollingElbow",
+    "strC2": "highKick",
+    "grA": "headlock",
+    "grA2": "gutKnees",
+    "grB": "suplex",
+    "grB2": "backbreaker",
+    "grC": "brainbuster",
+    "grC2": "germanHold",
+    "fin": "kneelDriver",
+    "fin2": "superkick",
+    "bkA": "backRake",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "runKnee",
+    "runC": "runLariat",
+    "ctrRun": "catchSlam",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerKnee",
+    "topGr": "superplex",
+    "gHeadA": "soccerKick",
+    "gHeadB": "liftUp",
+    "gHeadC": "crossface",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "kneebar",
+    "topDown": "diveHeadbutt",
+    "topStand": "missileDK",
+    "outDive": "tope",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 10,
+    "outside": 25,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": ""
+  },
+  {
+   "id": "nwa-sir-michael-duke-of-knox",
+   "name": "Sir Michael Duke of Knox",
+   "nick": "",
+   "promo": "nwa",
+   "gender": "m",
+   "align": "face",
+   "style": "All-Rounder",
+   "music": "Thunder Road",
+   "look": {
+    "build": "athletic",
+    "skin": "#a8704c",
+    "head": "long",
+    "hair": {
+     "style": "spiky",
+     "c1": "#2a1a10",
+     "c2": "#1a1410"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#2a1a10"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#f2f2f2",
+     "c2": "#202020"
+    },
+    "bottom": {
+     "style": "pants",
+     "c1": "#f2f2f2",
+     "c2": "#202020",
+     "c3": "#111111",
+     "pattern": "flame"
+    },
+    "arms": {
+     "style": "elbowpad",
+     "c1": "#f2f2f2"
+    },
+    "gloves": {
+     "style": "wrist",
+     "c1": "#f0f0f0"
+    },
+    "knees": {
+     "style": "none",
+     "c1": "#f2f2f2",
+     "c2": "#202020"
+    },
+    "boots": {
+     "style": "tall",
+     "c1": "#1a1a1a",
+     "c2": "#202020"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "no roster photo — promotion palette"
+   },
+   "stats": {
+    "power": 60,
+    "tech": 72,
+    "speed": 60,
+    "strike": 64,
+    "sub": 55,
+    "aerial": 57,
+    "tough": 61,
+    "stamina": 66,
+    "recovery": 67,
+    "charisma": 63
+   },
+   "moves": {
+    "strA": "forearm",
+    "strA2": "chop",
+    "strB": "midKick",
+    "strB2": "elbowStrike",
+    "strC": "rollingElbow",
+    "strC2": "highKick",
+    "grA": "headlock",
+    "grA2": "gutKnees",
+    "grB": "suplex",
+    "grB2": "backbreaker",
+    "grC": "brainbuster",
+    "grC2": "germanHold",
+    "fin": "kneelDriver",
+    "fin2": "superkick",
+    "bkA": "backRake",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "runKnee",
+    "runC": "runLariat",
+    "ctrRun": "catchSlam",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerKnee",
+    "topGr": "superplex",
+    "gHeadA": "soccerKick",
+    "gHeadB": "liftUp",
+    "gHeadC": "crossface",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "kneebar",
+    "topDown": "diveHeadbutt",
+    "topStand": "missileDK",
+    "outDive": "tope",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 10,
+    "outside": 25,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": "",
+   "sourceNote": "not in the roster-main gallery as served without JavaScript (gallery lazy-loads); photo is the profile-page graphic"
+  },
+  {
+   "id": "nwa-ava-brooks",
+   "name": "Ava Brooks",
+   "nick": "",
+   "promo": "nwa",
+   "gender": "f",
+   "align": "face",
+   "style": "All-Rounder",
+   "music": "Big Man Walk",
+   "look": {
+    "build": "slim",
+    "skin": "#a06a55",
+    "head": "wide",
+    "hair": {
+     "style": "bob",
+     "c1": "#352e27",
+     "c2": "#352e27"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#352e27"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "singlet",
+     "c1": "#51032f",
+     "c2": "#710c49"
+    },
+    "bottom": {
+     "style": "skirt",
+     "c1": "#51032f",
+     "c2": "#710c49",
+     "pattern": "flame"
+    },
+    "arms": {
+     "style": "armband",
+     "c1": "#51032f"
+    },
+    "gloves": {
+     "style": "none",
+     "c1": "#51032f"
+    },
+    "knees": {
+     "style": "brace",
+     "c1": "#202020",
+     "c2": "#710c49"
+    },
+    "boots": {
+     "style": "short",
+     "c1": "#51032f",
+     "c2": "#710c49"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 60,
+    "tech": 67,
+    "speed": 67,
+    "strike": 66,
+    "sub": 54,
+    "aerial": 57,
+    "tough": 64,
+    "stamina": 70,
+    "recovery": 60,
+    "charisma": 67
+   },
+   "moves": {
+    "strA": "jab",
+    "strA2": "uppercut",
+    "strB": "frontKick",
+    "strB2": "elbowStrike",
+    "strC": "highKick",
+    "strC2": "dropkickS",
+    "grA": "headlock",
+    "grA2": "armDrag",
+    "grB": "northernLights",
+    "grB2": "snapSuplex",
+    "grC": "exploder",
+    "grC2": "germanHold",
+    "fin": "tigerBomb",
+    "fin2": "germanHold",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "shoulderTackle",
+    "runC": "runNeck",
+    "ctrRun": "dropToehold",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerLariat",
+    "topGr": "superplex",
+    "gHeadA": "kneeDropG",
+    "gHeadB": "rollUp",
+    "gHeadC": "stf",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "figureFour",
+    "topDown": "diveElbow",
+    "topStand": "diveCrossbody",
+    "outDive": "plancha",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 10,
+    "outside": 25,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": ""
+  },
+  {
+   "id": "nwa-carson-drake",
+   "name": "Carson Drake",
+   "nick": "",
+   "promo": "nwa",
+   "gender": "m",
+   "align": "face",
+   "style": "All-Rounder",
+   "music": "Technician",
+   "look": {
+    "build": "athletic",
+    "skin": "#7f5340",
+    "head": "long",
+    "hair": {
+     "style": "faux",
+     "c1": "#4f4e42",
+     "c2": "#1a1410"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#4f4e42"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#181b29",
+     "c2": "#1c2230"
+    },
+    "bottom": {
+     "style": "briefs",
+     "c1": "#181b29",
+     "c2": "#1c2230",
+     "c3": "#111111",
+     "pattern": "split"
+    },
+    "arms": {
+     "style": "elbowpad",
+     "c1": "#f0f0f0"
+    },
+    "gloves": {
+     "style": "wrist",
+     "c1": "#f0f0f0"
+    },
+    "knees": {
+     "style": "none",
+     "c1": "#181b29",
+     "c2": "#1c2230"
+    },
+    "boots": {
+     "style": "tall",
+     "c1": "#181b29",
+     "c2": "#1c2230"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 63,
+    "tech": 71,
+    "speed": 60,
+    "strike": 65,
+    "sub": 59,
+    "aerial": 50,
+    "tough": 63,
+    "stamina": 66,
+    "recovery": 62,
+    "charisma": 68
+   },
+   "moves": {
+    "strA": "forearm",
+    "strA2": "chop",
+    "strB": "midKick",
+    "strB2": "elbowStrike",
+    "strC": "rollingElbow",
+    "strC2": "highKick",
+    "grA": "headlock",
+    "grA2": "gutKnees",
+    "grB": "suplex",
+    "grB2": "backbreaker",
+    "grC": "brainbuster",
+    "grC2": "germanHold",
+    "fin": "kneelDriver",
+    "fin2": "superkick",
+    "bkA": "backRake",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "runKnee",
+    "runC": "runLariat",
+    "ctrRun": "catchSlam",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerKnee",
+    "topGr": "superplex",
+    "gHeadA": "soccerKick",
+    "gHeadB": "liftUp",
+    "gHeadC": "crossface",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "kneebar",
+    "topDown": "diveHeadbutt",
+    "topStand": "missileDK",
+    "outDive": "tope",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 10,
+    "outside": 25,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": ""
+  },
+  {
+   "id": "nwa-slade",
+   "name": "Slade",
+   "nick": "",
+   "promo": "nwa",
+   "gender": "m",
+   "align": "face",
+   "style": "All-Rounder",
+   "music": "Graveyard Shift",
+   "look": {
+    "build": "athletic",
+    "skin": "#5a3420",
+    "head": "long",
+    "hair": {
+     "style": "faux",
+     "c1": "#2a1a10",
+     "c2": "#1a1410"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#2a1a10"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#1a2a5a",
+     "c2": "#c8102e"
+    },
+    "bottom": {
+     "style": "pants",
+     "c1": "#1a2a5a",
+     "c2": "#c8102e",
+     "c3": "#c8102e",
+     "pattern": "solid"
+    },
+    "arms": {
+     "style": "bare",
+     "c1": "#202020"
+    },
+    "gloves": {
+     "style": "wrist",
+     "c1": "#202020"
+    },
+    "knees": {
+     "style": "pads",
+     "c1": "#1a2a5a",
+     "c2": "#c8102e"
+    },
+    "boots": {
+     "style": "tall",
+     "c1": "#1a2a5a",
+     "c2": "#c8102e"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "no roster photo — promotion palette"
+   },
+   "stats": {
+    "power": 60,
+    "tech": 67,
+    "speed": 63,
+    "strike": 63,
+    "sub": 57,
+    "aerial": 57,
+    "tough": 68,
+    "stamina": 66,
+    "recovery": 68,
+    "charisma": 64
+   },
+   "moves": {
+    "strA": "forearm",
+    "strA2": "chop",
+    "strB": "midKick",
+    "strB2": "elbowStrike",
+    "strC": "rollingElbow",
+    "strC2": "highKick",
+    "grA": "headlock",
+    "grA2": "gutKnees",
+    "grB": "suplex",
+    "grB2": "backbreaker",
+    "grC": "brainbuster",
+    "grC2": "germanHold",
+    "fin": "kneelDriver",
+    "fin2": "superkick",
+    "bkA": "backRake",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "runKnee",
+    "runC": "runLariat",
+    "ctrRun": "catchSlam",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerKnee",
+    "topGr": "superplex",
+    "gHeadA": "soccerKick",
+    "gHeadB": "liftUp",
+    "gHeadC": "crossface",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "kneebar",
+    "topDown": "diveHeadbutt",
+    "topStand": "missileDK",
+    "outDive": "tope",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 10,
+    "outside": 25,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": "",
+   "sourceNote": "not in the roster-main gallery as served without JavaScript (gallery lazy-loads); photo is the profile-page graphic"
+  },
+  {
+   "id": "nwa-the-pope",
+   "name": "The Pope",
+   "nick": "",
+   "promo": "nwa",
+   "gender": "m",
+   "align": "face",
+   "style": "All-Rounder",
+   "music": "Technician",
+   "look": {
+    "build": "athletic",
+    "skin": "#5a3420",
+    "head": "long",
+    "hair": {
+     "style": "faux",
+     "c1": "#2a1a10",
+     "c2": "#1a1410"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#2a1a10"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#111111",
+     "c2": "#1f48c8"
+    },
+    "bottom": {
+     "style": "pants",
+     "c1": "#111111",
+     "c2": "#1f48c8",
+     "c3": "#c8102e",
+     "pattern": "split"
+    },
+    "arms": {
+     "style": "bare",
+     "c1": "#111111"
+    },
+    "gloves": {
+     "style": "wrist",
+     "c1": "#f0f0f0"
+    },
+    "knees": {
+     "style": "pads",
+     "c1": "#111111",
+     "c2": "#1f48c8"
+    },
+    "boots": {
+     "style": "short",
+     "c1": "#1a1a1a",
+     "c2": "#1f48c8"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "no roster photo — promotion palette"
+   },
+   "stats": {
+    "power": 68,
+    "tech": 68,
+    "speed": 68,
+    "strike": 64,
+    "sub": 55,
+    "aerial": 52,
+    "tough": 69,
+    "stamina": 71,
+    "recovery": 67,
+    "charisma": 63
+   },
+   "moves": {
+    "strA": "forearm",
+    "strA2": "chop",
+    "strB": "midKick",
+    "strB2": "elbowStrike",
+    "strC": "rollingElbow",
+    "strC2": "highKick",
+    "grA": "headlock",
+    "grA2": "gutKnees",
+    "grB": "suplex",
+    "grB2": "backbreaker",
+    "grC": "brainbuster",
+    "grC2": "germanHold",
+    "fin": "kneelDriver",
+    "fin2": "superkick",
+    "bkA": "backRake",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "runKnee",
+    "runC": "runLariat",
+    "ctrRun": "catchSlam",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerKnee",
+    "topGr": "superplex",
+    "gHeadA": "soccerKick",
+    "gHeadB": "liftUp",
+    "gHeadC": "crossface",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "kneebar",
+    "topDown": "diveHeadbutt",
+    "topStand": "missileDK",
+    "outDive": "tope",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 10,
+    "outside": 25,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": "",
+   "sourceNote": "not in the roster-main gallery as served without JavaScript (gallery lazy-loads); photo is the profile-page graphic"
+  },
+  {
+   "id": "nwa-silas-mason",
+   "name": "Silas Mason",
+   "nick": "",
+   "promo": "nwa",
+   "gender": "m",
+   "align": "face",
+   "style": "All-Rounder",
+   "music": "Big Man Walk",
+   "look": {
+    "build": "muscle",
+    "skin": "#af8172",
+    "head": "square",
+    "hair": {
+     "style": "slick",
+     "c1": "#363029",
+     "c2": "#363029"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#363029"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#321a0b",
+     "c2": "#202020"
+    },
+    "bottom": {
+     "style": "shorts",
+     "c1": "#321a0b",
+     "c2": "#202020",
+     "c3": "#1a2a5a",
+     "pattern": "flame"
+    },
+    "arms": {
+     "style": "elbowpad",
+     "c1": "#202020"
+    },
+    "gloves": {
+     "style": "tape",
+     "c1": "#f0f0f0"
+    },
+    "knees": {
+     "style": "none",
+     "c1": "#202020",
+     "c2": "#202020"
+    },
+    "boots": {
+     "style": "tall",
+     "c1": "#321a0b",
+     "c2": "#202020"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 74,
+    "tech": 72,
+    "speed": 65,
+    "strike": 78,
+    "sub": 67,
+    "aerial": 58,
+    "tough": 73,
+    "stamina": 78,
+    "recovery": 69,
+    "charisma": 72
+   },
+   "moves": {
+    "strA": "punch",
+    "strA2": "forearm",
+    "strB": "kneeStrike",
+    "strB2": "headbuttS",
+    "strC": "bigBoot",
+    "strC2": "discus",
+    "grA": "bearhug",
+    "grA2": "gutKnees",
+    "grB": "bodySlam",
+    "grB2": "powerslam",
+    "grC": "chokeslam",
+    "grC2": "spinebuster",
+    "fin": "highBomb",
+    "fin2": "chokeslam",
+    "bkA": "backRake",
+    "bkB": "atomicDrop",
+    "bkC": "olympicSlam",
+    "runA": "shoulderTackle",
+    "runB": "runBoot",
+    "runC": "runPowerslam",
+    "ctrRun": "catchSpine",
+    "cnA": "cornerShoulders",
+    "cnC": "cornerBomb",
+    "cnRun": "cornerSplash",
+    "topGr": "avalancheBomb",
+    "gHeadA": "stomps",
+    "gHeadB": "liftUp",
+    "gHeadC": "camelClutch",
+    "gLegA": "stomp",
+    "gLegB": "liftUp",
+    "gLegC": "bostonCrab",
+    "topDown": "diveSplash",
+    "topStand": "axeHandle",
+    "outDive": "plancha",
+    "taunt": "tFlex"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 10,
+    "outside": 25,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "heightCm": 196,
+   "weightKg": 113,
+   "bio": ""
+  },
+  {
+   "id": "nwa-mzry",
+   "name": "Mzry",
+   "nick": "",
+   "promo": "nwa",
+   "gender": "m",
+   "align": "face",
+   "style": "All-Rounder",
+   "music": "Neon Rush",
+   "look": {
+    "build": "athletic",
+    "skin": "#f0c8a4",
+    "head": "wide",
+    "hair": {
+     "style": "crew",
+     "c1": "#2a1a10",
+     "c2": "#2a1a10"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#2a1a10"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#f2f2f2",
+     "c2": "#f0f0f0"
+    },
+    "bottom": {
+     "style": "tights",
+     "c1": "#f2f2f2",
+     "c2": "#f0f0f0",
+     "c3": "#111111",
+     "pattern": "solid"
+    },
+    "arms": {
+     "style": "tape",
+     "c1": "#f0f0f0"
+    },
+    "gloves": {
+     "style": "none",
+     "c1": "#f0f0f0"
+    },
+    "knees": {
+     "style": "bigpads",
+     "c1": "#202020",
+     "c2": "#f0f0f0"
+    },
+    "boots": {
+     "style": "mma",
+     "c1": "#1a1a1a",
+     "c2": "#f0f0f0"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "no roster photo — promotion palette"
+   },
+   "stats": {
+    "power": 65,
+    "tech": 65,
+    "speed": 68,
+    "strike": 65,
+    "sub": 56,
+    "aerial": 54,
+    "tough": 64,
+    "stamina": 65,
+    "recovery": 65,
+    "charisma": 64
+   },
+   "moves": {
+    "strA": "jab",
+    "strA2": "uppercut",
+    "strB": "frontKick",
+    "strB2": "elbowStrike",
+    "strC": "highKick",
+    "strC2": "dropkickS",
+    "grA": "headlock",
+    "grA2": "armDrag",
+    "grB": "northernLights",
+    "grB2": "snapSuplex",
+    "grC": "exploder",
+    "grC2": "germanHold",
+    "fin": "tigerBomb",
+    "fin2": "germanHold",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "shoulderTackle",
+    "runC": "runNeck",
+    "ctrRun": "dropToehold",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerLariat",
+    "topGr": "superplex",
+    "gHeadA": "kneeDropG",
+    "gHeadB": "rollUp",
+    "gHeadC": "stf",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "figureFour",
+    "topDown": "diveElbow",
+    "topStand": "diveCrossbody",
+    "outDive": "plancha",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 10,
+    "outside": 25,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": "",
+   "sourceNote": "not in the roster-main gallery as served without JavaScript (gallery lazy-loads); photo is the profile-page graphic"
+  },
+  {
+   "id": "nwa-jack-vaughn",
+   "name": "Jack Vaughn",
+   "nick": "",
+   "promo": "nwa",
+   "gender": "m",
+   "align": "face",
+   "style": "All-Rounder",
+   "music": "Street Brawl",
+   "look": {
+    "build": "athletic",
+    "skin": "#7a4a2c",
+    "head": "square",
+    "hair": {
+     "style": "crew",
+     "c1": "#2a1a10",
+     "c2": "#2a1a10"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#2a1a10"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#f2f2f2",
+     "c2": "#1f48c8"
+    },
+    "bottom": {
+     "style": "tights",
+     "c1": "#f2f2f2",
+     "c2": "#1f48c8",
+     "c3": "#c9a64a",
+     "pattern": "side"
+    },
+    "arms": {
+     "style": "bare",
+     "c1": "#202020"
+    },
+    "gloves": {
+     "style": "tape",
+     "c1": "#202020"
+    },
+    "knees": {
+     "style": "pads",
+     "c1": "#202020",
+     "c2": "#1f48c8"
+    },
+    "boots": {
+     "style": "mma",
+     "c1": "#1a1a1a",
+     "c2": "#1f48c8"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "no roster photo — promotion palette"
+   },
+   "stats": {
+    "power": 69,
+    "tech": 68,
+    "speed": 64,
+    "strike": 70,
+    "sub": 62,
+    "aerial": 61,
+    "tough": 65,
+    "stamina": 68,
+    "recovery": 70,
+    "charisma": 72
+   },
+   "moves": {
+    "strA": "chop",
+    "strA2": "palm",
+    "strB": "dropkickS",
+    "strB2": "spinKick",
+    "strC": "enzuigiri",
+    "strC2": "superkick",
+    "grA": "armDrag",
+    "grA2": "snapmare",
+    "grB": "snapSuplex",
+    "grB2": "jumpNeck",
+    "grC": "frontRana",
+    "grC2": "fishermanBuster",
+    "fin": "dragonSuplex",
+    "fin2": "jumpingDDT",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "dragonSuplex",
+    "runA": "runDropkick",
+    "runB": "runCrossbody",
+    "runC": "runRana",
+    "ctrRun": "catchArmDrag",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerDropkick",
+    "topGr": "topRana",
+    "gHeadA": "stomp",
+    "gHeadB": "liftUp",
+    "gHeadC": "triangle",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "heelHook",
+    "topDown": "fourFifty",
+    "topStand": "diveCrossbody",
+    "outDive": "outMoonsault",
+    "taunt": "tRaise"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 10,
+    "outside": 25,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": "",
+   "sourceNote": "not in the roster-main gallery as served without JavaScript (gallery lazy-loads); photo is the profile-page graphic"
+  },
+  {
+   "id": "nwa-gisele-shaw",
+   "name": "Gisele Shaw",
+   "nick": "",
+   "promo": "nwa",
+   "gender": "f",
+   "align": "face",
+   "style": "All-Rounder",
+   "music": "Neon Rush",
+   "look": {
+    "build": "slim",
+    "skin": "#ce846b",
+    "head": "square",
+    "hair": {
+     "style": "long",
+     "c1": "#2b2225",
+     "c2": "#2b2225"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#2b2225"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "top",
+     "c1": "#2d1a0f",
+     "c2": "#1f48c8"
+    },
+    "bottom": {
+     "style": "tights",
+     "c1": "#2d1a0f",
+     "c2": "#1f48c8",
+     "pattern": "stripe"
+    },
+    "arms": {
+     "style": "elbowpad",
+     "c1": "#2d1a0f"
+    },
+    "gloves": {
+     "style": "tape",
+     "c1": "#2d1a0f"
+    },
+    "knees": {
+     "style": "none",
+     "c1": "#202020",
+     "c2": "#1f48c8"
+    },
+    "boots": {
+     "style": "short",
+     "c1": "#1a1a1a",
+     "c2": "#1f48c8"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 67,
+    "tech": 65,
+    "speed": 69,
+    "strike": 66,
+    "sub": 58,
+    "aerial": 59,
+    "tough": 63,
+    "stamina": 72,
+    "recovery": 63,
+    "charisma": 69
+   },
+   "moves": {
+    "strA": "chop",
+    "strA2": "palm",
+    "strB": "dropkickS",
+    "strB2": "spinKick",
+    "strC": "enzuigiri",
+    "strC2": "superkick",
+    "grA": "armDrag",
+    "grA2": "snapmare",
+    "grB": "snapSuplex",
+    "grB2": "jumpNeck",
+    "grC": "frontRana",
+    "grC2": "fishermanBuster",
+    "fin": "dragonSuplex",
+    "fin2": "jumpingDDT",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "dragonSuplex",
+    "runA": "runDropkick",
+    "runB": "runCrossbody",
+    "runC": "runRana",
+    "ctrRun": "catchArmDrag",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerDropkick",
+    "topGr": "topRana",
+    "gHeadA": "stomp",
+    "gHeadB": "liftUp",
+    "gHeadC": "triangle",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "heelHook",
+    "topDown": "fourFifty",
+    "topStand": "diveCrossbody",
+    "outDive": "outMoonsault",
+    "taunt": "tRaise"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 10,
+    "outside": 25,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": ""
+  },
+  {
+   "id": "nwa-sirena-veil",
+   "name": "Sirena Veil",
+   "nick": "",
+   "promo": "nwa",
+   "gender": "f",
+   "align": "face",
+   "style": "All-Rounder",
+   "music": "Neon Rush",
+   "look": {
+    "build": "slim",
+    "skin": "#c28357",
+    "head": "wide",
+    "hair": {
+     "style": "bob",
+     "c1": "#2f312b",
+     "c2": "#2f312b"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#2f312b"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "singlet",
+     "c1": "#313129",
+     "c2": "#4b4837"
+    },
+    "bottom": {
+     "style": "skirt",
+     "c1": "#313129",
+     "c2": "#4b4837",
+     "pattern": "flame"
+    },
+    "arms": {
+     "style": "armband",
+     "c1": "#f0f0f0"
+    },
+    "gloves": {
+     "style": "none",
+     "c1": "#313129"
+    },
+    "knees": {
+     "style": "bigpads",
+     "c1": "#202020",
+     "c2": "#4b4837"
+    },
+    "boots": {
+     "style": "tall",
+     "c1": "#313129",
+     "c2": "#4b4837"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 65,
+    "tech": 75,
+    "speed": 68,
+    "strike": 68,
+    "sub": 58,
+    "aerial": 58,
+    "tough": 66,
+    "stamina": 75,
+    "recovery": 70,
+    "charisma": 70
+   },
+   "moves": {
+    "strA": "jab",
+    "strA2": "uppercut",
+    "strB": "frontKick",
+    "strB2": "elbowStrike",
+    "strC": "highKick",
+    "strC2": "dropkickS",
+    "grA": "headlock",
+    "grA2": "armDrag",
+    "grB": "northernLights",
+    "grB2": "snapSuplex",
+    "grC": "exploder",
+    "grC2": "germanHold",
+    "fin": "tigerBomb",
+    "fin2": "germanHold",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "shoulderTackle",
+    "runC": "runNeck",
+    "ctrRun": "dropToehold",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerLariat",
+    "topGr": "superplex",
+    "gHeadA": "kneeDropG",
+    "gHeadB": "rollUp",
+    "gHeadC": "stf",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "figureFour",
+    "topDown": "diveElbow",
+    "topStand": "diveCrossbody",
+    "outDive": "plancha",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 10,
+    "outside": 25,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": ""
+  },
+  {
+   "id": "nwa-eric-smalls",
+   "name": "Eric Smalls",
+   "nick": "",
+   "promo": "nwa",
+   "gender": "m",
+   "align": "face",
+   "style": "All-Rounder",
+   "music": "Technician",
+   "look": {
+    "build": "athletic",
+    "skin": "#c57255",
+    "head": "long",
+    "hair": {
+     "style": "short",
+     "c1": "#302018",
+     "c2": "#1a1410"
+    },
+    "facial": {
+     "style": "goatee",
+     "c1": "#302018"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#525047",
+     "c2": "#6c6c55"
+    },
+    "bottom": {
+     "style": "trunks",
+     "c1": "#525047",
+     "c2": "#6c6c55",
+     "c3": "#1a2a5a",
+     "pattern": "stars"
+    },
+    "arms": {
+     "style": "bare",
+     "c1": "#f0f0f0"
+    },
+    "gloves": {
+     "style": "wrist",
+     "c1": "#525047"
+    },
+    "knees": {
+     "style": "pads",
+     "c1": "#525047",
+     "c2": "#6c6c55"
+    },
+    "boots": {
+     "style": "tall",
+     "c1": "#1a1a1a",
+     "c2": "#6c6c55"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 60,
+    "tech": 70,
+    "speed": 60,
+    "strike": 71,
+    "sub": 62,
+    "aerial": 56,
+    "tough": 61,
+    "stamina": 66,
+    "recovery": 64,
+    "charisma": 69
+   },
+   "moves": {
+    "strA": "forearm",
+    "strA2": "chop",
+    "strB": "midKick",
+    "strB2": "elbowStrike",
+    "strC": "rollingElbow",
+    "strC2": "highKick",
+    "grA": "headlock",
+    "grA2": "gutKnees",
+    "grB": "suplex",
+    "grB2": "backbreaker",
+    "grC": "brainbuster",
+    "grC2": "germanHold",
+    "fin": "kneelDriver",
+    "fin2": "superkick",
+    "bkA": "backRake",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "runKnee",
+    "runC": "runLariat",
+    "ctrRun": "catchSlam",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerKnee",
+    "topGr": "superplex",
+    "gHeadA": "soccerKick",
+    "gHeadB": "liftUp",
+    "gHeadC": "crossface",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "kneebar",
+    "topDown": "diveHeadbutt",
+    "topStand": "missileDK",
+    "outDive": "tope",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 10,
+    "outside": 25,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "heightCm": 132,
+   "unknown": [
+    "weight"
+   ],
+   "bio": ""
+  },
+  {
+   "id": "nwa-daisy-kill",
+   "name": "Daisy Kill",
+   "nick": "",
+   "promo": "nwa",
+   "gender": "m",
+   "align": "face",
+   "style": "All-Rounder",
+   "music": "Strong Style",
+   "look": {
+    "build": "athletic",
+    "skin": "#9e5f5a",
+    "head": "wide",
+    "hair": {
+     "style": "slick",
+     "c1": "#282b2d",
+     "c2": "#282b2d"
+    },
+    "facial": {
+     "style": "fullbeard",
+     "c1": "#282b2d"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#162730",
+     "c2": "#d4af37"
+    },
+    "bottom": {
+     "style": "shorts",
+     "c1": "#162730",
+     "c2": "#d4af37",
+     "c3": "#f2f2f2",
+     "pattern": "side"
+    },
+    "arms": {
+     "style": "tape",
+     "c1": "#162730"
+    },
+    "gloves": {
+     "style": "none",
+     "c1": "#202020"
+    },
+    "knees": {
+     "style": "bigpads",
+     "c1": "#202020",
+     "c2": "#d4af37"
+    },
+    "boots": {
+     "style": "short",
+     "c1": "#162730",
+     "c2": "#d4af37"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 66,
+    "tech": 64,
+    "speed": 62,
+    "strike": 68,
+    "sub": 56,
+    "aerial": 53,
+    "tough": 61,
+    "stamina": 67,
+    "recovery": 62,
+    "charisma": 64
+   },
+   "moves": {
+    "strA": "jab",
+    "strA2": "uppercut",
+    "strB": "frontKick",
+    "strB2": "elbowStrike",
+    "strC": "highKick",
+    "strC2": "dropkickS",
+    "grA": "headlock",
+    "grA2": "armDrag",
+    "grB": "northernLights",
+    "grB2": "snapSuplex",
+    "grC": "exploder",
+    "grC2": "germanHold",
+    "fin": "tigerBomb",
+    "fin2": "germanHold",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "shoulderTackle",
+    "runC": "runNeck",
+    "ctrRun": "dropToehold",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerLariat",
+    "topGr": "superplex",
+    "gHeadA": "kneeDropG",
+    "gHeadB": "rollUp",
+    "gHeadC": "stf",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "figureFour",
+    "topDown": "diveElbow",
+    "topStand": "diveCrossbody",
+    "outDive": "plancha",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 10,
+    "outside": 25,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": ""
+  },
+  {
+   "id": "nwa-squire-franks",
+   "name": "Squire Franks",
+   "nick": "",
+   "promo": "nwa",
+   "gender": "m",
+   "align": "face",
+   "style": "All-Rounder",
+   "music": "Street Brawl",
+   "look": {
+    "build": "athletic",
+    "skin": "#7a4a2c",
+    "head": "wide",
+    "hair": {
+     "style": "buzz",
+     "c1": "#2a1a10",
+     "c2": "#2a1a10"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#2a1a10"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#c8102e",
+     "c2": "#202020"
+    },
+    "bottom": {
+     "style": "tights",
+     "c1": "#c8102e",
+     "c2": "#202020",
+     "c3": "#c9a64a",
+     "pattern": "solid"
+    },
+    "arms": {
+     "style": "bare",
+     "c1": "#c8102e"
+    },
+    "gloves": {
+     "style": "none",
+     "c1": "#202020"
+    },
+    "knees": {
+     "style": "pads",
+     "c1": "#202020",
+     "c2": "#202020"
+    },
+    "boots": {
+     "style": "tall",
+     "c1": "#c8102e",
+     "c2": "#202020"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "no roster photo — promotion palette"
+   },
+   "stats": {
+    "power": 60,
+    "tech": 71,
+    "speed": 71,
+    "strike": 64,
+    "sub": 60,
+    "aerial": 61,
+    "tough": 66,
+    "stamina": 68,
+    "recovery": 61,
+    "charisma": 63
+   },
+   "moves": {
+    "strA": "jab",
+    "strA2": "uppercut",
+    "strB": "frontKick",
+    "strB2": "elbowStrike",
+    "strC": "highKick",
+    "strC2": "dropkickS",
+    "grA": "headlock",
+    "grA2": "armDrag",
+    "grB": "northernLights",
+    "grB2": "snapSuplex",
+    "grC": "exploder",
+    "grC2": "germanHold",
+    "fin": "tigerBomb",
+    "fin2": "germanHold",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "shoulderTackle",
+    "runC": "runNeck",
+    "ctrRun": "dropToehold",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerLariat",
+    "topGr": "superplex",
+    "gHeadA": "kneeDropG",
+    "gHeadB": "rollUp",
+    "gHeadC": "stf",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "figureFour",
+    "topDown": "diveElbow",
+    "topStand": "diveCrossbody",
+    "outDive": "plancha",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 10,
+    "outside": 25,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "weightKg": 93,
+   "unknown": [
+    "height"
+   ],
+   "bio": "",
+   "sourceNote": "not in the roster-main gallery as served without JavaScript (gallery lazy-loads); photo is the profile-page graphic"
+  },
+  {
+   "id": "nwa-tommy-rant",
+   "name": "Tommy Rant",
+   "nick": "",
+   "promo": "nwa",
+   "gender": "m",
+   "align": "heel",
+   "style": "All-Rounder",
+   "music": "Cold Steel",
+   "look": {
+    "build": "athletic",
+    "skin": "#e0ac84",
+    "head": "round",
+    "hair": {
+     "style": "spiky",
+     "c1": "#2a1a10",
+     "c2": "#1a1410"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#2a1a10"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#1a2a5a",
+     "c2": "#1f48c8"
+    },
+    "bottom": {
+     "style": "pants",
+     "c1": "#1a2a5a",
+     "c2": "#1f48c8",
+     "c3": "#f2f2f2",
+     "pattern": "solid"
+    },
+    "arms": {
+     "style": "armband",
+     "c1": "#202020"
+    },
+    "gloves": {
+     "style": "fingerless",
+     "c1": "#1a2a5a"
+    },
+    "knees": {
+     "style": "brace",
+     "c1": "#1a2a5a",
+     "c2": "#1f48c8"
+    },
+    "boots": {
+     "style": "kick",
+     "c1": "#1a2a5a",
+     "c2": "#1f48c8"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "no roster photo — promotion palette"
+   },
+   "stats": {
+    "power": 61,
+    "tech": 68,
+    "speed": 60,
+    "strike": 64,
+    "sub": 58,
+    "aerial": 55,
+    "tough": 68,
+    "stamina": 69,
+    "recovery": 67,
+    "charisma": 64
+   },
+   "moves": {
+    "strA": "forearm",
+    "strA2": "chop",
+    "strB": "midKick",
+    "strB2": "elbowStrike",
+    "strC": "rollingElbow",
+    "strC2": "highKick",
+    "grA": "headlock",
+    "grA2": "gutKnees",
+    "grB": "suplex",
+    "grB2": "backbreaker",
+    "grC": "brainbuster",
+    "grC2": "germanHold",
+    "fin": "kneelDriver",
+    "fin2": "superkick",
+    "bkA": "backRake",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "runKnee",
+    "runC": "runLariat",
+    "ctrRun": "catchSlam",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerKnee",
+    "topGr": "superplex",
+    "gHeadA": "soccerKick",
+    "gHeadB": "liftUp",
+    "gHeadC": "crossface",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "kneebar",
+    "topDown": "diveHeadbutt",
+    "topStand": "missileDK",
+    "outDive": "tope",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 10,
+    "outside": 25,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": "",
+   "sourceNote": "not in the roster-main gallery as served without JavaScript (gallery lazy-loads); photo is the profile-page graphic"
+  },
+  {
+   "id": "nwa-lockjaw-drake",
+   "name": "Lockjaw Drake",
+   "nick": "",
+   "promo": "nwa",
+   "gender": "m",
+   "align": "face",
+   "style": "All-Rounder",
+   "music": "Street Brawl",
+   "look": {
+    "build": "heavy",
+    "skin": "#7a4a2c",
+    "head": "square",
+    "hair": {
+     "style": "crew",
+     "c1": "#2a1a10",
+     "c2": "#2a1a10"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#2a1a10"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#111111",
+     "c2": "#d4af37"
+    },
+    "bottom": {
+     "style": "tights",
+     "c1": "#111111",
+     "c2": "#d4af37",
+     "c3": "#c9a64a",
+     "pattern": "side"
+    },
+    "arms": {
+     "style": "tape",
+     "c1": "#111111"
+    },
+    "gloves": {
+     "style": "tape",
+     "c1": "#111111"
+    },
+    "knees": {
+     "style": "bigpads",
+     "c1": "#202020",
+     "c2": "#d4af37"
+    },
+    "boots": {
+     "style": "tall",
+     "c1": "#1a1a1a",
+     "c2": "#d4af37"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "no roster photo — promotion palette"
+   },
+   "stats": {
+    "power": 69,
+    "tech": 71,
+    "speed": 62,
+    "strike": 71,
+    "sub": 55,
+    "aerial": 47,
+    "tough": 69,
+    "stamina": 69,
+    "recovery": 64,
+    "charisma": 70
+   },
+   "moves": {
+    "strA": "chop",
+    "strA2": "palm",
+    "strB": "dropkickS",
+    "strB2": "spinKick",
+    "strC": "enzuigiri",
+    "strC2": "superkick",
+    "grA": "armDrag",
+    "grA2": "snapmare",
+    "grB": "snapSuplex",
+    "grB2": "jumpNeck",
+    "grC": "frontRana",
+    "grC2": "fishermanBuster",
+    "fin": "dragonSuplex",
+    "fin2": "jumpingDDT",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "dragonSuplex",
+    "runA": "runDropkick",
+    "runB": "runCrossbody",
+    "runC": "runRana",
+    "ctrRun": "catchArmDrag",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerDropkick",
+    "topGr": "topRana",
+    "gHeadA": "stomp",
+    "gHeadB": "liftUp",
+    "gHeadC": "triangle",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "heelHook",
+    "topDown": "fourFifty",
+    "topStand": "diveCrossbody",
+    "outDive": "outMoonsault",
+    "taunt": "tRaise"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 10,
+    "outside": 25,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "weightKg": 111,
+   "unknown": [
+    "height"
+   ],
+   "bio": "",
+   "sourceNote": "not in the roster-main gallery as served without JavaScript (gallery lazy-loads); photo is the profile-page graphic"
+  },
+  {
+   "id": "nwa-bryan-idol",
+   "name": "Bryan Idol",
+   "nick": "",
+   "promo": "nwa",
+   "gender": "m",
+   "align": "face",
+   "style": "All-Rounder",
+   "music": "Neon Rush",
+   "look": {
+    "build": "athletic",
+    "skin": "#94634d",
+    "head": "wide",
+    "hair": {
+     "style": "crew",
+     "c1": "#281e19",
+     "c2": "#281e19"
+    },
+    "facial": {
+     "style": "stubble",
+     "c1": "#281e19"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#2b282d",
+     "c2": "#2c1a13"
+    },
+    "bottom": {
+     "style": "tights",
+     "c1": "#2b282d",
+     "c2": "#2c1a13",
+     "c3": "#111111",
+     "pattern": "solid"
+    },
+    "arms": {
+     "style": "tape",
+     "c1": "#202020"
+    },
+    "gloves": {
+     "style": "none",
+     "c1": "#202020"
+    },
+    "knees": {
+     "style": "bigpads",
+     "c1": "#202020",
+     "c2": "#2c1a13"
+    },
+    "boots": {
+     "style": "tall",
+     "c1": "#1a1a1a",
+     "c2": "#2c1a13"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 68,
+    "tech": 76,
+    "speed": 66,
+    "strike": 68,
+    "sub": 60,
+    "aerial": 57,
+    "tough": 66,
+    "stamina": 74,
+    "recovery": 71,
+    "charisma": 68
+   },
+   "moves": {
+    "strA": "jab",
+    "strA2": "uppercut",
+    "strB": "frontKick",
+    "strB2": "elbowStrike",
+    "strC": "highKick",
+    "strC2": "dropkickS",
+    "grA": "headlock",
+    "grA2": "armDrag",
+    "grB": "northernLights",
+    "grB2": "snapSuplex",
+    "grC": "exploder",
+    "grC2": "germanHold",
+    "fin": "tigerBomb",
+    "fin2": "germanHold",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "shoulderTackle",
+    "runC": "runNeck",
+    "ctrRun": "dropToehold",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerLariat",
+    "topGr": "superplex",
+    "gHeadA": "kneeDropG",
+    "gHeadB": "rollUp",
+    "gHeadC": "stf",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "figureFour",
+    "topDown": "diveElbow",
+    "topStand": "diveCrossbody",
+    "outDive": "plancha",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 10,
+    "outside": 25,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": ""
+  },
+  {
+   "id": "nwa-tiffany-nieves",
+   "name": "Tiffany Nieves",
+   "nick": "",
+   "promo": "nwa",
+   "gender": "f",
+   "align": "face",
+   "style": "All-Rounder",
+   "music": "Technician",
+   "look": {
+    "build": "slim",
+    "skin": "#a17154",
+    "head": "long",
+    "hair": {
+     "style": "ponytail",
+     "c1": "#3b3435",
+     "c2": "#1a1410"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#3b3435"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "top",
+     "c1": "#2e2b2e",
+     "c2": "#4a484d"
+    },
+    "bottom": {
+     "style": "shorts",
+     "c1": "#2e2b2e",
+     "c2": "#4a484d",
+     "pattern": "side"
+    },
+    "arms": {
+     "style": "bare",
+     "c1": "#2e2b2e"
+    },
+    "gloves": {
+     "style": "wrist",
+     "c1": "#202020"
+    },
+    "knees": {
+     "style": "pads",
+     "c1": "#2e2b2e",
+     "c2": "#4a484d"
+    },
+    "boots": {
+     "style": "tall",
+     "c1": "#2e2b2e",
+     "c2": "#4a484d"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 71,
+    "tech": 80,
+    "speed": 73,
+    "strike": 72,
+    "sub": 62,
+    "aerial": 64,
+    "tough": 72,
+    "stamina": 76,
+    "recovery": 76,
+    "charisma": 77
+   },
+   "moves": {
+    "strA": "forearm",
+    "strA2": "chop",
+    "strB": "midKick",
+    "strB2": "elbowStrike",
+    "strC": "rollingElbow",
+    "strC2": "highKick",
+    "grA": "headlock",
+    "grA2": "gutKnees",
+    "grB": "suplex",
+    "grB2": "backbreaker",
+    "grC": "brainbuster",
+    "grC2": "germanHold",
+    "fin": "kneelDriver",
+    "fin2": "superkick",
+    "bkA": "backRake",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "runKnee",
+    "runC": "runLariat",
+    "ctrRun": "catchSlam",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerKnee",
+    "topGr": "superplex",
+    "gHeadA": "soccerKick",
+    "gHeadB": "liftUp",
+    "gHeadC": "crossface",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "kneebar",
+    "topDown": "diveHeadbutt",
+    "topStand": "missileDK",
+    "outDive": "tope",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 10,
+    "outside": 25,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": ""
+  },
+  {
+   "id": "nwa-jack-valor",
+   "name": "Jack Valor",
+   "nick": "",
+   "promo": "nwa",
+   "gender": "m",
+   "align": "face",
+   "style": "All-Rounder",
+   "music": "Technician",
+   "look": {
+    "build": "athletic",
+    "skin": "#a8704c",
+    "head": "round",
+    "hair": {
+     "style": "short",
+     "c1": "#2a1a10",
+     "c2": "#1a1410"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#2a1a10"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#c9a64a",
+     "c2": "#d4af37"
+    },
+    "bottom": {
+     "style": "briefs",
+     "c1": "#c9a64a",
+     "c2": "#d4af37",
+     "c3": "#1a2a5a",
+     "pattern": "flame"
+    },
+    "arms": {
+     "style": "tape",
+     "c1": "#c9a64a"
+    },
+    "gloves": {
+     "style": "fingerless",
+     "c1": "#202020"
+    },
+    "knees": {
+     "style": "bigpads",
+     "c1": "#c9a64a",
+     "c2": "#d4af37"
+    },
+    "boots": {
+     "style": "mma",
+     "c1": "#1a1a1a",
+     "c2": "#d4af37"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "no roster photo — promotion palette"
+   },
+   "stats": {
+    "power": 65,
+    "tech": 67,
+    "speed": 61,
+    "strike": 65,
+    "sub": 57,
+    "aerial": 51,
+    "tough": 66,
+    "stamina": 65,
+    "recovery": 66,
+    "charisma": 63
+   },
+   "moves": {
+    "strA": "forearm",
+    "strA2": "chop",
+    "strB": "midKick",
+    "strB2": "elbowStrike",
+    "strC": "rollingElbow",
+    "strC2": "highKick",
+    "grA": "headlock",
+    "grA2": "gutKnees",
+    "grB": "suplex",
+    "grB2": "backbreaker",
+    "grC": "brainbuster",
+    "grC2": "germanHold",
+    "fin": "kneelDriver",
+    "fin2": "superkick",
+    "bkA": "backRake",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "runKnee",
+    "runC": "runLariat",
+    "ctrRun": "catchSlam",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerKnee",
+    "topGr": "superplex",
+    "gHeadA": "soccerKick",
+    "gHeadB": "liftUp",
+    "gHeadC": "crossface",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "kneebar",
+    "topDown": "diveHeadbutt",
+    "topStand": "missileDK",
+    "outDive": "tope",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 10,
+    "outside": 25,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": "",
+   "sourceNote": "not in the roster-main gallery as served without JavaScript (gallery lazy-loads); photo is the profile-page graphic"
+  },
+  {
+   "id": "nwa-kc-cazana",
+   "name": "KC Cazana",
+   "nick": "",
+   "promo": "nwa",
+   "gender": "m",
+   "align": "face",
+   "style": "All-Rounder",
+   "music": "Strong Style",
+   "look": {
+    "build": "athletic",
+    "skin": "#95655c",
+    "head": "square",
+    "hair": {
+     "style": "slick",
+     "c1": "#8e8f93",
+     "c2": "#8e8f93"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#8e8f93"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#c9a64a",
+     "c2": "#202020"
+    },
+    "bottom": {
+     "style": "tights",
+     "c1": "#c9a64a",
+     "c2": "#202020",
+     "c3": "#f2f2f2",
+     "pattern": "solid"
+    },
+    "arms": {
+     "style": "bare",
+     "c1": "#202020"
+    },
+    "gloves": {
+     "style": "tape",
+     "c1": "#c9a64a"
+    },
+    "knees": {
+     "style": "pads",
+     "c1": "#202020",
+     "c2": "#202020"
+    },
+    "boots": {
+     "style": "tall",
+     "c1": "#c9a64a",
+     "c2": "#202020"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 65,
+    "tech": 72,
+    "speed": 70,
+    "strike": 72,
+    "sub": 59,
+    "aerial": 55,
+    "tough": 69,
+    "stamina": 76,
+    "recovery": 67,
+    "charisma": 73
+   },
+   "moves": {
+    "strA": "chop",
+    "strA2": "palm",
+    "strB": "dropkickS",
+    "strB2": "spinKick",
+    "strC": "enzuigiri",
+    "strC2": "superkick",
+    "grA": "armDrag",
+    "grA2": "snapmare",
+    "grB": "snapSuplex",
+    "grB2": "jumpNeck",
+    "grC": "frontRana",
+    "grC2": "fishermanBuster",
+    "fin": "dragonSuplex",
+    "fin2": "jumpingDDT",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "dragonSuplex",
+    "runA": "runDropkick",
+    "runB": "runCrossbody",
+    "runC": "runRana",
+    "ctrRun": "catchArmDrag",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerDropkick",
+    "topGr": "topRana",
+    "gHeadA": "stomp",
+    "gHeadB": "liftUp",
+    "gHeadC": "triangle",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "heelHook",
+    "topDown": "fourFifty",
+    "topStand": "diveCrossbody",
+    "outDive": "outMoonsault",
+    "taunt": "tRaise"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 10,
+    "outside": 25,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": ""
+  },
+  {
+   "id": "nwa-gilroy",
+   "name": "Gilroy",
+   "nick": "",
+   "promo": "nwa",
+   "gender": "m",
+   "align": "face",
+   "style": "All-Rounder",
+   "music": "Street Brawl",
+   "look": {
+    "build": "athletic",
+    "skin": "#835f58",
+    "head": "wide",
+    "hair": {
+     "style": "buzz",
+     "c1": "#303439",
+     "c2": "#303439"
+    },
+    "facial": {
+     "style": "fullbeard",
+     "c1": "#303439"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "tank",
+     "c1": "#2e3137",
+     "c2": "#484a51"
+    },
+    "bottom": {
+     "style": "shorts",
+     "c1": "#2e3137",
+     "c2": "#484a51",
+     "c3": "#1a2a5a",
+     "pattern": "side"
+    },
+    "arms": {
+     "style": "tape",
+     "c1": "#f0f0f0"
+    },
+    "gloves": {
+     "style": "none",
+     "c1": "#2e3137"
+    },
+    "knees": {
+     "style": "none",
+     "c1": "#202020",
+     "c2": "#484a51"
+    },
+    "boots": {
+     "style": "mma",
+     "c1": "#2e3137",
+     "c2": "#484a51"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 63,
+    "tech": 66,
+    "speed": 60,
+    "strike": 70,
+    "sub": 56,
+    "aerial": 54,
+    "tough": 69,
+    "stamina": 70,
+    "recovery": 63,
+    "charisma": 69
+   },
+   "moves": {
+    "strA": "jab",
+    "strA2": "uppercut",
+    "strB": "frontKick",
+    "strB2": "elbowStrike",
+    "strC": "highKick",
+    "strC2": "dropkickS",
+    "grA": "headlock",
+    "grA2": "armDrag",
+    "grB": "northernLights",
+    "grB2": "snapSuplex",
+    "grC": "exploder",
+    "grC2": "germanHold",
+    "fin": "tigerBomb",
+    "fin2": "germanHold",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "shoulderTackle",
+    "runC": "runNeck",
+    "ctrRun": "dropToehold",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerLariat",
+    "topGr": "superplex",
+    "gHeadA": "kneeDropG",
+    "gHeadB": "rollUp",
+    "gHeadC": "stf",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "figureFour",
+    "topDown": "diveElbow",
+    "topStand": "diveCrossbody",
+    "outDive": "plancha",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 10,
+    "outside": 25,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "unknown": [
+    "height",
+    "weight",
+    "division"
+   ],
+   "bio": ""
+  },
+  {
+   "id": "nwa-kylie-paige",
+   "name": "Kylie Paige",
+   "nick": "",
+   "promo": "nwa",
+   "gender": "f",
+   "align": "heel",
+   "style": "All-Rounder",
+   "music": "Strong Style",
+   "look": {
+    "build": "slim",
+    "skin": "#7a4a2c",
+    "head": "wide",
+    "hair": {
+     "style": "bob",
+     "c1": "#2a1a10",
+     "c2": "#2a1a10"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#2a1a10"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "top",
+     "c1": "#f2f2f2",
+     "c2": "#f0f0f0"
+    },
+    "bottom": {
+     "style": "skirt",
+     "c1": "#f2f2f2",
+     "c2": "#f0f0f0",
+     "pattern": "solid"
+    },
+    "arms": {
+     "style": "bare",
+     "c1": "#f0f0f0"
+    },
+    "gloves": {
+     "style": "none",
+     "c1": "#f0f0f0"
+    },
+    "knees": {
+     "style": "pads",
+     "c1": "#202020",
+     "c2": "#f0f0f0"
+    },
+    "boots": {
+     "style": "kick",
+     "c1": "#1a1a1a",
+     "c2": "#f0f0f0"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "no roster photo — promotion palette"
+   },
+   "stats": {
+    "power": 64,
+    "tech": 67,
+    "speed": 69,
+    "strike": 68,
+    "sub": 55,
+    "aerial": 54,
+    "tough": 62,
+    "stamina": 69,
+    "recovery": 63,
+    "charisma": 69
+   },
+   "moves": {
+    "strA": "jab",
+    "strA2": "uppercut",
+    "strB": "frontKick",
+    "strB2": "elbowStrike",
+    "strC": "highKick",
+    "strC2": "dropkickS",
+    "grA": "headlock",
+    "grA2": "armDrag",
+    "grB": "northernLights",
+    "grB2": "snapSuplex",
+    "grC": "exploder",
+    "grC2": "germanHold",
+    "fin": "tigerBomb",
+    "fin2": "germanHold",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "shoulderTackle",
+    "runC": "runNeck",
+    "ctrRun": "dropToehold",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerLariat",
+    "topGr": "superplex",
+    "gHeadA": "kneeDropG",
+    "gHeadB": "rollUp",
+    "gHeadC": "stf",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "figureFour",
+    "topDown": "diveElbow",
+    "topStand": "diveCrossbody",
+    "outDive": "plancha",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 10,
+    "outside": 25,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": "",
+   "sourceNote": "not in the roster-main gallery as served without JavaScript (gallery lazy-loads); photo is the profile-page graphic"
+  },
+  {
+   "id": "nwa-bonez",
+   "name": "Bonez",
+   "nick": "",
+   "promo": "nwa",
+   "gender": "m",
+   "align": "face",
+   "style": "All-Rounder",
+   "music": "Neon Rush",
+   "look": {
+    "build": "athletic",
+    "skin": "#574138",
+    "head": "wide",
+    "hair": {
+     "style": "buzz",
+     "c1": "#464343",
+     "c2": "#464343"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#464343"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "tank",
+     "c1": "#2c292a",
+     "c2": "#261b19"
+    },
+    "bottom": {
+     "style": "tights",
+     "c1": "#2c292a",
+     "c2": "#261b19",
+     "c3": "#f2f2f2",
+     "pattern": "flame"
+    },
+    "arms": {
+     "style": "tape",
+     "c1": "#2c292a"
+    },
+    "gloves": {
+     "style": "none",
+     "c1": "#202020"
+    },
+    "knees": {
+     "style": "bigpads",
+     "c1": "#202020",
+     "c2": "#261b19"
+    },
+    "boots": {
+     "style": "tall",
+     "c1": "#1a1a1a",
+     "c2": "#261b19"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 65,
+    "tech": 65,
+    "speed": 68,
+    "strike": 67,
+    "sub": 54,
+    "aerial": 55,
+    "tough": 66,
+    "stamina": 72,
+    "recovery": 65,
+    "charisma": 70
+   },
+   "moves": {
+    "strA": "jab",
+    "strA2": "uppercut",
+    "strB": "frontKick",
+    "strB2": "elbowStrike",
+    "strC": "highKick",
+    "strC2": "dropkickS",
+    "grA": "headlock",
+    "grA2": "armDrag",
+    "grB": "northernLights",
+    "grB2": "snapSuplex",
+    "grC": "exploder",
+    "grC2": "germanHold",
+    "fin": "tigerBomb",
+    "fin2": "germanHold",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "shoulderTackle",
+    "runC": "runNeck",
+    "ctrRun": "dropToehold",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerLariat",
+    "topGr": "superplex",
+    "gHeadA": "kneeDropG",
+    "gHeadB": "rollUp",
+    "gHeadC": "stf",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "figureFour",
+    "topDown": "diveElbow",
+    "topStand": "diveCrossbody",
+    "outDive": "plancha",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 10,
+    "outside": 25,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "unknown": [
+    "height",
+    "weight",
+    "division"
+   ],
+   "bio": ""
+  },
+  {
+   "id": "nwa-pretty-boy-smooth",
+   "name": "Pretty Boy Smooth",
+   "nick": "",
+   "promo": "nwa",
+   "gender": "m",
+   "align": "face",
+   "style": "Powerhouse",
+   "music": "Street Brawl",
+   "look": {
+    "build": "athletic",
+    "skin": "#7a4a2c",
+    "head": "wide",
+    "hair": {
+     "style": "buzz",
+     "c1": "#2a1a10",
+     "c2": "#2a1a10"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#2a1a10"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#f2f2f2",
+     "c2": "#f0f0f0"
+    },
+    "bottom": {
+     "style": "tights",
+     "c1": "#f2f2f2",
+     "c2": "#f0f0f0",
+     "c3": "#c8102e",
+     "pattern": "solid"
+    },
+    "arms": {
+     "style": "bare",
+     "c1": "#f2f2f2"
+    },
+    "gloves": {
+     "style": "none",
+     "c1": "#f2f2f2"
+    },
+    "knees": {
+     "style": "pads",
+     "c1": "#202020",
+     "c2": "#f0f0f0"
+    },
+    "boots": {
+     "style": "kick",
+     "c1": "#f2f2f2",
+     "c2": "#f0f0f0"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "no roster photo — promotion palette"
+   },
+   "stats": {
+    "power": 82,
+    "tech": 65,
+    "speed": 56,
+    "strike": 60,
+    "sub": 54,
+    "aerial": 37,
+    "tough": 71,
+    "stamina": 64,
+    "recovery": 67,
+    "charisma": 69
+   },
+   "moves": {
+    "strA": "punch",
+    "strA2": "forearm",
+    "strB": "kneeStrike",
+    "strB2": "headbuttS",
+    "strC": "bigBoot",
+    "strC2": "discus",
+    "grA": "bearhug",
+    "grA2": "gutKnees",
+    "grB": "bodySlam",
+    "grB2": "powerslam",
+    "grC": "chokeslam",
+    "grC2": "spinebuster",
+    "fin": "highBomb",
+    "fin2": "chokeslam",
+    "bkA": "backRake",
+    "bkB": "atomicDrop",
+    "bkC": "olympicSlam",
+    "runA": "shoulderTackle",
+    "runB": "runBoot",
+    "runC": "runPowerslam",
+    "ctrRun": "catchSpine",
+    "cnA": "cornerShoulders",
+    "cnC": "cornerBomb",
+    "cnRun": "cornerSplash",
+    "topGr": "avalancheBomb",
+    "gHeadA": "stomps",
+    "gHeadB": "liftUp",
+    "gHeadC": "camelClutch",
+    "gLegA": "stomp",
+    "gLegB": "liftUp",
+    "gLegC": "bostonCrab",
+    "topDown": "diveSplash",
+    "topStand": "axeHandle",
+    "outDive": "plancha",
+    "taunt": "tFlex"
+   },
+   "logic": {
+    "aggression": 75,
+    "strikes": 45,
+    "highfly": 5,
+    "submission": 25,
+    "weapons": 30,
+    "outside": 35,
+    "pinEager": 60,
+    "finisher": 70,
+    "taunt": 45,
+    "tag": 30
+   },
+   "heightCm": 206,
+   "weightKg": 118,
+   "bio": "",
+   "sourceNote": "not in the roster-main gallery as served without JavaScript (gallery lazy-loads); photo is the profile-page graphic"
+  },
+  {
+   "id": "nwa-king-trevor-murdoch-i",
+   "name": "King Trevor Murdoch I",
+   "nick": "",
+   "promo": "nwa",
+   "gender": "m",
+   "align": "face",
+   "style": "All-Rounder",
+   "music": "Monster Truck",
+   "look": {
+    "build": "athletic",
+    "skin": "#c99068",
+    "head": "wide",
+    "hair": {
+     "style": "slick",
+     "c1": "#2a1a10",
+     "c2": "#2a1a10"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#2a1a10"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#f2f2f2",
+     "c2": "#f0f0f0"
+    },
+    "bottom": {
+     "style": "tights",
+     "c1": "#f2f2f2",
+     "c2": "#f0f0f0",
+     "c3": "#f2f2f2",
+     "pattern": "stars"
+    },
+    "arms": {
+     "style": "bare",
+     "c1": "#f0f0f0"
+    },
+    "gloves": {
+     "style": "none",
+     "c1": "#f0f0f0"
+    },
+    "knees": {
+     "style": "brace",
+     "c1": "#202020",
+     "c2": "#f0f0f0"
+    },
+    "boots": {
+     "style": "kick",
+     "c1": "#f2f2f2",
+     "c2": "#f0f0f0"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "no roster photo — promotion palette"
+   },
+   "stats": {
+    "power": 60,
+    "tech": 70,
+    "speed": 66,
+    "strike": 64,
+    "sub": 62,
+    "aerial": 51,
+    "tough": 66,
+    "stamina": 67,
+    "recovery": 64,
+    "charisma": 64
+   },
+   "moves": {
+    "strA": "jab",
+    "strA2": "uppercut",
+    "strB": "frontKick",
+    "strB2": "elbowStrike",
+    "strC": "highKick",
+    "strC2": "dropkickS",
+    "grA": "headlock",
+    "grA2": "armDrag",
+    "grB": "northernLights",
+    "grB2": "snapSuplex",
+    "grC": "exploder",
+    "grC2": "germanHold",
+    "fin": "tigerBomb",
+    "fin2": "germanHold",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "shoulderTackle",
+    "runC": "runNeck",
+    "ctrRun": "dropToehold",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerLariat",
+    "topGr": "superplex",
+    "gHeadA": "kneeDropG",
+    "gHeadB": "rollUp",
+    "gHeadC": "stf",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "figureFour",
+    "topDown": "diveElbow",
+    "topStand": "diveCrossbody",
+    "outDive": "plancha",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 10,
+    "outside": 25,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": "",
+   "sourceNote": "not in the roster-main gallery as served without JavaScript (gallery lazy-loads); photo is the profile-page graphic"
+  },
+  {
+   "id": "nwa-axton-ray",
+   "name": "Axton Ray",
+   "nick": "",
+   "promo": "nwa",
+   "gender": "m",
+   "align": "face",
+   "style": "All-Rounder",
+   "music": "Big Man Walk",
+   "look": {
+    "build": "athletic",
+    "skin": "#c17e6b",
+    "head": "square",
+    "hair": {
+     "style": "sidecut",
+     "c1": "#291b17",
+     "c2": "#291b17"
+    },
+    "facial": {
+     "style": "beard",
+     "c1": "#291b17"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#2e1811",
+     "c2": "#202020"
+    },
+    "bottom": {
+     "style": "tights",
+     "c1": "#2e1811",
+     "c2": "#202020",
+     "c3": "#f2f2f2",
+     "pattern": "flame"
+    },
+    "arms": {
+     "style": "bare",
+     "c1": "#202020"
+    },
+    "gloves": {
+     "style": "tape",
+     "c1": "#202020"
+    },
+    "knees": {
+     "style": "none",
+     "c1": "#202020",
+     "c2": "#202020"
+    },
+    "boots": {
+     "style": "tall",
+     "c1": "#2e1811",
+     "c2": "#202020"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 63,
+    "tech": 64,
+    "speed": 68,
+    "strike": 68,
+    "sub": 57,
+    "aerial": 51,
+    "tough": 67,
+    "stamina": 64,
+    "recovery": 64,
+    "charisma": 70
+   },
+   "moves": {
+    "strA": "chop",
+    "strA2": "palm",
+    "strB": "dropkickS",
+    "strB2": "spinKick",
+    "strC": "enzuigiri",
+    "strC2": "superkick",
+    "grA": "armDrag",
+    "grA2": "snapmare",
+    "grB": "snapSuplex",
+    "grB2": "jumpNeck",
+    "grC": "frontRana",
+    "grC2": "fishermanBuster",
+    "fin": "dragonSuplex",
+    "fin2": "jumpingDDT",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "dragonSuplex",
+    "runA": "runDropkick",
+    "runB": "runCrossbody",
+    "runC": "runRana",
+    "ctrRun": "catchArmDrag",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerDropkick",
+    "topGr": "topRana",
+    "gHeadA": "stomp",
+    "gHeadB": "liftUp",
+    "gHeadC": "triangle",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "heelHook",
+    "topDown": "fourFifty",
+    "topStand": "diveCrossbody",
+    "outDive": "outMoonsault",
+    "taunt": "tRaise"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 10,
+    "outside": 25,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": ""
+  },
+  {
+   "id": "nwa-carnage",
+   "name": "Carnage",
+   "nick": "",
+   "promo": "nwa",
+   "gender": "m",
+   "align": "face",
+   "style": "All-Rounder",
+   "music": "Highflyer",
+   "look": {
+    "build": "athletic",
+    "skin": "#a46952",
+    "head": "round",
+    "hair": {
+     "style": "short",
+     "c1": "#3a3e4b",
+     "c2": "#1a1410"
+    },
+    "facial": {
+     "style": "fullbeard",
+     "c1": "#3a3e4b"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#0d1c2a",
+     "c2": "#112536"
+    },
+    "bottom": {
+     "style": "trunks",
+     "c1": "#0d1c2a",
+     "c2": "#112536",
+     "c3": "#c8102e",
+     "pattern": "split"
+    },
+    "arms": {
+     "style": "elbowpad",
+     "c1": "#0d1c2a"
+    },
+    "gloves": {
+     "style": "fingerless",
+     "c1": "#0d1c2a"
+    },
+    "knees": {
+     "style": "none",
+     "c1": "#0d1c2a",
+     "c2": "#112536"
+    },
+    "boots": {
+     "style": "short",
+     "c1": "#0d1c2a",
+     "c2": "#112536"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 65,
+    "tech": 71,
+    "speed": 61,
+    "strike": 69,
+    "sub": 55,
+    "aerial": 55,
+    "tough": 66,
+    "stamina": 64,
+    "recovery": 64,
+    "charisma": 66
+   },
+   "moves": {
+    "strA": "forearm",
+    "strA2": "chop",
+    "strB": "midKick",
+    "strB2": "elbowStrike",
+    "strC": "rollingElbow",
+    "strC2": "highKick",
+    "grA": "headlock",
+    "grA2": "gutKnees",
+    "grB": "suplex",
+    "grB2": "backbreaker",
+    "grC": "brainbuster",
+    "grC2": "germanHold",
+    "fin": "kneelDriver",
+    "fin2": "superkick",
+    "bkA": "backRake",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "runKnee",
+    "runC": "runLariat",
+    "ctrRun": "catchSlam",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerKnee",
+    "topGr": "superplex",
+    "gHeadA": "soccerKick",
+    "gHeadB": "liftUp",
+    "gHeadC": "crossface",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "kneebar",
+    "topDown": "diveHeadbutt",
+    "topStand": "missileDK",
+    "outDive": "tope",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 10,
+    "outside": 25,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": ""
+  },
+  {
+   "id": "nwa-heath",
+   "name": "Heath",
+   "nick": "",
+   "promo": "nwa",
+   "gender": "m",
+   "align": "face",
+   "style": "All-Rounder",
+   "music": "Big Man Walk",
+   "look": {
+    "build": "muscle",
+    "skin": "#aa7a74",
+    "head": "square",
+    "hair": {
+     "style": "crew",
+     "c1": "#281e19",
+     "c2": "#281e19"
+    },
+    "facial": {
+     "style": "beard",
+     "c1": "#281e19"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#2e2f2d",
+     "c2": "#272617"
+    },
+    "bottom": {
+     "style": "tights",
+     "c1": "#2e2f2d",
+     "c2": "#272617",
+     "c3": "#c8102e",
+     "pattern": "split"
+    },
+    "arms": {
+     "style": "bare",
+     "c1": "#2e2f2d"
+    },
+    "gloves": {
+     "style": "tape",
+     "c1": "#f0f0f0"
+    },
+    "knees": {
+     "style": "pads",
+     "c1": "#202020",
+     "c2": "#272617"
+    },
+    "boots": {
+     "style": "mma",
+     "c1": "#1a1a1a",
+     "c2": "#272617"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 69,
+    "tech": 68,
+    "speed": 66,
+    "strike": 69,
+    "sub": 60,
+    "aerial": 55,
+    "tough": 65,
+    "stamina": 75,
+    "recovery": 70,
+    "charisma": 74
+   },
+   "moves": {
+    "strA": "chop",
+    "strA2": "palm",
+    "strB": "dropkickS",
+    "strB2": "spinKick",
+    "strC": "enzuigiri",
+    "strC2": "superkick",
+    "grA": "armDrag",
+    "grA2": "snapmare",
+    "grB": "snapSuplex",
+    "grB2": "jumpNeck",
+    "grC": "frontRana",
+    "grC2": "fishermanBuster",
+    "fin": "dragonSuplex",
+    "fin2": "jumpingDDT",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "dragonSuplex",
+    "runA": "runDropkick",
+    "runB": "runCrossbody",
+    "runC": "runRana",
+    "ctrRun": "catchArmDrag",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerDropkick",
+    "topGr": "topRana",
+    "gHeadA": "stomp",
+    "gHeadB": "liftUp",
+    "gHeadC": "triangle",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "heelHook",
+    "topDown": "fourFifty",
+    "topStand": "diveCrossbody",
+    "outDive": "outMoonsault",
+    "taunt": "tRaise"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 10,
+    "outside": 25,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "weightKg": 98,
+   "unknown": [
+    "height"
+   ],
+   "bio": ""
+  },
+  {
+   "id": "nwa-gretta",
+   "name": "Gretta",
+   "nick": "",
+   "promo": "nwa",
+   "gender": "f",
+   "align": "face",
+   "style": "All-Rounder",
+   "music": "Technician",
+   "look": {
+    "build": "slim",
+    "skin": "#aa7e70",
+    "head": "long",
+    "hair": {
+     "style": "ponytail",
+     "c1": "#281e19",
+     "c2": "#1a1410"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#281e19"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "singlet",
+     "c1": "#2a2916",
+     "c2": "#2e3224"
+    },
+    "bottom": {
+     "style": "shorts",
+     "c1": "#2a2916",
+     "c2": "#2e3224",
+     "pattern": "flame"
+    },
+    "arms": {
+     "style": "elbowpad",
+     "c1": "#f0f0f0"
+    },
+    "gloves": {
+     "style": "wrist",
+     "c1": "#202020"
+    },
+    "knees": {
+     "style": "none",
+     "c1": "#2a2916",
+     "c2": "#2e3224"
+    },
+    "boots": {
+     "style": "mma",
+     "c1": "#2a2916",
+     "c2": "#2e3224"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 63,
+    "tech": 70,
+    "speed": 67,
+    "strike": 69,
+    "sub": 56,
+    "aerial": 55,
+    "tough": 68,
+    "stamina": 67,
+    "recovery": 61,
+    "charisma": 63
+   },
+   "moves": {
+    "strA": "forearm",
+    "strA2": "chop",
+    "strB": "midKick",
+    "strB2": "elbowStrike",
+    "strC": "rollingElbow",
+    "strC2": "highKick",
+    "grA": "headlock",
+    "grA2": "gutKnees",
+    "grB": "suplex",
+    "grB2": "backbreaker",
+    "grC": "brainbuster",
+    "grC2": "germanHold",
+    "fin": "kneelDriver",
+    "fin2": "superkick",
+    "bkA": "backRake",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "runKnee",
+    "runC": "runLariat",
+    "ctrRun": "catchSlam",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerKnee",
+    "topGr": "superplex",
+    "gHeadA": "soccerKick",
+    "gHeadB": "liftUp",
+    "gHeadC": "crossface",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "kneebar",
+    "topDown": "diveHeadbutt",
+    "topStand": "missileDK",
+    "outDive": "tope",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 10,
+    "outside": 25,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": ""
+  },
+  {
+   "id": "nwa-eddie-grayson",
+   "name": "Eddie Grayson",
+   "nick": "",
+   "promo": "nwa",
+   "gender": "m",
+   "align": "face",
+   "style": "All-Rounder",
+   "music": "Big Man Walk",
+   "look": {
+    "build": "athletic",
+    "skin": "#c99068",
+    "head": "wide",
+    "hair": {
+     "style": "slick",
+     "c1": "#2a1a10",
+     "c2": "#2a1a10"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#2a1a10"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#c8102e",
+     "c2": "#202020"
+    },
+    "bottom": {
+     "style": "tights",
+     "c1": "#c8102e",
+     "c2": "#202020",
+     "c3": "#f2f2f2",
+     "pattern": "flame"
+    },
+    "arms": {
+     "style": "bare",
+     "c1": "#c8102e"
+    },
+    "gloves": {
+     "style": "none",
+     "c1": "#c8102e"
+    },
+    "knees": {
+     "style": "brace",
+     "c1": "#202020",
+     "c2": "#202020"
+    },
+    "boots": {
+     "style": "short",
+     "c1": "#1a1a1a",
+     "c2": "#202020"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "no roster photo — promotion palette"
+   },
+   "stats": {
+    "power": 60,
+    "tech": 65,
+    "speed": 61,
+    "strike": 70,
+    "sub": 55,
+    "aerial": 56,
+    "tough": 68,
+    "stamina": 66,
+    "recovery": 65,
+    "charisma": 64
+   },
+   "moves": {
+    "strA": "jab",
+    "strA2": "uppercut",
+    "strB": "frontKick",
+    "strB2": "elbowStrike",
+    "strC": "highKick",
+    "strC2": "dropkickS",
+    "grA": "headlock",
+    "grA2": "armDrag",
+    "grB": "northernLights",
+    "grB2": "snapSuplex",
+    "grC": "exploder",
+    "grC2": "germanHold",
+    "fin": "tigerBomb",
+    "fin2": "germanHold",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "shoulderTackle",
+    "runC": "runNeck",
+    "ctrRun": "dropToehold",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerLariat",
+    "topGr": "superplex",
+    "gHeadA": "kneeDropG",
+    "gHeadB": "rollUp",
+    "gHeadC": "stf",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "figureFour",
+    "topDown": "diveElbow",
+    "topStand": "diveCrossbody",
+    "outDive": "plancha",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 10,
+    "outside": 25,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": "",
+   "sourceNote": "not in the roster-main gallery as served without JavaScript (gallery lazy-loads); photo is the profile-page graphic"
+  },
+  {
+   "id": "nwa-mims",
+   "name": "Mims",
+   "nick": "",
+   "promo": "nwa",
+   "gender": "m",
+   "align": "face",
+   "style": "Powerhouse",
+   "music": "Strong Style",
+   "look": {
+    "build": "heavy",
+    "skin": "#7a4a2c",
+    "head": "wide",
+    "hair": {
+     "style": "buzz",
+     "c1": "#2a1a10",
+     "c2": "#2a1a10"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#2a1a10"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#c8102e",
+     "c2": "#202020"
+    },
+    "bottom": {
+     "style": "shorts",
+     "c1": "#c8102e",
+     "c2": "#202020",
+     "c3": "#111111",
+     "pattern": "solid"
+    },
+    "arms": {
+     "style": "tape",
+     "c1": "#c8102e"
+    },
+    "gloves": {
+     "style": "none",
+     "c1": "#c8102e"
+    },
+    "knees": {
+     "style": "bigpads",
+     "c1": "#202020",
+     "c2": "#202020"
+    },
+    "boots": {
+     "style": "tall",
+     "c1": "#1a1a1a",
+     "c2": "#202020"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "no roster photo — promotion palette"
+   },
+   "stats": {
+    "power": 86,
+    "tech": 63,
+    "speed": 51,
+    "strike": 61,
+    "sub": 55,
+    "aerial": 30,
+    "tough": 80,
+    "stamina": 72,
+    "recovery": 61,
+    "charisma": 64
+   },
+   "moves": {
+    "strA": "punch",
+    "strA2": "forearm",
+    "strB": "kneeStrike",
+    "strB2": "headbuttS",
+    "strC": "bigBoot",
+    "strC2": "discus",
+    "grA": "bearhug",
+    "grA2": "gutKnees",
+    "grB": "bodySlam",
+    "grB2": "powerslam",
+    "grC": "chokeslam",
+    "grC2": "spinebuster",
+    "fin": "highBomb",
+    "fin2": "chokeslam",
+    "bkA": "backRake",
+    "bkB": "atomicDrop",
+    "bkC": "olympicSlam",
+    "runA": "shoulderTackle",
+    "runB": "runBoot",
+    "runC": "runPowerslam",
+    "ctrRun": "catchSpine",
+    "cnA": "cornerShoulders",
+    "cnC": "cornerBomb",
+    "cnRun": "cornerSplash",
+    "topGr": "avalancheBomb",
+    "gHeadA": "stomps",
+    "gHeadB": "liftUp",
+    "gHeadC": "camelClutch",
+    "gLegA": "stomp",
+    "gLegB": "liftUp",
+    "gLegC": "bostonCrab",
+    "topDown": "diveSplash",
+    "topStand": "axeHandle",
+    "outDive": "plancha",
+    "taunt": "tFlex"
+   },
+   "logic": {
+    "aggression": 75,
+    "strikes": 45,
+    "highfly": 5,
+    "submission": 25,
+    "weapons": 30,
+    "outside": 35,
+    "pinEager": 60,
+    "finisher": 70,
+    "taunt": 45,
+    "tag": 30
+   },
+   "weightKg": 127,
+   "unknown": [
+    "height"
+   ],
+   "bio": "",
+   "sourceNote": "not in the roster-main gallery as served without JavaScript (gallery lazy-loads); photo is the profile-page graphic"
+  },
+  {
+   "id": "nwa-kerry-morton",
+   "name": "Kerry Morton",
+   "nick": "",
+   "promo": "nwa",
+   "gender": "m",
+   "align": "face",
+   "style": "All-Rounder",
+   "music": "Monster Truck",
+   "look": {
+    "build": "athletic",
+    "skin": "#945f4a",
+    "head": "wide",
+    "hair": {
+     "style": "buzz",
+     "c1": "#281e19",
+     "c2": "#281e19"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#281e19"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#2a1b11",
+     "c2": "#312a29"
+    },
+    "bottom": {
+     "style": "tights",
+     "c1": "#2a1b11",
+     "c2": "#312a29",
+     "c3": "#c8102e",
+     "pattern": "solid"
+    },
+    "arms": {
+     "style": "tape",
+     "c1": "#2a1b11"
+    },
+    "gloves": {
+     "style": "none",
+     "c1": "#2a1b11"
+    },
+    "knees": {
+     "style": "none",
+     "c1": "#202020",
+     "c2": "#312a29"
+    },
+    "boots": {
+     "style": "short",
+     "c1": "#2a1b11",
+     "c2": "#312a29"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 66,
+    "tech": 72,
+    "speed": 72,
+    "strike": 72,
+    "sub": 61,
+    "aerial": 61,
+    "tough": 73,
+    "stamina": 73,
+    "recovery": 70,
+    "charisma": 72
+   },
+   "moves": {
+    "strA": "jab",
+    "strA2": "uppercut",
+    "strB": "frontKick",
+    "strB2": "elbowStrike",
+    "strC": "highKick",
+    "strC2": "dropkickS",
+    "grA": "headlock",
+    "grA2": "armDrag",
+    "grB": "northernLights",
+    "grB2": "snapSuplex",
+    "grC": "exploder",
+    "grC2": "germanHold",
+    "fin": "tigerBomb",
+    "fin2": "germanHold",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "shoulderTackle",
+    "runC": "runNeck",
+    "ctrRun": "dropToehold",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerLariat",
+    "topGr": "superplex",
+    "gHeadA": "kneeDropG",
+    "gHeadB": "rollUp",
+    "gHeadC": "stf",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "figureFour",
+    "topDown": "diveElbow",
+    "topStand": "diveCrossbody",
+    "outDive": "plancha",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 10,
+    "outside": 25,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": ""
+  },
+  {
+   "id": "nwa-jacob-the-necromancer",
+   "name": "Jacob The Necromancer",
+   "nick": "",
+   "promo": "nwa",
+   "gender": "m",
+   "align": "face",
+   "style": "All-Rounder",
+   "music": "Highflyer",
+   "look": {
+    "build": "athletic",
+    "skin": "#90625d",
+    "head": "round",
+    "hair": {
+     "style": "short",
+     "c1": "#281e19",
+     "c2": "#1a1410"
+    },
+    "facial": {
+     "style": "fullbeard",
+     "c1": "#281e19"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "tee",
+     "c1": "#16252d",
+     "c2": "#2b2e32"
+    },
+    "bottom": {
+     "style": "trunks",
+     "c1": "#16252d",
+     "c2": "#2b2e32",
+     "c3": "#111111",
+     "pattern": "stars"
+    },
+    "arms": {
+     "style": "bare",
+     "c1": "#202020"
+    },
+    "gloves": {
+     "style": "fingerless",
+     "c1": "#202020"
+    },
+    "knees": {
+     "style": "pads",
+     "c1": "#16252d",
+     "c2": "#2b2e32"
+    },
+    "boots": {
+     "style": "kick",
+     "c1": "#1a1a1a",
+     "c2": "#2b2e32"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 62,
+    "tech": 66,
+    "speed": 65,
+    "strike": 69,
+    "sub": 62,
+    "aerial": 54,
+    "tough": 66,
+    "stamina": 71,
+    "recovery": 68,
+    "charisma": 64
+   },
+   "moves": {
+    "strA": "forearm",
+    "strA2": "chop",
+    "strB": "midKick",
+    "strB2": "elbowStrike",
+    "strC": "rollingElbow",
+    "strC2": "highKick",
+    "grA": "headlock",
+    "grA2": "gutKnees",
+    "grB": "suplex",
+    "grB2": "backbreaker",
+    "grC": "brainbuster",
+    "grC2": "germanHold",
+    "fin": "kneelDriver",
+    "fin2": "superkick",
+    "bkA": "backRake",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "runKnee",
+    "runC": "runLariat",
+    "ctrRun": "catchSlam",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerKnee",
+    "topGr": "superplex",
+    "gHeadA": "soccerKick",
+    "gHeadB": "liftUp",
+    "gHeadC": "crossface",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "kneebar",
+    "topDown": "diveHeadbutt",
+    "topStand": "missileDK",
+    "outDive": "tope",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 10,
+    "outside": 25,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": ""
+  },
+  {
+   "id": "nwa-liviyah",
+   "name": "Liviyah",
+   "nick": "",
+   "promo": "nwa",
+   "gender": "f",
+   "align": "face",
+   "style": "All-Rounder",
+   "music": "Big Man Walk",
+   "look": {
+    "build": "slim",
+    "skin": "#7a4a2c",
+    "head": "wide",
+    "hair": {
+     "style": "bob",
+     "c1": "#2a1a10",
+     "c2": "#2a1a10"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#2a1a10"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "top",
+     "c1": "#f2f2f2",
+     "c2": "#f0f0f0"
+    },
+    "bottom": {
+     "style": "skirt",
+     "c1": "#f2f2f2",
+     "c2": "#f0f0f0",
+     "pattern": "stripe"
+    },
+    "arms": {
+     "style": "elbowpad",
+     "c1": "#f2f2f2"
+    },
+    "gloves": {
+     "style": "none",
+     "c1": "#202020"
+    },
+    "knees": {
+     "style": "pads",
+     "c1": "#202020",
+     "c2": "#f0f0f0"
+    },
+    "boots": {
+     "style": "mma",
+     "c1": "#1a1a1a",
+     "c2": "#f0f0f0"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "no roster photo — promotion palette"
+   },
+   "stats": {
+    "power": 67,
+    "tech": 73,
+    "speed": 71,
+    "strike": 74,
+    "sub": 66,
+    "aerial": 58,
+    "tough": 72,
+    "stamina": 74,
+    "recovery": 64,
+    "charisma": 69
+   },
+   "moves": {
+    "strA": "jab",
+    "strA2": "uppercut",
+    "strB": "frontKick",
+    "strB2": "elbowStrike",
+    "strC": "highKick",
+    "strC2": "dropkickS",
+    "grA": "headlock",
+    "grA2": "armDrag",
+    "grB": "northernLights",
+    "grB2": "snapSuplex",
+    "grC": "exploder",
+    "grC2": "germanHold",
+    "fin": "tigerBomb",
+    "fin2": "germanHold",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "shoulderTackle",
+    "runC": "runNeck",
+    "ctrRun": "dropToehold",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerLariat",
+    "topGr": "superplex",
+    "gHeadA": "kneeDropG",
+    "gHeadB": "rollUp",
+    "gHeadC": "stf",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "figureFour",
+    "topDown": "diveElbow",
+    "topStand": "diveCrossbody",
+    "outDive": "plancha",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 10,
+    "outside": 25,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": "",
+   "sourceNote": "not in the roster-main gallery as served without JavaScript (gallery lazy-loads); photo is the profile-page graphic"
+  },
+  {
+   "id": "nwa-damage",
+   "name": "Damage",
+   "nick": "",
+   "promo": "nwa",
+   "gender": "m",
+   "align": "face",
+   "style": "All-Rounder",
+   "music": "Graveyard Shift",
+   "look": {
+    "build": "athletic",
+    "skin": "#9e756f",
+    "head": "round",
+    "hair": {
+     "style": "spiky",
+     "c1": "#3a4155",
+     "c2": "#1a1410"
+    },
+    "facial": {
+     "style": "fullbeard",
+     "c1": "#3a4155"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#4e4856",
+     "c2": "#2e2b33"
+    },
+    "bottom": {
+     "style": "pants",
+     "c1": "#4e4856",
+     "c2": "#2e2b33",
+     "c3": "#1a2a5a",
+     "pattern": "solid"
+    },
+    "arms": {
+     "style": "armband",
+     "c1": "#4e4856"
+    },
+    "gloves": {
+     "style": "fingerless",
+     "c1": "#f0f0f0"
+    },
+    "knees": {
+     "style": "brace",
+     "c1": "#4e4856",
+     "c2": "#2e2b33"
+    },
+    "boots": {
+     "style": "short",
+     "c1": "#1a1a1a",
+     "c2": "#2e2b33"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 67,
+    "tech": 72,
+    "speed": 66,
+    "strike": 65,
+    "sub": 58,
+    "aerial": 54,
+    "tough": 62,
+    "stamina": 70,
+    "recovery": 67,
+    "charisma": 64
+   },
+   "moves": {
+    "strA": "forearm",
+    "strA2": "chop",
+    "strB": "midKick",
+    "strB2": "elbowStrike",
+    "strC": "rollingElbow",
+    "strC2": "highKick",
+    "grA": "headlock",
+    "grA2": "gutKnees",
+    "grB": "suplex",
+    "grB2": "backbreaker",
+    "grC": "brainbuster",
+    "grC2": "germanHold",
+    "fin": "kneelDriver",
+    "fin2": "superkick",
+    "bkA": "backRake",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "runKnee",
+    "runC": "runLariat",
+    "ctrRun": "catchSlam",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerKnee",
+    "topGr": "superplex",
+    "gHeadA": "soccerKick",
+    "gHeadB": "liftUp",
+    "gHeadC": "crossface",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "kneebar",
+    "topDown": "diveHeadbutt",
+    "topStand": "missileDK",
+    "outDive": "tope",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 10,
+    "outside": 25,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": ""
+  },
+  {
+   "id": "nwa-damian-fenrir",
+   "name": "Damian Fenrir",
+   "nick": "",
+   "promo": "nwa",
+   "gender": "m",
+   "align": "face",
+   "style": "All-Rounder",
+   "music": "Monster Truck",
+   "look": {
+    "build": "athletic",
+    "skin": "#a36e58",
+    "head": "wide",
+    "hair": {
+     "style": "slick",
+     "c1": "#262a2e",
+     "c2": "#262a2e"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#262a2e"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#172431",
+     "c2": "#2b2e2f"
+    },
+    "bottom": {
+     "style": "tights",
+     "c1": "#172431",
+     "c2": "#2b2e2f",
+     "c3": "#1a2a5a",
+     "pattern": "flame"
+    },
+    "arms": {
+     "style": "bare",
+     "c1": "#f0f0f0"
+    },
+    "gloves": {
+     "style": "none",
+     "c1": "#202020"
+    },
+    "knees": {
+     "style": "brace",
+     "c1": "#202020",
+     "c2": "#2b2e2f"
+    },
+    "boots": {
+     "style": "short",
+     "c1": "#172431",
+     "c2": "#2b2e2f"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 61,
+    "tech": 69,
+    "speed": 67,
+    "strike": 67,
+    "sub": 62,
+    "aerial": 56,
+    "tough": 67,
+    "stamina": 65,
+    "recovery": 68,
+    "charisma": 65
+   },
+   "moves": {
+    "strA": "jab",
+    "strA2": "uppercut",
+    "strB": "frontKick",
+    "strB2": "elbowStrike",
+    "strC": "highKick",
+    "strC2": "dropkickS",
+    "grA": "headlock",
+    "grA2": "armDrag",
+    "grB": "northernLights",
+    "grB2": "snapSuplex",
+    "grC": "exploder",
+    "grC2": "germanHold",
+    "fin": "tigerBomb",
+    "fin2": "germanHold",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "shoulderTackle",
+    "runC": "runNeck",
+    "ctrRun": "dropToehold",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerLariat",
+    "topGr": "superplex",
+    "gHeadA": "kneeDropG",
+    "gHeadB": "rollUp",
+    "gHeadC": "stf",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "figureFour",
+    "topDown": "diveElbow",
+    "topStand": "diveCrossbody",
+    "outDive": "plancha",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 10,
+    "outside": 25,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": ""
+  },
+  {
+   "id": "nwa-natalia-markova",
+   "name": "Natalia Markova",
+   "nick": "",
+   "promo": "nwa",
+   "gender": "f",
+   "align": "heel",
+   "style": "All-Rounder",
+   "music": "Graveyard Shift",
+   "look": {
+    "build": "slim",
+    "skin": "#e0ac84",
+    "head": "round",
+    "hair": {
+     "style": "shoulder",
+     "c1": "#2a1a10",
+     "c2": "#1a1410"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#2a1a10"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "top",
+     "c1": "#c8102e",
+     "c2": "#d4af37"
+    },
+    "bottom": {
+     "style": "tights",
+     "c1": "#c8102e",
+     "c2": "#d4af37",
+     "pattern": "stripe"
+    },
+    "arms": {
+     "style": "bare",
+     "c1": "#c8102e"
+    },
+    "gloves": {
+     "style": "fingerless",
+     "c1": "#c8102e"
+    },
+    "knees": {
+     "style": "pads",
+     "c1": "#c8102e",
+     "c2": "#d4af37"
+    },
+    "boots": {
+     "style": "tall",
+     "c1": "#1a1a1a",
+     "c2": "#d4af37"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "no roster photo — promotion palette"
+   },
+   "stats": {
+    "power": 66,
+    "tech": 70,
+    "speed": 68,
+    "strike": 71,
+    "sub": 57,
+    "aerial": 58,
+    "tough": 67,
+    "stamina": 70,
+    "recovery": 65,
+    "charisma": 65
+   },
+   "moves": {
+    "strA": "forearm",
+    "strA2": "chop",
+    "strB": "midKick",
+    "strB2": "elbowStrike",
+    "strC": "rollingElbow",
+    "strC2": "highKick",
+    "grA": "headlock",
+    "grA2": "gutKnees",
+    "grB": "suplex",
+    "grB2": "backbreaker",
+    "grC": "brainbuster",
+    "grC2": "germanHold",
+    "fin": "kneelDriver",
+    "fin2": "superkick",
+    "bkA": "backRake",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "runKnee",
+    "runC": "runLariat",
+    "ctrRun": "catchSlam",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerKnee",
+    "topGr": "superplex",
+    "gHeadA": "soccerKick",
+    "gHeadB": "liftUp",
+    "gHeadC": "crossface",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "kneebar",
+    "topDown": "diveHeadbutt",
+    "topStand": "missileDK",
+    "outDive": "tope",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 10,
+    "outside": 25,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": "",
+   "sourceNote": "not in the roster-main gallery as served without JavaScript (gallery lazy-loads); photo is the profile-page graphic"
+  },
+  {
+   "id": "nwa-thom-latimer",
+   "name": "Thom Latimer",
+   "nick": "",
+   "promo": "nwa",
+   "gender": "m",
+   "align": "face",
+   "style": "All-Rounder",
+   "music": "Monster Truck",
+   "look": {
+    "build": "athletic",
+    "skin": "#7a4a2c",
+    "head": "square",
+    "hair": {
+     "style": "crew",
+     "c1": "#2a1a10",
+     "c2": "#2a1a10"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#2a1a10"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#f2f2f2",
+     "c2": "#1f48c8"
+    },
+    "bottom": {
+     "style": "tights",
+     "c1": "#f2f2f2",
+     "c2": "#1f48c8",
+     "c3": "#111111",
+     "pattern": "split"
+    },
+    "arms": {
+     "style": "elbowpad",
+     "c1": "#202020"
+    },
+    "gloves": {
+     "style": "tape",
+     "c1": "#f0f0f0"
+    },
+    "knees": {
+     "style": "bigpads",
+     "c1": "#202020",
+     "c2": "#1f48c8"
+    },
+    "boots": {
+     "style": "mma",
+     "c1": "#1a1a1a",
+     "c2": "#1f48c8"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "no roster photo — promotion palette"
+   },
+   "stats": {
+    "power": 68,
+    "tech": 65,
+    "speed": 63,
+    "strike": 69,
+    "sub": 60,
+    "aerial": 56,
+    "tough": 64,
+    "stamina": 65,
+    "recovery": 62,
+    "charisma": 68
+   },
+   "moves": {
+    "strA": "chop",
+    "strA2": "palm",
+    "strB": "dropkickS",
+    "strB2": "spinKick",
+    "strC": "enzuigiri",
+    "strC2": "superkick",
+    "grA": "armDrag",
+    "grA2": "snapmare",
+    "grB": "snapSuplex",
+    "grB2": "jumpNeck",
+    "grC": "frontRana",
+    "grC2": "fishermanBuster",
+    "fin": "dragonSuplex",
+    "fin2": "jumpingDDT",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "dragonSuplex",
+    "runA": "runDropkick",
+    "runB": "runCrossbody",
+    "runC": "runRana",
+    "ctrRun": "catchArmDrag",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerDropkick",
+    "topGr": "topRana",
+    "gHeadA": "stomp",
+    "gHeadB": "liftUp",
+    "gHeadC": "triangle",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "heelHook",
+    "topDown": "fourFifty",
+    "topStand": "diveCrossbody",
+    "outDive": "outMoonsault",
+    "taunt": "tRaise"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 10,
+    "outside": 25,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": "",
+   "sourceNote": "not in the roster-main gallery as served without JavaScript (gallery lazy-loads); photo is the profile-page graphic"
+  }
+ ]
+}

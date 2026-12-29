@@ -1,11 +1,16 @@
 # WrestleWorld 2027 — progress
 
-_Updated 2026-12-29 (Phase 4 pack 2/6: MLW)._
+_Updated 2026-12-29 (Phase 4 packs 2/6 MLW + 3/6 NWA)._
 
 ## Phase 4 — real promotion packs (in progress)
 - **Pack 1/6 TNA Wrestling** ✅ (commit bdba8a4; belts as photo cut-outs since f62b044).
 - **Pack 2/6 Major League Wrestling (`mlw`)** ✅ — 33 wrestlers from mlw.com (original sprites from roster data + photo-sampled colours; masks for Místico, Templario, Black Tiger, Titán), 4 teams/factions (The Good Brothers, Glasgow Boys on Top, CONTRA Unit, The Skyscrapers), 6 championships **as aired** (World Heavyweight: Josh Bishop · National Openweight: Austin Aries · World Middleweight: Templario · Southern Crown: Joe Coffey · World Tag: The Good Brothers · World Women's Featherweight: Masha), Opera Cup trophy (2026: Austin Aries), "MLW Fusion ring" preset (text, no logos), MLW Fusion show. Taped-not-aired results NOT applied: Matt Riddle (National Openweight, taped Nov 8) and LaBron Kozone (Southern Crown, taped Oct 3) — reasoning in each title's `aired` note and in `SOURCES.md`.
 - Builder: `logo: null` + `logoPending: true` = a pack with no logo file yet (store probes `logo.png` and falls back to the wordmark); pack trophies can carry winner history by ring name (`history[].holders` → ids + `names`). `tests/packs.mjs`: logo file required unless `logoPending`; trophy winners must be on the roster.
+
+- **Pack 3/6 National Wrestling Alliance (`nwa`)** ✅ — 50 wrestlers from the NWA roster page (original sprites from roster data + photo-sampled colours), 5 teams (The Country Gentlemen, Hardway, The Slimeballz, Liviyah & Mackenzie Morgan, Pretty Empowered), 10 championships **as aired** (World's Heavyweight: Silas Mason · National: Bryan Idol · World TV: Heath · Mid-America: Kerry Morton · World Junior: Hayden Backlund · World Tag: The Country Gentlemen · US Tag: The Hardway · World Women's: Tiffany Nieves · Women's TV: Sirena Veil · Women's Tag: Liviyah & Mackenzie Morgan) — every reign has aired on Powerrr (air dates in each `aired` note); no taped-unaired change found. "NWA Powerrr studio ring" preset (soundstage venue, red/white/blue classic ropes, text, no logos), NWA Powerrr show.
+
+### Pending owner files (NWA)
+- Same as MLW: no NWA belt photos (all 10 belts are generic placeholders), no NWA logo / Powerrr show logo (`logoPending`, ring uses text "NWA", "NWA POWERRR", "POWERRR"), no ring photo (preset is an approximation). The roster page gives few heights/weights and no finishers, so most NWA movesets are style templates.
 
 ### Pending owner files (MLW)
 - **No MLW belt photos** in the workspace → all 6 MLW belts are the generic pixel placeholder (`placeholder: true`, shown as "Placeholder belt art" on Champions). Drop photos in and cut them out with `phase4/tools/beltcut.py` → `data/packs/mlw/belts/<title id>.webp` (+ `-s.webp`, `.json`), remove `placeholder: true` in `tools/real-packs/mlw.mjs`, rebuild.
