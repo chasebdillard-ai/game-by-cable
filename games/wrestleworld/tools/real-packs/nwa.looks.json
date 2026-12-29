@@ -1047,7 +1047,13 @@
    "c1": "#111111",
    "c2": "#111111"
   },
-  "height": 188
+  "height": 188,
+  "hat": {
+   "style": "headband",
+   "c1": "#b8202a",
+   "c2": "#b8202a"
+  },
+  "_note": "audit 2026-12-29: red headband per roster photo"
  },
  "The Pope": {
   "skin": "#5a3824",
@@ -1118,7 +1124,7 @@
   "skin": "#eab894",
   "build": "muscle",
   "hair": {
-   "style": "mullet",
+   "style": "medium",
    "c1": "#8a6038",
    "c2": "#b08a5a"
   },
@@ -1169,7 +1175,8 @@
    "c1": "#1a2030",
    "c2": "#d8401e"
   },
-  "height": 196
+  "height": 196,
+  "_note": "audit 2026-12-29: hair medium, swept back to the neck (was mullet)"
  },
  "Mzry": {
   "skin": "#f0c8aa",
@@ -1349,7 +1356,7 @@
   "skin": "#f2d0bc",
   "build": "slim",
   "hair": {
-   "style": "long",
+   "style": "braids",
    "c1": "#141014",
    "c2": "#2a2430"
   },
@@ -1400,7 +1407,8 @@
    "c1": "#111111",
    "c2": "#111111"
   },
-  "height": 180
+  "height": 180,
+  "_note": "audit 2026-12-29: hair braided back (was long loose)"
  },
  "Eric Smalls": {
   "skin": "#eab894",

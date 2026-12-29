@@ -15,6 +15,7 @@ export function paletteOf(look, extra) {
   let p = palCache.get(look); if (p && !extra) return p;
   const set = new Set(FIXED); collect(look, set); if (extra) extra.forEach(c => c && HEX.test(c) && set.add(c.toLowerCase()));
   for (const c of [...set]) for (const k of [-0.2, -0.25, -0.35, -0.4]) set.add(shade(c, k));
+  if (look.hair && look.hair.c1 && HEX.test(look.hair.c1)) set.add(shade(look.hair.c1, 0.22)); // hair highlight (sprite.js hairShape)
   const cols = [...set].map(rgbOf); const flat = new Int32Array(cols.length * 3); cols.forEach((c, i) => { flat[i * 3] = c[0]; flat[i * 3 + 1] = c[1]; flat[i * 3 + 2] = c[2]; });
   p = { flat, n: cols.length, map: new Map() }; if (!extra) palCache.set(look, p); return p;
 }

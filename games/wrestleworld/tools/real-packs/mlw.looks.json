@@ -1079,7 +1079,7 @@
   "skin": "#c08a62",
   "build": "super",
   "hair": {
-   "style": "curly",
+   "style": "short",
    "c1": "#1a1210",
    "c2": "#1a1210"
   },
@@ -1130,7 +1130,8 @@
    "c1": "#111111",
    "c2": "#111111"
   },
-  "height": 198
+  "height": 198,
+  "_note": "audit 2026-12-29: hair short (was curly)"
  },
  "LaBron Kozone": {
   "skin": "#5c3a24",

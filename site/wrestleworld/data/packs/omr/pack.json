@@ -262,9 +262,9 @@
    "look": {
     "head": "round",
     "hair": {
-     "style": "mullet",
-     "c1": "#f5f1de",
-     "c2": "#e2ddc8"
+     "style": "swept",
+     "c1": "#ece4cc",
+     "c2": "#fffaf0"
     },
     "facial": {
      "style": "none",
@@ -423,9 +423,9 @@
    "look": {
     "head": "round",
     "hair": {
-     "style": "mullet",
-     "c1": "#f5f1de",
-     "c2": "#e2ddc8"
+     "style": "swept",
+     "c1": "#ece4cc",
+     "c2": "#fffaf0"
     },
     "facial": {
      "style": "none",
@@ -867,9 +867,9 @@
    "look": {
     "head": "long",
     "hair": {
-     "style": "long",
+     "style": "wild",
      "c1": "#151010",
-     "c2": "#2a2020"
+     "c2": "#3a3030"
     },
     "facial": {
      "style": "stubble",
@@ -1015,7 +1015,7 @@
     "hair": {
      "style": "ponytail",
      "c1": "#a27c4a",
-     "c2": "#a27c4a"
+     "c2": "#c49a62"
     },
     "facial": {
      "style": "none",
@@ -1757,10 +1757,10 @@
     "hair": {
      "style": "long",
      "c1": "#2a1c14",
-     "c2": "#2a1c14"
+     "c2": "#4a3626"
     },
     "facial": {
-     "style": "goatee",
+     "style": "longbeard",
      "c1": "#2a1c14"
     },
     "face": {

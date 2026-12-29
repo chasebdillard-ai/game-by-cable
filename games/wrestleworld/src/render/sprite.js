@@ -353,7 +353,7 @@ function hairShape(ctx, st, rx, ry, e, c1, c2, masked, ang = 0, sw = 0) {
   if (!st || st === 'bald') return;
   const out = e > 0, hangOk = st === 'ponytail' || st === 'mohawk' || HAIR_HANG.includes(st) || st === 'mullet' || st === 'swept' || st === 'medium';
   if (masked && !['ponytail', 'long', 'mohawk', 'shoulder', 'dreads', 'braids', 'locs', 'halfshave', 'wild'].includes(st)) return;
-  const dark = out ? OUT : shade(c1, -0.25), hi = !out && c2 && c2 !== c1 ? c2 : null;
+  const dark = out ? OUT : shade(c1, -0.25), hi = out ? null : c2 && c2 !== c1 ? c2 : shade(c1, 0.22); // c2 = highlight; same as c1 → a lighter tone (crisp.js adds it to the palette)
   ctx.fillStyle = out ? OUT : c1; ctx.strokeStyle = OUT; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
   const fin = () => { ctx.fill(); if (out) { ctx.lineWidth = e * 2; ctx.stroke(); } };
   const poly = (pts) => { ctx.beginPath(); ctx.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1]); ctx.closePath(); fin(); };
@@ -401,11 +401,11 @@ function hairShape(ctx, st, rx, ry, e, c1, c2, masked, ang = 0, sw = 0) {
     case 'mullet': hang(7.4, 0.9, 1.3, 0.6); top(0.4, 3.35, -3.0, -0.5); break;
     case 'shoulder': hang(9.2, 1.2, 1.8, 0.6); top(0.6, 3.25, -3.2, -0.5, false); if (!masked) sideLock(-3.6); break;
     case 'long': case 'halfshave': case 'wild': hang(12.4, 1.4, 2.4, 0.8); top(st === 'wild' ? 1.0 : 0.75, 2.85, -3.2, -0.5, false); if (!masked) { if (st !== 'halfshave') sideLock(-4.4); else if (!out) { ctx.fillStyle = shade(c1, -0.2); ctx.globalAlpha *= 0.5; ctx.fillRect(-1.3, -1.6, 2.6, 3.2); ctx.globalAlpha /= 0.5; } }
-      if (st === 'wild' && !masked) for (let i = 0; i < 5; i++) poly([-rx + i * 1.6, ry - 0.3, -rx - 2.2 + i * 1.4, ry + 2.4 - i * 1.4, -rx + 1 + i * 1.6, ry - 0.8]); break;
+      if (st === 'wild' && !masked) for (let i = 0; i < 6; i++) { const a = 1.35 + i * 0.36; ctx.beginPath(); ctx.arc(-0.4 + Math.cos(a) * (rx + 0.9), 0.4 + Math.sin(a) * (ry + 0.7), 1.25, 0, 7); fin(); } break; // big untamed mane: curly bumps round the crown and back
     case 'ponytail': { top(0.25, 3.45, -2.6, -0.3); // tied back: hair slicked to a band behind the crown, tail hangs and sways
-      ctx.save(); ctx.translate(-rx + 0.1, 1.2); ctx.rotate(grav(0.85) - 0.18 - sw * 0.12);
-      poly([0.7, 0.5, -1.0, 0.7, -1.7, -2.4, -1.5, -6.0, -0.7, -8.4, -0.1, -7.0, 0.5, -4.2, 0.9, -1.2]);
-      if (!out) { line(dark, 0.4, [-0.2, -0.6, -0.8, -4.0, -0.6, -7.0]); if (hi) line(hi, 0.5, [-1.0, -0.8, -1.2, -3.6]); ctx.fillStyle = shade(c1, -0.4); ctx.fillRect(-1.1, -0.5, 1.9, 0.8); } // tie band
+      ctx.save(); ctx.translate(-rx - 0.1, 1.5); ctx.rotate(grav(0.85) - 0.45 - sw * 0.14); // tail angles out behind the head, then hangs
+      poly([0.9, 0.6, -1.1, 0.8, -1.9, -2.6, -1.8, -6.4, -1.0, -9.2, -0.3, -7.6, 0.4, -4.4, 1.0, -1.4]);
+      if (!out) { line(dark, 0.4, [-0.2, -0.8, -1.0, -4.4, -0.8, -7.6]); if (hi) line(hi, 0.5, [-1.2, -1.0, -1.4, -4.0]); ctx.fillStyle = shade(c1, -0.4); ctx.fillRect(-1.2, -0.6, 2.1, 0.9); } // tie band
       ctx.restore(); break; }
     case 'bun': case 'topknot': top(0.2, 3.45, -2.6, -0.3); ctx.beginPath(); ctx.arc(st === 'bun' ? -rx + 0.2 : -1.2, st === 'bun' ? 2.2 : ry + 1.1, 1.9, 0, 7); fin(); if (!out) { ctx.fillStyle = shade(c1, -0.4); if (st === 'bun') ctx.fillRect(-rx + 1.0, 1.4, 0.7, 1.6); else ctx.fillRect(-2.2, ry - 0.5, 2.0, 0.6); } break; // man-bun / top knot with tie
     case 'dreads': case 'braids': case 'locs': { top(0.35, 3.35, -2.9, -0.4, st !== 'locs'); const n = st === 'locs' ? 5 : 4, len = st === 'braids' ? 12.5 : st === 'dreads' ? 10 : 8.6;

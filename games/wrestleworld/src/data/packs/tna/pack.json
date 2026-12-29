@@ -1622,7 +1622,7 @@
     "skin": "#f0c4a0",
     "head": "long",
     "hair": {
-     "style": "shoulder",
+     "style": "mullet",
      "c1": "#a8824e",
      "c2": "#c8a068"
     },
@@ -2054,7 +2054,7 @@
     "skin": "#f0bc98",
     "head": "square",
     "hair": {
-     "style": "shoulder",
+     "style": "medium",
      "c1": "#5a3a20",
      "c2": "#7a5030"
     },
@@ -4137,7 +4137,7 @@
     "hair": {
      "style": "braids",
      "c1": "#141010",
-     "c2": "#8a3ad0"
+     "c2": "#7a3ab8"
     },
     "facial": {
      "style": "none",
@@ -4565,7 +4565,7 @@
     "skin": "#d8a07a",
     "head": "round",
     "hair": {
-     "style": "shoulder",
+     "style": "medium",
      "c1": "#1a1210",
      "c2": "#1a1210"
     },
@@ -5570,7 +5570,7 @@
     "skin": "#d8a07c",
     "head": "wide",
     "hair": {
-     "style": "shoulder",
+     "style": "medium",
      "c1": "#1a1410",
      "c2": "#3a3430"
     },
@@ -6320,9 +6320,9 @@
     "skin": "#e8b088",
     "head": "round",
     "hair": {
-     "style": "slick",
+     "style": "medium",
      "c1": "#e0c890",
-     "c2": "#c8a870"
+     "c2": "#f4e0a8"
     },
     "facial": {
      "style": "none",
@@ -6631,7 +6631,7 @@
     "skin": "#8a5636",
     "head": "square",
     "hair": {
-     "style": "braids",
+     "style": "twists",
      "c1": "#121010",
      "c2": "#121010"
     },

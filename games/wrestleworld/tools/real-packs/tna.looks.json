@@ -351,7 +351,7 @@
   "skin": "#f0c4a0",
   "build": "athletic",
   "hair": {
-   "style": "shoulder",
+   "style": "mullet",
    "c1": "#a8824e",
    "c2": "#c8a068"
   },
@@ -401,7 +401,8 @@
    "style": "vest",
    "c1": "#141414",
    "c2": "#2a2a2a"
-  }
+  },
+  "_note": "audit 2026-12-29: hair mullet (short top, longer back) per roster photo"
  },
  "BDE": {
   "skin": "#5a3a26",
@@ -520,7 +521,7 @@
   "skin": "#f0bc98",
   "build": "muscle",
   "hair": {
-   "style": "shoulder",
+   "style": "medium",
    "c1": "#5a3a20",
    "c2": "#7a5030"
   },
@@ -571,7 +572,8 @@
    "c1": "#2a6ad0",
    "c2": "#141414"
   },
-  "height": 185
+  "height": 185,
+  "_note": "audit 2026-12-29: hair medium, slicked back to the nape (was shoulder)"
  },
  "Cedric Alexander": {
   "skin": "#5c3a24",
@@ -1331,7 +1333,7 @@
   "hair": {
    "style": "braids",
    "c1": "#141010",
-   "c2": "#8a3ad0"
+   "c2": "#7a3ab8"
   },
   "facial": {
    "style": "none",
@@ -1379,7 +1381,8 @@
    "style": "none",
    "c1": "#111111",
    "c2": "#111111"
-  }
+  },
+  "_note": "audit 2026-12-29: braids with purple streaks (c2)"
  },
  "Jason Hotch": {
   "skin": "#eab894",
@@ -1501,7 +1504,7 @@
   "skin": "#d8a07a",
   "build": "athletic",
   "hair": {
-   "style": "shoulder",
+   "style": "medium",
    "c1": "#1a1210",
    "c2": "#1a1210"
   },
@@ -1551,7 +1554,8 @@
    "style": "none",
    "c1": "#111111",
    "c2": "#111111"
-  }
+  },
+  "_note": "audit 2026-12-29: hair medium shaggy, ends below the ears (was shoulder)"
  },
  "John Skyler": {
   "skin": "#eab894",
@@ -1899,7 +1903,7 @@
   "skin": "#d8a07c",
   "build": "heavy",
   "hair": {
-   "style": "shoulder",
+   "style": "medium",
    "c1": "#1a1410",
    "c2": "#3a3430"
   },
@@ -1950,7 +1954,8 @@
    "c1": "#111111",
    "c2": "#111111"
   },
-  "height": 185
+  "height": 185,
+  "_note": "audit 2026-12-29: hair medium, swept back to the neck (was shoulder)"
  },
  "Mila Moore": {
   "skin": "#d8a07a",
@@ -2183,9 +2188,9 @@
   "skin": "#e8b088",
   "build": "muscle",
   "hair": {
-   "style": "slick",
+   "style": "medium",
    "c1": "#e0c890",
-   "c2": "#c8a870"
+   "c2": "#f4e0a8"
   },
   "facial": {
    "style": "none",
@@ -2234,7 +2239,8 @@
    "c1": "#111111",
    "c2": "#111111"
   },
-  "height": 183
+  "height": 183,
+  "_note": "audit 2026-12-29: hair medium blond swept back to the neck (was slick)"
  },
  "Rich Swann": {
   "skin": "#6a4228",
@@ -2297,7 +2303,7 @@
   "skin": "#8a5636",
   "build": "athletic",
   "hair": {
-   "style": "braids",
+   "style": "twists",
    "c1": "#121010",
    "c2": "#121010"
   },
@@ -2348,7 +2354,8 @@
    "c1": "#141418",
    "c2": "#b0b0b8"
   },
-  "height": 194
+  "height": 194,
+  "_note": "audit 2026-12-29: short twists on top (was long braids)"
  },
  "Rosemary": {
   "skin": "#f4d6c0",

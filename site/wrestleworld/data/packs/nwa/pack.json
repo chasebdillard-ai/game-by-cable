@@ -3302,6 +3302,11 @@
      "style": "none",
      "c1": "#111111",
      "c2": "#111111"
+    },
+    "hat": {
+     "style": "headband",
+     "c1": "#b8202a",
+     "c2": "#b8202a"
     }
    },
    "stats": {
@@ -3529,7 +3534,7 @@
     "skin": "#eab894",
     "head": "square",
     "hair": {
-     "style": "mullet",
+     "style": "medium",
      "c1": "#8a6038",
      "c2": "#b08a5a"
     },
@@ -4111,7 +4116,7 @@
     "skin": "#f2d0bc",
     "head": "wide",
     "hair": {
-     "style": "long",
+     "style": "braids",
      "c1": "#141014",
      "c2": "#2a2430"
     },
