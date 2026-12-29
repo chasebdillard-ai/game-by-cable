@@ -51,7 +51,7 @@ export function defaultArena() {
     floor: '#2a2630', mats: '#3a3446', barricade: '#2b2f3a', barricadeTop: '#c9ccd4', barricadeText: '', crowd: 0.8, crowdColors: ['#c84050', '#3a6ad0', '#e0c040', '#40a060', '#e0e0e0', '#a050c0'],
     stage: '#1c1c28', stageAccent: '#ffd23c', stageText: 'WRESTLEWORLD', stageLogo: '', ramp: true, lighting: 'arena', lightColor: '#ffe9b0', light: 0.85,
     // Phase 2 detail fields (all editable in the ring editor)
-    ropeType: 'padded', tapes: ['#f2f2f2', '#f2f2f2', '#f2f2f2'], padColors: null, padStitch: '', postLogo: '', postAccent: '', apronSides: null, apronTextColors: null,
+    ropeType: 'padded', apronFx: null, tapes: ['#f2f2f2', '#f2f2f2', '#f2f2f2'], padColors: null, padStitch: '', postLogo: '', postAccent: '', apronSides: null, apronTextColors: null,
     skirtFolds: true, matWeave: true, matWear: 0.5, matLogoSize: 1, barricadeStyle: 'steel', signs: 0.07, double: false,
     // Phase 3 Build-An-Arena: venue + lighting (saved with the arena in the save file)
     venue: 'arena', timeOfDay: 'night', houseLights: 0.15, wash: '', strobe: false, haze: 0, crowdRows: 9, sway: false /* cruise venue: gentle roll */ };

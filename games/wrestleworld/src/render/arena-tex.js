@@ -55,6 +55,12 @@ export function platform(r, g, A, R, P) {
       g.fillStyle = rgba('#000000', 0.25); g.fillRect(0, RING_Z - 1, 100, 1); }
     // top seam / header band with stitching
     g.fillStyle = shade(base, -0.35); g.fillRect(0, 0, 100, 2.2); g.fillStyle = rgba(shade(base, 0.5), 0.55); for (let x = 1; x < 100; x += 2.4) g.fillRect(x, 2.6, 1.1, 0.45);
+    // printed skirt graphics (pack rings): 'bands' = slanted colour bands at both ends (LED-style), 'neon' = thin glowing circuit lines
+    const fx = A.apronFx; if (fx && fx.colors && fx.colors.length) { const cs = fx.colors, Z = RING_Z;
+      for (const sd of [0, 1]) { const X = x => sd ? 100 - x : x;
+        if (fx.kind === 'neon') cs.forEach((c, k) => { const y1 = Z * (0.72 - k * 0.16), y2 = Z * (0.34 - k * 0.1), x0 = 1.5, xa = 12 + k * 3, xb = 17 + k * 3, xc = 30 - k * 2;
+          for (const [lw, al] of [[1.8, 0.28], [0.6, 0.95]]) { g.strokeStyle = rgba(c, al); g.lineWidth = lw; g.beginPath(); g.moveTo(X(x0), y1); g.lineTo(X(xa), y1); g.lineTo(X(xb), y2); g.lineTo(X(xc), y2); g.stroke(); } });
+        else cs.forEach((c, k) => { const x = 1 + k * 3.4, w = 2.6, sl = 5; g.fillStyle = rgba(c, 0.85); g.beginPath(); g.moveTo(X(x), Z - 1); g.lineTo(X(x + w), Z - 1); g.lineTo(X(x + w + sl), 2.4); g.lineTo(X(x + sl), 2.4); g.closePath(); g.fill(); }); } }
     // printed logo or text
     const img = cachedImg((A.apronLogos && A.apronLogos[i]) || A.apronLogo); if (img) { const h = RING_Z - 6, w = Math.min(96, img.width / img.height * h * (100 / (L * 12.3))); g.globalAlpha = 0.93; g.drawImage(img, 50 - w / 2, 3.6, w, h); g.globalAlpha = 1; }
     else if (A.apronText) { g.fillStyle = (A.apronTextColors && A.apronTextColors[i]) || A.apronTextColor || '#ffd23c'; g.font = 'bold 9px "Arial Black", Impact, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.scale(0.55, 1); g.fillText(A.apronText, 50 / 0.55, RING_Z / 2 + 1.2, 100 / 0.55 - 8); }

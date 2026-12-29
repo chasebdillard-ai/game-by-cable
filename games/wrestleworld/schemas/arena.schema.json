@@ -87,6 +87,11 @@
    "type": "string",
    "pattern": "^#[0-9a-fA-F]{6}$"
   },
+  "apronFx": {
+   "type": ["object", "null"],
+   "description": "Printed skirt graphics for pack rings: kind 'bands' (slanted colour bands at both skirt ends) or 'neon' (thin glowing lines); colors = list of hex colours.",
+   "properties": { "kind": { "enum": ["bands", "neon"] }, "colors": { "type": "array", "items": { "type": "string" } } }
+  },
   "apronSides": {
    "type": [
     "array",
