@@ -1,6 +1,6 @@
 {
   "note": "WrestleWorld public launch gate (owner 2026-12-29: game launches Mon Jan 4, 2027 5:00 PM ET; not playable on the public site before then). Read by tools/build.mjs. mode: auto = landing page at /wrestleworld/ until 'launch', the game after (decided when the build runs); prelaunch = landing page no matter the date; live = game now. The game is always built to the private owner test path (owner_path, never link it). The scheduled workflow .github/workflows/wrestleworld-launch.yml sets mode to live at launch, rebuilds and pushes so Cloudflare Workers Builds publishes it.",
-  "mode": "auto",
+  "mode": "prelaunch",
   "launch": "2027-01-04T22:00:00Z",
   "launch_label": "Mon Jan 4, 2027 · 5:00 PM ET",
   "owner_path": "wwt-w44sk8izcp2ftu32fd"

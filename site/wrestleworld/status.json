@@ -1,7 +1,7 @@
 {
  "game": "WrestleWorld 2027",
  "public": "landing",
- "mode": "auto",
+ "mode": "prelaunch",
  "launch": "2027-01-04T22:00:00Z",
  "launch_label": "Mon Jan 4, 2027 · 5:00 PM ET"
 }
