@@ -97,11 +97,13 @@ export class Renderer {
     let e = G.edges[0]; for (const q of G.edges) if (q.n.x * d.x + q.n.y * d.y > e.n.x * d.x + e.n.y * d.y) e = q;
     const mx = (e.a.x + e.b.x) / 2, my = (e.a.y + e.b.y) / 2; const off = R.apronW + 2.5; const t = { x: e.tx, y: e.ty }; const side = (t.x - t.y) > 0 ? 1 : -1; // +1 = towards screen right
     const desk = { k: 'desk', x: mx + e.n.x * off + t.x * side * 1.0, y: my + e.n.y * off + t.y * side * 1.0, n: e.n, t: { x: t.x * side, y: t.y * side }, len: 3.6 };
-    const pod = { k: 'podium', x: desk.x - desk.t.x * 3.3 - e.n.x * 0.6, y: desk.y - desk.t.y * 3.3 - e.n.y * 0.6, n: e.n };
-    // the prize podium stands in every venue and structure (owner 2026-12-29: title/tournament prizes sit at ringside, visible all match);
-    // no announce desk inside the round Chamber (the podium stands on its steel floor, between the two back pods) or when the arena turns it off
-    if (m.ch) { const L = Math.hypot(mx, my) || 1; const r = (R.apothem || L) + R.apronW + 2.4; return [{ k: 'podium', x: mx / L * r, y: my / L * r, n: e.n }]; }
-    if (A.announce === false) return [pod];
+    // the prize podium (owner 2026-12-29: title/tournament prizes sit at ringside, visible all match, in every venue and structure):
+    // on the floor by the FRONT-left side of the ring, towards the left corner, so the ring never hides it (the desk stays back-right)
+    const fd = { x: -0.28, y: 0.96 }; let f = G.edges[0]; for (const q of G.edges) if (q.n.x * fd.x + q.n.y * fd.y > f.n.x * fd.x + f.n.y * fd.y) f = q;
+    const fx = (f.a.x + f.b.x) / 2, fy = (f.a.y + f.b.y) / 2; const ft = { x: f.tx, y: f.ty }; const fs = (ft.x - ft.y) < 0 ? 1 : -1; // towards screen left
+    const fo = m.ch ? R.apronW + 2.2 : R.apronW + 1.7; const flen = Math.hypot(f.b.x - f.a.x, f.b.y - f.a.y);
+    const pod = { k: 'podium', x: fx + f.n.x * fo + ft.x * fs * flen * 0.28, y: fy + f.n.y * fo + ft.y * fs * flen * 0.28, n: f.n };
+    if (m.ch || A.announce === false) return [pod]; // no announce desk inside the round Chamber, or when the arena turns it off
     return [desk, pod]; }
   nearStage(x, y) { const s = this.stageGeo; if (this.arena.ramp === false) return false; if (Math.abs(x - s.x) < 4 && Math.abs(y - s.y) < 4) return true; const v = this.m.ring.verts[0]; const t = ((x - s.x) * (v.x - s.x) + (y - s.y) * (v.y - s.y)) / ((v.x - s.x) ** 2 + (v.y - s.y) ** 2); if (t > 0 && t < 1) { const px = s.x + (v.x - s.x) * t, py = s.y + (v.y - s.y) * t; if (Math.hypot(x - px, y - py) < 1.4) return true; } return false; }
   // persistent decals painted straight into the floor / ring layers
@@ -203,7 +205,10 @@ export class Renderer {
     const top = c(0, 0, H); const sx = Math.round(top.x * Z + this.ox), sy = Math.round(top.y * Z + this.oy); g.setTransform(1, 0, 0, 1, 0, 0);
     if (pd.kind === 'trophy') drawTrophy(g, pd.trophy, sx, sy + Math.round(Z), Math.round(0.66 * DU_PER_M * Z));
     else if (pd.belt) { // belt on a small stand: the plate faces the camera, the strap curls round behind it (~0.6 m across)
-      const st = Math.round(3 * Z); g.fillStyle = '#20232a'; g.fillRect(sx - Math.round(Z), sy - st, Math.round(2 * Z), st); const bt = beltThumb(pd.belt, Math.round(0.62 * DU_PER_M * Z)); g.drawImage(bt, sx - Math.round(bt.width / 2), sy - st - Math.round(bt.height * 0.8)); }
+      // displayed big enough to read from the hard camera (~0.95 m across) with a soft spotlight so the vignette doesn't swallow it
+      const st = Math.round(3 * Z); g.fillStyle = '#20232a'; g.fillRect(sx - Math.round(Z), sy - st, Math.round(2 * Z), st); const bt = beltThumb(pd.belt, Math.round(0.95 * DU_PER_M * Z));
+      const by = sy - st - Math.round(bt.height * 0.8); const gl = g.createRadialGradient(sx, by + bt.height / 2, 2, sx, by + bt.height / 2, bt.width * 0.75); gl.addColorStop(0, 'rgba(255,230,150,0.28)'); gl.addColorStop(1, 'rgba(255,230,150,0)'); g.fillStyle = gl; g.fillRect(sx - bt.width, by - bt.height, bt.width * 2, bt.height * 3);
+      g.drawImage(bt, sx - Math.round(bt.width / 2), by); }
     this.world(); }
   /** the winner holds the prize above the head in the victory pose */
   drawPresent() { const pr = this.present; if (!pr) return; const g = this.g, Z = this.ZM, m = this.m; g.setTransform(1, 0, 0, 1, 0, 0);
