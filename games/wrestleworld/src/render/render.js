@@ -202,6 +202,7 @@ export class Renderer {
     g.fillStyle = '#c9a64a'; const a = c(-S, S, H), b = c(S, S, H), b2 = c(S, -S, H); g.fillRect(Math.round(a.x), Math.round(a.y), Math.round(b.x - a.x), 1); g.fillRect(Math.round(b.x), Math.round(b2.y), 1, Math.round(b.y - b2.y) + 1);
     const a0 = c(-S, S, 0), b0 = c(S, S, 0); g.fillRect(Math.round(a0.x), Math.round(a0.y) - 1, Math.round(b0.x - a0.x), 1);
     if (this.present) return; // already handed to the winner
+    if (pd.belt && this.m.all.some(w => w.entBelt && w.entBelt.id === pd.belt.id)) return; // the champion is still carrying it in (entrance): the stand waits empty, no second belt
     const top = c(0, 0, H); const sx = Math.round(top.x * Z + this.ox), sy = Math.round(top.y * Z + this.oy); g.setTransform(1, 0, 0, 1, 0, 0);
     if (pd.kind === 'trophy') drawTrophy(g, pd.trophy, sx, sy + Math.round(Z), Math.round(0.66 * DU_PER_M * Z));
     else if (pd.belt) { // belt on a small stand: the plate faces the camera, the strap curls round behind it (~0.6 m across)
