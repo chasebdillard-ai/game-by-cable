@@ -74,3 +74,61 @@ Each wrestler's sprite (skin tone, hair, facial hair, build, ring gear, mask, ta
 - Thom Latimer: https://static.wixstatic.com/media/3c1ee6_03d9538d9931484c8c1712bb550caf8e~mv2.jpg
 
 Billed heights: the HEIGHT field on each wrestler's NWA roster card (same photos, accessed 2026-12-29).
+
+## Finishers, signature moves & movesets (added 2026-12-29)
+
+Real move names are shown in matches; each is animated by the closest move in the game's own library (new library entries added for Swanton 450, 630 senton, short-arm lariat (Rainmaker), sunset-flip powerbomb (Code Red), package piledriver, electric chair driver (One-Winged Angel), fireman's carry knee (GTS family) and curb stomp).
+Sources (accessed 2026-12-29): the wrestler's Cagematch profile ("Signature moves" + "Wrestling style"), the promotion's roster page text already in `tools/real-packs/nwa.roster.json`, and for champions/top names (`tools/real-packs/picks.mjs`) December 2026 match reports (promotion results pages, Cageside Seats, Wrestling Inc., F4W, PWMania, Fightful, Slam Wrestling).
+
+| Wrestler | Finisher(s) in game | Source |
+|---|---|---|
+| Colby Corino | — | [Cagematch](https://www.cagematch.net/?id=2&nr=9309) |
+| Dalton McKenzie | Powerbomb | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=30325) |
+| El Dragon Nihan | — | — (no source found: style moveset) |
+| Kenzie Paige | — | [Cagematch](https://www.cagematch.net/?id=2&nr=22856) |
+| WB Legursky | — | — (no source found: style moveset) |
+| Hayden Backlund | Crossface Chickenwing | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=23925) |
+| Mike Mondo | Running Splash Mountain | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=364) |
+| Alex Taylor | — | [Cagematch](https://www.cagematch.net/?id=2&nr=21311) |
+| Kratos | Running Powerslam | [Cagematch](https://www.cagematch.net/?id=2&nr=13391) |
+| Sage Chantz | — | [Cagematch](https://www.cagematch.net/?id=2&nr=28143) |
+| Buster | — | — (no source found: style moveset) |
+| Mackenzie Morgan | X-Factor / Pele Kick | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=27043) |
+| AJ Cazana | Spinebuster | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=26762) |
+| Sir Michael Duke of Knox | Knox Out / Reverse Fisherman Brainbuster | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=173) |
+| Ava Brooks | — | [Cagematch](https://www.cagematch.net/?id=2&nr=32830) |
+| Carson Drake | — | — (no source found: style moveset) |
+| Slade | — | [Cagematch](https://www.cagematch.net/?id=2&nr=24230) |
+| The Pope | — | — (no source found: style moveset) |
+| Silas Mason | Thrill Ride | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=18195) |
+| Mzry | — | [Cagematch](https://www.cagematch.net/?id=2&nr=21351) |
+| Jack Vaughn | Piledriver | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=26862) |
+| Gisele Shaw | Denouement | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=16279) |
+| Sirena Veil | Bloodbath | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=32236) |
+| Eric Smalls | — | [Cagematch](https://www.cagematch.net/?id=2&nr=28552) |
+| Daisy Kill | — | [Cagematch](https://www.cagematch.net/?id=2&nr=27503) |
+| Squire Franks | — | — (no source found: style moveset) |
+| Tommy Rant | — | [Cagematch](https://www.cagematch.net/?id=2&nr=28144) |
+| Lockjaw Drake | — | [Cagematch](https://www.cagematch.net/?id=2&nr=26977) |
+| Bryan Idol | Idolizer | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=12127) |
+| Tiffany Nieves | Royal Seat / Bridging Armbar | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=24552) |
+| Jack Valor | — | [Cagematch](https://www.cagematch.net/?id=2&nr=31575) |
+| KC Cazana | Lightning Line | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=27822) |
+| Gilroy | — | [Cagematch](https://www.cagematch.net/?id=2&nr=7298) |
+| Kylie Paige | Code Kylie | [Cagematch](https://www.cagematch.net/?id=2&nr=27449) |
+| Bonez | — | [Cagematch](https://www.cagematch.net/?id=2&nr=23811) |
+| Pretty Boy Smooth | — | [Cagematch](https://www.cagematch.net/?id=2&nr=19816) |
+| King Trevor Murdoch I | Sweet & Sour / Piledriver | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=692) |
+| Axton Ray | Swanton Bomb | [Cagematch](https://www.cagematch.net/?id=2&nr=18375) |
+| Carnage | — | — (no source found: style moveset) |
+| Heath | Smash Hit | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=3296) |
+| Gretta | Chokeslam | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=33130) |
+| Eddie Grayson | Code Red | [Cagematch](https://www.cagematch.net/?id=2&nr=30328) |
+| Mims | — | [Cagematch](https://www.cagematch.net/?id=2&nr=23029) |
+| Kerry Morton | Kiss It Goodbye / Frog Splash | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=25610) |
+| Jacob The Necromancer | — | [Cagematch](https://www.cagematch.net/?id=2&nr=25971) |
+| Liviyah | Delayed Vertical Suplex / Cradle DDT | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=30584) |
+| Damage | — | — (no source found: style moveset) |
+| Damian Fenrir | — | [Cagematch](https://www.cagematch.net/?id=2&nr=29363) |
+| Natalia Markova | Beautiful Disaster / Bonnie Factor | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=11231) |
+| Thom Latimer | The Brighter Side of Suffering / Pop-Up Powerbomb | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=4310) |
