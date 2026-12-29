@@ -48,6 +48,8 @@ export const POSES = {
   taunt1: { y: 20, t: -6, fs: 170, fe: 10, bs: 165, be: 15 },
   taunt2: { y: 20, t: -2, fs: 100, fe: -90, bs: 100, be: -90, fh: 12, bh: -12 }, // flex
   taunt3: { y: 20, t: -4, n: 10, fs: 135, fe: 0, bs: -10, be: 40 }, // point
+  cupEar: { y: 20, t: -6, n: 10, fs: 170, fe: 10, bs: 20, be: 95 }, // entrance: cup the ear / soak it in
+  beltPose: { y: 20, t: -2, fs: 100, fe: -40, bs: 100, be: -120, fh: 12, bh: -12 }, // entrance: hands at the waist (belt gesture)
   climb: { y: 22, t: 10, fs: 140, fe: 20, bs: 120, be: 30, fh: 70, fk: -100, bh: -10, bk: -20 },
   perch: { y: 20, t: 10, fs: 60, fe: 30, bs: 40, be: 40, fh: 20, fk: -30, bh: -20, bk: -10 },
   apron: { y: 20, t: -2, fs: 80, fe: -30, bs: 40, be: 40 },
@@ -307,10 +309,7 @@ export function drawWrestler(ctx, look, pose, sx, sy, face, o = {}) {
     else { drawLimbArm(J.ba, true, 0); drawLeg(J.bl, true, 0); drawTorso(0); drawLeg(J.fl, false, 0); drawHead(0); drawLimbArm(J.fa, false, 0); }
   }
   if (o.blood > 0.5 && !o.flash) { const c = part(J.hip, J.sh, 0.8); ctx.fillStyle = '#9e0016'; ctx.globalAlpha = 0.8; ctx.fillRect(c.x + Math.cos(J.tang) * 3.2, c.y - Math.sin(J.tang) * 3.2 - 3, 1.1, 4); ctx.globalAlpha = 1; }
-  // worn belt: the real belt photo cut-out (owner rule, no pixel belts) — record the waist band geometry (local sprite units) and let
-  // drawCrisp paste the photo after palette snapping; the pixel band below only shows for photo-less placeholders / before the photo loads
-  if (o.belt && !o.flash && o.beltGeo && o.belt.photoSmall && cachedImg(o.belt.photoSmall)) { const G = o.beltGeo; G.ok = true; G.a = part(J.hip, J.sh, 0.04); G.b = part(J.hip, J.sh, 0.21); G.w = W.waist + 1.6; }
-  else if (o.belt && !o.flash) { const c = part(J.hip, J.sh, 0.12); ctx.fillStyle = o.belt.strap || '#111'; quad(ctx, part(J.hip, J.sh, 0.05), part(J.hip, J.sh, 0.2), W.waist + 1.6, W.waist + 1.6); ctx.fillStyle = o.belt.plate || '#e7c14a'; ctx.beginPath(); ctx.arc(c.x + Math.cos(J.tang) * (W.waist / 2), c.y - Math.sin(J.tang) * (W.waist / 2), 2.3, 0, 7); ctx.fill(); }
+  // no worn belt (owner 2026-12-29 04:26): champions don't wear their belt once the bell rings; it sits on the ringside podium
   ctx.restore();
   return J;
 }

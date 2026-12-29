@@ -73,3 +73,55 @@ Each wrestler's sprite (skin tone, hair, facial hair, build, ring gear, mask, ta
 The ROH roster photos are waist-up portraits on a red backdrop: skin tones were judged from the faces (not the red-lit background); hair, facial hair, tattoos, upper gear, masks and entrance attire follow the photos, while trunks/tights, kneepads and boots follow each wrestler's usual ring gear (not visible in the portraits) and are the least certain part of each look. Místico, Máscara Dorada, Jay Lethal and Blake Christian are matched to their AEW roster photos.
 
 billed heights from each wrestler's Cagematch profile (cagematch.net) where the roster page has none
+
+## Finishers, signature moves & movesets (added 2026-12-29)
+
+Real move names are shown in matches; each is animated by the closest move in the game's own library (new library entries added for Swanton 450, 630 senton, short-arm lariat (Rainmaker), sunset-flip powerbomb (Code Red), package piledriver, electric chair driver (One-Winged Angel), fireman's carry knee (GTS family) and curb stomp).
+Sources (accessed 2026-12-29): the wrestler's Cagematch profile ("Signature moves" + "Wrestling style"), the promotion's roster page text already in `tools/real-packs/roh.roster.json`, and for champions/top names (`tools/real-packs/picks.mjs`) December 2026 match reports (promotion results pages, Cageside Seats, Wrestling Inc., F4W, PWMania, Fightful, Slam Wrestling).
+
+| Wrestler | Finisher(s) in game | Source |
+|---|---|---|
+| Adam Priest | Brainbuster / Elevated Boston Crab | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=22995) |
+| Athena | O-Face | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=7588) |
+| Brian Cage | Drill Claw / Weapon X | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=4823) |
+| Dalton Castle | Bang-A-Rang | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=11852) |
+| JD Drake | Running Senton | [Cagematch](https://www.cagematch.net/?id=2&nr=18677) |
+| Lee Johnson | Blue Thunder Bomb / Frog Splash | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=22366) |
+| Mark Briscoe | Cut-Throat Driver / Froggy Bow | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=110) |
+| Mike Bennett | piledriver | [Cagematch](https://www.cagematch.net/?id=2&nr=14057) |
+| Red Velvet | spinning kick | [Cagematch](https://www.cagematch.net/?id=2&nr=22271) |
+| Serpentico | — | [Cagematch](https://www.cagematch.net/?id=2&nr=10297) |
+| Tony Nese | running knee | [Cagematch](https://www.cagematch.net/?id=2&nr=5741) |
+| Angelico | Superman Senton | [Cagematch](https://www.cagematch.net/?id=2&nr=8047) |
+| Bandido | 21-Plex / X-Knee | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=16339) |
+| Carlie Bravo | — | [Cagematch](https://www.cagematch.net/?id=2&nr=23922) |
+| Deonna Purrazzo | Cosa Nostra / Venus de Milo | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=16263) |
+| Jacked Jameson | — | [Cagematch](https://www.cagematch.net/?id=2&nr=24234) |
+| Lee Moriarty | Border City Stretch / Fang! | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=19517) |
+| Mark Davis | Doctor Driver / Tsunami | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=11545) |
+| Mina Shirakawa | Glamorous Driver MINA / Glamorous Collection MINA | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=20432) |
+| Robyn Renegade | — | [Cagematch](https://www.cagematch.net/?id=2&nr=25357) |
+| Shane Taylor | Marcus Garvey Driver | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=2912) |
+| Trish Adora | Bridging Double Chickenwing | [Cagematch](https://www.cagematch.net/?id=2&nr=20105) |
+| Anthony Henry | Frog Splash | [Cagematch](https://www.cagematch.net/?id=2&nr=8745) |
+| Billie Starkz | Gory Bomb | [Cagematch](https://www.cagematch.net/?id=2&nr=21403) |
+| Charlette Renegade | — | [Cagematch](https://www.cagematch.net/?id=2&nr=25753) |
+| Diamante | Code Red Powerbomb | [Cagematch](https://www.cagematch.net/?id=2&nr=8526) |
+| Mansoor | Moonsault | [Cagematch](https://www.cagematch.net/?id=2&nr=19588) |
+| Marshall Von Erich | Iron Claw | [Cagematch](https://www.cagematch.net/?id=2&nr=12083) |
+| Nick Wayne | Wayne's World | [Cagematch](https://www.cagematch.net/?id=2&nr=23867) |
+| Ross Von Erich | Iron Claw | [Cagematch](https://www.cagematch.net/?id=2&nr=11997) |
+| Shawn Dean | — | [Cagematch](https://www.cagematch.net/?id=2&nr=22365) |
+| AR Fox | 450 splash | [Cagematch](https://www.cagematch.net/?id=2&nr=9160) |
+| Christyan XO | — | [Cagematch](https://www.cagematch.net/?id=2&nr=31345) |
+| Griff Garrison | Ivy League Destroyer | [Cagematch](https://www.cagematch.net/?id=2&nr=18858) |
+| Komander | Cielito Lindo | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=20089) |
+| Marina Shafir | armbar | [Cagematch](https://www.cagematch.net/?id=2&nr=20335) |
+| Mason Madden | — | [Cagematch](https://www.cagematch.net/?id=2&nr=17990) |
+| Rachael Ellering | STO | [Cagematch](https://www.cagematch.net/?id=2&nr=17514) |
+| Sammy Guevara | GTH / 630 Splash | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=15284) |
+| The Beast Mortos | powerbomb | — (no source found: style moveset) |
+| Místico | La Mística / Shooting Star Press | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=2736) |
+| Máscara Dorada | Shooting Star Press | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=26536) |
+| Jay Lethal | Lethal Injection / Hail To The King | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=61) |
+| Blake Christian | Elia / Golden Trident | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=21633) |

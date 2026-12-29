@@ -136,6 +136,26 @@ export const TAUNTS = {
   belt: [L(0, 'idle'), L(0.3, { $: 'taunt2', fe: -40, be: -120 }), L(1.4, { $: 'taunt2', fe: -40, be: -120 }), L(1.8, 'idle')],
 };
 
+// ---------- real-finisher templates (2026-12-29: moves the real packs needed that had no close match; built from existing poses) ----------
+Object.assign(G, {
+  // short-arm lariat: hold the wrist, yank the opponent in, lariat (Rainmaker family)
+  shortLariat: () => ({ dur: 1.45, hits: [0.72], frames: [L(0, 'lock', 'lockD', 11), L(0.25, { $: 'reach', bs: 90, be: 0, t: -6 }, { $: 'reel', t: 10 }, 15), L(0.48, { $: 'reach', bs: 60, be: 10, t: 4 }, { $: 'stance', t: 20 }, 9, 0, { af: -1 }),
+    L(0.6, { $: 'lariat', fs: -40 }, { $: 'reelF' }, 8, 0, { af: 1 }), L(0.72, 'lariat', { $: 'idle', r: -120 }, 9, 14), L(0.95, { $: 'lariat', t: 10 }, up({ r: -40 }), 12, 4), L(1.45, 'stance', up(), 14, 0)], aEnd: 'stand', dEnd: 'up' }),
+  // sunset-flip powerbomb (Code Red): leap over, roll through, the opponent folded onto the shoulders for the pin
+  sunsetBomb: () => ({ dur: 1.7, hits: [0.85], aDown: 0.6, frames: [L(0, 'lock', 'lockD', 11), L(0.3, { $: 'tuck', r: -60 }, 'dazed', 6, 0, { ay: 26 }), L(0.55, { $: 'tuck', r: -200 }, { $: 'idle', r: -60 }, 0, 6, { ay: 14 }),
+    L(0.85, { $: 'lyingUp', fh: 70 }, { $: 'lyingUp', r: -40, fh: 80, bh: 80 }, -8, 4, { ay: 0 }), L(1.3, { $: 'pinCover' }, { $: 'lyingUp', fh: 60, bh: 60 }, -8, 0), L(1.7, 'getup1', up(), -10, 0)], aEnd: 'stand', dEnd: 'up' }),
+  // electric chair driver: up on the shoulders, flipped over, sit-out spike (One-Winged Angel family)
+  chairDriver: () => ({ dur: 1.8, hits: [1.15], aDown: 0.5, frames: [L(0, 'lock', 'lockD', 11), L(0.3, 'squat', 'bentOver', 8), L(0.62, 'liftHigh', { $: 'sitting', r: 10, y: 6 }, 2, 36), L(0.85, 'liftHigh', { $: 'idle', r: 150 }, 8, 40),
+    L(1.15, 'sitting', { $: 'idle', r: 175 }, 10, 12), L(1.4, 'sitting', up(), 12, 0), L(1.8, 'getup1', up(), 12, 0)], aEnd: 'sit', dEnd: 'up' }),
+  // package piledriver: legs hooked under the arms, flipped up, kneeling spike
+  packageDriver: () => ({ dur: 1.75, hits: [1.05], aDown: 0.5, frames: [L(0, 'lock', 'lockD', 11), L(0.3, 'squat', { $: 'bentOver', fh: 30, bh: 30 }, 9), L(0.65, 'carry', { $: 'idle', r: 180, fh: 120, fk: -150, bh: 115, bk: -150 }, 6, 34),
+    L(0.85, { $: 'carry', y: 26 }, { $: 'idle', r: 180, fh: 120, fk: -150, bh: 115, bk: -150 }, 6, 38), L(1.05, 'kneelBoth', { $: 'idle', r: 180, fh: 110, fk: -140, bh: 110, bk: -140 }, 6, 20), L(1.35, 'kneelBoth', up(), 10, 0), L(1.75, 'getup1', up(), 10, 0)], aEnd: 'sit', dEnd: 'up' }),
+});
+// curb stomp: leap and drive the foot onto the downed opponent's head
+GS.curbStomp = () => ({ dur: 0.95, hits: [0.45], frames: [L(0, 'stance', dn(), 9), L(0.2, { $: 'squat' }, null, 9), L(0.32, { $: 'stomp', y: 26 }, null, 8), L(0.45, 'stompDown', null, 8), L(0.95, 'stance', null, 9)] });
+DIVES.swanton450 = { pose: [{ $: 'tuck' }, { $: 'lyingUp' }], spin: 540, aDown: 1.4 };
+DIVES.sixThirty = { pose: [{ $: 'tuck' }, { $: 'lyingUp' }], spin: 630, aDown: 1.5 };
+
 // ---------- the library ----------
 // [id, name, category, tier(1 weak,2 medium,3 strong,4 finisher-class), template, damage, part, extra]
 const M = [];
@@ -339,6 +359,15 @@ add('vanTerminator', 'Van Terminator', 'topStand', 4, ['dive', 'missile'], 15, '
 add('airSabu', 'Air Sabu (Springboard Dive)', 'outsideDive', 3, ['dive', 'plancha'], 13, 'body', { dive: 'plancha' });
 for (const [id, name, k, say] of [['tStrut', 'Strut + "Wooo!"', 'strut', 'WOOOO!'], ['tThumbs', 'Thumb Point', 'thumbs', ''], ['tFistPump', 'Fist Pump', 'fistpump', ''], ['tRoar', 'Primal Roar', 'roar', ''], ['tFeed', '"Feed Me More"', 'fistpump', 'FEED ME MORE!'], ['tSpinebusterPose', 'Thumbs-Down Pose', 'flex', '']])
   add(id, name, 'taunt', 0, ['taunt', k], 0, 'body', say ? { say } : {});
+// real-finisher moves (2026-12-29) — named generically; the real names come from each wrestler's moveNames
+add('rainmaker', 'Short-Arm Lariat', 'grapple', 4, ['shortLariat'], 17, 'head');
+add('codeRed', 'Sunset Flip Bomb', 'grapple', 4, ['sunsetBomb'], 15, 'body', { pin: 1 });
+add('oneWinged', 'Electric Chair Driver', 'grapple', 4, ['chairDriver'], 19, 'head');
+add('packageDriver', 'Package Piledriver', 'grapple', 4, ['packageDriver'], 19, 'head');
+add('curbStomp', 'Curb Stomp', 'groundStrike', 3, ['curbStomp'], 12, 'head', { side: 'any' });
+add('swanton450', 'Senton 450', 'topDown', 4, ['dive', 'swanton450'], 19, 'body', { dive: 'swanton450' });
+add('sixThirty', '630 Senton', 'topDown', 4, ['dive', 'sixThirty'], 19, 'body', { dive: 'sixThirty' });
+
 export const MOVES = Object.fromEntries(M.map(m => [m.id, m]));
 export const MOVE_LIST = M;
 export const CATEGORY_NAMES = { strike: 'Standing Strike', grapple: 'Front Grapple', back: 'Back Grapple', runStrike: 'Running Strike', runGrapple: 'Running Grapple', counterRun: 'Running Counter', corner: 'Corner Grapple', cornerRun: 'Running Corner Attack', topGrapple: 'Top-Rope Grapple', groundStrike: 'Ground Strike', groundGrapple: 'Ground Grapple', sub: 'Submission', topDown: 'Dive (Downed Opponent)', topStand: 'Dive (Standing Opponent)', outsideDive: 'Dive to the Floor', taunt: 'Taunt' };

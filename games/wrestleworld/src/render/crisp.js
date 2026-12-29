@@ -3,22 +3,7 @@
 // wrestler's own palette (no blended/blurry in-between colours) and (3) adds a 1-pixel dark outline around the
 // silhouette. The result is blitted at integer pixel positions, so it stays sharp at any device pixel ratio.
 import { drawWrestler } from './sprite.js';
-import { shade, cachedImg } from '../engine/util.js';
-// worn belt from the photo cut-out (owner rule 2026-12-29: no pixel-art belts). The centre of the small photo (plate + inner side plates)
-// is resampled once per belt and pixel size into a tiny canvas (smooth downscale), then pasted across the waist band, rotated with the
-// torso, never mirrored (the plate text stays readable). One cached drawImage per champion per frame — cheap on iPhone.
-const geo = { ok: false, a: null, b: null, w: 0 }; const wornCache = new Map();
-function wornBelt(b, tw, th) { const key = b.id + ':' + tw + 'x' + th; let c = wornCache.get(key); if (c) return c; const im = cachedImg(b.photoSmall); if (!im) return null;
-  const cw = Math.min(im.width * 0.86, im.height * 2.7); c = document.createElement('canvas'); c.width = tw; c.height = th; const g = c.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
-  g.drawImage(im, (im.width - cw) / 2, 0, cw, im.height, 0, 0, tw, th); if (wornCache.size > 96) wornCache.delete(wornCache.keys().next().value); wornCache.set(key, c); return c; }
-function pasteBelt(g, b, px, py, face, S) { const A = { x: px + face * S * geo.a.x, y: py - S * geo.a.y }, B = { x: px + face * S * geo.b.x, y: py - S * geo.b.y };
-  let ux = B.x - A.x, uy = B.y - A.y; const L = Math.hypot(ux, uy) || 1; ux /= L; uy /= L; // up the torso, target pixels
-  let ex = -uy, ey = ux; if (ex < 0) { ex = -ex; ey = -ey; } const dx = -ux, dy = -uy; // belt reads left→right, top→bottom down the torso
-  const im = cachedImg(b.photoSmall); if (!im) return; const cw = Math.min(im.width * 0.86, im.height * 2.7);
-  const tw = Math.max(4, Math.round(geo.w * S * 1.2)), th = Math.max(2, Math.round(tw * im.height / cw)); const c = wornBelt(b, tw, th); if (!c) return;
-  const cx = (A.x + B.x) / 2, cy = (A.y + B.y) / 2; g.save(); g.imageSmoothingEnabled = false;
-  g.setTransform(ex, ey, dx, dy, Math.round(cx - ex * tw / 2 - dx * th / 2), Math.round(cy - ey * tw / 2 - dy * th / 2)); g.drawImage(c, 0, 0); g.restore(); }
-
+import { shade } from '../engine/util.js';
 export const OUTLINE = '#140c12';
 const FIXED = [OUTLINE, '#ffffff', '#f2f2ee', '#f4f4f4', '#1b1016', '#eef3f8', '#e8eef4', '#b3001b', '#9e0016', '#111111', '#101014', '#e7c14a', '#c8102e', '#6a7078'];
 const HEX = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
@@ -51,17 +36,17 @@ let mask = new Uint8Array(0);
  * @param g       target 2D context (any transform; it is reset to identity while blitting)
  * @param px,py   feet position in target pixels
  * @param pxScale target pixels per sprite unit (sprite scale × camera zoom)
- * @param o       drawWrestler options (blood, tacks, flash, belt, alpha) plus `outline` (default true)
+ * @param o       drawWrestler options (blood, tacks, flash, alpha) plus `outline` (default true)
  */
 export function drawCrisp(g, look, pose, px, py, face, pxScale, o = {}) {
   const hs = (look.height || 185) / 185; const S = pxScale * hs;
   const R = Math.ceil(60 * S) + 3, size = R * 2; const ctx = ensure(size, size);
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, size, size); ctx.imageSmoothingEnabled = false;
   const fy = R + Math.round(20 * S);
-  geo.ok = false; drawWrestler(ctx, look, pose, R, fy, face, Object.assign({}, o, { scale: pxScale, alpha: undefined, beltGeo: o.belt && o.belt.photoSmall ? geo : null })); const beltPhoto = geo.ok;
+  drawWrestler(ctx, look, pose, R, fy, face, Object.assign({}, o, { scale: pxScale, alpha: undefined }));
   const img = ctx.getImageData(0, 0, size, size); const d32 = new Uint32Array(img.data.buffer); const N = size * size;
   if (mask.length < N) mask = new Uint8Array(N);
-  const pal = paletteOf(look, o.belt ? [o.belt.strap, o.belt.plate] : null); const dat = img.data;
+  const pal = paletteOf(look); const dat = img.data;
   let minX = size, minY = size, maxX = -1, maxY = -1;
   for (let i = 0, j = 0; i < N; i++, j += 4) {
     if (dat[j + 3] < 120) { d32[i] = 0; mask[i] = 0; continue; }
@@ -78,7 +63,6 @@ export function drawCrisp(g, look, pose, px, py, face, pxScale, o = {}) {
   g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; if (o.alpha !== undefined) g.globalAlpha = o.alpha;
   const dx = Math.round(px) - R, dy = Math.round(py) - fy;
   g.drawImage(buf, minX, minY, maxX - minX + 1, maxY - minY + 1, dx + minX, dy + minY, maxX - minX + 1, maxY - minY + 1);
-  if (beltPhoto && !o.flash) pasteBelt(g, o.belt, px, py, face, S);
   g.restore();
 }
 /** Portrait/preview canvas helper: crisp wrestler centred in a canvas of w×h pixels. */

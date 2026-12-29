@@ -9,6 +9,7 @@
 // node tools/build-real-packs.mjs [id ...]
 import fs from 'fs'; import path from 'path';
 import { SETS, LOGIC } from './pack-common.mjs';
+import { realMoves, movesSources } from './real-packs/apply-moves.mjs'; // real finishers / signatures / entrances (2026-12-29)
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..'); const OUT = path.join(ROOT, 'src/data/packs');
 export const REAL = ['tna', 'mlw', 'nwa', 'roh', 'gcw', 'aew', 'omr'];
 export const slug = s => String(s).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -100,13 +101,16 @@ export function buildPack(id) { const def = (awaitImport(id)); if (def.legends) 
   const P = def; const roster = [...R.roster.map(w => Object.assign({}, w, (P.fix || {})[w.name] || {})), ...(P.extraRoster || [])].filter(w => !(P.drop || []).includes(w.name)); const ids = new Map(); const out = [];
   const champs = new Map(); for (const t of P.titles) for (const h of (t.holders || [])) champs.set(h, /world/i.test(t.name) && !/tag|trios|six|television|tv/i.test(t.name) ? 'world' : 'yes');
   for (const w of roster) { const wid = id + '-' + slug(w.name); if (ids.has(wid)) continue; ids.set(w.name, wid); ids.set(wid, wid);
-    const style = (P.styles || {})[w.name] || styleOf(w); const { moves } = movesOf(w, style); const set = STYLE_SET[style] || 'strong';
+    const RM = realMoves(id, w, (P.styles || {})[w.name] || styleOf(w), movesOf); const style = RM.style; const moves = RM.moves; const set = STYLE_SET[style] || 'strong';
     const look = handLook(lookOf(w, P, (P.masked || {})[w.name]), HAND[id] && HAND[id][w.name]); const unknown = [!w.heightCm && 'height', !w.weightKg && 'weight', w.divisionUnknown && 'division'].filter(Boolean);
     const o = { id: wid, name: w.name, nick: w.nick || '', promo: id, gender: w.gender, align: (P.heels || []).includes(w.name) || HEEL.test(w.team || '') ? 'heel' : 'face', style, music: pickH(['Neon Rush', 'Thunder Road', 'Strong Style', 'Highflyer', 'Street Brawl', 'Cold Steel', 'Monster Truck', 'Graveyard Shift', 'Big Man Walk', 'Technician'], w.name, 'm'),
       look, stats: statsOf(w, style, champs.get(w.name)), moves, logic: Object.assign({}, LOGIC[set] || LOGIC.strong, style === 'Hardcore' || P.hardcore ? { weapons: 70, outside: 65 } : {}) };
+    // real moves: names shown in matches, which moves count as finishers, entrance + original theme for champions / top names
+    if (Object.keys(RM.moveNames).length) o.moveNames = RM.moveNames; if (RM.finMoves.length) o.finMoves = RM.finMoves; if (RM.finishers.length) o.finishers = RM.finishers; if (RM.signatures.length) o.signatures = RM.signatures.slice(0, 8);
+    if (RM.entrance) o.entrance = RM.entrance; if (RM.theme) o.music = RM.theme;
     if (w.heightCm) o.heightCm = w.heightCm; if (w.weightKg) o.weightKg = w.weightKg; if (unknown.length) o.unknown = unknown;
     const hl = HAND[id] && HAND[id][w.name]; if (hl && hl.height && !w.heightCm) { o.heightCm = hl.height; if (o.unknown) { o.unknown = o.unknown.filter(u => u !== 'height'); if (!o.unknown.length) delete o.unknown; } } // billed height noted with the hand look
-    o.bio = [w.hometown ? 'From ' + w.hometown + '.' : '', w.finisher ? 'Finisher: ' + w.finisher + '.' : '', w.styleHint ? 'Style: ' + w.styleHint + '.' : '', w.team ? 'Team/faction: ' + w.team + '.' : ''].filter(Boolean).join(' ');
+    o.bio = [w.hometown ? 'From ' + w.hometown + '.' : '', RM.finishers.length ? 'Finisher' + (RM.finishers.length > 1 ? 's' : '') + ': ' + RM.finishers.join(', ') + '.' : w.finisher ? 'Finisher: ' + w.finisher + '.' : '', RM.signatures.length ? 'Signature moves: ' + RM.signatures.slice(0, 5).join(', ') + '.' : '', w.styleHint ? 'Style: ' + w.styleHint + '.' : '', w.team ? 'Team/faction: ' + w.team + '.' : ''].filter(Boolean).join(' ');
     if (w.sourceNote) o.sourceNote = w.sourceNote; out.push(o); }
   const idOf = n => ids.get(n) || (() => { throw new Error(id + ': holder/team member not on roster: ' + n); })();
   const teams = [...R.teams, ...(P.teams || [])].filter(t => !(P.dropTeams || []).includes(t.name)).map(t => ({ id: id + '-team-' + slug(t.name), name: t.name, kind: t.kind, members: t.members.filter(m => ids.has(m)).map(idOf) })).filter(t => t.members.length >= 2);
@@ -126,6 +130,7 @@ export function buildPack(id) { const def = (awaitImport(id)); if (def.legends) 
     shows: P.shows, events: P.events || P.shows.map(s => s.name), arena: P.arenas[0], arenas: P.arenas.slice(1), belts, teams: T2, trophies: (P.trophies || []).map(tr => Object.assign({}, tr, tr.history ? { history: tr.history.map(h => Object.assign({}, h, { holders: h.holders.map(idOf), names: h.holders.slice() })) } : {})), roster: out };
   fs.mkdirSync(path.join(OUT, id), { recursive: true }); fs.writeFileSync(path.join(OUT, id, 'pack.json'), JSON.stringify(pack, null, 1));
   if (P.sources) fs.writeFileSync(path.join(OUT, id, 'SOURCES.md'), (typeof P.sources === 'function' ? P.sources(R) : P.sources) + lookRefs(HAND[id]));
+  { const sp = path.join(OUT, id, 'SOURCES.md'); const cur = fs.existsSync(sp) ? fs.readFileSync(sp, 'utf8').split('\n## Finishers, signature moves & movesets')[0].replace(/\s+$/, '\n') : ''; fs.writeFileSync(sp, cur + movesSources(id, out)); }
   const idx = JSON.parse(fs.readFileSync(path.join(OUT, 'index.json'), 'utf8')); if (!idx.packs.includes(id)) { idx.packs.push(id); fs.writeFileSync(path.join(OUT, 'index.json'), JSON.stringify(idx, null, 1)); }
   return pack; }
 const DEFS = {}; function awaitImport(id) { if (!DEFS[id]) throw new Error('definition not loaded: ' + id); return DEFS[id]; }

@@ -429,7 +429,7 @@
    "promo": "gcw",
    "gender": "m",
    "align": "face",
-   "style": "High-Flyer",
+   "style": "Technician",
    "music": "Graveyard Shift",
    "look": {
     "build": "heavy",
@@ -483,69 +483,86 @@
     "auto": "colours sampled from the official roster photo"
    },
    "stats": {
-    "power": 63,
-    "tech": 61,
-    "speed": 77,
+    "power": 69,
+    "tech": 77,
+    "speed": 63,
     "strike": 67,
-    "sub": 58,
-    "aerial": 71,
+    "sub": 76,
+    "aerial": 47,
     "tough": 68,
     "stamina": 68,
     "recovery": 66,
     "charisma": 62
    },
    "moves": {
-    "strA": "chop",
-    "strA2": "palm",
-    "strB": "dropkickS",
-    "strB2": "spinKick",
-    "strC": "enzuigiri",
-    "strC2": "superkick",
-    "grA": "armDrag",
-    "grA2": "snapmare",
-    "grB": "snapSuplex",
-    "grB2": "jumpNeck",
-    "grC": "frontRana",
-    "grC2": "fishermanBuster",
-    "fin": "dragonSuplex",
-    "fin2": "jumpingDDT",
+    "strA": "jab",
+    "strA2": "uppercut",
+    "strB": "frontKick",
+    "strB2": "elbowStrike",
+    "strC": "highKick",
+    "strC2": "dropkickS",
+    "grA": "headlock",
+    "grA2": "armDrag",
+    "grB": "northernLights",
+    "grB2": "snapSuplex",
+    "grC": "powerbomb",
+    "grC2": "germanHold",
+    "fin": "powerbomb",
+    "fin2": "germanHold",
     "bkA": "schoolboy",
     "bkB": "backSuplex",
-    "bkC": "dragonSuplex",
-    "runA": "runDropkick",
-    "runB": "runCrossbody",
-    "runC": "runRana",
-    "ctrRun": "catchArmDrag",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "shoulderTackle",
+    "runC": "runNeck",
+    "ctrRun": "dropToehold",
     "cnA": "cornerChops",
     "cnC": "cornerSuplex",
-    "cnRun": "cornerDropkick",
-    "topGr": "topRana",
-    "gHeadA": "stomp",
-    "gHeadB": "liftUp",
-    "gHeadC": "triangle",
+    "cnRun": "cornerLariat",
+    "topGr": "superplex",
+    "gHeadA": "kneeDropG",
+    "gHeadB": "rollUp",
+    "gHeadC": "stf",
     "gLegA": "legStomp",
     "gLegB": "liftUp",
-    "gLegC": "heelHook",
-    "topDown": "fourFifty",
+    "gLegC": "figureFour",
+    "topDown": "corkscrew",
     "topStand": "diveCrossbody",
-    "outDive": "outMoonsault",
-    "taunt": "tRaise"
+    "outDive": "plancha",
+    "taunt": "tPoint"
    },
    "logic": {
-    "aggression": 60,
-    "strikes": 45,
-    "highfly": 85,
-    "submission": 30,
+    "aggression": 45,
+    "strikes": 30,
+    "highfly": 15,
+    "submission": 80,
     "weapons": 70,
     "outside": 65,
-    "pinEager": 55,
-    "finisher": 65,
-    "taunt": 40,
-    "tag": 50
+    "pinEager": 50,
+    "finisher": 60,
+    "taunt": 20,
+    "tag": 45
    },
+   "moveNames": {
+    "fourFifty": "Scorpio Splash / Funky Flash Splash",
+    "corkscrew": "Tumbleweed",
+    "powerbomb": "Drop The Bomb"
+   },
+   "finMoves": [
+    "fourFifty",
+    "corkscrew"
+   ],
+   "finishers": [
+    "Scorpio Splash / Funky Flash Splash",
+    "Tumbleweed"
+   ],
+   "signatures": [
+    "Funky Flash Splash/Scorpio Splash/Diss T",
+    "Drop The Bomb"
+   ],
    "heightCm": 180,
    "weightKg": 110,
-   "bio": "From Denver, Colorado. Finisher: Scorpio Splash / Funky Flash Splash - 450° Splash; Tumbleweed - Corkscrew Somersault Leg Drop."
+   "bio": "From Denver, Colorado. Finishers: Scorpio Splash / Funky Flash Splash, Tumbleweed. Signature moves: Funky Flash Splash/Scorpio Splash/Diss T, Drop The Bomb."
   },
   {
    "id": "gcw-alec-price",
@@ -632,8 +649,8 @@
     "grB2": "jumpNeck",
     "grC": "frontRana",
     "grC2": "fishermanBuster",
-    "fin": "neckbreaker",
-    "fin2": "jumpingDDT",
+    "fin": "jumpNeck",
+    "fin2": "superkick",
     "bkA": "schoolboy",
     "bkB": "backSuplex",
     "bkC": "dragonSuplex",
@@ -651,7 +668,7 @@
     "gLegA": "legStomp",
     "gLegB": "liftUp",
     "gLegC": "heelHook",
-    "topDown": "fourFifty",
+    "topDown": "diveElbow",
     "topStand": "diveCrossbody",
     "outDive": "outMoonsault",
     "taunt": "tRaise"
@@ -668,9 +685,22 @@
     "taunt": 40,
     "tag": 50
    },
+   "moveNames": {
+    "jumpNeck": "On Tha Block Bustah",
+    "superkick": "SurPrize Kick",
+    "diveElbow": "Guillotine Legdrop"
+   },
+   "finishers": [
+    "On Tha Block Bustah",
+    "SurPrize Kick"
+   ],
+   "signatures": [
+    "Guillotine Legdrop",
+    "Hood Star Stomp"
+   ],
    "heightCm": 183,
    "weightKg": 75,
-   "bio": "From Boston, Massachusetts. Finisher: On Tha Block Bustah - Springboard Flipping Neckbreaker; SurPrize Kick - Leapfrog Back Kick; Guillotine Leg Drop. Team/faction: Bustah & The Brain."
+   "bio": "From Boston, Massachusetts. Finishers: On Tha Block Bustah, SurPrize Kick. Signature moves: Guillotine Legdrop, Hood Star Stomp. Team/faction: Bustah & The Brain."
   },
   {
    "id": "gcw-avery-styles",
@@ -757,7 +787,7 @@
     "grB2": "jumpNeck",
     "grC": "frontRana",
     "grC2": "fishermanBuster",
-    "fin": "dragonSuplex",
+    "fin": "facebuster",
     "fin2": "jumpingDDT",
     "bkA": "schoolboy",
     "bkB": "backSuplex",
@@ -776,7 +806,7 @@
     "gLegA": "legStomp",
     "gLegB": "liftUp",
     "gLegC": "heelHook",
-    "topDown": "swanton",
+    "topDown": "corkscrew",
     "topStand": "diveCrossbody",
     "outDive": "outMoonsault",
     "taunt": "tRaise"
@@ -793,9 +823,20 @@
     "taunt": 40,
     "tag": 50
    },
+   "moveNames": {
+    "facebuster": "Styles Clash",
+    "corkscrew": "Spiral Tap"
+   },
+   "finMoves": [
+    "corkscrew"
+   ],
+   "finishers": [
+    "Styles Clash",
+    "Spiral Tap"
+   ],
    "heightCm": 180,
    "weightKg": 99,
-   "bio": "From Royston, Georgia. Finisher: Styles Clash - Belly-to-back Inverted Mat Slam; Spiral Tap - Corkscrew Senton Bomb."
+   "bio": "From Royston, Georgia. Finishers: Styles Clash, Spiral Tap."
   },
   {
    "id": "gcw-bear-bronson",
@@ -804,7 +845,7 @@
    "promo": "gcw",
    "gender": "m",
    "align": "heel",
-   "style": "Striker",
+   "style": "Powerhouse",
    "music": "Highflyer",
    "look": {
     "build": "heavy",
@@ -858,69 +899,81 @@
     "auto": "colours sampled from the official roster photo"
    },
    "stats": {
-    "power": 74,
+    "power": 86,
     "tech": 61,
-    "speed": 60,
-    "strike": 83,
+    "speed": 56,
+    "strike": 67,
     "sub": 59,
-    "aerial": 43,
-    "tough": 70,
+    "aerial": 33,
+    "tough": 76,
     "stamina": 66,
     "recovery": 62,
     "charisma": 65
    },
    "moves": {
-    "strA": "forearm",
-    "strA2": "chop",
-    "strB": "midKick",
-    "strB2": "elbowStrike",
-    "strC": "rollingElbow",
+    "strA": "punch",
+    "strA2": "forearm",
+    "strB": "kneeStrike",
+    "strB2": "headbuttS",
+    "strC": "bigBoot",
     "strC2": "discus",
-    "grA": "headlock",
+    "grA": "bearhug",
     "grA2": "gutKnees",
-    "grB": "suplex",
-    "grB2": "backbreaker",
-    "grC": "brainbuster",
-    "grC2": "germanHold",
-    "fin": "piledriver",
-    "fin2": "superkick",
+    "grB": "bodySlam",
+    "grB2": "powerslam",
+    "grC": "chokeslam",
+    "grC2": "spinebuster",
+    "fin": "powerbomb",
+    "fin2": "piledriver",
     "bkA": "backRake",
-    "bkB": "backSuplex",
-    "bkC": "germanHold",
-    "runA": "runElbow",
-    "runB": "runKnee",
-    "runC": "runLariat",
-    "ctrRun": "catchSlam",
-    "cnA": "cornerChops",
-    "cnC": "cornerSuplex",
-    "cnRun": "cornerKnee",
-    "topGr": "superplex",
-    "gHeadA": "soccerKick",
+    "bkB": "atomicDrop",
+    "bkC": "olympicSlam",
+    "runA": "shoulderTackle",
+    "runB": "runBoot",
+    "runC": "runPowerslam",
+    "ctrRun": "catchSpine",
+    "cnA": "cornerShoulders",
+    "cnC": "cornerBomb",
+    "cnRun": "cornerSplash",
+    "topGr": "avalancheBomb",
+    "gHeadA": "stomps",
     "gHeadB": "liftUp",
-    "gHeadC": "rearChoke",
-    "gLegA": "legStomp",
+    "gHeadC": "camelClutch",
+    "gLegA": "stomp",
     "gLegB": "liftUp",
-    "gLegC": "kneebar",
-    "topDown": "diveHeadbutt",
-    "topStand": "missileDK",
-    "outDive": "tope",
-    "taunt": "tPoint"
+    "gLegC": "bostonCrab",
+    "topDown": "diveSplash",
+    "topStand": "axeHandle",
+    "outDive": "plancha",
+    "taunt": "tFlex"
    },
    "logic": {
-    "aggression": 70,
-    "strikes": 65,
-    "highfly": 15,
-    "submission": 35,
+    "aggression": 75,
+    "strikes": 45,
+    "highfly": 5,
+    "submission": 25,
     "weapons": 70,
     "outside": 65,
-    "pinEager": 55,
+    "pinEager": 60,
     "finisher": 70,
-    "taunt": 25,
-    "tag": 35
+    "taunt": 45,
+    "tag": 30
    },
+   "moveNames": {
+    "powerbomb": "Chokebomb",
+    "piledriver": "Fire Thunder Driver",
+    "discus": "Discus Lariat"
+   },
+   "finishers": [
+    "Chokebomb",
+    "Fire Thunder Driver"
+   ],
+   "signatures": [
+    "Discus Lariat"
+   ],
    "heightCm": 188,
    "weightKg": 118,
-   "bio": "From Bear Mountain. Finisher: Chokebomb; Fire Thunder Driver - Reverse Piledriver; Discus Lariat. Team/faction: The Savage Gnomes."
+   "bio": "From Bear Mountain. Finishers: Chokebomb, Fire Thunder Driver. Signature moves: Discus Lariat. Team/faction: The Savage Gnomes."
   },
   {
    "id": "gcw-blake-christian",
@@ -929,7 +982,7 @@
    "promo": "gcw",
    "gender": "m",
    "align": "face",
-   "style": "All-Rounder",
+   "style": "High-Flyer",
    "music": "Neon Rush",
    "look": {
     "build": "normal",
@@ -983,12 +1036,12 @@
     "auto": "colours sampled from the official roster photo"
    },
    "stats": {
-    "power": 59,
-    "tech": 69,
-    "speed": 72,
-    "strike": 63,
+    "power": 53,
+    "tech": 63,
+    "speed": 86,
+    "strike": 59,
     "sub": 54,
-    "aerial": 65,
+    "aerial": 85,
     "tough": 64,
     "stamina": 65,
     "recovery": 60,
@@ -1005,9 +1058,9 @@
     "grA2": "snapmare",
     "grB": "snapSuplex",
     "grB2": "jumpNeck",
-    "grC": "frontRana",
+    "grC": "brainbuster",
     "grC2": "fishermanBuster",
-    "fin": "piledriver",
+    "fin": "fallaway",
     "fin2": "jumpingDDT",
     "bkA": "schoolboy",
     "bkB": "backSuplex",
@@ -1026,26 +1079,41 @@
     "gLegA": "legStomp",
     "gLegB": "liftUp",
     "gLegC": "heelHook",
-    "topDown": "fourFifty",
+    "topDown": "corkscrew",
     "topStand": "diveCrossbody",
     "outDive": "outMoonsault",
     "taunt": "tRaise"
    },
    "logic": {
-    "aggression": 70,
-    "strikes": 65,
-    "highfly": 15,
-    "submission": 35,
+    "aggression": 60,
+    "strikes": 45,
+    "highfly": 85,
+    "submission": 30,
     "weapons": 70,
     "outside": 65,
     "pinEager": 55,
-    "finisher": 70,
-    "taunt": 25,
-    "tag": 35
+    "finisher": 65,
+    "taunt": 40,
+    "tag": 50
    },
+   "moveNames": {
+    "corkscrew": "Elia",
+    "fallaway": "2K1 Driver",
+    "brainbuster": "Golden Trident"
+   },
+   "finMoves": [
+    "corkscrew"
+   ],
+   "finishers": [
+    "Elia",
+    "2K1 Driver"
+   ],
+   "signatures": [
+    "Golden Trident"
+   ],
    "heightCm": 177,
    "weightKg": 79,
-   "bio": "From Missouri. Finisher: Elia - Diving Reverse Twisting Splash; 2K1 Driver - Cross-Legged Falcon Arrow."
+   "bio": "From Missouri. Finishers: Elia, 2K1 Driver. Signature moves: Golden Trident."
   },
   {
    "id": "gcw-colin-delaney",
@@ -1054,7 +1122,7 @@
    "promo": "gcw",
    "gender": "m",
    "align": "face",
-   "style": "Striker",
+   "style": "All-Rounder",
    "music": "Cold Steel",
    "look": {
     "build": "normal",
@@ -1109,11 +1177,11 @@
    },
    "stats": {
     "power": 57,
-    "tech": 61,
-    "speed": 75,
-    "strike": 80,
+    "tech": 67,
+    "speed": 71,
+    "strike": 68,
     "sub": 61,
-    "aerial": 60,
+    "aerial": 64,
     "tough": 61,
     "stamina": 68,
     "recovery": 64,
@@ -1124,15 +1192,15 @@
     "strA2": "chop",
     "strB": "midKick",
     "strB2": "elbowStrike",
-    "strC": "kneeStrike",
+    "strC": "rollingElbow",
     "strC2": "highKick",
     "grA": "headlock",
     "grA2": "gutKnees",
-    "grB": "suplex",
-    "grB2": "backbreaker",
-    "grC": "brainbuster",
-    "grC2": "germanHold",
-    "fin": "kneelDriver",
+    "grB": "stunner",
+    "grB2": "stunner",
+    "grC": "powerbomb",
+    "grC2": "jumpingDDT",
+    "fin": "backbreaker",
     "fin2": "superkick",
     "bkA": "backRake",
     "bkB": "backSuplex",
@@ -1168,9 +1236,26 @@
     "taunt": 25,
     "tag": 35
    },
+   "moveNames": {
+    "backbreaker": "Lung Blower",
+    "powerbomb": "Colin Bomb",
+    "jumpingDDT": "DDT",
+    "stunner": "FU/Attitude Adjustment",
+    "runLariat": "Lariat"
+   },
+   "finishers": [
+    "Lung Blower"
+   ],
+   "signatures": [
+    "Colin Bomb",
+    "DDT",
+    "FU/Attitude Adjustment",
+    "Lariat",
+    "RKO"
+   ],
    "heightCm": 175,
    "weightKg": 78,
-   "bio": "From Rochester, New York. Finisher: Lung Blower - Double Knee Backbreaker."
+   "bio": "From Rochester, New York. Finisher: Lung Blower. Signature moves: Colin Bomb, DDT, FU/Attitude Adjustment, Lariat, RKO."
   },
   {
    "id": "gcw-gabby-forza",
@@ -1179,7 +1264,7 @@
    "promo": "gcw",
    "gender": "f",
    "align": "heel",
-   "style": "All-Rounder",
+   "style": "Powerhouse",
    "music": "Thunder Road",
    "look": {
     "build": "muscle",
@@ -1232,69 +1317,85 @@
     "auto": "colours sampled from the official roster photo"
    },
    "stats": {
-    "power": 72,
-    "tech": 65,
+    "power": 84,
+    "tech": 59,
     "speed": 59,
-    "strike": 69,
+    "strike": 65,
     "sub": 61,
-    "aerial": 50,
-    "tough": 66,
+    "aerial": 36,
+    "tough": 72,
     "stamina": 71,
     "recovery": 67,
     "charisma": 68
    },
    "moves": {
-    "strA": "forearm",
-    "strA2": "chop",
-    "strB": "midKick",
-    "strB2": "elbowStrike",
-    "strC": "rollingElbow",
-    "strC2": "highKick",
-    "grA": "headlock",
+    "strA": "punch",
+    "strA2": "forearm",
+    "strB": "kneeStrike",
+    "strB2": "headbuttS",
+    "strC": "bigBoot",
+    "strC2": "discus",
+    "grA": "bearhug",
     "grA2": "gutKnees",
-    "grB": "suplex",
-    "grB2": "backbreaker",
-    "grC": "brainbuster",
-    "grC2": "germanHold",
-    "fin": "kneelDriver",
-    "fin2": "superkick",
+    "grB": "bodySlam",
+    "grB2": "powerslam",
+    "grC": "jackhammer",
+    "grC2": "pressSlam",
+    "fin": "powerbomb",
+    "fin2": "powerslam",
     "bkA": "backRake",
-    "bkB": "backSuplex",
-    "bkC": "germanHold",
-    "runA": "runElbow",
-    "runB": "runKnee",
+    "bkB": "atomicDrop",
+    "bkC": "olympicSlam",
+    "runA": "shoulderTackle",
+    "runB": "runBoot",
     "runC": "spear",
-    "ctrRun": "catchSlam",
-    "cnA": "cornerChops",
-    "cnC": "cornerSuplex",
-    "cnRun": "cornerKnee",
-    "topGr": "superplex",
-    "gHeadA": "soccerKick",
+    "ctrRun": "catchSpine",
+    "cnA": "cornerShoulders",
+    "cnC": "cornerBomb",
+    "cnRun": "cornerSplash",
+    "topGr": "avalancheBomb",
+    "gHeadA": "stomps",
     "gHeadB": "liftUp",
-    "gHeadC": "crossface",
-    "gLegA": "legStomp",
+    "gHeadC": "camelClutch",
+    "gLegA": "stomp",
     "gLegB": "liftUp",
-    "gLegC": "kneebar",
-    "topDown": "diveHeadbutt",
-    "topStand": "missileDK",
-    "outDive": "tope",
-    "taunt": "tPoint"
+    "gLegC": "bostonCrab",
+    "topDown": "diveSplash",
+    "topStand": "axeHandle",
+    "outDive": "plancha",
+    "taunt": "tFlex"
    },
    "logic": {
-    "aggression": 70,
-    "strikes": 65,
-    "highfly": 15,
-    "submission": 35,
+    "aggression": 75,
+    "strikes": 45,
+    "highfly": 5,
+    "submission": 25,
     "weapons": 70,
     "outside": 65,
-    "pinEager": 55,
+    "pinEager": 60,
     "finisher": 70,
-    "taunt": 25,
-    "tag": 35
+    "taunt": 45,
+    "tag": 30
    },
+   "moveNames": {
+    "powerbomb": "Gnomie Bomb",
+    "powerslam": "Powerslam",
+    "jackhammer": "Jackhammer",
+    "spear": "Spear",
+    "pressSlam": "Gorilla Press"
+   },
+   "finishers": [
+    "Gnomie Bomb",
+    "Powerslam"
+   ],
+   "signatures": [
+    "Jackhammer",
+    "Spear",
+    "Gorilla Press"
+   ],
    "heightCm": 162,
    "weightKg": 84,
-   "bio": "From Long Island, New York. Finisher: Gnomie Bomb - Corner Slingshot Splash; Powerslam; Jackhammer; Spear; Gorilla Press. Team/faction: The Savage Gnomes."
+   "bio": "From Long Island, New York. Finishers: Gnomie Bomb, Powerslam. Signature moves: Jackhammer, Spear, Gorilla Press. Team/faction: The Savage Gnomes."
   },
   {
    "id": "gcw-gringo-loco",
@@ -1303,7 +1404,7 @@
    "promo": "gcw",
    "gender": "m",
    "align": "face",
-   "style": "High-Flyer",
+   "style": "Technician",
    "music": "Cold Steel",
    "look": {
     "build": "muscle",
@@ -1360,69 +1461,85 @@
     "auto": "colours sampled from the official roster photo"
    },
    "stats": {
-    "power": 51,
-    "tech": 64,
-    "speed": 85,
+    "power": 57,
+    "tech": 80,
+    "speed": 71,
     "strike": 62,
-    "sub": 56,
-    "aerial": 74,
+    "sub": 74,
+    "aerial": 50,
     "tough": 64,
     "stamina": 67,
     "recovery": 67,
     "charisma": 64
    },
    "moves": {
-    "strA": "chop",
-    "strA2": "palm",
-    "strB": "dropkickS",
-    "strB2": "spinKick",
-    "strC": "enzuigiri",
-    "strC2": "superkick",
-    "grA": "armDrag",
-    "grA2": "snapmare",
-    "grB": "snapSuplex",
-    "grB2": "jumpNeck",
-    "grC": "frontRana",
-    "grC2": "fishermanBuster",
-    "fin": "powerbomb",
-    "fin2": "jumpingDDT",
+    "strA": "jab",
+    "strA2": "uppercut",
+    "strB": "frontKick",
+    "strB2": "elbowStrike",
+    "strC": "highKick",
+    "strC2": "dropkickS",
+    "grA": "headlock",
+    "grA2": "armDrag",
+    "grB": "northernLights",
+    "grB2": "snapSuplex",
+    "grC": "sitoutBomb",
+    "grC2": "germanHold",
+    "fin": "sitoutBomb",
+    "fin2": "germanHold",
     "bkA": "schoolboy",
     "bkB": "backSuplex",
-    "bkC": "dragonSuplex",
-    "runA": "runDropkick",
-    "runB": "runCrossbody",
-    "runC": "runRana",
-    "ctrRun": "catchArmDrag",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "shoulderTackle",
+    "runC": "runNeck",
+    "ctrRun": "dropToehold",
     "cnA": "cornerChops",
     "cnC": "cornerSuplex",
-    "cnRun": "cornerDropkick",
-    "topGr": "topRana",
-    "gHeadA": "stomp",
-    "gHeadB": "liftUp",
-    "gHeadC": "triangle",
+    "cnRun": "cornerLariat",
+    "topGr": "superplex",
+    "gHeadA": "kneeDropG",
+    "gHeadB": "rollUp",
+    "gHeadC": "stf",
     "gLegA": "legStomp",
     "gLegB": "liftUp",
-    "gLegC": "heelHook",
-    "topDown": "fourFifty",
+    "gLegC": "figureFour",
+    "topDown": "frogSplash",
     "topStand": "diveCrossbody",
-    "outDive": "outMoonsault",
-    "taunt": "tRaise"
+    "outDive": "plancha",
+    "taunt": "tPoint"
    },
    "logic": {
-    "aggression": 60,
-    "strikes": 45,
-    "highfly": 85,
-    "submission": 30,
+    "aggression": 45,
+    "strikes": 30,
+    "highfly": 15,
+    "submission": 80,
     "weapons": 70,
     "outside": 65,
-    "pinEager": 55,
-    "finisher": 65,
-    "taunt": 40,
-    "tag": 50
+    "pinEager": 50,
+    "finisher": 60,
+    "taunt": 20,
+    "tag": 45
    },
+   "moveNames": {
+    "fourFifty": "450° Splash",
+    "frogSplash": "Frog Splash",
+    "sitoutBomb": "Base Drop"
+   },
+   "finMoves": [
+    "fourFifty",
+    "frogSplash"
+   ],
+   "finishers": [
+    "450° Splash",
+    "Frog Splash"
+   ],
+   "signatures": [
+    "Base Drop"
+   ],
    "heightCm": 178,
    "weightKg": 93,
-   "bio": "From Chicago, Illinois. Finisher: 450° Splash; Frog Splash; Base Drop - Spinning Sitdown Powerbomb."
+   "bio": "From Chicago, Illinois. Finishers: 450° Splash, Frog Splash. Signature moves: Base Drop."
   },
   {
    "id": "gcw-gurv-sihra",
@@ -1431,7 +1548,7 @@
    "promo": "gcw",
    "gender": "m",
    "align": "face",
-   "style": "Striker",
+   "style": "Technician",
    "music": "Cold Steel",
    "look": {
     "build": "slim",
@@ -1486,10 +1603,10 @@
    },
    "stats": {
     "power": 44,
-    "tech": 62,
-    "speed": 81,
-    "strike": 83,
-    "sub": 57,
+    "tech": 78,
+    "speed": 77,
+    "strike": 67,
+    "sub": 75,
     "aerial": 66,
     "tough": 55,
     "stamina": 67,
@@ -1497,57 +1614,65 @@
     "charisma": 63
    },
    "moves": {
-    "strA": "forearm",
-    "strA2": "chop",
-    "strB": "midKick",
+    "strA": "jab",
+    "strA2": "uppercut",
+    "strB": "frontKick",
     "strB2": "elbowStrike",
-    "strC": "rollingElbow",
-    "strC2": "highKick",
+    "strC": "highKick",
+    "strC2": "superkick",
     "grA": "headlock",
-    "grA2": "gutKnees",
-    "grB": "suplex",
-    "grB2": "backbreaker",
-    "grC": "brainbuster",
+    "grA2": "armDrag",
+    "grB": "northernLights",
+    "grB2": "snapSuplex",
+    "grC": "exploder",
     "grC2": "germanHold",
-    "fin": "kneelDriver",
+    "fin": "fishermanBuster",
     "fin2": "superkick",
-    "bkA": "backRake",
+    "bkA": "schoolboy",
     "bkB": "backSuplex",
     "bkC": "germanHold",
     "runA": "runElbow",
-    "runB": "runKnee",
-    "runC": "runLariat",
-    "ctrRun": "catchSlam",
+    "runB": "shoulderTackle",
+    "runC": "runNeck",
+    "ctrRun": "dropToehold",
     "cnA": "cornerChops",
     "cnC": "cornerSuplex",
-    "cnRun": "cornerKnee",
+    "cnRun": "cornerLariat",
     "topGr": "superplex",
-    "gHeadA": "soccerKick",
-    "gHeadB": "liftUp",
-    "gHeadC": "crossface",
+    "gHeadA": "kneeDropG",
+    "gHeadB": "rollUp",
+    "gHeadC": "stf",
     "gLegA": "legStomp",
     "gLegB": "liftUp",
-    "gLegC": "kneebar",
-    "topDown": "diveHeadbutt",
-    "topStand": "missileDK",
-    "outDive": "tope",
+    "gLegC": "figureFour",
+    "topDown": "diveElbow",
+    "topStand": "diveCrossbody",
+    "outDive": "plancha",
     "taunt": "tPoint"
    },
    "logic": {
-    "aggression": 70,
-    "strikes": 65,
+    "aggression": 45,
+    "strikes": 30,
     "highfly": 15,
-    "submission": 35,
+    "submission": 80,
     "weapons": 70,
     "outside": 65,
-    "pinEager": 55,
-    "finisher": 70,
-    "taunt": 25,
-    "tag": 35
+    "pinEager": 50,
+    "finisher": 60,
+    "taunt": 20,
+    "tag": 45
    },
+   "moveNames": {
+    "fishermanBuster": "Bollywood Drop",
+    "superkick": "Double Superkick"
+   },
+   "finishers": [
+    "Bollywood Drop",
+    "Double Superkick"
+   ],
    "heightCm": 178,
    "weightKg": 62,
-   "bio": "From Coquitlam, British Columbia, Canada. Finisher: Bollywood Drop; Double Superkick (with Harv Sihra). Team/faction: The Singh Brothers / The Bollywood Boyz."
+   "bio": "From Coquitlam, British Columbia, Canada. Finishers: Bollywood Drop, Double Superkick. Team/faction: The Singh Brothers / The Bollywood Boyz."
   },
   {
    "id": "gcw-harv-sihra",
@@ -1556,7 +1681,7 @@
    "promo": "gcw",
    "gender": "m",
    "align": "face",
-   "style": "Striker",
+   "style": "Technician",
    "music": "Strong Style",
    "look": {
     "build": "slim",
@@ -1611,10 +1736,10 @@
    },
    "stats": {
     "power": 50,
-    "tech": 61,
-    "speed": 82,
-    "strike": 83,
-    "sub": 60,
+    "tech": 77,
+    "speed": 78,
+    "strike": 67,
+    "sub": 78,
     "aerial": 64,
     "tough": 61,
     "stamina": 64,
@@ -1622,57 +1747,68 @@
     "charisma": 67
    },
    "moves": {
-    "strA": "forearm",
-    "strA2": "chop",
-    "strB": "midKick",
+    "strA": "jab",
+    "strA2": "uppercut",
+    "strB": "frontKick",
     "strB2": "elbowStrike",
-    "strC": "rollingElbow",
-    "strC2": "highKick",
+    "strC": "highKick",
+    "strC2": "superkick",
     "grA": "headlock",
-    "grA2": "gutKnees",
-    "grB": "suplex",
-    "grB2": "backbreaker",
-    "grC": "brainbuster",
+    "grA2": "armDrag",
+    "grB": "northernLights",
+    "grB2": "snapSuplex",
+    "grC": "exploder",
     "grC2": "germanHold",
-    "fin": "kneelDriver",
+    "fin": "tigerBomb",
     "fin2": "superkick",
-    "bkA": "backRake",
+    "bkA": "schoolboy",
     "bkB": "backSuplex",
     "bkC": "germanHold",
     "runA": "runElbow",
-    "runB": "runKnee",
-    "runC": "runLariat",
-    "ctrRun": "catchSlam",
+    "runB": "shoulderTackle",
+    "runC": "runNeck",
+    "ctrRun": "dropToehold",
     "cnA": "cornerChops",
     "cnC": "cornerSuplex",
-    "cnRun": "cornerKnee",
+    "cnRun": "cornerLariat",
     "topGr": "superplex",
-    "gHeadA": "soccerKick",
-    "gHeadB": "liftUp",
-    "gHeadC": "crossface",
+    "gHeadA": "kneeDropG",
+    "gHeadB": "rollUp",
+    "gHeadC": "stf",
     "gLegA": "legStomp",
     "gLegB": "liftUp",
-    "gLegC": "kneebar",
-    "topDown": "diveHeadbutt",
-    "topStand": "missileDK",
-    "outDive": "tope",
+    "gLegC": "figureFour",
+    "topDown": "diveElbow",
+    "topStand": "diveCrossbody",
+    "outDive": "plancha",
     "taunt": "tPoint"
    },
    "logic": {
-    "aggression": 70,
-    "strikes": 65,
+    "aggression": 45,
+    "strikes": 30,
     "highfly": 15,
-    "submission": 35,
+    "submission": 80,
     "weapons": 70,
     "outside": 65,
-    "pinEager": 55,
-    "finisher": 70,
-    "taunt": 25,
-    "tag": 35
+    "pinEager": 50,
+    "finisher": 60,
+    "taunt": 20,
+    "tag": 45
    },
+   "moveNames": {
+    "diveElbow": "Top Rope Elbow Drop",
+    "superkick": "Double Superkick"
+   },
+   "finMoves": [
+    "diveElbow"
+   ],
+   "finishers": [
+    "Top Rope Elbow Drop",
+    "Double Superkick"
+   ],
    "heightCm": 175,
    "weightKg": 62,
-   "bio": "From Burnaby, British Columbia, Canada. Finisher: Top Rope Elbow Drop; Double Superkick (with Gurv Sihra). Team/faction: The Singh Brothers / The Bollywood Boyz."
+   "bio": "From Burnaby, British Columbia, Canada. Finishers: Top Rope Elbow Drop, Double Superkick. Team/faction: The Singh Brothers / The Bollywood Boyz."
   },
   {
    "id": "gcw-jack-cartwheel",
@@ -1681,7 +1817,7 @@
    "promo": "gcw",
    "gender": "m",
    "align": "face",
-   "style": "Shooter",
+   "style": "High-Flyer",
    "music": "Street Brawl",
    "look": {
     "build": "muscle",
@@ -1735,69 +1871,81 @@
     "auto": "colours sampled from the official roster photo"
    },
    "stats": {
-    "power": 56,
-    "tech": 67,
-    "speed": 65,
-    "strike": 73,
-    "sub": 79,
-    "aerial": 54,
+    "power": 50,
+    "tech": 59,
+    "speed": 79,
+    "strike": 61,
+    "sub": 61,
+    "aerial": 78,
     "tough": 60,
     "stamina": 66,
     "recovery": 61,
     "charisma": 65
    },
    "moves": {
-    "strA": "jab",
-    "strA2": "uppercut",
-    "strB": "frontKick",
-    "strB2": "elbowStrike",
-    "strC": "highKick",
-    "strC2": "dropkickS",
-    "grA": "headlock",
-    "grA2": "armDrag",
-    "grB": "northernLights",
-    "grB2": "snapSuplex",
-    "grC": "exploder",
-    "grC2": "germanHold",
-    "fin": "tigerBomb",
-    "fin2": "germanHold",
+    "strA": "chop",
+    "strA2": "palm",
+    "strB": "dropkickS",
+    "strB2": "spinKick",
+    "strC": "enzuigiri",
+    "strC2": "superkick",
+    "grA": "armDrag",
+    "grA2": "snapmare",
+    "grB": "snapSuplex",
+    "grB2": "jumpNeck",
+    "grC": "frontRana",
+    "grC2": "fishermanBuster",
+    "fin": "dragonSuplex",
+    "fin2": "jumpingDDT",
     "bkA": "schoolboy",
     "bkB": "backSuplex",
-    "bkC": "germanHold",
-    "runA": "runElbow",
-    "runB": "shoulderTackle",
-    "runC": "runNeck",
-    "ctrRun": "dropToehold",
+    "bkC": "dragonSuplex",
+    "runA": "runDropkick",
+    "runB": "runCrossbody",
+    "runC": "runRana",
+    "ctrRun": "catchArmDrag",
     "cnA": "cornerChops",
     "cnC": "cornerSuplex",
-    "cnRun": "cornerLariat",
-    "topGr": "superplex",
-    "gHeadA": "kneeDropG",
-    "gHeadB": "rollUp",
-    "gHeadC": "stf",
+    "cnRun": "cornerDropkick",
+    "topGr": "topRana",
+    "gHeadA": "stomp",
+    "gHeadB": "liftUp",
+    "gHeadC": "triangle",
     "gLegA": "legStomp",
     "gLegB": "liftUp",
-    "gLegC": "figureFour",
+    "gLegC": "heelHook",
     "topDown": "fourFifty",
     "topStand": "diveCrossbody",
-    "outDive": "plancha",
-    "taunt": "tPoint"
+    "outDive": "outMoonsault",
+    "taunt": "tRaise"
    },
    "logic": {
-    "aggression": 45,
-    "strikes": 30,
-    "highfly": 15,
-    "submission": 80,
+    "aggression": 60,
+    "strikes": 45,
+    "highfly": 85,
+    "submission": 30,
     "weapons": 70,
     "outside": 65,
-    "pinEager": 50,
-    "finisher": 60,
-    "taunt": 20,
-    "tag": 45
+    "pinEager": 55,
+    "finisher": 65,
+    "taunt": 40,
+    "tag": 50
    },
+   "moveNames": {
+    "starPress": "Jack Arrow",
+    "fourFifty": "Jack Attack"
+   },
+   "finMoves": [
+    "starPress",
+    "fourFifty"
+   ],
+   "finishers": [
+    "Jack Arrow",
+    "Jack Attack"
+   ],
    "heightCm": 170,
    "weightKg": 86,
-   "bio": "From Sacramento, California. Finisher: Jack Arrow - Corkscrew Shooting Star Press; Jack Attack - Corkscrew 450° Splash."
+   "bio": "From Sacramento, California. Finishers: Jack Arrow, Jack Attack."
   },
   {
    "id": "gcw-joey-janela",
@@ -1806,7 +1954,7 @@
    "promo": "gcw",
    "gender": "m",
    "align": "heel",
-   "style": "Striker",
+   "style": "Brawler",
    "music": "Big Man Walk",
    "look": {
     "build": "athletic",
@@ -1860,69 +2008,82 @@
     "auto": "colours sampled from the official roster photo"
    },
    "stats": {
-    "power": 54,
+    "power": 58,
     "tech": 63,
-    "speed": 76,
-    "strike": 76,
+    "speed": 72,
+    "strike": 70,
     "sub": 56,
     "aerial": 57,
-    "tough": 62,
+    "tough": 72,
     "stamina": 68,
     "recovery": 66,
     "charisma": 68
    },
    "moves": {
-    "strA": "forearm",
-    "strA2": "chop",
-    "strB": "midKick",
-    "strB2": "elbowStrike",
-    "strC": "rollingElbow",
-    "strC2": "highKick",
-    "grA": "headlock",
+    "strA": "punch",
+    "strA2": "headbuttS",
+    "strB": "toeKick",
+    "strB2": "forearm",
+    "strC": "runLariat",
+    "strC2": "superkick",
+    "grA": "chopChain",
     "grA2": "gutKnees",
-    "grB": "suplex",
-    "grB2": "backbreaker",
-    "grC": "brainbuster",
-    "grC2": "germanHold",
-    "fin": "piledriver",
+    "grB": "ddt",
+    "grB2": "bodySlam",
+    "grC": "stunner",
+    "grC2": "piledriver",
+    "fin": "packageDriver",
     "fin2": "superkick",
     "bkA": "backRake",
-    "bkB": "backSuplex",
-    "bkC": "germanHold",
+    "bkB": "atomicDrop",
+    "bkC": "reverseDDT",
     "runA": "runElbow",
-    "runB": "runKnee",
+    "runB": "runBoot",
     "runC": "runLariat",
-    "ctrRun": "catchSlam",
-    "cnA": "cornerChops",
+    "ctrRun": "flapjack",
+    "cnA": "cornerPunches",
     "cnC": "cornerSuplex",
-    "cnRun": "cornerKnee",
+    "cnRun": "cornerSpear",
     "topGr": "superplex",
-    "gHeadA": "soccerKick",
+    "gHeadA": "groundPunch",
     "gHeadB": "liftUp",
-    "gHeadC": "crossface",
-    "gLegA": "legStomp",
+    "gHeadC": "rearChoke",
+    "gLegA": "stomps",
     "gLegB": "liftUp",
-    "gLegC": "kneebar",
-    "topDown": "diveHeadbutt",
-    "topStand": "missileDK",
-    "outDive": "tope",
-    "taunt": "tPoint"
+    "gLegC": "halfCrab",
+    "topDown": "diveElbow",
+    "topStand": "axeHandle",
+    "outDive": "plancha",
+    "taunt": "tCrowd"
    },
    "logic": {
-    "aggression": 70,
-    "strikes": 65,
-    "highfly": 15,
-    "submission": 35,
+    "aggression": 85,
+    "strikes": 75,
+    "highfly": 10,
+    "submission": 15,
     "weapons": 70,
     "outside": 65,
-    "pinEager": 55,
-    "finisher": 70,
-    "taunt": 25,
-    "tag": 35
+    "pinEager": 50,
+    "finisher": 65,
+    "taunt": 50,
+    "tag": 30
    },
+   "moveNames": {
+    "packageDriver": "Package Piledriver",
+    "superkick": "Superkick",
+    "diveElbow": "Diving Elbow Drop"
+   },
+   "finishers": [
+    "Package Piledriver",
+    "Superkick"
+   ],
+   "signatures": [
+    "Diving Elbow Drop",
+    "Moonsault Foot Stomp"
+   ],
    "heightCm": 173,
    "weightKg": 83,
-   "bio": "From Asbury Park, New Jersey. Finisher: Package Piledriver; Superkick; Diving Elbow Drop.",
+   "bio": "From Asbury Park, New Jersey. Finishers: Package Piledriver, Superkick. Signature moves: Diving Elbow Drop, Moonsault Foot Stomp.",
    "sourceNote": "Dec 20, 2026 results bill Janela & Megan Bayne as 'Janelasus' again (fightful.com); SDH lists Janelasus as ended Jan 31, 2025"
   },
   {
@@ -2008,7 +2169,7 @@
     "grA2": "snapmare",
     "grB": "snapSuplex",
     "grB2": "jumpNeck",
-    "grC": "frontRana",
+    "grC": "stunner",
     "grC2": "fishermanBuster",
     "fin": "piledriver",
     "fin2": "jumpingDDT",
@@ -2046,9 +2207,26 @@
     "taunt": 40,
     "tag": 50
    },
+   "moveNames": {
+    "runCutter": "Clout Cutter",
+    "piledriver": "WALE Driver",
+    "stunner": "Cleopatra",
+    "frogSplash": "Lost In The Sauce"
+   },
+   "finMoves": [
+    "runCutter"
+   ],
+   "finishers": [
+    "Clout Cutter",
+    "WALE Driver"
+   ],
+   "signatures": [
+    "Cleopatra",
+    "Lost In The Sauce"
+   ],
    "heightCm": 183,
    "weightKg": 100,
-   "bio": "From The 845. Finisher: Cleopatra - Slingshot Corkscrew Stunner; Lost in the Sauce - Frog Splash into Cutter; Clout Cutter - Springboard Cutter; WALE Driver - Side Michinoku Driver. Team/faction: Bustah & The Brain."
+   "bio": "From The 845. Finishers: Clout Cutter, WALE Driver. Signature moves: Cleopatra, Lost In The Sauce. Team/faction: Bustah & The Brain."
   },
   {
    "id": "gcw-joseph-sawyer",
@@ -2057,7 +2235,7 @@
    "promo": "gcw",
    "gender": "m",
    "align": "heel",
-   "style": "Striker",
+   "style": "Brawler",
    "music": "Big Man Walk",
    "look": {
     "build": "heavy",
@@ -2111,69 +2289,88 @@
     "auto": "colours sampled from the official roster photo"
    },
    "stats": {
-    "power": 72,
+    "power": 76,
     "tech": 60,
-    "speed": 60,
-    "strike": 76,
+    "speed": 56,
+    "strike": 70,
     "sub": 55,
     "aerial": 44,
-    "tough": 67,
+    "tough": 77,
     "stamina": 64,
     "recovery": 64,
     "charisma": 67
    },
    "moves": {
-    "strA": "forearm",
-    "strA2": "chop",
-    "strB": "midKick",
-    "strB2": "elbowStrike",
-    "strC": "rollingElbow",
-    "strC2": "highKick",
-    "grA": "headlock",
+    "strA": "punch",
+    "strA2": "headbuttS",
+    "strB": "toeKick",
+    "strB2": "forearm",
+    "strC": "runLariat",
+    "strC2": "bigBoot",
+    "grA": "chopChain",
     "grA2": "gutKnees",
-    "grB": "suplex",
-    "grB2": "backbreaker",
-    "grC": "brainbuster",
-    "grC2": "germanHold",
-    "fin": "ddt",
-    "fin2": "superkick",
+    "grB": "ddt",
+    "grB2": "bodySlam",
+    "grC": "backbreaker",
+    "grC2": "piledriver",
+    "fin": "uranage",
+    "fin2": "piledriver",
     "bkA": "backRake",
-    "bkB": "backSuplex",
-    "bkC": "germanHold",
+    "bkB": "atomicDrop",
+    "bkC": "reverseDDT",
     "runA": "runElbow",
-    "runB": "runKnee",
-    "runC": "runLariat",
-    "ctrRun": "catchSlam",
-    "cnA": "cornerChops",
+    "runB": "runBoot",
+    "runC": "handspringElbow",
+    "ctrRun": "flapjack",
+    "cnA": "cornerPunches",
     "cnC": "cornerSuplex",
-    "cnRun": "cornerKnee",
+    "cnRun": "cornerSpear",
     "topGr": "superplex",
-    "gHeadA": "soccerKick",
+    "gHeadA": "groundPunch",
     "gHeadB": "liftUp",
-    "gHeadC": "crossface",
-    "gLegA": "legStomp",
+    "gHeadC": "rearChoke",
+    "gLegA": "stomps",
     "gLegB": "liftUp",
-    "gLegC": "kneebar",
-    "topDown": "diveHeadbutt",
-    "topStand": "missileDK",
-    "outDive": "tope",
-    "taunt": "tPoint"
+    "gLegC": "halfCrab",
+    "topDown": "diveSplash",
+    "topStand": "axeHandle",
+    "outDive": "plancha",
+    "taunt": "tCrowd"
    },
    "logic": {
-    "aggression": 70,
-    "strikes": 65,
-    "highfly": 15,
-    "submission": 35,
+    "aggression": 85,
+    "strikes": 75,
+    "highfly": 10,
+    "submission": 15,
     "weapons": 70,
     "outside": 65,
-    "pinEager": 55,
-    "finisher": 70,
-    "taunt": 25,
-    "tag": 35
+    "pinEager": 50,
+    "finisher": 65,
+    "taunt": 50,
+    "tag": 30
    },
+   "moveNames": {
+    "uranage": "Sister Abigail",
+    "handspringElbow": "Upside Down",
+    "rearChoke": "Slaughter Choke",
+    "diveSplash": "Top Rope Splash",
+    "backbreaker": "Unforgiven Backbreaker"
+   },
+   "finMoves": [
+    "handspringElbow"
+   ],
+   "finishers": [
+    "Sister Abigail",
+    "Upside Down"
+   ],
+   "signatures": [
+    "Slaughter Choke",
+    "Top Rope Splash",
+    "Unforgiven Backbreaker"
+   ],
    "heightCm": 183,
    "weightKg": 113,
-   "bio": "From Planet Terror. Finisher: Buzzard Home - Reverse STO into DDT; Upside Down - Handspring Lariat.",
+   "bio": "From Planet Terror. Finishers: Sister Abigail, Upside Down. Signature moves: Slaughter Choke, Top Rope Splash, Unforgiven Backbreaker.",
    "sourceNote": "SDH still shows him as reigning GCW World Champion (stale) — he lost the title to Atticus Cogar at GCW The Crossroads, Nov 7, 2026 (aired live on TrillerTV+)"
   },
   {
@@ -2183,7 +2380,7 @@
    "promo": "gcw",
    "gender": "m",
    "align": "face",
-   "style": "All-Rounder",
+   "style": "Shooter",
    "music": "Big Man Walk",
    "look": {
     "build": "muscle",
@@ -2238,68 +2435,82 @@
    },
    "stats": {
     "power": 66,
-    "tech": 64,
+    "tech": 66,
     "speed": 64,
-    "strike": 65,
-    "sub": 60,
-    "aerial": 50,
+    "strike": 73,
+    "sub": 78,
+    "aerial": 46,
     "tough": 71,
     "stamina": 70,
     "recovery": 67,
     "charisma": 66
    },
    "moves": {
-    "strA": "punch",
-    "strA2": "forearm",
-    "strB": "kneeStrike",
-    "strB2": "headbuttS",
-    "strC": "bigBoot",
-    "strC2": "discus",
-    "grA": "bearhug",
-    "grA2": "gutKnees",
-    "grB": "bodySlam",
-    "grB2": "powerslam",
-    "grC": "chokeslam",
-    "grC2": "spinebuster",
+    "strA": "jab",
+    "strA2": "uppercut",
+    "strB": "frontKick",
+    "strB2": "elbowStrike",
+    "strC": "highKick",
+    "strC2": "dropkickS",
+    "grA": "headlock",
+    "grA2": "armDrag",
+    "grB": "northernLights",
+    "grB2": "snapSuplex",
+    "grC": "exploder",
+    "grC2": "germanHold",
     "fin": "brainbuster",
-    "fin2": "chokeslam",
-    "bkA": "backRake",
-    "bkB": "atomicDrop",
-    "bkC": "olympicSlam",
-    "runA": "shoulderTackle",
-    "runB": "runBoot",
-    "runC": "runPowerslam",
-    "ctrRun": "catchSpine",
-    "cnA": "cornerShoulders",
-    "cnC": "cornerBomb",
-    "cnRun": "cornerSplash",
-    "topGr": "avalancheBomb",
-    "gHeadA": "stomps",
-    "gHeadB": "liftUp",
-    "gHeadC": "camelClutch",
-    "gLegA": "stomp",
-    "gLegB": "liftUp",
-    "gLegC": "bostonCrab",
-    "topDown": "diveSplash",
-    "topStand": "axeHandle",
+    "fin2": "germanHold",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "shoulderTackle",
+    "runC": "runNeck",
+    "ctrRun": "dropToehold",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerLariat",
+    "topGr": "superplex",
+    "gHeadA": "kneeDropG",
+    "gHeadB": "rollUp",
+    "gHeadC": "stf",
+    "gLegA": "legStomp",
+    "gLegB": "ankleLock",
+    "gLegC": "ankleLock",
+    "topDown": "diveElbow",
+    "topStand": "diveCrossbody",
     "outDive": "plancha",
-    "taunt": "tFlex"
+    "taunt": "tPoint"
    },
    "logic": {
-    "aggression": 70,
-    "strikes": 65,
+    "aggression": 45,
+    "strikes": 30,
     "highfly": 15,
-    "submission": 35,
+    "submission": 80,
     "weapons": 70,
     "outside": 65,
-    "pinEager": 55,
-    "finisher": 70,
-    "taunt": 25,
-    "tag": 35
+    "pinEager": 50,
+    "finisher": 60,
+    "taunt": 20,
+    "tag": 45
    },
+   "moveNames": {
+    "brainbuster": "Captured Buster",
+    "ankleLock": "Cross Heel Hook"
+   },
+   "finMoves": [
+    "ankleLock"
+   ],
+   "finishers": [
+    "Captured Buster",
+    "Cross Heel Hook"
+   ],
+   "signatures": [
+    "Cross Heel Hold"
+   ],
    "heightCm": 191,
    "weightKg": 113,
-   "bio": "From Fullerton, California. Finisher: Captured Buster - Capture Suplex into a Vertical Drop Brainbuster; Cross Heel Hook."
+   "bio": "From Fullerton, California. Finishers: Captured Buster, Cross Heel Hook. Signature moves: Cross Heel Hold."
   },
   {
    "id": "gcw-kerry-morton",
@@ -2308,7 +2519,7 @@
    "promo": "gcw",
    "gender": "m",
    "align": "face",
-   "style": "High-Flyer",
+   "style": "All-Rounder",
    "music": "Monster Truck",
    "look": {
     "build": "athletic",
@@ -2362,69 +2573,81 @@
     "auto": "colours sampled from the official roster photo"
    },
    "stats": {
-    "power": 50,
-    "tech": 62,
-    "speed": 87,
-    "strike": 64,
+    "power": 56,
+    "tech": 68,
+    "speed": 73,
+    "strike": 68,
     "sub": 57,
-    "aerial": 82,
+    "aerial": 62,
     "tough": 66,
     "stamina": 69,
     "recovery": 66,
     "charisma": 68
    },
    "moves": {
-    "strA": "chop",
-    "strA2": "palm",
-    "strB": "dropkickS",
-    "strB2": "spinKick",
-    "strC": "kneeStrike",
-    "strC2": "superkick",
-    "grA": "armDrag",
-    "grA2": "snapmare",
-    "grB": "snapSuplex",
-    "grB2": "jumpNeck",
-    "grC": "frontRana",
-    "grC2": "fishermanBuster",
-    "fin": "dragonSuplex",
-    "fin2": "jumpingDDT",
+    "strA": "jab",
+    "strA2": "uppercut",
+    "strB": "frontKick",
+    "strB2": "elbowStrike",
+    "strC": "highKick",
+    "strC2": "dropkickS",
+    "grA": "headlock",
+    "grA2": "armDrag",
+    "grB": "northernLights",
+    "grB2": "snapSuplex",
+    "grC": "exploder",
+    "grC2": "germanHold",
+    "fin": "tigerBomb",
+    "fin2": "germanHold",
     "bkA": "schoolboy",
     "bkB": "backSuplex",
-    "bkC": "dragonSuplex",
-    "runA": "runDropkick",
-    "runB": "runKnee",
-    "runC": "runRana",
-    "ctrRun": "catchArmDrag",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "shoulderTackle",
+    "runC": "runKnee",
+    "ctrRun": "dropToehold",
     "cnA": "cornerChops",
     "cnC": "cornerSuplex",
-    "cnRun": "cornerDropkick",
-    "topGr": "topRana",
-    "gHeadA": "stomp",
-    "gHeadB": "liftUp",
-    "gHeadC": "triangle",
+    "cnRun": "cornerLariat",
+    "topGr": "superplex",
+    "gHeadA": "kneeDropG",
+    "gHeadB": "rollUp",
+    "gHeadC": "stf",
     "gLegA": "legStomp",
     "gLegB": "liftUp",
-    "gLegC": "heelHook",
+    "gLegC": "figureFour",
     "topDown": "frogSplash",
     "topStand": "diveCrossbody",
-    "outDive": "outMoonsault",
-    "taunt": "tRaise"
+    "outDive": "plancha",
+    "taunt": "tPoint"
    },
    "logic": {
-    "aggression": 60,
-    "strikes": 45,
-    "highfly": 85,
-    "submission": 30,
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
     "weapons": 70,
     "outside": 65,
     "pinEager": 55,
-    "finisher": 65,
-    "taunt": 40,
-    "tag": 50
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
    },
+   "moveNames": {
+    "runKnee": "Kiss It Goodbye",
+    "frogSplash": "Frog Splash"
+   },
+   "finMoves": [
+    "runKnee",
+    "frogSplash"
+   ],
+   "finishers": [
+    "Kiss It Goodbye",
+    "Frog Splash"
+   ],
    "heightCm": 181,
    "weightKg": 87,
-   "bio": "From Bristol, Tennessee. Finisher: Kiss It Goodbye - Busaiku Knee Kick; Frog Splash."
+   "bio": "From Bristol, Tennessee. Finishers: Kiss It Goodbye, Frog Splash."
   },
   {
    "id": "gcw-kj-orso",
@@ -2434,7 +2657,7 @@
    "gender": "m",
    "align": "heel",
    "style": "High-Flyer",
-   "music": "Strong Style",
+   "music": "Orso Night Drive",
    "look": {
     "build": "normal",
     "skin": "#896453",
@@ -2511,7 +2734,7 @@
     "grB2": "jumpNeck",
     "grC": "frontRana",
     "grC2": "fishermanBuster",
-    "fin": "dragonSuplex",
+    "fin": "jumpingDDT",
     "fin2": "jumpingDDT",
     "bkA": "schoolboy",
     "bkB": "backSuplex",
@@ -2532,7 +2755,7 @@
     "gLegC": "heelHook",
     "topDown": "fourFifty",
     "topStand": "diveCrossbody",
-    "outDive": "outMoonsault",
+    "outDive": "topeCon",
     "taunt": "tRaise"
    },
    "logic": {
@@ -2547,9 +2770,31 @@
     "taunt": 40,
     "tag": 50
    },
+   "moveNames": {
+    "fourFifty": "450 Splash",
+    "jumpingDDT": "Tornado DDT",
+    "superkick": "Superkick",
+    "topeCon": "Tope Con Giro"
+   },
+   "finMoves": [
+    "fourFifty"
+   ],
+   "finishers": [
+    "450 Splash",
+    "Tornado DDT"
+   ],
+   "signatures": [
+    "Superkick",
+    "Tope Con Giro"
+   ],
+   "entrance": {
+    "style": "run",
+    "pose": "taunt1",
+    "pyro": "sparks"
+   },
    "heightCm": 178,
    "weightKg": 77,
-   "bio": "From Mexico City, Mexico. Finisher: 450° Splash. Team/faction: KJ Orso & Sam Stackhouse."
+   "bio": "From Mexico City, Mexico. Finishers: 450 Splash, Tornado DDT. Signature moves: Superkick, Tope Con Giro. Team/faction: KJ Orso & Sam Stackhouse."
   },
   {
    "id": "gcw-lio-rush",
@@ -2636,7 +2881,7 @@
     "grB2": "jumpNeck",
     "grC": "frontRana",
     "grC2": "fishermanBuster",
-    "fin": "dragonSuplex",
+    "fin": "stunner",
     "fin2": "jumpingDDT",
     "bkA": "schoolboy",
     "bkB": "backSuplex",
@@ -2648,16 +2893,16 @@
     "cnA": "cornerChops",
     "cnC": "cornerSuplex",
     "cnRun": "cornerDropkick",
-    "topGr": "topRana",
+    "topGr": "superplex",
     "gHeadA": "stomp",
     "gHeadB": "liftUp",
     "gHeadC": "triangle",
     "gLegA": "legStomp",
     "gLegB": "liftUp",
     "gLegC": "heelHook",
-    "topDown": "moonsault",
+    "topDown": "frogSplash",
     "topStand": "diveCrossbody",
-    "outDive": "outMoonsault",
+    "outDive": "topeCon",
     "taunt": "tRaise"
    },
    "logic": {
@@ -2672,9 +2917,26 @@
     "taunt": 40,
     "tag": 50
    },
+   "moveNames": {
+    "frogSplash": "Final Hour",
+    "stunner": "Rush Hour",
+    "superplex": "Spanish Fly",
+    "topeCon": "Somersault Plancha"
+   },
+   "finMoves": [
+    "frogSplash"
+   ],
+   "finishers": [
+    "Final Hour",
+    "Rush Hour"
+   ],
+   "signatures": [
+    "Spanish Fly",
+    "Somersault Plancha"
+   ],
    "heightCm": 168,
    "weightKg": 73,
-   "bio": "From Washington, D.C.. Finisher: Blue Thunder Bomb; Dragon's Call / The Final Hour - Split-legged Frog Splash; Rush Hour - Standing Moonsault Side Slam."
+   "bio": "From Washington, D.C.. Finishers: Final Hour, Rush Hour. Signature moves: Spanish Fly, Somersault Plancha."
   },
   {
    "id": "gcw-main-man-oro",
@@ -2762,7 +3024,7 @@
     "grC": "brainbuster",
     "grC2": "germanHold",
     "fin": "kneelDriver",
-    "fin2": "superkick",
+    "fin2": "highKick",
     "bkA": "backRake",
     "bkB": "backSuplex",
     "bkC": "germanHold",
@@ -2797,6 +3059,12 @@
     "taunt": 25,
     "tag": 35
    },
+   "moveNames": {
+    "highKick": "Spinning Heel Kick"
+   },
+   "finishers": [
+    "Spinning Heel Kick"
+   ],
    "heightCm": 180,
    "weightKg": 90,
    "bio": "From Ghana, West Africa. Finisher: Spinning Heel Kick."
@@ -2883,9 +3151,9 @@
     "grA2": "armDrag",
     "grB": "northernLights",
     "grB2": "snapSuplex",
-    "grC": "exploder",
+    "grC": "jumpingDDT",
     "grC2": "germanHold",
-    "fin": "tigerBomb",
+    "fin": "jumpingDDT",
     "fin2": "germanHold",
     "bkA": "schoolboy",
     "bkB": "backSuplex",
@@ -2902,9 +3170,9 @@
     "gHeadB": "rollUp",
     "gHeadC": "stf",
     "gLegA": "legStomp",
-    "gLegB": "liftUp",
-    "gLegC": "figureFour",
-    "topDown": "diveElbow",
+    "gLegB": "texasCloverleaf",
+    "gLegC": "bostonCrab",
+    "topDown": "diveHeadbutt",
     "topStand": "diveCrossbody",
     "outDive": "plancha",
     "taunt": "tPoint"
@@ -2921,9 +3189,30 @@
     "taunt": 20,
     "tag": 45
    },
+   "moveNames": {
+    "bostonCrab": "Itoh Punish",
+    "texasCloverleaf": "Itoh Deluxe",
+    "diveHeadbutt": "Flying Big Head",
+    "jumpingDDT": "Jumping DDT"
+   },
+   "finMoves": [
+    "bostonCrab",
+    "texasCloverleaf"
+   ],
+   "finishers": [
+    "Itoh Punish",
+    "Itoh Deluxe"
+   ],
+   "signatures": [
+    "Ito Special",
+    "Itoh Royale",
+    "Flying Big Head",
+    "Ito Deluxe",
+    "Jumping DDT"
+   ],
    "heightCm": 160,
    "weightKg": 48,
-   "bio": "From Fukuoka, Japan. Finisher: Itoh Punish - Boston Crab; Itoh Deluxe - Arm Trap Cloverleaf; Ito Special - Texas Cloverleaf; Itoh Royale - Figure-four Jackknife Pin."
+   "bio": "From Fukuoka, Japan. Finishers: Itoh Punish, Itoh Deluxe. Signature moves: Ito Special, Itoh Royale, Flying Big Head, Ito Deluxe, Jumping DDT."
   },
   {
    "id": "gcw-mance-warner",
@@ -3002,22 +3291,22 @@
     "strA2": "headbuttS",
     "strB": "toeKick",
     "strB2": "forearm",
-    "strC": "kneeStrike",
+    "strC": "runLariat",
     "strC2": "bigBoot",
     "grA": "chopChain",
     "grA2": "gutKnees",
     "grB": "ddt",
     "grB2": "bodySlam",
-    "grC": "stunner",
-    "grC2": "piledriver",
-    "fin": "stunner",
+    "grC": "jumpingDDT",
+    "grC2": "spinebuster",
+    "fin": "jumpingDDT",
     "fin2": "piledriver",
     "bkA": "backRake",
     "bkB": "atomicDrop",
     "bkC": "reverseDDT",
     "runA": "runElbow",
-    "runB": "runKnee",
-    "runC": "runLariat",
+    "runB": "runLariat",
+    "runC": "runKnee",
     "ctrRun": "flapjack",
     "cnA": "cornerPunches",
     "cnC": "cornerSuplex",
@@ -3046,9 +3335,29 @@
     "taunt": 50,
     "tag": 30
    },
+   "moveNames": {
+    "runKnee": "Knee Pad Up, Knee Pad Down",
+    "crossface": "Southern Crossface",
+    "runLariat": "Lariat",
+    "jumpingDDT": "DDT",
+    "spinebuster": "Spinebuster"
+   },
+   "finMoves": [
+    "runKnee",
+    "crossface"
+   ],
+   "finishers": [
+    "Knee Pad Up, Knee Pad Down",
+    "Southern Crossface"
+   ],
+   "signatures": [
+    "Lariat",
+    "DDT",
+    "Spinebuster"
+   ],
    "heightCm": 185,
    "weightKg": 98,
-   "bio": "From Bucksnort, Tennessee. Finisher: Knee Pad Up, Knee Pad Down - Running Knee Strike; Southern Crossface - Omoplata Crossface; Lariat. Team/faction: Deathmatch Royalty."
+   "bio": "From Bucksnort, Tennessee. Finishers: Knee Pad Up, Knee Pad Down, Southern Crossface. Signature moves: Lariat, DDT, Spinebuster. Team/faction: Deathmatch Royalty."
   },
   {
    "id": "gcw-marcus-mathers",
@@ -3057,7 +3366,7 @@
    "promo": "gcw",
    "gender": "m",
    "align": "face",
-   "style": "High-Flyer",
+   "style": "Technician",
    "music": "Graveyard Shift",
    "look": {
     "build": "athletic",
@@ -3111,71 +3420,85 @@
     "auto": "colours sampled from the official roster photo"
    },
    "stats": {
-    "power": 54,
-    "tech": 63,
-    "speed": 75,
+    "power": 60,
+    "tech": 79,
+    "speed": 61,
     "strike": 63,
-    "sub": 55,
-    "aerial": 77,
+    "sub": 73,
+    "aerial": 53,
     "tough": 67,
     "stamina": 71,
     "recovery": 62,
     "charisma": 62
    },
    "moves": {
-    "strA": "chop",
-    "strA2": "palm",
-    "strB": "dropkickS",
-    "strB2": "spinKick",
-    "strC": "enzuigiri",
-    "strC2": "superkick",
-    "grA": "armDrag",
-    "grA2": "snapmare",
-    "grB": "snapSuplex",
-    "grB2": "jumpNeck",
-    "grC": "frontRana",
-    "grC2": "fishermanBuster",
+    "strA": "jab",
+    "strA2": "uppercut",
+    "strB": "frontKick",
+    "strB2": "elbowStrike",
+    "strC": "highKick",
+    "strC2": "dropkickS",
+    "grA": "headlock",
+    "grA2": "armDrag",
+    "grB": "northernLights",
+    "grB2": "snapSuplex",
+    "grC": "exploder",
+    "grC2": "germanHold",
     "fin": "stunner",
-    "fin2": "jumpingDDT",
+    "fin2": "germanHold",
     "bkA": "schoolboy",
     "bkB": "backSuplex",
-    "bkC": "dragonSuplex",
-    "runA": "runDropkick",
-    "runB": "runCrossbody",
-    "runC": "runCutter",
-    "ctrRun": "catchArmDrag",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "shoulderTackle",
+    "runC": "runNeck",
+    "ctrRun": "dropToehold",
     "cnA": "cornerChops",
     "cnC": "cornerSuplex",
-    "cnRun": "cornerDropkick",
-    "topGr": "topRana",
-    "gHeadA": "stomp",
-    "gHeadB": "liftUp",
-    "gHeadC": "triangle",
+    "cnRun": "cornerLariat",
+    "topGr": "superplex",
+    "gHeadA": "kneeDropG",
+    "gHeadB": "rollUp",
+    "gHeadC": "stf",
     "gLegA": "legStomp",
     "gLegB": "liftUp",
-    "gLegC": "heelHook",
+    "gLegC": "figureFour",
     "topDown": "fourFifty",
     "topStand": "diveCrossbody",
-    "outDive": "outMoonsault",
-    "taunt": "tRaise"
+    "outDive": "plancha",
+    "taunt": "tPoint"
    },
    "logic": {
-    "aggression": 60,
-    "strikes": 45,
-    "highfly": 85,
-    "submission": 30,
+    "aggression": 45,
+    "strikes": 30,
+    "highfly": 15,
+    "submission": 80,
     "weapons": 70,
     "outside": 65,
-    "pinEager": 55,
-    "finisher": 65,
-    "taunt": 40,
-    "tag": 50
+    "pinEager": 50,
+    "finisher": 60,
+    "taunt": 20,
+    "tag": 45
    },
+   "moveNames": {
+    "stunner": "999",
+    "fourFifty": "450° Splash"
+   },
+   "finMoves": [
+    "fourFifty"
+   ],
+   "finishers": [
+    "999",
+    "450° Splash"
+   ],
+   "signatures": [
+    "Wasted Youth/450 Splash"
+   ],
    "unknown": [
     "height",
     "weight"
    ],
-   "bio": "From Philadelphia, Pennsylvania. Finisher: 999 - Diamond Dust; 450° Splash.",
+   "bio": "From Philadelphia, Pennsylvania. Finishers: 999, 450° Splash. Signature moves: Wasted Youth/450 Splash.",
    "sourceNote": "SDH profile has no height/weight"
   },
   {
@@ -3185,7 +3508,7 @@
    "promo": "gcw",
    "gender": "f",
    "align": "face",
-   "style": "All-Rounder",
+   "style": "Striker",
    "music": "Street Brawl",
    "look": {
     "build": "slim",
@@ -3239,51 +3562,51 @@
    },
    "stats": {
     "power": 63,
-    "tech": 66,
-    "speed": 68,
-    "strike": 65,
+    "tech": 60,
+    "speed": 72,
+    "strike": 77,
     "sub": 56,
-    "aerial": 53,
+    "aerial": 49,
     "tough": 60,
     "stamina": 64,
     "recovery": 64,
     "charisma": 68
    },
    "moves": {
-    "strA": "jab",
-    "strA2": "uppercut",
-    "strB": "frontKick",
+    "strA": "forearm",
+    "strA2": "chop",
+    "strB": "midKick",
     "strB2": "elbowStrike",
-    "strC": "highKick",
-    "strC2": "dropkickS",
+    "strC": "rollingElbow",
+    "strC2": "highKick",
     "grA": "headlock",
-    "grA2": "armDrag",
-    "grB": "northernLights",
-    "grB2": "snapSuplex",
-    "grC": "exploder",
+    "grA2": "gutKnees",
+    "grB": "suplex",
+    "grB2": "backbreaker",
+    "grC": "tigerBomb",
     "grC2": "germanHold",
     "fin": "brainbuster",
-    "fin2": "germanHold",
-    "bkA": "schoolboy",
+    "fin2": "superkick",
+    "bkA": "backRake",
     "bkB": "backSuplex",
     "bkC": "germanHold",
     "runA": "runElbow",
-    "runB": "shoulderTackle",
-    "runC": "runNeck",
-    "ctrRun": "dropToehold",
+    "runB": "runKnee",
+    "runC": "runLariat",
+    "ctrRun": "catchSlam",
     "cnA": "cornerChops",
     "cnC": "cornerSuplex",
-    "cnRun": "cornerLariat",
+    "cnRun": "cornerKnee",
     "topGr": "superplex",
-    "gHeadA": "kneeDropG",
-    "gHeadB": "rollUp",
-    "gHeadC": "stf",
+    "gHeadA": "soccerKick",
+    "gHeadB": "liftUp",
+    "gHeadC": "crossface",
     "gLegA": "legStomp",
     "gLegB": "liftUp",
-    "gLegC": "figureFour",
-    "topDown": "diveElbow",
-    "topStand": "diveCrossbody",
-    "outDive": "plancha",
+    "gLegC": "texasCloverleaf",
+    "topDown": "diveHeadbutt",
+    "topStand": "missileDK",
+    "outDive": "tope",
     "taunt": "tPoint"
    },
    "logic": {
@@ -3298,9 +3621,28 @@
     "taunt": 25,
     "tag": 35
    },
+   "moveNames": {
+    "brainbuster": "Snow Plow",
+    "diveHeadbutt": "Diving Headbutt",
+    "germanHold": "Dragon Suplex",
+    "texasCloverleaf": "Texas Cloverleaf",
+    "tigerBomb": "Tiger Driver"
+   },
+   "finMoves": [
+    "diveHeadbutt"
+   ],
+   "finishers": [
+    "Snow Plow",
+    "Diving Headbutt"
+   ],
+   "signatures": [
+    "Dragon Suplex",
+    "Texas Cloverleaf",
+    "Tiger Driver"
+   ],
    "heightCm": 160,
    "weightKg": 62,
-   "bio": "From Moscow, Russia. Finisher: Snow Plow / Russian Death Device - Scoop Brainbuster; Diving Headbutt."
+   "bio": "From Moscow, Russia. Finishers: Snow Plow, Diving Headbutt. Signature moves: Dragon Suplex, Texas Cloverleaf, Tiger Driver."
   },
   {
    "id": "gcw-megan-bayne",
@@ -3309,7 +3651,7 @@
    "promo": "gcw",
    "gender": "f",
    "align": "heel",
-   "style": "All-Rounder",
+   "style": "Powerhouse",
    "music": "Technician",
    "look": {
     "build": "athletic",
@@ -3362,69 +3704,85 @@
     "auto": "colours sampled from the official roster photo"
    },
    "stats": {
-    "power": 70,
-    "tech": 71,
+    "power": 82,
+    "tech": 65,
     "speed": 55,
-    "strike": 70,
+    "strike": 66,
     "sub": 54,
-    "aerial": 47,
-    "tough": 68,
+    "aerial": 33,
+    "tough": 74,
     "stamina": 68,
     "recovery": 68,
     "charisma": 62
    },
    "moves": {
-    "strA": "forearm",
-    "strA2": "chop",
-    "strB": "midKick",
-    "strB2": "elbowStrike",
-    "strC": "rollingElbow",
-    "strC2": "highKick",
-    "grA": "headlock",
+    "strA": "punch",
+    "strA2": "forearm",
+    "strB": "kneeStrike",
+    "strB2": "headbuttS",
+    "strC": "bigBoot",
+    "strC2": "discus",
+    "grA": "bearhug",
     "grA2": "gutKnees",
-    "grB": "suplex",
-    "grB2": "backbreaker",
-    "grC": "brainbuster",
-    "grC2": "germanHold",
-    "fin": "powerbomb",
-    "fin2": "superkick",
+    "grB": "bodySlam",
+    "grB2": "piledriver",
+    "grC": "pressSlam",
+    "grC2": "sideSlam",
+    "fin": "facebuster",
+    "fin2": "powerbomb",
     "bkA": "backRake",
-    "bkB": "backSuplex",
-    "bkC": "germanHold",
-    "runA": "runElbow",
-    "runB": "runKnee",
-    "runC": "runLariat",
-    "ctrRun": "catchSlam",
-    "cnA": "cornerChops",
-    "cnC": "cornerSuplex",
-    "cnRun": "cornerKnee",
-    "topGr": "superplex",
-    "gHeadA": "soccerKick",
+    "bkB": "atomicDrop",
+    "bkC": "olympicSlam",
+    "runA": "shoulderTackle",
+    "runB": "runBoot",
+    "runC": "runPowerslam",
+    "ctrRun": "catchSpine",
+    "cnA": "cornerShoulders",
+    "cnC": "cornerBomb",
+    "cnRun": "cornerSplash",
+    "topGr": "avalancheBomb",
+    "gHeadA": "stomps",
     "gHeadB": "liftUp",
-    "gHeadC": "crossface",
-    "gLegA": "legStomp",
+    "gHeadC": "camelClutch",
+    "gLegA": "stomp",
     "gLegB": "liftUp",
-    "gLegC": "kneebar",
-    "topDown": "diveHeadbutt",
-    "topStand": "missileDK",
-    "outDive": "tope",
-    "taunt": "tPoint"
+    "gLegC": "bostonCrab",
+    "topDown": "diveSplash",
+    "topStand": "axeHandle",
+    "outDive": "plancha",
+    "taunt": "tFlex"
    },
    "logic": {
-    "aggression": 70,
-    "strikes": 65,
-    "highfly": 15,
-    "submission": 35,
+    "aggression": 75,
+    "strikes": 45,
+    "highfly": 5,
+    "submission": 25,
     "weapons": 70,
     "outside": 65,
-    "pinEager": 55,
+    "pinEager": 60,
     "finisher": 70,
-    "taunt": 25,
-    "tag": 35
+    "taunt": 45,
+    "tag": 30
    },
+   "moveNames": {
+    "facebuster": "Fate's Descent",
+    "powerbomb": "MegaBomb",
+    "pressSlam": "Press Slam",
+    "sideSlam": "Swinging Side Slam",
+    "piledriver": "Piledriver"
+   },
+   "finishers": [
+    "Fate's Descent",
+    "MegaBomb"
+   ],
+   "signatures": [
+    "Press Slam",
+    "Swinging Side Slam",
+    "Piledriver"
+   ],
    "heightCm": 180,
    "weightKg": 85,
-   "bio": "From East Haven, Connecticut. Finisher: Fate's Descent - Fireman's Carry Facebuster; MegaBomb - Powerbomb.",
+   "bio": "From East Haven, Connecticut. Finishers: Fate's Descent, MegaBomb. Signature moves: Press Slam, Swinging Side Slam, Piledriver.",
    "sourceNote": "GCW Dec 20, 2026 billed Janelasus (Joey Janela & Megan Bayne) as a team (fightful.com); SDH lists Janelasus as ended Jan 31, 2025"
   },
   {
@@ -3435,7 +3793,7 @@
    "gender": "m",
    "align": "face",
    "style": "Hardcore",
-   "music": "Highflyer",
+   "music": "Gage Riot",
    "look": {
     "build": "athletic",
     "skin": "#a77468",
@@ -3510,10 +3868,10 @@
     "grA2": "gutKnees",
     "grB": "ddt",
     "grB2": "bodySlam",
-    "grC": "stunner",
-    "grC2": "piledriver",
-    "fin": "brainbuster",
-    "fin2": "piledriver",
+    "grC": "piledriver",
+    "grC2": "powerbomb",
+    "fin": "chokeslam",
+    "fin2": "brainbuster",
     "bkA": "backRake",
     "bkB": "atomicDrop",
     "bkC": "reverseDDT",
@@ -3531,10 +3889,10 @@
     "gLegA": "stomps",
     "gLegB": "liftUp",
     "gLegC": "halfCrab",
-    "topDown": "diveElbow",
+    "topDown": "frogSplash",
     "topStand": "axeHandle",
     "outDive": "plancha",
-    "taunt": "tCrowd"
+    "taunt": "tPoint"
    },
    "logic": {
     "aggression": 85,
@@ -3548,9 +3906,30 @@
     "taunt": 50,
     "tag": 30
    },
+   "moveNames": {
+    "chokeslam": "Chokebreaker",
+    "brainbuster": "Hardcore Drop",
+    "piledriver": "Piledriver",
+    "frogSplash": "Frog Splash",
+    "powerbomb": "Powerbomb"
+   },
+   "finishers": [
+    "Chokebreaker",
+    "Hardcore Drop"
+   ],
+   "signatures": [
+    "Piledriver",
+    "Frog Splash",
+    "Powerbomb"
+   ],
+   "entrance": {
+    "style": "slow",
+    "pose": "taunt3",
+    "pyro": "smoke"
+   },
    "heightCm": 178,
    "weightKg": 91,
-   "bio": "From National Park, New Jersey. Finisher: Chokebreaker - Chokeslam Backbreaker; Hardcore Drop - Scoop Brainbuster."
+   "bio": "From National Park, New Jersey. Finishers: Chokebreaker, Hardcore Drop. Signature moves: Piledriver, Frog Splash, Powerbomb."
   },
   {
    "id": "gcw-priscilla-kelly",
@@ -3634,7 +4013,7 @@
     "grA2": "armDrag",
     "grB": "northernLights",
     "grB2": "snapSuplex",
-    "grC": "exploder",
+    "grC": "russianLegsweep",
     "grC2": "germanHold",
     "fin": "facebuster",
     "fin2": "germanHold",
@@ -3650,7 +4029,7 @@
     "cnRun": "cornerLariat",
     "topGr": "superplex",
     "gHeadA": "kneeDropG",
-    "gHeadB": "rollUp",
+    "gHeadB": "rearChoke",
     "gHeadC": "rearChoke",
     "gLegA": "legStomp",
     "gLegB": "liftUp",
@@ -3672,9 +4051,25 @@
     "taunt": 20,
     "tag": 45
    },
+   "moveNames": {
+    "rearChoke": "Roma Clutch",
+    "facebuster": "Mark of the Beast",
+    "russianLegsweep": "Trapped in Sin"
+   },
+   "finMoves": [
+    "rearChoke"
+   ],
+   "finishers": [
+    "Roma Clutch",
+    "Mark of the Beast"
+   ],
+   "signatures": [
+    "Trapped in Sin",
+    "Tilt-A-Whirl Dragon Sleeper"
+   ],
    "heightCm": 165,
    "weightKg": 52,
-   "bio": "From Moon Creek, Georgia. Finisher: Roma Clutch - Tilt-a-whirl Dragon Sleeper; Mark of the Beast - Double-arm Lifting Facebuster; Trapped in Sin - Russian Legsweep to Ground Octopus Hold."
+   "bio": "From Moon Creek, Georgia. Finishers: Roma Clutch, Mark of the Beast. Signature moves: Trapped in Sin, Tilt-A-Whirl Dragon Sleeper."
   },
   {
    "id": "gcw-raj-dhesi",
@@ -3683,7 +4078,7 @@
    "promo": "gcw",
    "gender": "m",
    "align": "face",
-   "style": "Technician",
+   "style": "All-Rounder",
    "music": "Street Brawl",
    "look": {
     "build": "athletic",
@@ -3738,68 +4133,81 @@
    },
    "stats": {
     "power": 71,
-    "tech": 79,
+    "tech": 69,
     "speed": 58,
-    "strike": 60,
-    "sub": 79,
-    "aerial": 49,
+    "strike": 64,
+    "sub": 61,
+    "aerial": 53,
     "tough": 68,
     "stamina": 69,
     "recovery": 61,
     "charisma": 62
    },
    "moves": {
-    "strA": "jab",
-    "strA2": "uppercut",
-    "strB": "frontKick",
-    "strB2": "elbowStrike",
-    "strC": "highKick",
-    "strC2": "dropkickS",
-    "grA": "headlock",
-    "grA2": "armDrag",
-    "grB": "northernLights",
-    "grB2": "snapSuplex",
-    "grC": "exploder",
-    "grC2": "germanHold",
-    "fin": "tigerBomb",
-    "fin2": "germanHold",
+    "strA": "chop",
+    "strA2": "palm",
+    "strB": "dropkickS",
+    "strB2": "spinKick",
+    "strC": "enzuigiri",
+    "strC2": "superkick",
+    "grA": "armDrag",
+    "grA2": "snapmare",
+    "grB": "snapSuplex",
+    "grB2": "jumpNeck",
+    "grC": "sideSlam",
+    "grC2": "piledriver",
+    "fin": "sideSlam",
+    "fin2": "jumpingDDT",
     "bkA": "schoolboy",
     "bkB": "backSuplex",
-    "bkC": "germanHold",
-    "runA": "runElbow",
-    "runB": "shoulderTackle",
-    "runC": "runNeck",
-    "ctrRun": "dropToehold",
+    "bkC": "dragonSuplex",
+    "runA": "runDropkick",
+    "runB": "runCrossbody",
+    "runC": "runRana",
+    "ctrRun": "catchArmDrag",
     "cnA": "cornerChops",
     "cnC": "cornerSuplex",
-    "cnRun": "cornerLariat",
-    "topGr": "superplex",
-    "gHeadA": "kneeDropG",
-    "gHeadB": "rollUp",
-    "gHeadC": "rearChoke",
+    "cnRun": "cornerDropkick",
+    "topGr": "topRana",
+    "gHeadA": "stomp",
+    "gHeadB": "liftUp",
+    "gHeadC": "camelClutch",
     "gLegA": "legStomp",
     "gLegB": "liftUp",
-    "gLegC": "figureFour",
-    "topDown": "diveElbow",
+    "gLegC": "heelHook",
+    "topDown": "fourFifty",
     "topStand": "diveCrossbody",
-    "outDive": "plancha",
-    "taunt": "tPoint"
+    "outDive": "outMoonsault",
+    "taunt": "tRaise"
    },
    "logic": {
-    "aggression": 45,
-    "strikes": 30,
+    "aggression": 70,
+    "strikes": 65,
     "highfly": 15,
-    "submission": 80,
+    "submission": 35,
     "weapons": 70,
     "outside": 65,
-    "pinEager": 50,
-    "finisher": 60,
-    "taunt": 20,
-    "tag": 45
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
    },
+   "moveNames": {
+    "sideSlam": "Khallas",
+    "camelClutch": "Camel Clutch",
+    "piledriver": "Karachi Valley Driver"
+   },
+   "finishers": [
+    "Khallas"
+   ],
+   "signatures": [
+    "Camel Clutch",
+    "Full Nelson Slam",
+    "Karachi Valley Driver"
+   ],
    "heightCm": 196,
    "weightKg": 108,
-   "bio": "From Punjab, India. Finisher: Khallas - Cobra Clutch Slam."
+   "bio": "From Punjab, India. Finisher: Khallas. Signature moves: Camel Clutch, Full Nelson Slam, Karachi Valley Driver."
   },
   {
    "id": "gcw-rey-horus",
@@ -3888,8 +4296,8 @@
     "grB": "snapSuplex",
     "grB2": "jumpNeck",
     "grC": "frontRana",
-    "grC2": "fishermanBuster",
-    "fin": "dragonSuplex",
+    "grC2": "jumpingDDT",
+    "fin": "frontRana",
     "fin2": "jumpingDDT",
     "bkA": "schoolboy",
     "bkB": "backSuplex",
@@ -3925,9 +4333,25 @@
     "taunt": 40,
     "tag": 50
    },
+   "moveNames": {
+    "fourFifty": "450° Splash",
+    "frontRana": "Super Huracarrana",
+    "jumpingDDT": "Satellite DDT"
+   },
+   "finMoves": [
+    "fourFifty"
+   ],
+   "finishers": [
+    "Super Victory Roll",
+    "450° Splash"
+   ],
+   "signatures": [
+    "Super Huracarrana",
+    "Satellite DDT"
+   ],
    "heightCm": 170,
    "weightKg": 75,
-   "bio": "From Tijuana, Mexico. Finisher: 450° Splash; Super Victory Roll."
+   "bio": "From Tijuana, Mexico. Finishers: Super Victory Roll, 450° Splash. Signature moves: Super Huracarrana, Satellite DDT."
   },
   {
    "id": "gcw-ricky-morton",
@@ -3936,7 +4360,7 @@
    "promo": "gcw",
    "gender": "m",
    "align": "face",
-   "style": "Striker",
+   "style": "Technician",
    "music": "Thunder Road",
    "look": {
     "build": "muscle",
@@ -3991,10 +4415,10 @@
    },
    "stats": {
     "power": 68,
-    "tech": 59,
-    "speed": 69,
-    "strike": 76,
-    "sub": 60,
+    "tech": 75,
+    "speed": 65,
+    "strike": 60,
+    "sub": 78,
     "aerial": 53,
     "tough": 64,
     "stamina": 72,
@@ -4002,57 +4426,77 @@
     "charisma": 63
    },
    "moves": {
-    "strA": "forearm",
-    "strA2": "chop",
-    "strB": "midKick",
+    "strA": "jab",
+    "strA2": "uppercut",
+    "strB": "frontKick",
     "strB2": "elbowStrike",
-    "strC": "kneeStrike",
-    "strC2": "highKick",
+    "strC": "dropkickS",
+    "strC2": "dropkickS",
     "grA": "headlock",
-    "grA2": "gutKnees",
-    "grB": "suplex",
-    "grB2": "backbreaker",
-    "grC": "brainbuster",
+    "grA2": "armDrag",
+    "grB": "northernLights",
+    "grB2": "snapSuplex",
+    "grC": "exploder",
     "grC2": "germanHold",
-    "fin": "kneelDriver",
-    "fin2": "superkick",
-    "bkA": "backRake",
+    "fin": "schoolboy",
+    "fin2": "germanHold",
+    "bkA": "schoolboy",
     "bkB": "backSuplex",
-    "bkC": "germanHold",
+    "bkC": "schoolboy",
     "runA": "runElbow",
-    "runB": "runKnee",
-    "runC": "runLariat",
-    "ctrRun": "catchSlam",
+    "runB": "shoulderTackle",
+    "runC": "runNeck",
+    "ctrRun": "dropToehold",
     "cnA": "cornerChops",
     "cnC": "cornerSuplex",
-    "cnRun": "cornerKnee",
+    "cnRun": "cornerLariat",
     "topGr": "superplex",
-    "gHeadA": "soccerKick",
-    "gHeadB": "liftUp",
-    "gHeadC": "crossface",
+    "gHeadA": "kneeDropG",
+    "gHeadB": "rollUp",
+    "gHeadC": "stf",
     "gLegA": "legStomp",
     "gLegB": "liftUp",
-    "gLegC": "kneebar",
-    "topDown": "diveHeadbutt",
-    "topStand": "missileDK",
-    "outDive": "tope",
+    "gLegC": "figureFour",
+    "topDown": "diveElbow",
+    "topStand": "diveCrossbody",
+    "outDive": "plancha",
     "taunt": "tPoint"
    },
    "logic": {
-    "aggression": 70,
-    "strikes": 65,
+    "aggression": 45,
+    "strikes": 30,
     "highfly": 15,
-    "submission": 35,
+    "submission": 80,
     "weapons": 70,
     "outside": 65,
-    "pinEager": 55,
-    "finisher": 70,
-    "taunt": 25,
-    "tag": 35
+    "pinEager": 50,
+    "finisher": 60,
+    "taunt": 20,
+    "tag": 45
    },
+   "moveNames": {
+    "kneeDropG": "Calf Branding",
+    "diveCrossbody": "Diving Crossbody",
+    "dropkickS": "Double Dropkick",
+    "schoolboy": "Roll-Up"
+   },
+   "finMoves": [
+    "kneeDropG",
+    "diveCrossbody"
+   ],
+   "finishers": [
+    "Calf Branding",
+    "Diving Crossbody"
+   ],
+   "signatures": [
+    "Double Dropkick",
+    "Dropkick",
+    "Flying High Cross Body",
+    "Roll-Up"
+   ],
    "heightCm": 180,
    "weightKg": 103,
-   "bio": "From Nashville, Tennessee. Finisher: Calf Branding - Diving Knee Drop Bulldog; Diving Crossbody; Double Dropkick (with Robert Gibson)."
+   "bio": "From Nashville, Tennessee. Finishers: Calf Branding, Diving Crossbody. Signature moves: Double Dropkick, Dropkick, Flying High Cross Body, Roll-Up."
   },
   {
    "id": "gcw-soleil",
@@ -4139,7 +4583,7 @@
     "grB2": "jumpNeck",
     "grC": "frontRana",
     "grC2": "fishermanBuster",
-    "fin": "stunner",
+    "fin": "dragonSuplex",
     "fin2": "jumpingDDT",
     "bkA": "schoolboy",
     "bkB": "backSuplex",
@@ -4175,9 +4619,18 @@
     "taunt": 25,
     "tag": 35
    },
+   "moveNames": {
+    "runCutter": "Acrobatic Cutter"
+   },
+   "finMoves": [
+    "runCutter"
+   ],
+   "finishers": [
+    "Acrobatic Cutter"
+   ],
    "heightCm": 170,
    "weightKg": 82,
-   "bio": "From St. Louis, Missouri. Finisher: Acrobatic Cutter - Handspring Cutter.",
+   "bio": "From St. Louis, Missouri. Finisher: Acrobatic Cutter.",
    "sourceNote": "Also uses ring name Sidney Akeem (SDH; Wikipedia's GCW roster lists him as Sidney Akeem)"
   },
   {
@@ -4187,7 +4640,7 @@
    "promo": "gcw",
    "gender": "f",
    "align": "heel",
-   "style": "Hardcore",
+   "style": "Powerhouse",
    "music": "Technician",
    "look": {
     "build": "athletic",
@@ -4240,66 +4693,72 @@
     "auto": "colours sampled from the official roster photo"
    },
    "stats": {
-    "power": 73,
+    "power": 85,
     "tech": 65,
     "speed": 60,
-    "strike": 65,
+    "strike": 59,
     "sub": 62,
-    "aerial": 46,
-    "tough": 88,
+    "aerial": 36,
+    "tough": 78,
     "stamina": 68,
     "recovery": 63,
     "charisma": 65
    },
    "moves": {
     "strA": "punch",
-    "strA2": "headbuttS",
-    "strB": "toeKick",
-    "strB2": "forearm",
-    "strC": "runLariat",
-    "strC2": "bigBoot",
-    "grA": "chopChain",
+    "strA2": "forearm",
+    "strB": "kneeStrike",
+    "strB2": "headbuttS",
+    "strC": "bigBoot",
+    "strC2": "discus",
+    "grA": "bearhug",
     "grA2": "gutKnees",
-    "grB": "ddt",
-    "grB2": "bodySlam",
-    "grC": "stunner",
-    "grC2": "piledriver",
+    "grB": "bodySlam",
+    "grB2": "powerslam",
+    "grC": "chokeslam",
+    "grC2": "spinebuster",
     "fin": "facebuster",
-    "fin2": "piledriver",
+    "fin2": "chokeslam",
     "bkA": "backRake",
     "bkB": "atomicDrop",
-    "bkC": "reverseDDT",
-    "runA": "runElbow",
+    "bkC": "olympicSlam",
+    "runA": "shoulderTackle",
     "runB": "runBoot",
-    "runC": "runLariat",
-    "ctrRun": "flapjack",
-    "cnA": "cornerPunches",
-    "cnC": "cornerSuplex",
-    "cnRun": "cornerSpear",
-    "topGr": "superplex",
-    "gHeadA": "groundPunch",
+    "runC": "runPowerslam",
+    "ctrRun": "catchSpine",
+    "cnA": "cornerShoulders",
+    "cnC": "cornerBomb",
+    "cnRun": "cornerSplash",
+    "topGr": "avalancheBomb",
+    "gHeadA": "stomps",
     "gHeadB": "liftUp",
-    "gHeadC": "rearChoke",
-    "gLegA": "stomps",
+    "gHeadC": "camelClutch",
+    "gLegA": "stomp",
     "gLegB": "liftUp",
-    "gLegC": "halfCrab",
-    "topDown": "diveElbow",
+    "gLegC": "bostonCrab",
+    "topDown": "diveSplash",
     "topStand": "axeHandle",
     "outDive": "plancha",
-    "taunt": "tCrowd"
+    "taunt": "tFlex"
    },
    "logic": {
-    "aggression": 85,
-    "strikes": 75,
-    "highfly": 10,
-    "submission": 15,
+    "aggression": 75,
+    "strikes": 45,
+    "highfly": 5,
+    "submission": 25,
     "weapons": 70,
     "outside": 65,
-    "pinEager": 50,
-    "finisher": 65,
-    "taunt": 50,
+    "pinEager": 60,
+    "finisher": 70,
+    "taunt": 45,
     "tag": 30
    },
+   "moveNames": {
+    "facebuster": "Fireman's Carry into Facebuster"
+   },
+   "finishers": [
+    "Fireman's Carry into Facebuster"
+   ],
    "heightCm": 180,
    "weightKg": 85,
    "bio": "From Sydney, Australia. Finisher: Fireman's Carry into Facebuster. Team/faction: Deathmatch Royalty."
@@ -4311,7 +4770,7 @@
    "promo": "gcw",
    "gender": "m",
    "align": "face",
-   "style": "Striker",
+   "style": "All-Rounder",
    "music": "Monster Truck",
    "look": {
     "build": "athletic",
@@ -4366,51 +4825,51 @@
    },
    "stats": {
     "power": 50,
-    "tech": 60,
-    "speed": 80,
-    "strike": 78,
+    "tech": 66,
+    "speed": 76,
+    "strike": 66,
     "sub": 57,
-    "aerial": 63,
+    "aerial": 67,
     "tough": 61,
     "stamina": 69,
     "recovery": 62,
     "charisma": 64
    },
    "moves": {
-    "strA": "forearm",
-    "strA2": "chop",
-    "strB": "midKick",
+    "strA": "jab",
+    "strA2": "uppercut",
+    "strB": "frontKick",
     "strB2": "elbowStrike",
-    "strC": "kneeStrike",
-    "strC2": "highKick",
+    "strC": "highKick",
+    "strC2": "dropkickS",
     "grA": "headlock",
-    "grA2": "gutKnees",
-    "grB": "suplex",
-    "grB2": "backbreaker",
-    "grC": "brainbuster",
+    "grA2": "armDrag",
+    "grB": "northernLights",
+    "grB2": "snapSuplex",
+    "grC": "exploder",
     "grC2": "germanHold",
-    "fin": "kneelDriver",
-    "fin2": "superkick",
-    "bkA": "backRake",
+    "fin": "tigerBomb",
+    "fin2": "germanHold",
+    "bkA": "schoolboy",
     "bkB": "backSuplex",
     "bkC": "germanHold",
     "runA": "runElbow",
-    "runB": "runKnee",
-    "runC": "runLariat",
-    "ctrRun": "catchSlam",
+    "runB": "shoulderTackle",
+    "runC": "runKnee",
+    "ctrRun": "dropToehold",
     "cnA": "cornerChops",
     "cnC": "cornerSuplex",
-    "cnRun": "cornerKnee",
+    "cnRun": "cornerLariat",
     "topGr": "superplex",
-    "gHeadA": "soccerKick",
-    "gHeadB": "liftUp",
-    "gHeadC": "crossface",
+    "gHeadA": "kneeDropG",
+    "gHeadB": "rollUp",
+    "gHeadC": "stf",
     "gLegA": "legStomp",
     "gLegB": "liftUp",
-    "gLegC": "kneebar",
-    "topDown": "diveHeadbutt",
-    "topStand": "missileDK",
-    "outDive": "tope",
+    "gLegC": "figureFour",
+    "topDown": "diveElbow",
+    "topStand": "diveCrossbody",
+    "outDive": "plancha",
     "taunt": "tPoint"
    },
    "logic": {
@@ -4425,6 +4884,15 @@
     "taunt": 25,
     "tag": 35
    },
+   "moveNames": {
+    "runKnee": "Knee Trembler"
+   },
+   "finMoves": [
+    "runKnee"
+   ],
+   "finishers": [
+    "Knee Trembler"
+   ],
    "heightCm": 170,
    "weightKg": 75,
    "bio": "From Shamokin, Pennsylvania. Finisher: Knee Trembler."
@@ -4511,9 +4979,9 @@
     "grA": "headlock",
     "grA2": "armDrag",
     "grB": "northernLights",
-    "grB2": "snapSuplex",
-    "grC": "exploder",
-    "grC2": "germanHold",
+    "grB2": "backbreaker",
+    "grC": "deathValley",
+    "grC2": "piledriver",
     "fin": "piledriver",
     "fin2": "germanHold",
     "bkA": "schoolboy",
@@ -4532,9 +5000,9 @@
     "gHeadC": "crossface",
     "gLegA": "legStomp",
     "gLegB": "liftUp",
-    "gLegC": "figureFour",
-    "topDown": "diveElbow",
-    "topStand": "diveCrossbody",
+    "gLegC": "texasCloverleaf",
+    "topDown": "frogSplash",
+    "topStand": "missileDK",
     "outDive": "plancha",
     "taunt": "tPoint"
    },
@@ -4550,9 +5018,33 @@
     "taunt": 20,
     "tag": 45
    },
+   "moveNames": {
+    "crossface": "Crossface",
+    "piledriver": "Piledriver",
+    "deathValley": "Death Valley Driver",
+    "frogSplash": "Frog Splash",
+    "missileDK": "Missile Dropkick",
+    "texasCloverleaf": "Texas Cloverleaf",
+    "backbreaker": "Torture Rack"
+   },
+   "finMoves": [
+    "crossface"
+   ],
+   "finishers": [
+    "Crossface",
+    "Piledriver"
+   ],
+   "signatures": [
+    "Death Valley Driver",
+    "Frog Splash",
+    "Kneeling Michinoku Driver",
+    "Missile Dropkick",
+    "Texas Cloverleaf",
+    "Torture Rack"
+   ],
    "heightCm": 188,
    "weightKg": 84,
-   "bio": "From Brooklyn, New York. Finisher: Crossface; Piledriver; Death Valley Driver."
+   "bio": "From Brooklyn, New York. Finishers: Crossface, Piledriver. Signature moves: Death Valley Driver, Frog Splash, Kneeling Michinoku Driver, Missile Dropkick, Texas Cloverleaf."
   },
   {
    "id": "gcw-atticus-cogar",
@@ -4562,7 +5054,7 @@
    "gender": "m",
    "align": "heel",
    "style": "Hardcore",
-   "music": "Technician",
+   "music": "Cogar Overdrive",
    "look": {
     "build": "normal",
     "skin": "#e0ac84",
@@ -4632,12 +5124,12 @@
     "strB": "toeKick",
     "strB2": "forearm",
     "strC": "runLariat",
-    "strC2": "bigBoot",
+    "strC2": "superkick",
     "grA": "chopChain",
     "grA2": "gutKnees",
     "grB": "ddt",
     "grB2": "bodySlam",
-    "grC": "stunner",
+    "grC": "frontRana",
     "grC2": "piledriver",
     "fin": "piledriver",
     "fin2": "piledriver",
@@ -4658,10 +5150,10 @@
     "gLegA": "stomps",
     "gLegB": "liftUp",
     "gLegC": "halfCrab",
-    "topDown": "diveElbow",
+    "topDown": "moonsault",
     "topStand": "axeHandle",
     "outDive": "plancha",
-    "taunt": "tCrowd"
+    "taunt": "tPoint"
    },
    "logic": {
     "aggression": 85,
@@ -4675,9 +5167,29 @@
     "taunt": 50,
     "tag": 30
    },
+   "moveNames": {
+    "piledriver": "Headlock Driver",
+    "superkick": "Superkick",
+    "moonsault": "Standing Moonsault",
+    "frontRana": "Huracanrana"
+   },
+   "finishers": [
+    "Headlock Driver",
+    "Brain Hemorrhage"
+   ],
+   "signatures": [
+    "Superkick",
+    "Standing Moonsault",
+    "Huracanrana"
+   ],
+   "entrance": {
+    "style": "slow",
+    "pose": "taunt3",
+    "pyro": "smoke"
+   },
    "heightCm": 178,
    "weightKg": 73,
-   "bio": "From Cleveland, Ohio. Finisher: Brain Hemorrhage (snapmare driver).",
+   "bio": "From Cleveland, Ohio. Finishers: Headlock Driver, Brain Hemorrhage. Signature moves: Superkick, Standing Moonsault, Huracanrana.",
    "sourceNote": "GCW World Champion; not on the SDH roster page. Billed height/weight: cagematch.net + Wikipedia (5 ft 10 in / 161 lb)."
   },
   {
@@ -4688,7 +5200,7 @@
    "gender": "m",
    "align": "heel",
    "style": "Powerhouse",
-   "music": "Graveyard Shift",
+   "music": "Stackhouse Overdrive",
    "look": {
     "build": "super",
     "skin": "#e0ac84",
@@ -4763,16 +5275,16 @@
     "grA2": "gutKnees",
     "grB": "bodySlam",
     "grB2": "powerslam",
-    "grC": "chokeslam",
+    "grC": "bearhug",
     "grC2": "spinebuster",
-    "fin": "highBomb",
+    "fin": "powerslam",
     "fin2": "chokeslam",
     "bkA": "backRake",
     "bkB": "atomicDrop",
     "bkC": "olympicSlam",
     "runA": "shoulderTackle",
     "runB": "runBoot",
-    "runC": "runPowerslam",
+    "runC": "runLariat",
     "ctrRun": "catchSpine",
     "cnA": "cornerShoulders",
     "cnC": "cornerBomb",
@@ -4784,7 +5296,7 @@
     "gLegA": "stomp",
     "gLegB": "liftUp",
     "gLegC": "bostonCrab",
-    "topDown": "diveSplash",
+    "topDown": "swanton",
     "topStand": "axeHandle",
     "outDive": "plancha",
     "taunt": "tFlex"
@@ -4801,9 +5313,28 @@
     "taunt": 45,
     "tag": 30
    },
+   "moveNames": {
+    "powerslam": "Black Hole Slam",
+    "bearhug": "Bear Hug",
+    "swanton": "Running Senton",
+    "runLariat": "Lariat"
+   },
+   "finishers": [
+    "Black Hole Slam"
+   ],
+   "signatures": [
+    "Bear Hug",
+    "Running Senton",
+    "Lariat"
+   ],
+   "entrance": {
+    "style": "slow",
+    "pose": "taunt2",
+    "pyro": "smoke"
+   },
    "heightCm": 190,
    "weightKg": 154,
-   "bio": "From Tulsa, Oklahoma. Style: powerhouse.",
+   "bio": "From Tulsa, Oklahoma. Finisher: Black Hole Slam. Signature moves: Bear Hug, Running Senton, Lariat. Style: powerhouse.",
    "sourceNote": "GCW Tag Team Champion (with KJ Orso); not on the SDH roster page. Billed 6 ft 3 in / 340 lb: cagematch.net + Wikipedia."
   },
   {
@@ -4814,7 +5345,7 @@
    "gender": "f",
    "align": "face",
    "style": "Hardcore",
-   "music": "Big Man Walk",
+   "music": "Vipress Ascent",
    "look": {
     "build": "slim",
     "skin": "#c99068",
@@ -4882,15 +5413,15 @@
     "strA2": "headbuttS",
     "strB": "toeKick",
     "strB2": "forearm",
-    "strC": "runLariat",
-    "strC2": "bigBoot",
+    "strC": "dropkickS",
+    "strC2": "dropkickS",
     "grA": "chopChain",
     "grA2": "gutKnees",
     "grB": "ddt",
     "grB2": "bodySlam",
-    "grC": "stunner",
+    "grC": "deathValley",
     "grC2": "piledriver",
-    "fin": "brainbuster",
+    "fin": "piledriver",
     "fin2": "piledriver",
     "bkA": "backRake",
     "bkB": "atomicDrop",
@@ -4909,10 +5440,10 @@
     "gLegA": "stomps",
     "gLegB": "liftUp",
     "gLegC": "halfCrab",
-    "topDown": "moonsault",
+    "topDown": "diveElbow",
     "topStand": "axeHandle",
     "outDive": "plancha",
-    "taunt": "tCrowd"
+    "taunt": "tPoint"
    },
    "logic": {
     "aggression": 85,
@@ -4926,11 +5457,30 @@
     "taunt": 50,
     "tag": 30
    },
+   "moveNames": {
+    "piledriver": "Piledriver",
+    "deathValley": "Death Valley Driver",
+    "dropkickS": "Shotgun Dropkick"
+   },
+   "finishers": [
+    "Piledriver",
+    "Michinoku Driver"
+   ],
+   "signatures": [
+    "Death Valley Driver",
+    "Shotgun Dropkick",
+    "Basement Dropkick"
+   ],
+   "entrance": {
+    "style": "slow",
+    "pose": "taunt3",
+    "pyro": "smoke"
+   },
    "heightCm": 157,
    "unknown": [
     "weight"
    ],
-   "bio": "",
+   "bio": "Finishers: Piledriver, Michinoku Driver. Signature moves: Death Valley Driver, Shotgun Dropkick, Basement Dropkick.",
    "sourceNote": "GCW Ultraviolent Champion; not on the SDH roster page. Height 5 ft 2 in (TrillerTV); no published weight — left blank."
   },
   {
@@ -4940,7 +5490,7 @@
    "promo": "gcw",
    "gender": "m",
    "align": "face",
-   "style": "Striker",
+   "style": "Brawler",
    "music": "Neon Rush",
    "look": {
     "build": "athletic",
@@ -4994,71 +5544,80 @@
     "auto": "no roster photo — promotion palette"
    },
    "stats": {
-    "power": 61,
+    "power": 65,
     "tech": 60,
-    "speed": 67,
-    "strike": 78,
+    "speed": 63,
+    "strike": 72,
     "sub": 56,
     "aerial": 46,
-    "tough": 68,
+    "tough": 78,
     "stamina": 70,
     "recovery": 61,
     "charisma": 68
    },
    "moves": {
-    "strA": "forearm",
-    "strA2": "chop",
-    "strB": "midKick",
-    "strB2": "elbowStrike",
-    "strC": "rollingElbow",
-    "strC2": "highKick",
-    "grA": "headlock",
+    "strA": "punch",
+    "strA2": "headbuttS",
+    "strB": "toeKick",
+    "strB2": "forearm",
+    "strC": "runLariat",
+    "strC2": "bigBoot",
+    "grA": "chopChain",
     "grA2": "gutKnees",
-    "grB": "suplex",
-    "grB2": "backbreaker",
-    "grC": "brainbuster",
-    "grC2": "germanHold",
-    "fin": "kneelDriver",
-    "fin2": "superkick",
+    "grB": "ddt",
+    "grB2": "bodySlam",
+    "grC": "stunner",
+    "grC2": "piledriver",
+    "fin": "stunner",
+    "fin2": "piledriver",
     "bkA": "backRake",
-    "bkB": "backSuplex",
-    "bkC": "germanHold",
+    "bkB": "atomicDrop",
+    "bkC": "reverseDDT",
     "runA": "runElbow",
-    "runB": "runKnee",
+    "runB": "runBoot",
     "runC": "runLariat",
-    "ctrRun": "catchSlam",
-    "cnA": "cornerChops",
+    "ctrRun": "flapjack",
+    "cnA": "cornerPunches",
     "cnC": "cornerSuplex",
-    "cnRun": "cornerKnee",
+    "cnRun": "cornerSpear",
     "topGr": "superplex",
-    "gHeadA": "soccerKick",
+    "gHeadA": "groundPunch",
     "gHeadB": "liftUp",
-    "gHeadC": "crossface",
-    "gLegA": "legStomp",
+    "gHeadC": "rearChoke",
+    "gLegA": "stomps",
     "gLegB": "liftUp",
-    "gLegC": "kneebar",
-    "topDown": "diveHeadbutt",
-    "topStand": "missileDK",
-    "outDive": "tope",
-    "taunt": "tPoint"
+    "gLegC": "halfCrab",
+    "topDown": "diveElbow",
+    "topStand": "axeHandle",
+    "outDive": "plancha",
+    "taunt": "tCrowd"
    },
    "logic": {
-    "aggression": 70,
-    "strikes": 65,
-    "highfly": 15,
-    "submission": 35,
+    "aggression": 85,
+    "strikes": 75,
+    "highfly": 10,
+    "submission": 15,
     "weapons": 70,
     "outside": 65,
-    "pinEager": 55,
-    "finisher": 70,
-    "taunt": 25,
-    "tag": 35
+    "pinEager": 50,
+    "finisher": 65,
+    "taunt": 50,
+    "tag": 30
    },
+   "moveNames": {
+    "runLariat": "clothesline"
+   },
+   "finMoves": [
+    "runLariat"
+   ],
+   "finishers": [
+    "clothesline"
+   ],
    "unknown": [
     "height",
     "weight"
    ],
-   "bio": "Team/faction: Cowboy Way.",
+   "bio": "Finisher: clothesline. Team/faction: Cowboy Way.",
    "sourceNote": "On Wikipedia's GCW roster list; worked GCW cards Nov–Dec 2026 (see SOURCES.md); not on the roster page. No billed height/weight used."
   },
   {
@@ -5272,9 +5831,9 @@
     "grA2": "gutKnees",
     "grB": "ddt",
     "grB2": "bodySlam",
-    "grC": "stunner",
+    "grC": "powerbomb",
     "grC2": "piledriver",
-    "fin": "powerbomb",
+    "fin": "piledriver",
     "fin2": "piledriver",
     "bkA": "backRake",
     "bkB": "atomicDrop",
@@ -5310,11 +5869,23 @@
     "taunt": 50,
     "tag": 30
    },
+   "moveNames": {
+    "piledriver": "The Impairment",
+    "runLariat": "Lariat",
+    "powerbomb": "Powerbomb"
+   },
+   "finishers": [
+    "The Impairment"
+   ],
+   "signatures": [
+    "Lariat",
+    "Powerbomb"
+   ],
    "unknown": [
     "height",
     "weight"
    ],
-   "bio": "Team/faction: VNDL48.",
+   "bio": "Finisher: The Impairment. Signature moves: Lariat, Powerbomb. Team/faction: VNDL48.",
    "sourceNote": "On Wikipedia's GCW roster list; worked GCW cards Nov–Dec 2026 (see SOURCES.md); not on the roster page. No billed height/weight used."
   },
   {
@@ -5395,14 +5966,14 @@
     "strB": "toeKick",
     "strB2": "forearm",
     "strC": "runLariat",
-    "strC2": "bigBoot",
+    "strC2": "dropkickS",
     "grA": "chopChain",
     "grA2": "gutKnees",
     "grB": "ddt",
     "grB2": "bodySlam",
-    "grC": "stunner",
+    "grC": "jumpingDDT",
     "grC2": "piledriver",
-    "fin": "stunner",
+    "fin": "jumpNeck",
     "fin2": "piledriver",
     "bkA": "backRake",
     "bkB": "atomicDrop",
@@ -5438,11 +6009,23 @@
     "taunt": 50,
     "tag": 30
    },
+   "moveNames": {
+    "jumpNeck": "Fireman's Knee Neckbreaker",
+    "jumpingDDT": "Hook Line Sinker",
+    "dropkickS": "Running Dropkick"
+   },
+   "finishers": [
+    "Fireman's Knee Neckbreaker"
+   ],
+   "signatures": [
+    "Hook Line Sinker",
+    "Running Dropkick"
+   ],
    "unknown": [
     "height",
     "weight"
    ],
-   "bio": "Team/faction: VNDL48.",
+   "bio": "Finisher: Fireman's Knee Neckbreaker. Signature moves: Hook Line Sinker, Running Dropkick. Team/faction: VNDL48.",
    "sourceNote": "On Wikipedia's GCW roster list; worked GCW cards Nov–Dec 2026 (see SOURCES.md); not on the roster page. No billed height/weight used."
   },
   {
@@ -5452,8 +6035,8 @@
    "promo": "gcw",
    "gender": "m",
    "align": "face",
-   "style": "All-Rounder",
-   "music": "Street Brawl",
+   "style": "Brawler",
+   "music": "Effy Night Drive",
    "look": {
     "build": "athletic",
     "skin": "#7a4a2c",
@@ -5506,71 +6089,88 @@
     "auto": "no roster photo — promotion palette"
    },
    "stats": {
-    "power": 60,
-    "tech": 71,
+    "power": 64,
+    "tech": 65,
     "speed": 66,
-    "strike": 68,
+    "strike": 74,
     "sub": 56,
-    "aerial": 50,
-    "tough": 62,
+    "aerial": 46,
+    "tough": 72,
     "stamina": 65,
     "recovery": 68,
     "charisma": 64
    },
    "moves": {
-    "strA": "jab",
-    "strA2": "uppercut",
-    "strB": "frontKick",
-    "strB2": "elbowStrike",
-    "strC": "highKick",
-    "strC2": "dropkickS",
-    "grA": "headlock",
-    "grA2": "armDrag",
-    "grB": "northernLights",
-    "grB2": "snapSuplex",
-    "grC": "exploder",
-    "grC2": "germanHold",
-    "fin": "tigerBomb",
-    "fin2": "germanHold",
-    "bkA": "schoolboy",
-    "bkB": "backSuplex",
-    "bkC": "germanHold",
+    "strA": "punch",
+    "strA2": "headbuttS",
+    "strB": "toeKick",
+    "strB2": "forearm",
+    "strC": "runLariat",
+    "strC2": "bigBoot",
+    "grA": "chopChain",
+    "grA2": "gutKnees",
+    "grB": "ddt",
+    "grB2": "bodySlam",
+    "grC": "stunner",
+    "grC2": "piledriver",
+    "fin": "piledriver",
+    "fin2": "jumpingDDT",
+    "bkA": "backRake",
+    "bkB": "atomicDrop",
+    "bkC": "reverseDDT",
     "runA": "runElbow",
-    "runB": "shoulderTackle",
-    "runC": "runNeck",
-    "ctrRun": "dropToehold",
-    "cnA": "cornerChops",
+    "runB": "runBoot",
+    "runC": "runLariat",
+    "ctrRun": "flapjack",
+    "cnA": "cornerPunches",
     "cnC": "cornerSuplex",
-    "cnRun": "cornerLariat",
+    "cnRun": "cornerSpear",
     "topGr": "superplex",
-    "gHeadA": "kneeDropG",
-    "gHeadB": "rollUp",
-    "gHeadC": "stf",
-    "gLegA": "legStomp",
+    "gHeadA": "groundPunch",
+    "gHeadB": "liftUp",
+    "gHeadC": "rearChoke",
+    "gLegA": "stomps",
     "gLegB": "liftUp",
-    "gLegC": "figureFour",
+    "gLegC": "halfCrab",
     "topDown": "diveElbow",
-    "topStand": "diveCrossbody",
+    "topStand": "axeHandle",
     "outDive": "plancha",
-    "taunt": "tPoint"
+    "taunt": "tCrowd"
    },
    "logic": {
-    "aggression": 70,
-    "strikes": 65,
-    "highfly": 15,
-    "submission": 35,
+    "aggression": 85,
+    "strikes": 75,
+    "highfly": 10,
+    "submission": 15,
     "weapons": 70,
     "outside": 65,
-    "pinEager": 55,
-    "finisher": 70,
-    "taunt": 25,
-    "tag": 35
+    "pinEager": 50,
+    "finisher": 65,
+    "taunt": 50,
+    "tag": 30
+   },
+   "moveNames": {
+    "piledriver": "Fire Thunder Piledriver",
+    "jumpingDDT": "Leglock DDT",
+    "rearChoke": "Dragon Sleeper"
+   },
+   "finishers": [
+    "Fire Thunder Piledriver",
+    "Leglock DDT"
+   ],
+   "signatures": [
+    "Dragon Sleeper"
+   ],
+   "entrance": {
+    "style": "strut",
+    "pose": "cupEar",
+    "pyro": "sparks"
    },
    "unknown": [
     "height",
     "weight"
    ],
-   "bio": "Team/faction: Second Gear Crew.",
+   "bio": "Finishers: Fire Thunder Piledriver, Leglock DDT. Signature moves: Dragon Sleeper. Team/faction: Second Gear Crew.",
    "sourceNote": "On Wikipedia's GCW roster list; worked GCW cards Nov–Dec 2026 (see SOURCES.md); not on the roster page. No billed height/weight used."
   },
   {
@@ -5658,7 +6258,7 @@
     "grB2": "bodySlam",
     "grC": "stunner",
     "grC2": "piledriver",
-    "fin": "stunner",
+    "fin": "piledriver",
     "fin2": "piledriver",
     "bkA": "backRake",
     "bkB": "atomicDrop",
@@ -5694,11 +6294,17 @@
     "taunt": 50,
     "tag": 30
    },
+   "moveNames": {
+    "piledriver": "Justice Driver"
+   },
+   "finishers": [
+    "Justice Driver"
+   ],
    "unknown": [
     "height",
     "weight"
    ],
-   "bio": "Team/faction: Second Gear Crew.",
+   "bio": "Finisher: Justice Driver. Team/faction: Second Gear Crew.",
    "sourceNote": "worked GCW cards Nov–Dec 2026 (see SOURCES.md); not on the roster page. No billed height/weight used."
   },
   {
@@ -5708,7 +6314,7 @@
    "promo": "gcw",
    "gender": "m",
    "align": "face",
-   "style": "Striker",
+   "style": "Technician",
    "music": "Neon Rush",
    "look": {
     "build": "athletic",
@@ -5763,10 +6369,10 @@
    },
    "stats": {
     "power": 61,
-    "tech": 64,
-    "speed": 66,
-    "strike": 79,
-    "sub": 59,
+    "tech": 80,
+    "speed": 62,
+    "strike": 63,
+    "sub": 77,
     "aerial": 53,
     "tough": 68,
     "stamina": 72,
@@ -5774,59 +6380,80 @@
     "charisma": 67
    },
    "moves": {
-    "strA": "forearm",
-    "strA2": "chop",
-    "strB": "midKick",
+    "strA": "jab",
+    "strA2": "uppercut",
+    "strB": "frontKick",
     "strB2": "elbowStrike",
-    "strC": "rollingElbow",
-    "strC2": "discus",
+    "strC": "highKick",
+    "strC2": "superkick",
     "grA": "headlock",
-    "grA2": "gutKnees",
-    "grB": "suplex",
-    "grB2": "backbreaker",
-    "grC": "brainbuster",
-    "grC2": "germanHold",
-    "fin": "stunner",
-    "fin2": "superkick",
-    "bkA": "backRake",
+    "grA2": "armDrag",
+    "grB": "northernLights",
+    "grB2": "suplex",
+    "grC": "backbreaker",
+    "grC2": "stunner",
+    "fin": "backbreaker",
+    "fin2": "germanHold",
+    "bkA": "schoolboy",
     "bkB": "backSuplex",
     "bkC": "germanHold",
     "runA": "runElbow",
-    "runB": "runKnee",
-    "runC": "runLariat",
-    "ctrRun": "catchSlam",
+    "runB": "runLariat",
+    "runC": "bulldog",
+    "ctrRun": "dropToehold",
     "cnA": "cornerChops",
     "cnC": "cornerSuplex",
-    "cnRun": "cornerKnee",
+    "cnRun": "cornerLariat",
     "topGr": "superplex",
-    "gHeadA": "soccerKick",
-    "gHeadB": "liftUp",
-    "gHeadC": "crossface",
+    "gHeadA": "kneeDropG",
+    "gHeadB": "rollUp",
+    "gHeadC": "stf",
     "gLegA": "legStomp",
     "gLegB": "liftUp",
-    "gLegC": "kneebar",
-    "topDown": "diveHeadbutt",
-    "topStand": "missileDK",
-    "outDive": "tope",
+    "gLegC": "figureFour",
+    "topDown": "diveElbow",
+    "topStand": "diveCrossbody",
+    "outDive": "plancha",
     "taunt": "tPoint"
    },
    "logic": {
-    "aggression": 70,
-    "strikes": 65,
+    "aggression": 45,
+    "strikes": 30,
     "highfly": 15,
-    "submission": 35,
+    "submission": 80,
     "weapons": 70,
     "outside": 65,
-    "pinEager": 55,
-    "finisher": 70,
-    "taunt": 25,
-    "tag": 35
+    "pinEager": 50,
+    "finisher": 60,
+    "taunt": 20,
+    "tag": 45
    },
+   "moveNames": {
+    "bulldog": "bulldog",
+    "backbreaker": "backbreaker",
+    "runLariat": "discus clothesline",
+    "stunner": "running stunner",
+    "suplex": "Bombe Celeste",
+    "superkick": "Lariato"
+   },
+   "finMoves": [
+    "bulldog"
+   ],
+   "finishers": [
+    "bulldog"
+   ],
+   "signatures": [
+    "backbreaker",
+    "discus clothesline",
+    "running stunner",
+    "Bombe Celeste",
+    "Lariato"
+   ],
    "unknown": [
     "height",
     "weight"
    ],
-   "bio": "",
+   "bio": "Finisher: bulldog. Signature moves: backbreaker, discus clothesline, running stunner, Bombe Celeste, Lariato.",
    "sourceNote": "On Wikipedia's GCW roster list; worked GCW cards Nov–Dec 2026 (see SOURCES.md); not on the roster page. No billed height/weight used."
   },
   {
@@ -6035,21 +6662,21 @@
     "strB": "dropkickS",
     "strB2": "spinKick",
     "strC": "enzuigiri",
-    "strC2": "superkick",
+    "strC2": "highKick",
     "grA": "armDrag",
     "grA2": "snapmare",
     "grB": "snapSuplex",
     "grB2": "jumpNeck",
     "grC": "frontRana",
     "grC2": "fishermanBuster",
-    "fin": "dragonSuplex",
-    "fin2": "jumpingDDT",
+    "fin": "frontRana",
+    "fin2": "highKick",
     "bkA": "schoolboy",
     "bkB": "backSuplex",
     "bkC": "dragonSuplex",
     "runA": "runDropkick",
     "runB": "runCrossbody",
-    "runC": "runRana",
+    "runC": "handspringElbow",
     "ctrRun": "catchArmDrag",
     "cnA": "cornerChops",
     "cnC": "cornerSuplex",
@@ -6078,11 +6705,23 @@
     "taunt": 40,
     "tag": 50
    },
+   "moveNames": {
+    "highKick": "spin kick",
+    "frontRana": "huracanrana",
+    "handspringElbow": "handspring back elbow"
+   },
+   "finishers": [
+    "spin kick"
+   ],
+   "signatures": [
+    "huracanrana",
+    "handspring back elbow"
+   ],
    "unknown": [
     "height",
     "weight"
    ],
-   "bio": "",
+   "bio": "Finisher: spin kick. Signature moves: huracanrana, handspring back elbow.",
    "sourceNote": "worked GCW cards Nov–Dec 2026 (see SOURCES.md); not on the roster page. No billed height/weight used."
   },
   {
@@ -6189,7 +6828,7 @@
     "gLegA": "stomps",
     "gLegB": "liftUp",
     "gLegC": "halfCrab",
-    "topDown": "diveElbow",
+    "topDown": "swanton",
     "topStand": "axeHandle",
     "outDive": "plancha",
     "taunt": "tCrowd"
@@ -6206,11 +6845,20 @@
     "taunt": 50,
     "tag": 30
    },
+   "moveNames": {
+    "swanton": "Trust Fall"
+   },
+   "finMoves": [
+    "swanton"
+   ],
+   "finishers": [
+    "Trust Fall"
+   ],
    "unknown": [
     "height",
     "weight"
    ],
-   "bio": "Team/faction: Do Not Resuscitate.",
+   "bio": "Finisher: Trust Fall. Team/faction: Do Not Resuscitate.",
    "sourceNote": "On Wikipedia's GCW roster list; worked GCW cards Nov–Dec 2026 (see SOURCES.md); not on the roster page. No billed height/weight used."
   },
   {
@@ -6311,13 +6959,13 @@
     "cnC": "cornerSuplex",
     "cnRun": "cornerSpear",
     "topGr": "superplex",
-    "gHeadA": "groundPunch",
+    "gHeadA": "curbStomp",
     "gHeadB": "liftUp",
     "gHeadC": "rearChoke",
     "gLegA": "stomps",
     "gLegB": "liftUp",
     "gLegC": "halfCrab",
-    "topDown": "diveElbow",
+    "topDown": "diveStomp",
     "topStand": "axeHandle",
     "outDive": "plancha",
     "taunt": "tCrowd"
@@ -6334,11 +6982,28 @@
     "taunt": 50,
     "tag": 30
    },
+   "moveNames": {
+    "diveStomp": "top-rope double stomp",
+    "runLariat": "clothesline",
+    "curbStomp": "Curb Stomp"
+   },
+   "finMoves": [
+    "diveStomp"
+   ],
+   "finishers": [
+    "top-rope double stomp"
+   ],
+   "signatures": [
+    "clothesline",
+    "Curb Stomp",
+    "Frog Splash",
+    "Running Cannonball"
+   ],
    "unknown": [
     "height",
     "weight"
    ],
-   "bio": "Team/faction: Do Not Resuscitate.",
+   "bio": "Finisher: top-rope double stomp. Signature moves: clothesline, Curb Stomp, Frog Splash, Running Cannonball. Team/faction: Do Not Resuscitate.",
    "sourceNote": "On Wikipedia's GCW roster list; worked GCW cards Nov–Dec 2026 (see SOURCES.md); not on the roster page. No billed height/weight used."
   },
   {
@@ -6348,7 +7013,7 @@
    "promo": "gcw",
    "gender": "m",
    "align": "face",
-   "style": "Hardcore",
+   "style": "All-Rounder",
    "music": "Graveyard Shift",
    "look": {
     "build": "athletic",
@@ -6403,70 +7068,84 @@
    },
    "stats": {
     "power": 67,
-    "tech": 65,
+    "tech": 71,
     "speed": 62,
-    "strike": 72,
+    "strike": 70,
     "sub": 58,
-    "aerial": 54,
-    "tough": 77,
+    "aerial": 58,
+    "tough": 61,
     "stamina": 70,
     "recovery": 68,
     "charisma": 68
    },
    "moves": {
-    "strA": "punch",
-    "strA2": "headbuttS",
-    "strB": "toeKick",
-    "strB2": "forearm",
-    "strC": "runLariat",
-    "strC2": "bigBoot",
-    "grA": "chopChain",
+    "strA": "forearm",
+    "strA2": "chop",
+    "strB": "midKick",
+    "strB2": "elbowStrike",
+    "strC": "rollingElbow",
+    "strC2": "dropkickS",
+    "grA": "headlock",
     "grA2": "gutKnees",
-    "grB": "ddt",
-    "grB2": "bodySlam",
-    "grC": "stunner",
-    "grC2": "piledriver",
-    "fin": "stunner",
-    "fin2": "piledriver",
+    "grB": "suplex",
+    "grB2": "backbreaker",
+    "grC": "sitoutBomb",
+    "grC2": "germanHold",
+    "fin": "piledriver",
+    "fin2": "superkick",
     "bkA": "backRake",
-    "bkB": "atomicDrop",
-    "bkC": "reverseDDT",
+    "bkB": "backSuplex",
+    "bkC": "schoolboy",
     "runA": "runElbow",
-    "runB": "runBoot",
+    "runB": "runKnee",
     "runC": "runLariat",
-    "ctrRun": "flapjack",
-    "cnA": "cornerPunches",
+    "ctrRun": "catchSlam",
+    "cnA": "cornerChops",
     "cnC": "cornerSuplex",
-    "cnRun": "cornerSpear",
+    "cnRun": "cornerKnee",
     "topGr": "superplex",
-    "gHeadA": "groundPunch",
+    "gHeadA": "soccerKick",
     "gHeadB": "liftUp",
-    "gHeadC": "rearChoke",
-    "gLegA": "stomps",
+    "gHeadC": "crossface",
+    "gLegA": "legStomp",
     "gLegB": "liftUp",
-    "gLegC": "halfCrab",
-    "topDown": "diveElbow",
-    "topStand": "axeHandle",
-    "outDive": "plancha",
-    "taunt": "tCrowd"
+    "gLegC": "kneebar",
+    "topDown": "diveHeadbutt",
+    "topStand": "missileDK",
+    "outDive": "tope",
+    "taunt": "tPoint"
    },
    "logic": {
-    "aggression": 85,
-    "strikes": 75,
-    "highfly": 10,
-    "submission": 15,
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
     "weapons": 70,
     "outside": 65,
-    "pinEager": 50,
-    "finisher": 65,
-    "taunt": 50,
-    "tag": 30
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
    },
+   "moveNames": {
+    "piledriver": "Flamingo Driver",
+    "sitoutBomb": "Pop-Up Sit-Out Powerbomb",
+    "schoolboy": "Cradle Flare",
+    "dropkickS": "Tree Of Woe Dropkick"
+   },
+   "finishers": [
+    "Flamingo Driver"
+   ],
+   "signatures": [
+    "Pop-Up Sit-Out Powerbomb",
+    "Cradle Flare",
+    "Tree Of Woe Dropkick"
+   ],
    "unknown": [
     "height",
     "weight"
    ],
-   "bio": "",
+   "bio": "Finisher: Flamingo Driver. Signature moves: Pop-Up Sit-Out Powerbomb, Cradle Flare, Tree Of Woe Dropkick.",
    "sourceNote": "On Wikipedia's GCW roster list; worked GCW cards Nov–Dec 2026 (see SOURCES.md); not on the roster page. No billed height/weight used."
   },
   {
@@ -6604,7 +7283,7 @@
    "promo": "gcw",
    "gender": "m",
    "align": "face",
-   "style": "Striker",
+   "style": "High-Flyer",
    "music": "Neon Rush",
    "look": {
     "build": "athletic",
@@ -6658,71 +7337,86 @@
     "auto": "no roster photo — promotion palette"
    },
    "stats": {
-    "power": 64,
+    "power": 58,
     "tech": 58,
-    "speed": 68,
-    "strike": 79,
+    "speed": 78,
+    "strike": 63,
     "sub": 55,
-    "aerial": 54,
+    "aerial": 78,
     "tough": 64,
     "stamina": 70,
     "recovery": 63,
     "charisma": 63
    },
    "moves": {
-    "strA": "forearm",
-    "strA2": "chop",
-    "strB": "midKick",
-    "strB2": "elbowStrike",
-    "strC": "rollingElbow",
-    "strC2": "highKick",
-    "grA": "headlock",
-    "grA2": "gutKnees",
-    "grB": "suplex",
-    "grB2": "backbreaker",
-    "grC": "brainbuster",
-    "grC2": "germanHold",
-    "fin": "kneelDriver",
-    "fin2": "superkick",
-    "bkA": "backRake",
+    "strA": "chop",
+    "strA2": "palm",
+    "strB": "dropkickS",
+    "strB2": "spinKick",
+    "strC": "enzuigiri",
+    "strC2": "dropkickS",
+    "grA": "armDrag",
+    "grA2": "snapmare",
+    "grB": "snapSuplex",
+    "grB2": "jumpNeck",
+    "grC": "frontRana",
+    "grC2": "fishermanBuster",
+    "fin": "dragonSuplex",
+    "fin2": "dropkickS",
+    "bkA": "schoolboy",
     "bkB": "backSuplex",
-    "bkC": "germanHold",
-    "runA": "runElbow",
-    "runB": "runKnee",
-    "runC": "runLariat",
-    "ctrRun": "catchSlam",
+    "bkC": "dragonSuplex",
+    "runA": "runDropkick",
+    "runB": "runCrossbody",
+    "runC": "handspringElbow",
+    "ctrRun": "catchArmDrag",
     "cnA": "cornerChops",
     "cnC": "cornerSuplex",
-    "cnRun": "cornerKnee",
+    "cnRun": "cornerDropkick",
     "topGr": "superplex",
-    "gHeadA": "soccerKick",
+    "gHeadA": "stomp",
     "gHeadB": "liftUp",
-    "gHeadC": "crossface",
+    "gHeadC": "triangle",
     "gLegA": "legStomp",
     "gLegB": "liftUp",
-    "gLegC": "kneebar",
-    "topDown": "diveHeadbutt",
-    "topStand": "missileDK",
-    "outDive": "tope",
-    "taunt": "tPoint"
+    "gLegC": "heelHook",
+    "topDown": "moonsault",
+    "topStand": "diveCrossbody",
+    "outDive": "outMoonsault",
+    "taunt": "tRaise"
    },
    "logic": {
-    "aggression": 70,
-    "strikes": 65,
-    "highfly": 15,
-    "submission": 35,
+    "aggression": 60,
+    "strikes": 45,
+    "highfly": 85,
+    "submission": 30,
     "weapons": 70,
     "outside": 65,
     "pinEager": 55,
-    "finisher": 70,
-    "taunt": 25,
-    "tag": 35
+    "finisher": 65,
+    "taunt": 40,
+    "tag": 50
    },
+   "moveNames": {
+    "dropkickS": "dropkick",
+    "handspringElbow": "handspring back elbow",
+    "moonsault": "Standing Moonsault",
+    "superplex": "Spanish Fly"
+   },
+   "finishers": [
+    "dropkick"
+   ],
+   "signatures": [
+    "handspring back elbow",
+    "Standing Moonsault",
+    "Standing Shooting Star Press",
+    "Spanish Fly"
+   ],
    "unknown": [
     "height",
     "weight"
    ],
-   "bio": "",
+   "bio": "Finisher: dropkick. Signature moves: handspring back elbow, Standing Moonsault, Standing Shooting Star Press, Spanish Fly.",
    "sourceNote": "On Wikipedia's GCW roster list; worked GCW cards Nov–Dec 2026 (see SOURCES.md); not on the roster page. No billed height/weight used."
   },
   {
@@ -6808,9 +7502,9 @@
     "grA2": "gutKnees",
     "grB": "ddt",
     "grB2": "bodySlam",
-    "grC": "stunner",
-    "grC2": "piledriver",
-    "fin": "stunner",
+    "grC": "chokeslam",
+    "grC2": "chokeslam",
+    "fin": "uranage",
     "fin2": "piledriver",
     "bkA": "backRake",
     "bkB": "atomicDrop",
@@ -6846,11 +7540,24 @@
     "taunt": 50,
     "tag": 30
    },
+   "moveNames": {
+    "uranage": "Exploder Suplex",
+    "chokeslam": "Chokebreaker",
+    "rearChoke": "Sleeper Hold"
+   },
+   "finishers": [
+    "Exploder Suplex"
+   ],
+   "signatures": [
+    "Chokebreaker",
+    "Chokeslam",
+    "Sleeper Hold"
+   ],
    "unknown": [
     "height",
     "weight"
    ],
-   "bio": "",
+   "bio": "Finisher: Exploder Suplex. Signature moves: Chokebreaker, Chokeslam, Sleeper Hold.",
    "sourceNote": "On Wikipedia's GCW roster list; worked GCW cards Nov–Dec 2026 (see SOURCES.md); not on the roster page. No billed height/weight used."
   },
   {
@@ -6860,7 +7567,7 @@
    "promo": "gcw",
    "gender": "m",
    "align": "face",
-   "style": "All-Rounder",
+   "style": "Powerhouse",
    "music": "Monster Truck",
    "look": {
     "build": "athletic",
@@ -6914,71 +7621,87 @@
     "auto": "no roster photo — promotion palette"
    },
    "stats": {
-    "power": 64,
-    "tech": 72,
+    "power": 76,
+    "tech": 66,
     "speed": 66,
-    "strike": 63,
+    "strike": 59,
     "sub": 54,
-    "aerial": 50,
-    "tough": 63,
+    "aerial": 36,
+    "tough": 69,
     "stamina": 70,
     "recovery": 66,
     "charisma": 62
    },
    "moves": {
-    "strA": "chop",
-    "strA2": "palm",
-    "strB": "dropkickS",
-    "strB2": "spinKick",
-    "strC": "enzuigiri",
-    "strC2": "superkick",
-    "grA": "armDrag",
-    "grA2": "snapmare",
-    "grB": "snapSuplex",
-    "grB2": "jumpNeck",
-    "grC": "frontRana",
-    "grC2": "fishermanBuster",
-    "fin": "dragonSuplex",
-    "fin2": "jumpingDDT",
-    "bkA": "schoolboy",
-    "bkB": "backSuplex",
-    "bkC": "dragonSuplex",
-    "runA": "runDropkick",
-    "runB": "runCrossbody",
-    "runC": "runRana",
-    "ctrRun": "catchArmDrag",
-    "cnA": "cornerChops",
-    "cnC": "cornerSuplex",
-    "cnRun": "cornerDropkick",
-    "topGr": "topRana",
-    "gHeadA": "stomp",
+    "strA": "punch",
+    "strA2": "forearm",
+    "strB": "kneeStrike",
+    "strB2": "headbuttS",
+    "strC": "bigBoot",
+    "strC2": "discus",
+    "grA": "bearhug",
+    "grA2": "gutKnees",
+    "grB": "bodySlam",
+    "grB2": "suplex",
+    "grC": "suplex",
+    "grC2": "fallaway",
+    "fin": "suplex",
+    "fin2": "chokeslam",
+    "bkA": "backRake",
+    "bkB": "atomicDrop",
+    "bkC": "olympicSlam",
+    "runA": "shoulderTackle",
+    "runB": "runBoot",
+    "runC": "bulldog",
+    "ctrRun": "catchSpine",
+    "cnA": "cornerShoulders",
+    "cnC": "cornerBomb",
+    "cnRun": "cornerSplash",
+    "topGr": "avalancheBomb",
+    "gHeadA": "stomps",
     "gHeadB": "liftUp",
-    "gHeadC": "triangle",
-    "gLegA": "legStomp",
+    "gHeadC": "camelClutch",
+    "gLegA": "stomp",
     "gLegB": "liftUp",
-    "gLegC": "heelHook",
-    "topDown": "fourFifty",
-    "topStand": "diveCrossbody",
-    "outDive": "outMoonsault",
-    "taunt": "tRaise"
+    "gLegC": "bostonCrab",
+    "topDown": "diveSplash",
+    "topStand": "axeHandle",
+    "outDive": "plancha",
+    "taunt": "tFlex"
    },
    "logic": {
-    "aggression": 70,
-    "strikes": 65,
-    "highfly": 15,
-    "submission": 35,
+    "aggression": 75,
+    "strikes": 45,
+    "highfly": 5,
+    "submission": 25,
     "weapons": 70,
     "outside": 65,
-    "pinEager": 55,
+    "pinEager": 60,
     "finisher": 70,
-    "taunt": 25,
-    "tag": 35
+    "taunt": 45,
+    "tag": 30
    },
+   "moveNames": {
+    "bulldog": "bulldog",
+    "suplex": "Bulls On Parade",
+    "fallaway": "Falcon Arrow"
+   },
+   "finMoves": [
+    "bulldog"
+   ],
+   "finishers": [
+    "bulldog"
+   ],
+   "signatures": [
+    "Bulls On Parade",
+    "Falcon Arrow",
+    "Half And Half Suplex"
+   ],
    "unknown": [
     "height",
     "weight"
    ],
-   "bio": "",
+   "bio": "Finisher: bulldog. Signature moves: Bulls On Parade, Falcon Arrow, Half And Half Suplex.",
    "sourceNote": "worked GCW cards Nov–Dec 2026 (see SOURCES.md); not on the roster page. No billed height/weight used."
   }
  ]

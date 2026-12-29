@@ -73,3 +73,64 @@ Each wrestler's sprite (skin tone, hair, facial hair, build, ring gear, mask, ta
 - Zoey Serrano: https://tnawrestling.com/media/fighters/cutouts/c33bfe551fe5f68cfdd398bda35d0ea6-2-1.png
 
 Billed heights for wrestlers whose roster page lists none: their Cagematch profiles (cagematch.net, accessed 2026-12-29).
+
+## Finishers, signature moves & movesets (added 2026-12-29)
+
+Real move names are shown in matches; each is animated by the closest move in the game's own library (new library entries added for Swanton 450, 630 senton, short-arm lariat (Rainmaker), sunset-flip powerbomb (Code Red), package piledriver, electric chair driver (One-Winged Angel), fireman's carry knee (GTS family) and curb stomp).
+Sources (accessed 2026-12-29): the wrestler's Cagematch profile ("Signature moves" + "Wrestling style"), the promotion's roster page text already in `tools/real-packs/tna.roster.json`, and for champions/top names (`tools/real-packs/picks.mjs`) December 2026 match reports (promotion results pages, Cageside Seats, Wrestling Inc., F4W, PWMania, Fightful, Slam Wrestling).
+
+| Wrestler | Finisher(s) in game | Source |
+|---|---|---|
+| AJ Francis | Down Payment / TFL | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=23822) |
+| Alisha Edwards | Scissors Doublearm DDT | [Cagematch](https://www.cagematch.net/?id=2&nr=6157) |
+| Allie | Cherry Popper | [Cagematch](https://www.cagematch.net/?id=2&nr=5376) |
+| Amazing Red | Code Red | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=701) |
+| Ash | Brooke Bomb | [Cagematch](https://www.cagematch.net/?id=2&nr=15363) |
+| Avery Styles | Styles Clash | [Cagematch](https://www.cagematch.net/?id=2&nr=34390) |
+| BDE | Knee Of Glory | [Cagematch](https://www.cagematch.net/?id=2&nr=31398) |
+| Bear Bronson | Chokebomb | [Cagematch](https://www.cagematch.net/?id=2&nr=20207) |
+| Brian Myers | Heat Seeking Elbow | [Cagematch](https://www.cagematch.net/?id=2&nr=2749) |
+| Cedric Alexander | Lumbar Check / Brainbuster | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=11151) |
+| Chris Bey | — | [Cagematch](https://www.cagematch.net/?id=2&nr=19788) |
+| Daria Rae | Modified Gogoplata | [Cagematch](https://www.cagematch.net/?id=2&nr=17658) |
+| Dutch | — | [Cagematch](https://www.cagematch.net/?id=2&nr=9867) |
+| Eddie Edwards | Die Hard Driver / Boston Knee Party | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=2239) |
+| Elayna Black | Blackout | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=21791) |
+| Elijah | Highwayman's Farewell / Encore | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=7461) |
+| Fabian Aichner | Spinning Sitout Powerbomb | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=11594) |
+| Frankie Kazarian | Flux Capacitor / Reverse Tombstone Piledriver | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=892) |
+| Gabby Forza | Gorilla Press | [Cagematch](https://www.cagematch.net/?id=2&nr=27838) |
+| Harley Hudson | Trash Driver | [Cagematch](https://www.cagematch.net/?id=2&nr=24648) |
+| Heather Reckless | Frog Splash | [Cagematch](https://www.cagematch.net/?id=2&nr=22243) |
+| Indi Hartwell | Hurts Donut | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=19514) |
+| Jada Stone | — | [Cagematch](https://www.cagematch.net/?id=2&nr=25970) |
+| Jason Hotch | — | [Cagematch](https://www.cagematch.net/?id=2&nr=23542) |
+| Jeff Hardy | Swanton Bomb / Twist Of Fate | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=891) |
+| Joe Alonzo | — | [Cagematch](https://www.cagematch.net/?id=2&nr=20571) |
+| John Skyler | — | [Cagematch](https://www.cagematch.net/?id=2&nr=12492) |
+| Joseph Sawyer | Top Rope Splash | [Cagematch](https://www.cagematch.net/?id=2&nr=6695) |
+| KC Navarro | Satellite DDT | [Cagematch](https://www.cagematch.net/?id=2&nr=19653) |
+| Kiera Hogan | Tornado DDT | [Cagematch](https://www.cagematch.net/?id=2&nr=17786) |
+| Leon Slater | Swanton 450 | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=26567) |
+| M | Sit-Out Powerbomb | [Cagematch](https://www.cagematch.net/?id=2&nr=27427) |
+| Matt Hardy | Twist Of Fate | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=99) |
+| Mila Moore | — | [Cagematch](https://www.cagematch.net/?id=2&nr=26286) |
+| Moose | Spear / Pop-Up Powerbomb | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=15008) |
+| Mr. Elegance | Pumphandle Powerslam | [Cagematch](https://www.cagematch.net/?id=2&nr=23041) |
+| Mustafa Ali | 450 Splash / Tornado DDT | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=7145) |
+| Nic Nemeth | Danger Zone / Superkick | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=2515) |
+| Rich Swann | Leap From Swann Pond / Handspring Cutter | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=8347) |
+| Ricky Sosa | Final Cut | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=29618) |
+| Rosemary | Red Wedding / Spear | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=7025) |
+| Ryan Nemeth | Hollywood Ending | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=10239) |
+| Samuel Shaw | — | [Cagematch](https://www.cagematch.net/?id=2&nr=9259) |
+| Shayna Baszler | Kirifuda Clutch | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=16366) |
+| Shotzi Blackheart | Diving Senton | [Cagematch](https://www.cagematch.net/?id=2&nr=17920) |
+| Taryn Terrell | — | [Cagematch](https://www.cagematch.net/?id=2&nr=6093) |
+| Tasha Steelz | Blackout / Steelz Kick | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=19355) |
+| The Home Town Man | — | [Cagematch](https://www.cagematch.net/?id=2&nr=4230) |
+| Trey Miguel | Meteora | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=12989) |
+| Vincent | — | [Cagematch](https://www.cagematch.net/?id=2&nr=10409) |
+| Xia | Japanese Rolling Clutch | [Cagematch](https://www.cagematch.net/?id=2&nr=17146) |
+| Zer0 | — | — (no source found: style moveset) |
+| Zoey Serrano | Hell And Back | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=15526) |

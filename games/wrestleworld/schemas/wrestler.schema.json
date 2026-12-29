@@ -490,6 +490,34 @@
   },
   "bio": {
    "type": "string"
+  },
+  "moveNames": {
+   "type": "object",
+   "description": "real move names shown in matches, by move id (real packs)",
+   "additionalProperties": {
+    "type": "string"
+   }
+  },
+  "finMoves": {
+   "type": "array",
+   "description": "move ids outside the FINISHER slots that are this wrestler's real finisher (banner + uses SPECIAL)",
+   "items": {
+    "type": "string"
+   }
+  },
+  "finishers": {
+   "type": "array",
+   "description": "real finisher names (bio)",
+   "items": {
+    "type": "string"
+   }
+  },
+  "signatures": {
+   "type": "array",
+   "description": "real signature move names (bio)",
+   "items": {
+    "type": "string"
+   }
   }
  }
 }

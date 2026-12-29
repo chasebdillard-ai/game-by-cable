@@ -34,7 +34,7 @@ export function WrestlerEditor(startId) {
       slider('Height', 150, 225, () => W.heightCm, v => { W.heightCm = v; L().height = v; ch(); }, 1, 'h', v => `${v} cm (${Math.floor(v / 30.48)}'${Math.round((v / 2.54) % 12)}")`),
       slider('Weight', 50, 210, () => W.weightKg, v => { W.weightKg = v; }, 1, 'wkg', v => `${v} kg (${Math.round(v * 2.2046)} lb)`),
       choice('Alignment', ALIGN, () => W.align, v => W.align = v, 'align'), choice('Fighting style', STYLES, () => W.style, v => W.style = v, 'style'),
-      choice('Theme music', THEMES, () => W.music, v => { W.music = v; }, 'music'), row('', btn('▶ PLAY THEME', () => playTheme(W.music)), btn('■ STOP', () => stopMusic())));
+      choice('Theme music', THEMES.includes(W.music) || !W.music ? THEMES : [W.music, ...THEMES], () => W.music, v => { W.music = v; }, 'music') /* a pack wrestler's own original theme stays selectable */, row('', btn('▶ PLAY THEME', () => playTheme(W.music)), btn('■ STOP', () => stopMusic())));
     if (tab === 'body') P.push(choice('Build', BUILD_NAMES.map(b => [b, cap(b)]), () => L().build, v => { L().build = v; ch(); }, 'build'), color('Skin tone', () => L().skin, v => { L().skin = v; ch(); }, 'skin'),
       row('Skin presets', ...['#f4d3b5', '#e8bc9a', '#d29a72', '#b87a50', '#8a5a3a', '#5a3a22', '#3a2416'].map(c => el('button', { class: 'nav sw', style: { background: c }, onclick: () => { L().skin = c; ch(); refresh(); } }))),
       choice('Head shape', HEADS.map(h => [h, cap(h)]), () => L().head, v => { L().head = v; ch(); }, 'head'), slider('Height (look)', 150, 225, () => W.heightCm, v => { W.heightCm = v; L().height = v; ch(); }, 1, 'h2', v => v + ' cm'));

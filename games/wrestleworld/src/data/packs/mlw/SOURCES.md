@@ -59,3 +59,44 @@ Each wrestler's sprite (skin tone, hair, facial hair, build, ring gear, mask, ta
 - Beastman: https://i0.wp.com/mlw.com/wp-content/uploads/2026/06/Beastman.png?fit=1200%2C675&ssl=1
 
 Billed heights for wrestlers whose roster page lists none: their Cagematch profiles (cagematch.net, accessed 2026-12-29).
+
+## Finishers, signature moves & movesets (added 2026-12-29)
+
+Real move names are shown in matches; each is animated by the closest move in the game's own library (new library entries added for Swanton 450, 630 senton, short-arm lariat (Rainmaker), sunset-flip powerbomb (Code Red), package piledriver, electric chair driver (One-Winged Angel), fireman's carry knee (GTS family) and curb stomp).
+Sources (accessed 2026-12-29): the wrestler's Cagematch profile ("Signature moves" + "Wrestling style"), the promotion's roster page text already in `tools/real-packs/mlw.roster.json`, and for champions/top names (`tools/real-packs/picks.mjs`) December 2026 match reports (promotion results pages, Cageside Seats, Wrestling Inc., F4W, PWMania, Fightful, Slam Wrestling).
+
+| Wrestler | Finisher(s) in game | Source |
+|---|---|---|
+| Josh Bishop | Exit 187 | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=21882) |
+| Killer Kross | Kross Jacket / Doomsday Saito | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=16269) |
+| Matt Riddle | Bro To Sleep / Bro-Mission | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=16686) |
+| Karl Anderson | Gun Stun / Spinning Spinebuster | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=2571) |
+| Doc Gallows | Deacon Death Drop / One Percenter | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=2049) |
+| Austin Aries | Brainbuster / 450 Splash | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=666) |
+| Masha | Snow Plow / Russian Death Device | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=22290) |
+| Donovan Dijak | Feast Your Eyes | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=14174) |
+| Scarlett Bordeaux | Back-To-Belly Piledriver | [Cagematch](https://www.cagematch.net/?id=2&nr=13636) |
+| Trevor Lee | Deadlift German Suplex | [Cagematch](https://www.cagematch.net/?id=2&nr=13312) |
+| Big Damo | The Ulster Plantation | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=3910) |
+| Zamaya | — | [Cagematch](https://www.cagematch.net/?id=2&nr=29860) |
+| Místico | La Mística | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=2736) |
+| Tessa Blanchard | Buzzsaw / Magnum | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=15724) |
+| Templario | La Templaria | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=16525) |
+| Shotzi | top-rope senton | [Cagematch](https://www.cagematch.net/?id=2&nr=17920) |
+| Brick Savage | — | [Cagematch](https://www.cagematch.net/?id=2&nr=25477) |
+| Joe Coffey | Black Coffey / No Mercy | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=9843) |
+| JUMBO | 400 lb Knee Drop | [Cagematch](https://www.cagematch.net/?id=2&nr=29083) |
+| LaBron Kozone | Ball Game | [Cagematch](https://www.cagematch.net/?id=2&nr=15813) |
+| Último Guerrero | Guerrero Special / Pulpo Guerrero | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=1460) |
+| Mark Coffey | Crowning Glory | [Cagematch](https://www.cagematch.net/?id=2&nr=12207) |
+| Wolfgang | The Howling / Damage Point | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=3158) |
+| Andrew Everett | Shooting Star Press | [Cagematch](https://www.cagematch.net/?id=2&nr=12003) |
+| Titán | Headstand Rope Flip Moonsault | [Cagematch](https://www.cagematch.net/?id=2&nr=7975) |
+| Don Gato | — | — (no source found: style moveset) |
+| Diego Hill | DH Driver | [Cagematch](https://www.cagematch.net/?id=2&nr=26961) |
+| Okumura | Okumura Special | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=2861) |
+| Ikuro Kwon | — | [Cagematch](https://www.cagematch.net/?id=2&nr=25297) |
+| Jesús Rodríguez | — | [Cagematch](https://www.cagematch.net/?id=2&nr=5368) |
+| Black Tiger | Black Tiger Bomb | [Cagematch](https://www.cagematch.net/?id=2&nr=10126) |
+| CJ Gallows | Magic Killer | — (no source found: style moveset) |
+| Beastman | Dozer Bomb | [Cagematch](https://www.cagematch.net/?id=2&nr=7314) |

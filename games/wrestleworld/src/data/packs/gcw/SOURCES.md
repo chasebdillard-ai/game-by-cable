@@ -28,3 +28,63 @@ Roster additions not on the roster page (owner: fill gaps from GCW's own recent 
 gcwrestling.com / Cagematch pages were not used (time cap); the results reports above list the same cards.
 
 **Owner files (2026-12-29):** GCW logo (background cut out; `logo.png` white for dark skirts/pads/barricades/menus, `logo-black.png` black for the white canvas — same mark, recoloured) and one photo per belt cut out (background removed, cropped, straightened) into `belts/*.webp`: World from the clean photo A (photo B has a watermark), World Tag from the frontal photo B, Ultraviolent from the promo graphic (flagged). The photos themselves are not in this repo. No GCW show logo was supplied. The preset ring follows the owner's GCW ring photo (pale-blue canvas, black skirts with the white GCW logo, black ropes/pads/posts, crowd at ringside), in the game's own pixel style with the GCW logo in place of the event-sponsor marks on the real canvas; the photo is not in this repo.
+
+## Finishers, signature moves & movesets (added 2026-12-29)
+
+Real move names are shown in matches; each is animated by the closest move in the game's own library (new library entries added for Swanton 450, 630 senton, short-arm lariat (Rainmaker), sunset-flip powerbomb (Code Red), package piledriver, electric chair driver (One-Winged Angel), fireman's carry knee (GTS family) and curb stomp).
+Sources (accessed 2026-12-29): the wrestler's Cagematch profile ("Signature moves" + "Wrestling style"), the promotion's roster page text already in `tools/real-packs/gcw.roster.json`, and for champions/top names (`tools/real-packs/picks.mjs`) December 2026 match reports (promotion results pages, Cageside Seats, Wrestling Inc., F4W, PWMania, Fightful, Slam Wrestling).
+
+| Wrestler | Finisher(s) in game | Source |
+|---|---|---|
+| 2 Cold Scorpio | Scorpio Splash / Funky Flash Splash / Tumbleweed | [Cagematch](https://www.cagematch.net/?id=2&nr=649) |
+| Alec Price | On Tha Block Bustah / SurPrize Kick | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=23043) |
+| Avery Styles | Styles Clash / Spiral Tap | [Cagematch](https://www.cagematch.net/?id=2&nr=34390) |
+| Bear Bronson | Chokebomb / Fire Thunder Driver | [Cagematch](https://www.cagematch.net/?id=2&nr=20207) |
+| Blake Christian | Elia / 2K1 Driver | [Cagematch](https://www.cagematch.net/?id=2&nr=21633) |
+| Colin Delaney | Lung Blower | [Cagematch](https://www.cagematch.net/?id=2&nr=4174) |
+| Gabby Forza | Gnomie Bomb / Powerslam | [Cagematch](https://www.cagematch.net/?id=2&nr=27838) |
+| Gringo Loco | 450° Splash / Frog Splash | [Cagematch](https://www.cagematch.net/?id=2&nr=8719) |
+| Gurv Sihra | Bollywood Drop / Double Superkick | [Cagematch](https://www.cagematch.net/?id=2&nr=6303) |
+| Harv Sihra | Top Rope Elbow Drop / Double Superkick | [Cagematch](https://www.cagematch.net/?id=2&nr=6304) |
+| Jack Cartwheel | Jack Arrow / Jack Attack | [Cagematch](https://www.cagematch.net/?id=2&nr=24644) |
+| Joey Janela | Package Piledriver / Superkick | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=10271) |
+| Jordan Oliver | Clout Cutter / WALE Driver | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=20651) |
+| Joseph Sawyer | Sister Abigail / Upside Down | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=6695) |
+| Josh Barnett | Captured Buster / Cross Heel Hook | [Cagematch](https://www.cagematch.net/?id=2&nr=1279) |
+| Kerry Morton | Kiss It Goodbye / Frog Splash | [Cagematch](https://www.cagematch.net/?id=2&nr=25610) |
+| KJ Orso | 450 Splash / Tornado DDT | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=19034) |
+| Lio Rush | Final Hour / Rush Hour | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=16322) |
+| "Main Man" Oro | Spinning Heel Kick | — (no source found: style moveset) |
+| Maki Itoh | Itoh Punish / Itoh Deluxe | [Cagematch](https://www.cagematch.net/?id=2&nr=18491) |
+| Mance Warner | Knee Pad Up, Knee Pad Down / Southern Crossface | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=18319) |
+| Marcus Mathers | 999 / 450° Splash | [Cagematch](https://www.cagematch.net/?id=2&nr=24342) |
+| Masha Slamovich | Snow Plow / Diving Headbutt | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=22290) |
+| Megan Bayne | Fate's Descent / MegaBomb | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=10084) |
+| Nick Gage | Chokebreaker / Hardcore Drop | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=919) |
+| Priscilla Kelly | Roma Clutch / Mark of the Beast | [Cagematch](https://www.cagematch.net/?id=2&nr=18019) |
+| Raj Dhesi | Khallas | [Cagematch](https://www.cagematch.net/?id=2&nr=6171) |
+| Rey Horus | Super Victory Roll / 450° Splash | [Cagematch](https://www.cagematch.net/?id=2&nr=10580) |
+| Ricky Morton | Calf Branding / Diving Crossbody | [Cagematch](https://www.cagematch.net/?id=2&nr=752) |
+| Soleil | Acrobatic Cutter | — (no source found: style moveset) |
+| Steph De Lander | Fireman's Carry into Facebuster | [Cagematch](https://www.cagematch.net/?id=2&nr=19482) |
+| Tony Deppen | Knee Trembler | [Cagematch](https://www.cagematch.net/?id=2&nr=15749) |
+| Tracy Williams | Crossface / Piledriver | [Cagematch](https://www.cagematch.net/?id=2&nr=16406) |
+| Atticus Cogar | Headlock Driver / Brain Hemorrhage | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=18301) |
+| Sam Stackhouse | Black Hole Slam | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=14371) |
+| Vipress | Piledriver / Michinoku Driver | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=24075) |
+| 1 Called Manders | clothesline | [Cagematch](https://www.cagematch.net/?id=2&nr=20928) |
+| Thomas Shire | — | [Cagematch](https://www.cagematch.net/?id=2&nr=15169) |
+| Otis Cogar | The Impairment | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=18253) |
+| Christian Napier | Fireman's Knee Neckbreaker | [Cagematch](https://www.cagematch.net/?id=2&nr=29348) |
+| Effy | Fire Thunder Piledriver / Leglock DDT | hand pick (match reports) · [Cagematch](https://www.cagematch.net/?id=2&nr=17673) |
+| Matthew Justice | Justice Driver | [Cagematch](https://www.cagematch.net/?id=2&nr=5681) |
+| Jeffrey John | bulldog | [Cagematch](https://www.cagematch.net/?id=2&nr=25604) |
+| Mr. Danger | — | [Cagematch](https://www.cagematch.net/?id=2&nr=28038) |
+| Nino Extremo | spin kick | [Cagematch](https://www.cagematch.net/?id=2&nr=34127) |
+| Anakin Murphy | Trust Fall | [Cagematch](https://www.cagematch.net/?id=2&nr=25905) |
+| Dr. Redacted | top-rope double stomp | [Cagematch](https://www.cagematch.net/?id=2&nr=15929) |
+| Juni Underwood | Flamingo Driver | [Cagematch](https://www.cagematch.net/?id=2&nr=26293) |
+| Charles Mason | — | [Cagematch](https://www.cagematch.net/?id=2&nr=24825) |
+| Don Freeze | dropkick | [Cagematch](https://www.cagematch.net/?id=2&nr=34411) |
+| SLADE | Exploder Suplex | [Cagematch](https://www.cagematch.net/?id=2&nr=24653) |
+| Sturdy Sal Mistretta | bulldog | [Cagematch](https://www.cagematch.net/?id=2&nr=29208) |

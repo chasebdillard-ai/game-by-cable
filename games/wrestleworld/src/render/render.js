@@ -92,11 +92,15 @@ export class Renderer {
   }
   /** commentary desk (always, unless the arena turns it off) + a podium beside it for tournament prizes.
    *  Placed on the floor along the back-right side of the ring, between the apron and the barricade. */
-  placeProps() { const m = this.m, R = m.ring, A = this.arena; if (A.announce === false || m.ch) return []; /* no announce desk inside the round Chamber */ const G = R.multi ? R.outline : R; const d = { x: 0.28, y: -0.96 };
+  placeProps() { const m = this.m, R = m.ring, A = this.arena; const G = R.multi ? R.outline : R; const d = { x: 0.28, y: -0.96 };
     let e = G.edges[0]; for (const q of G.edges) if (q.n.x * d.x + q.n.y * d.y > e.n.x * d.x + e.n.y * d.y) e = q;
     const mx = (e.a.x + e.b.x) / 2, my = (e.a.y + e.b.y) / 2; const off = R.apronW + 2.5; const t = { x: e.tx, y: e.ty }; const side = (t.x - t.y) > 0 ? 1 : -1; // +1 = towards screen right
     const desk = { k: 'desk', x: mx + e.n.x * off + t.x * side * 1.0, y: my + e.n.y * off + t.y * side * 1.0, n: e.n, t: { x: t.x * side, y: t.y * side }, len: 3.6 };
     const pod = { k: 'podium', x: desk.x - desk.t.x * 3.3 - e.n.x * 0.6, y: desk.y - desk.t.y * 3.3 - e.n.y * 0.6, n: e.n };
+    // the prize podium stands in every venue and structure (owner 2026-12-29: title/tournament prizes sit at ringside, visible all match);
+    // no announce desk inside the round Chamber (the podium stands on its steel floor, between the two back pods) or when the arena turns it off
+    if (m.ch) { const L = Math.hypot(mx, my) || 1; const r = (R.apothem || L) + R.apronW + 2.4; return [{ k: 'podium', x: mx / L * r, y: my / L * r, n: e.n }]; }
+    if (A.announce === false) return [pod];
     return [desk, pod]; }
   nearStage(x, y) { const s = this.stageGeo; if (this.arena.ramp === false) return false; if (Math.abs(x - s.x) < 4 && Math.abs(y - s.y) < 4) return true; const v = this.m.ring.verts[0]; const t = ((x - s.x) * (v.x - s.x) + (y - s.y) * (v.y - s.y)) / ((v.x - s.x) ** 2 + (v.y - s.y) ** 2); if (t > 0 && t < 1) { const px = s.x + (v.x - s.x) * t, py = s.y + (v.y - s.y) * t; if (Math.hypot(x - px, y - py) < 1.4) return true; } return false; }
   // persistent decals painted straight into the floor / ring layers
@@ -162,7 +166,7 @@ export class Renderer {
     if (e.k === 'w') { const w = e.w; const p = this.P(w.x, w.y, w.z); const gp = this.P(w.x, w.y, w.surf);
       g.fillStyle = 'rgba(0,0,0,0.28)'; g.beginPath(); g.ellipse(gp.x, gp.y, 9, 3.4, 0, 0, 7); g.fill();
       if (w.special > 0 && Math.floor(m.time * 8) % 2) { g.fillStyle = 'rgba(255,210,60,0.35)'; g.beginPath(); g.ellipse(gp.x, gp.y, 12, 4.6, 0, 0, 7); g.fill(); }
-      drawCrisp(g, w.look, w.pose, p.x * Z + this.ox, p.y * Z + this.oy, w.face, SPRITE_SCALE * Z, { blood: m.rules.blood ? w.blood : 0, tacks: w.tacks, flash: w.flashT > 0, belt: w.beltShow || null, robe: w.state === 'entering' });
+      drawCrisp(g, w.look, w.pose, p.x * Z + this.ox, p.y * Z + this.oy, w.face, SPRITE_SCALE * Z, { blood: m.rules.blood ? w.blood : 0, tacks: w.tacks, flash: w.flashT > 0, robe: w.state === 'entering' });
       this.world(); if (w.held) this.drawObj(w.held, p.x + w.face * 6, p.y - 26, true, w.face);
       return; }
     if (e.k === 'ref') { const r = e.r || m.ref; const p = this.P(r.x, r.y, r.z); g.fillStyle = 'rgba(0,0,0,0.25)'; g.beginPath(); g.ellipse(p.x, p.y, 8, 3, 0, 0, 7); g.fill(); drawCrisp(g, REF_LOOK, r.pose, p.x * Z + this.ox, p.y * Z + this.oy, r.face, 1.0 * Z, {}); this.world(); return; }
@@ -349,7 +353,8 @@ export class Renderer {
     const h = this.h, m = this.m, cv = this.hud; const Wd = cv.width, Hd = cv.height; h.clearRect(0, 0, Wd, Hd); const k = Wd / this.c.width, Z = this.ZM; const fs = Math.max(11, Math.round(Hd / 26));
     const toS = (x, y, z) => { const p = this.P(x, y, z); return { x: (p.x * Z + this.ox) * k, y: (p.y * Z + this.oy) * k }; };
     this.drawTags(h, toS, fs);
-    for (const w of m.all) if (w.beltRaise && this.plate && this.plate.belt && !w.hidden) { const bt = beltThumb(this.plate.belt, 96); const p = toS(w.x, w.y, (w.z || 0) + 74); const bw = 0.7 * DU_PER_M * Z * k, bh = bw * bt.height / bt.width; h.imageSmoothingEnabled = true; h.drawImage(bt, p.x - bw / 2, p.y - bh / 2, bw, bh); }
+    // entrance only: champions raise their belt (stage + corner) or carry it at shoulder height on the walk — never worn in the match
+    for (const w of m.all) if ((w.beltRaise || w.beltCarry) && (w.entBelt || (this.plate && this.plate.belt)) && !w.hidden) { const bt = beltThumb(w.entBelt || this.plate.belt, 96); const p = toS(w.x, w.y, (w.z || 0) + (w.beltRaise ? 74 : 50)); if (w.beltCarry) p.x += (w.face || 1) * 0.25 * DU_PER_M * Z * k; const bw = 0.7 * DU_PER_M * Z * k, bh = bw * bt.height / bt.width; h.imageSmoothingEnabled = true; h.drawImage(bt, p.x - bw / 2, p.y - bh / 2, bw, bh); }
     if (this.plate) this.drawPlate(h, Wd, Hd, fs);
     // popups
     h.textAlign = 'center'; h.textBaseline = 'middle';
