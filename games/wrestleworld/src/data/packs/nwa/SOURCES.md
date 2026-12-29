@@ -17,3 +17,60 @@ Champions as aired on TV (2026-12-28): NWA World's Heavyweight Championship: Sil
 Taped but not aired: none found — every current reign above has aired (air dates in each title's `aired` note).
 
 **Owner files (2026-12-29):** NWA logo (`logo.png`) and NWA Powerrr show logo (`shows/nwa-powerrr.png`) — the promotion's own marks, used on the owner's decision — and one photo per belt, cut out (background removed, cropped, straightened) into `belts/*.webp`; the photos themselves are not in this repo. Belts marked artFlag are photos of replicas (maker watermark) or look like renders. The preset ring is an original approximation of the Powerrr studio ring carrying those logos (no ring photo). The roster page gives few billed heights/weights and no finishers, so most movesets are the generic style templates.
+
+## Look references (hand-matched sprites)
+
+Each wrestler's sprite (skin tone, hair, facial hair, build, ring gear, mask, tattoos, entrance attire) was set by eye from this photo (accessed 2026-12-29); the photos are not part of this repo.
+
+- Colby Corino: https://static.wixstatic.com/media/3c1ee6_6b473aade7cd44ed81e248b7003018ff~mv2.jpg
+- Dalton McKenzie: https://static.wixstatic.com/media/3c1ee6_ced403fb2444479b9ef791c463bc1abd~mv2.jpg
+- El Dragon Nihan: https://static.wixstatic.com/media/3c1ee6_c4b7f0b6f14b4179b40fbb8ea75fef78~mv2.jpg
+- Kenzie Paige: https://static.wixstatic.com/media/3c1ee6_4e43f993b97444c2a1d5e7170c274756~mv2.jpg
+- WB Legursky: https://static.wixstatic.com/media/3c1ee6_f944cc0531a84fb89d71f8c976991949~mv2.jpg
+- Hayden Backlund: https://static.wixstatic.com/media/3c1ee6_15de95563e094f0c99bf25419ea8b11b~mv2.jpg
+- Mike Mondo: https://static.wixstatic.com/media/3c1ee6_eb926f313e714df0ade069a9dd56fb51~mv2.jpg
+- Alex Taylor: https://static.wixstatic.com/media/3c1ee6_e72d981a084449a9ae99763ef3bb021f~mv2.jpg
+- Kratos: https://static.wixstatic.com/media/3c1ee6_d2cff7ac7ede4422a8800d9910debd52~mv2.jpg
+- Sage Chantz: https://static.wixstatic.com/media/3c1ee6_473e8ebff8c448b99ec251a34788c084~mv2.jpg
+- Buster: https://static.wixstatic.com/media/3c1ee6_03eb8e7dcbfe466ab318043e2a4e80c8~mv2.jpg
+- Mackenzie Morgan: https://static.wixstatic.com/media/3c1ee6_1ab5b3479c024dc6adf459f5c7df8f50~mv2.jpg
+- AJ Cazana: https://static.wixstatic.com/media/3c1ee6_188b94a53bef4ea9b9c703b701e0d80f~mv2.jpg
+- Sir Michael Duke of Knox: https://static.wixstatic.com/media/3c1ee6_9d76392428d349b59ad69ce94e20f892~mv2.jpg
+- Ava Brooks: https://static.wixstatic.com/media/3c1ee6_9dfe56cdb5134bc4856f783cd6c6bace~mv2.jpg
+- Carson Drake: https://static.wixstatic.com/media/3c1ee6_708b5188a6d84d2a92d8e953f5a8f18e~mv2.jpg
+- Slade: https://static.wixstatic.com/media/3c1ee6_c74ff215801d415eb0b06ccbed182b94~mv2.jpg
+- The Pope: https://static.wixstatic.com/media/3c1ee6_7c50a6c2112a43a2a0ba0d078fc36448~mv2.jpg
+- Silas Mason: https://static.wixstatic.com/media/3c1ee6_116dd365c1574002b1ef3e3c5d5e93a4~mv2.jpg
+- Mzry: https://static.wixstatic.com/media/3c1ee6_689e503531d64cad9b59e9cd69b80855~mv2.jpg
+- Jack Vaughn: https://static.wixstatic.com/media/3c1ee6_2b7e1c692d3349ccbd9bd421796791cd~mv2.jpg
+- Gisele Shaw: https://static.wixstatic.com/media/3c1ee6_ac395cafa1fb4a378f780c8b6813c022~mv2.jpg
+- Sirena Veil: https://static.wixstatic.com/media/3c1ee6_c8e67f20987b45a7b4b64d6ecfc9a41d~mv2.jpg
+- Eric Smalls: https://static.wixstatic.com/media/3c1ee6_fc62ed3198854c0fb4442b6bd9339a2b~mv2.jpg
+- Daisy Kill: https://static.wixstatic.com/media/3c1ee6_9f97a90ab9e0490e8571adfd56742b3f~mv2.jpg
+- Squire Franks: https://static.wixstatic.com/media/3c1ee6_3c9cdd2f8e7b48658bd26bcf877f3581~mv2.jpg
+- Tommy Rant: https://static.wixstatic.com/media/3c1ee6_c254baf000144b7eb5d741a7d0e9bb39~mv2.jpg
+- Lockjaw Drake: https://static.wixstatic.com/media/3c1ee6_08ed427001ef4c3087b6ac6e691a71c5~mv2.jpg
+- Bryan Idol: https://static.wixstatic.com/media/3c1ee6_54b3afc92625484b917038c27ddfb6fb~mv2.jpg
+- Tiffany Nieves: https://static.wixstatic.com/media/3c1ee6_0e4433ba75ac42a79b3b202b8ea0fd48~mv2.jpg
+- Jack Valor: https://static.wixstatic.com/media/3c1ee6_50070b5933574a06a5fbcb0f117af036~mv2.jpg
+- KC Cazana: https://static.wixstatic.com/media/3c1ee6_eaffb88991304e0392fb4740ec996c68~mv2.jpg
+- Gilroy: https://static.wixstatic.com/media/3c1ee6_7ec20207c8a64773851bbd1833bdc330~mv2.jpg
+- Kylie Paige: https://static.wixstatic.com/media/3c1ee6_2754cf07179a487787b27c35e7de4e68~mv2.jpg
+- Bonez: https://static.wixstatic.com/media/3c1ee6_6a6700315f76425baf6d1c32af3a0a3f~mv2.jpg
+- Pretty Boy Smooth: https://static.wixstatic.com/media/3c1ee6_cc31286ef18d43bfb6f9255972dba4fa~mv2.jpg
+- King Trevor Murdoch I: https://static.wixstatic.com/media/3c1ee6_38ea0e125eaf4265a71da7ece86b807c~mv2.jpg
+- Axton Ray: https://static.wixstatic.com/media/3c1ee6_ba2c3117d6e440ea8b452c69eb4e63bb~mv2.jpg
+- Carnage: https://static.wixstatic.com/media/3c1ee6_04ee95e5e920480da70c30bdc7e8e755~mv2.jpg
+- Heath: https://static.wixstatic.com/media/3c1ee6_29fe11ede2224c419851a809dbb1c2cd~mv2.jpg
+- Gretta: https://static.wixstatic.com/media/3c1ee6_1fea8e88277248fea058ef2f41cbd2f0~mv2.jpg
+- Eddie Grayson: https://static.wixstatic.com/media/3c1ee6_971c036d7f524b159668cdafa8ac5e62~mv2.jpg
+- Mims: https://static.wixstatic.com/media/3c1ee6_f23174854eda4837a79dd862b999acb1~mv2.jpg
+- Kerry Morton: https://static.wixstatic.com/media/3c1ee6_d52268e118674a1b8fb0995c2660dd37~mv2.jpg
+- Jacob The Necromancer: https://static.wixstatic.com/media/3c1ee6_6ee1dc0eed7a475a8b909ccf417d9066~mv2.jpg
+- Liviyah: https://static.wixstatic.com/media/3c1ee6_8f5dde4d3e124ee69a76e7c03e2a5f46~mv2.jpg
+- Damage: https://static.wixstatic.com/media/3c1ee6_8dfe691a15f04ac19ec9746197e5635e~mv2.jpg
+- Damian Fenrir: https://static.wixstatic.com/media/3c1ee6_3ef697185f2c4cf9900ca4f636ae902d~mv2.jpg
+- Natalia Markova: https://static.wixstatic.com/media/3c1ee6_bf7ccf1052ae4a90b2e9e86291cd354a~mv2.jpg
+- Thom Latimer: https://static.wixstatic.com/media/3c1ee6_03d9538d9931484c8c1712bb550caf8e~mv2.jpg
+
+Billed heights: the HEIGHT field on each wrestler's NWA roster card (same photos, accessed 2026-12-29).
