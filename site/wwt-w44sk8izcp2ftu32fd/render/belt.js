@@ -119,3 +119,45 @@ export function plateThumb(b, w = 24) { w = Math.max(6, Math.round(w)); const ke
     const f = b.photoPlate || 0.42; let sw = ph.width * f, sh = sw * c.height / w; if (sh > ph.height) { sh = ph.height; sw = sh * w / c.height; } g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
     g.drawImage(ph, (ph.width - sw) / 2, (ph.height - sh) / 2, sw, sh, 0, 0, w, c.height); plateCache.set(key, c); return c; }
   const big = document.createElement('canvas'); big.width = Math.round(w * 2.7); big.height = c.height; drawBelt(big.getContext('2d'), b, big.width / 2, big.height / 2, big.width * 0.98, { plateOnly: true }); g.drawImage(big, Math.round((big.width - w) / 2), 0, w, c.height, 0, 0, w, c.height); if (beltReady(b, w * 2.4)) plateCache.set(key, c); return c; }
+
+// ---------------- photo belts: metal gloss, light and display (2026-12-29, owner: more realism) ----------------
+// The photo stays the photo: these only add light on top of it. A per-photo "metal mask" (gold/silver plate pixels, not the
+// leather strap) is measured once from the cut-out; the shine sweep and the top light are clipped to it, so only metal catches the light.
+const maskCache = new Map(); let scratch = null;
+function metalMask(img) { const key = img.src || img; if (maskCache.has(key)) return maskCache.get(key);
+  let c = null; try { const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height; if (!w || !h) return null;
+    c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0); const d = g.getImageData(0, 0, w, h), p = d.data;
+    for (let i = 0; i < p.length; i += 4) { const r = p[i], gg = p[i + 1], b = p[i + 2], a = p[i + 3]; const mx = Math.max(r, gg, b), mn = Math.min(r, gg, b); const v = mx / 255, s = mx ? (mx - mn) / mx : 0;
+      let m = 0; if (s < 0.2 && v > 0.5) m = (v - 0.5) / 0.5; // silver / chrome
+      else if (r >= gg && gg > b && s > 0.2 && s < 0.85 && v > 0.45 && (r - gg) < (r - b) * 0.75) m = (v - 0.4) / 0.6; // gold
+      m = Math.pow(Math.max(0, Math.min(1, m)), 0.6) * a / 255; p[i] = p[i + 1] = p[i + 2] = 255; p[i + 3] = Math.round(m * 255); }
+    g.putImageData(d, 0, 0); } catch (e) { c = null; } // (a tainted canvas on a file:// page: no gloss, the photo still draws)
+  maskCache.set(key, c); return c; }
+/** shine sweep phase for "now": a soft band crosses the metal every ~3.6 s (0..1 while crossing, <0 or >1 = resting) */
+export function shinePhase(t = (typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000, period = 3.6, offset = 0) { const u = ((t + offset) % period) / period; return u * 1.8 - 0.4; }
+/** light the metal of a photo belt already drawn at x,y (top-left) w×h: a gentle top light + an optional moving specular band.
+ *  Cheap: one small scratch canvas per call (in-match belts are ~100–200 px wide). */
+export function glossBelt(g, b, x, y, w, h, opts = {}) { const ph = photoImg(b, w); if (!ph) return; const mk = metalMask(ph); if (!mk) return; w = Math.max(1, Math.round(w)); h = Math.max(1, Math.round(h));
+  if (!scratch) scratch = document.createElement('canvas'); if (scratch.width < w) scratch.width = w; if (scratch.height < h) scratch.height = h; const s = scratch.getContext('2d');
+  s.setTransform(1, 0, 0, 1, 0, 0); s.imageSmoothingEnabled = true;
+  const top = opts.light ?? 0.16; const op = g.globalCompositeOperation; const blit = () => { g.globalCompositeOperation = 'lighter'; g.drawImage(scratch, 0, 0, w, h, x, y, w, h); g.globalCompositeOperation = op; };
+  const masked = paint => { s.globalCompositeOperation = 'source-over'; s.clearRect(0, 0, w, h); s.drawImage(mk, 0, 0, w, h); s.globalCompositeOperation = 'source-in'; paint(); blit(); };
+  if (top > 0) masked(() => { const gr = s.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, `rgba(255,250,235,${top})`); gr.addColorStop(0.45, `rgba(255,250,235,${top * 0.35})`); gr.addColorStop(1, 'rgba(255,250,235,0)'); s.fillStyle = gr; s.fillRect(0, 0, w, h); });
+  const ph2 = opts.phase; if (ph2 != null && ph2 > -0.3 && ph2 < 1.3) masked(() => { const cx = ph2 * (w + h) - h * 0.5, bw = Math.max(6, w * 0.09); const sg = s.createLinearGradient(cx - bw, 0, cx + bw, -bw * 0.5);
+    sg.addColorStop(0, 'rgba(255,255,255,0)'); sg.addColorStop(0.5, `rgba(255,255,248,${opts.shine ?? 0.8})`); sg.addColorStop(1, 'rgba(255,255,255,0)'); s.fillStyle = sg; s.fillRect(0, 0, w, h); }); }
+/** a photo belt with light: soft contact shadow, the photo, top light + shine. Centred at cx,cy, fitted in width × opts.maxH.
+ *  Returns the drawn box {x,y,w,h} (null when the belt has no photo yet — it falls back to drawBelt). */
+export function drawBeltLit(g, b, cx, cy, width, opts = {}) { const ph = photoImg(b, width); if (!ph || b.image) { drawBelt(g, b, cx, cy, width, opts); return null; }
+  let w = width, h = width * ph.height / ph.width; if (opts.maxH && h > opts.maxH) { h = opts.maxH; w = h * ph.width / ph.height; } const x = cx - w / 2, y = cy - h / 2;
+  const sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  if (opts.shadow !== false) { g.save(); g.shadowColor = 'rgba(0,0,0,0.55)'; g.shadowBlur = Math.max(2, h * 0.08); g.shadowOffsetY = Math.max(1, h * 0.05); g.drawImage(ph, x, y, w, h); g.restore(); }
+  else g.drawImage(ph, x, y, w, h);
+  glossBelt(g, b, x, y, w, h, opts); g.imageSmoothingEnabled = sm; return { x, y, w, h }; }
+/** paintBelt with light (static: top light, no moving band) for menu canvases (Champions, results, tournaments) */
+export function paintBeltLit(c, b, cx, cy, width, opts = {}) { const draw = phase => { const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); try { drawBeltLit(g, b, cx, cy, width * (opts.shadow === false ? 1 : 0.97), Object.assign({ maxH: c.height * (opts.shadow === false ? 0.98 : 0.9) }, opts, { phase })); } catch (e) { } };
+  // opts.sweep: a shine band crosses the metal once when it appears, then every ~7 s while the canvas is on screen (rAF only during a pass)
+  const sweep = () => { if (!opts.sweep || typeof requestAnimationFrame === 'undefined' || !photoBox(b, width)) return; const t0 = performance.now(), dur = 1300;
+    const step = () => { if (!c.isConnected && performance.now() - t0 > 400) return; const u = (performance.now() - t0) / dur; draw(u * 1.7 - 0.35); if (u < 1) requestAnimationFrame(step); else { draw(null); setTimeout(() => { if (c.isConnected) sweep(); }, 7000); } }; requestAnimationFrame(step); };
+  draw(null); if (!beltReady(b, width)) whenBelt(b, width, () => { draw(null); sweep(); }); else setTimeout(sweep, 250); return c; }
+/** the size a photo belt draws at for width w (and maxH = w/2), or null while its photo is not loaded */
+export function photoBox(b, w, maxH = w * 0.5) { const ph = photoImg(b, w); if (!ph || b.image) return null; let ww = w, h = w * ph.height / ph.width; if (h > maxH) { h = maxH; ww = h * ph.width / ph.height; } return { w: ww, h }; }

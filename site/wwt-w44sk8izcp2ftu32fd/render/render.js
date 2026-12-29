@@ -14,7 +14,7 @@ import { drawCrisp } from './crisp.js';
 import { shade, cachedImg, whenImg, seeded, clamp, lerp } from '../engine/util.js';
 import { ropeStyle, normArena } from '../data/data.js';
 import * as T from './arena-tex.js';
-import { beltThumb, plateThumb } from './belt.js';
+import { beltThumb, plateThumb, drawBeltLit, shinePhase, photoBox } from './belt.js';
 import { drawTrophy, trophyCanvas } from './trophy.js';
 // real-world scale (Chase, 2026-12-28): a 185 cm wrestler is ~64 design units tall, so 1 m ≈ 34.6 du.
 // A belt's centre plate is ~30 cm (≈10 du), the whole strap ~1.2 m; a cup trophy ~60–70 cm (≈23 du).
@@ -116,7 +116,7 @@ export class Renderer {
   // ---------------- frame ----------------
   draw(dt) {
     const m = this.m, g = this.g, R = m && m.ring, Z = this.ZM; if (!m) return; const A0 = this.arena;
-    this.fdt = Math.min(dt || 0, 0.1); this.handleEvents(dt); this.paintDecals(); this.stepRing(dt || 1 / 60); const rb = Math.round((this.ringBob || 0) * Z);
+    this.fdt = Math.min(dt || 0, 0.1); this.podHud = null; this.handleEvents(dt); this.paintDecals(); this.stepRing(dt || 1 / 60); const rb = Math.round((this.ringBob || 0) * Z);
     let act = m.all.filter(w => (w.legal || m.tornado) && !w.out && !w.hidden && w.state !== 'waiting'); if (!act.length) act = m.all.filter(w => !w.hidden); let cx = 0, cy = 0; act.forEach(w => { const p = this.P(w.x, w.y, w.z); cx += p.x; cy += p.y; }); cx /= act.length || 1; cy /= act.length || 1;
     let tx = clamp(cx - OX, -230, 230), ty = clamp(cy - 22 - OY - (m.item && m.all.some(w => w.lad && (w.climbZ || 0) > 20) ? 52 : 0), -210, 140); /* ladder climbs: frame the hanging prize too */ if (this.camLock) { tx = this.camLock.x; ty = this.camLock.y; }
     const k = this.camLock && this.camLock.snap ? 1 : 0.06; this.cam.x = lerp(this.cam.x, tx, k); this.cam.y = lerp(this.cam.y, ty, k);
@@ -238,26 +238,53 @@ export class Renderer {
     for (const u of [-1.3, -0.4, 0.5, 1.4]) { const q = c(u, 0.1, H); g.fillStyle = '#0b0d12'; g.fillRect(Math.round(q.x) - 3, Math.round(q.y) - 6, 6, 5); g.fillStyle = u < 0 ? '#3a6fb0' : '#4a8a5a'; g.fillRect(Math.round(q.x) - 2, Math.round(q.y) - 5, 4, 3); }
     const tl = c(0, 0.2, H); g.fillStyle = '#c9c9c9'; g.fillRect(Math.round(tl.x) - 1, Math.round(tl.y) - 3, 2, 3); }
   /** prize podium beside the commentary desk: the vacant title's belt or the tournament trophy, until it is presented */
-  drawPodium(e) { const g = this.g, Z = this.ZM; const pd = this.podium; if (!pd) return; const H = 16, S = 0.42; const c = (u, v, z) => this.P(e.x + u, e.y + v, z);
+  drawPodium(e) { const g = this.g, Z = this.ZM; const pd = this.podium; if (!pd) return; const A = this.arena;
+    // display podium (2026-12-29 realism pass): plinth + velvet column with the promotion's logo on both camera faces, gold trim,
+    // a soft spotlight pool on the floor and a beam from the rig; the real belt photo stands on a display easel on top and the
+    // metal catches the light (glossBelt: a shine band sweeps the plates every few seconds). Trophies stand on the same podium.
+    const H = 26, S = 0.42, SB = 0.54, BH = 3; const c = (u, v, z) => this.P(e.x + u, e.y + v, z);
     const quad = (pts, col) => { g.fillStyle = col; g.beginPath(); pts.forEach((q, i) => i ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y)); g.closePath(); g.fill(); };
-    quad([c(-S, S, H), c(S, S, H), c(S, S, 0), c(-S, S, 0)], '#15171d'); quad([c(S, -S, H), c(S, S, H), c(S, S, 0), c(S, -S, 0)], '#0e1014'); quad([c(-S, -S, H), c(S, -S, H), c(S, S, H), c(-S, S, H)], '#3a3f4a');
-    g.fillStyle = '#c9a64a'; const a = c(-S, S, H), b = c(S, S, H), b2 = c(S, -S, H); g.fillRect(Math.round(a.x), Math.round(a.y), Math.round(b.x - a.x), 1); g.fillRect(Math.round(b.x), Math.round(b2.y), 1, Math.round(b.y - b2.y) + 1);
-    const a0 = c(-S, S, 0), b0 = c(S, S, 0); g.fillRect(Math.round(a0.x), Math.round(a0.y) - 1, Math.round(b0.x - a0.x), 1);
-    if (this.present) return; // already handed to the winner
+    const col = pd.color || '#15171d', trim = '#c9a64a';
+    // floor light pool (world space, under everything of the podium)
+    const fp = c(0, 0, 0); const pool = g.createRadialGradient(fp.x, fp.y, 1, fp.x, fp.y, 30); pool.addColorStop(0, 'rgba(255,236,180,0.22)'); pool.addColorStop(1, 'rgba(255,236,180,0)'); g.save(); g.translate(fp.x, fp.y); g.scale(1, 0.5); g.translate(-fp.x, -fp.y); g.fillStyle = pool; g.fillRect(fp.x - 30, fp.y - 30, 60, 60); g.restore();
+    // plinth
+    quad([c(-SB, SB, BH), c(SB, SB, BH), c(SB, SB, 0), c(-SB, SB, 0)], '#0d0e12'); quad([c(SB, -SB, BH), c(SB, SB, BH), c(SB, SB, 0), c(SB, -SB, 0)], '#08090c'); quad([c(-SB, -SB, BH), c(SB, -SB, BH), c(SB, SB, BH), c(-SB, SB, BH)], '#1d2027');
+    // column: left face (v=+S), right face (u=+S), top
+    quad([c(-S, S, H), c(S, S, H), c(S, S, BH), c(-S, S, BH)], shade(col, -0.05)); quad([c(S, -S, H), c(S, S, H), c(S, S, BH), c(S, -S, BH)], shade(col, -0.35));
+    // velvet sheen: light falls from the rig above-left
+    { const a = c(-S, S, H), b = c(-S, S, BH); const vg = g.createLinearGradient(a.x, a.y, b.x, b.y); vg.addColorStop(0, 'rgba(255,255,255,0.10)'); vg.addColorStop(0.5, 'rgba(255,255,255,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.25)'); quad([c(-S, S, H), c(S, S, H), c(S, S, BH), c(-S, S, BH)], vg); }
+    quad([c(-S, -S, H), c(S, -S, H), c(S, S, H), c(-S, S, H)], shade(col, 0.12));
+    // logos on both faces (promotion's logo, else the ring's skirt logo), mapped onto the face with an affine transform
+    const logo = cachedImg(pd.logo || A.apronLogo || A.matLogo);
+    if (logo && logo.width) for (const f of [[c(-S, S, H - 3), c(S, S, H - 3), c(-S, S, BH + 3)], [c(S, S, H - 3), c(S, -S, H - 3), c(S, S, BH + 3)]]) { const [tl, tr, bl] = f; const fw = Math.hypot(tr.x - tl.x, tr.y - tl.y), fh = bl.y - tl.y; const k = Math.min(0.94, (fh / fw) * logo.width / logo.height * 0.94); const lw = k, lh = k * fw / fh * logo.height / logo.width;
+      g.save(); g.transform((tr.x - tl.x), (tr.y - tl.y), (bl.x - tl.x), (bl.y - tl.y), tl.x, tl.y); g.imageSmoothingEnabled = true; g.globalAlpha = f[1].x < f[0].x ? 0.95 : 0.8; g.drawImage(logo, (1 - lw) / 2, (1 - lh) / 2, lw, lh); g.restore(); g.imageSmoothingEnabled = false; }
+    // gold trim: top lip + base band + the front edge
+    g.fillStyle = trim; for (const z of [H, BH + 0.6]) { const a = c(-S, S, z), b = c(S, S, z), b2 = c(S, -S, z); g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.lineTo(b2.x, b2.y); g.lineTo(b2.x, b2.y + 1); g.lineTo(b.x, b.y + 1); g.lineTo(a.x, a.y + 1); g.closePath(); g.fill(); }
+    { const a = c(S, S, H), b = c(S, S, BH); g.fillStyle = 'rgba(255,230,160,0.35)'; g.fillRect(a.x - 0.25, a.y, 0.5, b.y - a.y); }
+    if (this.present) { this.world(); return; } // already handed to the winner
     if (pd.belt && this.m.all.some(w => w.entBelt && w.entBelt.id === pd.belt.id)) return; // the champion is still carrying it in (entrance): the stand waits empty, no second belt
     const top = c(0, 0, H); const sx = Math.round(top.x * Z + this.ox), sy = Math.round(top.y * Z + this.oy); g.setTransform(1, 0, 0, 1, 0, 0);
+    // a light beam onto the prize only in hazy venues (soundstage haze); elsewhere the floor pool + glow carry the spotlight
+    if ((A.haze || 0) > 0.1) { const bw = 0.5 * DU_PER_M * Z, h0 = Math.min(sy, 200 * Z); const bg = g.createLinearGradient(sx, sy - h0, sx, sy); bg.addColorStop(0, 'rgba(255,240,200,0)'); bg.addColorStop(1, `rgba(255,240,200,${0.12 * A.haze})`); const op = g.globalCompositeOperation; g.globalCompositeOperation = 'lighter'; g.fillStyle = bg; g.beginPath(); g.moveTo(sx - bw * 0.1, sy - h0); g.lineTo(sx + bw * 0.1, sy - h0); g.lineTo(sx + bw * 0.7, sy); g.lineTo(sx - bw * 0.7, sy); g.closePath(); g.fill(); g.globalCompositeOperation = op; }
     if (pd.kind === 'trophy') drawTrophy(g, pd.trophy, sx, sy + Math.round(Z), Math.round(0.66 * DU_PER_M * Z));
-    else if (pd.belt) { // belt on a small stand: the plate faces the camera, the strap curls round behind it (~0.6 m across)
-      // displayed big enough to read from the hard camera (~0.95 m across) with a soft spotlight so the vignette doesn't swallow it
-      const st = Math.round(3 * Z); g.fillStyle = '#20232a'; g.fillRect(sx - Math.round(Z), sy - st, Math.round(2 * Z), st); const bt = beltThumb(pd.belt, Math.round(0.95 * DU_PER_M * Z));
-      const by = sy - st - Math.round(bt.height * 0.8); const gl = g.createRadialGradient(sx, by + bt.height / 2, 2, sx, by + bt.height / 2, bt.width * 0.75); gl.addColorStop(0, 'rgba(255,230,150,0.28)'); gl.addColorStop(1, 'rgba(255,230,150,0)'); g.fillStyle = gl; g.fillRect(sx - bt.width, by - bt.height, bt.width * 2, bt.height * 3);
-      g.drawImage(bt, sx - Math.round(bt.width / 2), by); }
+    else if (pd.belt) { // the belt stands upright on a display easel, plate facing the camera (~1.1 m across so it reads from the hard camera)
+      const bwid = Math.round(1.1 * DU_PER_M * Z); const ph = photoBox(pd.belt, bwid); const bh = ph ? ph.h : bwid * 0.42; const by = sy - Math.round(4 * Z) - bh / 2;
+      // easel: two dark legs + a ledge
+      g.fillStyle = '#121318'; g.fillRect(sx - Math.round(bwid * 0.18), sy - Math.round(4 * Z), Math.max(1, Math.round(Z * 0.8)), Math.round(4 * Z)); g.fillRect(sx + Math.round(bwid * 0.18), sy - Math.round(4 * Z), Math.max(1, Math.round(Z * 0.8)), Math.round(4 * Z));
+      g.fillStyle = '#2a2d36'; g.fillRect(sx - Math.round(bwid * 0.3), sy - Math.round(4.5 * Z), Math.round(bwid * 0.6), Math.max(1, Math.round(Z * 0.9)));
+      const gl = g.createRadialGradient(sx, by, 2, sx, by, bwid * 0.7); gl.addColorStop(0, 'rgba(255,230,150,0.14)'); gl.addColorStop(1, 'rgba(255,230,150,0)'); g.fillStyle = gl; g.fillRect(sx - bwid, by - bwid * 0.7, bwid * 2, bwid * 1.4);
+      // nobody standing in front of the podium: the belt is drawn on the full-resolution HUD canvas (crisp real photo, not pixelated);
+      // when a wrestler is in front of it, it is drawn here in the world so he covers it
+      const front = this.m.all.some(w => !w.hidden && (w.x + w.y) > (e.x + e.y) && Math.abs((w.x - w.y) - (e.x - e.y)) < 2.2 && (w.x + w.y) - (e.x + e.y) < 4);
+      if (ph && this.h && !this.hideHud && !front) this.podHud = { belt: pd.belt, x: sx, y: by, w: bwid };
+      else if (ph) drawBeltLit(g, pd.belt, sx, by, bwid, { maxH: bwid * 0.5, phase: shinePhase(undefined, 3.6, 0), light: 0.08, shine: 0.85 });
+      else { const bt = beltThumb(pd.belt, bwid); g.drawImage(bt, sx - Math.round(bt.width / 2), Math.round(by - bt.height / 2)); } }
     this.world(); }
   /** the winner holds the prize above the head in the victory pose */
   drawPresent() { const pr = this.present; if (!pr) return; const g = this.g, Z = this.ZM, m = this.m; g.setTransform(1, 0, 0, 1, 0, 0);
     for (const w of m.all) { if (!pr.ids.includes(w.d.id) || w.hidden) continue; const hs = (w.look.height || 185) / 185; const p = this.P(w.x, w.y, (w.z || 0) + 70 * hs); const sx = Math.round(p.x * Z + this.ox), sy = Math.round(p.y * Z + this.oy);
       if (pr.kind === 'trophy') drawTrophy(g, pr.trophy, sx, sy + Math.round(4 * Z), Math.round(0.66 * DU_PER_M * Z));
-      else if (pr.belt) { const bt = beltThumb(pr.belt, Math.round(0.7 * DU_PER_M * Z)); g.drawImage(bt, sx - Math.round(bt.width / 2), sy - Math.round(bt.height / 2)); }
+      else if (pr.belt) { const bw = Math.round(0.7 * DU_PER_M * Z); if (photoBox(pr.belt, bw)) drawBeltLit(g, pr.belt, sx, sy, bw, { maxH: bw * 0.5, phase: shinePhase(undefined, 2.4), shine: 0.9, shadow: false }); else { const bt = beltThumb(pr.belt, bw); g.drawImage(bt, sx - Math.round(bt.width / 2), sy - Math.round(bt.height / 2)); } }
       if (pr.one) break; }
     this.world(); }
   drawPostsRopes(which) { const g = this.g; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); for (const rg of this.m.ring.rings) T.ringRopes(this, g, this.arena, rg, (x, y, z) => this.PX(x, y, z - (this.ringBob || 0)), which, this.ropeFx); g.restore(); }
@@ -383,7 +410,7 @@ export class Renderer {
   drawPlate(h, Wd, Hd, fs) { const pl = this.plate; const a = Math.min(1, pl.t * 4); const x0 = -Wd * 0.5 * (1 - a), y = Hd * 0.72, hgt = fs * (pl.nick ? 3.3 : 2.5);
     h.save(); h.globalAlpha = 0.92; h.fillStyle = 'rgba(5,8,18,0.85)'; h.beginPath(); h.moveTo(x0, y); h.lineTo(x0 + Wd * 0.56, y); h.lineTo(x0 + Wd * 0.52, y + hgt); h.lineTo(x0, y + hgt); h.closePath(); h.fill();
     h.fillStyle = pl.color; h.fillRect(x0, y, Wd * 0.56, Math.max(3, fs * 0.18)); h.globalAlpha = 1; h.textAlign = 'left'; h.textBaseline = 'top';
-    let tx = x0 + fs * 1.0; if (pl.belt) { const bt = beltThumb(pl.belt, 128); const bw = fs * 5.5, bh = bw * bt.height / bt.width; h.drawImage(bt, tx, y + (hgt - bh) / 2, bw, bh); tx += bw + fs * 0.6; }
+    let tx = x0 + fs * 1.0; if (pl.belt) { const bw = fs * 5.5; const pb = photoBox(pl.belt, bw, hgt * 0.95); if (pb) { h.imageSmoothingEnabled = true; drawBeltLit(h, pl.belt, tx + bw / 2, y + hgt / 2, bw, { maxH: hgt * 0.95, phase: shinePhase(undefined, 2.6, 0.8), shine: 0.85 }); } else { const bt = beltThumb(pl.belt, 128); const bh = bw * bt.height / bt.width; h.drawImage(bt, tx, y + (hgt - bh) / 2, bw, bh); } tx += bw + fs * 0.6; }
     h.font = `900 italic ${Math.round(fs * 1.25)}px "Arial Black", Impact, sans-serif`; h.fillStyle = '#fff'; h.strokeStyle = '#000'; h.lineWidth = 4; const nm = pl.names.join(' & ').toUpperCase(); h.strokeText(nm, tx, y + fs * 0.45, Wd * 0.5 - (tx - x0)); h.fillText(nm, tx, y + fs * 0.45, Wd * 0.5 - (tx - x0));
     h.font = `800 ${Math.round(fs * 0.72)}px system-ui, sans-serif`; h.fillStyle = '#ffd23c'; const sub = [pl.nick && '“' + pl.nick + '”', pl.promo, pl.belt && pl.belt.name].filter(Boolean).join(' · '); h.fillText(sub, tx, y + fs * 1.85, Wd * 0.5 - (tx - x0));
     h.textAlign = 'right'; h.font = `800 ${Math.round(fs * 0.7)}px system-ui, sans-serif`; h.fillStyle = 'rgba(255,255,255,0.75)'; h.fillText('ANY BUTTON / TAP — SKIP ENTRANCE', Wd - fs, Hd - fs * 1.6); h.restore(); }
@@ -401,11 +428,12 @@ export class Renderer {
   drawHud(dt) {
     const h = this.h, m = this.m, cv = this.hud; const Wd = cv.width, Hd = cv.height; h.clearRect(0, 0, Wd, Hd); const k = Wd / this.c.width, Z = this.ZM; const fs = Math.max(11, Math.round(Hd / 26));
     const toS = (x, y, z) => { const p = this.P(x, y, z); return { x: (p.x * Z + this.ox) * k, y: (p.y * Z + this.oy) * k }; };
+    if (this.podHud) { const P0 = this.podHud; drawBeltLit(h, P0.belt, P0.x * k, P0.y * k, P0.w * k, { maxH: P0.w * k * 0.5, phase: shinePhase(undefined, 3.6, 0), light: 0.08, shine: 0.85 }); } // ringside podium belt (see drawPodium)
     this.drawTags(h, toS, fs);
     // entrance only: champions raise their belt (stage + corner) or carry it at shoulder height on the walk — never worn in the match
     // Phase 5 (owner 05:16): carried = slung over the shoulder (photo cut-out, tilted, resting behind the neck, bobbing with the stride); raised = held high above the head
     for (const w of m.all) if (w.beltRaise && (w.entBelt || (this.plate && this.plate.belt)) && !w.hidden) { const bt = beltThumb(w.entBelt || this.plate.belt, 96); const hs = (w.look.height || 185) / 185; const fc = w.face || 1;
-      if (w.beltRaise) { const p = toS(w.x, w.y, (w.z || 0) + 68 * hs); const bw = 0.78 * DU_PER_M * Z * k, bh = bw * bt.height / bt.width; h.imageSmoothingEnabled = true; h.drawImage(bt, p.x - bw / 2, p.y - bh / 2, bw, bh); continue; }
+      if (w.beltRaise) { const p = toS(w.x, w.y, (w.z || 0) + 68 * hs); const bw = 0.78 * DU_PER_M * Z * k, bh = bw * bt.height / bt.width; h.imageSmoothingEnabled = true; const eb = w.entBelt || this.plate.belt; if (photoBox(eb, bw)) drawBeltLit(h, eb, p.x, p.y, bw, { maxH: bh, phase: shinePhase(undefined, 2.2), shine: 0.9, shadow: false }); else h.drawImage(bt, p.x - bw / 2, p.y - bh / 2, bw, bh); continue; }
       /* carried over the shoulder: drawn in the world pass (drawBeltCarry), layered behind/over the body */ }
     if (this.plate) this.drawPlate(h, Wd, Hd, fs);
     // popups
