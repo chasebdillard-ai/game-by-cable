@@ -87,10 +87,15 @@ export function buildPack(id) { const def = (awaitImport(id)); const R = JSON.pa
   const teams = [...R.teams, ...(P.teams || [])].filter(t => !(P.dropTeams || []).includes(t.name)).map(t => ({ id: id + '-team-' + slug(t.name), name: t.name, kind: t.kind, members: t.members.filter(m => ids.has(m)).map(idOf) })).filter(t => t.members.length >= 2);
   const seen = new Set(); const T2 = teams.filter(t => !seen.has(t.id) && seen.add(t.id));
   const belts = P.titles.map(t => { const b = { id: t.id, name: t.name, short: t.short || '', division: t.teamSize === 3 ? 'Trios' : t.teamSize === 2 ? 'Tag' : 'Singles', teamSize: t.teamSize || 1, women: !!t.women, holders: (t.holders || []).map(idOf), pixel: t.pixel };
+    // photo cut-out of the real belt (owner, 2026-12-29): data/packs/<id>/belts/<title id>.webp (~512 px) + -s.webp (in-match), made by the
+    // Hark-workspace tool phase4/tools/beltcut.py from the owner-supplied photos (photos themselves never committed). Pixel art stays as fallback.
+    const pf = path.join(OUT, id, 'belts', t.id + '.webp'); if (fs.existsSync(pf) && !t.placeholder) { const meta = JSON.parse(fs.readFileSync(path.join(OUT, id, 'belts', t.id + '.json'), 'utf8'));
+      Object.assign(b, { photo: `data/packs/${id}/belts/${t.id}.webp`, photoSmall: `data/packs/${id}/belts/${t.id}-s.webp`, photoAspect: meta.aspect }); if (t.photoPlate) b.photoPlate = t.photoPlate; if (t.photoNote) b.photoNote = t.photoNote; b._strap = meta.strap; b._plate = meta.plate; }
     if (t.placeholder) b.placeholder = true; if (t.artFlag) b.artFlag = t.artFlag; if (t.aired) b.aired = t.aired; if (t.note) b.note = t.note;
     // procedural fallback colours (belt editor / pixel art switched off)
     const M = { gold: '#e2b84a', silver: '#c8ced6', rose: '#dcaa88', black: '#3a3f48', white: '#eef0f4' }[(t.pixel.plate && t.pixel.plate.metal) || t.pixel.metal || 'gold'] || '#e2b84a';
     Object.assign(b, { strap: t.pixel.strap, strapTex: t.pixel.tex === 'croc' ? 'croc' : t.pixel.tex === 'snake' ? 'snake' : 'leather', stitch: t.pixel.stitch || '#c9a64a', plate: { shape: 'oval', w: 1.1, h: 1, color: M, edge: '#5a4a2a', inner: M }, layers: [{ kind: 'text', text: (t.short || t.name).toUpperCase().slice(0, 14), color: '#2a2a2a', y: 0, size: 0.13 }], sides: { count: 2 * ((t.pixel.sides || []).length || 1), shape: 'rect', color: M, edge: '#5a4a2a', inner: M }, gems: { count: 0 } });
+    if (b._strap) { b.strap = b._strap; b.plate.color = b._plate; } delete b._strap; delete b._plate; // worn-belt sprite colours sampled from the photo
     return b; });
   const pack = { schema: 'wrestleworld.pack/1', id, name: P.name, short: P.short, original: false, real: true, colors: P.colors, logo: P.logo || 'logo.png', sources: 'SOURCES.md', asOf: P.asOf,
     shows: P.shows, events: P.events || P.shows.map(s => s.name), arena: P.arenas[0], arenas: P.arenas.slice(1), belts, teams: T2, trophies: P.trophies || [], roster: out };

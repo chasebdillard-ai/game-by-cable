@@ -150,15 +150,18 @@
      }
     ]
    },
+   "photo": "data/packs/tna/belts/tna-world.webp",
+   "photoSmall": "data/packs/tna/belts/tna-world-s.webp",
+   "photoAspect": 1.932,
    "aired": "Leon Slater (on air). Jeff Hardy won it at the Dec 18 taping — airs Jan 7, 2027; not applied.",
-   "strap": "#16204a",
+   "strap": "#4c4a45",
    "strapTex": "leather",
    "stitch": "#c9a64a",
    "plate": {
     "shape": "oval",
     "w": 1.1,
     "h": 1,
-    "color": "#e2b84a",
+    "color": "#ecdfb7",
     "edge": "#5a4a2a",
     "inner": "#e2b84a"
    },
@@ -243,15 +246,18 @@
      }
     ]
    },
+   "photo": "data/packs/tna/belts/tna-world-tag.webp",
+   "photoSmall": "data/packs/tna/belts/tna-world-tag-s.webp",
+   "photoAspect": 1.803,
    "aired": "The Nemeths (on air). syX won it at the Dec 19 taping — not aired; not applied.",
-   "strap": "#b8101e",
+   "strap": "#c01a24",
    "strapTex": "leather",
    "stitch": "#e8e8e8",
    "plate": {
     "shape": "oval",
     "w": 1.1,
     "h": 1,
-    "color": "#c8ced6",
+    "color": "#c0cbd2",
     "edge": "#5a4a2a",
     "inner": "#c8ced6"
    },
@@ -338,14 +344,19 @@
      }
     ]
    },
-   "strap": "#121214",
+   "photo": "data/packs/tna/belts/tna-x-division.webp",
+   "photoSmall": "data/packs/tna/belts/tna-x-division-s.webp",
+   "photoAspect": 1.32,
+   "photoPlate": 0.6,
+   "photoNote": "close-up photo: centre plate + inner side plates only (strap ends out of frame)",
+   "strap": "#221a14",
    "strapTex": "leather",
    "stitch": "#c8202c",
    "plate": {
     "shape": "oval",
     "w": 1.1,
     "h": 1,
-    "color": "#c8ced6",
+    "color": "#b78e78",
     "edge": "#5a4a2a",
     "inner": "#c8ced6"
    },
@@ -437,14 +448,17 @@
      }
     ]
    },
-   "strap": "#22a4dc",
+   "photo": "data/packs/tna/belts/tna-international.webp",
+   "photoSmall": "data/packs/tna/belts/tna-international-s.webp",
+   "photoAspect": 2.081,
+   "strap": "#2aa8e0",
    "strapTex": "leather",
    "stitch": "#f4f4f4",
    "plate": {
     "shape": "oval",
     "w": 1.1,
     "h": 1,
-    "color": "#e2b84a",
+    "color": "#d2c89d",
     "edge": "#5a4a2a",
     "inner": "#e2b84a"
    },
@@ -528,15 +542,18 @@
      }
     ]
    },
-   "artFlag": "built from a replica photo",
-   "strap": "#f2f0ec",
+   "photo": "data/packs/tna/belts/tna-knockouts-world.webp",
+   "photoSmall": "data/packs/tna/belts/tna-knockouts-world-s.webp",
+   "photoAspect": 2.16,
+   "artFlag": "photo of a replica belt",
+   "strap": "#ecebe6",
    "strapTex": "leather",
    "stitch": "#c8a060",
    "plate": {
     "shape": "oval",
     "w": 1.1,
     "h": 1,
-    "color": "#dcaa88",
+    "color": "#e2d5c0",
     "edge": "#5a4a2a",
     "inner": "#dcaa88"
    },
@@ -699,14 +716,17 @@
      }
     ]
    },
-   "strap": "#151518",
+   "photo": "data/packs/tna/belts/tna-knockouts-tv.webp",
+   "photoSmall": "data/packs/tna/belts/tna-knockouts-tv-s.webp",
+   "photoAspect": 1.766,
+   "strap": "#37353a",
    "strapTex": "leather",
    "stitch": "#9a6ad0",
    "plate": {
     "shape": "oval",
     "w": 1.1,
     "h": 1,
-    "color": "#c8ced6",
+    "color": "#ebe9e8",
     "edge": "#5a4a2a",
     "inner": "#c8ced6"
    },

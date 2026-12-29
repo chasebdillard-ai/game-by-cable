@@ -1,7 +1,7 @@
 // Championship belt renderer (original procedural designs). Used by the belt editor, title-match intros,
 // entrances and the results screen. drawBelt(ctx, belt, cx, cy, width) draws the whole belt laid flat.
 // Coordinates inside the plate are relative to the plate radius R: x,y in -1..1 (y down), r/size as fractions of R.
-import { shade, cachedImg, seeded } from '../engine/util.js';
+import { shade, cachedImg, whenImg, seeded } from '../engine/util.js';
 import { drawPixelBelt } from './belt-pixel.js';
 const D = Math.PI / 180;
 export function platePath(g, shape, R, wk = 1, hk = 1, points) {
@@ -49,12 +49,28 @@ function layer(g, L, R, P) {
   }
   g.restore();
 }
+/** photo cut-out source for a belt drawn `w` px wide: the small in-match file for small sizes, the ~512 px one otherwise */
+export function photoSrc(b, w = 999) { if (!b || !b.photo || b.photoOff) return null; return w <= 170 && b.photoSmall ? b.photoSmall : b.photo; }
+function photoImg(b, w) { const s = photoSrc(b, w); if (!s) return null; const im = cachedImg(s); if (im) return im; const big = cachedImg(b.photo); return big || null; }
+/** true when the belt's art is ready to draw (no photo, or the photo has loaded) */
+export function beltReady(b, w = 999) { const s = photoSrc(b, w); return !s || !!cachedImg(s); }
+/** call cb once the belt's photo (for width w) has loaded; immediately if it has none */
+export function whenBelt(b, w, cb) { const s = photoSrc(b, w); if (!s) return; whenImg(s, cb); }
+/** draw a belt on its own canvas and repaint it when the photo arrives */
+export function paintBelt(c, b, cx, cy, width, opts = {}) { const draw = () => { const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); try { drawBelt(g, b, cx, cy, width, Object.assign({ maxH: c.height * 0.98 }, opts)); } catch (e) { } };
+  draw(); if (!beltReady(b, width)) whenBelt(b, width, draw); return c; }
+/** preload every belt photo (so in-match thumbs are ready) */
+export function preloadBelts(list) { for (const b of list || []) if (b && (b.photoSmall || b.photo)) cachedImg(b.photoSmall || b.photo); } // small in-match files only; the ~512 px ones load on demand
 /** Draw a belt laid flat, centred at cx,cy, `width` px wide. opts.plateOnly draws just the centre plate. */
 export function drawBelt(g, b, cx, cy, width, opts = {}) {
   if (!b) return; const rng = seeded(7); const img = cachedImg(b.image);
   g.save(); g.translate(cx, cy);
   const W = width, H = W * 0.16, pl = b.plate || {}; const R = W * 0.17;
   if (img) { const s = W / img.width; g.drawImage(img, -W / 2, -img.height * s / 2, W, img.height * s); g.restore(); return; }
+  // pack belts with a photo cut-out (owner, 2026-12-29): the transparent cut-out of the real belt, fitted inside width × maxH;
+  // until it has loaded the pixel/procedural art stands in (callers repaint with paintBelt / whenBelt)
+  const ph = photoImg(b, W); if (ph) { let w = W, h = W * ph.height / ph.width; if (opts.maxH && h > opts.maxH) { h = opts.maxH; w = h * ph.width / ph.height; }
+    const sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(ph, -w / 2, -h / 2, w, h); g.imageSmoothingEnabled = sm; g.restore(); return; }
   if (b.pixel && !b.pixelOff) { g.restore(); drawPixelBelt(g, b.pixel, cx, cy, width, opts); return; } // pack belts: hand-made pixel art (render/belt-pixel.js)
   if (!opts.plateOnly) {
     // strap
@@ -93,10 +109,13 @@ export function drawBelt(g, b, cx, cy, width, opts = {}) {
 }
 /** Small pixel belt for HUD/name plates: rendered once at low res then scaled with nearest-neighbour. */
 const smallCache = new Map();
-export function beltThumb(b, w = 64) { const key = (b && b.id) + ':' + w + ':' + JSON.stringify(b && [b.plate, b.layers, b.strap, b.image, b.pixel, b.pixelOff]).length; if (smallCache.has(key)) return smallCache.get(key); const c = document.createElement('canvas'); c.width = w; c.height = Math.round(w * 0.42); const g = c.getContext('2d'); drawBelt(g, b, w / 2, c.height / 2, w * 0.98); smallCache.set(key, c); return c; }
+export function beltThumb(b, w = 64) { const key = (b && b.id) + ':' + w + ':' + JSON.stringify(b && [b.plate, b.layers, b.strap, b.image, b.pixel, b.pixelOff, b.photo]).length; if (smallCache.has(key)) return smallCache.get(key); const c = document.createElement('canvas'); c.width = w; c.height = Math.round(w * 0.42); const g = c.getContext('2d'); drawBelt(g, b, w / 2, c.height / 2, w * 0.98, { maxH: c.height }); if (beltReady(b, w)) smallCache.set(key, c); return c; }
 
 /** just the centre plate (for belts hanging from the ladder hook / held up close): `w` px wide */
 const plateCache = new Map();
-export function plateThumb(b, w = 24) { w = Math.max(6, Math.round(w)); const key = (b && b.id) + ':p:' + w + ':' + JSON.stringify(b && [b.plate, b.layers, b.image, b.pixel, b.pixelOff]).length; if (plateCache.has(key)) return plateCache.get(key); const c = document.createElement('canvas'); c.width = w; c.height = Math.round(w * 0.9); const g = c.getContext('2d');
+export function plateThumb(b, w = 24) { w = Math.max(6, Math.round(w)); const key = (b && b.id) + ':p:' + w + ':' + JSON.stringify(b && [b.plate, b.layers, b.image, b.pixel, b.pixelOff, b.photo]).length; if (plateCache.has(key)) return plateCache.get(key); const c = document.createElement('canvas'); c.width = w; c.height = Math.round(w * 0.9); const g = c.getContext('2d');
   // drawBelt sizes the plate relative to the full belt width, so draw the plate from a belt ~2.6x wider and crop the middle
-  const big = document.createElement('canvas'); big.width = Math.round(w * 2.7); big.height = c.height; drawBelt(big.getContext('2d'), b, big.width / 2, big.height / 2, big.width * 0.98, { plateOnly: true }); g.drawImage(big, Math.round((big.width - w) / 2), 0, w, c.height, 0, 0, w, c.height); plateCache.set(key, c); return c; }
+  const ph = photoImg(b, w * 2.4); if (ph) { // photo: crop the middle of the cut-out (the centre plate, ~b.photoPlate of its width)
+    const f = b.photoPlate || 0.42; let sw = ph.width * f, sh = sw * c.height / w; if (sh > ph.height) { sh = ph.height; sw = sh * w / c.height; } g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+    g.drawImage(ph, (ph.width - sw) / 2, (ph.height - sh) / 2, sw, sh, 0, 0, w, c.height); plateCache.set(key, c); return c; }
+  const big = document.createElement('canvas'); big.width = Math.round(w * 2.7); big.height = c.height; drawBelt(big.getContext('2d'), b, big.width / 2, big.height / 2, big.width * 0.98, { plateOnly: true }); g.drawImage(big, Math.round((big.width - w) / 2), 0, w, c.height, 0, 0, w, c.height); if (beltReady(b, w * 2.4)) plateCache.set(key, c); return c; }

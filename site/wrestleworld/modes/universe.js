@@ -7,16 +7,17 @@ import { drawTrophy } from '../render/trophy.js';
 import { entrantName } from '../data/tournament.js';
 import { localDate } from '../data/titles.js';
 import { daysBetween } from '../data/records.js';
-import { drawBelt } from '../render/belt.js';
+import { drawBelt, paintBelt } from '../render/belt.js';
 import { BW as PBW, BH as PBH, drawPixelBelt } from '../render/belt-pixel.js';
 import { crispPortrait, lazyPortrait } from '../render/crisp.js';
 import { getPose } from '../render/sprite.js';
 const nameOf = id => (wrestler(id) || {}).name || id;
 const portrait = (w, cw = 40, ch = 48) => { const c = el('canvas', { width: cw, height: ch }); if (w) lazyPortrait(c, w.look, getPose('stance'), 1, 0.92); return c; };
 /** close-up of the belt (Champions screen, when a title is opened): pixel belts at a whole-number zoom, procedural ones at 2× */
-function beltZoom(t) { if (t.pixel && !t.pixelOff && !t.image) { const z = 5; const c = el('canvas', { width: PBW * z, height: PBH * z, class: 'beltzoom', 'data-key': 'zoom-' + t.id }); const g = c.getContext('2d'); g.imageSmoothingEnabled = false; drawPixelBelt(g, t.pixel, c.width / 2, c.height / 2, c.width); return c; }
+function beltZoom(t) { if (t.photo && !t.photoOff && !t.image) { const c = el('canvas', { width: 1024, height: Math.round(1024 / Math.max(1.3, t.photoAspect || 2.2)), class: 'beltzoom photo', 'data-key': 'zoom-' + t.id }); return paintBelt(c, t, c.width / 2, c.height / 2, c.width * 0.98); }
+  if (t.pixel && !t.pixelOff && !t.image) { const z = 5; const c = el('canvas', { width: PBW * z, height: PBH * z, class: 'beltzoom', 'data-key': 'zoom-' + t.id }); const g = c.getContext('2d'); g.imageSmoothingEnabled = false; drawPixelBelt(g, t.pixel, c.width / 2, c.height / 2, c.width); return c; }
   const c = el('canvas', { width: 640, height: 220, class: 'beltzoom', 'data-key': 'zoom-' + t.id }); try { drawBelt(c.getContext('2d'), t, 320, 110, 610); } catch (e) { } return c; }
-function beltCanvas(t, w = 300, h = 100) { const c = el('canvas', { width: w, height: h, class: 'beltc' }); try { drawBelt(c.getContext('2d'), t, w / 2, h / 2, w * 0.96); } catch (e) { } return c; }
+function beltCanvas(t, w = 300, h = 100) { const c = el('canvas', { width: w, height: h, class: 'beltc' }); return paintBelt(c, t, w / 2, h / 2, w * 0.96); }
 export function reignStats(t) { const h = (t.history || []); const cur = h[h.length - 1]; const today = localDate(); if (!(t.holders || []).length) return { vacant: true, cur };
   const won = cur && cur.won; return { cur, days: won ? daysBetween(won, today) : null, defenses: cur ? cur.defenses || 0 : 0, reignNo: cur ? cur.reign : 1, times: cur ? cur.timesHeld || 1 : 1, won }; }
 let promoTab = null, open = null; let G = null; export function bindUniverse(g) { G = g; }

@@ -6,7 +6,7 @@ import { DB, wrestler, promo, recordOf, tournaments, tournament as getT, saveTou
 import * as TZ from '../data/tournament.js';
 import { RULE_TYPES, defaultRules } from '../data/data.js';
 import { holderCount, localDate } from '../data/titles.js';
-import { drawBelt } from '../render/belt.js';
+import { drawBelt, paintBelt } from '../render/belt.js';
 import { drawTrophy } from '../render/trophy.js';
 import { crispPortrait } from '../render/crisp.js';
 import { getPose } from '../render/sprite.js';
@@ -24,7 +24,7 @@ export function rating(e) { const ws = e.members.map(wrestler).filter(Boolean); 
   const rec = e.members.map(recordOf); const m = rec.reduce((s, r) => s + r.matches, 0), wv = rec.reduce((s, r) => s + r.w, 0); return st + (m ? (wv / m - 0.5) * 30 : 0); }
 export function prizeArt(t, w = 220, h = 120) { const c = el('canvas', { width: w, height: h, class: 'beltc' }); const g = c.getContext('2d');
   if (t.purpose === 'trophy') { const tr = getTrophy(t.trophyId); if (tr) drawTrophy(g, tr, w / 2, h - 2, h - 4); }
-  else { const b = DB.titles.find(x => x.id === t.titleId); if (b) drawBelt(g, b, w / 2, h / 2, w * 0.95); } return c; }
+  else { const b = DB.titles.find(x => x.id === t.titleId); if (b) paintBelt(c, b, w / 2, h / 2, w * 0.95); } return c; }
 function purposeLine(t) { const title = DB.titles.find(x => x.id === t.titleId), tr = getTrophy(t.trophyId);
   return t.purpose === 'vacant' ? 'For the vacant ' + (title ? title.name : 'championship') : t.purpose === 'contender' ? '#1 contendership — ' + (title ? title.name : 'title') : t.purpose === 'trophy' ? (tr ? tr.name : 'Trophy') : 'Tournament'; }
 
