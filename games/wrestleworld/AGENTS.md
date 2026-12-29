@@ -103,6 +103,12 @@ npm run dev | npm run build | npm test | npm run test:engine | node tests/human.
 - **Face parts:** `skull` = full skull face paint (c1 base, c2 eye sockets + mouth, c3 forehead accent: Jeff Hardy, Rosemary, Mzry, Bonez); `luchamask` = luchador hood with eye trim + forehead crest (c1 hood, c2 trim, c3 crest) — use it for luchadores, `mask` for plain full hoods.
 - **Legwear** = `look.legs` (`LEGWEAR`: fishnet over bare legs; hidden under pants/tights/skirt).
 - Adding a part style: add it to the option list in `sprite.js`, the description in `schemas/wrestler.schema.json`, and draw it in the outline pass too (`e > 0`). The wrestler editor reads the option lists, so it appears there automatically.
+## One More Run (DLC) + signings + managers (2026-12-29)
+- `tools/real-packs/omr.mjs` is a **legends** definition (`legends: true`): every wrestler hand-authored (look from the owner photos in `/workspace/work/wrestleworld/sources/one-more-run/`, never committed; billed size; real finishers/signatures; `finishers` list; `entrance` with `look` + `beats`). `buildLegends` in `build-real-packs.mjs` writes `pack.json` with `freeAgents/dlc/label` and no belts/rings/shows. `npm run packs:real omr`.
+- **Free agents:** `DB.promos` entry for a `freeAgents` pack is named by `label` ("Legends / Free Agents"); `store.companies()` = promotions that can sign wrestlers. No company names/marks in that pack (test enforces it); era tags are the year only.
+- **Signings:** `store.signWrestler(id, promoId|null)`; pack wrestlers → save section `signings` (wrestler id → promo id), applied in `rebuild()` (`w.home` keeps the pack); custom wrestlers save their `promo`. UI: promo editor ROSTER tab.
+- **Managers:** wrestler flag `manager: true`; setup `managers: [id|null per corner]` → `Match.managers` (`updManagers`), drawn as `k: 'mgr'` entities, walked out by `Entrance`. Team `manager` field fills the corner.
+- **Entrances:** `entrance.look` (partial look for the walk; restored after the corner pose), `entrance.beats` ([{ at: 'stage'|'corner', taunt|pose, say, fx: 'shades'|'micdrop'|'sparks'|'pyro' }]). Never put children in gameplay (Bret's shades go to a fan at the barricade).
 
 ## Data schemas
 `schemas/*.schema.json` — wrestler, arena, belt, pack, pack index. Wrestler = `{id,name,nick,promo,gender,heightCm,weightKg,align,style,music,look,stats(10),logic(10),moves(slot->moveId)}`.

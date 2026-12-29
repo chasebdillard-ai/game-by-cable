@@ -44,7 +44,7 @@ let rosterTab = 'all', sel = null;
 const teamsOf = id => (DB.teams || []).filter(t => t.members.includes(id));
 export const Roster = { render() {
   const promos = [...new Set(DB.wrestlers.map(w => w.custom ? 'custom' : w.promo))];
-  const tabs = el('div', { class: 'tabs' }, ...[['all', 'ALL'], ...promos.map(p => [p, (promo(p) || {}).short || (p === 'custom' ? 'CUSTOM' : p)])].map(([id, n]) => el('button', { class: 'tab nav' + (rosterTab === id ? ' on' : ''), onclick: () => { rosterTab = id; refresh(); } }, n)));
+  const tabs = el('div', { class: 'tabs' }, ...[['all', 'ALL'], ...promos.map(p => [p, (promo(p) || {}).freeAgents ? 'LEGENDS / FREE AGENTS' : (promo(p) || {}).short || (p === 'custom' ? 'CUSTOM' : p)])].map(([id, n]) => el('button', { class: 'tab nav' + (rosterTab === id ? ' on' : ''), onclick: () => { rosterTab = id; refresh(); } }, n)));
   const list = DB.wrestlers.filter(w => rosterTab === 'all' || (rosterTab === 'custom' ? w.custom : w.promo === rosterTab && !w.custom));
   const row = w => { const r = recordOf(w.id); const held = DB.titles.filter(t => (t.holders || []).includes(w.id)); const pct = r.matches ? Math.round(r.w / r.matches * 100) : 0;
     const det = sel === w.id ? el('div', { class: 'rs-det' },

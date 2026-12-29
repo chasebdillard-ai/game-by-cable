@@ -21,7 +21,7 @@ Legends / Free Agents pack for WrestleWorld 2027 (owner's decision, 2026-12-29).
 - Goldberg '02: https://prowrestling.fandom.com/wiki/Bill_Goldberg (Pro Wrestling Wiki — "Finishing moves" / "Signature moves", billed height/weight). Finishers used: Jackhammer, Spear.
 - Ryback '14: https://prowrestling.fandom.com/wiki/Ryback (Pro Wrestling Wiki — "Finishing moves" / "Signature moves", billed height/weight). Finishers used: Shell Shocked.
 - Ric Flair '11 (Manager): same source as Ric Flair; look = the owner's 2011 suit photo.
-- CM Punk '16 weight: 170 lb, his UFC 203 weigh-in for the 2016 fight this look is from — https://en.wikipedia.org/wiki/UFC_203 (accessed 2026-12-29).
+- CM Punk '16 weight: 170 lb, the welterweight limit of his 2016 UFC 203 bout that this look is from — https://en.wikipedia.org/wiki/UFC_203 (accessed 2026-12-29).
 - Batista height: 6 ft 6 in billing — https://en.wikipedia.org/wiki/Dave_Bautista (accessed 2026-12-29).
 
 ## Era notes

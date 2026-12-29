@@ -576,7 +576,7 @@
     },
     "facial": {
      "style": "stubble",
-     "c1": "#a8875c"
+     "c1": "#c9a27c"
     },
     "face": {
      "style": "none"
@@ -1267,7 +1267,7 @@
     "outDive": "tope",
     "taunt": "tRaise"
    },
-   "bio": "Look: his 2016 MMA fight look (weight as weighed in for that fight, 170 lb). Finishers: GTS, Anaconda Vise. Signatures: roundhouse kick, running knee in the corner + bulldog, arm-trap neckbreaker, diving elbow; MMA strikes and the rear naked choke.",
+   "bio": "Look: his 2016 MMA fight look (weight = the 170 lb class of that fight). Finishers: GTS, Anaconda Vise. Signatures: roundhouse kick, running knee in the corner + bulldog, arm-trap neckbreaker, diving elbow; MMA strikes and the rear naked choke.",
    "id": "omr-cm-punk",
    "promo": "omr",
    "legend": true

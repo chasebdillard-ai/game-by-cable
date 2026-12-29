@@ -81,6 +81,13 @@ creations (wrestlers, belts, promotions), Build-An-Arena rings, the championship
 - [ ] Event/PPV name lists + drop-in image slots (`events/<slug>.png`) usable on aprons, pads, stage, intros.
 - [ ] `SOURCES.md` per pack (URLs + access date) so packs can be refreshed.
 
+## One More Run (DLC) follow-ups
+- [x] Legends / Free Agents pack (17), real finishers, signature entrances, ringside managers, signings (2026-12-29).
+- [ ] Chair-assisted versions of Van Daminator / Van Terminator / Arabian Facebuster / Air Sabu when a chair is in the ring.
+- [ ] Manager interference options (distract the referee, trip, hand a weapon) behind an Exhibition toggle.
+- [ ] Robe colour/photo check for Ric Flair '11 with the owner; optional black-singlet alt for Kurt Angle '16.
+- [ ] Entrance camera: let the camera follow up the ramp so stage beats are fully framed.
+
 ## Phase 5 — FPWW feel & polish
 - [ ] Taller sprites with more animation frames / 8-direction facing; smoother multi-frame anims.
 - [ ] Critical-hit flash, finisher cut-in, camera nudge; crowd chants; minimal HUD by default (done) with optional bars (done).
