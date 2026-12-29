@@ -51,4 +51,11 @@ for (const id of real) { const p = JSON.parse(fs.readFileSync(`src/data/packs/${
     assert.equal(W('aew', 'Kazuchika Okada').moves.fin, 'rainmaker'); assert.equal(W('aew', 'Kazuchika Okada').moveNames.rainmaker, 'Rainmaker'); assert.equal(W('tna', 'Leon Slater').moves.topDown, 'swanton450'); assert.ok(W('tna', 'Leon Slater').finMoves.includes('swanton450'));
     assert.equal(W('tna', 'Amazing Red').moves.fin, 'codeRed'); assert.equal(W('roh', 'Deonna Purrazzo').moves.fin, 'packageDriver'); assert.equal(W('aew', 'Kenny Omega').moves.fin, 'oneWinged'); assert.equal(W('aew', 'MJF').moveNames.tigerBomb, 'Heatseeker');
     assert.equal(W('tna', 'AJ Francis').moves.fin, 'chokeslam'); assert.equal(W('roh', 'Athena').moveNames.stunner, 'O-Face'); assert.equal(W('nwa', 'Silas Mason').moveNames.piledriver, 'Thrill Ride'); assert.equal(W('gcw', 'KJ Orso').moves.topDown, 'fourFifty'); }); }
+t('hand-matched looks: every ROH/GCW/AEW wrestler has a look set by eye from a photo (owner 2026-12-29: no auto-sampled colours)', () => {
+  for (const id of ['roh', 'gcw', 'aew']) { const P = JSON.parse(fs.readFileSync(`src/data/packs/${id}/pack.json`, 'utf8')); const H = JSON.parse(fs.readFileSync(`tools/real-packs/${id}.looks.json`, 'utf8'));
+    for (const w of P.roster) { assert.ok(H[w.name], `${id}: no hand look for ${w.name}`); assert.ok(/^hand/.test(w.look.auto || ''), `${id}: ${w.name} look is not hand-matched`); assert.ok(H._photos && H._photos[w.name], `${id}: no photo reference for ${w.name}`); } }
+  const lum = h => { const n = parseInt(h.slice(1), 16); return ((n >> 16) & 255) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11; };
+  const W = (id, n) => JSON.parse(fs.readFileSync(`src/data/packs/${id}/pack.json`, 'utf8')).roster.find(w => w.name === n);
+  assert.ok(lum(W('aew', 'Chris Sabin').look.skin) > 185, 'Chris Sabin must have a light skin tone (owner report 2026-12-29)');
+});
 console.log(`packs tests: ${n} checks PASS`);
