@@ -2,6 +2,7 @@
 // entrances and the results screen. drawBelt(ctx, belt, cx, cy, width) draws the whole belt laid flat.
 // Coordinates inside the plate are relative to the plate radius R: x,y in -1..1 (y down), r/size as fractions of R.
 import { shade, cachedImg, seeded } from '../engine/util.js';
+import { drawPixelBelt } from './belt-pixel.js';
 const D = Math.PI / 180;
 export function platePath(g, shape, R, wk = 1, hk = 1, points) {
   const w = R * wk, h = R * hk; g.beginPath();
@@ -54,6 +55,7 @@ export function drawBelt(g, b, cx, cy, width, opts = {}) {
   g.save(); g.translate(cx, cy);
   const W = width, H = W * 0.16, pl = b.plate || {}; const R = W * 0.17;
   if (img) { const s = W / img.width; g.drawImage(img, -W / 2, -img.height * s / 2, W, img.height * s); g.restore(); return; }
+  if (b.pixel && !b.pixelOff) { g.restore(); drawPixelBelt(g, b.pixel, cx, cy, width, opts); return; } // pack belts: hand-made pixel art (render/belt-pixel.js)
   if (!opts.plateOnly) {
     // strap
     g.fillStyle = shade(b.strap || '#16110e', -0.4); g.beginPath(); g.roundRect ? g.roundRect(-W / 2 - 1, -H / 2 - 1, W + 2, H + 2, H / 2) : g.rect(-W / 2 - 1, -H / 2 - 1, W + 2, H + 2); g.fill();
@@ -91,10 +93,10 @@ export function drawBelt(g, b, cx, cy, width, opts = {}) {
 }
 /** Small pixel belt for HUD/name plates: rendered once at low res then scaled with nearest-neighbour. */
 const smallCache = new Map();
-export function beltThumb(b, w = 64) { const key = (b && b.id) + ':' + w + ':' + JSON.stringify(b && [b.plate, b.layers, b.strap, b.image]).length; if (smallCache.has(key)) return smallCache.get(key); const c = document.createElement('canvas'); c.width = w; c.height = Math.round(w * 0.42); const g = c.getContext('2d'); drawBelt(g, b, w / 2, c.height / 2, w * 0.98); smallCache.set(key, c); return c; }
+export function beltThumb(b, w = 64) { const key = (b && b.id) + ':' + w + ':' + JSON.stringify(b && [b.plate, b.layers, b.strap, b.image, b.pixel, b.pixelOff]).length; if (smallCache.has(key)) return smallCache.get(key); const c = document.createElement('canvas'); c.width = w; c.height = Math.round(w * 0.42); const g = c.getContext('2d'); drawBelt(g, b, w / 2, c.height / 2, w * 0.98); smallCache.set(key, c); return c; }
 
 /** just the centre plate (for belts hanging from the ladder hook / held up close): `w` px wide */
 const plateCache = new Map();
-export function plateThumb(b, w = 24) { w = Math.max(6, Math.round(w)); const key = (b && b.id) + ':p:' + w + ':' + JSON.stringify(b && [b.plate, b.layers, b.image]).length; if (plateCache.has(key)) return plateCache.get(key); const c = document.createElement('canvas'); c.width = w; c.height = Math.round(w * 0.9); const g = c.getContext('2d');
+export function plateThumb(b, w = 24) { w = Math.max(6, Math.round(w)); const key = (b && b.id) + ':p:' + w + ':' + JSON.stringify(b && [b.plate, b.layers, b.image, b.pixel, b.pixelOff]).length; if (plateCache.has(key)) return plateCache.get(key); const c = document.createElement('canvas'); c.width = w; c.height = Math.round(w * 0.9); const g = c.getContext('2d');
   // drawBelt sizes the plate relative to the full belt width, so draw the plate from a belt ~2.6x wider and crop the middle
   const big = document.createElement('canvas'); big.width = Math.round(w * 2.7); big.height = c.height; drawBelt(big.getContext('2d'), b, big.width / 2, big.height / 2, big.width * 0.98, { plateOnly: true }); g.drawImage(big, Math.round((big.width - w) / 2), 0, w, c.height, 0, 0, w, c.height); plateCache.set(key, c); return c; }

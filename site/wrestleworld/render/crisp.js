@@ -71,3 +71,9 @@ export function crispPortrait(canvas, look, pose, face = 1, fill = 0.9) {
   const g = canvas.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, canvas.width, canvas.height); if (!look) return;
   const hs = (look.height || 185) / 185; const s = canvas.height * fill / (50 * hs); drawCrisp(g, look, pose, canvas.width / 2, canvas.height - Math.max(2, canvas.height * 0.04), face, s);
 }
+
+/** draw a portrait only once its canvas scrolls into view (rosters now hold 400+ wrestlers) */
+let io = null; const pend = new WeakMap();
+export function lazyPortrait(c, look, pose, ...rest) { if (typeof IntersectionObserver === 'undefined') return crispPortrait(c, look, pose, ...rest);
+  if (!io) io = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { const f = pend.get(e.target); io.unobserve(e.target); if (f) { pend.delete(e.target); f(); } } }, { rootMargin: '200px' });
+  pend.set(c, () => crispPortrait(c, look, pose, ...rest)); io.observe(c); return c; }

@@ -1,0 +1,3917 @@
+{
+ "promo": "aew",
+ "as_of": "2026-12-28",
+ "roster_source_url": "https://www.allelitewrestling.com/roster",
+ "roster": [
+  {
+   "name": "AR Fox",
+   "gender": "m",
+   "hometown": "Ansonia, CT",
+   "finisher": "Foxcatcher/450 Splash",
+   "sample": {
+    "skin": "#926350",
+    "hair": "#332925",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.25,
+    "bare": 1.0,
+    "openTop": false,
+    "src": "photo-opaque"
+   }
+  },
+  {
+   "name": "Aaron Solo",
+   "gender": "m",
+   "hometown": "South San Francisco, California",
+   "finisher": "Double Underhook Facebuster",
+   "sample": {
+    "skin": "#e8996c",
+    "hair": "#2f2725",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.41,
+    "bare": 0.99,
+    "openTop": false,
+    "src": "photo-opaque"
+   }
+  },
+  {
+   "name": "Ace Austin",
+   "gender": "m",
+   "hometown": "Atlantic City, NJ",
+   "finisher": "The Fold",
+   "team": "Bang Bang Gang",
+   "sample": {
+    "skin": "#d68768",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.31,
+    "bare": 0.98,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#d77855"
+   }
+  },
+  {
+   "name": "Action Andretti",
+   "gender": "m",
+   "hometown": "Philadelphia, Pennsylvania",
+   "finisher": "Argentine Neckbreaker",
+   "nick": "The Sight to See",
+   "sample": {
+    "skin": "#563222",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.26,
+    "bare": 0.93,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#2f2434"
+   }
+  },
+  {
+   "name": "Adam Cole",
+   "gender": "m",
+   "hometown": "Panama City, Florida",
+   "finisher": "Panama Sunrise, The Boom",
+   "sample": {
+    "skin": "#efb187",
+    "hair": "#382d28",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.45,
+    "bare": 1.0,
+    "openTop": false,
+    "src": "photo-opaque"
+   }
+  },
+  {
+   "name": "Adam Page",
+   "gender": "m",
+   "hometown": "Aaron’s Creek, Virginia",
+   "finisher": "Buckshot Lariat, Deadeye",
+   "nick": "Hangman",
+   "sample": {
+    "skin": "#e69b77",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.26,
+    "bare": 1.0,
+    "openTop": false,
+    "src": "photo-opaque"
+   }
+  },
+  {
+   "name": "Adam Copeland",
+   "gender": "m",
+   "hometown": "Toronto, Ontario, Canada",
+   "finisher": "Spear",
+   "nick": "Cope, The Rated-R Superstar",
+   "sourceNote": "AEW lists no category for this profile; division assumed men's from roster context (listed under \"All\")",
+   "team": "Cope & Christian",
+   "sample": {
+    "skin": "#a87057",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.02,
+    "bare": 0.98,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#3c1711",
+    "top2": "#32291d"
+   }
+  },
+  {
+   "name": "Alec Price",
+   "gender": "m",
+   "hometown": "East Boston, Massachusetts",
+   "finisher": "Guillotine Leg Drop/On the Block Bustah",
+   "team": "Bustah and The Brain",
+   "sample": {
+    "skin": "#e9a388",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.38,
+    "bare": 1.0,
+    "openTop": false,
+    "src": "photo-opaque"
+   }
+  },
+  {
+   "name": "Alex Reynolds",
+   "gender": "m",
+   "hometown": "Long Island, New York",
+   "team": "Dark Order",
+   "sample": {
+    "skin": "#da8e73",
+    "hair": "#322a28",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.38,
+    "bare": 0.98,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#322925",
+    "top2": "#3b1811"
+   }
+  },
+  {
+   "name": "Alex Shelley",
+   "gender": "m",
+   "hometown": "Detroit, Michigan",
+   "finisher": "Sliced Bread #2",
+   "team": "Motor City Machine Guns",
+   "sample": {
+    "skin": "#c48672",
+    "hair": "#332928",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.25,
+    "bare": 0.82,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#342b29"
+   }
+  },
+  {
+   "name": "Alex Windsor",
+   "gender": "f",
+   "hometown": "Norwich, England, United Kingdom",
+   "finisher": "Sharpshooter, Two Birds One Stone (tag)",
+   "team": "The Brawling Birds",
+   "sample": {
+    "skin": "#f8b28a",
+    "hair": "#322823",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.09,
+    "bare": 0.92,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#352f2c",
+    "top2": "#524c4a"
+   }
+  },
+  {
+   "name": "Andrade El Idolo",
+   "gender": "m",
+   "hometown": "Gómez Palacio, Durango, Mexico",
+   "finisher": "The DM",
+   "nick": "The Real Latino Man",
+   "sample": {
+    "skin": "#e4a48f",
+    "hair": "#322928",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.38,
+    "bare": 0.89,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#342b2b",
+    "top2": "#433939"
+   }
+  },
+  {
+   "name": "Angelico",
+   "gender": "m",
+   "hometown": "Johannesburg, South Africa",
+   "finisher": "Navarro Death Roll",
+   "nick": "The Ultimate Airdevil",
+   "team": "Spanish Announce Project",
+   "sample": {
+    "skin": "#9b5637",
+    "hair": "#e9cc22",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.35,
+    "bare": 0.91,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#94d26b",
+    "top2": "#2f5217"
+   }
+  },
+  {
+   "name": "Angelo Parker",
+   "gender": "m",
+   "hometown": "Montreal, Quebec, Canada",
+   "finisher": "Jagged Edge",
+   "nick": "Cool Hand",
+   "sample": {
+    "skin": "#d0825b",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.2,
+    "bare": 0.95,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#342c26"
+   }
+  },
+  {
+   "name": "Anna Jay",
+   "gender": "f",
+   "hometown": "Brunswick, Georgia",
+   "finisher": "Queenslayer",
+   "team": "TayJay",
+   "sample": {
+    "skin": "#d78d65",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.23,
+    "bare": 0.86,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#911726",
+    "top2": "#ae182c"
+   }
+  },
+  {
+   "name": "Anthony Bowens",
+   "gender": "m",
+   "hometown": "Nutley, NJ",
+   "finisher": "Mollywhop",
+   "nick": "The Pride of Professional Wrestling",
+   "team": "The Opps",
+   "sample": {
+    "skin": "#d98766",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.39,
+    "bare": 1.0,
+    "openTop": false,
+    "src": "photo-opaque"
+   }
+  },
+  {
+   "name": "Anthony Ogogo",
+   "gender": "m",
+   "hometown": "East of England",
+   "finisher": "Haymaker",
+   "nick": "The Guv’nor",
+   "team": "Shane Taylor Promotions",
+   "sample": {
+    "skin": "#dc8c65",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.4,
+    "bare": 0.99,
+    "openTop": false,
+    "src": "photo-opaque"
+   }
+  },
+  {
+   "name": "Ariya Daivari",
+   "gender": "m",
+   "hometown": "Las Vegas, Nevada",
+   "finisher": "Magic Carpet Ride",
+   "team": "Premier Athletes",
+   "sample": {
+    "skin": "#ef9873",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.27,
+    "bare": 0.8,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#ef8b6a",
+    "top2": "#d36c51"
+   }
+  },
+  {
+   "name": "Athena",
+   "gender": "f",
+   "hometown": "Dallas, Texas",
+   "finisher": "O-Face",
+   "nick": "Forever Champion, Minion Overlord, American Joshi",
+   "team": "M.I.T.",
+   "sample": {
+    "skin": "#b6694b",
+    "hair": "#453c37",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.25,
+    "bare": 0.61,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#2e2e2e",
+    "top2": "#514d4a"
+   }
+  },
+  {
+   "name": "Austin Gunn",
+   "gender": "m",
+   "hometown": "Orlando, Florida",
+   "finisher": "3:10 to Yuma/Colt .45",
+   "team": "Bang Bang Gang/The Gunns",
+   "sample": {
+    "skin": "#ea9878",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.34,
+    "bare": 0.99,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#d1734e",
+    "top2": "#32291d"
+   }
+  },
+  {
+   "name": "Austin Creed",
+   "gender": "m",
+   "hometown": "Marietta, Georgia",
+   "finisher": "Limit Break",
+   "nick": "Awesome",
+   "team": "The New Level",
+   "sample": {
+    "skin": "#945b48",
+    "hair": "#39302f",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.26,
+    "bare": 0.82,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#f4ede8",
+    "top2": "#352d2b"
+   }
+  },
+  {
+   "name": "Bandido",
+   "gender": "m",
+   "hometown": "Torreón, Coahuila, Mexico",
+   "finisher": "21-Plex",
+   "nick": "The Most Wanted",
+   "team": "Brodido",
+   "sample": {
+    "skin": "#70584f",
+    "hair": "#342b28",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.69,
+    "bare": 0.95,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#342b28"
+   }
+  },
+  {
+   "name": "Big Boom AJ",
+   "gender": "m",
+   "hometown": "Boca Raton, Florida",
+   "finisher": "PowerBoom",
+   "sample": {
+    "skin": "#eca691",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.09,
+    "bare": 0.95,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#332e76",
+    "top2": "#393588"
+   }
+  },
+  {
+   "name": "Billy Gunn",
+   "gender": "m",
+   "hometown": "Orlando, Florida",
+   "finisher": "Fame-Asser",
+   "nick": "Daddy Ass",
+   "sample": {
+    "skin": "#c67a60",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.02,
+    "bare": 0.99,
+    "openTop": false,
+    "src": "photo-opaque"
+   }
+  },
+  {
+   "name": "Bishop Kaun",
+   "gender": "m",
+   "hometown": "Buea, Cameroon",
+   "team": "The Demand/GOA",
+   "sample": {
+    "skin": "#d38a70",
+    "hair": "#302926",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.33,
+    "bare": 0.94,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#f9f2eb"
+   }
+  },
+  {
+   "name": "Blake Christian",
+   "gender": "m",
+   "hometown": "Jackson, Tennessee",
+   "finisher": "Vanilla Choke Zero",
+   "nick": "Vanilla Baby",
+   "team": "The Lethal Twist/The Swirl",
+   "sample": {
+    "skin": "#c3805b",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.18,
+    "bare": 0.98,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#372d26"
+   }
+  },
+  {
+   "name": "Bobby Lashley",
+   "gender": "m",
+   "hometown": "Dallas, Texas",
+   "finisher": "Hurt Lock, Spear",
+   "nick": "The All Mighty",
+   "team": "The Hurt Syndicate",
+   "sample": {
+    "skin": "#8f523d",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.35,
+    "bare": 0.95,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#332b28",
+    "top2": "#443a36"
+   }
+  },
+  {
+   "name": "Brandon Cutler",
+   "gender": "m",
+   "hometown": "Rancho Cucamonga, California",
+   "finisher": "TPK (Total Party Kill)",
+   "sample": {
+    "skin": "#f1aa8e",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.45,
+    "bare": 0.89,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#332927"
+   }
+  },
+  {
+   "name": "Brian Cage",
+   "gender": "m",
+   "hometown": "Chico, California",
+   "finisher": "Drill Claw, Weapon X",
+   "nick": "The Machine",
+   "team": "Don Callis Family",
+   "sample": {
+    "skin": "#e29585",
+    "hair": "#332b28",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.45,
+    "bare": 0.99,
+    "openTop": false,
+    "src": "photo-opaque"
+   }
+  },
+  {
+   "name": "Britt Baker D.M.D",
+   "gender": "f",
+   "hometown": "Pittsburgh, Pennsylvania",
+   "finisher": "Lockjaw",
+   "sample": {
+    "skin": "#ae6b48",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.15,
+    "bare": 0.97,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#470e12",
+    "top2": "#faf4eb"
+   }
+  },
+  {
+   "name": "Brody King",
+   "gender": "m",
+   "hometown": "Van Nuys, California",
+   "finisher": "Gonzo Bomb",
+   "team": "Brodido",
+   "sample": {
+    "skin": "#e6977d",
+    "hair": "#322928",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.32,
+    "bare": 0.96,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#332926"
+   }
+  },
+  {
+   "name": "Bryan Keith",
+   "gender": "m",
+   "hometown": "Greenspoint, Texas",
+   "finisher": "Diamond Dust",
+   "nick": "The Bounty Hunter",
+   "sample": {
+    "skin": "#d3825f",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.47,
+    "bare": 0.99,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#3c180f",
+    "top2": "#332828"
+   }
+  },
+  {
+   "name": "Buddy Matthews",
+   "gender": "m",
+   "hometown": "Melbourne, Victoria, Australia",
+   "finisher": "Curb Stomp",
+   "sample": {
+    "skin": "#ea9582",
+    "hair": "#332a28",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.16,
+    "bare": 0.88,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#312724",
+    "top2": "#ea8576"
+   }
+  },
+  {
+   "name": "Carlie Bravo",
+   "gender": "m",
+   "hometown": "Spring Valley, New York",
+   "finisher": "Scissor Kick",
+   "nick": "Bad News & Tattoos",
+   "team": "Shane Taylor Promotions/The Infantry",
+   "sample": {
+    "skin": "#c38164",
+    "hair": "#686262",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.6,
+    "bare": 0.92,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#332b2b",
+    "top2": "#d43447"
+   }
+  },
+  {
+   "name": "Cash Wheeler",
+   "gender": "m",
+   "hometown": "Asheville, North Carolina",
+   "finisher": "Shatter Machine",
+   "team": "Top Guy Enterprises",
+   "sample": {
+    "skin": "#efa790",
+    "hair": "#332a29",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.34,
+    "bare": 0.72,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#aa2938",
+    "top2": "#cb4d55"
+   }
+  },
+  {
+   "name": "Chris Jericho",
+   "gender": "m",
+   "hometown": "Winnipeg, Manitoba, Canada",
+   "finisher": "Judas Effect/Walls of Jericho",
+   "nick": "The Painmaker",
+   "sample": {
+    "skin": "#d78564",
+    "hair": "#3a302d",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.2,
+    "bare": 0.96,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#cd6a4c",
+    "top2": "#3c1511"
+   }
+  },
+  {
+   "name": "Chris Sabin",
+   "gender": "m",
+   "hometown": "Detroit, Michigan",
+   "finisher": "Cradle Shock",
+   "team": "Motor City Machine Guns",
+   "sample": {
+    "skin": "#794f40",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.11,
+    "bare": 0.95,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#342b29"
+   }
+  },
+  {
+   "name": "Christian Cage",
+   "gender": "m",
+   "hometown": "Toronto, Ontario, Canada",
+   "finisher": "Killswitch",
+   "nick": "The Patriarch",
+   "team": "Cope & Christian",
+   "sample": {
+    "skin": "#eba796",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.07,
+    "bare": 0.96,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#312a27"
+   }
+  },
+  {
+   "name": "Chuck Taylor",
+   "gender": "m",
+   "hometown": "Murray, Kentucky",
+   "finisher": "Awful Waffle",
+   "nick": "The Kentucky Gentleman",
+   "sample": {
+    "skin": "#e08f76",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.35,
+    "bare": 0.99,
+    "openTop": false,
+    "src": "photo-opaque"
+   }
+  },
+  {
+   "name": "Clark Connors",
+   "gender": "m",
+   "hometown": "Phoenix, Arizona",
+   "finisher": "Best Spear in the Biz",
+   "nick": "100 Proof",
+   "team": "The Dogs",
+   "sample": {
+    "skin": "#cb7e5b",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.41,
+    "bare": 0.99,
+    "openTop": false,
+    "src": "photo-opaque"
+   }
+  },
+  {
+   "name": "Claudio Castagnoli",
+   "gender": "m",
+   "hometown": "Lucerne, Switzerland",
+   "finisher": "Neutralizer, Giant Swing, Uppercut Forearm",
+   "team": "Death Riders",
+   "sample": {
+    "skin": "#de9a76",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.36,
+    "bare": 1.0,
+    "openTop": false,
+    "src": "photo-opaque"
+   }
+  },
+  {
+   "name": "Colt Cabana",
+   "gender": "m",
+   "hometown": "Maxwell Street in Chicago, Illinois",
+   "finisher": "Chicago Skyline, Superman, Billy Goat’s Curse",
+   "nick": "Boom Boom",
+   "sample": {
+    "skin": "#f5ab87",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.19,
+    "bare": 0.92,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#d6744f",
+    "top2": "#ae2a3a"
+   }
+  },
+  {
+   "name": "Colten Gunn",
+   "gender": "m",
+   "hometown": "Orlando, Florida",
+   "finisher": "3:10 to Yuma/Quickdraw",
+   "team": "Bang Bang Gang/The Gunns",
+   "sample": {
+    "skin": "#e9956e",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.4,
+    "bare": 0.86,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#d16e4d"
+   }
+  },
+  {
+   "name": "Dani Luna",
+   "gender": "f",
+   "hometown": "London, ENG",
+   "finisher": "Luna Landing",
+   "nick": "Doomsday",
+   "sample": {
+    "skin": "#d19c84",
+    "hair": "#332925",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.3,
+    "bare": 0.99,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#342d2a"
+   }
+  },
+  {
+   "name": "Daniel Garcia",
+   "gender": "m",
+   "hometown": "Buffalo, New York",
+   "finisher": "Dragon Tamer",
+   "team": "Death Riders",
+   "sample": {
+    "skin": "#df8e71",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.16,
+    "bare": 0.97,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#ea8a66",
+    "top2": "#d67452"
+   }
+  },
+  {
+   "name": "Dante Martin",
+   "gender": "m",
+   "hometown": "Minneapolis, Minnesota",
+   "finisher": "Nose Dive",
+   "team": "Top Flight/SkyFlight",
+   "sample": {
+    "skin": "#eea488",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.26,
+    "bare": 1.0,
+    "openTop": false,
+    "src": "photo-opaque"
+   }
+  },
+  {
+   "name": "Darby Allin",
+   "gender": "m",
+   "hometown": "Seattle, Washington",
+   "finisher": "Coffin Drop, Scorpion Death Lock, Last Supper",
+   "sample": {
+    "skin": "#e8ac8f",
+    "hair": "#494039",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.04,
+    "bare": 0.95,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#352c2a"
+   }
+  },
+  {
+   "name": "Darius Martin",
+   "gender": "m",
+   "hometown": "Minneapolis, Minnesota",
+   "finisher": "Fly Bye",
+   "team": "Top Flight/SkyFlight",
+   "sample": {
+    "skin": "#c4734d",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.29,
+    "bare": 1.0,
+    "openTop": false,
+    "src": "photo-opaque"
+   }
+  },
+  {
+   "name": "David Finlay",
+   "gender": "m",
+   "hometown": "Atlanta, Georgia",
+   "finisher": "Overkill",
+   "team": "The Dogs",
+   "sample": {
+    "skin": "#f0a379",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.25,
+    "bare": 0.99,
+    "openTop": false,
+    "src": "photo-opaque"
+   }
+  },
+  {
+   "name": "Dax Harwood",
+   "gender": "m",
+   "hometown": "Asheville, North Carolina",
+   "finisher": "Shatter Machine",
+   "nick": "The Axe",
+   "team": "Top Guy Enterprises",
+   "sample": {
+    "skin": "#d78877",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.32,
+    "bare": 1.0,
+    "openTop": false,
+    "src": "photo-opaque"
+   }
+  },
+  {
+   "name": "Deonna Purrazzo",
+   "gender": "f",
+   "hometown": "Hackettstown, New Jersey",
+   "finisher": "Venus de Milo",
+   "nick": "The Virtuosa",
+   "sample": {
+    "skin": "#a4664a",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.21,
+    "bare": 0.98,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#342c2a",
+    "top2": "#d67354"
+   }
+  },
+  {
+   "name": "Dezmond Xavier",
+   "gender": "m",
+   "hometown": "Dayton, Ohio",
+   "finisher": "Broken Chains, Double-Flip Pelé Kick, Top Rope Spiral Tap, Hot Fire Flame (tag)",
+   "team": "The Rascalz",
+   "sample": {
+    "skin": "#977164",
+    "hair": "#382f31",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.25,
+    "bare": 0.99,
+    "openTop": false,
+    "src": "photo-opaque"
+   }
+  },
+  {
+   "name": "Diamante",
+   "gender": "f",
+   "hometown": "The 305",
+   "finisher": "One in the Chamber",
+   "nick": "The Cuban Diamond",
+   "team": "MIT",
+   "sample": {
+    "skin": "#e5ac88",
+    "hair": "#473f3a",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.08,
+    "bare": 0.71,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#342e2b",
+    "top2": "#514d4b"
+   }
+  },
+  {
+   "name": "Don Callis",
+   "gender": "m",
+   "sample": {
+    "skin": "#d88359",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.32,
+    "bare": 0.94,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#702e4b",
+    "top2": "#4a192f"
+   }
+  },
+  {
+   "name": "Dralistico",
+   "gender": "m",
+   "hometown": "Tala, Jalisco, Mexico",
+   "finisher": "La Mística",
+   "team": "La Facción Ingobernable",
+   "sample": {
+    "skin": "#af8669",
+    "hair": "#3f624f",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.63,
+    "bare": 0.7,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#2c4836",
+    "top2": "#26372c"
+   }
+  },
+  {
+   "name": "Drew Kasper",
+   "gender": "m",
+   "hometown": "Lexington, Ohio",
+   "finisher": "Doomsday Cannonball",
+   "team": "Top Guy Enterprises",
+   "sample": {
+    "skin": "#da907b",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.06,
+    "bare": 0.97,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#4d0910",
+    "top2": "#342e31"
+   }
+  },
+  {
+   "name": "Dustin Rhodes",
+   "gender": "m",
+   "hometown": "Austin, Texas",
+   "finisher": "Final Reckoning",
+   "nick": "The Natural",
+   "sample": {
+    "skin": "#eebc9b",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.16,
+    "bare": 0.33,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#504faf",
+    "top2": "#372d8d"
+   }
+  },
+  {
+   "name": "Eddie Kingston",
+   "gender": "m",
+   "hometown": "Yonkers, New York",
+   "finisher": "Uraken/Stretch Plum",
+   "nick": "The Mad King",
+   "sample": {
+    "skin": "#e19571",
+    "hair": "#382f2e",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.47,
+    "bare": 0.95,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#332f2f",
+    "top2": "#4e4948"
+   }
+  },
+  {
+   "name": "El Clon",
+   "gender": "m",
+   "hometown": "Mexico City, Mexico",
+   "finisher": "Portal Bomb",
+   "team": "Don Callis Family"
+  },
+  {
+   "name": "Emi Sakura",
+   "gender": "f",
+   "hometown": "Ichigaya, Japan",
+   "finisher": "Queen’s Gambit/Magistral Cradle",
+   "nick": "The Queen",
+   "sample": {
+    "skin": "#cb8b70",
+    "hair": "#362d2a",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.21,
+    "bare": 0.97,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#342a28",
+    "top2": "#4c0f2b"
+   }
+  },
+  {
+   "name": "Evil Uno",
+   "gender": "m",
+   "hometown": "The Keep",
+   "finisher": "Something Evil",
+   "team": "Dark Order",
+   "sample": {
+    "skin": "#755b4c",
+    "hair": "#393131",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.61,
+    "bare": 0.93,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#332a2a"
+   }
+  },
+  {
+   "name": "Gabe Kidd",
+   "gender": "m",
+   "hometown": "Nottingham, England, United Kingdom",
+   "finisher": "Leg-Trap Piledriver",
+   "nick": "War Ready",
+   "team": "The Dogs",
+   "sample": {
+    "skin": "#f5bf9c",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.29,
+    "bare": 1.0,
+    "openTop": false,
+    "src": "photo-opaque"
+   }
+  },
+  {
+   "name": "Griff Garrison",
+   "gender": "m",
+   "hometown": "Winston-Salem, North Carolina",
+   "finisher": "Discus Forearm",
+   "team": "Frat House",
+   "sample": {
+    "skin": "#d98868",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.39,
+    "bare": 0.99,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#3c170e",
+    "top2": "#322b27"
+   }
+  },
+  {
+   "name": "HOOK",
+   "gender": "m",
+   "hometown": "New York, New York",
+   "finisher": "REDRUM",
+   "nick": "The Cold-Hearted Handsome Devil",
+   "team": "The Opps",
+   "sample": {
+    "skin": "#824b38",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.11,
+    "bare": 0.99,
+    "openTop": false,
+    "src": "photo-opaque"
+   }
+  },
+  {
+   "name": "Harley Cameron",
+   "gender": "f",
+   "hometown": "Gold Coast, Australia",
+   "finisher": "My Finishing Move",
+   "sample": {
+    "skin": "#f6b68d",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.14,
+    "bare": 0.93,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#2b2656",
+    "top2": "#2e2864"
+   }
+  },
+  {
+   "name": "Hechicero",
+   "gender": "m",
+   "hometown": "Monterrey, Nuevo León, Mexico",
+   "finisher": "El Embrujo, Guillotina Tornado",
+   "nick": "The Alchemist",
+   "team": "Don Callis Family",
+   "sample": {
+    "skin": "#895959",
+    "hair": "#52344e",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.8,
+    "bare": 0.86,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#704d6b",
+    "top2": "#4f324d"
+   }
+  },
+  {
+   "name": "Hikaru Shida",
+   "gender": "f",
+   "hometown": "Kanagawa, Japan",
+   "finisher": "TBS Lock",
+   "sample": {
+    "skin": "#df9883",
+    "hair": "#352c27",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.49,
+    "bare": 0.84,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#451112",
+    "top2": "#cd4e56"
+   }
+  },
+  {
+   "name": "Hologram",
+   "gender": "m",
+   "hometown": "Teotihuacán, Mexico",
+   "finisher": "Portal Bomb",
+   "team": "The Conglomeration/Los Titanes del Aire",
+   "sample": {
+    "skin": "#704a1f",
+    "hair": "#d6ab35",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.68,
+    "bare": 0.7,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#352d29"
+   }
+  },
+  {
+   "name": "Hyan",
+   "gender": "f",
+   "hometown": "Houston, Texas",
+   "finisher": "Face-buster",
+   "sample": {
+    "skin": "#eb9677",
+    "hair": "#322829",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.18,
+    "bare": 0.93,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#32292a",
+    "top2": "#f08e6b"
+   }
+  },
+  {
+   "name": "Ilja Dragunov",
+   "gender": "m",
+   "hometown": "Orenburg, RUS",
+   "finisher": "D-Bomb",
+   "nick": "Unbesiegbar",
+   "sample": {
+    "skin": "#eba37e",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.22,
+    "bare": 0.99,
+    "openTop": false,
+    "src": "photo-opaque"
+   }
+  },
+  {
+   "name": "Isiah Kassidy",
+   "gender": "m",
+   "hometown": "Brooklyn, New York",
+   "nick": "Zay",
+   "team": "Private Party",
+   "sample": {
+    "skin": "#924934",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.55,
+    "bare": 0.88,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#fbf6f0",
+    "top2": "#b35231"
+   }
+  },
+  {
+   "name": "Jack Perry",
+   "gender": "m",
+   "hometown": "Los Angeles, California",
+   "finisher": "Running Knee, Snare Trap",
+   "nick": "Jungle",
+   "team": "Jurassic Express",
+   "sample": {
+    "skin": "#e09477",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.27,
+    "bare": 0.98,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#332928"
+   }
+  },
+  {
+   "name": "Jacob Kasper",
+   "gender": "m",
+   "hometown": "Lexington, Ohio",
+   "finisher": "Shooting Star Press, Basement Lariat",
+   "team": "Top Guy Enterprises",
+   "sample": {
+    "skin": "#e59d80",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.29,
+    "bare": 1.0,
+    "openTop": false,
+    "src": "photo-opaque"
+   }
+  },
+  {
+   "name": "Jake Doyle",
+   "gender": "m",
+   "hometown": "Midland, Michigan",
+   "finisher": "Into The Void",
+   "team": "Don Callis Family",
+   "sample": {
+    "skin": "#db8e7c",
+    "hair": "#322726",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.44,
+    "bare": 1.0,
+    "openTop": false,
+    "src": "photo-opaque"
+   }
+  },
+  {
+   "name": "James Drake",
+   "gender": "m",
+   "hometown": "Blackpool, England",
+   "finisher": "Grit Your Teeth/Head & Shoulders DDT",
+   "team": "Grizzled Young Veterans",
+   "sample": {
+    "skin": "#f3a98d",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.29,
+    "bare": 0.95,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#4d080c",
+    "top2": "#3c1512"
+   }
+  },
+  {
+   "name": "Jamie Hayter",
+   "gender": "f",
+   "hometown": "Southampton, England",
+   "finisher": "Hayterade, Two Birds One Stone (tag)",
+   "team": "The Brawling Birds",
+   "sample": {
+    "skin": "#7f4321",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.07,
+    "bare": 0.91,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#3d150e",
+    "top2": "#431111"
+   }
+  },
+  {
+   "name": "Jay Lethal",
+   "gender": "m",
+   "hometown": "Elizabeth, New Jersey",
+   "finisher": "Lethal Injection",
+   "nick": "Black Machismo",
+   "team": "The Lethal Twist",
+   "sample": {
+    "skin": "#c67048",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.46,
+    "bare": 0.68,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#faf5f0"
+   }
+  },
+  {
+   "name": "Jay White",
+   "gender": "m",
+   "hometown": "Auckland, New Zealand",
+   "finisher": "Blade Runner",
+   "nick": "Switchblade",
+   "team": "Bang Bang Gang",
+   "sample": {
+    "skin": "#e09379",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.24,
+    "bare": 0.93,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#362e27",
+    "top2": "#443b32"
+   }
+  },
+  {
+   "name": "Jeff Jarrett",
+   "gender": "m",
+   "hometown": "Hendersonville, Tennessee",
+   "finisher": "The Stroke",
+   "nick": "Double J, The Last Outlaw",
+   "sample": {
+    "skin": "#e29877",
+    "hair": "#453c36",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.24,
+    "bare": 0.95,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#46100e",
+    "top2": "#d06f51"
+   }
+  },
+  {
+   "name": "John Silver",
+   "gender": "m",
+   "hometown": "Long Island, New York",
+   "finisher": "Spin Doctor",
+   "nick": "The Meat Man",
+   "team": "Dark Order",
+   "sample": {
+    "skin": "#db917b",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.34,
+    "bare": 0.82,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#342c2b"
+   }
+  },
+  {
+   "name": "Johnny TV",
+   "gender": "m",
+   "hometown": "Los Angeles, California",
+   "finisher": "The Superstation",
+   "nick": "Too many to list, frankly",
+   "team": "MXM Television Collection",
+   "sample": {
+    "skin": "#e3987a",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.2,
+    "bare": 0.94,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#342e2a"
+   }
+  },
+  {
+   "name": "Jon Moxley",
+   "gender": "m",
+   "hometown": "Cincinnati, Ohio",
+   "finisher": "Paradigm Shift, Bulldog Choke, Death Rider",
+   "team": "Death Riders",
+   "sample": {
+    "skin": "#f3bba9",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.0,
+    "bare": 0.98,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#342a28"
+   }
+  },
+  {
+   "name": "Jordan Oliver",
+   "gender": "m",
+   "hometown": "Newburgh, New York",
+   "finisher": "Clout Cutter, WALE Driver",
+   "team": "Bustah and The Brain",
+   "sample": {
+    "skin": "#d58566",
+    "hair": "#352c28",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.4,
+    "bare": 1.0,
+    "openTop": false,
+    "src": "photo-opaque"
+   }
+  },
+  {
+   "name": "Josh Alexander",
+   "gender": "m",
+   "hometown": "Toronto, Ontario, Canada",
+   "finisher": "C4 Spike",
+   "nick": "The Walking Weapon",
+   "team": "Don Callis Family",
+   "sample": {
+    "skin": "#db8874",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.25,
+    "bare": 0.96,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#cc1c33",
+    "top2": "#3b1813"
+   }
+  },
+  {
+   "name": "Josh Woods",
+   "gender": "m",
+   "hometown": "West Palm Beach, Florida",
+   "finisher": "Woods Lock, Chaos Theory",
+   "nick": "The Technical Beast",
+   "sample": {
+    "skin": "#d5886c",
+    "hair": "#372d28",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.17,
+    "bare": 0.96,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#34312b",
+    "top2": "#f18b76"
+   }
+  },
+  {
+   "name": "Juice Robinson",
+   "gender": "m",
+   "hometown": "Joliet, Illinois",
+   "finisher": "Left Hand of God, The Juice is Loose",
+   "nick": "Rock Hard",
+   "team": "Bang Bang Gang",
+   "sample": {
+    "skin": "#e99e82",
+    "hair": "#322824",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.24,
+    "bare": 0.93,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#d0942f",
+    "top2": "#332c2a"
+   }
+  },
+  {
+   "name": "Julia Hart",
+   "gender": "f",
+   "hometown": "Bloomington, Minnesota",
+   "finisher": "Hartless",
+   "team": "Triangle of Madness/Sisters of Sin",
+   "sample": {
+    "skin": "#e5b18b",
+    "hair": "#2e3847",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.31,
+    "bare": 0.98,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#2b1b32",
+    "top2": "#322631"
+   }
+  },
+  {
+   "name": "Kamille",
+   "gender": "f",
+   "hometown": "Durham, North Carolina",
+   "finisher": "The Truth",
+   "sample": {
+    "skin": "#eea075",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.18,
+    "bare": 0.96,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#3c1610",
+    "top2": "#431310"
+   }
+  },
+  {
+   "name": "Karen Jarrett",
+   "gender": "f",
+   "hometown": "Hendersonville, Tennessee",
+   "nick": "Queen of the Mountain",
+   "sample": {
+    "skin": "#dc8c68",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.11,
+    "bare": 0.93,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#352c2a",
+    "top2": "#443a38"
+   }
+  },
+  {
+   "name": "Katsuyori Shibata",
+   "gender": "m",
+   "hometown": "Tokyo, Japan",
+   "finisher": "Sleeper, PK",
+   "nick": "The Wrestler",
+   "team": "The Opps",
+   "sample": {
+    "skin": "#d58668",
+    "hair": "#332a28",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.18,
+    "bare": 1.0,
+    "openTop": false,
+    "src": "photo-opaque"
+   }
+  },
+  {
+   "name": "Kazuchika Okada",
+   "gender": "m",
+   "hometown": "Aichi, Japan",
+   "finisher": "Rainmaker",
+   "nick": "The Rainmaker",
+   "team": "Don Callis Family",
+   "sample": {
+    "skin": "#c48a61",
+    "hair": "#322a23",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.08,
+    "bare": 0.95,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#332c29"
+   }
+  },
+  {
+   "name": "Keith Lee",
+   "gender": "m",
+   "hometown": "Wichita Falls, Texas",
+   "finisher": "Spirit Bomb",
+   "nick": "Limitless",
+   "sample": {
+    "skin": "#c47854",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.34,
+    "bare": 1.0,
+    "openTop": false,
+    "src": "photo-opaque"
+   }
+  },
+  {
+   "name": "Kenny Omega",
+   "gender": "m",
+   "hometown": "Winnipeg, Manitoba, Canada",
+   "finisher": "One-Winged Angel",
+   "nick": "The Cleaner, The Best Bout Machine, The God of Pro Wrestling",
+   "team": "The Elite",
+   "sample": {
+    "skin": "#e0a790",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.23,
+    "bare": 0.98,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#fef7f1"
+   }
+  },
+  {
+   "name": "Kevin Knight",
+   "gender": "m",
+   "hometown": "Atlanta, Georgia",
+   "finisher": "Crash Landing, UFO Splash",
+   "nick": "The Jet",
+   "team": "Don Callis Family",
+   "sample": {
+    "skin": "#d88864",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.46,
+    "bare": 0.89,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#363067",
+    "top2": "#191745"
+   }
+  },
+  {
+   "name": "Kip Sabian",
+   "gender": "m",
+   "hometown": "Gorleston, Norfolk, England",
+   "finisher": "Sliced Bread #2",
+   "nick": "Superbad",
+   "sample": {
+    "skin": "#9e6c58",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.19,
+    "bare": 0.99,
+    "openTop": false,
+    "src": "photo-opaque"
+   }
+  },
+  {
+   "name": "Kofi",
+   "gender": "m",
+   "hometown": "Ghana, West Africa",
+   "finisher": "T.I.P.",
+   "team": "The New Level",
+   "sample": {
+    "skin": "#77483a",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.24,
+    "bare": 0.89,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#342d2d",
+    "top2": "#514847"
+   }
+  },
+  {
+   "name": "Komander",
+   "gender": "m",
+   "hometown": "Reynosa, Tamaulipas, Mexico",
+   "finisher": "Cielito Lindo",
+   "team": "Los Titanes del Aire",
+   "sample": {
+    "skin": "#cbb7aa",
+    "hair": "#675f5d",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.43,
+    "bare": 0.96,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#332b2a",
+    "top2": "#544c4c"
+   }
+  },
+  {
+   "name": "Konosuke Takeshita",
+   "gender": "m",
+   "hometown": "Osaka, Japan",
+   "finisher": "Raging Fire, Driving Knee",
+   "nick": "The Alpha",
+   "sample": {
+    "skin": "#da9677",
+    "hair": "#332926",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.37,
+    "bare": 1.0,
+    "openTop": false,
+    "src": "photo-opaque"
+   }
+  },
+  {
+   "name": "Kota Ibushi",
+   "gender": "m",
+   "hometown": "Kagoshima, Japan",
+   "finisher": "Kamigoye Knee Strike",
+   "nick": "The Golden Star",
+   "sample": {
+    "skin": "#56372d",
+    "hair": "#362e2b",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.28,
+    "bare": 1.0,
+    "openTop": false,
+    "src": "photo-opaque"
+   }
+  },
+  {
+   "name": "Kris Statlander",
+   "gender": "f",
+   "hometown": "Long Island, New York",
+   "finisher": "Stat-urday Night Fever",
+   "nick": "Stat Daddy",
+   "sample": {
+    "skin": "#e4a181",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.06,
+    "bare": 0.99,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#342b2e",
+    "top2": "#504548"
+   }
+  },
+  {
+   "name": "Kyle Fletcher",
+   "gender": "m",
+   "hometown": "Sydney, Australia",
+   "finisher": "Sheer Drop Brainbuster",
+   "nick": "Protostar",
+   "team": "Don Callis Family",
+   "sample": {
+    "skin": "#d9947d",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.17,
+    "bare": 0.94,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#fbf6f0",
+    "top2": "#cd6a53"
+   }
+  },
+  {
+   "name": "Kyle O'Reilly",
+   "gender": "m",
+   "hometown": "Vancouver, British Columbia, Canada",
+   "finisher": "Ankle Lock",
+   "nick": "The Violent Artist",
+   "team": "The Conglomeration",
+   "sample": {
+    "skin": "#d6937f",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.39,
+    "bare": 1.0,
+    "openTop": false,
+    "src": "photo-opaque"
+   }
+  },
+  {
+   "name": "Lance Archer",
+   "gender": "m",
+   "hometown": "Hearne, Texas",
+   "finisher": "Blackout",
+   "nick": "The Murderhawk Monster",
+   "team": "Don Callis Family",
+   "sample": {
+    "skin": "#fab798",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.16,
+    "bare": 0.96,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#342b28"
+   }
+  },
+  {
+   "name": "Lee Johnson",
+   "gender": "m",
+   "hometown": "Atlanta, Georgia",
+   "finisher": "Brain Dog",
+   "nick": "Big Shotty",
+   "team": "The Lethal Twist/The Swirl",
+   "sample": {
+    "skin": "#7e422a",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.35,
+    "bare": 0.73,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#faf5f1"
+   }
+  },
+  {
+   "name": "Lee Moriarty",
+   "gender": "m",
+   "hometown": "Pittsburgh, Pennsylvania",
+   "finisher": "Fang!, Border City Stretch",
+   "nick": "TAIGASTYLE",
+   "team": "Shane Taylor Promotions",
+   "sample": {
+    "skin": "#995234",
+    "hair": "#362c28",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.35,
+    "bare": 0.99,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#362d25",
+    "top2": "#e1d7d0"
+   }
+  },
+  {
+   "name": "Leila Grey",
+   "gender": "f",
+   "hometown": "Queens, New York",
+   "finisher": "Butterfly Facebuster",
+   "nick": "The Baddie",
+   "team": "SkyFlight",
+   "sample": {
+    "skin": "#e29d70",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.28,
+    "bare": 0.98,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#362f29",
+    "top2": "#b2475a"
+   }
+  },
+  {
+   "name": "Lena Kross",
+   "gender": "f",
+   "hometown": "Perth, Australia",
+   "finisher": "Divine Intervention/Jackhammer",
+   "nick": "Colossal",
+   "team": "Divine Dominion",
+   "sample": {
+    "skin": "#dca298",
+    "hair": "#a16483",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.08,
+    "bare": 0.98,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#541631",
+    "top2": "#893156"
+   }
+  },
+  {
+   "name": "Lio Rush",
+   "gender": "m",
+   "hometown": "Washington, D.C.?????",
+   "finisher": "Black Thunder",
+   "nick": "Blackheart",
+   "sample": {
+    "skin": "#b96b4e",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.21,
+    "bare": 0.99,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#3c170f",
+    "top2": "#41170f"
+   }
+  },
+  {
+   "name": "Luchasaurus",
+   "gender": "m",
+   "hometown": "La Brea Tar Pits",
+   "finisher": "Extinction, Tar Pit, Chokeslam, Killswitch",
+   "team": "Jurassic Express",
+   "sample": {
+    "skin": "#a88274",
+    "hair": "#cb9b26",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.57,
+    "bare": 0.61,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#352d2b",
+    "top2": "#554e49"
+   }
+  },
+  {
+   "name": "Luther",
+   "gender": "m",
+   "hometown": "Kingdom of Nye",
+   "finisher": "The Face Lifter",
+   "nick": "The Butler",
+   "sample": {
+    "skin": "#eba18f",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.4,
+    "bare": 0.7,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#322828",
+    "top2": "#faf5f0"
+   }
+  },
+  {
+   "name": "MJF",
+   "gender": "m",
+   "hometown": "Plainview, Long Island, New York",
+   "finisher": "Heat Seeker, Salt of the Earth",
+   "nick": "The Devil",
+   "sample": {
+    "skin": "#efa17e",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.24,
+    "bare": 0.98,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#534a48",
+    "top2": "#352c2b"
+   }
+  },
+  {
+   "name": "MVP",
+   "gender": "m",
+   "hometown": "Miami, Florida",
+   "finisher": "The Drive-By",
+   "team": "The Hurt Syndicate",
+   "sample": {
+    "skin": "#d67c5c",
+    "hair": "#3a2f31",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.45,
+    "bare": 0.92,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#2c3252",
+    "top2": "#342c31"
+   }
+  },
+  {
+   "name": "Mansoor",
+   "gender": "m",
+   "hometown": "Venice, FL",
+   "team": "MxM Collection, MxM TV",
+   "sample": {
+    "skin": "#eda46c",
+    "hair": "#332a24",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.3,
+    "bare": 0.93,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#b75927",
+    "top2": "#ca6d32"
+   }
+  },
+  {
+   "name": "Marina Shafir",
+   "gender": "f",
+   "hometown": "Soroca, Moldova",
+   "finisher": "Mother’s Milk",
+   "nick": "The Problem",
+   "team": "Death Riders",
+   "sample": {
+    "skin": "#efa66d",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.35,
+    "bare": 0.97,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#f1e9e4",
+    "top2": "#352c28"
+   }
+  },
+  {
+   "name": "Mark Briscoe",
+   "gender": "m",
+   "hometown": "Sandy Fork, Delaware",
+   "finisher": "Jay Driller, Froggy Bow, Cut-Throat Driver",
+   "team": "The Conglomeration",
+   "sample": {
+    "skin": "#9c6553",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.26,
+    "bare": 1.0,
+    "openTop": false,
+    "src": "photo-opaque"
+   }
+  },
+  {
+   "name": "Mark Davis",
+   "gender": "m",
+   "hometown": "Brisbane, Queensland, Australia",
+   "finisher": "Close Your Eyes And Count To Three",
+   "nick": "Dunkzilla",
+   "team": "Don Callis Family",
+   "sample": {
+    "skin": "#ef9f7f",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.14,
+    "bare": 0.95,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#d16d52",
+    "top2": "#3c1710"
+   }
+  },
+  {
+   "name": "Mark Sterling",
+   "gender": "m",
+   "nick": "Smart",
+   "team": "Premier Athletes",
+   "sample": {
+    "skin": "#e5a27d",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.34,
+    "bare": 0.64,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#315264",
+    "top2": "#2c4a5a"
+   }
+  },
+  {
+   "name": "Marq Quen",
+   "gender": "m",
+   "hometown": "Brooklyn, New York",
+   "team": "Private Party",
+   "sample": {
+    "skin": "#a5553d",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.34,
+    "bare": 0.92,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#fdf8f3",
+    "top2": "#b55436"
+   }
+  },
+  {
+   "name": "Mason Madden",
+   "gender": "m",
+   "hometown": "Venice, FL",
+   "team": "MxM Collection",
+   "sample": {
+    "skin": "#a3583e",
+    "hair": "#362d2c",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.23,
+    "bare": 0.93,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#faf3ec"
+   }
+  },
+  {
+   "name": "Matt Menard",
+   "gender": "m",
+   "hometown": "Montreal, Quebec, Canada",
+   "finisher": "Boston Crab",
+   "nick": "Daddy Magic",
+   "sample": {
+    "skin": "#e29c7e",
+    "hair": "#39302b",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.21,
+    "bare": 0.99,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#332a27"
+   }
+  },
+  {
+   "name": "Matt Sydal",
+   "gender": "m",
+   "hometown": "St. Louis, Missouri",
+   "finisher": "Shooting Star Press",
+   "team": "SkyFlight",
+   "sample": {
+    "skin": "#e59e82",
+    "hair": "#352a27",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.29,
+    "bare": 1.0,
+    "openTop": false,
+    "src": "photo-opaque"
+   }
+  },
+  {
+   "name": "Matt Jackson",
+   "gender": "m",
+   "hometown": "Rancho Cucamonga, California",
+   "team": "Young Bucks",
+   "sample": {
+    "skin": "#d9886d",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.74,
+    "bare": 0.79,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#d36b53",
+    "top2": "#c75a46"
+   }
+  },
+  {
+   "name": "Maya World",
+   "gender": "f",
+   "hometown": "Dallas, Texas",
+   "finisher": "Bridging Fall-Away Slam",
+   "nick": "The It Girl",
+   "sample": {
+    "skin": "#dd8d6a",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.28,
+    "bare": 0.92,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#332b29"
+   }
+  },
+  {
+   "name": "Megan Bayne",
+   "gender": "f",
+   "hometown": "Thessaloniki",
+   "finisher": "Divine Intervention/Fate’s Descent",
+   "nick": "Megasus",
+   "team": "Divine Dominion",
+   "sample": {
+    "skin": "#845644",
+    "hair": "#312925",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.16,
+    "bare": 0.9,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#275154",
+    "top2": "#d5744f"
+   }
+  },
+  {
+   "name": "Mercedes Moné",
+   "gender": "f",
+   "hometown": "Boston, Massachusetts",
+   "finisher": "Moné Maker, Statement Maker",
+   "nick": "The CEO",
+   "sample": {
+    "skin": "#db8d5e",
+    "hair": "#3e1213",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.26,
+    "bare": 0.85,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#470c12",
+    "top2": "#901928"
+   }
+  },
+  {
+   "name": "Michael Nakazawa",
+   "gender": "m",
+   "hometown": "Tokyo, Japan",
+   "finisher": "Venom Tentacles",
+   "sample": {
+    "skin": "#f1a87c",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.33,
+    "bare": 0.99,
+    "openTop": false,
+    "src": "photo-opaque"
+   }
+  },
+  {
+   "name": "Mike Bailey",
+   "gender": "m",
+   "hometown": "Montreal, Quebec, Canada",
+   "finisher": "Ultima Weapon",
+   "nick": "Speedball",
+   "sample": {
+    "skin": "#e5b4a6",
+    "hair": "#47413f",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.28,
+    "bare": 0.63,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#2c2478",
+    "top2": "#342b88"
+   }
+  },
+  {
+   "name": "Mike Bennett",
+   "gender": "m",
+   "hometown": "Boston, Massachusetts",
+   "finisher": "Death Valley Driver",
+   "team": "The Kingdom",
+   "sample": {
+    "skin": "#eaa188",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.31,
+    "bare": 0.98,
+    "openTop": false,
+    "src": "photo-opaque"
+   }
+  },
+  {
+   "name": "Mina Shirakawa",
+   "gender": "f",
+   "hometown": "Tokyo, Japan",
+   "finisher": "Glamorous Driver",
+   "sample": {
+    "skin": "#a86050",
+    "hair": "#cf5f64",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.1,
+    "bare": 0.79,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#ca6c37",
+    "top2": "#d66b6a"
+   }
+  },
+  {
+   "name": "Mother Wayne",
+   "gender": "f",
+   "hometown": "Seattle, Washington",
+   "nick": "The Matriarch",
+   "sample": {
+    "skin": "#deab86",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.21,
+    "bare": 1.0,
+    "openTop": false,
+    "src": "photo-opaque"
+   }
+  },
+  {
+   "name": "Mr. Brodie Lee",
+   "gender": "m",
+   "hometown": "Rochester, NY",
+   "finisher": "Discus Lariat",
+   "nick": "The Exalted One",
+   "team": "Dark Order",
+   "sample": {
+    "skin": "#fab38d",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.28,
+    "bare": 0.99,
+    "openTop": false,
+    "src": "photo-opaque"
+   }
+  },
+  {
+   "name": "Mr. Brodie Lee Jr",
+   "gender": "m",
+   "sample": {
+    "skin": "#f7ddcb",
+    "hair": "#fef9f4",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.27,
+    "bare": 1.0,
+    "openTop": false,
+    "src": "photo-opaque"
+   }
+  },
+  {
+   "name": "Mustafa Ali",
+   "gender": "m",
+   "hometown": "Chicago, Illinois",
+   "finisher": "450 Splash",
+   "team": "Top Guy Enterprises",
+   "sample": {
+    "skin": "#eb997b",
+    "hair": "#372f2b",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.35,
+    "bare": 0.97,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#d0714b"
+   }
+  },
+  {
+   "name": "Myron Reed",
+   "gender": "m",
+   "hometown": "Louisville, Kentucky",
+   "finisher": "No Cap Splash",
+   "nick": "The Yung GOAT",
+   "team": "The Rascalz",
+   "sample": {
+    "skin": "#dc9f77",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.21,
+    "bare": 0.89,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#fbf3ed",
+    "top2": "#342d29"
+   }
+  },
+  {
+   "name": "Máscara Dorada",
+   "gender": "m",
+   "hometown": "Mexico City, Mexico",
+   "finisher": "Shooting Star Press",
+   "team": "El Sky Team",
+   "sample": {
+    "skin": "#c79562",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.27,
+    "bare": 0.97,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#342a28"
+   }
+  },
+  {
+   "name": "Místico",
+   "gender": "m",
+   "hometown": "Mexico City, Mexico",
+   "finisher": "La Mística",
+   "team": "El Sky Team",
+   "sample": {
+    "skin": "#d3bdbc",
+    "hair": "#3e3736",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.01,
+    "bare": 0.94,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#352b2a",
+    "top2": "#f7f0ec"
+   }
+  },
+  {
+   "name": "Nick Jackson",
+   "gender": "m",
+   "hometown": "Rancho Cucamonga, California",
+   "team": "Young Bucks/The Elite",
+   "sample": {
+    "skin": "#f3b091",
+    "hair": "#33282a",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.22,
+    "bare": 0.97,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#d17055",
+    "top2": "#ebe9e8"
+   }
+  },
+  {
+   "name": "Nick Wayne",
+   "gender": "m",
+   "hometown": "Seattle, Washington",
+   "finisher": "Wayne’s World, ProdigyPlex",
+   "nick": "The Prodigy",
+   "sample": {
+    "skin": "#513832",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.24,
+    "bare": 0.86,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#322a2a",
+    "top2": "#cf6b52"
+   }
+  },
+  {
+   "name": "Nyla Rose",
+   "gender": "f",
+   "hometown": "Washington, D.C.",
+   "finisher": "Beast Bomb",
+   "nick": "The Native Beast",
+   "sample": {
+    "skin": "#f1997d",
+    "hair": "#312723",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.24,
+    "bare": 0.71,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#312e2b"
+   }
+  },
+  {
+   "name": "Orange Cassidy",
+   "gender": "m",
+   "hometown": "Wherever",
+   "finisher": "Orange Punch, Beach Break, Mousetrap",
+   "nick": "Freshly Squeezed",
+   "team": "The Conglomeration",
+   "sample": {
+    "skin": "#c87c54",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.51,
+    "bare": 0.76,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#d16d4c",
+    "top2": "#2d2d35"
+   }
+  },
+  {
+   "name": "Ortiz",
+   "gender": "m",
+   "hometown": "New York, New York",
+   "finisher": "Fisherman’s Buster",
+   "sample": {
+    "skin": "#996350",
+    "hair": "#332925",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.11,
+    "bare": 0.92,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#342c29",
+    "top2": "#285034"
+   }
+  },
+  {
+   "name": "PAC",
+   "gender": "m",
+   "hometown": "Newcastle upon Tyne, England",
+   "finisher": "Brutalizer, Black Arrow",
+   "nick": "The Bastard",
+   "team": "Death Riders",
+   "sample": {
+    "skin": "#edaa8c",
+    "hair": "#312824",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.39,
+    "bare": 0.9,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#f7f1ec"
+   }
+  },
+  {
+   "name": "Penelope Ford",
+   "gender": "f",
+   "hometown": "Philadelphia, Pennsylvania",
+   "finisher": "Superbad Cutter",
+   "nick": "Superbad Girl",
+   "sample": {
+    "skin": "#f0ac82",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.3,
+    "bare": 1.0,
+    "openTop": false,
+    "src": "photo-opaque"
+   }
+  },
+  {
+   "name": "Persephone",
+   "gender": "f",
+   "hometown": "El Paso, Texas",
+   "finisher": "Crucifix Powerbomb, Frog Splash",
+   "sample": {
+    "skin": "#e9a17e",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.24,
+    "bare": 0.77,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#181848",
+    "top2": "#15153c"
+   }
+  },
+  {
+   "name": "Peter Avalon",
+   "gender": "m",
+   "hometown": "Carson City, Nevada",
+   "finisher": "Marti-Knees",
+   "nick": "Pretty",
+   "sample": {
+    "skin": "#e59366",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.16,
+    "bare": 0.84,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#e98757",
+    "top2": "#d6734a"
+   }
+  },
+  {
+   "name": "Preston Vance",
+   "gender": "m",
+   "hometown": "Detroit, Michigan",
+   "finisher": "Discus Lariat",
+   "team": "Dark Order",
+   "sample": {
+    "skin": "#d47f63",
+    "hair": "#312823",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.37,
+    "bare": 0.99,
+    "openTop": false,
+    "src": "photo-opaque"
+   }
+  },
+  {
+   "name": "Prince Nana",
+   "gender": "m",
+   "sample": {
+    "skin": "#8c6856",
+    "hair": "#c2571f",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.67,
+    "bare": 0.74,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#342c2a",
+    "top2": "#524d4b"
+   }
+  },
+  {
+   "name": "QT Marshall",
+   "gender": "m",
+   "hometown": "Freehold, New Jersey",
+   "finisher": "QT Cutter",
+   "team": "Boom & Doom",
+   "sample": {
+    "skin": "#eca183",
+    "hair": "#332926",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.28,
+    "bare": 0.93,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#d17249",
+    "top2": "#e58758"
+   }
+  },
+  {
+   "name": "Queen Aminata",
+   "gender": "f",
+   "hometown": "Guinea, West Africa",
+   "finisher": "Off With Her Head, Queen’s Crown",
+   "sample": {
+    "skin": "#926149",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.45,
+    "bare": 0.95,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#d5af4b",
+    "top2": "#c59430"
+   }
+  },
+  {
+   "name": "Rebel",
+   "gender": "f",
+   "hometown": "Owasso, TX",
+   "nick": "Reba",
+   "sample": {
+    "skin": "#d99067",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.34,
+    "bare": 0.9,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#f2ede8",
+    "top2": "#6f7069"
+   }
+  },
+  {
+   "name": "Red Velvet",
+   "gender": "f",
+   "hometown": "Straight Outta Your Mama’s Kitchen",
+   "finisher": "The Mix/The Final Slice",
+   "nick": "The Secret Ingredient",
+   "sample": {
+    "skin": "#aa644c",
+    "hair": "#312725",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.39,
+    "bare": 0.98,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#440e18",
+    "top2": "#3c1415"
+   }
+  },
+  {
+   "name": "Ricochet",
+   "gender": "m",
+   "hometown": "Las Vegas, Nevada",
+   "finisher": "Spirit Gun",
+   "nick": "The Lightskin Kingpin",
+   "team": "The Demand",
+   "sample": {
+    "skin": "#da906f",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.35,
+    "bare": 0.99,
+    "openTop": false,
+    "src": "photo-opaque"
+   }
+  },
+  {
+   "name": "Riho",
+   "gender": "f",
+   "hometown": "Shinagawa City, Japan",
+   "finisher": "Ranhei, Somato",
+   "sample": {
+    "skin": "#c0876e",
+    "hair": "#352b25",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.2,
+    "bare": 0.98,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#f8f1ea",
+    "top2": "#d2cbc7"
+   }
+  },
+  {
+   "name": "Rocky Romero",
+   "gender": "m",
+   "hometown": "Los Angeles, California",
+   "finisher": "Diablo Flying Armbar",
+   "nick": "Azúcar",
+   "team": "Don Callis Family",
+   "sample": {
+    "skin": "#e09678",
+    "hair": "#332a28",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.34,
+    "bare": 0.91,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#352d2d",
+    "top2": "#43393a"
+   }
+  },
+  {
+   "name": "Roderick Strong",
+   "gender": "m",
+   "hometown": "Tampa, Florida",
+   "finisher": "End of Heartache",
+   "nick": "The Messiah of the Backbreaker",
+   "team": "The Conglomeration",
+   "sample": {
+    "skin": "#e99d82",
+    "hair": "#322823",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.35,
+    "bare": 1.0,
+    "openTop": false,
+    "src": "photo-opaque"
+   }
+  },
+  {
+   "name": "Ruby Soho",
+   "gender": "f",
+   "hometown": "Lafayette, Indiana",
+   "finisher": "Destination Unknown",
+   "sample": {
+    "skin": "#b67750",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.15,
+    "bare": 1.0,
+    "openTop": false,
+    "src": "photo-opaque"
+   }
+  },
+  {
+   "name": "Rush",
+   "gender": "m",
+   "hometown": "Tala, Jalisco, Mexico",
+   "finisher": "Bull’s Horns",
+   "nick": "El Toro Blanco",
+   "team": "La Facción Ingobernable",
+   "sample": {
+    "skin": "#da8c69",
+    "hair": "#302725",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.29,
+    "bare": 0.98,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#312825",
+    "top2": "#d9d1cb"
+   }
+  },
+  {
+   "name": "Sammy Guevara",
+   "gender": "m",
+   "hometown": "Houston, Texas",
+   "finisher": "GTH/630",
+   "nick": "The Spanish God",
+   "team": "La Facción Ingobernable",
+   "sample": {
+    "skin": "#f2a885",
+    "hair": "#342928",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.13,
+    "bare": 0.88,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#342d2e",
+    "top2": "#d36c33"
+   }
+  },
+  {
+   "name": "Samoa Joe",
+   "gender": "m",
+   "hometown": "Huntington Beach, California",
+   "finisher": "Coquina Clutch/Muscle Buster",
+   "nick": "The Samoan Submission Machine",
+   "team": "The Opps",
+   "sample": {
+    "skin": "#ed9676",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.29,
+    "bare": 0.87,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#faf5f1"
+   }
+  },
+  {
+   "name": "Satnam Singh",
+   "gender": "m",
+   "hometown": "Punjab, India",
+   "finisher": "Spinning Crucifix Powerbomb, Chokeslam",
+   "nick": "1 in a Billion",
+   "sample": {
+    "skin": "#b6775f",
+    "hair": "#342a27",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.39,
+    "bare": 0.98,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#342b2a"
+   }
+  },
+  {
+   "name": "Scorpio Sky",
+   "gender": "m",
+   "hometown": "Los Angeles, California",
+   "finisher": "TKO",
+   "team": "SkyFlight",
+   "sample": {
+    "skin": "#8b5440",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.25,
+    "bare": 1.0,
+    "openTop": false,
+    "src": "photo-opaque"
+   }
+  },
+  {
+   "name": "Serena Deeb",
+   "gender": "f",
+   "hometown": "Oakton, Virginia",
+   "finisher": "Detox",
+   "nick": "The Woman of 1000 Holds",
+   "sample": {
+    "skin": "#de916a",
+    "hair": "#868873",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.24,
+    "bare": 0.97,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#cb6a4a",
+    "top2": "#adb1aa"
+   }
+  },
+  {
+   "name": "Serpentico",
+   "gender": "m",
+   "hometown": "San Juan, Puerto Rico",
+   "finisher": "Senton Atomico",
+   "team": "Spanish Announce Project",
+   "sample": {
+    "skin": "#bc9490",
+    "hair": "#362e30",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.66,
+    "bare": 0.76,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#332c2f",
+    "top2": "#2f2a4e"
+   }
+  },
+  {
+   "name": "Shane Taylor",
+   "gender": "m",
+   "hometown": "Eastside Cleveland, Ohio",
+   "finisher": "Marcus Garvey Driver",
+   "team": "Shane Taylor Promotions",
+   "sample": {
+    "skin": "#7d4e3e",
+    "hair": "#3d3634",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.33,
+    "bare": 0.76,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#352e2b",
+    "top2": "#544b47"
+   }
+  },
+  {
+   "name": "Shawn Dean",
+   "gender": "m",
+   "hometown": "Chicago, Illinois",
+   "finisher": "The Deal",
+   "nick": "Capt.",
+   "team": "Shane Taylor Promotions/The Infantry",
+   "sample": {
+    "skin": "#b3674f",
+    "hair": "#332b29",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.47,
+    "bare": 0.72,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#352d2d",
+    "top2": "#514848"
+   }
+  },
+  {
+   "name": "Shelton Benjamin",
+   "gender": "m",
+   "hometown": "Orangeburg, South Carolina",
+   "finisher": "T-Bone Suplex",
+   "nick": "The Gold Standard",
+   "team": "The Hurt Syndicate",
+   "sample": {
+    "skin": "#905f45",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.42,
+    "bare": 1.0,
+    "openTop": false,
+    "src": "photo-opaque"
+   }
+  },
+  {
+   "name": "Skye Blue",
+   "gender": "f",
+   "hometown": "Chicago, Illinois",
+   "finisher": "Descent Into Madness, Code Blue",
+   "nick": "Violent Little Thing",
+   "team": "Triangle of Madness/Sisters of Sin",
+   "sample": {
+    "skin": "#e09b70",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.37,
+    "bare": 0.87,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#2a2834",
+    "top2": "#333349"
+   }
+  },
+  {
+   "name": "Sonjay Dutt",
+   "gender": "m",
+   "hometown": "Mumbai, India",
+   "finisher": "Moonstomp",
+   "nick": "The Original Playa From The Himalaya",
+   "sample": {
+    "skin": "#e49c6f",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.41,
+    "bare": 0.99,
+    "openTop": false,
+    "src": "photo-opaque"
+   }
+  },
+  {
+   "name": "Steven Borden",
+   "gender": "m",
+   "hometown": "San Clemente, CA",
+   "sample": {
+    "skin": "#dc976f",
+    "hair": "#322825",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.35,
+    "bare": 0.96,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#342c29",
+    "top2": "#433a36"
+   }
+  },
+  {
+   "name": "Sting",
+   "gender": "m",
+   "hometown": "Venice Beach, California",
+   "finisher": "Scorpion Death Drop, Scorpion Death Lock",
+   "nick": "The Icon",
+   "sample": {
+    "skin": "#d5a996",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.27,
+    "bare": 0.92,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#342a27"
+   }
+  },
+  {
+   "name": "Stokely",
+   "gender": "m",
+   "hometown": "Harlem, New York",
+   "nick": "Big Stoke",
+   "team": "FTR",
+   "sample": {
+    "skin": "#a7624a",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.5,
+    "bare": 0.82,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#f4f2ef",
+    "top2": "#342a28"
+   }
+  },
+  {
+   "name": "Swerve Strickland",
+   "gender": "m",
+   "hometown": "Tacoma, Washington",
+   "finisher": "Vertebreaker, House Call, Big Pressure, Swerve Stomp",
+   "sample": {
+    "skin": "#8f5d4c",
+    "hair": "#362e2c",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.25,
+    "bare": 0.75,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#342c2a"
+   }
+  },
+  {
+   "name": "The Beast Mortos",
+   "gender": "m",
+   "hometown": "Torreón, Mexico",
+   "finisher": "Destination Hellhole",
+   "team": "La Facción Ingobernable",
+   "sample": {
+    "skin": "#9c7d71",
+    "hair": "#312727",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.52,
+    "bare": 0.89,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#342b2a"
+   }
+  },
+  {
+   "name": "The Blade",
+   "gender": "m",
+   "hometown": "Buffalo, New York",
+   "finisher": "Doctor Bomb",
+   "team": "The Butcher & The Blade",
+   "sample": {
+    "skin": "#e2967f",
+    "hair": "#322828",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.54,
+    "bare": 0.89,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#342c2b",
+    "top2": "#443a38"
+   }
+  },
+  {
+   "name": "The Butcher",
+   "gender": "m",
+   "hometown": "Buffalo, New York",
+   "finisher": "Filet Mignon",
+   "team": "The Butcher & The Blade",
+   "sample": {
+    "skin": "#f7ab8d",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.31,
+    "bare": 0.99,
+    "openTop": false,
+    "src": "photo-opaque"
+   }
+  },
+  {
+   "name": "Thekla",
+   "gender": "f",
+   "hometown": "Vienna, Austria",
+   "finisher": "Curb stomp, death trap",
+   "nick": "The Toxic Spider",
+   "team": "Triangle of Madness",
+   "sample": {
+    "skin": "#e3a98b",
+    "hair": "#39322d",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.1,
+    "bare": 0.75,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#f63245",
+    "top2": "#f54753"
+   }
+  },
+  {
+   "name": "Thunder Rosa",
+   "gender": "f",
+   "hometown": "The Graveyards of Tijuana, Mexico",
+   "finisher": "Fire Thunder Driver/Tijuana Bomb",
+   "nick": "La Mera Mera",
+   "sample": {
+    "skin": "#eecfb8",
+    "hair": "#fbf4ed",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.3,
+    "bare": 0.62,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#0c0807"
+   }
+  },
+  {
+   "name": "Toa Liona",
+   "gender": "m",
+   "hometown": "San Jose, California",
+   "team": "The Demand/GOA",
+   "sample": {
+    "skin": "#efa890",
+    "hair": "#332826",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.36,
+    "bare": 0.98,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#332a28",
+    "top2": "#544947"
+   }
+  },
+  {
+   "name": "Tommaso Ciampa",
+   "gender": "m",
+   "hometown": "Boston, Massachusetts",
+   "finisher": "Bicycle Knee/Fairy Tale Ending",
+   "nick": "Psycho Killer",
+   "sample": {
+    "skin": "#e38d78",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.34,
+    "bare": 0.97,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#f5efea",
+    "top2": "#3c1711"
+   }
+  },
+  {
+   "name": "Toni Storm",
+   "gender": "f",
+   "hometown": "Stage 7 at Warner Bros. Studios",
+   "finisher": "Storm Zero",
+   "nick": "Timeless"
+  },
+  {
+   "name": "Tony Nese",
+   "gender": "m",
+   "hometown": "Long Island, New York",
+   "finisher": "Running Nese",
+   "team": "Premier Athletes",
+   "sample": {
+    "skin": "#e39c7d",
+    "hair": "#342a25",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.28,
+    "bare": 0.96,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#ef9065",
+    "top2": "#e7875b"
+   }
+  },
+  {
+   "name": "Trent Beretta",
+   "gender": "m",
+   "hometown": "Long Island, New York",
+   "finisher": "Strong Zero/Crunchie, Gogoplata Choke",
+   "team": "Don Callis Family",
+   "sample": {
+    "skin": "#e69276",
+    "hair": "#332a28",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.35,
+    "bare": 0.96,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#342b28",
+    "top2": "#3c1513"
+   }
+  },
+  {
+   "name": "Truth Magnum",
+   "gender": "m",
+   "hometown": "Miami Beach, FL",
+   "finisher": "Double Biceps / Double Elbows",
+   "team": "The Outrunners",
+   "sample": {
+    "skin": "#aa5f52",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.44,
+    "bare": 0.83,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#d26a56"
+   }
+  },
+  {
+   "name": "Turbo Floyd",
+   "gender": "m",
+   "hometown": "Miami Beach, FL",
+   "finisher": "Double Biceps / Double Elbows",
+   "team": "The Outrunners",
+   "sample": {
+    "skin": "#e0a392",
+    "hair": "#821628",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.37,
+    "bare": 0.97,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#f8f4f0"
+   }
+  },
+  {
+   "name": "Wardlow",
+   "gender": "m",
+   "hometown": "Cleveland, Ohio",
+   "finisher": "Powerbomb",
+   "nick": "Mr. Mayhem",
+   "team": "Don Callis Family",
+   "sample": {
+    "skin": "#d58171",
+    "hair": "#322927",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.47,
+    "bare": 0.81,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#421211",
+    "top2": "#c6584b"
+   }
+  },
+  {
+   "name": "Wheeler Yuta",
+   "gender": "m",
+   "hometown": "Philadelphia, Pennsylvania",
+   "finisher": "Seatbelt, Busaiko Knee",
+   "team": "Death Riders",
+   "sample": {
+    "skin": "#c78359",
+    "hair": "#342c26",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.31,
+    "bare": 0.99,
+    "openTop": false,
+    "src": "photo-opaque"
+   }
+  },
+  {
+   "name": "Will Ospreay",
+   "gender": "m",
+   "hometown": "Essex, England, United Kingdom",
+   "finisher": "Hidden Blade, Tiger Driver ’91, Styles Clash, Stormbreaker",
+   "nick": "The Aerial Assassin",
+   "team": "United Empire",
+   "sample": {
+    "skin": "#e79e83",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.13,
+    "bare": 0.95,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#342d2a",
+    "top2": "#535148"
+   }
+  },
+  {
+   "name": "Willow Nightingale",
+   "gender": "f",
+   "hometown": "Long Island, New York",
+   "finisher": "The Babe with the Powerbomb",
+   "team": "The Conglomeration",
+   "sample": {
+    "skin": "#e09572",
+    "hair": "#322929",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.2,
+    "bare": 0.73,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#ae3153",
+    "top2": "#cb3172"
+   }
+  },
+  {
+   "name": "Yuka Sakazaki",
+   "gender": "f",
+   "hometown": "South Town",
+   "finisher": "Magical Girl Splash",
+   "nick": "Magical Girl",
+   "sample": {
+    "skin": "#e19e77",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.19,
+    "bare": 0.93,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#f9f1ea"
+   }
+  },
+  {
+   "name": "Zachary Wentz",
+   "gender": "m",
+   "hometown": "Lima, Ohio",
+   "finisher": "UFO Cutter, Hot Fire Flame (tag)",
+   "team": "The Rascalz",
+   "sample": {
+    "skin": "#e9997c",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.37,
+    "bare": 0.85,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#faf4ef",
+    "top2": "#d36f51"
+   }
+  },
+  {
+   "name": "Zack Gibson",
+   "gender": "m",
+   "hometown": "Liverpool, England",
+   "finisher": "Grit Your Teeth/Shankly Gates",
+   "nick": "Liverpool’s No. 1",
+   "team": "Grizzled Young Veterans",
+   "sample": {
+    "skin": "#f2b491",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.13,
+    "bare": 0.72,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#ce243c",
+    "top2": "#d72d43"
+   }
+  },
+  {
+   "name": "Zayda Steel",
+   "gender": "f",
+   "hometown": "The DMV",
+   "finisher": "Unprettier",
+   "nick": "The Real Deal",
+   "team": "SkyFlight",
+   "sample": {
+    "skin": "#ac6d4f",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.41,
+    "bare": 0.96,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#302831",
+    "top2": "#34304a"
+   }
+  }
+ ],
+ "teams": [
+  {
+   "name": "Bang Bang Gang",
+   "kind": "stable",
+   "members": [
+    "Ace Austin",
+    "Jay White",
+    "Juice Robinson"
+   ]
+  },
+  {
+   "name": "Cope & Christian",
+   "kind": "tag",
+   "members": [
+    "Adam Copeland",
+    "Christian Cage"
+   ]
+  },
+  {
+   "name": "Adam Page & Brodido",
+   "kind": "trios",
+   "members": [
+    "Adam Page",
+    "Bandido",
+    "Brody King"
+   ]
+  },
+  {
+   "name": "Bustah and The Brain",
+   "kind": "tag",
+   "members": [
+    "Alec Price",
+    "Jordan Oliver"
+   ]
+  },
+  {
+   "name": "Dark Order",
+   "kind": "stable",
+   "members": [
+    "Alex Reynolds",
+    "Evil Uno",
+    "John Silver",
+    "Mr. Brodie Lee",
+    "Preston Vance"
+   ]
+  },
+  {
+   "name": "Motor City Machine Guns",
+   "kind": "tag",
+   "members": [
+    "Alex Shelley",
+    "Chris Sabin"
+   ]
+  },
+  {
+   "name": "The Brawling Birds",
+   "kind": "tag",
+   "members": [
+    "Alex Windsor",
+    "Jamie Hayter"
+   ]
+  },
+  {
+   "name": "Spanish Announce Project",
+   "kind": "tag",
+   "members": [
+    "Angelico",
+    "Serpentico"
+   ]
+  },
+  {
+   "name": "The Opps",
+   "kind": "stable",
+   "members": [
+    "Anthony Bowens",
+    "HOOK",
+    "Katsuyori Shibata",
+    "Samoa Joe"
+   ]
+  },
+  {
+   "name": "Shane Taylor Promotions",
+   "kind": "stable",
+   "members": [
+    "Anthony Ogogo",
+    "Lee Moriarty",
+    "Shane Taylor"
+   ]
+  },
+  {
+   "name": "Premier Athletes",
+   "kind": "stable",
+   "members": [
+    "Ariya Daivari",
+    "Mark Sterling",
+    "Tony Nese"
+   ]
+  },
+  {
+   "name": "Bang Bang Gang/The Gunns",
+   "kind": "tag",
+   "members": [
+    "Austin Gunn",
+    "Colten Gunn"
+   ]
+  },
+  {
+   "name": "The New Level",
+   "kind": "tag",
+   "members": [
+    "Austin Creed",
+    "Kofi"
+   ]
+  },
+  {
+   "name": "Brodido",
+   "kind": "tag",
+   "members": [
+    "Bandido",
+    "Brody King"
+   ]
+  },
+  {
+   "name": "The Demand/GOA",
+   "kind": "tag",
+   "members": [
+    "Bishop Kaun",
+    "Toa Liona"
+   ]
+  },
+  {
+   "name": "The Lethal Twist/The Swirl",
+   "kind": "tag",
+   "members": [
+    "Blake Christian",
+    "Lee Johnson"
+   ]
+  },
+  {
+   "name": "The Hurt Syndicate",
+   "kind": "stable",
+   "members": [
+    "Bobby Lashley",
+    "MVP",
+    "Shelton Benjamin"
+   ]
+  },
+  {
+   "name": "Brawling Birds",
+   "kind": "tag",
+   "members": [
+    "Jamie Hayter",
+    "Alex Windsor"
+   ]
+  },
+  {
+   "name": "Don Callis Family",
+   "kind": "stable",
+   "members": [
+    "Brian Cage",
+    "El Clon",
+    "Hechicero",
+    "Jake Doyle",
+    "Josh Alexander",
+    "Kazuchika Okada",
+    "Kevin Knight",
+    "Kyle Fletcher",
+    "Lance Archer",
+    "Mark Davis",
+    "Rocky Romero",
+    "Trent Beretta",
+    "Wardlow"
+   ]
+  },
+  {
+   "name": "Shane Taylor Promotions/The Infantry",
+   "kind": "tag",
+   "members": [
+    "Carlie Bravo",
+    "Shawn Dean"
+   ]
+  },
+  {
+   "name": "Top Guy Enterprises",
+   "kind": "stable",
+   "members": [
+    "Cash Wheeler",
+    "Dax Harwood",
+    "Drew Kasper",
+    "Jacob Kasper",
+    "Mustafa Ali"
+   ]
+  },
+  {
+   "name": "The Dogs",
+   "kind": "stable",
+   "members": [
+    "Clark Connors",
+    "David Finlay",
+    "Gabe Kidd"
+   ]
+  },
+  {
+   "name": "Death Riders",
+   "kind": "stable",
+   "members": [
+    "Claudio Castagnoli",
+    "Daniel Garcia",
+    "Jon Moxley",
+    "Marina Shafir",
+    "PAC",
+    "Wheeler Yuta"
+   ]
+  },
+  {
+   "name": "Top Flight/SkyFlight",
+   "kind": "tag",
+   "members": [
+    "Dante Martin",
+    "Darius Martin"
+   ]
+  },
+  {
+   "name": "The Rascalz",
+   "kind": "stable",
+   "members": [
+    "Dezmond Xavier",
+    "Myron Reed",
+    "Zachary Wentz"
+   ]
+  },
+  {
+   "name": "La Facción Ingobernable",
+   "kind": "stable",
+   "members": [
+    "Dralistico",
+    "Rush",
+    "Sammy Guevara",
+    "The Beast Mortos"
+   ]
+  },
+  {
+   "name": "Private Party",
+   "kind": "tag",
+   "members": [
+    "Isiah Kassidy",
+    "Marq Quen"
+   ]
+  },
+  {
+   "name": "Jurassic Express",
+   "kind": "tag",
+   "members": [
+    "Jack Perry",
+    "Luchasaurus"
+   ]
+  },
+  {
+   "name": "Grizzled Young Veterans",
+   "kind": "tag",
+   "members": [
+    "James Drake",
+    "Zack Gibson"
+   ]
+  },
+  {
+   "name": "Triangle of Madness/Sisters of Sin",
+   "kind": "tag",
+   "members": [
+    "Julia Hart",
+    "Skye Blue"
+   ]
+  },
+  {
+   "name": "The Conglomeration",
+   "kind": "stable",
+   "members": [
+    "Kyle O'Reilly",
+    "Mark Briscoe",
+    "Orange Cassidy",
+    "Roderick Strong",
+    "Willow Nightingale"
+   ]
+  },
+  {
+   "name": "SkyFlight",
+   "kind": "stable",
+   "members": [
+    "Leila Grey",
+    "Matt Sydal",
+    "Scorpio Sky",
+    "Zayda Steel"
+   ]
+  },
+  {
+   "name": "Divine Dominion",
+   "kind": "tag",
+   "members": [
+    "Lena Kross",
+    "Megan Bayne"
+   ]
+  },
+  {
+   "name": "Young Bucks",
+   "kind": "tag",
+   "members": [
+    "Matt Jackson",
+    "Nick Jackson"
+   ]
+  },
+  {
+   "name": "El Sky Team",
+   "kind": "tag",
+   "members": [
+    "Máscara Dorada",
+    "Místico"
+   ]
+  },
+  {
+   "name": "The Butcher & The Blade",
+   "kind": "tag",
+   "members": [
+    "The Blade",
+    "The Butcher"
+   ]
+  },
+  {
+   "name": "The Dangerous New Level",
+   "kind": "trios",
+   "members": [
+    "Swerve Strickland",
+    "Austin Creed",
+    "Kofi"
+   ]
+  },
+  {
+   "name": "The Outrunners",
+   "kind": "tag",
+   "members": [
+    "Truth Magnum",
+    "Turbo Floyd"
+   ]
+  },
+  {
+   "name": "Wrathlander",
+   "kind": "tag",
+   "members": [
+    "Harley Cameron",
+    "Kris Statlander"
+   ]
+  }
+ ],
+ "championships": [
+  {
+   "title": "AEW World Championship",
+   "current_holder": "MJF",
+   "note": null
+  },
+  {
+   "title": "AEW Women's World Championship",
+   "current_holder": "Mercedes Moné",
+   "note": null
+  },
+  {
+   "title": "AEW World Tag Team Championship",
+   "current_holder": "The Young Bucks (Matt Jackson & Nick Jackson)",
+   "note": null
+  },
+  {
+   "title": "AEW World Trios Championship",
+   "current_holder": "The Dangerous New Level (Swerve Strickland, Kofi & Austin Creed)",
+   "note": null
+  },
+  {
+   "title": "AEW Continental Championship",
+   "current_holder": "Jon Moxley",
+   "note": null
+  },
+  {
+   "title": "AEW International Championship",
+   "current_holder": "Kazuchika Okada",
+   "note": null
+  },
+  {
+   "title": "AEW National Championship",
+   "current_holder": "Ilja Dragunov",
+   "note": null
+  },
+  {
+   "title": "AEW TNT Championship",
+   "current_holder": "Darby Allin",
+   "note": null
+  },
+  {
+   "title": "AEW TBS Championship",
+   "current_holder": "Queen Aminata",
+   "note": null
+  },
+  {
+   "title": "AEW Women's World Tag Team Championship",
+   "current_holder": "The Brawling Birds (Jamie Hayter & Alex Windsor)",
+   "note": null
+  }
+ ]
+}

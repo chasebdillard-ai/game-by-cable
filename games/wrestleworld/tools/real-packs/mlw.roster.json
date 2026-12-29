@@ -1,0 +1,652 @@
+{
+ "promo": "mlw",
+ "as_of": "2026-12-28",
+ "roster_source_url": "https://mlw.com/roster/",
+ "roster": [
+  {
+   "name": "Josh Bishop",
+   "gender": "m",
+   "heightCm": 190,
+   "weightKg": 115,
+   "hometown": "Akron, OH",
+   "styleHint": "Powerhouse Brawler",
+   "signature": "Exit 187 Powermbomb",
+   "sample": {
+    "skin": "#e0ae9b",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.13,
+    "bare": 0.95,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#2a1815",
+    "top2": "#f4f3f0"
+   }
+  },
+  {
+   "name": "Killer Kross",
+   "gender": "m",
+   "heightCm": 193,
+   "weightKg": 116,
+   "hometown": "Las Vegas, NV",
+   "styleHint": "Hybrid",
+   "signature": "Kross Jacket (an arm-based sleeper), the Doomsday Saito Suplex",
+   "sample": {
+    "skin": "#452925",
+    "hair": "#24100e",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.69,
+    "bare": 0.86,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#f0f1f2"
+   }
+  },
+  {
+   "name": "Matt Riddle",
+   "gender": "m",
+   "heightCm": 188,
+   "weightKg": 98,
+   "hometown": "Allentown, PA",
+   "styleHint": "MMA",
+   "signature": "Bro To Sleep, Bromission (twister)",
+   "sample": {
+    "skin": "#e2c0b7",
+    "hair": "#261511",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.0,
+    "bare": 0.97,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#0f0705",
+    "top2": "#2d1513"
+   }
+  },
+  {
+   "name": "Karl Anderson",
+   "gender": "m",
+   "sourceNote": "roster tile links to https://mlw.com/donovan-dijak/ which is Donovan Dijak's page (site linking error); no own profile page linked",
+   "sample": {
+    "skin": "#a07263",
+    "hair": "#060506",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.84,
+    "bare": 0.37,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#0a0707"
+   }
+  },
+  {
+   "name": "Doc Gallows",
+   "gender": "m",
+   "sample": {
+    "skin": "#c68573",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.19,
+    "bare": 0.4,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#120d0d",
+    "top2": "#f1f1f2"
+   }
+  },
+  {
+   "name": "Austin Aries",
+   "gender": "m",
+   "heightCm": 178,
+   "weightKg": 92,
+   "hometown": "Milwaukee, WI",
+   "styleHint": "Hybrid",
+   "signature": "450º, Brainbuster, Discus elbow smash, Horns of Aries (Bridging arm triangle choke)",
+   "sample": {
+    "skin": "#af7666",
+    "hair": "#1c0e0b",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.17,
+    "bare": 0.87,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#2a1611",
+    "top2": "#160a07"
+   }
+  },
+  {
+   "name": "Masha",
+   "gender": "f",
+   "heightCm": 163,
+   "hometown": "Moscow, Russia",
+   "styleHint": "Brawler, Technical, Sambo",
+   "signature": "Russian Death Device, Dragon Suplex",
+   "sample": {
+    "skin": "#d3ac9e",
+    "hair": "#282629",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.14,
+    "bare": 0.94,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#2f1313",
+    "top2": "#f6efec"
+   }
+  },
+  {
+   "name": "Donovan Dijak",
+   "gender": "m",
+   "heightCm": 201,
+   "weightKg": 122,
+   "hometown": "Worcester, MA",
+   "styleHint": "Powerhouse",
+   "signature": "Feast Your Eyes (Argentine Backbreaker to a Knee lift)",
+   "sample": {
+    "skin": "#c28579",
+    "hair": "#22130f",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.0,
+    "bare": 0.69,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#110706"
+   }
+  },
+  {
+   "name": "Scarlett Bordeaux",
+   "gender": "f",
+   "sample": {
+    "skin": "#d0aa98",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.0,
+    "bare": 0.78,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#100a09",
+    "top2": "#291813"
+   }
+  },
+  {
+   "name": "Trevor Lee",
+   "gender": "m",
+   "sourceNote": "roster tile links to https://mlw.com/shotzi/ which is Shotzi's page (site linking error); no own profile page linked",
+   "sample": {
+    "skin": "#dcb4a0",
+    "hair": "#281814",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.0,
+    "bare": 0.84,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#fcf7f4",
+    "top2": "#2b1612"
+   }
+  },
+  {
+   "name": "Big Damo",
+   "gender": "m",
+   "sourceNote": "roster tile links to https://mlw.com/bishop-dyer-2/ which is Bishop Dyer's page (site linking error); no own profile page linked",
+   "sample": {
+    "skin": "#d5b4af",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.41,
+    "bare": 0.86,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#2b1512",
+    "top2": "#150806"
+   }
+  },
+  {
+   "name": "Zamaya",
+   "gender": "f",
+   "sample": {
+    "skin": "#5f2729",
+    "hair": "#9c1927",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.56,
+    "bare": 0.58,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#080304",
+    "top2": "#2e1112"
+   }
+  },
+  {
+   "name": "Místico",
+   "gender": "m",
+   "heightCm": 170,
+   "weightKg": 85,
+   "hometown": "Mexico City, Mexico",
+   "styleHint": "Lucha Libre",
+   "signature": "La Mistica",
+   "sample": {
+    "skin": "#d6b193",
+    "hair": "#c9c9c8",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.16,
+    "bare": 0.42,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#d0d0d1",
+    "top2": "#f0efec"
+   }
+  },
+  {
+   "name": "Tessa Blanchard",
+   "gender": "f",
+   "sample": {
+    "skin": "#e6b597",
+    "hair": "#272428",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.0,
+    "bare": 0.95,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#0e090a"
+   }
+  },
+  {
+   "name": "Templario",
+   "gender": "m",
+   "heightCm": 178,
+   "weightKg": 91,
+   "hometown": "Calpulalpan, Tlaxcala, Mexico",
+   "styleHint": "Lucha Libre",
+   "signature": "La Templaria",
+   "sample": {
+    "skin": "#7c3c3d",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.02,
+    "bare": 0.48,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#f2f1f2"
+   }
+  },
+  {
+   "name": "Shotzi",
+   "gender": "f",
+   "heightCm": 157,
+   "hometown": "Oakland, CA",
+   "styleHint": "Brawler",
+   "signature": "Never Wake Up, Lunar Eclipse, Ball Pit",
+   "sample": {
+    "skin": "#d1a48c",
+    "hair": "#353a28",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.0,
+    "bare": 0.8,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#0b0806"
+   }
+  },
+  {
+   "name": "Brick Savage",
+   "gender": "m",
+   "sample": {
+    "skin": "#996359",
+    "hair": "#0f0807",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.42,
+    "bare": 0.43,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#100a0a",
+    "top2": "#281713"
+   }
+  },
+  {
+   "name": "Joe Coffey",
+   "gender": "m",
+   "heightCm": 180,
+   "weightKg": 114,
+   "hometown": "Glasgow, Scotland",
+   "styleHint": "Brawler, Technical",
+   "signature": "Black Coffey (Discus Lariat), Glasgow Send-off (Running low Pounce to the buckles), No Mercy (Boston Crab)",
+   "sample": {
+    "skin": "#ab7d71",
+    "hair": "#180e0b",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.34,
+    "bare": 0.97,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#f8efeb",
+    "top2": "#291613"
+   }
+  },
+  {
+   "name": "JUMBO",
+   "gender": "m",
+   "heightCm": 198,
+   "weightKg": 200,
+   "hometown": "Chicago, IL",
+   "styleHint": "Powerhouse, Brawler",
+   "signature": "400 lb Knee Drop, Black Hole Slam",
+   "sample": {
+    "skin": "#d5a490",
+    "hair": "#29201d",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.0,
+    "bare": 0.92,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#efeff0",
+    "top2": "#2a1612"
+   }
+  },
+  {
+   "name": "LaBron Kozone",
+   "gender": "m",
+   "heightCm": 188,
+   "weightKg": 111,
+   "hometown": "Greensboro, NC",
+   "styleHint": "Technical",
+   "signature": "Reverse Death Valley Driver",
+   "sample": {
+    "skin": "#c6816f",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.01,
+    "bare": 0.91,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#090503",
+    "top2": "#2a1612"
+   }
+  },
+  {
+   "name": "Último Guerrero",
+   "gender": "m",
+   "heightCm": 175,
+   "weightKg": 95,
+   "hometown": "Gómez Palacio, Durango, Mexico",
+   "styleHint": "Lucha Libre",
+   "signature": "Guerrero Special, Pulpo Guerrero, Sentón de la Muerte",
+   "sample": {
+    "skin": "#e5c3b4",
+    "hair": "#0d0807",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.0,
+    "bare": 0.92,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#110a09",
+    "top2": "#f8f4f2"
+   }
+  },
+  {
+   "name": "Mark Coffey",
+   "gender": "m",
+   "heightCm": 188,
+   "weightKg": 108,
+   "hometown": "Glasgow, Scotland",
+   "styleHint": "Brawler, Technical",
+   "signature": "Crowning Glory (Sliding forearm smash to a seated opponent)",
+   "sample": {
+    "skin": "#b6867d",
+    "hair": "#1f120f",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.0,
+    "bare": 0.92,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#2b1714",
+    "top2": "#170d0a"
+   }
+  },
+  {
+   "name": "Wolfgang",
+   "gender": "m",
+   "heightCm": 188,
+   "weightKg": 118,
+   "hometown": "Glasgow, Scotland",
+   "styleHint": "Brawler, Technician",
+   "signature": "Damage Point (Cutter), The Howling (Swanton Bomb)",
+   "sample": {
+    "skin": "#d4aea4",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.0,
+    "bare": 0.93,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#f7f0f0",
+    "top2": "#281611"
+   }
+  },
+  {
+   "name": "Andrew Everett",
+   "gender": "m",
+   "weightKg": 114,
+   "hometown": "Burlington, NC (French Alps)",
+   "styleHint": "Giant Style",
+   "signature": "Shooting Star Press",
+   "sample": {
+    "skin": "#d9afa1",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.09,
+    "bare": 0.91,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#f7f1ef",
+    "top2": "#2a1410"
+   }
+  },
+  {
+   "name": "Titán",
+   "gender": "m",
+   "sample": {
+    "skin": "#aa786e",
+    "hair": "#727478",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.36,
+    "bare": 0.5,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#0f0c0c",
+    "top2": "#2f2d2d"
+   }
+  },
+  {
+   "name": "Don Gato",
+   "gender": "m",
+   "sample": {
+    "skin": "#70443b",
+    "hair": "#9696a5",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.1,
+    "bare": 0.44,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#0b0f0f",
+    "top2": "#948c95"
+   }
+  },
+  {
+   "name": "Diego Hill",
+   "gender": "m",
+   "sample": {
+    "skin": "#c37f6d",
+    "hair": "#030202",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.1,
+    "bare": 0.86,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#0e0605",
+    "top2": "#2b1512"
+   }
+  },
+  {
+   "name": "Okumura",
+   "gender": "m",
+   "weightKg": 108,
+   "hometown": "Mexico City, Mexico",
+   "styleHint": "Strong Style, Lucha Libre",
+   "signature": "Okumura Special, Exploder Wristlock, Kushizashi DDT",
+   "sample": {
+    "skin": "#c48e7c",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.0,
+    "bare": 0.77,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#fcf8f7",
+    "top2": "#0f0807"
+   }
+  },
+  {
+   "name": "Ikuro Kwon",
+   "gender": "m",
+   "sample": {
+    "skin": "#a26c5e",
+    "hair": "#171513",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.0,
+    "bare": 0.95,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#120c0a",
+    "top2": "#281813"
+   }
+  },
+  {
+   "name": "Jesús Rodríguez",
+   "gender": "m",
+   "sample": {
+    "skin": "#5c4646",
+    "hair": "#1c1518",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.21,
+    "bare": 0.93,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#120e0f",
+    "top2": "#271a1b"
+   }
+  },
+  {
+   "name": "Black Tiger",
+   "gender": "m",
+   "styleHint": "Strong Style, Lucha Libre",
+   "signature": "Black Tiger Bomb",
+   "sample": {
+    "skin": "#e3c8aa",
+    "hair": "#0c0c1a",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.61,
+    "bare": 0.44,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#0c070c",
+    "top2": "#2e2833"
+   }
+  },
+  {
+   "name": "CJ Gallows",
+   "gender": "m",
+   "sample": {
+    "skin": "#885c51",
+    "hair": "#120906",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.06,
+    "bare": 0.82,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#f4f2f0"
+   }
+  },
+  {
+   "name": "Beastman",
+   "gender": "m",
+   "sourceNote": "roster tile links to https://mlw.com/zamaya-2/ which is ZAMAYA's page (site linking error); no own profile page linked",
+   "sample": {
+    "skin": "#8b796c",
+    "hair": "#252525",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.6,
+    "bare": 0.18,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#070505"
+   }
+  }
+ ],
+ "teams": [],
+ "championships": [
+  {
+   "title": "MLW World Heavyweight Championship",
+   "current_holder": "Josh Bishop",
+   "note": null
+  },
+  {
+   "title": "MLW World Women's Championship (Wikipedia: World Women's Featherweight)",
+   "current_holder": "Masha",
+   "note": null
+  },
+  {
+   "title": "MLW National Openweight Championship",
+   "current_holder": "Matt Riddle (per Wikipedia, won Nov 8, 2026)",
+   "note": "CONFLICT: mlw.com roster champions bar still shows Austin Aries as champion (likely stale or tape-delay); Wikipedia lists Matt Riddle"
+  },
+  {
+   "title": "MLW World Tag Team Championship",
+   "current_holder": "The Good Brothers (Doc Gallows & Karl Anderson)",
+   "note": null
+  },
+  {
+   "title": "MLW World Middleweight Championship",
+   "current_holder": "Templario",
+   "note": null
+  },
+  {
+   "title": "MLW Southern Crown Championship",
+   "current_holder": "Joe Coffey (on-air; mlw.com)",
+   "note": "Tape delay: Wikipedia lists LaBron Kozone (won Oct 3, 2026 at an Atlanta taping, not yet aired); Coffey is champion on TV and on mlw.com"
+  },
+  {
+   "title": "MLW Opera Cup (trophy, 2026 winner)",
+   "current_holder": "Austin Aries",
+   "note": "mlw.com Fusion recap: \"Austin Aries Claims Opera Cup Immortality\""
+  }
+ ]
+}

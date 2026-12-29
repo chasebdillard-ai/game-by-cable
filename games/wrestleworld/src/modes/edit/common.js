@@ -2,7 +2,7 @@
 // ←/→ on a slider nudges it, ←/→ on a colour cycles a palette, A/Enter opens pickers and uploads.
 import { el, fileToDataURL } from '../../engine/util.js';
 import { opt, btn, toast, root } from '../ui.js';
-import { exportCode, importCode } from '../../data/store.js';
+import { exportCode, importCode, DB } from '../../data/store.js';
 import { sfx } from '../../audio/audio.js';
 export const PALETTE = ['#ffffff', '#d8d8d8', '#8a9098', '#3a3a3a', '#141414', '#c8102e', '#ff4b4b', '#ff8a00', '#ffd23c', '#e2b84a', '#8a6418', '#2aa84a', '#20d0f0', '#1f48c8', '#0d1a3a', '#6a1a8a', '#ff2a8a', '#f0c8a0', '#c99068', '#8a5a3a', '#5a3a22', '#7a1020', '#e9e4d8', '#2a3a8a'];
 let rowSeq = 0;
@@ -27,7 +27,9 @@ export function upload(label, get, set, max = 128, key) {
   const prev = el('span', { class: 'thumb' }); const show = () => { prev.innerHTML = ''; const v = get(); if (v) prev.append(el('img', { src: v, alt: '' })); else prev.append('none'); };
   file.addEventListener('change', async () => { const f = file.files[0]; if (!f) return; try { const url = await fileToDataURL(f, max, max); set(url); show(); toast('Image added'); } catch (e) { toast('Could not read that image'); } file.value = ''; });
   const b = el('button', { class: 'btn nav mini', 'data-key': key || 'u' + (rowSeq++), onclick: () => file.click() }, 'UPLOAD'); const clr = el('button', { class: 'btn nav mini', onclick: () => { set(''); show(); } }, 'CLEAR');
-  show(); return row(label, prev, b, clr, file);
+  // promotion + weekly-show logos from every pack, usable on any ring surface (stored as the pack's file path, not a data URL)
+  const lib = DB.logos && DB.logos.length ? el('button', { class: 'btn nav mini', 'data-key': (key || 'u') + '-lib', onclick: () => listPicker('LOGO LIBRARY', DB.logos.map(l => ({ label: l.label, sub: l.promo.toUpperCase(), url: l.url, canvas: el('img', { src: l.url, alt: '', class: 'liblogo' }) })), it => { set(it.url); show(); toast(it.label + ' added'); }, { grid: true, sub: 'PROMOTION & SHOW LOGOS' }) }, 'LOGOS') : null;
+  show(); return row(label, prev, b, lib, clr, file);
 }
 export function tabs(list, cur, onPick) { return el('div', { class: 'etabs' }, ...list.map(([id, n]) => el('button', { class: 'tab nav' + (cur === id ? ' on' : ''), 'data-key': 'tab-' + id, onclick: () => { sfx('menu'); onPick(id); } }, n))); }
 export function actions(...bs) { return el('div', { class: 'eact' }, ...bs.filter(Boolean)); }

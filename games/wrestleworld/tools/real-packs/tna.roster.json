@@ -1,0 +1,1033 @@
+{
+ "promo": "tna",
+ "as_of": "2026-12-28",
+ "roster_source_url": "https://tnawrestling.com/roster",
+ "roster": [
+  {
+   "name": "AJ Francis",
+   "gender": "m",
+   "hometown": "Washington, DC, USA",
+   "team": "FIR$T CLA$$",
+   "sample": {
+    "skin": "#b66543",
+    "hair": "#d4936c",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.66,
+    "bare": 0.3,
+    "openTop": false,
+    "src": "photo-cutout",
+    "top": "#0c1311",
+    "top2": "#292b2c"
+   }
+  },
+  {
+   "name": "Alisha Edwards",
+   "gender": "f",
+   "hometown": "Boston, MA, USA",
+   "team": "The System",
+   "sample": {
+    "skin": "#eaa97e",
+    "hair": "#997040",
+    "bald": false,
+    "longHair": 0.24,
+    "beard": 0.57,
+    "bare": 0.22,
+    "openTop": false,
+    "src": "photo-cutout",
+    "top": "#0f1112",
+    "top2": "#292b2c"
+   }
+  },
+  {
+   "name": "Allie",
+   "gender": "f",
+   "hometown": "The Undead Realm",
+   "team": "DemonXBunny",
+   "sample": {
+    "skin": "#d6a076",
+    "hair": "#816345",
+    "bald": false,
+    "longHair": 0.44,
+    "beard": 0.49,
+    "bare": 0.65,
+    "openTop": false,
+    "src": "photo-cutout",
+    "top": "#0f0e0d",
+    "top2": "#f4f4f0"
+   }
+  },
+  {
+   "name": "Amazing Red",
+   "gender": "m",
+   "hometown": "Brooklyn, NY, USA",
+   "sample": {
+    "skin": "#d49775",
+    "hair": "#52392f",
+    "bald": false,
+    "longHair": 0.23,
+    "beard": 0.5,
+    "bare": 0.58,
+    "openTop": true,
+    "src": "photo-cutout",
+    "top": "#2e2e2c",
+    "top2": "#72706a"
+   }
+  },
+  {
+   "name": "Ash",
+   "gender": "f",
+   "hometown": "Cleveland, OH, USA",
+   "sourceNote": "Wikipedia lists on PUP/injured list",
+   "sample": {
+    "skin": "#c88a56",
+    "hair": "#ab8d5b",
+    "bald": true,
+    "longHair": 0.0,
+    "beard": 0.6,
+    "bare": 0.56,
+    "openTop": false,
+    "src": "photo-cutout",
+    "top": "#c7040b",
+    "top2": "#b0070e"
+   }
+  },
+  {
+   "name": "Avery Styles",
+   "gender": "m",
+   "hometown": "Gainesville, GA, USA",
+   "sample": {
+    "skin": "#e09068",
+    "hair": "#6b4c33",
+    "bald": false,
+    "longHair": 0.08,
+    "beard": 0.46,
+    "bare": 0.24,
+    "openTop": false,
+    "src": "photo-cutout",
+    "top": "#171716",
+    "top2": "#2c2d2a"
+   }
+  },
+  {
+   "name": "BDE",
+   "gender": "m",
+   "hometown": "Dayton, OH, USA",
+   "sample": {
+    "skin": "#ddb4ab",
+    "hair": "#956e6d",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.95,
+    "bare": 1.0,
+    "openTop": false,
+    "src": "photo-cutout"
+   }
+  },
+  {
+   "name": "Bear Bronson",
+   "gender": "m",
+   "hometown": "Long Island, NY, USA",
+   "team": "The System",
+   "sample": {
+    "skin": "#d9a695",
+    "hair": "#1d1b1d",
+    "bald": false,
+    "longHair": 0.14,
+    "beard": 0.39,
+    "bare": 0.4,
+    "openTop": true,
+    "src": "photo-cutout",
+    "top": "#101014",
+    "top2": "#2a6ed4"
+   }
+  },
+  {
+   "name": "Brian Myers",
+   "gender": "m",
+   "hometown": "Queens, NY, USA",
+   "team": "The System",
+   "sample": {
+    "skin": "#ca825f",
+    "hair": "#241d1c",
+    "bald": false,
+    "longHair": 0.31,
+    "beard": 0.53,
+    "bare": 0.21,
+    "openTop": false,
+    "src": "photo-cutout",
+    "top": "#0371cf",
+    "top2": "#0c87da"
+   }
+  },
+  {
+   "name": "Cedric Alexander",
+   "gender": "m",
+   "hometown": "Charlotte, NC, USA",
+   "team": "The System",
+   "sample": {
+    "skin": "#8a522b",
+    "hair": "#20201b",
+    "bald": false,
+    "longHair": 0.36,
+    "beard": 0.73,
+    "bare": 0.46,
+    "openTop": true,
+    "src": "photo-cutout",
+    "top": "#131411",
+    "top2": "#2b2d27"
+   }
+  },
+  {
+   "name": "Chris Bey",
+   "gender": "m",
+   "hometown": "Las Vegas, NV, USA",
+   "sourceNote": "Wikipedia lists on PUP/injured list",
+   "sample": {
+    "skin": "#884e2e",
+    "hair": "#332a26",
+    "bald": false,
+    "longHair": 0.53,
+    "beard": 0.93,
+    "bare": 0.4,
+    "openTop": true,
+    "src": "photo-cutout",
+    "top": "#111111",
+    "top2": "#2e2d2c"
+   }
+  },
+  {
+   "name": "Daria Rae",
+   "gender": "f",
+   "hometown": "Shamong, NJ, USA",
+   "sample": {
+    "skin": "#d68c63",
+    "hair": "#252523",
+    "bald": false,
+    "longHair": 0.44,
+    "beard": 0.64,
+    "bare": 0.04,
+    "openTop": false,
+    "src": "photo-cutout",
+    "top": "#f4f3f2"
+   }
+  },
+  {
+   "name": "Dutch",
+   "gender": "m",
+   "hometown": "Brooklyn, NY, USA",
+   "team": "The Righteous",
+   "sample": {
+    "skin": "#f2c6a8",
+    "hair": "#090907",
+    "bald": false,
+    "longHair": 0.33,
+    "beard": 0.71,
+    "bare": 0.32,
+    "openTop": false,
+    "src": "photo-cutout",
+    "top": "#eff4f7"
+   }
+  },
+  {
+   "name": "Eddie Edwards",
+   "gender": "m",
+   "hometown": "Boston, MA, USA",
+   "team": "The System",
+   "sample": {
+    "skin": "#d08f6f",
+    "hair": "#748095",
+    "bald": false,
+    "longHair": 0.27,
+    "beard": 0.78,
+    "bare": 0.06,
+    "openTop": false,
+    "src": "photo-cutout",
+    "top": "#0373d0",
+    "top2": "#0a85db"
+   }
+  },
+  {
+   "name": "Elayna Black",
+   "gender": "f",
+   "hometown": "Chicago, IL, USA",
+   "sample": {
+    "skin": "#e49664",
+    "hair": "#24221f",
+    "bald": false,
+    "longHair": 0.36,
+    "beard": 0.77,
+    "bare": 0.36,
+    "openTop": false,
+    "src": "photo-cutout",
+    "top": "#2d2d2b",
+    "top2": "#141414"
+   }
+  },
+  {
+   "name": "Elijah",
+   "gender": "m",
+   "hometown": "Pittsburgh, PA, USA",
+   "sample": {
+    "skin": "#5e3b1b",
+    "hair": "#4f321a",
+    "bald": true,
+    "longHair": 0.0,
+    "beard": 0.15,
+    "bare": 0.54,
+    "openTop": false,
+    "src": "photo-cutout",
+    "top": "#27282a",
+    "top2": "#e3dcc7"
+   }
+  },
+  {
+   "name": "Fabian Aichner",
+   "gender": "m",
+   "hometown": "Las Vegas, NV, USA",
+   "sample": {
+    "skin": "#de9a76",
+    "hair": "#d58a61",
+    "bald": true,
+    "longHair": 0.0,
+    "beard": 0.21,
+    "bare": 0.97,
+    "openTop": false,
+    "src": "photo-cutout",
+    "top": "#ec8e53"
+   }
+  },
+  {
+   "name": "Frankie Kazarian",
+   "gender": "m",
+   "hometown": "Anaheim, CA, USA",
+   "sample": {
+    "skin": "#d99072",
+    "hair": "#44392d",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.16,
+    "bare": 0.81,
+    "openTop": false,
+    "src": "photo-cutout",
+    "top": "#2e2818",
+    "top2": "#8e0e11"
+   }
+  },
+  {
+   "name": "Gabby Forza",
+   "gender": "f",
+   "hometown": "Long Island, New York, USA",
+   "sample": {
+    "skin": "#e69566",
+    "hair": "#343633",
+    "bald": false,
+    "longHair": 0.26,
+    "beard": 0.55,
+    "bare": 0.54,
+    "openTop": true,
+    "src": "photo-cutout",
+    "top": "#f0706c",
+    "top2": "#eb5350"
+   }
+  },
+  {
+   "name": "Harley Hudson",
+   "gender": "f",
+   "hometown": "Liverpool, England",
+   "sample": {
+    "skin": "#f09c75",
+    "hair": "#b0025c",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.1,
+    "bare": 0.73,
+    "openTop": false,
+    "src": "photo-cutout",
+    "top": "#e7894c",
+    "top2": "#d47536"
+   }
+  },
+  {
+   "name": "Heather Reckless",
+   "gender": "f",
+   "hometown": "Denver, CO, USA",
+   "sample": {
+    "skin": "#de9977",
+    "hair": "#956641",
+    "bald": false,
+    "longHair": 0.06,
+    "beard": 0.44,
+    "bare": 0.67,
+    "openTop": false,
+    "src": "photo-cutout",
+    "top": "#edebe9",
+    "top2": "#cf6b38"
+   }
+  },
+  {
+   "name": "Indi Hartwell",
+   "gender": "f",
+   "hometown": "Melbourne, Australia",
+   "sample": {
+    "skin": "#cb7f57",
+    "hair": "#131313",
+    "bald": false,
+    "longHair": 0.36,
+    "beard": 0.81,
+    "bare": 0.65,
+    "openTop": false,
+    "src": "photo-cutout",
+    "top": "#14100e"
+   }
+  },
+  {
+   "name": "Jada Stone",
+   "gender": "f",
+   "sample": {
+    "skin": "#6f4d42",
+    "hair": "#67483d",
+    "bald": true,
+    "longHair": 0.0,
+    "beard": 0.61,
+    "bare": 0.6,
+    "openTop": false,
+    "src": "photo-cutout",
+    "top": "#2a282f",
+    "top2": "#101017"
+   }
+  },
+  {
+   "name": "Jason Hotch",
+   "gender": "m",
+   "hometown": "Toledo, OH, USA",
+   "sample": {
+    "skin": "#e4a283",
+    "hair": "#382c25",
+    "bald": false,
+    "longHair": 0.68,
+    "beard": 0.67,
+    "bare": 0.28,
+    "openTop": false,
+    "src": "photo-cutout",
+    "top": "#2a2a29"
+   }
+  },
+  {
+   "name": "Jeff Hardy",
+   "gender": "m",
+   "hometown": "Cameron, NC, USA",
+   "team": "The Hardys",
+   "sample": {
+    "skin": "#97766b",
+    "hair": "#4e302f",
+    "bald": false,
+    "longHair": 0.47,
+    "beard": 0.42,
+    "bare": 0.39,
+    "openTop": true,
+    "src": "photo-cutout",
+    "top": "#15100e",
+    "top2": "#291814"
+   }
+  },
+  {
+   "name": "Joe Alonzo",
+   "gender": "m",
+   "hometown": "Chicago, IL, USA",
+   "sample": {
+    "skin": "#c17e52",
+    "hair": "#110f0c",
+    "bald": false,
+    "longHair": 0.11,
+    "beard": 0.51,
+    "bare": 0.99,
+    "openTop": false,
+    "src": "photo-cutout",
+    "top": "#f1f0e9",
+    "top2": "#eae5d9"
+   }
+  },
+  {
+   "name": "John Skyler",
+   "gender": "m",
+   "hometown": "Columbia, SC, USA",
+   "sample": {
+    "skin": "#c97a53",
+    "hair": "#423c37",
+    "bald": false,
+    "longHair": 0.23,
+    "beard": 0.38,
+    "bare": 0.18,
+    "openTop": false,
+    "src": "photo-cutout",
+    "top": "#f90f0d"
+   }
+  },
+  {
+   "name": "Joseph Sawyer",
+   "gender": "m",
+   "hometown": "Parts Unknown",
+   "sample": {
+    "skin": "#c58e71",
+    "hair": "#22190f",
+    "bald": false,
+    "longHair": 0.61,
+    "beard": 0.76,
+    "bare": 0.15,
+    "openTop": false,
+    "src": "photo-cutout",
+    "top": "#2d2f2d",
+    "top2": "#4c504b"
+   }
+  },
+  {
+   "name": "KC Navarro",
+   "gender": "m",
+   "hometown": "Miami, FL, USA",
+   "sample": {
+    "skin": "#ca8765",
+    "hair": "#7b6a52",
+    "bald": false,
+    "longHair": 0.25,
+    "beard": 0.13,
+    "bare": 0.37,
+    "openTop": true,
+    "src": "photo-cutout",
+    "top": "#acb8d8",
+    "top2": "#c5cde5"
+   }
+  },
+  {
+   "name": "Kiera Hogan",
+   "gender": "f",
+   "hometown": "Atlanta, GA, USA",
+   "team": "Fire 'n Flava",
+   "sample": {
+    "skin": "#d49673",
+    "hair": "#caac8a",
+    "bald": true,
+    "longHair": 0.0,
+    "beard": 0.52,
+    "bare": 0.68,
+    "openTop": false,
+    "src": "photo-cutout",
+    "top": "#131518",
+    "top2": "#191c21"
+   }
+  },
+  {
+   "name": "Leon Slater",
+   "gender": "m",
+   "hometown": "The 0121",
+   "sample": {
+    "skin": "#c07e5e",
+    "hair": "#262726",
+    "bald": false,
+    "longHair": 0.27,
+    "beard": 0.28,
+    "bare": 0.3,
+    "openTop": false,
+    "src": "photo-cutout",
+    "top": "#2a2e31",
+    "top2": "#28324e"
+   }
+  },
+  {
+   "name": "M",
+   "gender": "f",
+   "hometown": "Cedar Rapids, IA, USA",
+   "sample": {
+    "skin": "#c47450",
+    "hair": "#7d5535",
+    "bald": false,
+    "longHair": 0.55,
+    "beard": 0.58,
+    "bare": 0.67,
+    "openTop": false,
+    "src": "photo-cutout",
+    "top": "#d1e4e5",
+    "top2": "#d3d2d2"
+   }
+  },
+  {
+   "name": "Matt Hardy",
+   "gender": "m",
+   "hometown": "Cameron, NC, USA",
+   "team": "The Hardys",
+   "sample": {
+    "skin": "#d8936e",
+    "hair": "#4e3b32",
+    "bald": false,
+    "longHair": 0.07,
+    "beard": 0.41,
+    "bare": 0.28,
+    "openTop": false,
+    "src": "photo-cutout",
+    "top": "#161314"
+   }
+  },
+  {
+   "name": "Mila Moore",
+   "gender": "f",
+   "team": "The Dollhouse",
+   "sample": {
+    "skin": "#d28257",
+    "hair": "#1b1916",
+    "bald": false,
+    "longHair": 0.58,
+    "beard": 0.56,
+    "bare": 0.51,
+    "openTop": true,
+    "src": "photo-cutout",
+    "top": "#141313",
+    "top2": "#2e2b29"
+   }
+  },
+  {
+   "name": "Moose",
+   "gender": "m",
+   "hometown": "Atlanta, GA, USA",
+   "sample": {
+    "skin": "#794b34",
+    "hair": "#6a4734",
+    "bald": true,
+    "longHair": 0.0,
+    "beard": 0.37,
+    "bare": 0.9,
+    "openTop": false,
+    "src": "photo-cutout",
+    "top": "#342c26"
+   }
+  },
+  {
+   "name": "Mr. Elegance",
+   "gender": "m",
+   "hometown": "Laguna Beach, CA, USA",
+   "sample": {
+    "skin": "#996867",
+    "hair": "#785e60",
+    "bald": true,
+    "longHair": 0.0,
+    "beard": 0.78,
+    "bare": 0.92,
+    "openTop": false,
+    "src": "photo-cutout",
+    "top": "#271a15",
+    "top2": "#19110e"
+   }
+  },
+  {
+   "name": "Mustafa Ali",
+   "gender": "m",
+   "hometown": "Chicago, IL, USA",
+   "team": "Order 4",
+   "sample": {
+    "skin": "#d38b6b",
+    "hair": "#12131c",
+    "bald": false,
+    "longHair": 0.01,
+    "beard": 0.47,
+    "bare": 0.82,
+    "openTop": false,
+    "src": "photo-cutout",
+    "top": "#323139",
+    "top2": "#46454c"
+   }
+  },
+  {
+   "name": "Nic Nemeth",
+   "gender": "m",
+   "hometown": "Hollywood, FL, USA",
+   "team": "The Nemeths",
+   "sample": {
+    "skin": "#d6917b",
+    "hair": "#4a3f33",
+    "bald": false,
+    "longHair": 0.03,
+    "beard": 0.49,
+    "bare": 0.68,
+    "openTop": false,
+    "src": "photo-cutout",
+    "top": "#b75333",
+    "top2": "#cb6946"
+   }
+  },
+  {
+   "name": "Rich Swann",
+   "gender": "m",
+   "hometown": "Baltimore, MD, USA",
+   "sample": {
+    "skin": "#9e7955",
+    "hair": "#c1845a",
+    "bald": true,
+    "longHair": 0.0,
+    "beard": 0.63,
+    "bare": 0.66,
+    "openTop": false,
+    "src": "photo-cutout",
+    "top": "#2f3030",
+    "top2": "#131719"
+   }
+  },
+  {
+   "name": "Ricky Sosa",
+   "gender": "m",
+   "hometown": "Brussels, Belgium",
+   "sample": {
+    "skin": "#b26d4d",
+    "hair": "#17191f",
+    "bald": false,
+    "longHair": 0.48,
+    "beard": 0.76,
+    "bare": 0.04,
+    "openTop": false,
+    "src": "photo-cutout",
+    "top": "#090d15",
+    "top2": "#121923"
+   }
+  },
+  {
+   "name": "Rosemary",
+   "gender": "f",
+   "hometown": "The Undead Realm",
+   "sourceNote": "Wikipedia lists on PUP/injured list",
+   "team": "DemonXBunny",
+   "sample": {
+    "skin": "#b88771",
+    "hair": "#1d160f",
+    "bald": false,
+    "longHair": 0.65,
+    "beard": 0.3,
+    "bare": 0.15,
+    "openTop": false,
+    "src": "photo-cutout",
+    "top": "#101111",
+    "top2": "#2b2d2b"
+   }
+  },
+  {
+   "name": "Ryan Nemeth",
+   "gender": "m",
+   "hometown": "Hollywood, CA, USA",
+   "team": "The Nemeths",
+   "sample": {
+    "skin": "#c87449",
+    "hair": "#30221b",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.18,
+    "bare": 0.45,
+    "openTop": false,
+    "src": "photo-cutout",
+    "top": "#b34c2b",
+    "top2": "#c45834"
+   }
+  },
+  {
+   "name": "Samuel Shaw",
+   "gender": "m",
+   "hometown": "Parts Unknown",
+   "sample": {
+    "skin": "#db9f88",
+    "hair": "#5f4b36",
+    "bald": false,
+    "longHair": 0.01,
+    "beard": 0.07,
+    "bare": 0.75,
+    "openTop": false,
+    "src": "photo-cutout",
+    "top": "#4b504d"
+   }
+  },
+  {
+   "name": "Shayna Baszler",
+   "gender": "f",
+   "hometown": "Sioux Falls, SD, USA",
+   "sample": {
+    "skin": "#db9771",
+    "hair": "#2f2c29",
+    "bald": false,
+    "longHair": 0.35,
+    "beard": 0.33,
+    "bare": 0.6,
+    "openTop": true,
+    "src": "photo-cutout",
+    "top": "#2e2f30",
+    "top2": "#4f4e4c"
+   }
+  },
+  {
+   "name": "Shotzi Blackheart",
+   "gender": "f",
+   "hometown": "Oakland, CA, USA",
+   "sample": {
+    "skin": "#f0c2a4",
+    "hair": "#35872f",
+    "bald": false,
+    "longHair": 0.08,
+    "beard": 0.29,
+    "bare": 0.25,
+    "openTop": false,
+    "src": "photo-cutout",
+    "top": "#090f0d",
+    "top2": "#2b302e"
+   }
+  },
+  {
+   "name": "Taryn Terrell",
+   "gender": "f",
+   "team": "The Dollhouse",
+   "sample": {
+    "skin": "#d4916b",
+    "hair": "#8c7258",
+    "bald": false,
+    "longHair": 0.07,
+    "beard": 0.46,
+    "bare": 0.19,
+    "openTop": false,
+    "src": "photo-cutout",
+    "top": "#fa092f",
+    "top2": "#fa0017"
+   }
+  },
+  {
+   "name": "Tasha Steelz",
+   "gender": "f",
+   "hometown": "Brooklyn, NY, USA",
+   "team": "Fire 'n Flava",
+   "sample": {
+    "skin": "#e9ad8b",
+    "hair": "#232325",
+    "bald": false,
+    "longHair": 0.58,
+    "beard": 0.62,
+    "bare": 0.7,
+    "openTop": false,
+    "src": "photo-cutout",
+    "top": "#111115",
+    "top2": "#2a2b32"
+   }
+  },
+  {
+   "name": "The Home Town Man",
+   "gender": "m",
+   "hometown": "Your Hometown",
+   "sample": {
+    "skin": "#b48e5f",
+    "hair": "#93182a",
+    "bald": false,
+    "longHair": 0.01,
+    "beard": 0.69,
+    "bare": 0.64,
+    "openTop": false,
+    "src": "photo-cutout",
+    "top": "#242522",
+    "top2": "#1a1b18"
+   }
+  },
+  {
+   "name": "Trey Miguel",
+   "gender": "m",
+   "hometown": "Dayton, OH",
+   "sample": {
+    "skin": "#d9894e",
+    "hair": "#291f1b",
+    "bald": false,
+    "longHair": 0.17,
+    "beard": 0.25,
+    "bare": 0.22,
+    "openTop": false,
+    "src": "photo-cutout",
+    "top": "#065394",
+    "top2": "#0765ae"
+   }
+  },
+  {
+   "name": "Vincent",
+   "gender": "m",
+   "hometown": "Warwick, RI, USA",
+   "team": "The Righteous",
+   "sample": {
+    "skin": "#8e6e5e",
+    "hair": "#6f6a66",
+    "bald": true,
+    "longHair": 0.0,
+    "beard": 0.85,
+    "bare": 0.18,
+    "openTop": false,
+    "src": "photo-cutout",
+    "top": "#ebecec",
+    "top2": "#d2d2d2"
+   }
+  },
+  {
+   "name": "Xia",
+   "gender": "f",
+   "hometown": "Liverpool, England",
+   "team": "The Righteous",
+   "sample": {
+    "skin": "#ca845b",
+    "hair": "#cfcbba",
+    "bald": false,
+    "longHair": 0.15,
+    "beard": 0.25,
+    "bare": 0.38,
+    "openTop": true,
+    "src": "photo-cutout",
+    "top": "#efeeee",
+    "top2": "#d4d3d2"
+   }
+  },
+  {
+   "name": "Zer0",
+   "gender": "m",
+   "hometown": "Johnstown, PA, USA",
+   "sample": {
+    "skin": "#d39667",
+    "hair": "#22170f",
+    "bald": false,
+    "longHair": 0.47,
+    "beard": 0.29,
+    "bare": 0.0,
+    "openTop": false,
+    "src": "photo-cutout",
+    "top": "#181716",
+    "top2": "#201e1d"
+   }
+  },
+  {
+   "name": "Zoey Serrano",
+   "gender": "f",
+   "hometown": "Las Vegas, NV, USA",
+   "sample": {
+    "skin": "#d48d6b",
+    "hair": "#5a4d42",
+    "bald": false,
+    "longHair": 0.04,
+    "beard": 0.29,
+    "bare": 0.6,
+    "openTop": false,
+    "src": "photo-cutout",
+    "top": "#2a2d2e",
+    "top2": "#151517"
+   }
+  }
+ ],
+ "teams": [
+  {
+   "name": "The System",
+   "kind": "stable",
+   "members": [
+    "Alisha Edwards",
+    "Bear Bronson",
+    "Brian Myers",
+    "Cedric Alexander",
+    "Eddie Edwards"
+   ]
+  },
+  {
+   "name": "DemonXBunny",
+   "kind": "tag",
+   "members": [
+    "Allie",
+    "Rosemary"
+   ]
+  },
+  {
+   "name": "Apex",
+   "kind": "tag",
+   "members": [
+    "Zoey Serrano",
+    "Shayna Baszler"
+   ]
+  },
+  {
+   "name": "The Righteous",
+   "kind": "stable",
+   "members": [
+    "Dutch",
+    "Vincent",
+    "Xia"
+   ]
+  },
+  {
+   "name": "Fire 'n Flava",
+   "kind": "tag",
+   "members": [
+    "Tasha Steelz",
+    "Kiera Hogan"
+   ]
+  },
+  {
+   "name": "The Hardys",
+   "kind": "tag",
+   "members": [
+    "Jeff Hardy",
+    "Matt Hardy"
+   ]
+  },
+  {
+   "name": "The Dollhouse",
+   "kind": "stable",
+   "members": [
+    "Mila Moore",
+    "Taryn Terrell",
+    "Harley Hudson"
+   ]
+  },
+  {
+   "name": "The Nemeths",
+   "kind": "tag",
+   "members": [
+    "Nic Nemeth",
+    "Ryan Nemeth"
+   ]
+  },
+  {
+   "name": "syX",
+   "kind": "tag",
+   "members": [
+    "Joseph Sawyer",
+    "Samuel Shaw"
+   ]
+  }
+ ],
+ "championships": [
+  {
+   "title": "TNA World Championship",
+   "current_holder": "Leon Slater",
+   "note": "Wikipedia: Jeff Hardy won it at the Dec 18, 2026 iMPACT! taping (El Paso), airing Jan 7, 2027 — official site still shows Leon Slater"
+  },
+  {
+   "title": "TNA World Tag Team Championship",
+   "current_holder": "The Nemeths (Nic & Ryan Nemeth)",
+   "note": "Wikipedia: syX (Joseph Sawyer & Samuel Shaw) won it at the Dec 19, 2026 taping — not yet aired; official site still shows The Nemeths"
+  },
+  {
+   "title": "TNA X Division Championship",
+   "current_holder": "Amazing Red",
+   "note": null
+  },
+  {
+   "title": "TNA International Championship",
+   "current_holder": "AJ Francis",
+   "note": null
+  },
+  {
+   "title": "TNA Knockouts World Championship",
+   "current_holder": "Indi Hartwell",
+   "note": null
+  },
+  {
+   "title": "TNA Knockouts World Tag Team Championship",
+   "current_holder": "Apex (Zoey Serrano & Shayna Baszler)",
+   "note": null
+  },
+  {
+   "title": "TNA Knockouts Television Championship",
+   "current_holder": "Elayna Black",
+   "note": null
+  }
+ ]
+}

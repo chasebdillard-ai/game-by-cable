@@ -1,0 +1,772 @@
+{
+ "promo": "gcw",
+ "as_of": "2026-12-28",
+ "roster_source_url": "https://www.thesmackdownhotel.com/roster/?promotion=gcw",
+ "roster": [
+  {
+   "name": "2 Cold Scorpio",
+   "gender": "m",
+   "heightCm": 180,
+   "weightKg": 110,
+   "hometown": "Denver, Colorado",
+   "finisher": "Scorpio Splash / Funky Flash Splash - 450° Splash; Tumbleweed - Corkscrew Somersault Leg Drop",
+   "sample": {
+    "skin": "#a57668",
+    "hair": "#6e493b",
+    "bald": false,
+    "longHair": 0.02,
+    "beard": 0.59,
+    "bare": 0.42,
+    "openTop": true,
+    "src": "photo-cutout",
+    "top": "#b01317",
+    "top2": "#d02832"
+   }
+  },
+  {
+   "name": "Alec Price",
+   "gender": "m",
+   "heightCm": 183,
+   "weightKg": 75,
+   "hometown": "Boston, Massachusetts",
+   "finisher": "On Tha Block Bustah - Springboard Flipping Neckbreaker; SurPrize Kick - Leapfrog Back Kick; Guillotine Leg Drop",
+   "nick": "The Prize (City OG); The Northeast Beast; The Backbone of Beyond",
+   "team": "Bustah & The Brain",
+   "sample": {
+    "skin": "#ca926d",
+    "hair": "#070806",
+    "bald": false,
+    "longHair": 0.41,
+    "beard": 0.5,
+    "bare": 0.72,
+    "openTop": false,
+    "src": "photo-cutout",
+    "top": "#0b0b09"
+   }
+  },
+  {
+   "name": "Avery Styles",
+   "gender": "m",
+   "heightCm": 180,
+   "weightKg": 99,
+   "hometown": "Royston, Georgia",
+   "finisher": "Styles Clash - Belly-to-back Inverted Mat Slam; Spiral Tap - Corkscrew Senton Bomb",
+   "nick": "The Phenominal Son",
+   "sample": {
+    "skin": "#de8e63",
+    "hair": "#684930",
+    "bald": false,
+    "longHair": 0.09,
+    "beard": 0.45,
+    "bare": 0.25,
+    "openTop": false,
+    "src": "photo-cutout",
+    "top": "#171716",
+    "top2": "#2d2d2a"
+   }
+  },
+  {
+   "name": "Bear Bronson",
+   "gender": "m",
+   "heightCm": 188,
+   "weightKg": 118,
+   "hometown": "Bear Mountain",
+   "finisher": "Chokebomb; Fire Thunder Driver - Reverse Piledriver; Discus Lariat",
+   "nick": "Dirty Bulk; The Feared Free Agent",
+   "team": "The Savage Gnomes",
+   "sample": {
+    "skin": "#d7a695",
+    "hair": "#1e1d20",
+    "bald": false,
+    "longHair": 0.12,
+    "beard": 0.36,
+    "bare": 0.42,
+    "openTop": true,
+    "src": "photo-cutout",
+    "top": "#101114",
+    "top2": "#2a6ed4"
+   }
+  },
+  {
+   "name": "Blake Christian",
+   "gender": "m",
+   "heightCm": 177,
+   "weightKg": 79,
+   "hometown": "Missouri",
+   "finisher": "Elia - Diving Reverse Twisting Splash; 2K1 Driver - Cross-Legged Falcon Arrow",
+   "nick": "Vanilla Baby; Air Blake; All Heart; All Heat",
+   "sample": {
+    "skin": "#d49476",
+    "hair": "#6c4739",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.21,
+    "bare": 0.86,
+    "openTop": false,
+    "src": "photo-cutout",
+    "top": "#12112c",
+    "top2": "#100c15"
+   }
+  },
+  {
+   "name": "Colin Delaney",
+   "gender": "m",
+   "heightCm": 175,
+   "weightKg": 78,
+   "hometown": "Rochester, New York",
+   "finisher": "Lung Blower - Double Knee Backbreaker",
+   "sample": {
+    "skin": "#d08e69",
+    "hair": "#0a0503",
+    "bald": false,
+    "longHair": 0.14,
+    "beard": 0.63,
+    "bare": 0.96,
+    "openTop": false,
+    "src": "photo-cutout",
+    "top": "#f8f0e8",
+    "top2": "#f1ead9"
+   }
+  },
+  {
+   "name": "Gabby Forza",
+   "gender": "f",
+   "heightCm": 162,
+   "weightKg": 84,
+   "hometown": "Long Island, New York",
+   "finisher": "Gnomie Bomb - Corner Slingshot Splash; Powerslam; Jackhammer; Spear; Gorilla Press",
+   "nick": "Your Homie, The Gnomie; The Gridiron Savage",
+   "team": "The Savage Gnomes",
+   "sample": {
+    "skin": "#e7a391",
+    "hair": "#1d1c16",
+    "bald": false,
+    "longHair": 0.44,
+    "beard": 0.28,
+    "bare": 0.49,
+    "openTop": true,
+    "src": "photo-cutout",
+    "top": "#92060d",
+    "top2": "#06376e"
+   }
+  },
+  {
+   "name": "Gringo Loco",
+   "gender": "m",
+   "heightCm": 178,
+   "weightKg": 93,
+   "hometown": "Chicago, Illinois",
+   "finisher": "450° Splash; Frog Splash; Base Drop - Spinning Sitdown Powerbomb",
+   "nick": "The Base God",
+   "sample": {
+    "skin": "#ecaba5",
+    "hair": "#5d4e50",
+    "bald": false,
+    "longHair": 0.2,
+    "beard": 0.39,
+    "bare": 0.08,
+    "openTop": false,
+    "src": "photo-cutout",
+    "top": "#0d0b10",
+    "top2": "#2d2932"
+   }
+  },
+  {
+   "name": "Gurv Sihra",
+   "gender": "m",
+   "heightCm": 178,
+   "weightKg": 62,
+   "hometown": "Coquitlam, British Columbia, Canada",
+   "finisher": "Bollywood Drop; Double Superkick (with Harv Sihra)",
+   "nick": "The Golden Lion",
+   "team": "The Singh Brothers / The Bollywood Boyz",
+   "sample": {
+    "skin": "#d2956c",
+    "hair": "#302c2a",
+    "bald": false,
+    "longHair": 0.15,
+    "beard": 0.49,
+    "bare": 0.38,
+    "openTop": true,
+    "src": "photo-cutout",
+    "top": "#1a2a6f",
+    "top2": "#293571"
+   }
+  },
+  {
+   "name": "Harv Sihra",
+   "gender": "m",
+   "heightCm": 175,
+   "weightKg": 62,
+   "hometown": "Burnaby, British Columbia, Canada",
+   "finisher": "Top Rope Elbow Drop; Double Superkick (with Gurv Sihra)",
+   "nick": "Bollywood Don",
+   "team": "The Singh Brothers / The Bollywood Boyz",
+   "sample": {
+    "skin": "#c18662",
+    "hair": "#2b2926",
+    "bald": false,
+    "longHair": 0.08,
+    "beard": 0.57,
+    "bare": 0.37,
+    "openTop": true,
+    "src": "photo-cutout",
+    "top": "#302a26",
+    "top2": "#191715"
+   }
+  },
+  {
+   "name": "Jack Cartwheel",
+   "gender": "m",
+   "heightCm": 170,
+   "weightKg": 86,
+   "hometown": "Sacramento, California",
+   "finisher": "Jack Arrow - Corkscrew Shooting Star Press; Jack Attack - Corkscrew 450° Splash",
+   "nick": "The Rocketwheel",
+   "sample": {
+    "skin": "#b57c6c",
+    "hair": "#2e1f14",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.04,
+    "bare": 1.0,
+    "openTop": false,
+    "src": "photo-cutout"
+   }
+  },
+  {
+   "name": "Joey Janela",
+   "gender": "m",
+   "heightCm": 173,
+   "weightKg": 83,
+   "hometown": "Asbury Park, New Jersey",
+   "finisher": "Package Piledriver; Superkick; Diving Elbow Drop",
+   "nick": "Bad Boy",
+   "sourceNote": "Dec 20, 2026 results bill Janela & Megan Bayne as 'Janelasus' again (fightful.com); SDH lists Janelasus as ended Jan 31, 2025",
+   "sample": {
+    "skin": "#9c5a33",
+    "hair": "#b92229",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.18,
+    "bare": 0.99,
+    "openTop": false,
+    "src": "photo-cutout",
+    "top": "#2d180f"
+   }
+  },
+  {
+   "name": "Jordan Oliver",
+   "gender": "m",
+   "heightCm": 183,
+   "weightKg": 100,
+   "hometown": "The 845",
+   "finisher": "Cleopatra - Slingshot Corkscrew Stunner; Lost in the Sauce - Frog Splash into Cutter; Clout Cutter - Springboard Cutter; WALE Driver - Side Michinoku Driver",
+   "nick": "The East Coast Ace; The Clout Cutter; Big Breakfast",
+   "team": "Bustah & The Brain",
+   "sample": {
+    "skin": "#e7a28f",
+    "hair": "#321914",
+    "bald": false,
+    "longHair": 0.18,
+    "beard": 0.06,
+    "bare": 0.9,
+    "openTop": false,
+    "src": "photo-cutout",
+    "top": "#0a060a"
+   }
+  },
+  {
+   "name": "Joseph Sawyer",
+   "gender": "m",
+   "heightCm": 183,
+   "weightKg": 113,
+   "hometown": "Planet Terror",
+   "finisher": "Buzzard Home - Reverse STO into DDT; Upside Down - Handspring Lariat",
+   "nick": "Chainsaw",
+   "sourceNote": "SDH still shows him as reigning GCW World Champion (stale) — he lost the title to Atticus Cogar at GCW The Crossroads, Nov 7, 2026 (aired live on TrillerTV+)",
+   "sample": {
+    "skin": "#c78f74",
+    "hair": "#231a10",
+    "bald": false,
+    "longHair": 0.63,
+    "beard": 0.75,
+    "bare": 0.15,
+    "openTop": false,
+    "src": "photo-cutout",
+    "top": "#2d2f2d",
+    "top2": "#4c514c"
+   }
+  },
+  {
+   "name": "Josh Barnett",
+   "gender": "m",
+   "heightCm": 191,
+   "weightKg": 113,
+   "hometown": "Fullerton, California",
+   "finisher": "Captured Buster - Capture Suplex into a Vertical Drop Brainbuster; Cross Heel Hook",
+   "nick": "The Warmaster",
+   "sample": {
+    "skin": "#caa194",
+    "hair": "#40362e",
+    "bald": false,
+    "longHair": 0.01,
+    "beard": 0.2,
+    "bare": 0.96,
+    "openTop": false,
+    "src": "photo-cutout",
+    "top": "#eceef0",
+    "top2": "#d2cfcf"
+   }
+  },
+  {
+   "name": "Kerry Morton",
+   "gender": "m",
+   "heightCm": 181,
+   "weightKg": 87,
+   "hometown": "Bristol, Tennessee",
+   "finisher": "Kiss It Goodbye - Busaiku Knee Kick; Frog Splash",
+   "nick": "Future Legend",
+   "sample": {
+    "skin": "#df9f79",
+    "hair": "#3f281b",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.1,
+    "bare": 0.95,
+    "openTop": false,
+    "src": "photo-cutout",
+    "top": "#121010"
+   }
+  },
+  {
+   "name": "KJ Orso",
+   "gender": "m",
+   "heightCm": 178,
+   "weightKg": 77,
+   "hometown": "Mexico City, Mexico",
+   "finisher": "450° Splash",
+   "team": "KJ Orso & Sam Stackhouse",
+   "sample": {
+    "skin": "#896453",
+    "hair": "#8b2b32",
+    "bald": false,
+    "longHair": 0.11,
+    "beard": 0.74,
+    "bare": 0.99,
+    "openTop": false,
+    "src": "photo-cutout",
+    "top": "#391512"
+   }
+  },
+  {
+   "name": "Lio Rush",
+   "gender": "m",
+   "heightCm": 168,
+   "weightKg": 73,
+   "hometown": "Washington, D.C.",
+   "finisher": "Blue Thunder Bomb; Dragon's Call / The Final Hour - Split-legged Frog Splash; Rush Hour - Standing Moonsault Side Slam",
+   "nick": "Blackheart; M.O.T.H. (Man of the Hour)",
+   "sample": {
+    "skin": "#a66047",
+    "hair": "#935b44",
+    "bald": true,
+    "longHair": 0.0,
+    "beard": 0.31,
+    "bare": 0.96,
+    "openTop": false,
+    "src": "photo-cutout",
+    "top": "#0a080d",
+    "top2": "#32150d"
+   }
+  },
+  {
+   "name": "\"Main Man\" Oro",
+   "gender": "m",
+   "heightCm": 180,
+   "weightKg": 90,
+   "hometown": "Ghana, West Africa",
+   "finisher": "Spinning Heel Kick",
+   "nick": "Main Man; Freshest Flavor; The Predator Slayer",
+   "sample": {
+    "skin": "#b88164",
+    "hair": "#dbd9da",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.6,
+    "bare": 0.56,
+    "openTop": true,
+    "src": "photo-cutout",
+    "top": "#292a31",
+    "top2": "#131114"
+   }
+  },
+  {
+   "name": "Maki Itoh",
+   "gender": "f",
+   "heightCm": 160,
+   "weightKg": 48,
+   "hometown": "Fukuoka, Japan",
+   "finisher": "Itoh Punish - Boston Crab; Itoh Deluxe - Arm Trap Cloverleaf; Ito Special - Texas Cloverleaf; Itoh Royale - Figure-four Jackknife Pin",
+   "nick": "Tatakau Kubidol (Fighting Kubidol); Joshi puroresu shin jidai no karisuma (New Age Charisma of Joshi Puroresu)",
+   "sample": {
+    "skin": "#ce9589",
+    "hair": "#5b2f3b",
+    "bald": false,
+    "longHair": 0.15,
+    "beard": 0.54,
+    "bare": 0.32,
+    "openTop": false,
+    "src": "photo-cutout",
+    "top": "#150f13",
+    "top2": "#f64eac"
+   }
+  },
+  {
+   "name": "Mance Warner",
+   "gender": "m",
+   "heightCm": 185,
+   "weightKg": 98,
+   "hometown": "Bucksnort, Tennessee",
+   "finisher": "Knee Pad Up, Knee Pad Down - Running Knee Strike; Southern Crossface - Omoplata Crossface; Lariat",
+   "nick": "Southern Psychopath; Eye Poke God",
+   "team": "Deathmatch Royalty",
+   "sample": {
+    "skin": "#c87f55",
+    "hair": "#392b24",
+    "bald": false,
+    "longHair": 0.36,
+    "beard": 0.46,
+    "bare": 0.46,
+    "openTop": false,
+    "src": "photo-cutout",
+    "top": "#101112",
+    "top2": "#282b2f"
+   }
+  },
+  {
+   "name": "Marcus Mathers",
+   "gender": "m",
+   "hometown": "Philadelphia, Pennsylvania",
+   "finisher": "999 - Diamond Dust; 450° Splash",
+   "sourceNote": "SDH profile has no height/weight",
+   "sample": {
+    "skin": "#cc7a5b",
+    "hair": "#3f281d",
+    "bald": false,
+    "longHair": 0.02,
+    "beard": 0.31,
+    "bare": 1.0,
+    "openTop": false,
+    "src": "photo-cutout"
+   }
+  },
+  {
+   "name": "Masha Slamovich",
+   "gender": "f",
+   "heightCm": 160,
+   "weightKg": 62,
+   "hometown": "Moscow, Russia",
+   "finisher": "Snow Plow / Russian Death Device - Scoop Brainbuster; Diving Headbutt",
+   "nick": "Russian Dynamite",
+   "sample": {
+    "skin": "#9c634c",
+    "hair": "#612416",
+    "bald": false,
+    "longHair": 0.01,
+    "beard": 0.79,
+    "bare": 0.22,
+    "openTop": true,
+    "src": "photo-cutout",
+    "top": "#161515",
+    "top2": "#2d2c29"
+   }
+  },
+  {
+   "name": "Megan Bayne",
+   "gender": "f",
+   "heightCm": 180,
+   "weightKg": 85,
+   "hometown": "East Haven, Connecticut",
+   "finisher": "Fate's Descent - Fireman's Carry Facebuster; MegaBomb - Powerbomb",
+   "nick": "The Greek Goddess; Megasus",
+   "sourceNote": "GCW Dec 20, 2026 billed Janelasus (Joey Janela & Megan Bayne) as a team (fightful.com); SDH lists Janelasus as ended Jan 31, 2025",
+   "sample": {
+    "skin": "#d7845a",
+    "hair": "#573d2d",
+    "bald": false,
+    "longHair": 0.2,
+    "beard": 0.78,
+    "bare": 0.94,
+    "openTop": false,
+    "src": "photo-cutout",
+    "top": "#160d0a",
+    "top2": "#261a14"
+   }
+  },
+  {
+   "name": "Nick Gage",
+   "gender": "m",
+   "heightCm": 178,
+   "weightKg": 91,
+   "hometown": "National Park, New Jersey",
+   "finisher": "Chokebreaker - Chokeslam Backbreaker; Hardcore Drop - Scoop Brainbuster",
+   "nick": "Fuckin'; The King of Ultraviolence; The Future of Hardcore",
+   "sample": {
+    "skin": "#a77468",
+    "hair": "#9a6c60",
+    "bald": true,
+    "longHair": 0.0,
+    "beard": 0.36,
+    "bare": 0.95,
+    "openTop": false,
+    "src": "photo-cutout",
+    "top": "#28120a"
+   }
+  },
+  {
+   "name": "Priscilla Kelly",
+   "gender": "f",
+   "heightCm": 165,
+   "weightKg": 52,
+   "hometown": "Moon Creek, Georgia",
+   "finisher": "Roma Clutch - Tilt-a-whirl Dragon Sleeper; Mark of the Beast - Double-arm Lifting Facebuster; Trapped in Sin - Russian Legsweep to Ground Octopus Hold",
+   "nick": "Hell's Favorite Harlot; The Gypsy Queen/Princess",
+   "sample": {
+    "skin": "#d3a48e",
+    "hair": "#eb7b36",
+    "bald": false,
+    "longHair": 0.22,
+    "beard": 0.41,
+    "bare": 0.07,
+    "openTop": false,
+    "src": "photo-cutout",
+    "top": "#0a0e12"
+   }
+  },
+  {
+   "name": "Raj Dhesi",
+   "gender": "m",
+   "heightCm": 196,
+   "weightKg": 108,
+   "hometown": "Punjab, India",
+   "finisher": "Khallas - Cobra Clutch Slam",
+   "nick": "The (Modern Day) Maharajah; The Man of Peace",
+   "sample": {
+    "skin": "#c9875c",
+    "hair": "#d79d7b",
+    "bald": false,
+    "longHair": 0.02,
+    "beard": 0.62,
+    "bare": 0.68,
+    "openTop": false,
+    "src": "photo-cutout",
+    "top": "#d58b17",
+    "top2": "#b36e12"
+   }
+  },
+  {
+   "name": "Rey Horus",
+   "gender": "m",
+   "heightCm": 170,
+   "weightKg": 75,
+   "hometown": "Tijuana, Mexico",
+   "finisher": "450° Splash; Super Victory Roll",
+   "nick": "El Caballero del Aire",
+   "sample": {
+    "skin": "#8b5f50",
+    "hair": "#798e98",
+    "bald": false,
+    "longHair": 0.05,
+    "beard": 0.26,
+    "bare": 0.95,
+    "openTop": false,
+    "src": "photo-cutout",
+    "top": "#d8795a"
+   }
+  },
+  {
+   "name": "Ricky Morton",
+   "gender": "m",
+   "heightCm": 180,
+   "weightKg": 103,
+   "hometown": "Nashville, Tennessee",
+   "finisher": "Calf Branding - Diving Knee Drop Bulldog; Diving Crossbody; Double Dropkick (with Robert Gibson)",
+   "sample": {
+    "skin": "#bb7964",
+    "hair": "#bdaa93",
+    "bald": false,
+    "longHair": 0.1,
+    "beard": 0.44,
+    "bare": 0.93,
+    "openTop": false,
+    "src": "photo-cutout",
+    "top": "#2d140d",
+    "top2": "#d9b2c9"
+   }
+  },
+  {
+   "name": "Soleil",
+   "gender": "m",
+   "heightCm": 170,
+   "weightKg": 82,
+   "hometown": "St. Louis, Missouri",
+   "finisher": "Acrobatic Cutter - Handspring Cutter",
+   "nick": "Burning Heart",
+   "sourceNote": "Also uses ring name Sidney Akeem (SDH; Wikipedia's GCW roster lists him as Sidney Akeem)",
+   "sample": {
+    "skin": "#784e35",
+    "hair": "#484345",
+    "bald": false,
+    "longHair": 0.37,
+    "beard": 0.58,
+    "bare": 0.43,
+    "openTop": true,
+    "src": "photo-cutout",
+    "top": "#f56e2c",
+    "top2": "#e95723"
+   }
+  },
+  {
+   "name": "Steph De Lander",
+   "gender": "f",
+   "heightCm": 180,
+   "weightKg": 85,
+   "hometown": "Sydney, Australia",
+   "finisher": "Fireman's Carry into Facebuster",
+   "nick": "Social Media Darling; Python Powerhouse",
+   "team": "Deathmatch Royalty",
+   "sample": {
+    "skin": "#f6c7a5",
+    "hair": "#49514f",
+    "bald": false,
+    "longHair": 0.3,
+    "beard": 0.28,
+    "bare": 0.1,
+    "openTop": false,
+    "src": "photo-cutout",
+    "top": "#2e2d2e",
+    "top2": "#141313"
+   }
+  },
+  {
+   "name": "Tony Deppen",
+   "gender": "m",
+   "heightCm": 170,
+   "weightKg": 75,
+   "hometown": "Shamokin, Pennsylvania",
+   "finisher": "Knee Trembler",
+   "sample": {
+    "skin": "#d4958a",
+    "hair": "#1a343f",
+    "bald": false,
+    "longHair": 0.06,
+    "beard": 0.56,
+    "bare": 0.86,
+    "openTop": false,
+    "src": "photo-cutout",
+    "top": "#061923",
+    "top2": "#2f2d31"
+   }
+  },
+  {
+   "name": "Tracy Williams",
+   "gender": "m",
+   "heightCm": 188,
+   "weightKg": 84,
+   "hometown": "Brooklyn, New York",
+   "finisher": "Crossface; Piledriver; Death Valley Driver",
+   "nick": "Hot Sauce; The Resilient Rookie; The Resilient Submission Specialist",
+   "sample": {
+    "skin": "#fad0c0",
+    "hair": "#1f1d1c",
+    "bald": false,
+    "longHair": 0.33,
+    "beard": 0.18,
+    "bare": 0.8,
+    "openTop": false,
+    "src": "photo-cutout",
+    "top": "#121010"
+   }
+  },
+  {
+   "name": "Atticus Cogar",
+   "gender": "m",
+   "heightCm": 178,
+   "weightKg": 73,
+   "hometown": "Cleveland, Ohio",
+   "finisher": "Headlock Driver",
+   "sourceNote": "GCW World Champion; not on the SDH roster page. Billed height/weight: cagematch.net + Wikipedia (5 ft 10 in / 161 lb)."
+  },
+  {
+   "name": "Sam Stackhouse",
+   "gender": "m",
+   "heightCm": 190,
+   "weightKg": 154,
+   "hometown": "Tulsa, Oklahoma",
+   "sourceNote": "GCW Tag Team Champion (with KJ Orso); not on the SDH roster page. Billed 6 ft 3 in / 340 lb: cagematch.net + Wikipedia."
+  },
+  {
+   "name": "Vipress",
+   "gender": "f",
+   "heightCm": 157,
+   "sourceNote": "GCW Ultraviolent Champion; not on the SDH roster page. Height 5 ft 2 in (TrillerTV); no published weight — left blank."
+  }
+ ],
+ "teams": [
+  {
+   "name": "Bustah & The Brain",
+   "kind": "tag",
+   "members": [
+    "Alec Price",
+    "Jordan Oliver"
+   ]
+  },
+  {
+   "name": "The Savage Gnomes",
+   "kind": "tag",
+   "members": [
+    "Bear Bronson",
+    "Gabby Forza"
+   ]
+  },
+  {
+   "name": "The Singh Brothers / The Bollywood Boyz",
+   "kind": "tag",
+   "members": [
+    "Gurv Sihra",
+    "Harv Sihra"
+   ]
+  },
+  {
+   "name": "Deathmatch Royalty",
+   "kind": "tag",
+   "members": [
+    "Mance Warner",
+    "Steph De Lander"
+   ]
+  }
+ ],
+ "championships": [
+  {
+   "title": "GCW World Championship",
+   "current_holder": "Atticus Cogar",
+   "note": "thesmackdownhotel.com roster/title pages still show Joseph Sawyer (stale). Wikipedia (as of Dec 26, 2026) and Fightful/PWInsider/411Mania/ProWrestling.net results all list Atticus Cogar. Atticus Cogar is NOT on the SDH 33-name roster."
+  },
+  {
+   "title": "GCW Tag Team Championship (Wikipedia/SDH name; results sites also say 'GCW World Tag Team Championships')",
+   "current_holder": "KJ Orso & Sam Stackhouse",
+   "note": "Sam Stackhouse is NOT on the SDH 33-name roster (no SDH profile found). Next defense announced: Jan 10, 2027 GCW Dream On vs. Cowboy Way (1 Called Manders & Thomas Shire)."
+  },
+  {
+   "title": "GCW Ultraviolent Championship",
+   "current_holder": "Vipress",
+   "note": "Vipress is NOT on the SDH 33-name roster (no SDH profile link). SDH and Wikipedia agree."
+  },
+  {
+   "title": "JCW World Championship (JCW = GCW's secondary brand, Jersey Championship Wrestling)",
+   "current_holder": "Gabby Forza",
+   "note": "Not to be confused with Juggalo Championship Wrestling's JCW titles. SDH and Wikipedia agree."
+  }
+ ]
+}

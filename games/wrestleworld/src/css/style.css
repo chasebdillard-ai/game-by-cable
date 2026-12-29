@@ -210,3 +210,11 @@ canvas.trc{width:90px;height:100px;image-rendering:pixelated;flex:none}
 body.has-back .hdr{padding-left:max(96px,calc(env(safe-area-inset-left) + 88px))}
 #mpause{position:fixed;top:max(8px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));z-index:70;width:48px;height:44px;border:2px solid rgba(255,255,255,.75);border-radius:10px;background:rgba(0,0,0,.55);color:#fff;font:900 16px/40px system-ui,sans-serif;display:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 body.in-match #mpause{display:block}
+
+/* Phase 4: teams row in the wrestler picker, logo library, belt close-up, pack notes */
+.teamrow{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:stretch;padding-bottom:6px;border-bottom:1px solid #24365e}
+.teamrow h4{flex-basis:100%;margin:2px 0;font-size:11px;color:var(--dim);letter-spacing:.08em}
+.card.tcard{min-width:120px}.card.tcard .tpor{display:flex;justify-content:center;gap:0}.card.tcard canvas{width:40px;height:50px;margin:0}
+.card img.liblogo{max-width:96px;max-height:56px;display:block;margin:0 auto 4px;object-fit:contain}
+.beltzoom{display:block;width:100%;max-width:640px;height:auto;image-rendering:pixelated;margin:6px auto 2px;background:#0a0c12;border:1px solid #2a3450}
+.ch-s.flag{color:#ffcf6a}.ch-s.ph{color:#ff9a9a}

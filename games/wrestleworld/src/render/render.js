@@ -11,7 +11,7 @@ import { LADDER_SIZES } from '../engine/match.js';
 import { drawChamber, drawPod, chamberLights } from './chamber-draw.js';
 import { getPose, normLook } from './sprite.js';
 import { drawCrisp } from './crisp.js';
-import { shade, cachedImg, seeded, clamp, lerp } from '../engine/util.js';
+import { shade, cachedImg, whenImg, seeded, clamp, lerp } from '../engine/util.js';
 import { ropeStyle, normArena } from '../data/data.js';
 import * as T from './arena-tex.js';
 import { beltThumb, plateThumb } from './belt.js';
@@ -45,7 +45,10 @@ export class Renderer {
     this.c.width = pw; this.c.height = ph; this.ZM = pw / DW; this.DHv = ph / this.ZM; this.g = this.c.getContext('2d'); this.g.imageSmoothingEnabled = false;
     if (this.m) this.buildLayers();
   }
-  setMatch(m) { this.m = m; this.arena = normArena(m.arena); this.props = this.placeProps(); this.buildLayers(); this.decalCount = 0; this.cam.x = 0; this.cam.y = -10; this.sparks = []; this.banners = []; this.ropeFx = {}; this.tint = null; this.spot = null; }
+  /** logos on the ring (pack files load async): rebuild the static layers once each arrives */
+  waitLogos(m) { const A = this.arena; const srcs = [A.matLogo, A.apronLogo, A.padLogo, A.postLogo, A.stageLogo, A.barricadeLogo, ...(A.apronLogos || []), ...(A.padLogos || [])].filter(s => s && !cachedImg(s));
+    for (const s of new Set(srcs)) whenImg(s, () => { if (this.m === m) { clearTimeout(this._lt); this._lt = setTimeout(() => this.m === m && this.buildLayers(), 30); } }); }
+  setMatch(m) { this.m = m; this.arena = normArena(m.arena); this.props = this.placeProps(); this.buildLayers(); this.waitLogos(m); this.decalCount = 0; this.cam.x = 0; this.cam.y = -10; this.sparks = []; this.banners = []; this.ropeFx = {}; this.tint = null; this.spot = null; }
   P(x, y, z = 0) { return { x: (x - y) * KX + OX, y: (x + y) * KY + OY - z }; }
   /** canvas-pixel position of a world point for the current frame */
   PX(x, y, z = 0) { const p = this.P(x, y, z); return { x: p.x * this.ZM + this.ox, y: p.y * this.ZM + this.oy }; }

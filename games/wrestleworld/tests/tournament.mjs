@@ -8,7 +8,7 @@ let n = 0; const t = (name, f) => { f(); n++; console.log('  ✓', name); };
 console.log('tournament tests');
 SAVE.initSave(new SAVE.LocalBackend(SAVE.memStore()));
 const packs = JSON.parse(fs.readFileSync('src/data/packs/index.json', 'utf8')).packs.map(id => Object.assign(JSON.parse(fs.readFileSync(`src/data/packs/${id}/pack.json`, 'utf8')), { id }));
-S.DB.packs = packs; S.rebuild();
+S.DB.allPacks = packs; S.rebuild();
 const ids = S.DB.wrestlers.map(w => w.id);
 const mkT = (k, o = {}) => TZ.newTournament(Object.assign({ name: 'T' + k, bracketSize: k <= 4 ? 4 : k <= 8 ? 8 : k <= 16 ? 16 : 32, entrants: ids.slice(0, k).map((id, i) => ({ key: 'e' + i, members: [id], name: '' })) }, o));
 const playAll = (T, pickA = () => true) => { let m, g = 0; while ((m = TZ.nextMatch(T)) && g++ < 500) TZ.reportResult(T, m.id, pickA(m) ? 'a' : 'b', { method: 'Pinfall' }); return T; };

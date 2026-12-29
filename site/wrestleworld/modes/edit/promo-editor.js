@@ -9,7 +9,7 @@ const TABS = [['info', 'PROMOTION'], ['logo', 'LOGO'], ['roster', 'ROSTER'], ['t
 const blank = () => ({ id: '', name: 'New Promotion', short: 'NEW', colors: ['#c8102e', '#ffd23c'], logo: '', events: [], arenaId: '' });
 export function PromoEditor(startId) {
   let P = startId ? deepCopy(DB.promos.find(p => p.id === startId)) : blank(); let tab = 'info';
-  const isPack = () => !!(P.id && DB.packs.some(k => k.id === P.id));
+  const isPack = () => !!(P.id && DB.allPacks.some(k => k.id === P.id));
   function panel() { const F = []; P.colors = P.colors && P.colors.length ? P.colors : ['#c8102e', '#ffd23c'];
     if (tab === 'info') F.push(isPack() ? el('p', { class: 'hint' }, `This is a promotion pack (${P.id}). Edits here are saved as your local override; the pack files are untouched.`) : null,
       text('Name', () => P.name, v => P.name = v, 'name'), text('Short name / initials', () => P.short, v => P.short = v, 'short', { maxlength: 8 }),

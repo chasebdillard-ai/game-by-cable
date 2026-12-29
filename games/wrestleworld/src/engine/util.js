@@ -32,9 +32,11 @@ export function imgFromSrc(src) { return new Promise(res => { if (!src) return r
 const imgCache = new Map();
 export function cachedImg(src) { // sync accessor: returns image once loaded, else null (and starts loading)
   if (!src) return null; let e = imgCache.get(src);
-  if (!e) { e = { img: new Image(), ok: false }; e.img.onload = () => e.ok = true; e.img.src = src; imgCache.set(src, e); }
+  if (!e) { e = { img: new Image(), ok: false, cbs: [] }; e.img.onload = () => { e.ok = true; const c = e.cbs; e.cbs = []; c.forEach(f => { try { f(e.img); } catch (er) { } }); }; e.img.src = src; imgCache.set(src, e); }
   return e.ok ? e.img : null;
 }
+/** call cb once `src` has loaded (now if it already has) — used to rebuild cached ring layers when a logo arrives */
+export function whenImg(src, cb) { if (!src || typeof Image === 'undefined') return; if (cachedImg(src)) return cb(); imgCache.get(src).cbs.push(cb); }
 // downscale an uploaded image file to a dataURL (keeps localStorage small)
 export function fileToDataURL(file, maxW = 256, maxH = 256) {
   return new Promise((res, rej) => {

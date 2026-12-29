@@ -258,7 +258,7 @@ export class Match {
     // stop an escape: drag them back in
     if (!w.held) { const esc = this.oppsOf(w).find(o => (o.state === 'doorExit' || (o.state === 'climbCage' && o.cz < CAGE_TOP - 14)) && dist(w.x, w.y, o.x, o.y) < 1.5); if (esc) { w.stats.moves.add('pullBack'); return this.pullBack(esc, w); } }
     // lay a downed opponent on a set-up table
-    if (!w.held) { const o = this.downOppNear(w, 1.8, true); const T = o && this.objects.find(t => t.type === 'table' && t.state === 'setup' && dist(t.x, t.y, o.x, o.y) < 2.4 && Math.abs(t.z - o.base) < 6 && !this.all.some(x => x.onTable === t));
+    if (!w.held) { const o = this.downOppNear(w, 1.8, true); const T = o && this.objects.find(t => t.type === 'table' && t.state === 'setup' && dist(t.x, t.y, o.x, o.y) < this.tableReach() && Math.abs(t.z - o.base) < (this.urgency() > 0.5 ? 20 : 6) /* late: lift them up onto a table on the apron / in the ring */ && !this.all.some(x => x.onTable === t));
       if (o && T) { const dT = this.rules.tables ? 0.7 + o.dmgRatio() * 3.4 + this.urgency() * 2 : 2.6; /* Tables Match: a fresh opponent rolls straight off */ o.onTable = T; o.x = T.x; o.y = T.y; o.downT = Math.max(o.downT, dT); o.downFace = 'up'; o.setState('down', { downT: Math.max(o.downT, dT), downFace: 'up', fall: 0.3 }); o.onTable = T; this.pop(w, 'ON THE TABLE!', '#ffd23c'); this.sfx('tableset', 0.8); this.heat = clamp(this.heat + 0.1, 0, 1); this.emit({ type: 'crowd', kind: 'ooh' }); return; } }
     if (w.held) { const h = w.held;
       if (w.area === 'floor' && R.sd(w.x, w.y) < R.apronW + 1.2 && (wv ? (() => { const e = R.nearestEdge(w.x, w.y); return -(wv.x * e.n.x + wv.y * e.n.y) > 0.3; })() : false)) { const e = R.nearestEdge(w.x, w.y); h.state = 'floor'; h.holder = null; w.held = null; const sd = R.sd(w.x, w.y); h.x = w.x - e.n.x * (sd + 1.2); h.y = w.y - e.n.y * (sd + 1.2); h.z = RING_Z; this.sfx(h.type === 'ladder' ? 'ladder' : 'chair', 0.5); return; }
@@ -787,6 +787,9 @@ export class Match {
     mate.tr.after = () => { mate.saving = true; mate.brain = mate.brain || new Brain(mate); mate.brain.saveTarget = att; };
   }
   /** Escalation 0..1: grows after 12 game-min and when nobody has made progress (pin counts, submissions, big moves) for 3 game-min. */
+  /** how far a downed opponent can be dragged onto a set-up table: 2.4 m, growing to 4.4 m as a match drags on (Tables: CPUs could
+   *  keep standing tables up just out of reach of an opponent lying by the barricade until the safety cap) */
+  tableReach() { return 2.4 + this.urgency() * 2 + Math.max(0, this.clock / 60 - 25) * 0.6; } // past 25 game-min: drag them across the ring if that's where the table is
   urgency() { const mins = this.clock / 60; const stall = (this.clock - (this.progressClock || 0)) / 60; return clamp(Math.max((mins - 12) / 10, (stall - 3) / 3), 0, 1); }
   /** damage multiplier that rises as the match goes on, so finishers and pins land more late in a match */
   lateDmg() { const mins = this.clock / 60; return 1 + clamp((mins - 8) * 0.05, 0, 1.5) + this.urgency() * 0.5; }

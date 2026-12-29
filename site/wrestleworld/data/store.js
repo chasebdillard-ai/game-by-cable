@@ -10,7 +10,7 @@ import { defaultTrophy } from './trophy.js';
 const K = { wrestlers: 'wrestlers', arenas: 'arenas', titles: 'titles', promos: 'promos', titleState: 'titleState', settings: 'settings', last: 'lastSetup', records: 'records' };
 export const STORAGE_KEYS = K; export { SAVE };
 const ls = { get(k, d) { return SAVE.get(k, d); }, set(k, v) { return SAVE.set(k, v); } };
-export const DB = { packs: [], wrestlers: [], arenas: [], titles: [], promos: [], trophies: [] };
+export const DB = { packs: [], allPacks: [], wrestlers: [], arenas: [], titles: [], promos: [], trophies: [], teams: [], shows: [], logos: [] };
 export async function loadAll(base = './data/packs/') {
   let ids = [];
   try { ids = (await (await fetch(base + 'index.json')).json()).packs || []; } catch (e) { console.warn('pack index missing', e); }
@@ -19,10 +19,19 @@ export async function loadAll(base = './data/packs/') {
     // optional drop-in images: logo.png, events/<slug>.png, belts/<id>.png
     p.logoUrl = p.logo ? p.base + p.logo : await probe(p.base + 'logo.png');
     packs.push(p); } catch (e) { console.warn('pack failed', id, e); } }
-  DB.packs = packs; rebuild(); return DB;
+  DB.allPacks = packs; rebuild(); return DB;
 }
 async function probe(url) { try { const r = await fetch(url, { method: 'HEAD' }); return r.ok && /image/.test(r.headers.get('content-type') || '') ? url : null; } catch (e) { return null; } }
+/** promotion packs switched off in Options → Promotion packs (settings.packsOff); at least one pack always stays on */
+export function packEnabled(id) { return !((ls.get(K.settings, {}) || {}).packsOff || []).includes(id); }
+export function setPackEnabled(id, on) { const s = ls.get(K.settings, {}) || {}; const off = new Set(s.packsOff || []); if (on) off.delete(id); else off.add(id);
+  if (DB.allPacks.length && DB.allPacks.every(p => off.has(p.id))) return false; s.packsOff = [...off]; ls.set(K.settings, s); rebuild(); return true; }
 export function rebuild() {
+  { const off = new Set((ls.get(K.settings, {}) || {}).packsOff || []); const on = DB.allPacks.filter(p => !off.has(p.id)); DB.packs = on.length ? on : DB.allPacks.slice(0, 1); }
+  // logo library for the ring editor: every pack logo + weekly-show logo (enabled or not), usable on any ring
+  DB.logos = DB.allPacks.flatMap(p => [p.logoUrl ? { label: (p.short || p.name) + ' logo', url: p.logoUrl, promo: p.id } : null, ...(p.shows || []).filter(s => s.logo).map(s => ({ label: s.name, url: s.logo, promo: p.id }))]).filter(Boolean);
+  DB.shows = DB.packs.flatMap(p => (p.shows || []).map(s => Object.assign({ promo: p.id }, s)));
+  DB.teams = DB.packs.flatMap(p => (p.teams || []).map(t => Object.assign({ promo: p.id }, t)));
   const custom = ls.get(K.wrestlers, []); const cIds = new Set(custom.map(w => w.id));
   DB.wrestlers = [...DB.packs.flatMap(p => (p.roster || []).filter(w => !cIds.has(w.id)).map(w => normWrestler(Object.assign({ promo: p.id }, w)))), ...custom.map(w => Object.assign(normWrestler(w), { custom: true }))];
   const ca = ls.get(K.arenas, []); DB.arenas = [...DB.packs.filter(p => p.arena).map(p => normArena(Object.assign({ promo: p.id }, p.arena))), ...(DB.packs.flatMap(p => (p.arenas || []).map(a => normArena(Object.assign({ promo: p.id }, a))))), ...ca.map(a => Object.assign(normArena(a), { custom: true }))];
@@ -35,7 +44,7 @@ export function rebuild() {
   for (const t of DB.trophies) t.history = (tst[t.id] && tst[t.id].history) || t.history || [];
   // promotions: packs first; a local promo with the same id overrides the pack's name/colours/logo (the pack stays untouched)
   const cp = ls.get(K.promos, []); const cpIds = new Map(cp.map(p => [p.id, p]));
-  DB.promos = [...DB.packs.map(p => { const base = { id: p.id, name: p.name, short: p.short, colors: p.colors, logoUrl: p.logoUrl, events: p.events || [], pack: true, arenaId: p.arena && p.arena.id }; const o = cpIds.get(p.id); return o ? Object.assign(base, o, { logoUrl: o.logo || p.logoUrl, pack: true, override: true }) : base; }),
+  DB.promos = [...DB.packs.map(p => { const base = { id: p.id, name: p.name, short: p.short, colors: p.colors, logoUrl: p.logoUrl, events: p.events || [], shows: p.shows || [], real: !!p.real, pack: true, arenaId: p.arena && p.arena.id }; const o = cpIds.get(p.id); return o ? Object.assign(base, o, { logoUrl: o.logo || p.logoUrl, pack: true, override: true }) : base; }),
     ...cp.filter(p => !DB.packs.some(k => k.id === p.id)).map(p => Object.assign({}, p, { logoUrl: p.logo || '', custom: true }))];
 }
 export function wrestler(id) { return DB.wrestlers.find(w => w.id === id); }

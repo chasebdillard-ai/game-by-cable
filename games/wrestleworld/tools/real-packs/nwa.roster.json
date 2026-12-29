@@ -1,0 +1,649 @@
+{
+ "promo": "nwa",
+ "as_of": "2026-12-28",
+ "roster_source_url": "https://www.nationalwrestlingalliance.com/roster-main",
+ "roster": [
+  {
+   "name": "Colby Corino",
+   "gender": "m",
+   "sample": {
+    "skin": "#b07564",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.34,
+    "bare": 0.8,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#2d1a0e",
+    "top2": "#31474f"
+   }
+  },
+  {
+   "name": "Dalton McKenzie",
+   "gender": "m",
+   "sourceNote": "not in the roster-main gallery as served without JavaScript (gallery lazy-loads); photo is the profile-page graphic"
+  },
+  {
+   "name": "El Dragon Nihan",
+   "gender": "m",
+   "sample": {
+    "skin": "#8d5c4d",
+    "hair": "#2c1c28",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.21,
+    "bare": 0.69,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#2a1727",
+    "top2": "#2f0f18"
+   }
+  },
+  {
+   "name": "Kenzie Paige",
+   "gender": "f",
+   "sample": {
+    "skin": "#90705b",
+    "hair": "#292a2d",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.15,
+    "bare": 0.72,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#2f292b",
+    "top2": "#271a17"
+   }
+  },
+  {
+   "name": "WB Legursky",
+   "gender": "m",
+   "weightKg": 181,
+   "sourceNote": "not in the roster-main gallery as served without JavaScript (gallery lazy-loads); photo is the profile-page graphic"
+  },
+  {
+   "name": "Hayden Backlund",
+   "gender": "m",
+   "sample": {
+    "skin": "#8a5737",
+    "hair": "#2b1d0e",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.15,
+    "bare": 0.94,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#2f1a0b"
+   }
+  },
+  {
+   "name": "Mike Mondo",
+   "gender": "m",
+   "sourceNote": "not in the roster-main gallery as served without JavaScript (gallery lazy-loads); photo is the profile-page graphic"
+  },
+  {
+   "name": "Alex Taylor",
+   "gender": "m",
+   "sample": {
+    "skin": "#ad6c5a",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.19,
+    "bare": 0.95,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#32170e"
+   }
+  },
+  {
+   "name": "Kratos",
+   "gender": "m",
+   "sourceNote": "not in the roster-main gallery as served without JavaScript (gallery lazy-loads); photo is the profile-page graphic"
+  },
+  {
+   "name": "Sage Chantz",
+   "gender": "m",
+   "sourceNote": "not in the roster-main gallery as served without JavaScript (gallery lazy-loads); photo is the profile-page graphic"
+  },
+  {
+   "name": "Buster",
+   "gender": "m",
+   "weightKg": 170,
+   "divisionUnknown": true,
+   "sample": {
+    "skin": "#ae7470",
+    "hair": "#293842",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.81,
+    "bare": 0.01,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#334453",
+    "top2": "#2e64ae"
+   }
+  },
+  {
+   "name": "Mackenzie Morgan",
+   "gender": "f",
+   "sourceNote": "not in the roster-main gallery as served without JavaScript (gallery lazy-loads); photo is the profile-page graphic"
+  },
+  {
+   "name": "AJ Cazana",
+   "gender": "m",
+   "sample": {
+    "skin": "#996058",
+    "hair": "#8691a4",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.27,
+    "bare": 0.88,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#acb6c9",
+    "top2": "#2b1a15"
+   }
+  },
+  {
+   "name": "Sir Michael Duke of Knox",
+   "gender": "m",
+   "sourceNote": "not in the roster-main gallery as served without JavaScript (gallery lazy-loads); photo is the profile-page graphic"
+  },
+  {
+   "name": "Ava Brooks",
+   "gender": "f",
+   "sample": {
+    "skin": "#a06a55",
+    "hair": "#352e27",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.09,
+    "bare": 0.88,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#51032f",
+    "top2": "#710c49"
+   }
+  },
+  {
+   "name": "Carson Drake",
+   "gender": "m",
+   "sample": {
+    "skin": "#7f5340",
+    "hair": "#4f4e42",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.3,
+    "bare": 0.9,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#181b29",
+    "top2": "#1c2230"
+   }
+  },
+  {
+   "name": "Slade",
+   "gender": "m",
+   "sourceNote": "not in the roster-main gallery as served without JavaScript (gallery lazy-loads); photo is the profile-page graphic"
+  },
+  {
+   "name": "The Pope",
+   "gender": "m",
+   "sourceNote": "not in the roster-main gallery as served without JavaScript (gallery lazy-loads); photo is the profile-page graphic"
+  },
+  {
+   "name": "Silas Mason",
+   "gender": "m",
+   "heightCm": 196,
+   "weightKg": 113,
+   "sample": {
+    "skin": "#af8172",
+    "hair": "#363029",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.11,
+    "bare": 0.93,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#321a0b"
+   }
+  },
+  {
+   "name": "Mzry",
+   "gender": "m",
+   "sourceNote": "not in the roster-main gallery as served without JavaScript (gallery lazy-loads); photo is the profile-page graphic"
+  },
+  {
+   "name": "Jack Vaughn",
+   "gender": "m",
+   "sourceNote": "not in the roster-main gallery as served without JavaScript (gallery lazy-loads); photo is the profile-page graphic"
+  },
+  {
+   "name": "Gisele Shaw",
+   "gender": "f",
+   "sample": {
+    "skin": "#ce846b",
+    "hair": "#2b2225",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.29,
+    "bare": 0.92,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#2d1a0f"
+   }
+  },
+  {
+   "name": "Sirena Veil",
+   "gender": "f",
+   "sample": {
+    "skin": "#c28357",
+    "hair": "#2f312b",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.42,
+    "bare": 0.27,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#313129",
+    "top2": "#4b4837"
+   }
+  },
+  {
+   "name": "Eric Smalls",
+   "gender": "m",
+   "heightCm": 132,
+   "sample": {
+    "skin": "#c57255",
+    "hair": "#302018",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.42,
+    "bare": 0.84,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#525047",
+    "top2": "#6c6c55"
+   }
+  },
+  {
+   "name": "Daisy Kill",
+   "gender": "m",
+   "sample": {
+    "skin": "#9e5f5a",
+    "hair": "#282b2d",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.61,
+    "bare": 0.8,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#162730",
+    "top2": "#6d7787"
+   }
+  },
+  {
+   "name": "Squire Franks",
+   "gender": "m",
+   "weightKg": 93,
+   "sourceNote": "not in the roster-main gallery as served without JavaScript (gallery lazy-loads); photo is the profile-page graphic"
+  },
+  {
+   "name": "Tommy Rant",
+   "gender": "m",
+   "sourceNote": "not in the roster-main gallery as served without JavaScript (gallery lazy-loads); photo is the profile-page graphic"
+  },
+  {
+   "name": "Lockjaw Drake",
+   "gender": "m",
+   "weightKg": 111,
+   "sourceNote": "not in the roster-main gallery as served without JavaScript (gallery lazy-loads); photo is the profile-page graphic"
+  },
+  {
+   "name": "Bryan Idol",
+   "gender": "m",
+   "sample": {
+    "skin": "#94634d",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.31,
+    "bare": 0.86,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#2b282d",
+    "top2": "#2c1a13"
+   }
+  },
+  {
+   "name": "Tiffany Nieves",
+   "gender": "f",
+   "sample": {
+    "skin": "#a17154",
+    "hair": "#3b3435",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.17,
+    "bare": 0.27,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#2e2b2e",
+    "top2": "#4a484d"
+   }
+  },
+  {
+   "name": "Jack Valor",
+   "gender": "m",
+   "sourceNote": "not in the roster-main gallery as served without JavaScript (gallery lazy-loads); photo is the profile-page graphic"
+  },
+  {
+   "name": "KC Cazana",
+   "gender": "m",
+   "sample": {
+    "skin": "#95655c",
+    "hair": "#8e8f93",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.26,
+    "bare": 0.8,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#adaeb4",
+    "top2": "#757a89"
+   }
+  },
+  {
+   "name": "Gilroy",
+   "gender": "m",
+   "divisionUnknown": true,
+   "sample": {
+    "skin": "#835f58",
+    "hair": "#303439",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.79,
+    "bare": 0.05,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#2e3137",
+    "top2": "#484a51"
+   }
+  },
+  {
+   "name": "Kylie Paige",
+   "gender": "f",
+   "sourceNote": "not in the roster-main gallery as served without JavaScript (gallery lazy-loads); photo is the profile-page graphic"
+  },
+  {
+   "name": "Bonez",
+   "gender": "m",
+   "divisionUnknown": true,
+   "sample": {
+    "skin": "#574138",
+    "hair": "#464343",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.3,
+    "bare": 0.22,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#2c292a",
+    "top2": "#261b19"
+   }
+  },
+  {
+   "name": "Pretty Boy Smooth",
+   "gender": "m",
+   "heightCm": 206,
+   "weightKg": 118,
+   "sourceNote": "not in the roster-main gallery as served without JavaScript (gallery lazy-loads); photo is the profile-page graphic"
+  },
+  {
+   "name": "King Trevor Murdoch I",
+   "gender": "m",
+   "sourceNote": "not in the roster-main gallery as served without JavaScript (gallery lazy-loads); photo is the profile-page graphic"
+  },
+  {
+   "name": "Axton Ray",
+   "gender": "m",
+   "sample": {
+    "skin": "#c17e6b",
+    "hair": "#291b17",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.46,
+    "bare": 0.95,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#2e1811"
+   }
+  },
+  {
+   "name": "Carnage",
+   "gender": "m",
+   "sample": {
+    "skin": "#a46952",
+    "hair": "#3a3e4b",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.8,
+    "bare": 0.96,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#0d1c2a",
+    "top2": "#112536"
+   }
+  },
+  {
+   "name": "Heath",
+   "gender": "m",
+   "weightKg": 98,
+   "sample": {
+    "skin": "#aa6e74",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.46,
+    "bare": 0.86,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#2e2f2d",
+    "top2": "#272617"
+   }
+  },
+  {
+   "name": "Gretta",
+   "gender": "f",
+   "sample": {
+    "skin": "#aa7e70",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.06,
+    "bare": 0.9,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#2a2916",
+    "top2": "#2e3224"
+   }
+  },
+  {
+   "name": "Eddie Grayson",
+   "gender": "m",
+   "sourceNote": "not in the roster-main gallery as served without JavaScript (gallery lazy-loads); photo is the profile-page graphic"
+  },
+  {
+   "name": "Mims",
+   "gender": "m",
+   "weightKg": 127,
+   "sourceNote": "not in the roster-main gallery as served without JavaScript (gallery lazy-loads); photo is the profile-page graphic"
+  },
+  {
+   "name": "Kerry Morton",
+   "gender": "m",
+   "sample": {
+    "skin": "#945f4a",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.13,
+    "bare": 0.88,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#2a1b11",
+    "top2": "#312a29"
+   }
+  },
+  {
+   "name": "Jacob The Necromancer",
+   "gender": "m",
+   "sample": {
+    "skin": "#90625d",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.69,
+    "bare": 0.53,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#16252d",
+    "top2": "#2b2e32"
+   }
+  },
+  {
+   "name": "Liviyah",
+   "gender": "f",
+   "sourceNote": "not in the roster-main gallery as served without JavaScript (gallery lazy-loads); photo is the profile-page graphic"
+  },
+  {
+   "name": "Damage",
+   "gender": "m",
+   "sample": {
+    "skin": "#9e6d6f",
+    "hair": "#3a4155",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.71,
+    "bare": 0.76,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#4e4856",
+    "top2": "#2e2b33"
+   }
+  },
+  {
+   "name": "Damian Fenrir",
+   "gender": "m",
+   "sample": {
+    "skin": "#a36e58",
+    "hair": "#262a2e",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.22,
+    "bare": 0.68,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#172431",
+    "top2": "#2b2e2f"
+   }
+  },
+  {
+   "name": "Natalia Markova",
+   "gender": "f",
+   "sourceNote": "not in the roster-main gallery as served without JavaScript (gallery lazy-loads); photo is the profile-page graphic"
+  },
+  {
+   "name": "Thom Latimer",
+   "gender": "m",
+   "sourceNote": "not in the roster-main gallery as served without JavaScript (gallery lazy-loads); photo is the profile-page graphic"
+  }
+ ],
+ "teams": [
+  {
+   "name": "The Country Gentlemen",
+   "kind": "tag",
+   "members": [
+    "KC Cazana",
+    "AJ Cazana"
+   ]
+  },
+  {
+   "name": "Hardway",
+   "kind": "tag",
+   "members": [
+    "Jack Vaughn",
+    "Dalton McKenzie"
+   ]
+  },
+  {
+   "name": "The Slimeballz",
+   "kind": "tag",
+   "members": [
+    "Sage Chantz",
+    "Tommy Rant"
+   ]
+  },
+  {
+   "name": "Liviyah & Mackenzie Morgan",
+   "kind": "tag",
+   "members": [
+    "Liviyah",
+    "Mackenzie Morgan"
+   ]
+  }
+ ],
+ "championships": [
+  {
+   "title": "NWA Worlds Heavyweight Championship",
+   "current_holder": "Silas Mason",
+   "note": null
+  },
+  {
+   "title": "NWA World Women's Championship",
+   "current_holder": "Tiffany Nieves",
+   "note": null
+  },
+  {
+   "title": "NWA World Junior Heavyweight Championship",
+   "current_holder": "Hayden Backlund",
+   "note": null
+  },
+  {
+   "title": "NWA National Heavyweight Championship",
+   "current_holder": "Bryan Idol",
+   "note": null
+  },
+  {
+   "title": "NWA World Television Championship",
+   "current_holder": "Heath",
+   "note": null
+  },
+  {
+   "title": "NWA World Women's Television Championship",
+   "current_holder": "Sirena Veil",
+   "note": null
+  },
+  {
+   "title": "NWA Mid-America Heavyweight Championship",
+   "current_holder": "Kerry Morton",
+   "note": null
+  },
+  {
+   "title": "NWA World Tag Team Championship",
+   "current_holder": "The Country Gentlemen (AJ & KC Cazana)",
+   "note": null
+  },
+  {
+   "title": "NWA World Women's Tag Team Championship",
+   "current_holder": "Liviyah & Mackenzie Morgan",
+   "note": null
+  },
+  {
+   "title": "NWA United States Tag Team Championship",
+   "current_holder": "The Hardway (Jack Vaughn & Dalton McKenzie)",
+   "note": null
+  }
+ ]
+}

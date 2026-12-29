@@ -138,7 +138,8 @@ export function barricades(r, b, fg, A, R, floorP) {
     else { g.fillStyle = rgba(cc, 0.55); g.fillRect(0, 1.5, 100, hgt - 1.5); g.fillStyle = shade(topc, -0.25); g.fillRect(0, 0, 100, 2); g.fillStyle = shade(topc, 0.35); g.fillRect(0, 0, 100, 0.6); g.fillStyle = shade(topc, -0.35); g.fillRect(0, hgt - 1.6, 100, 1.6);
       const bars = Math.round(L * 2.6); for (let k = 0; k <= bars; k++) { const x = k * 100 / bars; g.fillStyle = shade(topc, -0.45); g.fillRect(x, 2, 0.9 * 100 / (L * 12), hgt - 3.5); }
       const feet = Math.max(2, Math.round(L / 2.5)); g.fillStyle = '#2a2c30'; for (let k = 0; k <= feet; k++) g.fillRect(k * 100 / feet - 1, hgt - 0.6, 2, 0.6); }
-    if (A.barricadeText) { g.fillStyle = style === 'padded' ? topc : '#e8eaef'; g.font = 'bold 6px sans-serif'; g.textAlign = 'center'; for (let k = 0; k < 3; k++) g.fillText(A.barricadeText, 17 + k * 33, 9, 30); }
+    const bl = cachedImg(A.barricadeLogo); if (bl) { const n = Math.max(1, Math.round(L / 5)); const h = hgt - (style === 'padded' ? 4.5 : 4), w = Math.min(100 / n - 4, bl.width / bl.height * h * (100 / (L * 12.3))); g.globalAlpha = 0.95; for (let k = 0; k < n; k++) g.drawImage(bl, (k + 0.5) * 100 / n - w / 2, style === 'padded' ? 3.6 : 2.6, w, h); g.globalAlpha = 1; }
+    else if (A.barricadeText) { g.fillStyle = style === 'padded' ? topc : '#e8eaef'; g.font = 'bold 6px sans-serif'; g.textAlign = 'center'; for (let k = 0; k < 3; k++) g.fillText(A.barricadeText, 17 + k * 33, 9, 30); }
     g.restore(); });
 }
 

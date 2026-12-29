@@ -12,6 +12,7 @@ export class Play {
   start(setup, opts = {}) {
     const teams = setup.teams.map(t => t.map(id => wrestler(id)).filter(Boolean));
     const arena = normArena(DB.arenas.find(a => a.id === setup.arenaId) || DB.arenas[0]);
+    const show = setup.show ? (DB.shows || []).find(x => x.name === setup.show) : null; if (show && show.logo) arena.stageLogo = show.logo; // weekly-show branding on the big screen
     this.setup = setup; this.opts = opts; this.presented = false; this.speed = 1; this.paused = false; this.acc = 0; this.endT = 0; this.skipping = false;
     this.m = new Match({ teams, ctrl: setup.ctrl, rules: setup.rules, arena, followLegal: true });
     this.r.belt = setup.rules && setup.rules.title ? DB.titles.find(t => t.id === setup.rules.title) || null : null;
@@ -25,6 +26,7 @@ export class Play {
     const title = setup.rules && setup.rules.title ? DB.titles.find(t => t.id === setup.rules.title) : null; this.title = title || null; let champTeam = -1;
     for (const w of this.m.all) { const held = titlesOf(DB.titles, w.d.id)[0]; if (held) w.beltShow = { strap: held.strap, plate: (held.plate && held.plate.color) || '#e7c14a' }; if (title && (title.holders || []).includes(w.d.id)) champTeam = w.team; }
     if (!opts.attract) { stopMusic(); crowd(true, 0.3);
+      if (show && !title) this.m.events.push({ type: 'banner', text: show.name.toUpperCase(), color: '#ffd23c' });
       if (title) this.m.events.push({ type: 'banner', text: title.name.toUpperCase(), color: '#ffd23c' });
       const st = settings(); if (st.entrances && setup.entrances !== false && !setup.noEntrance) { this.entr = new Entrance(this, { champTeam, belt: title, promoName: id => (DB.promos.find(p => p.id === id) || {}).name || '' }); this.entr.onDone = () => { stopMusic(); input.clearPressed(); }; } }
     return this.m;

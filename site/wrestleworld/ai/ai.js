@@ -105,7 +105,7 @@ export class Brain {
       const e = R.nearestEdge(w.x, w.y); const sd = R.sd(w.x, w.y); if (sd > -0.8) { o.pressed.use = true; this.escaping = false; return o; } o.wx = e.n.x; o.wy = e.n.y; return o; }
     if (opp.state !== 'down') this.escaping = false;
     // lay a downed opponent on a set-up table, then put them through it
-    if (!w.held && opp.state === 'down' && !opp.onTable) { const T = m.objects.find(t => t.type === 'table' && t.state === 'setup' && dist(t.x, t.y, opp.x, opp.y) < 2.4 && Math.abs(t.z - opp.base) < 6); if (T && d < 1.7) { o.pressed.use = true; return o; } }
+    if (!w.held && opp.state === 'down' && !opp.onTable) { const T = m.objects.find(t => t.type === 'table' && t.state === 'setup' && dist(t.x, t.y, opp.x, opp.y) < (m.tableReach ? m.tableReach() : 2.4) && Math.abs(t.z - opp.base) < (m.urgency() > 0.5 ? 20 : 6) && !m.all.some(x => x.onTable === t)); if (T && d < 1.7) { o.pressed.use = true; return o; } if (T && m.rules.tables && opp.area === w.area) { this.toward(o, opp.x, opp.y, 1.2); return o; } }
     if (opp.onTable && opp.state === 'down') { if (d < 1.5) { if (myArea !== 'floor' && opp.area === 'floor' && R.sd(w.x, w.y) < R.apronW + 0.2) { o.pressed.run = true; o.wx = (opp.x - w.x) / d; o.wy = (opp.y - w.y) / d; return o; } o.pressed[chance(0.6) ? 'strong' : 'med'] = true; return o; } this.toward(o, opp.x, opp.y, 1.0); return o; }
     // tag out when tired
     if (m.tagMode && w.legal && myArea === 'ring') { const ci = w.team === 0 ? R.cornerA : R.cornerB, v = R.verts[ci]; const tired = (w.stam < 35 || w.dmgRatio() > 0.55 || chance(this.L('tag') * 0.02)) && chance(1 - m.urgency() * 0.9); // late in a match the legal man stays in and goes for the win
@@ -153,8 +153,12 @@ export class Brain {
     this.toward(o, opp.x, opp.y, 0.2); if (d > 2.5 && chance(0.3)) { const a = Math.atan2(opp.y - w.y, opp.x - w.x) + rnd(-0.6, 0.6); o.wx = Math.cos(a); o.wy = Math.sin(a); }
     return o;
   }
+  /** Tables Match: every free table is set up in the ring and none is usable at ringside → the fight belongs in the ring */
+  tablesInRingOnly() { const m = this.m, R = m.ring; if (!m.rules.tables) return false; const free = t => !m.all.some(x => x.onTable === t);
+    return !m.objects.some(t => t.type === 'table' && (t.state === 'floor' || t.state === 'held' || (t.state === 'setup' && free(t))) && R.area(t.x, t.y) === 'floor') && m.objects.some(t => t.type === 'table' && t.state === 'setup' && free(t) && R.area(t.x, t.y) !== 'floor'); }
   /** on the apron: drop to the floor (going for a ladder / opponent outside) or climb back in? */
   wantFloor() { const w = this.w, m = this.m, R = m.ring; const opp = m.nearestOpp(w); if (m.rules.cage || m.rules.warcage) return false;
+    if (this.tablesInRingOnly() && !(opp && opp.area === 'floor' && opp.state === 'down')) return false; // the tables are in the ring: stay in (or roll a downed opponent in)
     if (m.rules.tables && !w.held && this.tableT && (this.tableT.state === 'floor' || this.tableT.state === 'setup') && R.area(this.tableT.x, this.tableT.y) === 'floor' && m.time < (this.tableUntil || 0)) return true; // going for a table at ringside
     if (m.rules.ladder && m.item && !m.item.taken && !w.held) { const setup = m.objects.some(x => x.type === 'ladder' && x.state === 'setup' && dist(x.x, x.y, m.item.x, m.item.y) < 1.5); const inRing = m.objects.some(x => x.type === 'ladder' && x.state === 'floor' && R.area(x.x, x.y) !== 'floor');
       if (!setup && !inRing && (this.fetch || !opp || opp.area === 'floor' || opp.isDown())) return true; if (setup || inRing) return false; }
@@ -187,9 +191,14 @@ export class Brain {
     if (w.held) { if (this.heldTab !== w.held) { this.heldTab = w.held; this.heldSince = m.time; }
       if (m.time - this.heldSince > 5 && w.area !== 'apron') { o.pressed.use = true; return o; } // carried it long enough (opponent dodging around): stand it up right here
       if (opp.state === 'down' ? d < 2.2 : (d < 3.2 && chance(0.4)) || d < 1.6) { o.pressed.use = true; return o; } if (w.area !== opp.area && !(w.area !== 'floor' && opp.area !== 'floor')) return this.followTo(o, opp); this.toward(o, opp.x, opp.y, 1.2); return o; }
-    const setup = m.objects.filter(t => t.type === 'table' && t.state === 'setup' && free(t)); const near = setup.find(t => dist(t.x, t.y, opp.x, opp.y) < 2.4 && Math.abs(t.z - opp.base) < 6);
+    const setup = m.objects.filter(t => t.type === 'table' && t.state === 'setup' && free(t)); const reach = m.tableReach ? m.tableReach() : 2.4; const near = setup.find(t => dist(t.x, t.y, opp.x, opp.y) < reach && Math.abs(t.z - opp.base) < (m.urgency() > 0.5 ? 20 : 6));
     if (opp.state === 'down' && !opp.onTable && near) return null; // generic logic lays them on it
     if (opp.onTable) return null;
+    // opponent down on the floor and the only free set-up tables are in the ring: roll them in first (this used to wait behind the
+    // wear-down checks below, so a CPU could hover between the apron and the floor until the safety cap)
+    if (opp.area === 'floor' && opp.state === 'down' && !w.held && !m.objects.some(t => t.type === 'table' && (t.state === 'floor' || (t.state === 'setup' && free(t))) && R.area(t.x, t.y) === 'floor') && setup.some(t => R.area(t.x, t.y) !== 'floor')) {
+      if (w.area !== 'floor') return this.followTo(o, opp); if (d < 1.8) { m.rollIn(w, opp); return o; } this.toward(o, opp.x, opp.y, 1.0); return o; }
+    if (w.area === 'floor' && opp.area === 'floor' && opp.state !== 'down' && this.tablesInRingOnly()) { if (w.held && w.held.type !== 'table') m.dropHeld(w); if (!w.held) return this.goUnderRing(o) || this.goInside(o); } // every table is in the ring: pull a fresh one from under the ring right here
     if (m.clock < 240 && opp.dmgRatio() < 0.28 && !chance(0.02)) return null; // wear them down before going for the tables
     if (opp.state !== 'down' && d < 2.4 && chance(0.85)) return null; // wrestle a standing opponent down first
     if (opp.state === 'down' && opp.downT < 1.2) return null;
@@ -197,8 +206,8 @@ export class Brain {
     // opponent on the floor: only a table that is already out there will do (or one from under the ring) — fetching one
     // from inside the ring had CPUs bouncing between the apron and the floor forever
     const oppFloor = opp.area === 'floor';
-    const cand = m.objects.filter(t => t.type === 'table' && (t.state === 'floor' || (t.state === 'setup' && free(t) && dist(t.x, t.y, opp.x, opp.y) >= 2.4)) && (!oppFloor || R.area(t.x, t.y) === 'floor')).sort((a, b) => dist(w.x, w.y, a.x, a.y) - dist(w.x, w.y, b.x, b.y));
-    const T = cand[0];
+    const cand = m.objects.filter(t => t.type === 'table' && (t.state === 'floor' || (t.state === 'setup' && free(t) && dist(t.x, t.y, opp.x, opp.y) >= reach)) && (!oppFloor || R.area(t.x, t.y) === 'floor')).sort((a, b) => dist(w.x, w.y, a.x, a.y) - dist(w.x, w.y, b.x, b.y));
+    let T = cand[0]; if (T && T.state === 'floor' && setup.length >= 3) T = setup.slice().sort((a, b) => dist(a.x, a.y, opp.x, opp.y) - dist(b.x, b.y, opp.x, opp.y))[0]; // 3+ tables already standing: use one instead of stacking more
     // opponent down on the floor and every usable table is in the ring: roll them in instead
     if (!T && oppFloor && opp.state === 'down' && w.area === 'floor' && m.objects.some(t => t.type === 'table' && t.state === 'setup' && free(t) && R.area(t.x, t.y) !== 'floor')) { if (d < 1.4) { m.dropHeld(w); m.rollIn(w, opp); return o; } this.toward(o, opp.x, opp.y, 1.0); return o; }
     if (!T) { this.tableT = null; if (oppFloor && w.area !== 'floor') return this.followTo(o, opp); return this.goUnderRing(o) || null; } this.tableT = T; this.tableUntil = m.time + 4; const ta = R.area(T.x, T.y), dd = dist(w.x, w.y, T.x, T.y);

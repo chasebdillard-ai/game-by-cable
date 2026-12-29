@@ -1,0 +1,699 @@
+{
+ "promo": "roh",
+ "as_of": "2026-12-28",
+ "roster_source_url": "https://www.ringofhonor.com/roster",
+ "roster": [
+  {
+   "name": "Adam Priest",
+   "gender": "m",
+   "sample": {
+    "skin": "#cd7f6c",
+    "hair": "#ba252e",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.17,
+    "bare": 0.82,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#c6252f"
+   }
+  },
+  {
+   "name": "Athena",
+   "gender": "f",
+   "sample": {
+    "skin": "#8f4634",
+    "hair": "#3a3737",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.22,
+    "bare": 0.73,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#cb3490",
+    "top2": "#726d72"
+   }
+  },
+  {
+   "name": "Brian Cage",
+   "gender": "m",
+   "sample": {
+    "skin": "#db8b78",
+    "hair": "#b72931",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.21,
+    "bare": 0.63,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#c65753",
+    "top2": "#ad3034"
+   }
+  },
+  {
+   "name": "Dalton Castle",
+   "gender": "m",
+   "sample": {
+    "skin": "#e7ad9a",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.16,
+    "bare": 0.61,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#b22a32",
+    "top2": "#c32c34"
+   }
+  },
+  {
+   "name": "JD Drake",
+   "gender": "m",
+   "sample": {
+    "skin": "#eda889",
+    "hair": "#90262c",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.28,
+    "bare": 0.52,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#c42c34",
+    "top2": "#b52a32"
+   }
+  },
+  {
+   "name": "Lee Johnson",
+   "gender": "m",
+   "sample": {
+    "skin": "#c47b5a",
+    "hair": "#a92a32",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.29,
+    "bare": 0.84,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#c42d35",
+    "top2": "#b52a33"
+   }
+  },
+  {
+   "name": "Mark Briscoe",
+   "gender": "m",
+   "sample": {
+    "skin": "#915048",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.4,
+    "bare": 0.85,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#c52c35"
+   }
+  },
+  {
+   "name": "Mike Bennett",
+   "gender": "m",
+   "sample": {
+    "skin": "#dda08b",
+    "hair": "#992a32",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.23,
+    "bare": 0.56,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#c42c35",
+    "top2": "#b92b34"
+   }
+  },
+  {
+   "name": "Red Velvet",
+   "gender": "f",
+   "sample": {
+    "skin": "#a4553a",
+    "hair": "#c02c34",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.24,
+    "bare": 0.65,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#c52c35",
+    "top2": "#b52d34"
+   }
+  },
+  {
+   "name": "Serpentico",
+   "gender": "m",
+   "sample": {
+    "skin": "#a97751",
+    "hair": "#c4e07c",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.42,
+    "bare": 0.66,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#c62d35"
+   }
+  },
+  {
+   "name": "Tony Nese",
+   "gender": "m",
+   "sample": {
+    "skin": "#da9275",
+    "hair": "#3b3234",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.21,
+    "bare": 0.67,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#c7262f",
+    "top2": "#b2232d"
+   }
+  },
+  {
+   "name": "Angelico",
+   "gender": "m",
+   "sample": {
+    "skin": "#b46b50",
+    "hair": "#c13036",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.33,
+    "bare": 0.58,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#c42d35",
+    "top2": "#b72b33"
+   }
+  },
+  {
+   "name": "Bandido",
+   "gender": "m",
+   "sample": {
+    "skin": "#895959",
+    "hair": "#b52e35",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.62,
+    "bare": 0.88,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#ce6956",
+    "top2": "#da7764"
+   }
+  },
+  {
+   "name": "Carlie Bravo",
+   "gender": "m",
+   "sample": {
+    "skin": "#db9885",
+    "hair": "#a82b37",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.44,
+    "bare": 0.7,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#c7262f",
+    "top2": "#2d2937"
+   }
+  },
+  {
+   "name": "Deonna Purrazzo",
+   "gender": "f",
+   "sample": {
+    "skin": "#d98a66",
+    "hair": "#a0252e",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.22,
+    "bare": 0.93,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#910c18",
+    "top2": "#c72c35"
+   }
+  },
+  {
+   "name": "Jacked Jameson",
+   "gender": "m",
+   "sample": {
+    "skin": "#e29e85",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.61,
+    "bare": 0.39,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#d76d55",
+    "top2": "#c42c34"
+   }
+  },
+  {
+   "name": "Lee Moriarty",
+   "gender": "m",
+   "sample": {
+    "skin": "#b4735c",
+    "hair": "#c22c34",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.43,
+    "bare": 0.72,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#c42d36",
+    "top2": "#b72c34"
+   }
+  },
+  {
+   "name": "Mark Davis",
+   "gender": "m",
+   "sample": {
+    "skin": "#edbcb0",
+    "hair": "#363035",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.11,
+    "bare": 0.74,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#c62630"
+   }
+  },
+  {
+   "name": "Mina Shirakawa",
+   "gender": "f",
+   "sample": {
+    "skin": "#e6b4a6",
+    "hair": "#4c4048",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.17,
+    "bare": 0.9,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#c7262f",
+    "top2": "#522f4a"
+   }
+  },
+  {
+   "name": "Robyn Renegade",
+   "gender": "f",
+   "sample": {
+    "skin": "#eebea3",
+    "hair": "#ab2831",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.27,
+    "bare": 0.78,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#c42c35",
+    "top2": "#b32b32"
+   }
+  },
+  {
+   "name": "Shane Taylor",
+   "gender": "m",
+   "sample": {
+    "skin": "#914b42",
+    "hair": "#373f34",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.4,
+    "bare": 0.92,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#f0e9ef",
+    "top2": "#53494e"
+   }
+  },
+  {
+   "name": "Trish Adora",
+   "gender": "f",
+   "sample": {
+    "skin": "#bb6d4c",
+    "hair": "#b4242e",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.41,
+    "bare": 0.4,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#332f2e",
+    "top2": "#f7f6f8"
+   }
+  },
+  {
+   "name": "Anthony Henry",
+   "gender": "m",
+   "sample": {
+    "skin": "#d99e93",
+    "hair": "#68494e",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.18,
+    "bare": 0.65,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#c6262f",
+    "top2": "#b3232d"
+   }
+  },
+  {
+   "name": "Billie Starkz",
+   "gender": "f",
+   "sample": {
+    "skin": "#b87b6c",
+    "hair": "#653f55",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.11,
+    "bare": 0.85,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#4e2a4d"
+   }
+  },
+  {
+   "name": "Charlette Renegade",
+   "gender": "f",
+   "sample": {
+    "skin": "#efc099",
+    "hair": "#9e262d",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.17,
+    "bare": 0.66,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#c42d35",
+    "top2": "#b62b33"
+   }
+  },
+  {
+   "name": "Diamante",
+   "gender": "f",
+   "sample": {
+    "skin": "#efb18a",
+    "hair": "#ac2a32",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.13,
+    "bare": 0.96,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#2b6baf",
+    "top2": "#2c87d1"
+   }
+  },
+  {
+   "name": "Jay Briscoe",
+   "gender": "m",
+   "sourceNote": "Shown on the ROH roster grid but not listed in Wikipedia's current ROH personnel; Chase may want to confirm before including",
+   "sample": {
+    "skin": "#a55e4c",
+    "hair": "#a02f33",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.37,
+    "bare": 0.9,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#c82b34"
+   }
+  },
+  {
+   "name": "Mansoor",
+   "gender": "m",
+   "sample": {
+    "skin": "#df976b",
+    "hair": "#a72830",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.45,
+    "bare": 0.81,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#c42c34",
+    "top2": "#b42931"
+   }
+  },
+  {
+   "name": "Marshall Von Erich",
+   "gender": "m",
+   "sample": {
+    "skin": "#bd7d5a",
+    "hair": "#f8f2f2",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.23,
+    "bare": 0.72,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#c42d36",
+    "top2": "#b92b34"
+   }
+  },
+  {
+   "name": "Nick Wayne",
+   "gender": "m",
+   "sample": {
+    "skin": "#bb6f68",
+    "hair": "#453c44",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.1,
+    "bare": 0.69,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#f5eef0",
+    "top2": "#c62b34"
+   }
+  },
+  {
+   "name": "Ross Von Erich",
+   "gender": "m",
+   "sample": {
+    "skin": "#cd7c56",
+    "hair": "#a22b31",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.19,
+    "bare": 0.81,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#c42d35",
+    "top2": "#b82b33"
+   }
+  },
+  {
+   "name": "Shawn Dean",
+   "gender": "m",
+   "sample": {
+    "skin": "#b87262",
+    "hair": "#362f36",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.41,
+    "bare": 0.6,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#c7262f",
+    "top2": "#2e2a34"
+   }
+  },
+  {
+   "name": "AR Fox",
+   "gender": "m",
+   "sample": {
+    "skin": "#a05b4d",
+    "hair": "#4e484e",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.3,
+    "bare": 0.65,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#c7262f",
+    "top2": "#b2242d"
+   }
+  },
+  {
+   "name": "Christyan XO",
+   "gender": "f",
+   "sample": {
+    "skin": "#e1a27d",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.06,
+    "bare": 0.49,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#3684d2",
+    "top2": "#2a7bcb"
+   }
+  },
+  {
+   "name": "Griff Garrison",
+   "gender": "m",
+   "sample": {
+    "skin": "#d2927f",
+    "hair": "#3b3838",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.17,
+    "bare": 0.93,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#c42e36",
+    "top2": "#c74f54"
+   }
+  },
+  {
+   "name": "Komander",
+   "gender": "m",
+   "sample": {
+    "skin": "#7b5a45",
+    "hair": "#be2832",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.27,
+    "bare": 0.79,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#c72a33"
+   }
+  },
+  {
+   "name": "Marina Shafir",
+   "gender": "f",
+   "sample": {
+    "skin": "#d2977b",
+    "hair": "#281e19",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.08,
+    "bare": 0.58,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#c7262f",
+    "top2": "#b5242d"
+   }
+  },
+  {
+   "name": "Mason Madden",
+   "gender": "m",
+   "sample": {
+    "skin": "#b6664a",
+    "hair": "#c12d35",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.83,
+    "bare": 0.9,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#c62c35"
+   }
+  },
+  {
+   "name": "Rachael Ellering",
+   "gender": "f",
+   "sample": {
+    "skin": "#efb393",
+    "hair": "#b22d35",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.38,
+    "bare": 0.5,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#f4f2f5",
+    "top2": "#b32a32"
+   }
+  },
+  {
+   "name": "Sammy Guevara",
+   "gender": "m",
+   "sample": {
+    "skin": "#d18d65",
+    "hair": "#b92630",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.35,
+    "bare": 0.78,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#b12630",
+    "top2": "#c62933"
+   }
+  },
+  {
+   "name": "The Beast Mortos",
+   "gender": "m",
+   "sample": {
+    "skin": "#a0807e",
+    "hair": "#833134",
+    "bald": false,
+    "longHair": 0.0,
+    "beard": 0.52,
+    "bare": 0.68,
+    "openTop": false,
+    "src": "photo-opaque",
+    "top": "#b4232d",
+    "top2": "#c5262f"
+   }
+  }
+ ],
+ "teams": [],
+ "championships": [
+  {
+   "title": "ROH World Championship",
+   "current_holder": "Mark Davis",
+   "note": null
+  },
+  {
+   "title": "ROH World Television Championship",
+   "current_holder": "Adam Priest",
+   "note": null
+  },
+  {
+   "title": "ROH Pure Championship",
+   "current_holder": "Lee Moriarty",
+   "note": null
+  },
+  {
+   "title": "ROH World Tag Team Championship",
+   "current_holder": "El Sky Team (Místico & Máscara Dorada)",
+   "note": null
+  },
+  {
+   "title": "ROH World Six-Man Tag Team Championship",
+   "current_holder": "The Lethal Twist (Jay Lethal, Blake Christian & Lee Johnson)",
+   "note": null
+  },
+  {
+   "title": "ROH Women's World Championship",
+   "current_holder": "Athena",
+   "note": null
+  },
+  {
+   "title": "ROH Women's World Television Championship",
+   "current_holder": "Mina Shirakawa",
+   "note": null
+  },
+  {
+   "title": "ROH Women's Pure Championship",
+   "current_holder": "Deonna Purrazzo",
+   "note": null
+  }
+ ]
+}
