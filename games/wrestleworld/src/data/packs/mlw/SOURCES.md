@@ -19,3 +19,43 @@ Champions as aired on TV (2026-12-28): MLW World Heavyweight Championship: Josh 
 Taped but not aired (not applied): MLW National Openweight — Matt Riddle (taped Nov 8, 2026, Cicero); MLW Southern Crown — LaBron Kozone (taped Oct 3, 2026, Atlanta).
 
 **Owner files (2026-12-29):** MLW logo (`logo.png`, background cut out) and MLW Fusion show logo (`shows/mlw-fusion.png`) — the promotion's own marks, used on the owner's decision — one photo per belt cut out into `belts/*.webp`, and the Opera Cup cut out into `trophies/mlw-opera-cup.webp`; the photos themselves are not in this repo. The women's title is shown as the **MLW Women's World Championship** (renamed from World Women's Featherweight on Fusion, Jun 6, 2026: https://www.fightful.com/wrestling/shotzi-blackheart-wins-mlw-womens-world-title-on-mlw-fusion, accessed 2026-12-29; Wikipedia still uses the old name). The preset ring is an original approximation carrying those logos (no ring photo). Teams/factions and heel/face turns are from Fusion reports above; finishers are from those reports and common knowledge (game movesets only).
+
+## Look references (hand-matched sprites)
+
+Each wrestler's sprite (skin tone, hair, facial hair, build, ring gear, mask, tattoos, entrance attire) was set by eye from this photo (accessed 2026-12-29); the photos are not part of this repo.
+
+- Josh Bishop: https://i0.wp.com/mlw.com/wp-content/uploads/2026/11/josh-bishop.png?fit=1200%2C748&ssl=1
+- Killer Kross: https://i0.wp.com/mlw.com/wp-content/uploads/2026/11/Kross.png?fit=1200%2C690&ssl=1
+- Matt Riddle: https://i0.wp.com/mlw.com/wp-content/uploads/2026/01/2025.10.png?fit=1200%2C800&ssl=1
+- Karl Anderson: https://mlw.com/wp-content/uploads/2025/10/Karl-Anderson.png
+- Doc Gallows: https://mlw.com/wp-content/uploads/2025/10/Doc-Gallows.png
+- Austin Aries: https://i0.wp.com/mlw.com/wp-content/uploads/2025/05/unnamed-file.png?fit=1200%2C731&ssl=1
+- Masha: https://i0.wp.com/mlw.com/wp-content/uploads/2026/09/MASHA-1.png?fit=1200%2C701&ssl=1
+- Donovan Dijak: https://i0.wp.com/mlw.com/wp-content/uploads/2025/06/dijak.png?fit=1200%2C675&ssl=1
+- Scarlett Bordeaux: https://i0.wp.com/mlw.com/wp-content/uploads/2025/10/Scarlett.png?fit=1200%2C714&ssl=1
+- Trevor Lee: https://i0.wp.com/mlw.com/wp-content/uploads/2026/02/trevorel.png?fit=1200%2C675&ssl=1
+- Big Damo: https://i0.wp.com/mlw.com/wp-content/uploads/2026/07/Damo-contra-flag-09.png?fit=1200%2C719&ssl=1
+- Zamaya: https://i0.wp.com/mlw.com/wp-content/uploads/2026/05/ZAMAYA.png?fit=1200%2C800&ssl=1
+- Místico: https://i0.wp.com/mlw.com/wp-content/uploads/2024/02/Screenshot-2024-02-04-at-5.14.09%E2%80%AFPM.png?fit=1200%2C772&ssl=1
+- Tessa Blanchard: https://i0.wp.com/mlw.com/wp-content/uploads/2026/08/Tessa-Blanchard.png?fit=1200%2C741&ssl=1
+- Templario: https://i0.wp.com/mlw.com/wp-content/uploads/2025/05/templario.png?fit=1200%2C708&ssl=1
+- Shotzi: https://i0.wp.com/mlw.com/wp-content/uploads/2025/06/shotz.png?fit=1200%2C675&ssl=1
+- Brick Savage: https://i0.wp.com/mlw.com/wp-content/uploads/2026/08/Brick-Savage.png?fit=1200%2C736&ssl=1
+- Joe Coffey: https://i0.wp.com/mlw.com/wp-content/uploads/2026/03/Joe-Coffey-1.png?fit=1200%2C657&ssl=1
+- JUMBO: https://i0.wp.com/mlw.com/wp-content/uploads/2026/08/JUMBO.png?fit=1200%2C710&ssl=1
+- LaBron Kozone: https://i0.wp.com/mlw.com/wp-content/uploads/2026/03/LaBron-Kozone.png?fit=1200%2C681&ssl=1
+- Último Guerrero: https://i0.wp.com/mlw.com/wp-content/uploads/2025/05/ul.png?fit=845%2C580&ssl=1
+- Mark Coffey: https://i0.wp.com/mlw.com/wp-content/uploads/2026/03/Mark-Coffey-1.png?fit=1200%2C657&ssl=1
+- Wolfgang: https://i0.wp.com/mlw.com/wp-content/uploads/2026/03/Wolfgang-1.png?fit=1200%2C800&ssl=1
+- Andrew Everett: https://i0.wp.com/mlw.com/wp-content/uploads/2026/07/Andrew-Everett-1.png?fit=1200%2C708&ssl=1
+- Titán: https://i0.wp.com/mlw.com/wp-content/uploads/2025/06/titan.png?fit=1200%2C675&ssl=1
+- Don Gato: https://i0.wp.com/mlw.com/wp-content/uploads/2026/01/Tequila_Don_Gato_Danny_McBride_with_Don_Gato.jpg?fit=1200%2C800&ssl=1
+- Diego Hill: https://i0.wp.com/mlw.com/wp-content/uploads/2025/12/2025.06.26-MLW_Summer-of-the-Beasts_84mm_00091_Diego-Hill-V-Kushida.png?fit=1500%2C1000&ssl=1
+- Okumura: https://i0.wp.com/mlw.com/wp-content/uploads/2024/03/Kojima-Okumera-vs-Davey-Boy-Smith-Jr-Richard-Holiday-066.png?fit=926%2C670&ssl=1
+- Ikuro Kwon: https://i0.wp.com/mlw.com/wp-content/uploads/2019/08/Ikuro-Kwan_1.jpg?fit=1200%2C800&ssl=1
+- Jesús Rodríguez: https://i0.wp.com/mlw.com/wp-content/uploads/2024/03/Jesus.png?fit=1001%2C610&ssl=1
+- Black Tiger: https://i0.wp.com/mlw.com/wp-content/uploads/2026/08/Black-Tiger.png?fit=1200%2C782&ssl=1
+- CJ Gallows: https://i0.wp.com/mlw.com/wp-content/uploads/2026/09/CJ-Gallows-02.png?fit=1156%2C808&ssl=1
+- Beastman: https://i0.wp.com/mlw.com/wp-content/uploads/2026/06/Beastman.png?fit=1200%2C675&ssl=1
+
+Billed heights for wrestlers whose roster page lists none: their Cagematch profiles (cagematch.net, accessed 2026-12-29).

@@ -1,0 +1,1943 @@
+{
+ "_photosAccessed": "2026-12-29",
+ "_photos": {
+  "Josh Bishop": "https://i0.wp.com/mlw.com/wp-content/uploads/2026/11/josh-bishop.png?fit=1200%2C748&ssl=1",
+  "Killer Kross": "https://i0.wp.com/mlw.com/wp-content/uploads/2026/11/Kross.png?fit=1200%2C690&ssl=1",
+  "Matt Riddle": "https://i0.wp.com/mlw.com/wp-content/uploads/2026/01/2025.10.png?fit=1200%2C800&ssl=1",
+  "Karl Anderson": "https://mlw.com/wp-content/uploads/2025/10/Karl-Anderson.png",
+  "Doc Gallows": "https://mlw.com/wp-content/uploads/2025/10/Doc-Gallows.png",
+  "Austin Aries": "https://i0.wp.com/mlw.com/wp-content/uploads/2025/05/unnamed-file.png?fit=1200%2C731&ssl=1",
+  "Masha": "https://i0.wp.com/mlw.com/wp-content/uploads/2026/09/MASHA-1.png?fit=1200%2C701&ssl=1",
+  "Donovan Dijak": "https://i0.wp.com/mlw.com/wp-content/uploads/2025/06/dijak.png?fit=1200%2C675&ssl=1",
+  "Scarlett Bordeaux": "https://i0.wp.com/mlw.com/wp-content/uploads/2025/10/Scarlett.png?fit=1200%2C714&ssl=1",
+  "Trevor Lee": "https://i0.wp.com/mlw.com/wp-content/uploads/2026/02/trevorel.png?fit=1200%2C675&ssl=1",
+  "Big Damo": "https://i0.wp.com/mlw.com/wp-content/uploads/2026/07/Damo-contra-flag-09.png?fit=1200%2C719&ssl=1",
+  "Zamaya": "https://i0.wp.com/mlw.com/wp-content/uploads/2026/05/ZAMAYA.png?fit=1200%2C800&ssl=1",
+  "Místico": "https://i0.wp.com/mlw.com/wp-content/uploads/2024/02/Screenshot-2024-02-04-at-5.14.09%E2%80%AFPM.png?fit=1200%2C772&ssl=1",
+  "Tessa Blanchard": "https://i0.wp.com/mlw.com/wp-content/uploads/2026/08/Tessa-Blanchard.png?fit=1200%2C741&ssl=1",
+  "Templario": "https://i0.wp.com/mlw.com/wp-content/uploads/2025/05/templario.png?fit=1200%2C708&ssl=1",
+  "Shotzi": "https://i0.wp.com/mlw.com/wp-content/uploads/2025/06/shotz.png?fit=1200%2C675&ssl=1",
+  "Brick Savage": "https://i0.wp.com/mlw.com/wp-content/uploads/2026/08/Brick-Savage.png?fit=1200%2C736&ssl=1",
+  "Joe Coffey": "https://i0.wp.com/mlw.com/wp-content/uploads/2026/03/Joe-Coffey-1.png?fit=1200%2C657&ssl=1",
+  "JUMBO": "https://i0.wp.com/mlw.com/wp-content/uploads/2026/08/JUMBO.png?fit=1200%2C710&ssl=1",
+  "LaBron Kozone": "https://i0.wp.com/mlw.com/wp-content/uploads/2026/03/LaBron-Kozone.png?fit=1200%2C681&ssl=1",
+  "Último Guerrero": "https://i0.wp.com/mlw.com/wp-content/uploads/2025/05/ul.png?fit=845%2C580&ssl=1",
+  "Mark Coffey": "https://i0.wp.com/mlw.com/wp-content/uploads/2026/03/Mark-Coffey-1.png?fit=1200%2C657&ssl=1",
+  "Wolfgang": "https://i0.wp.com/mlw.com/wp-content/uploads/2026/03/Wolfgang-1.png?fit=1200%2C800&ssl=1",
+  "Andrew Everett": "https://i0.wp.com/mlw.com/wp-content/uploads/2026/07/Andrew-Everett-1.png?fit=1200%2C708&ssl=1",
+  "Titán": "https://i0.wp.com/mlw.com/wp-content/uploads/2025/06/titan.png?fit=1200%2C675&ssl=1",
+  "Don Gato": "https://i0.wp.com/mlw.com/wp-content/uploads/2026/01/Tequila_Don_Gato_Danny_McBride_with_Don_Gato.jpg?fit=1200%2C800&ssl=1",
+  "Diego Hill": "https://i0.wp.com/mlw.com/wp-content/uploads/2025/12/2025.06.26-MLW_Summer-of-the-Beasts_84mm_00091_Diego-Hill-V-Kushida.png?fit=1500%2C1000&ssl=1",
+  "Okumura": "https://i0.wp.com/mlw.com/wp-content/uploads/2024/03/Kojima-Okumera-vs-Davey-Boy-Smith-Jr-Richard-Holiday-066.png?fit=926%2C670&ssl=1",
+  "Ikuro Kwon": "https://i0.wp.com/mlw.com/wp-content/uploads/2019/08/Ikuro-Kwan_1.jpg?fit=1200%2C800&ssl=1",
+  "Jesús Rodríguez": "https://i0.wp.com/mlw.com/wp-content/uploads/2024/03/Jesus.png?fit=1001%2C610&ssl=1",
+  "Black Tiger": "https://i0.wp.com/mlw.com/wp-content/uploads/2026/08/Black-Tiger.png?fit=1200%2C782&ssl=1",
+  "CJ Gallows": "https://i0.wp.com/mlw.com/wp-content/uploads/2026/09/CJ-Gallows-02.png?fit=1156%2C808&ssl=1",
+  "Beastman": "https://i0.wp.com/mlw.com/wp-content/uploads/2026/06/Beastman.png?fit=1200%2C675&ssl=1"
+ },
+ "_heightsNote": "Billed heights for wrestlers whose roster page lists none: their Cagematch profiles (cagematch.net, accessed 2026-12-29).",
+ "Josh Bishop": {
+  "skin": "#e8b08a",
+  "build": "muscle",
+  "hair": {
+   "style": "spiky",
+   "c1": "#e8dcc0",
+   "c2": "#d0c098"
+  },
+  "facial": {
+   "style": "stubble",
+   "c1": "#c8b088"
+  },
+  "face": {
+   "style": "none"
+  },
+  "top": {
+   "style": "bare",
+   "c1": "#111111",
+   "c2": "#111111",
+   "c3": "#111111"
+  },
+  "bottom": {
+   "style": "trunks",
+   "c1": "#141414",
+   "c2": "#2a2a2a",
+   "c3": "#2a2a2a",
+   "pattern": "solid"
+  },
+  "arms": {
+   "style": "elbowpad",
+   "c1": "#141414"
+  },
+  "gloves": {
+   "style": "tape",
+   "c1": "#f0f0f0"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414",
+   "c2": ""
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414",
+   "c2": ""
+  },
+  "tattoo": {
+   "style": "none",
+   "c1": "#2a3040"
+  },
+  "robe": {
+   "style": "none",
+   "c1": "#111111",
+   "c2": "#111111"
+  },
+  "height": 190
+ },
+ "Killer Kross": {
+  "skin": "#e8b894",
+  "build": "muscle",
+  "hair": {
+   "style": "shoulder",
+   "c1": "#3a2418",
+   "c2": "#4a3020"
+  },
+  "facial": {
+   "style": "fullbeard",
+   "c1": "#3a2418"
+  },
+  "face": {
+   "style": "none"
+  },
+  "top": {
+   "style": "tank",
+   "c1": "#141414",
+   "c2": "#e0e0e0",
+   "c3": "#e0e0e0"
+  },
+  "bottom": {
+   "style": "pants",
+   "c1": "#141414",
+   "c2": "#141414",
+   "c3": "#141414",
+   "pattern": "solid"
+  },
+  "arms": {
+   "style": "gauntlet",
+   "c1": "#141414"
+  },
+  "gloves": {
+   "style": "tape",
+   "c1": "#f0f0f0"
+  },
+  "knees": {
+   "style": "none",
+   "c1": "#111111",
+   "c2": ""
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414",
+   "c2": ""
+  },
+  "tattoo": {
+   "style": "sleeve",
+   "c1": "#2a2a34"
+  },
+  "robe": {
+   "style": "none",
+   "c1": "#111111",
+   "c2": "#111111"
+  },
+  "height": 194
+ },
+ "Matt Riddle": {
+  "skin": "#f0c4a0",
+  "build": "athletic",
+  "hair": {
+   "style": "shoulder",
+   "c1": "#8a5a30",
+   "c2": "#a8703c"
+  },
+  "facial": {
+   "style": "stubble",
+   "c1": "#8a5a30"
+  },
+  "face": {
+   "style": "none"
+  },
+  "top": {
+   "style": "bare",
+   "c1": "#111111",
+   "c2": "#111111",
+   "c3": "#111111"
+  },
+  "bottom": {
+   "style": "trunks",
+   "c1": "#141414",
+   "c2": "#d0d0d0",
+   "c3": "#d0d0d0",
+   "pattern": "solid"
+  },
+  "arms": {
+   "style": "bare",
+   "c1": "#111111"
+  },
+  "gloves": {
+   "style": "none",
+   "c1": "#f0f0f0"
+  },
+  "knees": {
+   "style": "none",
+   "c1": "#111111",
+   "c2": ""
+  },
+  "boots": {
+   "style": "bare",
+   "c1": "#111111",
+   "c2": ""
+  },
+  "tattoo": {
+   "style": "forearm",
+   "c1": "#3a3a44"
+  },
+  "robe": {
+   "style": "none",
+   "c1": "#111111",
+   "c2": "#111111"
+  },
+  "height": 185
+ },
+ "Karl Anderson": {
+  "skin": "#d8a07a",
+  "build": "athletic",
+  "hair": {
+   "style": "buzz",
+   "c1": "#2a1a12",
+   "c2": "#2a1a12"
+  },
+  "facial": {
+   "style": "fullbeard",
+   "c1": "#2a1a12"
+  },
+  "face": {
+   "style": "none"
+  },
+  "top": {
+   "style": "bare",
+   "c1": "#111111",
+   "c2": "#111111",
+   "c3": "#111111"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#141414",
+   "c2": "#f0f0f0",
+   "c3": "#f0f0f0",
+   "pattern": "side"
+  },
+  "arms": {
+   "style": "bare",
+   "c1": "#111111"
+  },
+  "gloves": {
+   "style": "tape",
+   "c1": "#f0f0f0"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414",
+   "c2": ""
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414",
+   "c2": ""
+  },
+  "tattoo": {
+   "style": "none",
+   "c1": "#2a3040"
+  },
+  "robe": {
+   "style": "none",
+   "c1": "#111111",
+   "c2": "#111111"
+  },
+  "height": 183
+ },
+ "Doc Gallows": {
+  "skin": "#eab894",
+  "build": "heavy",
+  "hair": {
+   "style": "bald",
+   "c1": "#1a1410",
+   "c2": "#1a1410"
+  },
+  "facial": {
+   "style": "longbeard",
+   "c1": "#141010"
+  },
+  "face": {
+   "style": "sunglasses",
+   "c1": "#101014",
+   "c2": "#101014",
+   "c3": "#101010"
+  },
+  "top": {
+   "style": "tank",
+   "c1": "#141414",
+   "c2": "#e0e0e0",
+   "c3": "#e0e0e0"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#141414",
+   "c2": "#2a2a2a",
+   "c3": "#2a2a2a",
+   "pattern": "solid"
+  },
+  "arms": {
+   "style": "bare",
+   "c1": "#111111"
+  },
+  "gloves": {
+   "style": "none",
+   "c1": "#f0f0f0"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414",
+   "c2": ""
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414",
+   "c2": ""
+  },
+  "tattoo": {
+   "style": "sleeve",
+   "c1": "#2a2a34"
+  },
+  "robe": {
+   "style": "jacket",
+   "c1": "#2a2a30",
+   "c2": "#f0f0f0"
+  },
+  "height": 203
+ },
+ "Austin Aries": {
+  "skin": "#eab894",
+  "build": "normal",
+  "hair": {
+   "style": "slick",
+   "c1": "#2a1a12",
+   "c2": "#2a1a12"
+  },
+  "facial": {
+   "style": "fullbeard",
+   "c1": "#3a2418"
+  },
+  "face": {
+   "style": "none"
+  },
+  "top": {
+   "style": "bare",
+   "c1": "#111111",
+   "c2": "#111111",
+   "c3": "#111111"
+  },
+  "bottom": {
+   "style": "trunks",
+   "c1": "#141414",
+   "c2": "#d4af37",
+   "c3": "#d4af37",
+   "pattern": "solid"
+  },
+  "arms": {
+   "style": "bare",
+   "c1": "#111111"
+  },
+  "gloves": {
+   "style": "none",
+   "c1": "#f0f0f0"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414",
+   "c2": ""
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414",
+   "c2": "#d4af37"
+  },
+  "tattoo": {
+   "style": "none",
+   "c1": "#2a3040"
+  },
+  "robe": {
+   "style": "coat",
+   "c1": "#141414",
+   "c2": "#2a2a2a"
+  },
+  "height": 175
+ },
+ "Masha": {
+  "skin": "#f0c8aa",
+  "build": "athletic",
+  "hair": {
+   "style": "long",
+   "c1": "#1a1010",
+   "c2": "#a02a1a"
+  },
+  "facial": {
+   "style": "none",
+   "c1": "#1a1010"
+  },
+  "face": {
+   "style": "eyepaint",
+   "c1": "#2a2a30",
+   "c2": "#2a2a30",
+   "c3": "#101010"
+  },
+  "top": {
+   "style": "top",
+   "c1": "#141414",
+   "c2": "#e04a1e",
+   "c3": "#e04a1e"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#141414",
+   "c2": "#e04a1e",
+   "c3": "#f0c020",
+   "pattern": "flame"
+  },
+  "arms": {
+   "style": "gauntlet",
+   "c1": "#d03a1e"
+  },
+  "gloves": {
+   "style": "none",
+   "c1": "#f0f0f0"
+  },
+  "knees": {
+   "style": "none",
+   "c1": "#111111",
+   "c2": ""
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414",
+   "c2": ""
+  },
+  "tattoo": {
+   "style": "none",
+   "c1": "#2a3040"
+  },
+  "robe": {
+   "style": "none",
+   "c1": "#111111",
+   "c2": "#111111"
+  },
+  "height": 160
+ },
+ "Donovan Dijak": {
+  "skin": "#eab894",
+  "build": "athletic",
+  "hair": {
+   "style": "short",
+   "c1": "#2a1a12",
+   "c2": "#2a1a12"
+  },
+  "facial": {
+   "style": "stubble",
+   "c1": "#2a1a12"
+  },
+  "face": {
+   "style": "none"
+  },
+  "top": {
+   "style": "bare",
+   "c1": "#111111",
+   "c2": "#111111",
+   "c3": "#111111"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#141414",
+   "c2": "#a0a0a8",
+   "c3": "#a0a0a8",
+   "pattern": "side"
+  },
+  "arms": {
+   "style": "bare",
+   "c1": "#111111"
+  },
+  "gloves": {
+   "style": "none",
+   "c1": "#f0f0f0"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414",
+   "c2": ""
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414",
+   "c2": ""
+  },
+  "tattoo": {
+   "style": "none",
+   "c1": "#2a3040"
+  },
+  "robe": {
+   "style": "jacket",
+   "c1": "#141414",
+   "c2": "#2a2a2a"
+  },
+  "height": 201
+ },
+ "Scarlett Bordeaux": {
+  "skin": "#f0c8aa",
+  "build": "slim",
+  "hair": {
+   "style": "long",
+   "c1": "#f0e0b8",
+   "c2": "#e0cc98"
+  },
+  "facial": {
+   "style": "none",
+   "c1": "#f0e0b8"
+  },
+  "face": {
+   "style": "none"
+  },
+  "top": {
+   "style": "top",
+   "c1": "#c8c8d0",
+   "c2": "#e8e8f0",
+   "c3": "#e8e8f0"
+  },
+  "bottom": {
+   "style": "shorts",
+   "c1": "#c8c8d0",
+   "c2": "#e8e8f0",
+   "c3": "#e8e8f0",
+   "pattern": "solid"
+  },
+  "arms": {
+   "style": "bare",
+   "c1": "#111111"
+  },
+  "gloves": {
+   "style": "none",
+   "c1": "#f0f0f0"
+  },
+  "knees": {
+   "style": "none",
+   "c1": "#111111",
+   "c2": ""
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#c8c8d0",
+   "c2": ""
+  },
+  "tattoo": {
+   "style": "none",
+   "c1": "#2a3040"
+  },
+  "robe": {
+   "style": "none",
+   "c1": "#111111",
+   "c2": "#111111"
+  },
+  "height": 170
+ },
+ "Trevor Lee": {
+  "skin": "#f0c4a0",
+  "build": "normal",
+  "hair": {
+   "style": "short",
+   "c1": "#2a1a12",
+   "c2": "#2a1a12"
+  },
+  "facial": {
+   "style": "stubble",
+   "c1": "#2a1a12"
+  },
+  "face": {
+   "style": "none"
+  },
+  "top": {
+   "style": "bare",
+   "c1": "#111111",
+   "c2": "#111111",
+   "c3": "#111111"
+  },
+  "bottom": {
+   "style": "trunks",
+   "c1": "#1a1a1a",
+   "c2": "#d4af37",
+   "c3": "#d4af37",
+   "pattern": "solid"
+  },
+  "arms": {
+   "style": "bare",
+   "c1": "#111111"
+  },
+  "gloves": {
+   "style": "none",
+   "c1": "#f0f0f0"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414",
+   "c2": ""
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414",
+   "c2": "#d4af37"
+  },
+  "tattoo": {
+   "style": "none",
+   "c1": "#2a3040"
+  },
+  "robe": {
+   "style": "none",
+   "c1": "#111111",
+   "c2": "#111111"
+  },
+  "height": 183
+ },
+ "Big Damo": {
+  "skin": "#f0c4a0",
+  "build": "heavy",
+  "hair": {
+   "style": "bald",
+   "c1": "#1a1410",
+   "c2": "#1a1410"
+  },
+  "facial": {
+   "style": "fullbeard",
+   "c1": "#b8602a"
+  },
+  "face": {
+   "style": "none"
+  },
+  "top": {
+   "style": "singlet",
+   "c1": "#141414",
+   "c2": "#d4af37",
+   "c3": "#d4af37"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#141414",
+   "c2": "#d4af37",
+   "c3": "#d4af37",
+   "pattern": "side"
+  },
+  "arms": {
+   "style": "bare",
+   "c1": "#111111"
+  },
+  "gloves": {
+   "style": "fingerless",
+   "c1": "#141414"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414",
+   "c2": ""
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414",
+   "c2": ""
+  },
+  "tattoo": {
+   "style": "none",
+   "c1": "#2a3040"
+  },
+  "robe": {
+   "style": "hoodie",
+   "c1": "#2a2a30",
+   "c2": "#d4af37"
+  },
+  "height": 190
+ },
+ "Zamaya": {
+  "skin": "#c89068",
+  "build": "slim",
+  "hair": {
+   "style": "wild",
+   "c1": "#c81e2a",
+   "c2": "#141414"
+  },
+  "facial": {
+   "style": "none",
+   "c1": "#c81e2a"
+  },
+  "face": {
+   "style": "skull",
+   "c1": "#e8e8e8",
+   "c2": "#141414",
+   "c3": "#c81e2a"
+  },
+  "top": {
+   "style": "top",
+   "c1": "#c81e2a",
+   "c2": "#141414",
+   "c3": "#141414"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#141414",
+   "c2": "#e83a8a",
+   "c3": "#c81e2a",
+   "pattern": "side"
+  },
+  "arms": {
+   "style": "bare",
+   "c1": "#111111"
+  },
+  "gloves": {
+   "style": "none",
+   "c1": "#f0f0f0"
+  },
+  "knees": {
+   "style": "none",
+   "c1": "#111111",
+   "c2": ""
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414",
+   "c2": ""
+  },
+  "tattoo": {
+   "style": "none",
+   "c1": "#2a3040"
+  },
+  "robe": {
+   "style": "none",
+   "c1": "#111111",
+   "c2": "#111111"
+  }
+ },
+ "Místico": {
+  "skin": "#a8704c",
+  "build": "athletic",
+  "hair": {
+   "style": "bald",
+   "c1": "#1a1410",
+   "c2": "#1a1410"
+  },
+  "facial": {
+   "style": "none",
+   "c1": "#1a1410"
+  },
+  "face": {
+   "style": "mask",
+   "c1": "#e8e8f0",
+   "c2": "#d4af37",
+   "c3": "#2a5ad0"
+  },
+  "top": {
+   "style": "bare",
+   "c1": "#111111",
+   "c2": "#111111",
+   "c3": "#111111"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#f0f0f0",
+   "c2": "#d4af37",
+   "c3": "#d4af37",
+   "pattern": "side"
+  },
+  "arms": {
+   "style": "sleeve",
+   "c1": "#e8e8f0"
+  },
+  "gloves": {
+   "style": "none",
+   "c1": "#f0f0f0"
+  },
+  "knees": {
+   "style": "none",
+   "c1": "#111111",
+   "c2": ""
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#f0f0f0",
+   "c2": "#d4af37"
+  },
+  "tattoo": {
+   "style": "none",
+   "c1": "#2a3040"
+  },
+  "robe": {
+   "style": "vest",
+   "c1": "#d4af37",
+   "c2": "#f0e0a0"
+  }
+ },
+ "Tessa Blanchard": {
+  "skin": "#f0c8aa",
+  "build": "slim",
+  "hair": {
+   "style": "long",
+   "c1": "#141010",
+   "c2": "#2a1a14"
+  },
+  "facial": {
+   "style": "none",
+   "c1": "#141010"
+  },
+  "face": {
+   "style": "none"
+  },
+  "top": {
+   "style": "top",
+   "c1": "#c81e2a",
+   "c2": "#141414",
+   "c3": "#141414"
+  },
+  "bottom": {
+   "style": "shorts",
+   "c1": "#c81e2a",
+   "c2": "#141414",
+   "c3": "#141414",
+   "pattern": "solid"
+  },
+  "arms": {
+   "style": "bare",
+   "c1": "#111111"
+  },
+  "gloves": {
+   "style": "none",
+   "c1": "#f0f0f0"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414",
+   "c2": ""
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414",
+   "c2": ""
+  },
+  "tattoo": {
+   "style": "forearm",
+   "c1": "#3a3a44"
+  },
+  "robe": {
+   "style": "none",
+   "c1": "#111111",
+   "c2": "#111111"
+  },
+  "height": 165
+ },
+ "Templario": {
+  "skin": "#a06a48",
+  "build": "athletic",
+  "hair": {
+   "style": "bald",
+   "c1": "#1a1410",
+   "c2": "#1a1410"
+  },
+  "facial": {
+   "style": "none",
+   "c1": "#1a1410"
+  },
+  "face": {
+   "style": "mask",
+   "c1": "#c81e2a",
+   "c2": "#f0f0f0",
+   "c3": "#141414"
+  },
+  "top": {
+   "style": "bare",
+   "c1": "#111111",
+   "c2": "#111111",
+   "c3": "#111111"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#c81e2a",
+   "c2": "#d4af37",
+   "c3": "#d4af37",
+   "pattern": "side"
+  },
+  "arms": {
+   "style": "bare",
+   "c1": "#111111"
+  },
+  "gloves": {
+   "style": "none",
+   "c1": "#f0f0f0"
+  },
+  "knees": {
+   "style": "none",
+   "c1": "#111111",
+   "c2": ""
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#c81e2a",
+   "c2": "#f0f0f0"
+  },
+  "tattoo": {
+   "style": "sleeve",
+   "c1": "#2a2a34"
+  },
+  "robe": {
+   "style": "jacket",
+   "c1": "#d4af37",
+   "c2": "#c81e2a"
+  },
+  "height": 172
+ },
+ "Shotzi": {
+  "skin": "#e8b894",
+  "build": "slim",
+  "hair": {
+   "style": "long",
+   "c1": "#3ac83a",
+   "c2": "#2aa02a"
+  },
+  "facial": {
+   "style": "none",
+   "c1": "#3ac83a"
+  },
+  "face": {
+   "style": "none"
+  },
+  "top": {
+   "style": "top",
+   "c1": "#c81e2a",
+   "c2": "#141414",
+   "c3": "#141414"
+  },
+  "bottom": {
+   "style": "shorts",
+   "c1": "#141414",
+   "c2": "#c81e2a",
+   "c3": "#c81e2a",
+   "pattern": "solid"
+  },
+  "arms": {
+   "style": "bare",
+   "c1": "#111111"
+  },
+  "gloves": {
+   "style": "none",
+   "c1": "#f0f0f0"
+  },
+  "knees": {
+   "style": "none",
+   "c1": "#111111",
+   "c2": ""
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414",
+   "c2": ""
+  },
+  "tattoo": {
+   "style": "full",
+   "c1": "#3a3a48"
+  },
+  "robe": {
+   "style": "none",
+   "c1": "#111111",
+   "c2": "#111111"
+  },
+  "height": 167
+ },
+ "Brick Savage": {
+  "skin": "#6a4228",
+  "build": "super",
+  "hair": {
+   "style": "short",
+   "c1": "#141010",
+   "c2": "#141010"
+  },
+  "facial": {
+   "style": "fullbeard",
+   "c1": "#141010"
+  },
+  "face": {
+   "style": "none"
+  },
+  "top": {
+   "style": "tee",
+   "c1": "#141414",
+   "c2": "#d4af37",
+   "c3": "#d4af37"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#141414",
+   "c2": "#d4af37",
+   "c3": "#d4af37",
+   "pattern": "side"
+  },
+  "arms": {
+   "style": "bare",
+   "c1": "#111111"
+  },
+  "gloves": {
+   "style": "tape",
+   "c1": "#f0f0f0"
+  },
+  "knees": {
+   "style": "none",
+   "c1": "#111111",
+   "c2": ""
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414",
+   "c2": ""
+  },
+  "tattoo": {
+   "style": "sleeve",
+   "c1": "#2a1a14"
+  },
+  "robe": {
+   "style": "none",
+   "c1": "#111111",
+   "c2": "#111111"
+  },
+  "height": 188
+ },
+ "Joe Coffey": {
+  "skin": "#f0c0a0",
+  "build": "heavy",
+  "hair": {
+   "style": "quiff",
+   "c1": "#4a3020",
+   "c2": "#4a3020"
+  },
+  "facial": {
+   "style": "stubble",
+   "c1": "#4a3020"
+  },
+  "face": {
+   "style": "none"
+  },
+  "top": {
+   "style": "bare",
+   "c1": "#111111",
+   "c2": "#111111",
+   "c3": "#111111"
+  },
+  "bottom": {
+   "style": "trunks",
+   "c1": "#1a1a2a",
+   "c2": "#c81e2a",
+   "c3": "#c81e2a",
+   "pattern": "solid"
+  },
+  "arms": {
+   "style": "bare",
+   "c1": "#111111"
+  },
+  "gloves": {
+   "style": "tape",
+   "c1": "#f0f0f0"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414",
+   "c2": ""
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414",
+   "c2": ""
+  },
+  "tattoo": {
+   "style": "none",
+   "c1": "#2a3040"
+  },
+  "robe": {
+   "style": "none",
+   "c1": "#111111",
+   "c2": "#111111"
+  },
+  "height": 180
+ },
+ "JUMBO": {
+  "skin": "#c08a62",
+  "build": "super",
+  "hair": {
+   "style": "curly",
+   "c1": "#1a1210",
+   "c2": "#1a1210"
+  },
+  "facial": {
+   "style": "beard",
+   "c1": "#1a1210"
+  },
+  "face": {
+   "style": "none"
+  },
+  "top": {
+   "style": "singlet",
+   "c1": "#141414",
+   "c2": "#d4af37",
+   "c3": "#d4af37"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#141414",
+   "c2": "#d4af37",
+   "c3": "#d4af37",
+   "pattern": "side"
+  },
+  "arms": {
+   "style": "bare",
+   "c1": "#111111"
+  },
+  "gloves": {
+   "style": "wrist",
+   "c1": "#141414"
+  },
+  "knees": {
+   "style": "none",
+   "c1": "#111111",
+   "c2": ""
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414",
+   "c2": ""
+  },
+  "tattoo": {
+   "style": "none",
+   "c1": "#2a3040"
+  },
+  "robe": {
+   "style": "none",
+   "c1": "#111111",
+   "c2": "#111111"
+  },
+  "height": 198
+ },
+ "LaBron Kozone": {
+  "skin": "#5c3a24",
+  "build": "athletic",
+  "hair": {
+   "style": "dreads",
+   "c1": "#141010",
+   "c2": "#141010"
+  },
+  "facial": {
+   "style": "beard",
+   "c1": "#141010"
+  },
+  "face": {
+   "style": "none"
+  },
+  "top": {
+   "style": "bare",
+   "c1": "#111111",
+   "c2": "#111111",
+   "c3": "#111111"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#141414",
+   "c2": "#c81e2a",
+   "c3": "#c81e2a",
+   "pattern": "side"
+  },
+  "arms": {
+   "style": "bare",
+   "c1": "#111111"
+  },
+  "gloves": {
+   "style": "none",
+   "c1": "#f0f0f0"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414",
+   "c2": ""
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414",
+   "c2": ""
+  },
+  "tattoo": {
+   "style": "none",
+   "c1": "#2a3040"
+  },
+  "robe": {
+   "style": "none",
+   "c1": "#111111",
+   "c2": "#111111"
+  },
+  "height": 185
+ },
+ "Último Guerrero": {
+  "skin": "#d8a07a",
+  "build": "heavy",
+  "hair": {
+   "style": "slick",
+   "c1": "#141010",
+   "c2": "#141010"
+  },
+  "facial": {
+   "style": "none",
+   "c1": "#141010"
+  },
+  "face": {
+   "style": "none"
+  },
+  "top": {
+   "style": "bare",
+   "c1": "#111111",
+   "c2": "#111111",
+   "c3": "#111111"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#c81e2a",
+   "c2": "#141414",
+   "c3": "#d4af37",
+   "pattern": "side"
+  },
+  "arms": {
+   "style": "armband",
+   "c1": "#c81e2a"
+  },
+  "gloves": {
+   "style": "wrist",
+   "c1": "#c81e2a"
+  },
+  "knees": {
+   "style": "none",
+   "c1": "#111111",
+   "c2": ""
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#c81e2a",
+   "c2": "#141414"
+  },
+  "tattoo": {
+   "style": "none",
+   "c1": "#2a3040"
+  },
+  "robe": {
+   "style": "none",
+   "c1": "#111111",
+   "c2": "#111111"
+  }
+ },
+ "Mark Coffey": {
+  "skin": "#f0c0a0",
+  "build": "athletic",
+  "hair": {
+   "style": "short",
+   "c1": "#4a3020",
+   "c2": "#4a3020"
+  },
+  "facial": {
+   "style": "beard",
+   "c1": "#7a4a28"
+  },
+  "face": {
+   "style": "none"
+  },
+  "top": {
+   "style": "bare",
+   "c1": "#111111",
+   "c2": "#111111",
+   "c3": "#111111"
+  },
+  "bottom": {
+   "style": "trunks",
+   "c1": "#1a1a2a",
+   "c2": "#c81e2a",
+   "c3": "#c81e2a",
+   "pattern": "solid"
+  },
+  "arms": {
+   "style": "bare",
+   "c1": "#111111"
+  },
+  "gloves": {
+   "style": "tape",
+   "c1": "#f0f0f0"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414",
+   "c2": ""
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414",
+   "c2": ""
+  },
+  "tattoo": {
+   "style": "none",
+   "c1": "#2a3040"
+  },
+  "robe": {
+   "style": "none",
+   "c1": "#111111",
+   "c2": "#111111"
+  },
+  "height": 188
+ },
+ "Wolfgang": {
+  "skin": "#f0c0a0",
+  "build": "heavy",
+  "hair": {
+   "style": "ponytail",
+   "c1": "#5a3a22",
+   "c2": "#5a3a22"
+  },
+  "facial": {
+   "style": "fullbeard",
+   "c1": "#8a5a30"
+  },
+  "face": {
+   "style": "none"
+  },
+  "top": {
+   "style": "singlet",
+   "c1": "#141414",
+   "c2": "#2a2a2a",
+   "c3": "#2a2a2a"
+  },
+  "bottom": {
+   "style": "kilt",
+   "c1": "#1e4a2a",
+   "c2": "#c81e2a",
+   "c3": "#c81e2a",
+   "pattern": "solid"
+  },
+  "arms": {
+   "style": "bare",
+   "c1": "#111111"
+  },
+  "gloves": {
+   "style": "none",
+   "c1": "#f0f0f0"
+  },
+  "knees": {
+   "style": "none",
+   "c1": "#111111",
+   "c2": ""
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414",
+   "c2": ""
+  },
+  "tattoo": {
+   "style": "sleeve",
+   "c1": "#3a3a44"
+  },
+  "robe": {
+   "style": "none",
+   "c1": "#111111",
+   "c2": "#111111"
+  },
+  "height": 186
+ },
+ "Andrew Everett": {
+  "skin": "#f0c4a0",
+  "build": "slim",
+  "hair": {
+   "style": "long",
+   "c1": "#4a3020",
+   "c2": "#5a3a26"
+  },
+  "facial": {
+   "style": "stubble",
+   "c1": "#4a3020"
+  },
+  "face": {
+   "style": "none"
+  },
+  "top": {
+   "style": "bare",
+   "c1": "#111111",
+   "c2": "#111111",
+   "c3": "#111111"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#141414",
+   "c2": "#e8dcc0",
+   "c3": "#e8dcc0",
+   "pattern": "side"
+  },
+  "arms": {
+   "style": "bare",
+   "c1": "#111111"
+  },
+  "gloves": {
+   "style": "none",
+   "c1": "#f0f0f0"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414",
+   "c2": ""
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414",
+   "c2": ""
+  },
+  "tattoo": {
+   "style": "none",
+   "c1": "#2a3040"
+  },
+  "robe": {
+   "style": "jacket",
+   "c1": "#6a4a2a",
+   "c2": "#e8dcc0"
+  },
+  "height": 175
+ },
+ "Titán": {
+  "skin": "#d0986e",
+  "build": "athletic",
+  "hair": {
+   "style": "bald",
+   "c1": "#1a1410",
+   "c2": "#1a1410"
+  },
+  "facial": {
+   "style": "none",
+   "c1": "#1a1410"
+  },
+  "face": {
+   "style": "mask",
+   "c1": "#d8c8a0",
+   "c2": "#3a2a20",
+   "c3": "#141414"
+  },
+  "top": {
+   "style": "bare",
+   "c1": "#111111",
+   "c2": "#111111",
+   "c3": "#111111"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#d8c8a0",
+   "c2": "#c81e2a",
+   "c3": "#c81e2a",
+   "pattern": "side"
+  },
+  "arms": {
+   "style": "bare",
+   "c1": "#111111"
+  },
+  "gloves": {
+   "style": "none",
+   "c1": "#f0f0f0"
+  },
+  "knees": {
+   "style": "none",
+   "c1": "#111111",
+   "c2": ""
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#d8c8a0",
+   "c2": ""
+  },
+  "tattoo": {
+   "style": "none",
+   "c1": "#2a3040"
+  },
+  "robe": {
+   "style": "jacket",
+   "c1": "#3a5a8a",
+   "c2": "#c81e2a"
+  }
+ },
+ "Don Gato": {
+  "skin": "#e0aa84",
+  "build": "heavy",
+  "hair": {
+   "style": "bald",
+   "c1": "#1a1410",
+   "c2": "#1a1410"
+  },
+  "facial": {
+   "style": "none",
+   "c1": "#1a1410"
+  },
+  "face": {
+   "style": "mask",
+   "c1": "#5ab0e8",
+   "c2": "#f0f0f0",
+   "c3": "#c81e2a"
+  },
+  "top": {
+   "style": "jacket",
+   "c1": "#5a9ad8",
+   "c2": "#141414",
+   "c3": "#141414"
+  },
+  "bottom": {
+   "style": "pants",
+   "c1": "#141414",
+   "c2": "#141414",
+   "c3": "#141414",
+   "pattern": "solid"
+  },
+  "arms": {
+   "style": "bare",
+   "c1": "#111111"
+  },
+  "gloves": {
+   "style": "none",
+   "c1": "#f0f0f0"
+  },
+  "knees": {
+   "style": "none",
+   "c1": "#111111",
+   "c2": ""
+  },
+  "boots": {
+   "style": "shoes",
+   "c1": "#141414",
+   "c2": ""
+  },
+  "tattoo": {
+   "style": "none",
+   "c1": "#2a3040"
+  },
+  "robe": {
+   "style": "none",
+   "c1": "#111111",
+   "c2": "#111111"
+  }
+ },
+ "Diego Hill": {
+  "skin": "#8a5a3a",
+  "build": "athletic",
+  "hair": {
+   "style": "curly",
+   "c1": "#141010",
+   "c2": "#141010"
+  },
+  "facial": {
+   "style": "beard",
+   "c1": "#141010"
+  },
+  "face": {
+   "style": "none"
+  },
+  "top": {
+   "style": "tee",
+   "c1": "#141414",
+   "c2": "#7ac83a",
+   "c3": "#7ac83a"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#2a5ad8",
+   "c2": "#f0d040",
+   "c3": "#f0f0f0",
+   "pattern": "stripe"
+  },
+  "arms": {
+   "style": "bare",
+   "c1": "#111111"
+  },
+  "gloves": {
+   "style": "tape",
+   "c1": "#f0f0f0"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414",
+   "c2": ""
+  },
+  "boots": {
+   "style": "kick",
+   "c1": "#f0f0f0",
+   "c2": ""
+  },
+  "tattoo": {
+   "style": "none",
+   "c1": "#2a3040"
+  },
+  "robe": {
+   "style": "none",
+   "c1": "#111111",
+   "c2": "#111111"
+  },
+  "height": 183
+ },
+ "Okumura": {
+  "skin": "#e8c09a",
+  "build": "athletic",
+  "hair": {
+   "style": "buzz",
+   "c1": "#1a1410",
+   "c2": "#1a1410"
+  },
+  "facial": {
+   "style": "none",
+   "c1": "#1a1410"
+  },
+  "face": {
+   "style": "halfmask",
+   "c1": "#141414",
+   "c2": "#d4af37",
+   "c3": "#101010"
+  },
+  "top": {
+   "style": "singlet",
+   "c1": "#141414",
+   "c2": "#e8c020",
+   "c3": "#e8c020"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#141414",
+   "c2": "#e8c020",
+   "c3": "#e8c020",
+   "pattern": "stripe"
+  },
+  "arms": {
+   "style": "bare",
+   "c1": "#111111"
+  },
+  "gloves": {
+   "style": "wrist",
+   "c1": "#e8c020"
+  },
+  "knees": {
+   "style": "none",
+   "c1": "#111111",
+   "c2": ""
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414",
+   "c2": "#e8c020"
+  },
+  "tattoo": {
+   "style": "none",
+   "c1": "#2a3040"
+  },
+  "robe": {
+   "style": "none",
+   "c1": "#111111",
+   "c2": "#111111"
+  },
+  "height": 182
+ },
+ "Ikuro Kwon": {
+  "skin": "#d0a07a",
+  "build": "athletic",
+  "hair": {
+   "style": "braids",
+   "c1": "#141010",
+   "c2": "#141010"
+  },
+  "facial": {
+   "style": "goatee",
+   "c1": "#141010"
+  },
+  "face": {
+   "style": "none"
+  },
+  "top": {
+   "style": "tank",
+   "c1": "#141414",
+   "c2": "#2a2a2a",
+   "c3": "#2a2a2a"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#141414",
+   "c2": "#d4af37",
+   "c3": "#d4af37",
+   "pattern": "side"
+  },
+  "arms": {
+   "style": "bare",
+   "c1": "#111111"
+  },
+  "gloves": {
+   "style": "none",
+   "c1": "#f0f0f0"
+  },
+  "knees": {
+   "style": "none",
+   "c1": "#111111",
+   "c2": ""
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414",
+   "c2": ""
+  },
+  "tattoo": {
+   "style": "sleeve",
+   "c1": "#2a2a34"
+  },
+  "robe": {
+   "style": "hoodie",
+   "c1": "#141414",
+   "c2": "#d4af37"
+  },
+  "height": 175
+ },
+ "Jesús Rodríguez": {
+  "skin": "#d0a07a",
+  "build": "heavy",
+  "hair": {
+   "style": "short",
+   "c1": "#141010",
+   "c2": "#141010"
+  },
+  "facial": {
+   "style": "goatee",
+   "c1": "#141010"
+  },
+  "face": {
+   "style": "none"
+  },
+  "top": {
+   "style": "jacket",
+   "c1": "#2a2e38",
+   "c2": "#f0f0f0",
+   "c3": "#f0f0f0"
+  },
+  "bottom": {
+   "style": "pants",
+   "c1": "#2a2e38",
+   "c2": "#2a2e38",
+   "c3": "#2a2e38",
+   "pattern": "solid"
+  },
+  "arms": {
+   "style": "bare",
+   "c1": "#111111"
+  },
+  "gloves": {
+   "style": "none",
+   "c1": "#f0f0f0"
+  },
+  "knees": {
+   "style": "none",
+   "c1": "#111111",
+   "c2": ""
+  },
+  "boots": {
+   "style": "shoes",
+   "c1": "#141414",
+   "c2": ""
+  },
+  "tattoo": {
+   "style": "none",
+   "c1": "#2a3040"
+  },
+  "robe": {
+   "style": "none",
+   "c1": "#111111",
+   "c2": "#111111"
+  }
+ },
+ "Black Tiger": {
+  "skin": "#d0a07a",
+  "build": "athletic",
+  "hair": {
+   "style": "bald",
+   "c1": "#1a1410",
+   "c2": "#1a1410"
+  },
+  "facial": {
+   "style": "none",
+   "c1": "#1a1410"
+  },
+  "face": {
+   "style": "mask",
+   "c1": "#141414",
+   "c2": "#d4af37",
+   "c3": "#c81e2a"
+  },
+  "top": {
+   "style": "bare",
+   "c1": "#111111",
+   "c2": "#111111",
+   "c3": "#111111"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#141414",
+   "c2": "#c0c0c8",
+   "c3": "#c0c0c8",
+   "pattern": "flame"
+  },
+  "arms": {
+   "style": "bare",
+   "c1": "#111111"
+  },
+  "gloves": {
+   "style": "fingerless",
+   "c1": "#141414"
+  },
+  "knees": {
+   "style": "none",
+   "c1": "#111111",
+   "c2": ""
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414",
+   "c2": "#c0c0c8"
+  },
+  "tattoo": {
+   "style": "none",
+   "c1": "#2a3040"
+  },
+  "robe": {
+   "style": "robe",
+   "c1": "#1a1a1e",
+   "c2": "#3a3a40"
+  },
+  "height": 172
+ },
+ "CJ Gallows": {
+  "skin": "#f0c8aa",
+  "build": "athletic",
+  "hair": {
+   "style": "quiff",
+   "c1": "#d8b880",
+   "c2": "#d8b880"
+  },
+  "facial": {
+   "style": "none",
+   "c1": "#d8b880"
+  },
+  "face": {
+   "style": "none"
+  },
+  "top": {
+   "style": "bare",
+   "c1": "#111111",
+   "c2": "#111111",
+   "c3": "#111111"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#141414",
+   "c2": "#c0c0c8",
+   "c3": "#c0c0c8",
+   "pattern": "side"
+  },
+  "arms": {
+   "style": "bare",
+   "c1": "#111111"
+  },
+  "gloves": {
+   "style": "none",
+   "c1": "#f0f0f0"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414",
+   "c2": ""
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414",
+   "c2": ""
+  },
+  "tattoo": {
+   "style": "none",
+   "c1": "#2a3040"
+  },
+  "robe": {
+   "style": "jacket",
+   "c1": "#141414",
+   "c2": "#2a2a2a"
+  }
+ },
+ "Beastman": {
+  "skin": "#5c3a24",
+  "build": "super",
+  "hair": {
+   "style": "dreads",
+   "c1": "#141010",
+   "c2": "#141010"
+  },
+  "facial": {
+   "style": "none",
+   "c1": "#141010"
+  },
+  "face": {
+   "style": "skull",
+   "c1": "#d8ccb0",
+   "c2": "#2a2018",
+   "c3": "#101010"
+  },
+  "top": {
+   "style": "bare",
+   "c1": "#111111",
+   "c2": "#111111",
+   "c3": "#111111"
+  },
+  "bottom": {
+   "style": "trunks",
+   "c1": "#4a3424",
+   "c2": "#6a4a30",
+   "c3": "#6a4a30",
+   "pattern": "solid"
+  },
+  "arms": {
+   "style": "bare",
+   "c1": "#111111"
+  },
+  "gloves": {
+   "style": "none",
+   "c1": "#f0f0f0"
+  },
+  "knees": {
+   "style": "none",
+   "c1": "#111111",
+   "c2": ""
+  },
+  "boots": {
+   "style": "bare",
+   "c1": "#111111",
+   "c2": ""
+  },
+  "tattoo": {
+   "style": "none",
+   "c1": "#2a3040"
+  },
+  "robe": {
+   "style": "coat",
+   "c1": "#4a3424",
+   "c2": "#6a4a30"
+  },
+  "height": 189
+ }
+}
