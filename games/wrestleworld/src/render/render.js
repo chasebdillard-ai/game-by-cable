@@ -12,6 +12,7 @@ import { drawCrisp } from './crisp.js';
 import { shade, cachedImg, seeded, clamp, lerp } from '../engine/util.js';
 import { ropeStyle, normArena } from '../data/data.js';
 import * as T from './arena-tex.js';
+import { beltThumb } from './belt.js';
 export const DW = 416, DH = 234; // design viewport (world drawing is authored at this size)
 export const W = DW, H = DH;     // kept for older imports
 const LW = 960, LH = 620, OX = 480, OY = 300; // static layer size / origin of iso(0,0), design units
@@ -94,6 +95,8 @@ export class Renderer {
     const heat = m.heat || 0, cheer = (this.cheerT || 0) > 0; this.cheerT = Math.max(0, (this.cheerT || 0) - dt);
     const fr = cheer ? (Math.floor(m.time * 8) % 2 ? 2 : 1) : heat > 0.6 ? (Math.floor(m.time * 5) % 2 ? 2 : 0) : (Math.floor(m.time * (2 + heat * 6)) % 2);
     g.drawImage(this.crowd[fr][0], ox, oy);
+    if (this.spot) { this.world(); const p = this.P(this.spot.x, this.spot.y, this.spot.z || 0); const gr = g.createRadialGradient(p.x, p.y, 1, p.x, p.y, 22); gr.addColorStop(0, this.spot.c + '88'); gr.addColorStop(1, this.spot.c + '00'); g.fillStyle = gr; g.beginPath(); g.ellipse(p.x, p.y, 24, 10, 0, 0, 7); g.fill();
+      const bm = g.createLinearGradient(p.x, p.y - 120, p.x, p.y); bm.addColorStop(0, this.spot.c + '00'); bm.addColorStop(1, this.spot.c + '30'); g.fillStyle = bm; g.beginPath(); g.moveTo(p.x - 6, p.y - 120); g.lineTo(p.x + 6, p.y - 120); g.lineTo(p.x + 20, p.y); g.lineTo(p.x - 20, p.y); g.closePath(); g.fill(); g.setTransform(1, 0, 0, 1, 0, 0); }
     const ents = [];
     for (const w of m.all) if (!w.hidden) ents.push({ k: 'w', w, x: w.x, y: w.y });
     if (!m.ref.hidden) ents.push({ k: 'ref', x: m.ref.x, y: m.ref.y });
@@ -115,9 +118,8 @@ export class Renderer {
     g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(this.fg[0], ox, oy);
     this.world(); g.fillStyle = this.vignette; g.fillRect(-ox / Z, -oy / Z, this.c.width / Z, this.c.height / Z);
     if (this.tint) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = this.tint.a; g.fillStyle = this.tint.c; g.fillRect(0, 0, this.c.width, this.c.height); g.globalAlpha = 1; }
-    if (this.spot) { this.world(); const p = this.P(this.spot.x, this.spot.y, this.spot.z || 0); const gr = g.createRadialGradient(p.x, p.y - 20, 2, p.x, p.y - 20, 46); gr.addColorStop(0, this.spot.c + '66'); gr.addColorStop(1, this.spot.c + '00'); g.fillStyle = gr; g.fillRect(p.x - 50, p.y - 70, 100, 100); }
     this.drawSparks(dt);
-    if (this.h) this.drawHud(dt);
+    if (this.h) { if (this.hideHud) this.h.clearRect(0, 0, this.hud.width, this.hud.height); else this.drawHud(dt); }
   }
   handleEvents(dt) { const m = this.m; for (const e of m.events) { if (e.type === 'shake') this.cam.shake = Math.max(this.cam.shake, e.amt); else if (e.type === 'banner') this.banners.push({ text: e.text, c: e.color || '#fff', t: 0 }); else if (e.type === 'spark') this.sparks.push({ x: e.x, y: e.y, z: e.z, t: 0, kind: 'spark' }); else if (e.type === 'dust') for (let i = 0; i < 8; i++) this.sparks.push({ x: e.x + (Math.random() - 0.5), y: e.y + (Math.random() - 0.5), z: e.z + 2, t: 0, kind: 'dust', vz: 10 + Math.random() * 14 }); else if (e.type === 'glass') for (let i = 0; i < 18; i++) this.sparks.push({ x: e.x, y: e.y, z: e.z, t: 0, kind: 'glass', vx: (Math.random() - 0.5) * 3, vy: (Math.random() - 0.5) * 3, vz: 20 + Math.random() * 30 }); else if (e.type === 'debris') for (let i = 0; i < 16; i++) this.sparks.push({ x: e.x, y: e.y, z: e.z, t: 0, kind: 'wood', vx: (Math.random() - 0.5) * 4, vy: (Math.random() - 0.5) * 4, vz: 20 + Math.random() * 40 }); else if (e.type === 'rope') this.ropeFx[e.edge] = { t: 0 }; else if (e.type === 'crowd' && (e.kind === 'pop' || e.kind === 'cheer')) this.cheerT = 1.6; else if (e.type === 'pyro') this.pyro(e.x, e.y, e.z || 0, e.color, e.kind); } }
   pyro(x, y, z, c, kind) { const n = kind === 'smoke' ? 26 : 34; for (let i = 0; i < n; i++) this.sparks.push(kind === 'smoke' ? { x: x + (Math.random() - 0.5) * 3, y: y + (Math.random() - 0.5) * 3, z, t: 0, kind: 'smoke', vz: 8 + Math.random() * 12, c: c || '#cfd4dc' } : { x, y, z: z + 10, t: 0, kind: 'pyro', vx: (Math.random() - 0.5) * 4, vy: (Math.random() - 0.5) * 4, vz: 60 + Math.random() * 70, c: c || '#ffcc33' }); }
@@ -178,11 +180,21 @@ export class Renderer {
       if (mode === 'name' || who) { const label = (who ? who + ' ' : '') + (mode === 'name' ? w.name.toUpperCase() : ''); h.font = `900 ${Math.round(fs * 0.62)}px "Arial Black", Impact, sans-serif`; h.textAlign = 'center'; h.textBaseline = 'bottom';
         const tw = h.measureText(label.trim()).width + fs * 0.5, y = p.y - s * 1.1 - 3; h.fillStyle = 'rgba(0,0,0,0.72)'; h.fillRect(p.x - tw / 2, y - fs * 0.72, tw, fs * 0.72); h.fillStyle = col; h.fillRect(p.x - tw / 2, y - 2, tw, 2); h.fillStyle = '#fff'; h.fillText(label.trim(), p.x, y - 2); }
       h.globalAlpha = 1; } h.textBaseline = 'middle'; }
+  // entrance name plate (lower third) + skip hint
+  drawPlate(h, Wd, Hd, fs) { const pl = this.plate; const a = Math.min(1, pl.t * 4); const x0 = -Wd * 0.5 * (1 - a), y = Hd * 0.72, hgt = fs * (pl.nick ? 3.3 : 2.5);
+    h.save(); h.globalAlpha = 0.92; h.fillStyle = 'rgba(5,8,18,0.85)'; h.beginPath(); h.moveTo(x0, y); h.lineTo(x0 + Wd * 0.56, y); h.lineTo(x0 + Wd * 0.52, y + hgt); h.lineTo(x0, y + hgt); h.closePath(); h.fill();
+    h.fillStyle = pl.color; h.fillRect(x0, y, Wd * 0.56, Math.max(3, fs * 0.18)); h.globalAlpha = 1; h.textAlign = 'left'; h.textBaseline = 'top';
+    let tx = x0 + fs * 1.0; if (pl.belt) { const bt = beltThumb(pl.belt, 128); const bw = fs * 5.5, bh = bw * bt.height / bt.width; h.drawImage(bt, tx, y + (hgt - bh) / 2, bw, bh); tx += bw + fs * 0.6; }
+    h.font = `900 italic ${Math.round(fs * 1.25)}px "Arial Black", Impact, sans-serif`; h.fillStyle = '#fff'; h.strokeStyle = '#000'; h.lineWidth = 4; const nm = pl.names.join(' & ').toUpperCase(); h.strokeText(nm, tx, y + fs * 0.45, Wd * 0.5 - (tx - x0)); h.fillText(nm, tx, y + fs * 0.45, Wd * 0.5 - (tx - x0));
+    h.font = `800 ${Math.round(fs * 0.72)}px system-ui, sans-serif`; h.fillStyle = '#ffd23c'; const sub = [pl.nick && '“' + pl.nick + '”', pl.promo, pl.belt && pl.belt.name].filter(Boolean).join(' · '); h.fillText(sub, tx, y + fs * 1.85, Wd * 0.5 - (tx - x0));
+    h.textAlign = 'right'; h.font = `800 ${Math.round(fs * 0.7)}px system-ui, sans-serif`; h.fillStyle = 'rgba(255,255,255,0.75)'; h.fillText('ANY BUTTON / TAP — SKIP ENTRANCE', Wd - fs, Hd - fs * 1.6); h.restore(); }
   // crisp HUD on the high-res overlay canvas
   drawHud(dt) {
     const h = this.h, m = this.m, cv = this.hud; const Wd = cv.width, Hd = cv.height; h.clearRect(0, 0, Wd, Hd); const k = Wd / this.c.width, Z = this.ZM; const fs = Math.max(11, Math.round(Hd / 26));
     const toS = (x, y, z) => { const p = this.P(x, y, z); return { x: (p.x * Z + this.ox) * k, y: (p.y * Z + this.oy) * k }; };
     this.drawTags(h, toS, fs);
+    for (const w of m.all) if (w.beltRaise && this.plate && this.plate.belt && !w.hidden) { const bt = beltThumb(this.plate.belt, 96); const p = toS(w.x, w.y, (w.z || 0) + 78); const bw = fs * 5.2, bh = bw * bt.height / bt.width; h.imageSmoothingEnabled = true; h.drawImage(bt, p.x - bw / 2, p.y - bh / 2, bw, bh); }
+    if (this.plate) this.drawPlate(h, Wd, Hd, fs);
     // popups
     h.textAlign = 'center'; h.textBaseline = 'middle';
     for (const t of m.texts) { const p = toS(t.x, t.y, t.z); h.globalAlpha = Math.min(1, t.life * 2); h.font = `900 italic ${Math.round(fs * 0.95)}px "Arial Black", Impact, system-ui, sans-serif`; h.lineWidth = Math.max(3, fs / 4); h.strokeStyle = '#000'; h.strokeText(t.text, p.x, p.y); h.fillStyle = t.c; h.fillText(t.text, p.x, p.y); }
@@ -195,7 +207,7 @@ export class Renderer {
       h.fillStyle = b.c; h.font = `900 italic ${Math.round(fs * 2.1)}px "Arial Black", Impact, sans-serif`; const sx = (1 - Math.min(1, b.t * 5)) * Wd * 0.3; h.fillText(b.text, Wd / 2 + sx, y); }
     h.globalAlpha = 1; this.banners = this.banners.filter(b => b.t < 2.1);
     // names (FPWW-style minimal HUD) + optional bars
-    const teams = m.teams; const pad = fs * 0.8;
+    const teams = this.plate ? [] : m.teams; const pad = fs * 0.8;
     teams.forEach((tm, ti) => { const ws = tm.filter(w => w.legal || m.tornado); ws.slice(0, 3).forEach((w, j) => { const left = ti === 0; const x = left ? pad : Wd - pad; const y = Hd - pad - j * fs * (this.opts.bars ? 2.6 : 1.6);
       h.textAlign = left ? 'left' : 'right'; h.font = `900 italic ${fs}px "Arial Black", Impact, sans-serif`; h.lineWidth = 4; h.strokeStyle = '#000'; const nm = w.name.toUpperCase(); h.strokeText(nm, x, y); h.fillStyle = w.special > 0 && Math.floor(m.time * 6) % 2 ? '#ffd23c' : ti === 0 ? '#ff6b6b' : '#6bb5ff'; h.fillText(nm, x, y);
       if (w.special > 0) { h.font = `900 ${Math.round(fs * 0.7)}px "Arial Black", sans-serif`; h.fillStyle = '#ffd23c'; const tw = h.measureText(nm).width; h.textAlign = left ? 'left' : 'right'; h.strokeText('SPECIAL', left ? x : x, y - fs * 0.95); h.fillText('SPECIAL', x, y - fs * 0.95); }

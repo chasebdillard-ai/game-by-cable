@@ -13,11 +13,19 @@ export function defaultWrestler() {
     look: defaultLook(), stats: Object.fromEntries(STAT_KEYS.map(k => [k, 60])), moves: Object.assign({}, DEFAULT_SET),
     logic: { aggression: 55, strikes: 50, highfly: 30, submission: 30, weapons: 20, outside: 25, pinEager: 50, finisher: 60, taunt: 30, tag: 40 }, bio: '' };
 }
+export function defaultEntrance() { return { style: 'walk', pose: 'taunt1', light: '#ffd23c', pyro: 'none', theme: '' }; }
+// sensible per-style entrance when a wrestler has none saved (packs can override with an "entrance" object)
+export function entranceFor(w) { const e = defaultEntrance(); const st = w.style || '';
+  e.style = /Giant|Powerhouse/.test(st) ? 'slow' : /High-Flyer|Luchador/.test(st) ? 'run' : /Showman|Striker/.test(st) ? 'strut' : 'walk';
+  e.pose = /Powerhouse|Giant|Brawler/.test(st) ? 'taunt2' : /Showman|Luchador/.test(st) ? 'taunt1' : 'taunt3';
+  e.light = (w.look && w.look.bottom && w.look.bottom.c1) || e.light; const lum = c => { const n = parseInt(String(c).slice(1, 7), 16) || 0; return ((n >> 16) & 255) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11; }; if (lum(e.light) < 60) e.light = (w.look && w.look.bottom && w.look.bottom.c2) || '#ffd23c';
+  e.pyro = /Showman|Luchador|High-Flyer/.test(st) ? 'sparks' : /Hardcore|Giant/.test(st) ? 'smoke' : w.align === 'heel' ? 'smoke' : 'sparks'; return e; }
 export function normWrestler(w) {
   const d = defaultWrestler(); const o = Object.assign({}, d, w || {});
   o.look = normLook(Object.assign({}, w && w.look, { height: o.heightCm, body: o.gender === 'f' ? 'f' : 'm' }));
   o.stats = Object.assign({}, d.stats, w && w.stats); o.logic = Object.assign({}, d.logic, w && w.logic);
   o.moves = Object.assign({}, d.moves, w && w.moves); for (const k in o.moves) if (!MOVES[o.moves[k]]) o.moves[k] = d.moves[k];
+  o.entrance = Object.assign(entranceFor(o), w && w.entrance);
   return o;
 }
 export const RULE_TYPES = [['normal', 'Normal'], ['nodq', 'No Disqualification'], ['submission', 'Submission Only'], ['fca', 'Falls Count Anywhere'], ['cage', 'Steel Cage'], ['ladder', 'Ladder Match']];
