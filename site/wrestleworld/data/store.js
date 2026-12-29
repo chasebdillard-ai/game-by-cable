@@ -7,10 +7,12 @@ import { emptyRecord, applyRecords } from './records.js';
 import { applyTitleResult, vacate, localDate } from './titles.js';
 import { outcome as tourneyOutcome } from './tournament.js';
 import { defaultTrophy } from './trophy.js';
+import * as DLC from './dlc.js';
+export { DLC };
 const K = { wrestlers: 'wrestlers', arenas: 'arenas', titles: 'titles', promos: 'promos', titleState: 'titleState', settings: 'settings', last: 'lastSetup', records: 'records' };
 export const STORAGE_KEYS = K; export { SAVE };
 const ls = { get(k, d) { return SAVE.get(k, d); }, set(k, v) { return SAVE.set(k, v); } };
-export const DB = { packs: [], allPacks: [], wrestlers: [], arenas: [], titles: [], promos: [], trophies: [], teams: [], shows: [], logos: [] };
+export const DB = { packs: [], allPacks: [], wrestlers: [], arenas: [], titles: [], promos: [], trophies: [], teams: [], shows: [], logos: [], locked: [], lockedPacks: [] };
 export async function loadAll(base = './data/packs/') {
   let ids = [];
   try { ids = (await (await fetch(base + 'index.json')).json()).packs || []; } catch (e) { console.warn('pack index missing', e); }
@@ -31,11 +33,18 @@ export function rebuild() {
   // logo library for the ring editor: every pack logo + weekly-show logo (enabled or not), usable on any ring
   DB.logos = DB.allPacks.flatMap(p => [p.logoUrl ? { label: (p.short || p.name) + ' logo', url: p.logoUrl, promo: p.id } : null, ...(p.shows || []).filter(s => s.logo).map(s => ({ label: s.name, url: s.logo, promo: p.id }))]).filter(Boolean);
   DB.shows = DB.packs.flatMap(p => (p.shows || []).map(s => Object.assign({ promo: p.id }, s)));
-  DB.teams = DB.packs.flatMap(p => (p.teams || []).map(t => Object.assign({ promo: p.id }, t)));
+
   const custom = ls.get(K.wrestlers, []); const cIds = new Set(custom.map(w => w.id));
   DB.wrestlers = [...DB.packs.flatMap(p => (p.roster || []).filter(w => !cIds.has(w.id)).map(w => normWrestler(Object.assign({ promo: p.id }, w)))), ...custom.map(w => Object.assign(normWrestler(w), { custom: true }))];
   // signings (save section): a pack wrestler moved/signed to another promotion keeps its pack ('home') and shows under the new one
   const sg = ls.get('signings', {}) || {}; for (const w of DB.wrestlers) { const home = w.promo; w.home = home; if (sg[w.id] && !w.custom) w.promo = sg[w.id]; }
+  // paid DLC (owner 2026-12-29: One More Run $2.25): a DLC pack's wrestlers stay out of DB.wrestlers until its code is in the save, so no
+  // picker, random fill, CPU vs CPU, battle royal or tournament can use them; DB.locked keeps them for the picker's lock tiles.
+  // A custom copy saved over a legend's id is locked too (no back door through the editor).
+  DB.lockedPacks = DLC.lockedPackIds(DB.packs); const lockedIds = new Set(DB.packs.filter(p => DB.lockedPacks.includes(p.id)).flatMap(p => (p.roster || []).map(w => w.id)));
+  DB.locked = DB.wrestlers.filter(w => lockedIds.has(w.id)).map(w => Object.assign(w, { locked: true, promo: w.custom ? w.promo : w.home }));
+  if (DB.locked.length) DB.wrestlers = DB.wrestlers.filter(w => !lockedIds.has(w.id));
+  DB.teams = DB.packs.flatMap(p => (p.teams || []).map(t => Object.assign({ promo: p.id }, t))).filter(t => !(t.members || []).some(id => lockedIds.has(id)) && !(t.manager && lockedIds.has(t.manager)));
   const ca = ls.get(K.arenas, []); DB.arenas = [...DB.packs.filter(p => p.arena).map(p => normArena(Object.assign({ promo: p.id }, p.arena))), ...(DB.packs.flatMap(p => (p.arenas || []).map(a => normArena(Object.assign({ promo: p.id }, a))))), ...ca.map(a => Object.assign(normArena(a), { custom: true }))];
   const ct = ls.get(K.titles, []); const ctIds = new Set(ct.map(t => t.id)); const state = ls.get(K.titleState, {});
   DB.titles = [...DB.packs.flatMap(p => (p.belts || []).filter(b => !ctIds.has(b.id)).map(b => Object.assign(defaultBelt(), { promo: p.id }, b))), ...ct.map(t => Object.assign(defaultBelt(), t, { custom: true }))];
@@ -46,15 +55,17 @@ export function rebuild() {
   for (const t of DB.trophies) t.history = (tst[t.id] && tst[t.id].history) || t.history || [];
   // promotions: packs first; a local promo with the same id overrides the pack's name/colours/logo (the pack stays untouched)
   const cp = ls.get(K.promos, []); const cpIds = new Map(cp.map(p => [p.id, p]));
-  DB.promos = [...DB.packs.map(p => { const base = { id: p.id, name: p.freeAgents ? p.label || 'Legends / Free Agents' : p.name, short: p.freeAgents ? p.labelShort || 'LEGENDS' : p.short, freeAgents: !!p.freeAgents, dlc: !!p.dlc, packName: p.name, colors: p.colors, logoUrl: p.logoUrl, events: p.events || [], shows: p.shows || [], real: !!p.real, pack: true, arenaId: p.arena && p.arena.id }; const o = cpIds.get(p.id); return o ? Object.assign(base, o, { logoUrl: o.logo || p.logoUrl, pack: true, override: true }) : base; }),
+  DB.promos = [...DB.packs.map(p => { const base = { id: p.id, name: p.freeAgents ? p.label || 'Legends / Free Agents' : p.name, short: p.freeAgents ? p.labelShort || 'LEGENDS' : p.short, freeAgents: !!p.freeAgents, dlc: !!p.dlc, locked: DB.lockedPacks.includes(p.id), packName: p.name, colors: p.colors, logoUrl: p.logoUrl, events: p.events || [], shows: p.shows || [], real: !!p.real, pack: true, arenaId: p.arena && p.arena.id }; const o = cpIds.get(p.id); return o ? Object.assign(base, o, { logoUrl: o.logo || p.logoUrl, pack: true, override: true }) : base; }),
     ...cp.filter(p => !DB.packs.some(k => k.id === p.id)).map(p => Object.assign({}, p, { logoUrl: p.logo || '', custom: true }))];
 }
 export function wrestler(id) { return DB.wrestlers.find(w => w.id === id); }
+/** a DLC wrestler that is locked in this save (not usable anywhere until the pack's code is entered) */
+export function lockedWrestler(id) { return DB.locked.find(w => w.id === id) || null; }
 /** promotions that can sign wrestlers (every promotion except the Legends / Free Agents pool) */
 export function companies() { return DB.promos.filter(p => !p.freeAgents); }
 /** sign / move any wrestler (pack or custom) to promotion `promoId`; null or the wrestler's own pack = release back home.
  *  Pack wrestlers are recorded in the save's `signings` section (pack files untouched); custom wrestlers save their promo. */
-export function signWrestler(id, promoId) { const w = wrestler(id); if (!w) return false;
+export function signWrestler(id, promoId) { const w = wrestler(id); if (!w) return false; // locked DLC wrestlers are not in DB.wrestlers, so they can't be signed
   if (w.custom) { const c = JSON.parse(JSON.stringify(w)); c.promo = promoId || 'custom'; saveWrestler(c); return true; }
   SAVE.update('signings', sg => { if (!promoId || promoId === w.home) delete sg[id]; else sg[id] = promoId; return sg; }); rebuild(); return true; }
 export function signings() { return ls.get('signings', {}) || {}; }

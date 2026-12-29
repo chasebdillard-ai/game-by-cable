@@ -220,3 +220,15 @@ body.in-match #mpause{display:block}
 .card img.liblogo{max-width:96px;max-height:56px;display:block;margin:0 auto 4px;object-fit:contain}
 .beltzoom{display:block;width:100%;max-width:640px;height:auto;image-rendering:pixelated;margin:6px auto 2px;background:#0a0c12;border:1px solid #2a3450}
 .ch-s.flag{color:#ffcf6a}.ch-s.ph{color:#ff9a9a}
+
+/* paid DLC (One More Run, 2026-12-29): lock tiles + buy button in the roster pickers, code box, title "free to play" */
+.title .f2p{margin-top:6px;font-weight:900;font-style:italic;letter-spacing:.2em;color:#7dffb0;font-size:clamp(11px,1.6vw,15px);text-shadow:0 0 8px rgba(80,255,150,.45)}
+.dlchead{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;padding:8px 10px;border:2px solid #b8862a;background:linear-gradient(90deg,#2a1c06,#120c04)}
+.dlchead .dlct b{display:block;color:#ffd45a;font-size:14px;letter-spacing:.08em}.dlchead .dlct span{color:#e8d6a8;font:800 11px system-ui}
+.dlchead .dlcbtns{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.dlchead .btn{width:auto;margin:0}
+.btn.dlcbuy{background:linear-gradient(90deg,#ffcf4a,#ff9d1a);color:#1a0c00;border-color:#ffe08a;font-weight:900}
+.btn.dlcbuy:disabled{opacity:.75;cursor:default}
+.card.locked{cursor:not-allowed;border-style:dashed}.card.locked canvas{filter:grayscale(1) brightness(.55)}
+.card.locked .lockwrap{position:relative}.card.locked .lock{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:26px;text-shadow:0 2px 4px #000}
+.dlcbox .codein{width:100%;padding:12px;font:900 20px ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;background:#0b1222;color:#fff;border:2px solid #b8862a;margin:6px 0}
+.dlcbox .dlcmsg{min-height:2.5em}

@@ -158,11 +158,12 @@ export class Renderer {
     this.world(); g.fillStyle = this.vignette; g.fillRect(-ox / Z, -oy / Z, this.c.width / Z, this.c.height / Z);
     if (A0.venue && A0.venue !== 'arena' || A0.wash || A0.haze || A0.strobe || (A0.houseLights ?? 0.15) !== 0.15) T.venueLight(this, g, A0, m, cheer, this.c.width, this.c.height);
     if (m.ch) chamberLights(this, g, this.c.width, this.c.height);
+    if (this.flashA > 0.01) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = this.flashA; g.fillStyle = '#fff'; g.fillRect(0, 0, this.c.width, this.c.height); g.globalAlpha = 1; this.flashA *= Math.pow(0.02, this.fdt || 1 / 60); }
     if (this.tint) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = this.tint.a; g.fillStyle = this.tint.c; g.fillRect(0, 0, this.c.width, this.c.height); g.globalAlpha = 1; }
     this.drawSparks(dt);
     if (this.h) { if (this.hideHud) this.h.clearRect(0, 0, this.hud.width, this.hud.height); else this.drawHud(dt); }
   }
-  handleEvents(dt) { const m = this.m; for (const e of m.events) { if (e.type === 'shake') this.cam.shake = Math.max(this.cam.shake, e.amt); else if (e.type === 'banner') { for (const b0 of this.banners) b0.t = Math.max(b0.t, 1.6); this.banners.push({ text: e.text, c: e.color || '#fff', t: 0, low: !!e.low, hold: e.hold || 0 }); } else if (e.type === 'spark') this.sparks.push({ x: e.x, y: e.y, z: e.z, t: 0, kind: 'spark' }); else if (e.type === 'dust') for (let i = 0; i < 8; i++) this.sparks.push({ x: e.x + (Math.random() - 0.5), y: e.y + (Math.random() - 0.5), z: e.z + 2, t: 0, kind: 'dust', vz: 10 + Math.random() * 14 }); else if (e.type === 'glass') for (let i = 0; i < 18; i++) this.sparks.push({ x: e.x, y: e.y, z: e.z, t: 0, kind: 'glass', vx: (Math.random() - 0.5) * 3, vy: (Math.random() - 0.5) * 3, vz: 20 + Math.random() * 30 }); else if (e.type === 'debris') for (let i = 0; i < 16; i++) this.sparks.push({ x: e.x, y: e.y, z: e.z, t: 0, kind: 'wood', vx: (Math.random() - 0.5) * 4, vy: (Math.random() - 0.5) * 4, vz: 20 + Math.random() * 40 }); else if (e.type === 'rope') this.ropeFx[e.edge] = { t: 0, u: e.u, amp: e.amp || 1 }; else if (e.type === 'ring') this.ringImpact(e); else if (e.type === 'crowd' && (e.kind === 'pop' || e.kind === 'cheer')) this.cheerT = 1.6; else if (e.type === 'pyro') this.pyro(e.x, e.y, e.z || 0, e.color, e.kind); } }
+  handleEvents(dt) { const m = this.m; for (const e of m.events) { if (e.type === 'shake') this.cam.shake = Math.max(this.cam.shake, e.amt); else if (e.type === 'banner') { for (const b0 of this.banners) b0.t = Math.max(b0.t, 1.6); this.banners.push({ text: e.text, c: e.color || '#fff', t: 0, low: !!e.low, hold: e.hold || 0 }); } else if (e.type === 'spark') this.sparks.push({ x: e.x, y: e.y, z: e.z, t: 0, kind: 'spark' }); else if (e.type === 'dust') for (let i = 0; i < 8; i++) this.sparks.push({ x: e.x + (Math.random() - 0.5), y: e.y + (Math.random() - 0.5), z: e.z + 2, t: 0, kind: 'dust', vz: 10 + Math.random() * 14 }); else if (e.type === 'glass') for (let i = 0; i < 18; i++) this.sparks.push({ x: e.x, y: e.y, z: e.z, t: 0, kind: 'glass', vx: (Math.random() - 0.5) * 3, vy: (Math.random() - 0.5) * 3, vz: 20 + Math.random() * 30 }); else if (e.type === 'debris') for (let i = 0; i < 16; i++) this.sparks.push({ x: e.x, y: e.y, z: e.z, t: 0, kind: 'wood', vx: (Math.random() - 0.5) * 4, vy: (Math.random() - 0.5) * 4, vz: 20 + Math.random() * 40 }); else if (e.type === 'rope') this.ropeFx[e.edge] = { t: 0, u: e.u, amp: e.amp || 1 }; else if (e.type === 'ring') this.ringImpact(e); else if (e.type === 'flash') this.flashA = Math.max(this.flashA || 0, e.a || 0.2); else if (e.type === 'crowd' && (e.kind === 'pop' || e.kind === 'cheer')) this.cheerT = 1.6; else if (e.type === 'pyro') this.pyro(e.x, e.y, e.z || 0, e.color, e.kind); } }
   pyro(x, y, z, c, kind) { const n = kind === 'smoke' ? 26 : 34; for (let i = 0; i < n; i++) this.sparks.push(kind === 'smoke' ? { x: x + (Math.random() - 0.5) * 3, y: y + (Math.random() - 0.5) * 3, z, t: 0, kind: 'smoke', vz: 8 + Math.random() * 12, c: c || '#cfd4dc' } : { x, y, z: z + 10, t: 0, kind: 'pyro', vx: (Math.random() - 0.5) * 4, vy: (Math.random() - 0.5) * 4, vz: 60 + Math.random() * 70, c: c || '#ffcc33' }); }
   /** Phase 5 ring give: an impact pushes the ring's spring (whole platform, apron, ropes and posts bob ∝ impact × weight) and leaves a
    *  canvas dip that springs back. Pure render state — the engine only emits {type:'ring', x, y, amp}. */
@@ -182,6 +183,7 @@ export class Renderer {
     const g = this.g, m = this.m, Z = this.ZM;
     if (e.k === 'w') { const w = e.w; const eb = w.area === 'floor' ? 0 : (this.entBob || 0); const p = this.P(w.x, w.y, w.z + (w.bz || 0) - eb); const gp = this.P(w.x, w.y, w.surf - eb);
       g.fillStyle = 'rgba(0,0,0,0.28)'; g.beginPath(); g.ellipse(gp.x, gp.y, 9, 3.4, 0, 0, 7); g.fill();
+      if (w.fired > 0) { const a = 0.25 + 0.2 * Math.sin(m.time * 14); g.fillStyle = `rgba(255,120,40,${a})`; g.beginPath(); g.ellipse(gp.x, gp.y, 13, 5, 0, 0, 7); g.fill(); } // fired up
       if (w.special > 0 && Math.floor(m.time * 8) % 2) { g.fillStyle = 'rgba(255,210,60,0.35)'; g.beginPath(); g.ellipse(gp.x, gp.y, 12, 4.6, 0, 0, 7); g.fill(); }
       drawCrisp(g, w.look, this.smoothPose(w), p.x * Z + this.ox, p.y * Z + this.oy, w.face, SPRITE_SCALE * Z, { blood: m.rules.blood ? w.blood : 0, tacks: w.tacks, flash: w.flashT > 0, robe: w.state === 'entering' });
       this.world(); if (w.held) this.drawObj(w.held, p.x + w.face * 6, p.y - 26, true, w.face);
@@ -338,7 +340,7 @@ export class Renderer {
   /** move a label of half-width hw centred at p sideways off the prize box (keeps it readable, keeps the belt visible) */
   dodgePrize(box, p, hw, hh) { if (!box) return; if (p.x + hw < box.x0 || p.x - hw > box.x1 || p.y + hh < box.y0 || p.y - hh > box.y1) return; p.x = p.x <= box.cx ? box.x0 - hw - 4 : box.x1 + hw + 4; }
   // name tag / colour indicator above each wrestler (Options → Name tags: name | colour | off)
-  drawTags(h, toS, fs) { const m = this.m, mode = this.opts.tags || 'off'; if (mode === 'off' || this.hideTags) return;
+  drawTags(h, toS, fs) { const m = this.m, mode = this.opts.tags || 'off'; if (mode === 'off' || this.hideTags || this.plate) return; // entrances: the name plate names them; no tag over the raised / carried belt
     const placed = []; const box = this.prizeBox(toS);
     for (const w of m.all) { if (w.hidden || w.out) continue; if (m.tagMode && !w.legal && mode === 'color') continue;
       const hs = (w.look.height || 185) / 185; const top = ['down', 'pinned', 'subD'].includes(w.state) ? 26 : (this.present && this.present.ids.includes(w.d.id) ? 64 + 0.75 * DU_PER_M : 64) * hs; const p = toS(w.x, w.y, (w.z || 0) + top); const col = TEAM_COLORS[w.team] || '#fff';
@@ -375,7 +377,11 @@ export class Renderer {
     const toS = (x, y, z) => { const p = this.P(x, y, z); return { x: (p.x * Z + this.ox) * k, y: (p.y * Z + this.oy) * k }; };
     this.drawTags(h, toS, fs);
     // entrance only: champions raise their belt (stage + corner) or carry it at shoulder height on the walk — never worn in the match
-    for (const w of m.all) if ((w.beltRaise || w.beltCarry) && (w.entBelt || (this.plate && this.plate.belt)) && !w.hidden) { const bt = beltThumb(w.entBelt || this.plate.belt, 96); const p = toS(w.x, w.y, (w.z || 0) + (w.beltRaise ? 74 : 50)); if (w.beltCarry) p.x += (w.face || 1) * 0.25 * DU_PER_M * Z * k; const bw = 0.7 * DU_PER_M * Z * k, bh = bw * bt.height / bt.width; h.imageSmoothingEnabled = true; h.drawImage(bt, p.x - bw / 2, p.y - bh / 2, bw, bh); }
+    // Phase 5 (owner 05:16): carried = slung over the shoulder (photo cut-out, tilted, resting behind the neck, bobbing with the stride); raised = held high above the head
+    for (const w of m.all) if ((w.beltRaise || w.beltCarry) && (w.entBelt || (this.plate && this.plate.belt)) && !w.hidden) { const bt = beltThumb(w.entBelt || this.plate.belt, 96); const hs = (w.look.height || 185) / 185; const fc = w.face || 1;
+      if (w.beltRaise) { const p = toS(w.x, w.y, (w.z || 0) + 68 * hs); const bw = 0.78 * DU_PER_M * Z * k, bh = bw * bt.height / bt.width; h.imageSmoothingEnabled = true; h.drawImage(bt, p.x - bw / 2, p.y - bh / 2, bw, bh); continue; }
+      const bob = Math.abs(Math.sin(w.walkPh || 0)) * 0.8; const p = toS(w.x, w.y, (w.z || 0) + (39 - bob) * hs); p.x -= fc * 0.21 * DU_PER_M * Z * k; const bw = 0.56 * DU_PER_M * Z * k, bh = bw * bt.height / bt.width;
+      h.save(); h.translate(p.x, p.y); h.rotate(-fc * 0.55); h.imageSmoothingEnabled = true; h.drawImage(bt, -bw / 2, -bh / 2, bw, bh); h.restore(); }
     if (this.plate) this.drawPlate(h, Wd, Hd, fs);
     // popups
     h.textAlign = 'center'; h.textBaseline = 'middle';
@@ -400,6 +406,13 @@ export class Renderer {
     // clock
     if (m.cfg.rules.timeLimit || true) { const c = Math.floor(m.clock); const s = `${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')}`; h.font = `900 ${Math.round(fs * 0.9)}px "Arial Black", Impact, sans-serif`; h.fillStyle = '#fff'; h.strokeStyle = '#000'; h.lineWidth = 3; h.strokeText(s, Wd / 2, pad * 1.1); h.fillText(s, Wd / 2, pad * 1.1); }
     this.drawGrab(h, Wd, Hd, fs, toS);
+    // Phase 5: crowd heat meter (fills with big moves, near-falls, dives; a hot crowd charges SPECIAL faster) under the clock
+    if (!this.plate) { const hw = Wd * 0.12, hx = Wd / 2 - hw / 2, hy = pad * 1.1 + fs * 0.55, hv = clamp(m.heat || 0, 0, 1); h.fillStyle = 'rgba(0,0,0,0.55)'; h.fillRect(hx - 2, hy - 2, hw + 4, fs * 0.3 + 4); h.fillStyle = hv > 0.75 ? '#ff5a3c' : hv > 0.45 ? '#ffb43c' : '#8aa0c0'; h.fillRect(hx, hy, hw * hv, fs * 0.3);
+      h.font = `800 ${Math.round(fs * 0.42)}px system-ui, sans-serif`; h.fillStyle = '#fff'; h.textAlign = 'center'; h.fillText('CROWD', Wd / 2, hy + fs * 0.62); }
+    // Phase 5: lock-up timing meter for human players — press when the needle crosses the gold (sweet spot = PERFECT)
+    for (const L of m.lockups) { if (L.a.ctrl === 'cpu' && L.b.ctrl === 'cpu') continue; const hw0 = L.a.ctrl !== 'cpu' ? L.a : L.b; const p = toS((L.a.x + L.b.x) / 2, (L.a.y + L.b.y) / 2, (L.a.z || 0) + 78); const bw = fs * 6, bh = fs * 0.45, x0 = p.x - bw / 2, y0 = p.y;
+      const T = 0.85, X = t => x0 + bw * Math.min(1, t / T); h.fillStyle = 'rgba(0,0,0,0.7)'; h.fillRect(x0 - 3, y0 - 3, bw + 6, bh + 6); h.fillStyle = '#3a4260'; h.fillRect(x0, y0, bw, bh); h.fillStyle = '#7a8cff'; h.fillRect(X(0.1), y0, X(0.42) - X(0.1), bh); h.fillStyle = '#ffd23c'; h.fillRect(X(0.165), y0, X(0.275) - X(0.165), bh);
+      const early = (L.early.a && hw0 === L.a) || (L.early.b && hw0 === L.b); h.fillStyle = early ? '#ff4040' : '#fff'; h.fillRect(X(L.t) - 2, y0 - 4, 4, bh + 8); }
     if (m.ry) drawRoyalHud(this, h, Wd, Hd, fs, toS); // battle royal: left counter, elimination feed, skin-the-cat meter
     // WarCage: next-entrant countdown
     if (m.ch && m.ch.queue.length) { const C = m.ch, p = C.pods[C.queue[0]]; const t = Math.max(0, Math.ceil(C.next)); const cd = C.cd; const s2 = cd ? `POD ${p.id + 1} OPENS IN ${t}` : `NEXT POD IN ${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; h.font = `900 ${Math.round(fs * (cd ? 1.15 : 0.8))}px "Arial Black", Impact, sans-serif`; h.lineWidth = 3; h.strokeStyle = '#000'; h.strokeText(s2, Wd / 2, pad * (cd ? 3 : 2.4)); h.fillStyle = cd ? (Math.floor(m.time * 7) % 2 ? '#ffd23c' : '#fff') : '#c9ccd4'; h.fillText(s2, Wd / 2, pad * (cd ? 3 : 2.4)); }

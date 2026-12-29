@@ -7,7 +7,10 @@ export class Brain {
   constructor(w) { this.w = w; this.cool = rnd(0.2, 0.6); this.plan = null; this.planT = 0; this.lock = null; this.react = null; this.saveTarget = null; this.mashAcc = 0; }
   get m() { return this.w.m; }
   get D() { return this.m.diff; }
-  L(k) { return (this.w.L[k] ?? 50) / 100; }
+  L(k) { const v = (this.w.L[k] ?? 50) / 100; return k === 'highfly' ? Math.min(1, v * this.risk()) : v; }
+  /** Phase 5 CPU styles: high-flyers take more risks, powerhouses grind (fewer strikes, more lock-ups and slams), heels cheat */
+  risk() { const st = this.w.d.style; return st === 'High-Flyer' || st === 'Luchador' ? 1.35 : st === 'Powerhouse' || st === 'Giant' ? 0.6 : 1; }
+  grind() { const st = this.w.d.style; return st === 'Powerhouse' || st === 'Giant' || st === 'Brawler'; }
   out() { return { wx: 0, wy: 0, pressed: {}, held: {}, dirFlag: false }; }
   /** walk to a floor spot around the ring instead of into the apron: when the straight line passes the ring, follow the ringside
    *  floor the short way round (Tables tag stall: a CPU aimed at a lying table on the far side pushed into the apron for 20+ min) */
@@ -36,7 +39,7 @@ export class Brain {
   onWhipped(att) { this.react = { kind: 'whipped', target: att }; }
   onDive(att) { if (this.w.state !== 'down' && chance(this.D.react * 0.45)) this.react = { kind: 'dodge', t: 0 }; }
   onPinned(P) { const w = this.w; const dr = w.dmgRatio(); let p = clamp((1 - Math.pow(dr, 2.6)) * this.D.kick + (w.spirit > 80 ? 0.1 : 0) - (P.att.special > 0 ? 0.1 : 0), 0.02, 0.995);
-    if (this.m.urgency) p *= (1 - this.m.urgency() * 0.55) * clamp(1 - (this.m.clock / 60 - 25) / 15, 0, 1); if (this.m.clock - (this.m.fallsClock || 0) < 120 + (this.m.rules.warcage ? 150 : 0)) p = Math.max(p, 0.97); this.kick = chance(p) ? rnd(0.6, chance(0.4) ? 2.35 : 1.8) : 99; }
+    if (this.m.urgency) p *= (1 - this.m.urgency() * 0.55) * clamp(1 - (this.m.clock / 60 - 25) / 15, 0, 1); if (this.m.clock - (this.m.fallsClock || 0) < 120 + (this.m.rules.warcage ? 150 : 0)) p = Math.max(p, 0.97); this.kick = chance(p) ? (dr > 0.3 && chance(0.3 + this.m.heat * 0.4) ? rnd(2.12, 2.36) /* the dramatic 2.9 */ : rnd(0.6, chance(0.4) ? 2.35 : 1.8)) : 99; }
   kickMash(P) { if (P.t >= this.kick) return 900; return 0; }
   onSub(S) { this.subPlan = 0; }
   subMash() { return this.D.mash * (0.7 + rnd(0.6)); }
@@ -209,7 +212,8 @@ export class Brain {
     if (d > 2.2 && d < 5.5 && myArea === 'ring' && oArea === 'ring' && !m.ry && !m.rules.cage && !m.rules.warcage && !(m.rope && m.rope.none) && this.L('highfly') > 0.55 && chance(this.L('highfly') * 0.12)) { // springboard off the ropes behind me
       let e = null, be = -1; const ux = (w.x - opp.x) / (d || 1), uy = (w.y - opp.y) / (d || 1); for (const q of R.edges) { const dd = q.n.x * ux + q.n.y * uy; if (dd > be && !q.inner) { be = dd; e = q; } } if (e && be > 0.55 && R.sd(w.x, w.y) > -3.8) { o.pressed.run = true; o.wx = e.n.x; o.wy = e.n.y; this.springPlan = true; this.planT0 = m.time; return o; } }
     if (d > 3.2 && d < 7 && myArea === 'ring' && chance(0.06 + this.L('aggression') * 0.08)) { o.pressed.run = true; o.wx = (opp.x - w.x) / d; o.wy = (opp.y - w.y) / d; return o; }
-    if (d < 1.35 && opp.state !== 'lockup' && chance(0.35 + this.L('strikes') * 0.5)) { o.pressed[pick(['weak', 'weak', 'med', 'strong'])] = true; o.dirFlag = chance(0.5); return o; }
+    if (d < 1.35 && w.d.align === 'heel' && !w.held && opp.isStanding() && chance(0.06 + this.L('aggression') * 0.06) && !m.refs.some(r => r.state !== 'down' && dist(r.x, r.y, w.x, w.y) < 2.2)) { m.cheat(w, opp); return o; } // behind the ref's back
+    if (d < 1.35 && opp.state !== 'lockup' && chance((0.35 + this.L('strikes') * 0.5) * (this.grind() ? 0.55 : 1))) { o.pressed[pick(['weak', 'weak', 'med', 'strong'])] = true; o.dirFlag = chance(0.5); return o; }
     // walk into lock-up
     this.toward(o, opp.x, opp.y, 0.2); if (d > 2.5 && chance(0.3)) { const a = Math.atan2(opp.y - w.y, opp.x - w.x) + rnd(-0.6, 0.6); o.wx = Math.cos(a); o.wy = Math.sin(a); }
     return o;

@@ -48,7 +48,9 @@ export class Entrance {
     this.r.plate = { names: gp.ws.map(w => w.name), nick: gp.ws.length === 1 ? (lead.nick || '') : '', promo: this.opts.promoName ? this.opts.promoName(lead.promo) : '', color: gp.team ? '#3d9bff' : '#ff4b4b', belt: champ ? this.opts.belt : (gp.ws.find(w => w.entBelt) || {}).entBelt || null, t: 0 };
     playTheme(e.theme || lead.music || 'Neon Rush'); sfx(lead.align === 'heel' ? 'boo' : 'pop', 0.9);
     // legs of the walk, in world units: stage pose 1.1 s, then ramp → floor → apron → inside → own corner spot
-    const P = this.path; gp.legs = [[P.stage, P.rampTop], [P.rampTop, P.rampEnd], [P.rampEnd, P.floor], [P.floor, P.apron, 'climb'], [P.apron, { x: P.inside.x, y: P.inside.y, z: RING_Z }, 'through']];
+    // Phase 5: a real walk — strides matched to the ground covered, a pause at the foot of the ramp to play to the crowd, step up onto the apron, duck through the ropes
+    const P = this.path; const mid = { x: lerp(P.rampTop.x, P.rampEnd.x, 0.55), y: lerp(P.rampTop.y, P.rampEnd.y, 0.55), z: lerp(P.rampTop.z, P.rampEnd.z, 0.55) };
+    gp.legs = [[P.stage, P.rampTop], [P.rampTop, mid], [mid, mid, 'pose'], [mid, P.rampEnd], [P.rampEnd, P.floor], [P.floor, P.apron, 'climb'], [P.apron, { x: P.inside.x, y: P.inside.y, z: RING_Z }, 'through']];
     gp.pyroDone = false;
   }
   place(w, p, side) { const nx = 0.7071, ny = -0.7071; w.x = p.x + nx * (w.entOff || 0); w.y = p.y + ny * (w.entOff || 0); w.z = p.z ?? 0; }
@@ -58,18 +60,23 @@ export class Entrance {
     if (this.gt >= 1.1 && this.gt < gp.stageT) { const i = Math.floor((this.gt - 1.1) / BEAT), bt = (this.gt - 1.1) - i * BEAT, b = gp.stageBeats[i]; this.beat(gp, b, 'stage' + i, bt); gp.mgrs.forEach(mg => { mg.pose = breathe(getPose('stance'), this.t); }); return; }
     if (this.gt < 1.1) { gp.ws.forEach(w => { w.pose = breathe(getPose(w.entBelt ? 'taunt1' : e.pose), this.t); w.face = 1; w.beltRaise = !!w.entBelt; w.beltCarry = false; }); gp.mgrs.forEach(mg => { mg.pose = breathe(getPose('stance'), this.t); }); if (!gp.pyroDone && this.gt > 0.25) { gp.pyroDone = true; const s = this.path.stage; if (e.pyro === 'sparks' || e.pyro === 'both') { this.r.pyro(s.x - 1.2, s.y + 1.2, 12, e.light); this.r.pyro(s.x + 1.2, s.y - 1.2, 12, e.light); sfx('special', 0.6); } if (e.pyro === 'smoke' || e.pyro === 'both') this.r.pyro(s.x, s.y, 8, '#cfd4dc', 'smoke'); } return; }
     // walk legs
-    let tt = (this.gt - gp.stageT) * gp.speed; let k = 0; for (; k < gp.legs.length; k++) { const [a, b, how] = gp.legs[k]; const len = Math.hypot(b.x - a.x, b.y - a.y) * (how === 'climb' ? 3 : how === 'through' ? 2 : 1); if (tt < len) break; tt -= len; }
+    let tt = (this.gt - gp.stageT) * gp.speed; let k = 0; for (; k < gp.legs.length; k++) { const [a, b, how] = gp.legs[k]; const len = how === 'pose' ? (gp.e.style === 'run' ? 0 : 1.0) * gp.speed : Math.hypot(b.x - a.x, b.y - a.y) * (how === 'climb' ? 3 : how === 'through' ? 2 : 1); if (tt < len) break; tt -= len; }
     if (k >= gp.legs.length) { // final pose in the corner, then next group
       const ft = tt / gp.speed; this.mgrsHome(gp, dt); const nb = gp.cornerBeats.length; if (nb && ft > 0.3 && ft < 0.3 + nb * BEAT) { const i = Math.floor((ft - 0.3) / BEAT); gp.ws.forEach(w => { w.x = lerp(w.x, this.final.find(q => q.w === w).x, Math.min(1, dt * 4)); w.y = lerp(w.y, this.final.find(q => q.w === w).y, Math.min(1, dt * 4)); w.z = RING_Z; }); this.beat(gp, gp.cornerBeats[i], 'corner' + i, ft - 0.3 - i * BEAT); return; }
       gp.ws.forEach(w => { const f = this.final.find(q => q.w === w); w.x = lerp(w.x, f.x, Math.min(1, dt * 4)); w.y = lerp(w.y, f.y, Math.min(1, dt * 4)); w.z = RING_Z; w.face = f.x - f.y < 0 ? 1 : -1; w.pose = breathe(getPose(w.entBelt ? 'taunt1' : e.pose), this.t); w.beltRaise = !!w.entBelt; w.beltCarry = false; });
       this.r.spot = null; this.r.tint = { c: e.light, a: Math.max(0, 0.16 - ft * 0.12) };
       if (ft > 1.3 + nb * BEAT) { gp.ws.forEach(w => { const f = this.final.find(q => q.w === w); w.x = f.x; w.y = f.y; w.beltRaise = false; w.beltCarry = false; w.entBelt = null; w.pose = getPose('stance'); if (w._ringLook) { w.look = w._ringLook; w._ringLook = null; } }); gp.mgrs.forEach(mg => { mg.x = mg.home.x; mg.y = mg.home.y; mg.pose = getPose('stance'); }); this.gi++; if (this.gi >= this.groups.length) this.finish(); else this.startGroup(); }
       return; }
-    const [a, b, how] = gp.legs[k]; const len = Math.hypot(b.x - a.x, b.y - a.y) * (how === 'climb' ? 3 : how === 'through' ? 2 : 1); const u = Math.min(1, tt / Math.max(0.001, len));
-    gp.ws.forEach(w => { const p = { x: lerp(a.x, b.x, u), y: lerp(a.y, b.y, u), z: how === 'climb' ? lerp(a.z, b.z, Math.min(1, u * 1.6)) : lerp(a.z ?? 0, b.z ?? 0, u) }; this.place(w, p);
-      w.beltRaise = false; w.beltCarry = !!w.entBelt && how !== 'climb'; const sx = (b.x - b.y) - (a.x - a.y); w.face = sx >= 0 ? 1 : -1; w.walkPh = (w.walkPh || 0) + dt * (gp.e.style === 'run' ? 14 : gp.e.style === 'slow' ? 5 : 8);
-      w.pose = how === 'climb' ? getPose(u < 0.6 ? 'climb' : 'stance') : how === 'through' ? getPose(u < 0.5 ? 'crouch' : 'stance') : walkPose(w.walkPh, gp.e.style === 'run' ? 1 : 0, gp.e.style === 'strut' ? 'stance' : 'idle'); });
-    if (k < 3) gp.mgrs.forEach(mg => { const p = { x: lerp(a.x, b.x, u), y: lerp(a.y, b.y, u), z: lerp(a.z ?? 0, b.z ?? 0, u) }; this.place(mg, p); mg.face = gp.ws[0].face; mg.ph = (mg.ph || 0) + dt * (gp.e.style === 'strut' ? 6 : 8); mg.pose = walkPose(mg.ph, 0, gp.e.style === 'strut' ? 'stance' : 'idle'); }); else this.mgrsHome(gp, dt);
+    const [a, b, how] = gp.legs[k]; const len = how === 'pose' ? gp.speed : Math.hypot(b.x - a.x, b.y - a.y) * (how === 'climb' ? 3 : how === 'through' ? 2 : 1); const u = Math.min(1, tt / Math.max(0.001, len));
+    const run = gp.e.style === 'run'; const stride = run ? 2.9 : gp.e.style === 'strut' ? 4.0 : gp.e.style === 'slow' ? 3.6 : 4.4; // phase per world unit walked: feet plant where the body goes (no sliding)
+    gp.ws.forEach(w => { const p = { x: lerp(a.x, b.x, u), y: lerp(a.y, b.y, u), z: how === 'climb' ? lerp(a.z, b.z, Math.min(1, u * 1.6)) + Math.abs(Math.sin(u * Math.PI * 3)) * 2.5 * (u < 0.62 ? 1 : 0) : lerp(a.z ?? 0, b.z ?? 0, u) }; this.place(w, p);
+      w.beltRaise = false; w.beltCarry = !!w.entBelt && how !== 'climb' && how !== 'through'; const sx = (b.x - b.y) - (a.x - a.y); if (how !== 'pose') w.face = sx >= 0 ? 1 : -1;
+      if (how === 'pose') { const bt = Math.min(1, u * 3); w.pose = breathe(getPose(w.entBelt ? 'taunt1' : gp.e.pose === 'taunt1' ? 'taunt3' : gp.e.pose), this.t); if (w.entBelt) { w.beltCarry = false; w.beltRaise = bt > 0.2 && u < 0.9; } return; }
+      w.walkPh = (w.walkPh || 0) + gp.speed * dt * stride;
+      let pose = how === 'climb' ? getPose(u < 0.6 ? (Math.floor(u * 6) % 2 ? 'climb' : 'ropeStep') : 'stance') : how === 'through' ? getPose(u < 0.5 ? { $: 'crouch', t: 50 } : u < 0.75 ? 'getup2' : 'stance') : walkPose(w.walkPh, run ? 1 : 0, gp.e.style === 'strut' ? 'stance' : 'idle');
+      if (gp.e.style === 'strut' && !how) { pose.t -= 8; pose.n -= 6; pose.bs += 20; } if (gp.e.style === 'slow' && !how) { pose.t += 6; pose.n += 8; pose.fs *= 0.5; pose.bs *= 0.5; }
+      if (w.beltCarry) { pose.bs = 165; pose.be = -150; } /* back hand up at the shoulder, holding the strap */ w.pose = pose; });
+    if (k < 5) gp.mgrs.forEach(mg => { const p = { x: lerp(a.x, b.x, u), y: lerp(a.y, b.y, u), z: lerp(a.z ?? 0, b.z ?? 0, u) }; this.place(mg, p); mg.face = gp.ws[0].face; mg.ph = (mg.ph || 0) + dt * (gp.e.style === 'strut' ? 6 : 8); mg.pose = walkPose(mg.ph, 0, gp.e.style === 'strut' ? 'stance' : 'idle'); }); else this.mgrsHome(gp, dt);
     this.r.spot = { x: gp.ws[0].x, y: gp.ws[0].y, z: gp.ws[0].z, c: e.light || '#ffd23c' };
   }
   /** managers peel off at the floor and walk to their ringside spot by the team's corner */
