@@ -1,0 +1,161 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "arena.schema.json",
+ "title": "WrestleWorld ring/arena",
+ "type": "object",
+ "required": [
+  "id",
+  "name"
+ ],
+ "properties": {
+  "id": {
+   "type": "string"
+  },
+  "name": {
+   "type": "string"
+  },
+  "sides": {
+   "enum": [
+    4,
+    6
+   ]
+  },
+  "layout": {
+   "enum": [
+    "single",
+    "double"
+   ],
+   "description": "double = two rings (WarGames structure), Phase 2"
+  },
+  "mat": {
+   "type": "string",
+   "pattern": "^#[0-9a-fA-F]{6}$"
+  },
+  "matLogo": {
+   "type": "string"
+  },
+  "matText": {
+   "type": "string"
+  },
+  "matTextColor": {
+   "type": "string",
+   "pattern": "^#[0-9a-fA-F]{6}$"
+  },
+  "ropes": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "pattern": "^#[0-9a-fA-F]{6}$"
+   },
+   "description": "[top, middle, bottom]"
+  },
+  "posts": {
+   "type": "string",
+   "pattern": "^#[0-9a-fA-F]{6}$"
+  },
+  "pads": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "pattern": "^#[0-9a-fA-F]{6}$"
+   },
+   "description": "turnbuckle pads [top, middle, bottom]"
+  },
+  "padColors": {
+   "type": "array",
+   "description": "optional per-corner [[top,mid,bottom],...]"
+  },
+  "padLogo": {
+   "type": "string"
+  },
+  "padLogos": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "apron": {
+   "type": "string",
+   "pattern": "^#[0-9a-fA-F]{6}$"
+  },
+  "apronSides": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "pattern": "^#[0-9a-fA-F]{6}$"
+   }
+  },
+  "apronText": {
+   "type": "string"
+  },
+  "apronTextColor": {
+   "type": "string",
+   "pattern": "^#[0-9a-fA-F]{6}$"
+  },
+  "apronLogo": {
+   "type": "string"
+  },
+  "apronLogos": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   },
+   "description": "per-side image"
+  },
+  "floor": {
+   "type": "string",
+   "pattern": "^#[0-9a-fA-F]{6}$"
+  },
+  "mats": {
+   "type": "string",
+   "pattern": "^#[0-9a-fA-F]{6}$"
+  },
+  "barricade": {
+   "type": "string",
+   "pattern": "^#[0-9a-fA-F]{6}$"
+  },
+  "barricadeTop": {
+   "type": "string",
+   "pattern": "^#[0-9a-fA-F]{6}$"
+  },
+  "barricadeText": {
+   "type": "string"
+  },
+  "crowd": {
+   "type": "number",
+   "minimum": 0,
+   "maximum": 1
+  },
+  "crowdColors": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "pattern": "^#[0-9a-fA-F]{6}$"
+   }
+  },
+  "stage": {
+   "type": "string",
+   "pattern": "^#[0-9a-fA-F]{6}$"
+  },
+  "stageAccent": {
+   "type": "string",
+   "pattern": "^#[0-9a-fA-F]{6}$"
+  },
+  "stageText": {
+   "type": "string"
+  },
+  "stageLogo": {
+   "type": "string"
+  },
+  "ramp": {
+   "type": "boolean"
+  },
+  "light": {
+   "type": "number"
+  },
+  "lightColor": {
+   "type": "string",
+   "pattern": "^#[0-9a-fA-F]{6}$"
+  }
+ }
+}

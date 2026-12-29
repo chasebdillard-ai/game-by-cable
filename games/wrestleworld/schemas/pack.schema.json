@@ -1,0 +1,81 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "pack.schema.json",
+ "title": "WrestleWorld promotion pack (data/packs/<id>/pack.json)",
+ "type": "object",
+ "required": [
+  "id",
+  "name",
+  "roster"
+ ],
+ "properties": {
+  "schema": {
+   "const": "wrestleworld.pack/1"
+  },
+  "id": {
+   "type": "string",
+   "pattern": "^[a-z0-9-]+$"
+  },
+  "name": {
+   "type": "string"
+  },
+  "short": {
+   "type": "string"
+  },
+  "original": {
+   "type": "boolean"
+  },
+  "colors": {
+   "type": "object",
+   "properties": {
+    "primary": {
+     "type": "string",
+     "pattern": "^#[0-9a-fA-F]{6}$"
+    },
+    "secondary": {
+     "type": "string",
+     "pattern": "^#[0-9a-fA-F]{6}$"
+    }
+   }
+  },
+  "logo": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "description": "file inside the pack folder; if null the game probes logo.png and otherwise draws a wordmark"
+  },
+  "events": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   },
+   "description": "event / PPV names; drop images at events/<slug>.png"
+  },
+  "arena": {
+   "$ref": "arena.schema.json"
+  },
+  "arenas": {
+   "type": "array",
+   "items": {
+    "$ref": "arena.schema.json"
+   }
+  },
+  "belts": {
+   "type": "array",
+   "items": {
+    "$ref": "belt.schema.json"
+   }
+  },
+  "roster": {
+   "type": "array",
+   "items": {
+    "$ref": "wrestler.schema.json"
+   }
+  },
+  "sources": {
+   "type": "string",
+   "description": "path to SOURCES.md with URLs + access dates (real promotions)"
+  }
+ }
+}

@@ -1,0 +1,195 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "belt.schema.json",
+ "title": "WrestleWorld championship",
+ "type": "object",
+ "required": [
+  "id",
+  "name"
+ ],
+ "properties": {
+  "id": {
+   "type": "string"
+  },
+  "name": {
+   "type": "string"
+  },
+  "promo": {
+   "type": "string"
+  },
+  "division": {
+   "type": "string",
+   "description": "Singles, Tag, Trios, Women's, Junior, TV ..."
+  },
+  "image": {
+   "type": "string",
+   "description": "optional drop-in picture (overrides the drawn design)"
+  },
+  "strap": {
+   "type": "string",
+   "pattern": "^#[0-9a-fA-F]{6}$"
+  },
+  "strapTex": {
+   "enum": [
+    "leather",
+    "snake",
+    "croc",
+    "studded",
+    "stitched",
+    "tooled",
+    "velvet"
+   ]
+  },
+  "strapEdge": {
+   "type": "string",
+   "pattern": "^#[0-9a-fA-F]{6}$"
+  },
+  "stitch": {
+   "type": "string",
+   "pattern": "^#[0-9a-fA-F]{6}$"
+  },
+  "plate": {
+   "type": "object",
+   "properties": {
+    "shape": {
+     "enum": [
+      "oval",
+      "round",
+      "shield",
+      "diamond",
+      "hexagon",
+      "octagon",
+      "rect",
+      "winged",
+      "star",
+      "crest",
+      "tombstone",
+      "custom"
+     ]
+    },
+    "points": {
+     "type": "array",
+     "description": "custom silhouette [[x,y],...] in -1..1"
+    },
+    "w": {
+     "type": "number"
+    },
+    "h": {
+     "type": "number"
+    },
+    "color": {
+     "type": "string",
+     "pattern": "^#[0-9a-fA-F]{6}$"
+    },
+    "edge": {
+     "type": "string",
+     "pattern": "^#[0-9a-fA-F]{6}$"
+    },
+    "inner": {
+     "type": "string",
+     "pattern": "^#[0-9a-fA-F]{6}$"
+    }
+   }
+  },
+  "layers": {
+   "type": "array",
+   "description": "engraving layers drawn in order",
+   "items": {
+    "type": "object",
+    "properties": {
+     "kind": {
+      "enum": [
+       "ring",
+       "globe",
+       "star",
+       "eagle",
+       "crown",
+       "text",
+       "band",
+       "dots",
+       "laurel",
+       "bolt",
+       "shape",
+       "image"
+      ]
+     },
+     "color": {
+      "type": "string",
+      "pattern": "^#[0-9a-fA-F]{6}$"
+     },
+     "r": {
+      "type": "number"
+     },
+     "x": {
+      "type": "number"
+     },
+     "y": {
+      "type": "number"
+     },
+     "text": {
+      "type": "string"
+     },
+     "size": {
+      "type": "number"
+     },
+     "src": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "sides": {
+   "type": "object",
+   "properties": {
+    "count": {
+     "type": "integer"
+    },
+    "shape": {
+     "type": "string"
+    },
+    "color": {
+     "type": "string",
+     "pattern": "^#[0-9a-fA-F]{6}$"
+    },
+    "edge": {
+     "type": "string",
+     "pattern": "^#[0-9a-fA-F]{6}$"
+    },
+    "inner": {
+     "type": "string",
+     "pattern": "^#[0-9a-fA-F]{6}$"
+    },
+    "gap": {
+     "type": "number"
+    }
+   }
+  },
+  "gems": {
+   "type": "object",
+   "properties": {
+    "color": {
+     "type": "string",
+     "pattern": "^#[0-9a-fA-F]{6}$"
+    },
+    "count": {
+     "type": "integer"
+    },
+    "pattern": {
+     "enum": [
+      "arc",
+      "ring",
+      "row",
+      "none"
+     ]
+    }
+   }
+  },
+  "holders": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   },
+   "description": "wrestler ids (2+ for tag titles)"
+  }
+ }
+}

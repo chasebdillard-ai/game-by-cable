@@ -1,0 +1,432 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "wrestler.schema.json",
+ "title": "WrestleWorld wrestler",
+ "type": "object",
+ "required": [
+  "id",
+  "name"
+ ],
+ "properties": {
+  "id": {
+   "type": "string",
+   "description": "unique, e.g. <pack>-<slug>"
+  },
+  "name": {
+   "type": "string"
+  },
+  "nick": {
+   "type": "string"
+  },
+  "promo": {
+   "type": "string"
+  },
+  "gender": {
+   "enum": [
+    "m",
+    "f"
+   ]
+  },
+  "heightCm": {
+   "type": "number"
+  },
+  "weightKg": {
+   "type": "number"
+  },
+  "align": {
+   "enum": [
+    "face",
+    "heel",
+    "tweener"
+   ]
+  },
+  "style": {
+   "type": "string"
+  },
+  "music": {
+   "type": "string",
+   "description": "chiptune theme name from src/audio/audio.js THEMES"
+  },
+  "look": {
+   "$id": "look",
+   "type": "object",
+   "description": "Layered sprite parts. Option lists live in src/render/sprite.js (HAIR_STYLES, FACIAL, FACE, TOPS, BOTTOMS, PATTERNS, ARMS, GLOVES, KNEES, BOOTS, TATTOOS, HEADS).",
+   "properties": {
+    "height": {
+     "type": "number"
+    },
+    "build": {
+     "enum": [
+      "slim",
+      "normal",
+      "athletic",
+      "muscle",
+      "heavy",
+      "super"
+     ]
+    },
+    "body": {
+     "enum": [
+      "m",
+      "f"
+     ]
+    },
+    "skin": {
+     "type": "string",
+     "pattern": "^#[0-9a-fA-F]{6}$"
+    },
+    "head": {
+     "enum": [
+      "round",
+      "square",
+      "long",
+      "wide"
+     ]
+    },
+    "hair": {
+     "type": "object",
+     "properties": {
+      "style": {
+       "type": "string",
+       "description": "one of: bald, buzz, short, crew, spiky, mohawk, faux, slick, curly, afro, mullet, shoulder, long, ponytail, bun, topknot, dreads, braids, sidecut, bob, pigtails, wild"
+      },
+      "c1": {
+       "type": "string",
+       "pattern": "^#[0-9a-fA-F]{6}$"
+      },
+      "c2": {
+       "type": "string",
+       "pattern": "^#[0-9a-fA-F]{6}$"
+      }
+     }
+    },
+    "facial": {
+     "type": "object",
+     "properties": {
+      "style": {
+       "type": "string",
+       "description": "one of: none, stubble, mustache, horseshoe, goatee, beard, fullbeard, longbeard, chinstrap"
+      },
+      "c1": {
+       "type": "string",
+       "pattern": "^#[0-9a-fA-F]{6}$"
+      }
+     }
+    },
+    "face": {
+     "type": "object",
+     "properties": {
+      "style": {
+       "type": "string",
+       "description": "one of: none, paint, halfpaint, eyepaint, mask, halfmask, openmask, sunglasses, visor, eyepatch"
+      },
+      "c1": {
+       "type": "string",
+       "pattern": "^#[0-9a-fA-F]{6}$"
+      },
+      "c2": {
+       "type": "string",
+       "pattern": "^#[0-9a-fA-F]{6}$"
+      },
+      "c3": {
+       "type": "string",
+       "pattern": "^#[0-9a-fA-F]{6}$"
+      }
+     }
+    },
+    "top": {
+     "type": "object",
+     "properties": {
+      "style": {
+       "type": "string",
+       "description": "one of: bare, tank, tee, singlet, jacket, vest, rashguard, top, hoodie, gi"
+      },
+      "c1": {
+       "type": "string",
+       "pattern": "^#[0-9a-fA-F]{6}$"
+      },
+      "c2": {
+       "type": "string",
+       "pattern": "^#[0-9a-fA-F]{6}$"
+      },
+      "c3": {
+       "type": "string",
+       "pattern": "^#[0-9a-fA-F]{6}$"
+      }
+     }
+    },
+    "bottom": {
+     "type": "object",
+     "properties": {
+      "style": {
+       "type": "string",
+       "description": "one of: briefs, trunks, shorts, tights, pants, mma, jeans, kilt, skirt"
+      },
+      "c1": {
+       "type": "string",
+       "pattern": "^#[0-9a-fA-F]{6}$"
+      },
+      "c2": {
+       "type": "string",
+       "pattern": "^#[0-9a-fA-F]{6}$"
+      },
+      "c3": {
+       "type": "string",
+       "pattern": "^#[0-9a-fA-F]{6}$"
+      },
+      "pattern": {
+       "enum": [
+        "solid",
+        "stripe",
+        "side",
+        "flame",
+        "stars",
+        "split",
+        "check",
+        "camo",
+        "lace"
+       ]
+      }
+     }
+    },
+    "arms": {
+     "type": "object",
+     "properties": {
+      "style": {
+       "type": "string",
+       "description": "one of: bare, elbowpad, sleeve, tape, gauntlet, armband, longsleeve"
+      },
+      "c1": {
+       "type": "string",
+       "pattern": "^#[0-9a-fA-F]{6}$"
+      }
+     }
+    },
+    "gloves": {
+     "type": "object",
+     "properties": {
+      "style": {
+       "type": "string",
+       "description": "one of: none, wrist, fingerless, mma, boxing, tape"
+      },
+      "c1": {
+       "type": "string",
+       "pattern": "^#[0-9a-fA-F]{6}$"
+      }
+     }
+    },
+    "knees": {
+     "type": "object",
+     "properties": {
+      "style": {
+       "type": "string",
+       "description": "one of: none, pads, bigpads, brace, legwarmers"
+      },
+      "c1": {
+       "type": "string",
+       "pattern": "^#[0-9a-fA-F]{6}$"
+      },
+      "c2": {
+       "type": "string",
+       "pattern": "^#[0-9a-fA-F]{6}$"
+      }
+     }
+    },
+    "boots": {
+     "type": "object",
+     "properties": {
+      "style": {
+       "type": "string",
+       "description": "one of: short, tall, kick, sneakers, bare, mma, shoes, cowboy"
+      },
+      "c1": {
+       "type": "string",
+       "pattern": "^#[0-9a-fA-F]{6}$"
+      },
+      "c2": {
+       "type": "string",
+       "pattern": "^#[0-9a-fA-F]{6}$"
+      }
+     }
+    },
+    "tattoo": {
+     "type": "object",
+     "properties": {
+      "style": {
+       "type": "string",
+       "description": "one of: none, sleeve, tribal, forearm, chest, full, back, leg"
+      },
+      "c1": {
+       "type": "string",
+       "pattern": "^#[0-9a-fA-F]{6}$"
+      }
+     }
+    },
+    "decals": {
+     "type": "array",
+     "maxItems": 6,
+     "items": {
+      "type": "object",
+      "properties": {
+       "slot": {
+        "enum": [
+         "chest",
+         "back",
+         "waist"
+        ]
+       },
+       "src": {
+        "type": "string",
+        "description": "image URL or data: URL"
+       },
+       "size": {
+        "type": "number"
+       }
+      }
+     }
+    }
+   }
+  },
+  "stats": {
+   "type": "object",
+   "description": "0-100 each",
+   "properties": {
+    "power": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 100
+    },
+    "tech": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 100
+    },
+    "speed": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 100
+    },
+    "strike": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 100
+    },
+    "sub": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 100
+    },
+    "aerial": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 100
+    },
+    "tough": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 100
+    },
+    "stamina": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 100
+    },
+    "recovery": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 100
+    },
+    "charisma": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 100
+    }
+   }
+  },
+  "logic": {
+   "type": "object",
+   "description": "CPU logic sliders 0-100",
+   "properties": {
+    "aggression": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 100
+    },
+    "strikes": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 100
+    },
+    "highfly": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 100
+    },
+    "submission": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 100
+    },
+    "weapons": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 100
+    },
+    "outside": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 100
+    },
+    "pinEager": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 100
+    },
+    "finisher": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 100
+    },
+    "taunt": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 100
+    },
+    "tag": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 100
+    }
+   }
+  },
+  "moves": {
+   "type": "object",
+   "description": "slot id -> move id. Slots: src/data/moves.js SLOTS; moves: MOVE_LIST",
+   "additionalProperties": {
+    "type": "string"
+   }
+  },
+  "entrance": {
+   "type": "object",
+   "description": "(Phase 2) walk style, pose, light colour, pyro",
+   "properties": {
+    "walk": {
+     "type": "string"
+    },
+    "pose": {
+     "type": "string"
+    },
+    "light": {
+     "type": "string",
+     "pattern": "^#[0-9a-fA-F]{6}$"
+    },
+    "pyro": {
+     "type": "string"
+    }
+   }
+  },
+  "bio": {
+   "type": "string"
+  }
+ }
+}
