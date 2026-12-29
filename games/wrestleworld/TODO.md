@@ -18,6 +18,11 @@
 - [ ] **Surface SFX, round 2.** Shipped: canvas thud + spring rattle scaled by impact × weight, floor thud, Modern padded / Cable (metallic ring) / Classic rope creaks, padded turnbuckle thump, steel/post clang, barricade crash, wood crack on table breaks, light-tube pop + shatter, ±6% pitch variation. Still to do: exposed-turnbuckle toggle in the ring editor (`exposedBuckles` already switches the sound), per-weapon sounds for kendo stick / trash can when those weapons exist, cage rattle on wrestler-into-cage contact.
 - [ ] **Blood, round 2.** Shipped: drip trail while walking, pools while down, smears from hits, transfer on contact, stains on table tops, decal cap 320. Still to do: stains on ladder rungs and cage mesh, visible crimson-mask stages on the sprite face (currently uses the Phase 1 blood overlay).
 
+## Battle Royal follow-ups (shipped 2026-12-29: match type `royal`, Exhibition + Tournament)
+- [ ] Dedicated over-the-rope animation frames (press slam overhead, back body drop over the top, dangling skin-the-cat) once 8-direction sprites land.
+- [ ] Timed-entry Royal Rumble variant (entrants every N seconds, 10–30 wrestlers); longest-time-in-the-ring stat.
+- [ ] Eliminated wrestlers re-entering to attack (heel run-in), CPU heel stalling on the apron/floor.
+
 ## Accounts & cloud save (build right after Phase 3, as its own step)
 Everything a player keeps already lives in ONE versioned save document per slot (`src/data/save.js`, schema `schemas/save.schema.json`):
 creations (wrestlers, belts, promotions), Build-An-Arena rings, the championship universe (holders + lineage), W/L records, settings, controls, last setup.

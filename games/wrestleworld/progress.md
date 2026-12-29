@@ -46,6 +46,19 @@ _Updated 2026-12-29 (Phase 4: all 6 real packs — TNA, MLW, NWA, GCW, AEW, ROH;
 - Sprites are tiny: logos/prints on gear (US flag, Slimeballz tees) read as colour blocks; the US-flag bandana is blue with red dots.
 - Hats with a dark colour (Knox) lose their shape against dark hair.
 
+## Battle Royal (Over the Top Rope) ✅ (2026-12-29)
+- **New match type** for 3–6 wrestlers, every man for himself, in Exhibition (Wrestlers 3–6, single ring) and Tournament (Battle Royal format: one battle royal for 3–6 entrants, heats of up to 6 + a final for 7–36). Can be a title match — the last one in the ring wins the belt.
+- **Rules:** the only way out is over the top rope with both feet on the floor. Through/under the ropes, rolling out, or hanging on the apron and skinning the cat never eliminates. No pins, submissions, count-outs or DQs. No-ropes rings: off the edge to the floor eliminates. Barbed wire ropes: tossing still works and the wire cuts. 6-sided rings work.
+- **Moves:** press an opponent over the top from a lock-up by the ropes (STRONG, or any grapple while holding toward the ropes), drive him back into the ropes from the middle (MED + direction), clothesline him over (running or medium/strong strike at the ropes), dump a downed man over (USE / PIN), knock a man off the apron (any strike; light shots he can hold on through). Hanging on: a short timing meter — press in the gold to skin the cat, two misses or the grip timer and he falls.
+- **CPU:** heads for the ropes with weakened opponents and works from the inside, knocks hanging men off, gets back in when outside; every so often the others team up on the biggest man; big men are much harder to toss (weight, power, stamina).
+- **Presentation:** bell + elimination banner, "N LEFT IN THE RING", elimination feed (order, how, by whom, time), eliminated wrestlers walk to the back, winner announced; results screen elimination order with times.
+- Tests: `tests/royal.mjs` (34 checks: over the top vs through the ropes vs the apron/skin the cat, no ropes, barbed wire, 6 sides, weight, last man wins, tournament heats, CPU 3-/6-man finish) + `tests/royal-browser.mjs` (13 checks) in `npm test`; Battle Royal rows in `tests/finish.mjs`, `tests/sim.mjs`, `tools/balance.mjs`.
+### Known rough edges (Battle Royal)
+- The toss/hang poses reuse existing sprite poses (no dedicated over-the-rope frames yet); the hanging man stands on the apron holding the top rope rather than dangling.
+- Name tags still stack in 6-person scrums (existing rough edge).
+- No 2-ring battle royal (single ring only, by design). Exhibition offers at most 6.
+
+
 ## Phase 4 — real promotion packs (in progress)
 - **Owner rule (2026-12-29 03:23): no pixel-art belts anywhere** — belts everywhere are the photo cut-outs.
 - **Owner correction (2026-12-29 04:26): nobody wears a belt in a match.** The worn-belt-on-the-waist code (6c48c1e) is gone. Champions carry the belt to the ring and raise it on the stage and in the corner; once the bell rings it stands on a podium at ringside (real photo cut-out) in every title match — any match type, any venue, Chamber (on the steel floor), WarCage (outline of both rings), arenas without an announce desk; ladder matches still hang it above the ring. After the bell the champion (new or retaining) collects it from the podium and holds it aloft.

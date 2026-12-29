@@ -28,6 +28,7 @@ const REF_LOOK = normLook({ build: 'slim', skin: '#d8a27a', hair: { style: 'shor
 const CAGE_H = 74;
 export const TEAM_COLORS = ['#ff4b4b', '#3d9bff', '#3fd06a', '#ffcc33', '#c27bff', '#ff8a3d'];
 import { GRIPS as GRIPS_N } from '../engine/match.js';
+import { drawRoyalHud } from './royal-hud.js';
 /** Choose the canvas size for a CSS box: an integer number of device pixels per canvas pixel, ~640 canvas px wide. */
 export function fitCanvas(cssW, cssH, dpr) {
   const devW = Math.max(1, Math.round(cssW * dpr)), devH = Math.max(1, Math.round(cssH * dpr));
@@ -379,6 +380,7 @@ export class Renderer {
     // clock
     if (m.cfg.rules.timeLimit || true) { const c = Math.floor(m.clock); const s = `${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')}`; h.font = `900 ${Math.round(fs * 0.9)}px "Arial Black", Impact, sans-serif`; h.fillStyle = '#fff'; h.strokeStyle = '#000'; h.lineWidth = 3; h.strokeText(s, Wd / 2, pad * 1.1); h.fillText(s, Wd / 2, pad * 1.1); }
     this.drawGrab(h, Wd, Hd, fs, toS);
+    if (m.ry) drawRoyalHud(this, h, Wd, Hd, fs, toS); // battle royal: left counter, elimination feed, skin-the-cat meter
     // WarCage: next-entrant countdown
     if (m.ch && m.ch.queue.length) { const C = m.ch, p = C.pods[C.queue[0]]; const t = Math.max(0, Math.ceil(C.next)); const cd = C.cd; const s2 = cd ? `POD ${p.id + 1} OPENS IN ${t}` : `NEXT POD IN ${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; h.font = `900 ${Math.round(fs * (cd ? 1.15 : 0.8))}px "Arial Black", Impact, sans-serif`; h.lineWidth = 3; h.strokeStyle = '#000'; h.strokeText(s2, Wd / 2, pad * (cd ? 3 : 2.4)); h.fillStyle = cd ? (Math.floor(m.time * 7) % 2 ? '#ffd23c' : '#fff') : '#c9ccd4'; h.fillText(s2, Wd / 2, pad * (cd ? 3 : 2.4)); }
     if (m.wg && m.wg.stag && m.wg.queue.length) { const t = Math.max(0, Math.ceil(m.wg.next)); const nx = m.wg.queue[0]; const s2 = `NEXT IN ${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')} · ${nx.name.toUpperCase()}`; h.font = `900 ${Math.round(fs * 0.8)}px "Arial Black", Impact, sans-serif`; h.lineWidth = 3; h.strokeStyle = '#000'; h.strokeText(s2, Wd / 2, pad * 2.4); h.fillStyle = TEAM_COLORS[nx.team] || '#fff'; h.fillText(s2, Wd / 2, pad * 2.4); }

@@ -27,7 +27,9 @@ export class Brain {
     else if (dr > 0.5 || mins > 14) b = r < 0.15 ? 1 : r < 0.5 ? 2 : 3;
     else if (dr > 0.25 || mins > 6) b = r < 0.3 ? 1 : r < 0.75 ? 2 : 3;
     else b = r < 0.62 ? 1 : r < 0.92 ? 2 : 3;
-    const whip = chance(0.14 + this.L('highfly') * 0.08) && L.type === 'front';
+    let whip = chance(0.14 + this.L('highfly') * 0.08) && L.type === 'front';
+    if (this.m.ry && L.type === 'front' && this.m.ring.sd(opp.x, opp.y) > -1.5 && this.m.ring.sd(w.x, w.y) < this.m.ring.sd(opp.x, opp.y) + 0.3 && chance(0.8 + this.m.urgency() * 0.2)) { b = 3; whip = false; } // battle royal: his back is to the ropes — press him over
+    else if (this.m.ry && L.type === 'front' && this.m.ring.sd(opp.x, opp.y) < -1.0 && chance(0.12 + Math.min(0.45, dr * 0.9) + Math.max(0, mins - 5) * 0.03 + this.m.urgency() * 0.3)) { const e = this.m.ring.nearestEdge(opp.x, opp.y); this.lock = { L, t, b: 2, whip: false, dir: true, drive: { x: e.n.x, y: e.n.y } }; return; } // drive him back into the nearest ropes
     this.lock = { L, t, b, whip, dir: chance(0.5) };
   }
   onWhip(def) { this.react = { kind: 'whipper', t: rnd(0.1, 0.4), target: def, run: chance(0.25 + this.L('aggression') * 0.3) }; }
@@ -44,11 +46,45 @@ export class Brain {
   onGrab(G) { this.grabT = rnd(0.15, 0.45); }
   grabPress(G) { this.grabT = (this.grabT || 0) - 1 / 60; if (this.grabT > 0) return false; const z = G.zone; const inZ = G.pos >= z.a + 0.02 && G.pos <= z.a + z.w - 0.02; const acc = this.D.timing * (0.8 + this.w.S.tech / 250);
     if (inZ && chance(acc * 0.2)) { this.grabT = rnd(0.15, 0.35); return true; } if (!inZ && chance((1 - acc) * 0.02)) { this.grabT = rnd(0.3, 0.6); return true; } return false; }
+  // battle royal skin-the-cat mini-game: same idea as the ladder grab — wait for the needle in the zone, press with a skill-based chance
+  onHang(H) { this.hangT = rnd(0.2, 0.5); }
+  hangPress(H) { this.hangT = (this.hangT || 0) - 1 / 60; if (this.hangT > 0) return false; const z = H.zone; const inZ = H.pos >= z.a + 0.015 && H.pos <= z.a + z.w - 0.015; const acc = this.D.timing * (0.8 + this.w.S.tech / 250) * (1 - this.m.urgency() * 0.35);
+    if (inZ && chance(acc * 0.16)) { this.hangT = rnd(0.2, 0.4); return true; } if (!inZ && chance((1 - acc) * 0.012)) { this.hangT = rnd(0.3, 0.6); return true; } return false; }
+  /** Battle Royal plan: stay in the ring, knock hanging men off, drive opponents to the ropes and get them over; the others gang
+   *  up on the biggest man now and then (m.ry.gang). Returns null when the default brawling logic should handle a standing opponent in the middle. */
+  royalPlan(o) { const w = this.w, m = this.m, R = m.ring, Y = m.ry; const opps = m.oppsOf(w);
+    if (w.area !== 'ring') return this.goInside(o);
+    // 1) someone hanging on the apron / standing out there after going over: knock him off
+    let hang = null, hd = 6; for (const x of opps) { if (!(x.state === 'hang' || (x.state === 'apron' && x.overTop))) continue; const d = dist(w.x, w.y, x.x, x.y); if (d < hd) { hd = d; hang = x; } }
+    if (hang) { const e = R.nearestEdge(hang.x, hang.y); const sd = R.sd(hang.x, hang.y); const tx = hang.x - e.n.x * (sd + 0.45), ty = hang.y - e.n.y * (sd + 0.45); const d = this.toward(o, tx, ty, 0.12);
+      if (d < 0.35 || hd < 1.2) { o.wx = (hang.x - w.x) / (hd || 1); o.wy = (hang.y - w.y) / (hd || 1); if (chance(0.6)) o.pressed[pick(['strong', 'med', 'weak'])] = true; } return o; }
+    // 2) pick a target: the gang target when I'm in on it, else whoever is weakest / closest to the ropes (sticky for a few seconds)
+    const inRing = opps.filter(x => x.area === 'ring' && !['tossed', 'skin'].includes(x.state)); if (!inRing.length) { this.idleMove(o); return o; }
+    let tg = Y.gang && Y.gang.members.includes(w) && inRing.includes(Y.gang.target) ? Y.gang.target : null;
+    if (!tg) { if (this.ryT && inRing.includes(this.ryT) && m.time < (this.ryUntil || 0) && !(Y.gang && Y.gang.members.includes(w) && this.ryT !== Y.gang.target) && !(Y.gang && Y.gang.members.includes(this.ryT) && Y.gang.members.includes(w))) tg = this.ryT;
+      else { let bs = 1e9; for (const x of inRing) { if (Y.gang && Y.gang.members.includes(w) && Y.gang.members.includes(x)) continue; const sc = dist(w.x, w.y, x.x, x.y) * 0.7 + R.sd(x.x, x.y) * -1.1 - x.dmgRatio() * 3 - (100 - x.stam) / 60 + ((x.d.weightKg || 100) - (w.d.weightKg || 100)) / 60 + rnd(1.5); if (sc < bs) { bs = sc; tg = x; } }
+        this.ryT = tg; this.ryUntil = m.time + rnd(3, 6); } }
+    if (!tg) return null; const d = dist(w.x, w.y, tg.x, tg.y), e = R.nearestEdge(tg.x, tg.y), sd = R.sd(tg.x, tg.y), mySd = R.sd(w.x, w.y);
+    const weak = tg.dmgRatio() > 0.3 || tg.stam < 45 || m.urgency() > 0.3 || m.clock > 8 * 60 || (Y.gang && Y.gang.target === tg);
+    // 3) downed man: dump him over if he's by the ropes, otherwise put the boots to him / wait for him to get up
+    if (tg.state === 'down' || tg.state === 'getup') { if (tg.state === 'getup') { this.toward(o, tg.x, tg.y, 1.1); return o; }
+      if (sd > -1.7) { if (d < 1.45) { o.pressed.use = true; return o; } this.toward(o, tg.x, tg.y, 1.0); return o; }
+      if (d < 1.5) { o.pressed[chance(0.6) ? 'weak' : 'med'] = true; return o; } this.toward(o, tg.x, tg.y, 1.2); return o; }
+    // 4) on the ropes (or I'm wearing him down to get there): work from the inside so he has nowhere to go but over
+    if (sd > -1.35 && weak) { const ix = tg.x - e.n.x * 0.85, iy = tg.y - e.n.y * 0.85; const inside = mySd < sd - 0.25 && ((w.x - tg.x) * e.n.x + (w.y - tg.y) * e.n.y) < -0.3;
+      if (!inside) { this.toward(o, ix, iy, 0.1); return o; }
+      o.wx = (tg.x - w.x) / (d || 1); o.wy = (tg.y - w.y) / (d || 1); // walk into him → lock-up (b = 3 near the ropes: the press over)
+      if (d < 1.3 && ['stand', 'stun', 'atk', 'taunt', 'cornered'].includes(tg.state) && chance(0.4)) { o.pressed[chance(0.55) ? 'strong' : 'med'] = true; } return o; }
+    if (weak && d < 4 && sd < -1.35 && chance(0.5)) { // herd him toward the nearest ropes: get between him and the middle, then hit him outward
+      const ix = tg.x - e.n.x * 0.9, iy = tg.y - e.n.y * 0.9; const dd = this.toward(o, ix, iy, 0.15); if (dd < 0.4 && d < 1.35) { o.wx = (tg.x - w.x) / (d || 1); o.wy = (tg.y - w.y) / (d || 1); o.pressed[pick(['weak', 'med', 'strong'])] = true; } return o; }
+    if (d > 3.2 && sd > -1.3 && weak && chance(0.3)) { o.pressed.run = true; o.wx = (tg.x - w.x) / d; o.wy = (tg.y - w.y) / d; return o; } // charge at a man on the ropes (running clothesline)
+    if (d > 1.6) { this.toward(o, tg.x, tg.y, 0.2); return o; }
+    return null; }
   brawlPunch() { return chance(this.D.mash * 0.022 * (0.7 + this.w.L.aggression / 150)) ? 1 : 0; }
   think(dt) {
     const w = this.w, m = this.m, o = this.out(); this.cool -= dt;
     // lock-up timing
-    if (w.state === 'lockup' && this.lock) { const L = this.lock; if (L.L.t >= L.t && !L.done) { L.done = true; if (L.whip) { o.pressed.run = true; o.dirFlag = false; } else { o.pressed[['', 'weak', 'med', 'strong'][L.b]] = true; o.dirFlag = L.dir; } } return o; }
+    if (w.state === 'lockup' && this.lock) { const L = this.lock; if (L.L.t >= L.t && !L.done) { L.done = true; if (L.whip) { o.pressed.run = true; o.dirFlag = false; } else { o.pressed[['', 'weak', 'med', 'strong'][L.b]] = true; o.dirFlag = L.dir; if (L.drive) { o.wx = L.drive.x; o.wy = L.drive.y; o.dirFlag = true; } } } return o; }
     if (w.state !== 'lockup') this.lock = null;
     if (w.state === 'down') { if (chance(this.D.mash * dt * 0.7)) o.pressed.weak = true; return o; }
     if (w.state === 'subD' || w.state === 'subA' || w.state === 'pin' || w.state === 'pinned') {
@@ -107,6 +143,7 @@ export class Brain {
     // ladder match plan
     if (m.rules.ladder) { const r = this.ladderPlan(o, opp, d); if (r) return r; }
     if (m.rules.tables) { const r = this.tablesPlan(o, opp, d); if (r) return r; }
+    if (m.ry) { const r = this.royalPlan(o); if (r) return r; if (oArea !== 'ring') { this.idleMove(o); return o; } }
     // cage escape: the door (close, slower to get through) or over the top (always possible, can be knocked off)
     const esc = m.rules.escape; if (m.rules.cage && esc !== 'off' && opp.state === 'down' && opp.downT > 1.6 && myArea === 'ring' && w.stam > 25 && (opp.dmgRatio() > 0.35 || m.clock > 480 || m.urgency() > 0.3) && (this.escaping || chance(0.45 + m.urgency() * 0.5))) { this.escaping = true; const dr = m.door; const useDoor = (esc === 'door' || esc === 'both') && (esc === 'door' || dist(w.x, w.y, dr.x, dr.y) < 6 || this.viaDoor);
       if (useDoor) { this.viaDoor = true; const d = this.toward(o, dr.x - dr.e.n.x * 0.6, dr.y - dr.e.n.y * 0.6, 0.25); if (d < 0.7) { o.pressed.use = true; this.escaping = false; this.viaDoor = false; } return o; }
@@ -165,7 +202,7 @@ export class Brain {
   tablesInRingOnly() { const m = this.m, R = m.ring; if (!m.rules.tables) return false; const free = t => !m.all.some(x => x.onTable === t);
     return !m.objects.some(t => t.type === 'table' && (t.state === 'floor' || t.state === 'held' || (t.state === 'setup' && free(t))) && R.area(t.x, t.y) === 'floor') && m.objects.some(t => t.type === 'table' && t.state === 'setup' && free(t) && R.area(t.x, t.y) !== 'floor'); }
   /** on the apron: drop to the floor (going for a ladder / opponent outside) or climb back in? */
-  wantFloor() { const w = this.w, m = this.m, R = m.ring; const opp = m.nearestOpp(w); if (m.rules.cage || m.rules.warcage) return false;
+  wantFloor() { const w = this.w, m = this.m, R = m.ring; const opp = m.nearestOpp(w); if (m.rules.cage || m.rules.warcage || m.rules.royal) return false;
     if (this.tablesInRingOnly() && !(opp && opp.area === 'floor' && opp.state === 'down')) return false; // the tables are in the ring: stay in (or roll a downed opponent in)
     if (m.rules.tables && !w.held && this.tableT && (this.tableT.state === 'floor' || this.tableT.state === 'setup') && R.area(this.tableT.x, this.tableT.y) === 'floor' && m.time < (this.tableUntil || 0)) return true; // going for a table at ringside
     if (m.rules.ladder && m.item && !m.item.taken && !w.held) { const setup = m.objects.some(x => x.type === 'ladder' && x.state === 'setup' && dist(x.x, x.y, m.item.x, m.item.y) < 1.5); const inRing = m.objects.some(x => x.type === 'ladder' && x.state === 'floor' && R.area(x.x, x.y) !== 'floor');

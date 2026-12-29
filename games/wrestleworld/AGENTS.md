@@ -58,6 +58,7 @@ npm run dev | npm run build | npm test | npm run test:engine | node tests/human.
 | baseball stadium / cruise ship venues | `VENUES` in `data.js` (presets); `src/render/venues-extra.js` (`EXTRA_VENUES` backdrop + floor painters, `venueSway`) |
 | Back button, phone back gesture, in-match pause on touch | `addBack/canGoBack/goBack` in `modes/ui.js`; `popstate` guard + `#mpause` in `main.js`; styles `.backbtn`, `#mpause` in `css/style.css` |
 | name tags over wrestlers | `drawTags` in `render.js`, setting `tags` (`name`/`color`/`off`) |
+| Battle Royal (over-the-top eliminations, toss/clothesline/dump/drive, hang + skin-the-cat meter, gang-up, walk to the back) | `src/engine/royal.js` (`tossChance`, `catchChance`, `startToss`, `royalGrapple`, `royalUse`, `royalStrikeHit`, `updRoyal`, `eliminate`); CPU `Brain.royalPlan` / `hangPress` in `ai.js`; HUD `render/royal-hud.js`; heats + final `buildRoyal`/`reportRoyal`/`quickSimRoyal` in `data/tournament.js` |
 
 ## Phase 3 notes for collaborators
 - **Saves:** never touch `localStorage` directly. All player data goes through `src/data/save.js` (`get/set/update`, slots, export/import, `mergeData`, `onChange`). `store.js` wraps it for the DB lists. Bump `SAVE_VERSION` and add a step in `migrate()` when you change the shape; schema in `schemas/save.schema.json`.
@@ -81,6 +82,14 @@ npm run dev | npm run build | npm test | npm run test:engine | node tests/human.
 - **TNA and most non-WWE rings** = square posts + longer, thicker horizontal rectangular pads. **Real-promotion packs get square posts + long rectangular pads unless that promotion's ring photo shows otherwise** (set `postStyle`/`padStyle` in `tools/real-packs/<id>.mjs`; `normArena` fills square/long for pack rings that don't say).
 - Ring editor choices stay available for every ring: 4/6 sides, square/round posts, pad shapes (felt / long / classic), ropes (taped, cable, classic, padded, barbed-wire-wrapped, barbed wire in place of ropes, no ropes). Physics must match the ropes (no ropes = no rebounds / rope breaks; barbed = cuts + bleeding).
 - **Nothing locked:** any match type in any venue, any promotion's ring, any arena size, and CPU vs CPU goes through the same full setup as Exhibition (every slot Human or CPU). Add new match types / venues so they work everywhere (`tests/rings.mjs`, `tests/watch-browser.mjs`).
+
+## Battle Royal notes (2026-12-29)
+- **Match type `royal`** — "Battle Royal (Over the Top Rope)", 3–6 singles sides, every man for himself (tornado). `effectiveRules` turns off pins, submissions, DQ, count-out, rope breaks and weapons. Exhibition (Wrestlers 3–6; single-ring arenas only) and Tournament (format `royal`). Titles: last one in the ring wins the belt.
+- **The only elimination** is a floor touch after going OVER the top: `w.overTop` is set by `startToss` landing, a lost grip / knock-off from the hang, or a dive that lands on the floor; it is cleared when he is back in the ring. Through/under the ropes, rolling out, dropping from the apron after going through, or skinning the cat never set it. No-ropes rings (`arena.ropeType === 'none'` or `arena.noRopes`, see `isNoRopes`): leaving the ring sets it, so the floor eliminates. Barbed wire: the trip over hurts/cuts.
+- **Hooks in `match.js`** are one-liners guarded by `this.ry` (constructor `setupRoyal`, `step` → `updRoyal`, `updW` states `tossA/tossed/hang/skin/drive/leaving` → `updRoyalW`, `grappleResolve` → `royalGrapple`, `useAction` + pin button → `royalUse`, `strikeHit` → `royalStrikeHit`, outside dives off). Keep new battle-royal logic in `royal.js`.
+- **Balance:** `tossChance` (weight/power/stamina/damage, early-match damping `0.1 + mins/18`, team-up bonus, late-match + urgency bonus) and `catchChance`; CPU 6-man ≈ 8–10 game-min, 3-man ≈ 5–8 (`node tests/royal.mjs`, `npm run balance`). Run both after touching them.
+- `result.elims` = `m.ry.elims` (`method`: 'Over the top' | 'Knocked off the apron' | 'Lost his grip' | 'Off the edge' | 'Went over the top'); verbs in `elimBlock`.
+
 
 ## Phase 4 notes (promotion packs) for collaborators
 - **Never hand-edit `src/data/packs/<real id>/pack.json`.** Edit `tools/real-packs/<id>.mjs` (promotion, shows, preset rings, titles + holders as AIRED, pixel belt specs, heels, masks) or `<id>.roster.json` (roster facts + sampled colours), then `npm run packs:real [id]`. `tools/build-default-packs.mjs` only rewrites the three fictional packs and keeps the real ones in `index.json`.
