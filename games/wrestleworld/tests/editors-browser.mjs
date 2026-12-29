@@ -35,7 +35,7 @@ try {
   await pg.waitForTimeout(500); ok(await pg.evaluate(() => WW.play.inEntrance()), 'entrance plays before the match');
   await pg.keyboard.press('Enter'); await pg.waitForTimeout(200); ok(await pg.evaluate(() => !WW.play.inEntrance()), 'any button skips the entrance');
   await pg.evaluate(() => WW.play.skip()); await pg.waitForFunction(() => WW.mode === 'results', null, { timeout: 120000 });
-  const o = await pg.evaluate(() => ({ out: WW.play.titleOutcome && WW.play.titleOutcome.outcome, st: JSON.parse(localStorage.getItem('ww27.titleState') || '{}')['cwf-world'] }));
+  const o = await pg.evaluate(() => ({ out: WW.play.titleOutcome && WW.play.titleOutcome.outcome, st: (JSON.parse(localStorage.getItem('ww27.save.' + (JSON.parse(localStorage.getItem('ww27.saveIndex')).current)) || '{}').data.titleState || {})['cwf-world'] }));
   ok(o.out && o.st && o.st.history.length >= 1, `title match recorded (${o.out}, ${o.st.history.length} reign(s) in lineage)`);
   ok(await pg.evaluate(() => !!document.querySelector('.titleres canvas')), 'results show the belt and title outcome');
   if (errs.length) throw new Error(errs.join('\n')); console.log('editors browser test: PASS');

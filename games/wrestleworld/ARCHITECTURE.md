@@ -38,3 +38,10 @@
 
 ## Promotion packs
 A pack is a folder `src/data/packs/<id>/` with `pack.json` (name, colours, arena(s), belts, roster, events) plus optional images (`logo.png`, `events/<slug>.png`, `belts/<id>.png`). Add its id to `index.json` and it appears in every menu.
+
+## Phase 3 additions
+- **Save file** (`data/save.js`): one JSON document per slot `{format:'ww27-save', version, slot, rev, updated, data:{wrestlers, arenas, titles, promos, titleState, records, settings, controls, lastSetup}}` behind a backend interface (`LocalBackend` now; a cloud backend implements the same calls). `store.js` and `input.js` read/write only through it. Legacy Phase 1–2 keys migrate into slot 1 once.
+- **Universe:** `main.onMatchEnd` → `recordTitle` (`titles.applyTitleResult` + `newHolders`) → `recordResult` (`records.applyRecords`). `modes/universe.js` renders Champions and Roster & Records from the save.
+- **Geometry:** `RingGeo` takes a centre; `MultiRing` joins two rings edge to edge (WarGames) with the same API; `PolyGeo` is the outline used for floor, crowd, barricades and the roofed cage. Edges facing the other ring are `inner` (walking through them = `crossOver`).
+- **Stipulations in `Match`:** `effectiveRules(rules, sides)` derives dq/countout/escape/multi; cage door (`door`, `startDoorExit`, `pullBack`), WarGames (`wg` queue, `falls` gate, `beyond`), ladder (`item`, `startClimbLadder` two sides, `startGrab` mini-game, `shakeLadder`, `tipLadder`, `startLadderBrawl`), tables (`onTable`, `breakTable`), glass (`shatterTube`, `glassCut`). Multiple referees live in `m.refs` (one per ring).
+- **Renderer:** loops `ring.rings` for platforms/ropes, draws the cage/roof/door from the outline, the hanging prize (`drawItem`, real belt art via `beltThumb`), the grab HUD (`drawGrab`), venue backdrop (static layer) and venue lighting (per frame).

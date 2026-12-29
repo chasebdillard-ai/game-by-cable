@@ -1,5 +1,22 @@
 # WrestleWorld 2027 — backlog (mirrors progress.md)
 
+## Next up (Chase's late Phase 3 asks, 2026-12-28)
+- [ ] **Build-An-Arena venues, round 2.** Shipped in Phase 3: 7 venue types (full-size arena, soundstage/TV studio, stadium, bar, backyard, beach, outdoor music venue) with floor, backdrop, crowd rows/density/palette, time of day, house lights, colour wash, strobe on big moments and smoke/haze. Still to do: venue-specific crowd *styles* (seated vs standing, lawn chairs, swimwear sprites), stadium day/night sky with light-tower beams on the ring, beach waves animation, bar tables/stools props, backyard trampoline/pool props usable as weapons, venue-aware camera framing so the backdrop is visible in matches.
+- [ ] **Surface SFX, round 2.** Shipped: canvas thud + spring rattle scaled by impact × weight, floor thud, Modern padded / Cable (metallic ring) / Classic rope creaks, padded turnbuckle thump, steel/post clang, barricade crash, wood crack on table breaks, light-tube pop + shatter, ±6% pitch variation. Still to do: exposed-turnbuckle toggle in the ring editor (`exposedBuckles` already switches the sound), per-weapon sounds for kendo stick / trash can when those weapons exist, cage rattle on wrestler-into-cage contact.
+- [ ] **Blood, round 2.** Shipped: drip trail while walking, pools while down, smears from hits, transfer on contact, stains on table tops, decal cap 320. Still to do: stains on ladder rungs and cage mesh, visible crimson-mask stages on the sprite face (currently uses the Phase 1 blood overlay).
+
+## Accounts & cloud save (build right after Phase 3, as its own step)
+Everything a player keeps already lives in ONE versioned save document per slot (`src/data/save.js`, schema `schemas/save.schema.json`):
+creations (wrestlers, belts, promotions), Build-An-Arena rings, the championship universe (holders + lineage), W/L records, settings, controls, last setup.
+- [ ] **API:** a Cloudflare Worker route on the same deployment (`game.cable-tv.workers.dev`, worker name `game`, see repo `wrangler.jsonc`), e.g. `/api/ww27/*`, added as `main` script next to the existing static `assets` binding (`run_worker_first` for `/api/*`).
+- [ ] **Storage:** D1 database `ww27` (tables `users(id, email UNIQUE, pw_hash, pw_salt, created)`, `sessions(id, user_id, expires)`, `saves(user_id, slot, name, doc JSON, rev, updated, PRIMARY KEY(user_id, slot))`). KV is an option for sessions only. Bindings to add in `wrangler.jsonc`: `d1_databases: [{ binding: "DB", database_name: "ww27", database_id: … }]`.
+- [ ] **Auth:** email + password sign-up / sign-in; hash with a strong KDF (PBKDF2-SHA256 ≥ 210k iterations via WebCrypto in Workers, or scrypt/argon2 via WASM), per-user salt; constant-time compare; rate-limit sign-in attempts; httpOnly + Secure + SameSite=Lax session cookie; sign-out deletes the session; password reset by email later.
+- [ ] **Client:** `CloudBackend` implementing the same calls as `LocalBackend` (`load(slot)`, `store(slot, doc)`, index/slots). Writes stay local first; a sync loop uploads the dirty doc (`onChange` hook already fires on every write) and resolves conflicts by `rev` + `updated` (newer wins per section; `mergeData()` for creations/records).
+- [ ] **Guest play:** no account needed; local saves keep working. On first sign-in, offer to upload the guest save into a slot or merge it into the cloud save (`SAVE.mergeData`).
+- [ ] **Save slots:** create / rename / delete / switch already exist locally (`SAVE.createSlot`, `switchSlot`, …) — add the UI (Options → Save slots) and mirror slots in D1.
+- [ ] **Export / import kept:** whole-save JSON export/import (`SAVE.exportSave`, `importSave(doc, 'replace'|'merge')`) plus the existing per-item share codes.
+- [ ] Tests: KDF + session unit tests, Worker integration test with Miniflare/`wrangler dev`, merge conflict cases.
+
 ## Phase 2 — Edit mode + belts + entrances ✅ (shipped 2026-12-28)
 - [x] Crisp pixel rendering: integer device-pixel scaling, palette-snapped sprites, 1-px outlines, faces/brows/ears, name tag / colour marker option.
 - [x] Ring detail: canvas weave + wear, fabric skirts with logos, padded mats, steel posts, stitched covers + hardware, pixel fans with signs/cheers, steel or padded barricades.
@@ -16,19 +33,30 @@
 - [ ] Belt editor: drag-to-edit custom plate outline (currently typed x,y pairs); per-layer image scaling handles.
 - [ ] Move preview for chain/whip moves (shown as a static pair).
 
-## Phase 3 — Stipulations & structures polish
-- [ ] WarGames structure: two rings side by side under one roofed cage; any team size and rule set; optional staggered timed entries (coin-toss advantage) for 2+ per side; "Match Beyond" starts after all entrants; pins/subs anywhere; weapons; blood; CPU vs CPU.
-- [ ] Ladder match AI (fetch, set up under the item, climb, knock rivals off) and item variants (belt/briefcase); ladder bridges.
-- [ ] Steel cage door option, cage climbing fights at the top; barbed-wire board / exploding variants (optional).
-- [ ] Table spots from the apron, tables on the floor, chair shots to the back, tack-bump animations, glass shards that cut.
-- [ ] Balance pass: CPU-vs-CPU singles averaging 10–15 game minutes, submission-only finishes, near-fall drama.
+## Phase 3 — Stipulations, structures, title universe ✅ (shipped 2026-12-28)
+- [x] Championship on the line in ANY match type (normal, No DQ, submission, FCA, cage, ladder, barbed wire, WarGames, tag/tornado, triple threat, fatal 4-way); per-type title rules shown in Exhibition + results (`titles.titleRules`).
+- [x] Ladder match: real belt art (or briefcase/trophy) hanging from a hook above the ring; stop-the-meter grab mini-game (3 grips), shake/tip the ladder, climb the other side → brawl on top; tap-anywhere on touch; CPU fetches, sets up, climbs, grabs and interrupts.
+- [x] WarGames on the double ring under one roofed cage, any team size (1v1 included), optional staggered timed entries (coin toss), Match Beyond, climbing between rings, second referee.
+- [x] Steel cage door (door / over the top / both / off), drag-back, cage climbing + perch on top when escape is off.
+- [x] Tables: lay an opponent on a set-up table, splash/slams break it into halves + splinters; light tubes pop and leave shards that cut.
+- [x] Balance: CPU singles ~10–14 game-min, submission matches finish (5 rope breaks each), cage/ladder/WarGames finish (tools/balance.mjs).
+- [x] Champions screen (by promotion, holders, belt, reign days/defenses, lineage) + Roster & Records (W/L/D, recent matches, title history); one save file (local now, cloud-ready).
+### Phase 3 follow-ups
+- [ ] Ladder bridges, ladder as a see-saw, ladders leaning in corners.
+- [ ] WarGames: CPU spreads the fight across both rings more; weapons thrown in by entrants; 4-team WarGames.
+- [ ] Entrances for WarGames end at the waiting spot outside the cage (currently they walk to the ring then reset).
+- [ ] Cage: wrestlers fighting on top of the cage wall; dives off the WarGames roof.
+- [ ] Triple threat / fatal 4-way: CPU breaks up pins more often; 3-4 team tag (Exhibition only offers up to 4 sides).
+- [ ] Ring editor logo picker listing pack logos (`packs/<id>/logo.png`) for skirts, canvas, pads, posts and barricades (Phase 4, needs the logo files).
 
 ## Phase 4 — Promotion packs (real, owner's call; never WWE)
 - [ ] TNA Wrestling, Major League Wrestling, National Wrestling Alliance, Ring of Honor, Combat Zone Wrestling, All Elite Wrestling (AEW — added by Chase 2026-12-28). Pack ids: `tna, mlw, nwa, roh, czw, aew`.
 - [ ] Use the owner's official roster links + belt reference photos (kept in the Hark workspace `sources/`, not committed) as the starting source list; record every URL + access date in each pack's `SOURCES.md`.
 - [ ] Rosters current as of Dec 2026 (official roster pages, Wikipedia personnel lists, Cagematch), pixel recreations by ring name (gear colours, hair, build), movesets.
 - [ ] All current titles by name with accurate pixel belt designs (+ large renders); current champions as holders.
-- [ ] Arena/ring looks from 2026 events (TNA 6-sided option, rope/apron/set colours).
+- [ ] Arena/ring looks from 2026 events (TNA 6-sided option, rope/apron/set colours). Each pack ships a preset ring matching Chase's photos (`/workspace/work/wrestleworld/sources/rings/`).
+- [ ] Promotion logos from Chase (`/workspace/work/wrestleworld/sources/logos/{tna,mlw,nwa,roh,czw,aew}-logo.png`; the JPEG-sourced ones need the background cut out) → `packs/<id>/logo.png`, usable in the ring editor for skirts, canvas, turnbuckle pads, posts and barricades. Not committed until Phase 4.
+- [ ] Trios titles in the packs (AEW World Trios, ROH World Six-Man Tag Team) use `teamSize: 3` (tests already cover the fictional examples).
 - [ ] Event/PPV name lists + drop-in image slots (`events/<slug>.png`) usable on aprons, pads, stage, intros.
 - [ ] `SOURCES.md` per pack (URLs + access date) so packs can be refreshed.
 

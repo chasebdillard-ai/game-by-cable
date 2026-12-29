@@ -30,6 +30,13 @@ npm run dev | npm run build | npm test | npm run test:engine | node tests/human.
 | menus | `src/modes/menus.js` (+ `ui.js` for focus navigation) |
 | controls | `src/input/input.js` (`DEFAULT_KB`, `DEFAULT_PAD`), touch in `input/touch.js` |
 | sound/music | `src/audio/audio.js` |
+| save file (slots, versions, export/import, merge) | `src/data/save.js` (+ `schemas/save.schema.json`) |
+| W/L records, reign days | `src/data/records.js` |
+| Champions / Roster & Records screens | `src/modes/universe.js` |
+| title rules per match type, eligible titles | `titleRules`, `eligibleTitles`, `newHolders` in `src/data/titles.js` |
+| WarGames double ring geometry | `MultiRing`, `PolyGeo`, `doubleOffset` in `src/engine/ring.js` |
+| WarGames entries, cage door, ladder mini-game, tables | `setupWarGames/updWarGames`, `setupDoor/updDoorExit`, `startGrab/updGrab`, `breakTable` in `match.js` |
+| venues + lighting | `VENUES` in `data.js`; `venueBackdrop`, `venueLight` in `render/arena-tex.js` |
 | canvas resolution / integer pixel scaling | `fitCanvas` in `src/render/render.js` (+ `fit()` in `main.js`) |
 | crisp sprites (palette snap, outline) | `src/render/crisp.js` (`drawCrisp`, `crispPortrait`) |
 | ring textures, ropes, pads, posts, fans, barricades | `src/render/arena-tex.js` (all colours/logos come from the arena object) |
@@ -40,6 +47,15 @@ npm run dev | npm run build | npm test | npm run test:engine | node tests/human.
 | editors | `src/modes/edit/` — `edit-menu.js`, `wrestler-editor.js`, `belt-editor.js`, `ring-editor.js`, `promo-editor.js`, shared widgets `common.js` |
 | name tags over wrestlers | `drawTags` in `render.js`, setting `tags` (`name`/`color`/`off`) |
 
+## Phase 3 notes for collaborators
+- **Saves:** never touch `localStorage` directly. All player data goes through `src/data/save.js` (`get/set/update`, slots, export/import, `mergeData`, `onChange`). `store.js` wraps it for the DB lists. Bump `SAVE_VERSION` and add a step in `migrate()` when you change the shape; schema in `schemas/save.schema.json`.
+- **Rings:** `RingGeo(sides, cx, cy)` can be off-centre; `MultiRing` (WarGames) exposes the same API (`area/sd/nearestEdge/clampTo/corner*`) plus `rings`, `outline` (convex hull, a `PolyGeo`) and `edge.inner` for the ropes between the rings. Renderers loop `ring.rings` for platforms/ropes and use `ring.outline` for floor, crowd, barricades and the cage.
+- **Ladder mini-game:** `Match.startGrab/updGrab` (`GRIPS`, `newZone`), contests in `shakeLadder/tipLadder/startLadderBrawl`; CPU timing in `Brain.grabPress`; HUD in `Renderer.drawGrab`. `lateK()` softens contests late in a match so CPU matches finish.
+- **Titles:** `titles.titleRules(type, opts)` (text + which finishes change the title), `eligibleTitles(titles, size, type)`, `newHolders(...)`, `holderCount` reads `teamSize` (1/2/3). `main.recordTitle` + `recordResult` write titleState + records.
+- **Venues:** `VENUES` / `applyVenue` in `data.js`; painting in `arena-tex.js` (`venueBackdrop`, `venueLight`).
+- **Balance:** `npm run balance [N] [caseJSON]` prints finish rate + average length per stipulation; `node tools/trace.mjs '{"rules":{"type":"ladder"}}'` prints wrestler states over time. Run both after touching AI or damage.
+- **Sounds:** use `Match.thud(w, impact)` for bodies hitting a surface; rope sounds are `rope_<ropeType>`; every SFX gets ±6% pitch variation in `audio.js`.
+
 ## Data schemas
 `schemas/*.schema.json` — wrestler, arena, belt, pack, pack index. Wrestler = `{id,name,nick,promo,gender,heightCm,weightKg,align,style,music,look,stats(10),logic(10),moves(slot->moveId)}`.
 
@@ -47,9 +63,9 @@ npm run dev | npm run build | npm test | npm run test:engine | node tests/human.
 - **Never** smooth or blur: no `imageSmoothingEnabled = true` on the game canvas, keep `image-rendering: pixelated`, draw sprites through `drawCrisp`, and draw thin details (ropes, pads, fans) in canvas pixels at integer coordinates. World code is authored in design units (416×234 viewport); multiply by `renderer.ZM` for canvas pixels (`renderer.PX(x,y,z)`).
 - Static layers (floor, crowd ×3 frames, ring platform, foreground) are rebuilt by `Renderer.buildLayers()` — call it after changing an arena; keep per-frame work light (iPhone).
 - Rope labels stay generic: "Modern padded", "Cable", "Classic rope" — no promotion names in-game.
-- Editors save to localStorage (`store.js` keys `ww27.*`); uploaded images are downscaled data URLs (`fileToDataURL`). Pack files are never modified by the editors — editing a pack item saves a local override with the same id.
+- Editors save through `store.js` into the save file (`save.js`, slot docs `ww27.save.<slot>`); uploaded images are downscaled data URLs (`fileToDataURL`). Pack files are never modified by the editors — editing a pack item saves a local override with the same id.
 - JSON formats: `{format:'ww27-wrestler', wrestler}`, `{format:'ww27-belt', belt}`, `{format:'ww27-arena', arena}`, `{format:'ww27-pack', promo, wrestlers, titles, arenas}`; share codes are `WW27:` + base64 JSON.
-- Tests: `npm test` = engine sims + `tests/editors.mjs` (titles, rope physics, models, schemas) + browser smoke + `tests/editors-browser.mjs` (every editor, persistence, entrance skip, title change). Add a case when you add an editor field.
+- Tests: `npm test` = engine sims + `tests/editors.mjs` + `tests/phase3.mjs` (titles, rope physics, models, schemas) + browser smoke + `tests/editors-browser.mjs` (every editor, persistence, entrance skip, title change). Add a case when you add an editor field.
 - Phase 4 real packs: ids `tna, mlw, nwa, roh, czw, aew` (never WWE). Owner-supplied roster links and belt reference photos live in the Hark workspace (`/workspace/work/wrestleworld/sources/`), not in the repo.
 
 ## Do / don't
