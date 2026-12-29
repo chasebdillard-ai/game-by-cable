@@ -7,3 +7,34 @@
   - Home Screen / PWA icons: `apple-touch-icon.png` (180), `apple-touch-icon-167|152|120.png`, `icon-192|512.png` (purpose any), `icon-maskable-192|512.png` (lockup inside the 80% safe circle) — the "A GAME by Cable ORIGINAL" line is dropped at icon sizes, the lockup sits on a matching dark background.
   - `favicon.ico` (16/32/48), `favicon-32.png`, `favicon-16.png` — tight crop of the WRESTLE / WORLD / 2027 letters.
   - `og-image.jpg` — 1200×630 social share image.
+
+## Sound effects — recordings (added 2026-12-29)
+All recorded sounds are **CC0 1.0 (public domain dedication)** recordings from Freesound (license checked on each sound page 2026-12-29). No TV, broadcast or promotion audio is used anywhere. CC0 needs no attribution; we credit the recordists anyway.
+The files in `src/audio/sfx/` are short mono MP3 cuts (trimmed, filtered, level-matched, crowd beds looped) made with `tools/sfx-bank.py` from the Freesound previews; the source recordings are not committed. Everything else (board boom / springs under the bumps, rope creaks, footsteps, whooshes, glass, tacks, wire, menu blips, chiptune themes, and the fallback for every recorded sound) is original WebAudio synthesis in `src/audio/audio.js`.
+
+| Game file(s) | Used for | Source recording | Recordist | License |
+|---|---|---|---|---|
+| `ring1–ring6` | real wrestling-ring bumps (body slams, back bumps, ref slap body, turnbuckle thump) | [thud impact wrestling ring heavy wrestler fall on mat +breath exhale.flac](https://freesound.org/people/kyles/sounds/454221/) (#454221) | kyles | CC0 1.0 |
+| `floor1` | body on the floor mats | [Body fall.wav](https://freesound.org/people/DylanTheFish/sounds/417994/) (#417994) | DylanTheFish | CC0 1.0 |
+| `floor2, floor3` | body on the floor mats | [Body falling to floor.wav](https://freesound.org/people/jmdh/sounds/181177/) (#181177) | jmdh | CC0 1.0 |
+| `punch1` | punches | [Face/Body Being Punched](https://freesound.org/people/elynch0901/sounds/464492/) (#464492) | elynch0901 | CC0 1.0 |
+| `punch2–punch4` | punches, kicks (pitched down) | [Face Punch, Body Impact, 4x](https://freesound.org/people/Kinoton/sounds/503277/) (#503277) | Kinoton | CC0 1.0 |
+| `chop1` | knife-edge chops, ref hand on the mat | [slap01.wav](https://freesound.org/people/rockwehrmann/sounds/72490/) (#72490) | rockwehrmann | CC0 1.0 |
+| `chop2` | chops, ref hand on the mat | [slap02.wav](https://freesound.org/people/rockwehrmann/sounds/72491/) (#72491) | rockwehrmann | CC0 1.0 |
+| `steel1` | steel chair shot, ladder (pitched down) | [metalhit4.wav](https://freesound.org/people/Flamiffer/sounds/467606/) (#467606) | Flamiffer | CC0 1.0 |
+| `post1` | ring post / exposed steel | [Metal Pole Hit](https://freesound.org/people/Ev-Dawg/sounds/336000/) (#336000) | Ev-Dawg | CC0 1.0 |
+| `chair1` | folding-chair clatter under a chair shot | [Folding chair](https://freesound.org/people/randbsoundbites/sounds/852927/) (#852927) | randbsoundbites | CC0 1.0 |
+| `cage1, cage2` | steel cage / chain-link hits | [Chain fence hit_sequence-01.R.wav](https://freesound.org/people/Hupguy/sounds/138250/) (#138250) | Hupguy | CC0 1.0 |
+| `barricade1` | guard-rail / barricade hits | [MetalFences.wav](https://freesound.org/people/sadc0415/sounds/236970/) (#236970) | sadc0415 | CC0 1.0 |
+| `table1` | table breaking | [Breaking wooden table](https://freesound.org/people/Mateusz_Chenc/sounds/512218/) (#512218) | Mateusz_Chenc | CC0 1.0 |
+| `table2` | table breaking | [Table Smash](https://freesound.org/people/NeoSpica/sounds/434146/) (#434146) | NeoSpica | CC0 1.0 |
+| `bell` | ring bell (single ring; the finish rings it three times) | [Boxing Bell Signals](https://freesound.org/people/Mateusz_Chenc/sounds/520998/) (#520998) | Mateusz_Chenc | CC0 1.0 |
+| `pyro_launch` | entrance pyro / spark fountains | [Firework Launch (2)](https://freesound.org/people/LukaCafuka/sounds/750685/) (#750685) | LukaCafuka | CC0 1.0 |
+| `pyro_boom` | entrance pyro bang | [fireworks close.WAV](https://freesound.org/people/cupido-1/sounds/456314/) (#456314) | cupido-1 | CC0 1.0 |
+| `cheer, pop` | finisher cheer, kick-out / entrance pops | [CRWDCheer_Cheering, Whistling, No Clapping_ShaneVincent_GSC24_BIN-AmbeoVR.wav](https://freesound.org/people/ShangusBurger/sounds/763946/) (#763946) | ShangusBurger | CC0 1.0 |
+| `boo` | heel boos | [CRWDAngr_Booing, Angry_ShaneVincent_GSC24_BIN-AmbeoVR.wav](https://freesound.org/people/ShangusBurger/sounds/763924/) (#763924) | ShangusBurger | CC0 1.0 |
+| `gasp` | crowd "ooh" on big spots / tables | [CRWDReac_Crowd Gasping In Surprise, Voiced 01_ShaneVincent_GSC24_XY-AKG214-96k.wav](https://freesound.org/people/ShangusBurger/sounds/763875/) (#763875) | ShangusBurger | CC0 1.0 |
+| `nearfall` | rising crowd "ohhh" on a two-count | [CRWDReac_Excitement Build Up, Let Down, Some Words_ShaneVincent_GSC24_XY-AKG214-96k.wav](https://freesound.org/people/ShangusBurger/sounds/763884/) (#763884) | ShangusBurger | CC0 1.0 |
+| `bed_low` | crowd bed: murmur (low heat) | [Crowd Talking Quietly Stadium.mp3](https://freesound.org/people/FunWithSound/sounds/381373/) (#381373) | FunWithSound | CC0 1.0 |
+| `bed_mid` | crowd bed: reacting crowd (mid heat) | [R02-08-Applause and Cheering.wav](https://freesound.org/people/craigsmith/sounds/480684/) (#480684) | craigsmith | CC0 1.0 |
+| `bed_hot` | crowd bed: hot crowd (high heat, near-falls) | [applause cheer ext medium crowd enthusiastic whistling for outdoor show nice if take out close claps.flac](https://freesound.org/people/kyles/sounds/455659/) (#455659) | kyles | CC0 1.0 |
