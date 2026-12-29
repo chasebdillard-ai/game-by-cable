@@ -30,23 +30,55 @@ const P = {
       note: 'Wikipedia calls it the GCW Tag Team Championship; the belt reads "World Tag Team Champions" and results sites use both.',
       aired: 'KJ Orso & Sam Stackhouse: beat Bustah and the Brain at Homecoming Weekend Night 1, Atlantic City (Aug 15, 2026; streamed live); retained vs Nino Extremo & Vipress (Dec 19, streamed live).', pixel: photoFallback('WORLD TAG', '#1c1f3e', 'silver', 2) },
   ],
+  // regulars missing from the fan-site roster page (owner, 2026-12-29: fill gaps from GCW's own recent cards/results)
+  extraRoster: [
+    { name: '1 Called Manders', gender: 'm', team: 'Cowboy Way', signature: 'clothesline', sourceNote: "On Wikipedia's GCW roster list; worked GCW cards Nov–Dec 2026 (see SOURCES.md); not on the roster page. No billed height/weight used." },
+    { name: 'Thomas Shire', gender: 'm', team: 'Cowboy Way', sourceNote: "On Wikipedia's GCW roster list; worked GCW cards Nov–Dec 2026 (see SOURCES.md); not on the roster page. No billed height/weight used." },
+    { name: 'Otis Cogar', gender: 'm', team: 'VNDL48', signature: 'assisted powerbomb', sourceNote: "On Wikipedia's GCW roster list; worked GCW cards Nov–Dec 2026 (see SOURCES.md); not on the roster page. No billed height/weight used." },
+    { name: 'Christian Napier', gender: 'm', team: 'VNDL48', sourceNote: "On Wikipedia's GCW roster list; worked GCW cards Nov–Dec 2026 (see SOURCES.md); not on the roster page. No billed height/weight used." },
+    { name: 'Effy', gender: 'm', team: 'Second Gear Crew', sourceNote: "On Wikipedia's GCW roster list; worked GCW cards Nov–Dec 2026 (see SOURCES.md); not on the roster page. No billed height/weight used." },
+    { name: 'Matthew Justice', gender: 'm', team: 'Second Gear Crew', sourceNote: "worked GCW cards Nov–Dec 2026 (see SOURCES.md); not on the roster page. No billed height/weight used." },
+    { name: 'Jeffrey John', gender: 'm', signature: 'bulldog, backbreaker, discus clothesline, running stunner', sourceNote: "On Wikipedia's GCW roster list; worked GCW cards Nov–Dec 2026 (see SOURCES.md); not on the roster page. No billed height/weight used." },
+    { name: 'Mr. Danger', gender: 'm', sourceNote: "On Wikipedia's GCW roster list; worked GCW cards Nov–Dec 2026 (see SOURCES.md); not on the roster page. No billed height/weight used." },
+    { name: 'Nino Extremo', gender: 'm', signature: 'spin kick, huracanrana, handspring back elbow', sourceNote: "worked GCW cards Nov–Dec 2026 (see SOURCES.md); not on the roster page. No billed height/weight used." },
+    { name: 'Anakin Murphy', gender: 'm', team: 'Do Not Resuscitate', signature: 'Trust Fall (coffin drop)', sourceNote: "On Wikipedia's GCW roster list; worked GCW cards Nov–Dec 2026 (see SOURCES.md); not on the roster page. No billed height/weight used." },
+    { name: 'Dr. Redacted', gender: 'm', team: 'Do Not Resuscitate', signature: 'top-rope double stomp, clothesline', sourceNote: "On Wikipedia's GCW roster list; worked GCW cards Nov–Dec 2026 (see SOURCES.md); not on the roster page. No billed height/weight used." },
+    { name: 'Juni Underwood', gender: 'm', sourceNote: "On Wikipedia's GCW roster list; worked GCW cards Nov–Dec 2026 (see SOURCES.md); not on the roster page. No billed height/weight used." },
+    { name: 'Charles Mason', gender: 'm', sourceNote: "On Wikipedia's GCW roster list; worked GCW cards Nov–Dec 2026 (see SOURCES.md); not on the roster page. No billed height/weight used." },
+    { name: 'Don Freeze', gender: 'm', signature: 'dropkick, handspring back elbow', sourceNote: "On Wikipedia's GCW roster list; worked GCW cards Nov–Dec 2026 (see SOURCES.md); not on the roster page. No billed height/weight used." },
+    { name: 'SLADE', gender: 'm', sourceNote: "On Wikipedia's GCW roster list; worked GCW cards Nov–Dec 2026 (see SOURCES.md); not on the roster page. No billed height/weight used." },
+    { name: 'Sturdy Sal Mistretta', gender: 'm', signature: 'bulldog', sourceNote: "worked GCW cards Nov–Dec 2026 (see SOURCES.md); not on the roster page. No billed height/weight used." },
+  ],
   teams: [{ name: 'KJ Orso & Sam Stackhouse', kind: 'tag', members: ['KJ Orso', 'Sam Stackhouse'] },
-    { name: 'Janelasus', kind: 'tag', members: ['Joey Janela', 'Megan Bayne'] }],
+    { name: 'Janelasus', kind: 'tag', members: ['Joey Janela', 'Megan Bayne'] },
+    { name: 'Cowboy Way', kind: 'tag', members: ['1 Called Manders', 'Thomas Shire'] },
+    { name: 'VNDL48', kind: 'trios', members: ['Atticus Cogar', 'Otis Cogar', 'Christian Napier'] },
+    { name: 'Second Gear Crew', kind: 'trios', members: ['Effy', 'Mance Warner', 'Matthew Justice'] },
+    { name: 'Do Not Resuscitate', kind: 'tag', members: ['Anakin Murphy', 'Dr. Redacted'] }],
   dropTeams: ['Deathmatch Royalty'], // Mance Warner is with Second Gear Crew now (Dec 19 report); Steph De Lander not billed with him lately — kept off to avoid a stale pairing
   fix: {
     'Vipress': { signature: 'moonsault, brainbuster, German suplex, shotgun dropkick' },
     'Sam Stackhouse': { signature: 'rolling cannonball, overhand chops', styleHint: 'powerhouse' },
-    'Atticus Cogar': { signature: 'deathmatch brawler' },
+    'Atticus Cogar': { finisher: 'Brain Hemorrhage (snapmare driver)', signature: 'deathmatch brawler' },
   },
   masked: {
     'Gringo Loco': { c1: '#1a1a1e', c2: '#d0202a', c3: '#f2f2f2' },
     'Rey Horus': { c1: '#f2f2f2', c2: '#c9a64a', c3: '#1f48c8' },
   },
-  styles: { 'Nick Gage': 'Hardcore', 'Atticus Cogar': 'Hardcore', 'Mance Warner': 'Hardcore', 'Vipress': 'Hardcore', 'Steph De Lander': 'Hardcore' },
-  heels: ['Atticus Cogar', 'KJ Orso', 'Sam Stackhouse', 'Joseph Sawyer', 'Bear Bronson', 'Gabby Forza', 'Joey Janela', 'Megan Bayne'],
+  styles: { 'Nick Gage': 'Hardcore', 'Atticus Cogar': 'Hardcore', 'Mance Warner': 'Hardcore', 'Vipress': 'Hardcore', 'Steph De Lander': 'Hardcore', 'Otis Cogar': 'Hardcore', 'Christian Napier': 'Hardcore', 'Matthew Justice': 'Hardcore', 'Dr. Redacted': 'Hardcore', 'Anakin Murphy': 'Hardcore', 'SLADE': 'Hardcore', 'Mr. Danger': 'Hardcore', 'Juni Underwood': 'Hardcore' },
+  heels: ['Atticus Cogar', 'Otis Cogar', 'Christian Napier', 'KJ Orso', 'Sam Stackhouse', 'Joseph Sawyer', 'Bear Bronson', 'Gabby Forza', 'Joey Janela', 'Megan Bayne'],
 };
 P.sources = R => sourcesMd(P, R, '\nChampions as of 2026-12-28 (GCW shows stream live, so every result below has aired): ' + P.titles.map(t => `${t.name}: ${t.holders.join(' & ')}`).join('; ') + '.\n\n' +
   'Left out on the owner\'s decision: JCW World Championship (secondary brand; Gabby Forza).\n\n' +
-  'Roster additions not on the roster page: Atticus Cogar, Sam Stackhouse, Vipress (current champions; billed heights/weights from Cagematch/TrillerTV where published).\n\n' +
+  'Roster additions not on the roster page (owner: fill gaps from GCW\'s own recent cards, 2026-12-29): the champions Atticus Cogar, Sam Stackhouse, Vipress (billed heights/weights from Cagematch/TrillerTV where published) and 16 regulars who worked GCW cards in Nov–Dec 2026 — 1 Called Manders, Thomas Shire (Cowboy Way), Otis Cogar, Christian Napier (VNDL48 with Atticus), Effy, Matthew Justice (Second Gear Crew with Mance Warner), Jeffrey John, Mr. Danger, Nino Extremo, Anakin Murphy, Dr. Redacted (Do Not Resuscitate), Juni Underwood, Charles Mason, Don Freeze, SLADE, Sturdy Sal Mistretta. No billed heights/weights or roster photos for these (division-default builds, promotion-palette gear). Sources (all accessed 2026-12-29):\n' +
+  '- Wikipedia GCW roster table: https://en.wikipedia.org/wiki/Game_Changer_Wrestling#Roster\n' +
+  '- GCW Dead On Arrival (Nov 6): https://www.fightful.com/wrestling/gcw-dead-on-arrival-results-11-6/\n' +
+  '- GCW The Crossroads (Nov 7): https://www.fightful.com/wrestling/gcw-the-crossroads-results-11-7\n' +
+  '- GCW Massacre in Missoula (Nov 14): https://prowrestling.net/site/2026/11/15/gcw-massacre-in-missoula-results-11-14-vetters-review-of-1-called-manders-vs-marcus-mathers-alec-price-vs-thomas-shire-cpa-vs-cheeseburger-lineup-changes-caused-by-airline-issues/\n' +
+  '- GCW Bedlam in Boise (Nov 15): https://prowrestling.net/site/2026/11/16/gcw-bedlam-in-boise-results-11-15-vetters-review-of-megan-bayne-vs-kj-orso-cowboy-way-vs-alec-price-and-marcus-mathers-nick-gage-vs-cheeseburger/\n' +
+  '- GCW Deck the Halls With Light Tubes (Dec 12): https://www.fightful.com/wrestling/gcw-deck-the-halls-with-light-tubes-results-12-12\n' +
+  '- GCW Highest in the Room 5 (Dec 19): https://www.fightful.com/wrestling/gcw-highest-in-the-room-5-results-12-19\n' +
+  '- GCW For All The Dogs (Dec 20): https://www.fightful.com/wrestling/gcw-for-all-the-dogs-results-12-20 and https://prowrestling.net/site/2026/12/26/gcw-for-all-the-dogs-results-12-20-bear-bronson-and-gabby-forza-vs-vipress-and-nick-gage-marcus-mathers-alec-price-and-jordan-oliver-vs-toxin-latigo-and-rey-horus\n' +
+  'gcwrestling.com / Cagematch pages were not used (time cap); the results reports above list the same cards.\n\n' +
   '**Owner files (2026-12-29):** GCW logo (background cut out; `logo.png` white for dark skirts/pads/barricades/menus, `logo-black.png` black for the white canvas — same mark, recoloured) and one photo per belt cut out (background removed, cropped, straightened) into `belts/*.webp`: World from the clean photo A (photo B has a watermark), World Tag from the frontal photo B, Ultraviolent from the promo graphic (flagged). The photos themselves are not in this repo. No GCW show logo was supplied. The preset ring follows the owner\'s GCW ring photo (pale-blue canvas, black skirts with the white GCW logo, black ropes/pads/posts, crowd at ringside), in the game\'s own pixel style with the GCW logo in place of the event-sponsor marks on the real canvas; the photo is not in this repo.\n');
 export default P;

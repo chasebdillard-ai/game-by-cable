@@ -378,6 +378,44 @@
     "gcw-joey-janela",
     "gcw-megan-bayne"
    ]
+  },
+  {
+   "id": "gcw-team-cowboy-way",
+   "name": "Cowboy Way",
+   "kind": "tag",
+   "members": [
+    "gcw-1-called-manders",
+    "gcw-thomas-shire"
+   ]
+  },
+  {
+   "id": "gcw-team-vndl48",
+   "name": "VNDL48",
+   "kind": "trios",
+   "members": [
+    "gcw-atticus-cogar",
+    "gcw-otis-cogar",
+    "gcw-christian-napier"
+   ]
+  },
+  {
+   "id": "gcw-team-second-gear-crew",
+   "name": "Second Gear Crew",
+   "kind": "trios",
+   "members": [
+    "gcw-effy",
+    "gcw-mance-warner",
+    "gcw-matthew-justice"
+   ]
+  },
+  {
+   "id": "gcw-team-do-not-resuscitate",
+   "name": "Do Not Resuscitate",
+   "kind": "tag",
+   "members": [
+    "gcw-anakin-murphy",
+    "gcw-dr-redacted"
+   ]
   }
  ],
  "trophies": [],
@@ -4637,7 +4675,7 @@
    },
    "heightCm": 178,
    "weightKg": 73,
-   "bio": "From Cleveland, Ohio. Finisher: Headlock Driver.",
+   "bio": "From Cleveland, Ohio. Finisher: Brain Hemorrhage (snapmare driver).",
    "sourceNote": "GCW World Champion; not on the SDH roster page. Billed height/weight: cagematch.net + Wikipedia (5 ft 10 in / 161 lb)."
   },
   {
@@ -4892,6 +4930,2054 @@
    ],
    "bio": "",
    "sourceNote": "GCW Ultraviolent Champion; not on the SDH roster page. Height 5 ft 2 in (TrillerTV); no published weight — left blank."
+  },
+  {
+   "id": "gcw-1-called-manders",
+   "name": "1 Called Manders",
+   "nick": "",
+   "promo": "gcw",
+   "gender": "m",
+   "align": "face",
+   "style": "Striker",
+   "music": "Neon Rush",
+   "look": {
+    "build": "athletic",
+    "skin": "#7a4a2c",
+    "head": "square",
+    "hair": {
+     "style": "crew",
+     "c1": "#2a1a10",
+     "c2": "#2a1a10"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#2a1a10"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#c9a64a",
+     "c2": "#202020"
+    },
+    "bottom": {
+     "style": "shorts",
+     "c1": "#c9a64a",
+     "c2": "#202020",
+     "c3": "#f2f2f2",
+     "pattern": "split"
+    },
+    "arms": {
+     "style": "armband",
+     "c1": "#202020"
+    },
+    "gloves": {
+     "style": "tape",
+     "c1": "#f0f0f0"
+    },
+    "knees": {
+     "style": "brace",
+     "c1": "#202020",
+     "c2": "#202020"
+    },
+    "boots": {
+     "style": "short",
+     "c1": "#c9a64a",
+     "c2": "#202020"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "no roster photo — promotion palette"
+   },
+   "stats": {
+    "power": 61,
+    "tech": 60,
+    "speed": 67,
+    "strike": 78,
+    "sub": 56,
+    "aerial": 46,
+    "tough": 68,
+    "stamina": 70,
+    "recovery": 61,
+    "charisma": 68
+   },
+   "moves": {
+    "strA": "forearm",
+    "strA2": "chop",
+    "strB": "midKick",
+    "strB2": "elbowStrike",
+    "strC": "rollingElbow",
+    "strC2": "highKick",
+    "grA": "headlock",
+    "grA2": "gutKnees",
+    "grB": "suplex",
+    "grB2": "backbreaker",
+    "grC": "brainbuster",
+    "grC2": "germanHold",
+    "fin": "kneelDriver",
+    "fin2": "superkick",
+    "bkA": "backRake",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "runKnee",
+    "runC": "runLariat",
+    "ctrRun": "catchSlam",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerKnee",
+    "topGr": "superplex",
+    "gHeadA": "soccerKick",
+    "gHeadB": "liftUp",
+    "gHeadC": "crossface",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "kneebar",
+    "topDown": "diveHeadbutt",
+    "topStand": "missileDK",
+    "outDive": "tope",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 70,
+    "outside": 65,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": "Team/faction: Cowboy Way.",
+   "sourceNote": "On Wikipedia's GCW roster list; worked GCW cards Nov–Dec 2026 (see SOURCES.md); not on the roster page. No billed height/weight used."
+  },
+  {
+   "id": "gcw-thomas-shire",
+   "name": "Thomas Shire",
+   "nick": "",
+   "promo": "gcw",
+   "gender": "m",
+   "align": "face",
+   "style": "All-Rounder",
+   "music": "Technician",
+   "look": {
+    "build": "athletic",
+    "skin": "#a8704c",
+    "head": "long",
+    "hair": {
+     "style": "short",
+     "c1": "#2a1a10",
+     "c2": "#1a1410"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#2a1a10"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#3a3a40",
+     "c2": "#1f48c8"
+    },
+    "bottom": {
+     "style": "pants",
+     "c1": "#3a3a40",
+     "c2": "#1f48c8",
+     "c3": "#3a3a40",
+     "pattern": "solid"
+    },
+    "arms": {
+     "style": "tape",
+     "c1": "#f0f0f0"
+    },
+    "gloves": {
+     "style": "wrist",
+     "c1": "#202020"
+    },
+    "knees": {
+     "style": "none",
+     "c1": "#3a3a40",
+     "c2": "#1f48c8"
+    },
+    "boots": {
+     "style": "mma",
+     "c1": "#3a3a40",
+     "c2": "#1f48c8"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "no roster photo — promotion palette"
+   },
+   "stats": {
+    "power": 64,
+    "tech": 65,
+    "speed": 60,
+    "strike": 70,
+    "sub": 61,
+    "aerial": 53,
+    "tough": 63,
+    "stamina": 66,
+    "recovery": 67,
+    "charisma": 63
+   },
+   "moves": {
+    "strA": "forearm",
+    "strA2": "chop",
+    "strB": "midKick",
+    "strB2": "elbowStrike",
+    "strC": "rollingElbow",
+    "strC2": "highKick",
+    "grA": "headlock",
+    "grA2": "gutKnees",
+    "grB": "suplex",
+    "grB2": "backbreaker",
+    "grC": "brainbuster",
+    "grC2": "germanHold",
+    "fin": "kneelDriver",
+    "fin2": "superkick",
+    "bkA": "backRake",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "runKnee",
+    "runC": "runLariat",
+    "ctrRun": "catchSlam",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerKnee",
+    "topGr": "superplex",
+    "gHeadA": "soccerKick",
+    "gHeadB": "liftUp",
+    "gHeadC": "crossface",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "kneebar",
+    "topDown": "diveHeadbutt",
+    "topStand": "missileDK",
+    "outDive": "tope",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 70,
+    "outside": 65,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": "Team/faction: Cowboy Way.",
+   "sourceNote": "On Wikipedia's GCW roster list; worked GCW cards Nov–Dec 2026 (see SOURCES.md); not on the roster page. No billed height/weight used."
+  },
+  {
+   "id": "gcw-otis-cogar",
+   "name": "Otis Cogar",
+   "nick": "",
+   "promo": "gcw",
+   "gender": "m",
+   "align": "heel",
+   "style": "Hardcore",
+   "music": "Thunder Road",
+   "look": {
+    "build": "athletic",
+    "skin": "#5a3420",
+    "head": "long",
+    "hair": {
+     "style": "faux",
+     "c1": "#2a1a10",
+     "c2": "#1a1410"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#2a1a10"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#3a3a40",
+     "c2": "#1f48c8"
+    },
+    "bottom": {
+     "style": "trunks",
+     "c1": "#3a3a40",
+     "c2": "#1f48c8",
+     "c3": "#f2f2f2",
+     "pattern": "solid"
+    },
+    "arms": {
+     "style": "elbowpad",
+     "c1": "#3a3a40"
+    },
+    "gloves": {
+     "style": "wrist",
+     "c1": "#f0f0f0"
+    },
+    "knees": {
+     "style": "none",
+     "c1": "#3a3a40",
+     "c2": "#1f48c8"
+    },
+    "boots": {
+     "style": "mma",
+     "c1": "#1a1a1a",
+     "c2": "#1f48c8"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "no roster photo — promotion palette"
+   },
+   "stats": {
+    "power": 65,
+    "tech": 61,
+    "speed": 64,
+    "strike": 69,
+    "sub": 60,
+    "aerial": 48,
+    "tough": 77,
+    "stamina": 71,
+    "recovery": 66,
+    "charisma": 64
+   },
+   "moves": {
+    "strA": "punch",
+    "strA2": "headbuttS",
+    "strB": "toeKick",
+    "strB2": "forearm",
+    "strC": "runLariat",
+    "strC2": "bigBoot",
+    "grA": "chopChain",
+    "grA2": "gutKnees",
+    "grB": "ddt",
+    "grB2": "bodySlam",
+    "grC": "stunner",
+    "grC2": "piledriver",
+    "fin": "powerbomb",
+    "fin2": "piledriver",
+    "bkA": "backRake",
+    "bkB": "atomicDrop",
+    "bkC": "reverseDDT",
+    "runA": "runElbow",
+    "runB": "runBoot",
+    "runC": "runLariat",
+    "ctrRun": "flapjack",
+    "cnA": "cornerPunches",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerSpear",
+    "topGr": "superplex",
+    "gHeadA": "groundPunch",
+    "gHeadB": "liftUp",
+    "gHeadC": "rearChoke",
+    "gLegA": "stomps",
+    "gLegB": "liftUp",
+    "gLegC": "halfCrab",
+    "topDown": "diveElbow",
+    "topStand": "axeHandle",
+    "outDive": "plancha",
+    "taunt": "tCrowd"
+   },
+   "logic": {
+    "aggression": 85,
+    "strikes": 75,
+    "highfly": 10,
+    "submission": 15,
+    "weapons": 70,
+    "outside": 65,
+    "pinEager": 50,
+    "finisher": 65,
+    "taunt": 50,
+    "tag": 30
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": "Team/faction: VNDL48.",
+   "sourceNote": "On Wikipedia's GCW roster list; worked GCW cards Nov–Dec 2026 (see SOURCES.md); not on the roster page. No billed height/weight used."
+  },
+  {
+   "id": "gcw-christian-napier",
+   "name": "Christian Napier",
+   "nick": "",
+   "promo": "gcw",
+   "gender": "m",
+   "align": "heel",
+   "style": "Hardcore",
+   "music": "Strong Style",
+   "look": {
+    "build": "athletic",
+    "skin": "#f0c8a4",
+    "head": "square",
+    "hair": {
+     "style": "slick",
+     "c1": "#2a1a10",
+     "c2": "#2a1a10"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#2a1a10"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#d0202a",
+     "c2": "#f0f0f0"
+    },
+    "bottom": {
+     "style": "shorts",
+     "c1": "#d0202a",
+     "c2": "#f0f0f0",
+     "c3": "#111111",
+     "pattern": "split"
+    },
+    "arms": {
+     "style": "armband",
+     "c1": "#202020"
+    },
+    "gloves": {
+     "style": "tape",
+     "c1": "#202020"
+    },
+    "knees": {
+     "style": "brace",
+     "c1": "#202020",
+     "c2": "#f0f0f0"
+    },
+    "boots": {
+     "style": "tall",
+     "c1": "#1a1a1a",
+     "c2": "#f0f0f0"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "no roster photo — promotion palette"
+   },
+   "stats": {
+    "power": 67,
+    "tech": 66,
+    "speed": 62,
+    "strike": 71,
+    "sub": 54,
+    "aerial": 54,
+    "tough": 78,
+    "stamina": 71,
+    "recovery": 68,
+    "charisma": 68
+   },
+   "moves": {
+    "strA": "punch",
+    "strA2": "headbuttS",
+    "strB": "toeKick",
+    "strB2": "forearm",
+    "strC": "runLariat",
+    "strC2": "bigBoot",
+    "grA": "chopChain",
+    "grA2": "gutKnees",
+    "grB": "ddt",
+    "grB2": "bodySlam",
+    "grC": "stunner",
+    "grC2": "piledriver",
+    "fin": "stunner",
+    "fin2": "piledriver",
+    "bkA": "backRake",
+    "bkB": "atomicDrop",
+    "bkC": "reverseDDT",
+    "runA": "runElbow",
+    "runB": "runBoot",
+    "runC": "runLariat",
+    "ctrRun": "flapjack",
+    "cnA": "cornerPunches",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerSpear",
+    "topGr": "superplex",
+    "gHeadA": "groundPunch",
+    "gHeadB": "liftUp",
+    "gHeadC": "rearChoke",
+    "gLegA": "stomps",
+    "gLegB": "liftUp",
+    "gLegC": "halfCrab",
+    "topDown": "diveElbow",
+    "topStand": "axeHandle",
+    "outDive": "plancha",
+    "taunt": "tCrowd"
+   },
+   "logic": {
+    "aggression": 85,
+    "strikes": 75,
+    "highfly": 10,
+    "submission": 15,
+    "weapons": 70,
+    "outside": 65,
+    "pinEager": 50,
+    "finisher": 65,
+    "taunt": 50,
+    "tag": 30
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": "Team/faction: VNDL48.",
+   "sourceNote": "On Wikipedia's GCW roster list; worked GCW cards Nov–Dec 2026 (see SOURCES.md); not on the roster page. No billed height/weight used."
+  },
+  {
+   "id": "gcw-effy",
+   "name": "Effy",
+   "nick": "",
+   "promo": "gcw",
+   "gender": "m",
+   "align": "face",
+   "style": "All-Rounder",
+   "music": "Street Brawl",
+   "look": {
+    "build": "athletic",
+    "skin": "#7a4a2c",
+    "head": "wide",
+    "hair": {
+     "style": "buzz",
+     "c1": "#2a1a10",
+     "c2": "#2a1a10"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#2a1a10"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#3a3a40",
+     "c2": "#202020"
+    },
+    "bottom": {
+     "style": "tights",
+     "c1": "#3a3a40",
+     "c2": "#202020",
+     "c3": "#f2f2f2",
+     "pattern": "stripe"
+    },
+    "arms": {
+     "style": "elbowpad",
+     "c1": "#3a3a40"
+    },
+    "gloves": {
+     "style": "none",
+     "c1": "#f0f0f0"
+    },
+    "knees": {
+     "style": "none",
+     "c1": "#202020",
+     "c2": "#202020"
+    },
+    "boots": {
+     "style": "short",
+     "c1": "#1a1a1a",
+     "c2": "#202020"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "no roster photo — promotion palette"
+   },
+   "stats": {
+    "power": 60,
+    "tech": 71,
+    "speed": 66,
+    "strike": 68,
+    "sub": 56,
+    "aerial": 50,
+    "tough": 62,
+    "stamina": 65,
+    "recovery": 68,
+    "charisma": 64
+   },
+   "moves": {
+    "strA": "jab",
+    "strA2": "uppercut",
+    "strB": "frontKick",
+    "strB2": "elbowStrike",
+    "strC": "highKick",
+    "strC2": "dropkickS",
+    "grA": "headlock",
+    "grA2": "armDrag",
+    "grB": "northernLights",
+    "grB2": "snapSuplex",
+    "grC": "exploder",
+    "grC2": "germanHold",
+    "fin": "tigerBomb",
+    "fin2": "germanHold",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "shoulderTackle",
+    "runC": "runNeck",
+    "ctrRun": "dropToehold",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerLariat",
+    "topGr": "superplex",
+    "gHeadA": "kneeDropG",
+    "gHeadB": "rollUp",
+    "gHeadC": "stf",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "figureFour",
+    "topDown": "diveElbow",
+    "topStand": "diveCrossbody",
+    "outDive": "plancha",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 70,
+    "outside": 65,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": "Team/faction: Second Gear Crew.",
+   "sourceNote": "On Wikipedia's GCW roster list; worked GCW cards Nov–Dec 2026 (see SOURCES.md); not on the roster page. No billed height/weight used."
+  },
+  {
+   "id": "gcw-matthew-justice",
+   "name": "Matthew Justice",
+   "nick": "",
+   "promo": "gcw",
+   "gender": "m",
+   "align": "face",
+   "style": "Hardcore",
+   "music": "Cold Steel",
+   "look": {
+    "build": "athletic",
+    "skin": "#a8704c",
+    "head": "round",
+    "hair": {
+     "style": "short",
+     "c1": "#2a1a10",
+     "c2": "#1a1410"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#2a1a10"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#3a3a40",
+     "c2": "#f0f0f0"
+    },
+    "bottom": {
+     "style": "briefs",
+     "c1": "#3a3a40",
+     "c2": "#f0f0f0",
+     "c3": "#d0202a",
+     "pattern": "solid"
+    },
+    "arms": {
+     "style": "elbowpad",
+     "c1": "#202020"
+    },
+    "gloves": {
+     "style": "fingerless",
+     "c1": "#f0f0f0"
+    },
+    "knees": {
+     "style": "none",
+     "c1": "#3a3a40",
+     "c2": "#f0f0f0"
+    },
+    "boots": {
+     "style": "tall",
+     "c1": "#1a1a1a",
+     "c2": "#f0f0f0"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "no roster photo — promotion palette"
+   },
+   "stats": {
+    "power": 61,
+    "tech": 62,
+    "speed": 64,
+    "strike": 72,
+    "sub": 58,
+    "aerial": 51,
+    "tough": 81,
+    "stamina": 67,
+    "recovery": 62,
+    "charisma": 67
+   },
+   "moves": {
+    "strA": "punch",
+    "strA2": "headbuttS",
+    "strB": "toeKick",
+    "strB2": "forearm",
+    "strC": "runLariat",
+    "strC2": "bigBoot",
+    "grA": "chopChain",
+    "grA2": "gutKnees",
+    "grB": "ddt",
+    "grB2": "bodySlam",
+    "grC": "stunner",
+    "grC2": "piledriver",
+    "fin": "stunner",
+    "fin2": "piledriver",
+    "bkA": "backRake",
+    "bkB": "atomicDrop",
+    "bkC": "reverseDDT",
+    "runA": "runElbow",
+    "runB": "runBoot",
+    "runC": "runLariat",
+    "ctrRun": "flapjack",
+    "cnA": "cornerPunches",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerSpear",
+    "topGr": "superplex",
+    "gHeadA": "groundPunch",
+    "gHeadB": "liftUp",
+    "gHeadC": "rearChoke",
+    "gLegA": "stomps",
+    "gLegB": "liftUp",
+    "gLegC": "halfCrab",
+    "topDown": "diveElbow",
+    "topStand": "axeHandle",
+    "outDive": "plancha",
+    "taunt": "tCrowd"
+   },
+   "logic": {
+    "aggression": 85,
+    "strikes": 75,
+    "highfly": 10,
+    "submission": 15,
+    "weapons": 70,
+    "outside": 65,
+    "pinEager": 50,
+    "finisher": 65,
+    "taunt": 50,
+    "tag": 30
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": "Team/faction: Second Gear Crew.",
+   "sourceNote": "worked GCW cards Nov–Dec 2026 (see SOURCES.md); not on the roster page. No billed height/weight used."
+  },
+  {
+   "id": "gcw-jeffrey-john",
+   "name": "Jeffrey John",
+   "nick": "",
+   "promo": "gcw",
+   "gender": "m",
+   "align": "face",
+   "style": "Striker",
+   "music": "Neon Rush",
+   "look": {
+    "build": "athletic",
+    "skin": "#f0c8a4",
+    "head": "square",
+    "hair": {
+     "style": "slick",
+     "c1": "#2a1a10",
+     "c2": "#2a1a10"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#2a1a10"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#111111",
+     "c2": "#c8102e"
+    },
+    "bottom": {
+     "style": "tights",
+     "c1": "#111111",
+     "c2": "#c8102e",
+     "c3": "#d0202a",
+     "pattern": "split"
+    },
+    "arms": {
+     "style": "bare",
+     "c1": "#111111"
+    },
+    "gloves": {
+     "style": "tape",
+     "c1": "#f0f0f0"
+    },
+    "knees": {
+     "style": "none",
+     "c1": "#202020",
+     "c2": "#c8102e"
+    },
+    "boots": {
+     "style": "short",
+     "c1": "#1a1a1a",
+     "c2": "#c8102e"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "no roster photo — promotion palette"
+   },
+   "stats": {
+    "power": 61,
+    "tech": 64,
+    "speed": 66,
+    "strike": 79,
+    "sub": 59,
+    "aerial": 53,
+    "tough": 68,
+    "stamina": 72,
+    "recovery": 65,
+    "charisma": 67
+   },
+   "moves": {
+    "strA": "forearm",
+    "strA2": "chop",
+    "strB": "midKick",
+    "strB2": "elbowStrike",
+    "strC": "rollingElbow",
+    "strC2": "discus",
+    "grA": "headlock",
+    "grA2": "gutKnees",
+    "grB": "suplex",
+    "grB2": "backbreaker",
+    "grC": "brainbuster",
+    "grC2": "germanHold",
+    "fin": "stunner",
+    "fin2": "superkick",
+    "bkA": "backRake",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "runKnee",
+    "runC": "runLariat",
+    "ctrRun": "catchSlam",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerKnee",
+    "topGr": "superplex",
+    "gHeadA": "soccerKick",
+    "gHeadB": "liftUp",
+    "gHeadC": "crossface",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "kneebar",
+    "topDown": "diveHeadbutt",
+    "topStand": "missileDK",
+    "outDive": "tope",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 70,
+    "outside": 65,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": "",
+   "sourceNote": "On Wikipedia's GCW roster list; worked GCW cards Nov–Dec 2026 (see SOURCES.md); not on the roster page. No billed height/weight used."
+  },
+  {
+   "id": "gcw-mr-danger",
+   "name": "Mr. Danger",
+   "nick": "",
+   "promo": "gcw",
+   "gender": "m",
+   "align": "face",
+   "style": "Hardcore",
+   "music": "Street Brawl",
+   "look": {
+    "build": "athletic",
+    "skin": "#f0c8a4",
+    "head": "wide",
+    "hair": {
+     "style": "slick",
+     "c1": "#2a1a10",
+     "c2": "#2a1a10"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#2a1a10"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#3a3a40",
+     "c2": "#202020"
+    },
+    "bottom": {
+     "style": "tights",
+     "c1": "#3a3a40",
+     "c2": "#202020",
+     "c3": "#3a3a40",
+     "pattern": "flame"
+    },
+    "arms": {
+     "style": "bare",
+     "c1": "#202020"
+    },
+    "gloves": {
+     "style": "none",
+     "c1": "#f0f0f0"
+    },
+    "knees": {
+     "style": "pads",
+     "c1": "#202020",
+     "c2": "#202020"
+    },
+    "boots": {
+     "style": "mma",
+     "c1": "#3a3a40",
+     "c2": "#202020"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "no roster photo — promotion palette"
+   },
+   "stats": {
+    "power": 67,
+    "tech": 59,
+    "speed": 60,
+    "strike": 73,
+    "sub": 54,
+    "aerial": 47,
+    "tough": 78,
+    "stamina": 66,
+    "recovery": 63,
+    "charisma": 64
+   },
+   "moves": {
+    "strA": "punch",
+    "strA2": "headbuttS",
+    "strB": "toeKick",
+    "strB2": "forearm",
+    "strC": "runLariat",
+    "strC2": "bigBoot",
+    "grA": "chopChain",
+    "grA2": "gutKnees",
+    "grB": "ddt",
+    "grB2": "bodySlam",
+    "grC": "stunner",
+    "grC2": "piledriver",
+    "fin": "stunner",
+    "fin2": "piledriver",
+    "bkA": "backRake",
+    "bkB": "atomicDrop",
+    "bkC": "reverseDDT",
+    "runA": "runElbow",
+    "runB": "runBoot",
+    "runC": "runLariat",
+    "ctrRun": "flapjack",
+    "cnA": "cornerPunches",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerSpear",
+    "topGr": "superplex",
+    "gHeadA": "groundPunch",
+    "gHeadB": "liftUp",
+    "gHeadC": "rearChoke",
+    "gLegA": "stomps",
+    "gLegB": "liftUp",
+    "gLegC": "halfCrab",
+    "topDown": "diveElbow",
+    "topStand": "axeHandle",
+    "outDive": "plancha",
+    "taunt": "tCrowd"
+   },
+   "logic": {
+    "aggression": 85,
+    "strikes": 75,
+    "highfly": 10,
+    "submission": 15,
+    "weapons": 70,
+    "outside": 65,
+    "pinEager": 50,
+    "finisher": 65,
+    "taunt": 50,
+    "tag": 30
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": "",
+   "sourceNote": "On Wikipedia's GCW roster list; worked GCW cards Nov–Dec 2026 (see SOURCES.md); not on the roster page. No billed height/weight used."
+  },
+  {
+   "id": "gcw-nino-extremo",
+   "name": "Nino Extremo",
+   "nick": "",
+   "promo": "gcw",
+   "gender": "m",
+   "align": "face",
+   "style": "High-Flyer",
+   "music": "Neon Rush",
+   "look": {
+    "build": "athletic",
+    "skin": "#f0c8a4",
+    "head": "square",
+    "hair": {
+     "style": "slick",
+     "c1": "#2a1a10",
+     "c2": "#2a1a10"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#2a1a10"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#111111",
+     "c2": "#c8102e"
+    },
+    "bottom": {
+     "style": "shorts",
+     "c1": "#111111",
+     "c2": "#c8102e",
+     "c3": "#f2f2f2",
+     "pattern": "flame"
+    },
+    "arms": {
+     "style": "armband",
+     "c1": "#202020"
+    },
+    "gloves": {
+     "style": "tape",
+     "c1": "#202020"
+    },
+    "knees": {
+     "style": "brace",
+     "c1": "#202020",
+     "c2": "#c8102e"
+    },
+    "boots": {
+     "style": "short",
+     "c1": "#111111",
+     "c2": "#c8102e"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "no roster photo — promotion palette"
+   },
+   "stats": {
+    "power": 61,
+    "tech": 59,
+    "speed": 75,
+    "strike": 65,
+    "sub": 56,
+    "aerial": 78,
+    "tough": 61,
+    "stamina": 64,
+    "recovery": 62,
+    "charisma": 62
+   },
+   "moves": {
+    "strA": "chop",
+    "strA2": "palm",
+    "strB": "dropkickS",
+    "strB2": "spinKick",
+    "strC": "enzuigiri",
+    "strC2": "superkick",
+    "grA": "armDrag",
+    "grA2": "snapmare",
+    "grB": "snapSuplex",
+    "grB2": "jumpNeck",
+    "grC": "frontRana",
+    "grC2": "fishermanBuster",
+    "fin": "dragonSuplex",
+    "fin2": "jumpingDDT",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "dragonSuplex",
+    "runA": "runDropkick",
+    "runB": "runCrossbody",
+    "runC": "runRana",
+    "ctrRun": "catchArmDrag",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerDropkick",
+    "topGr": "topRana",
+    "gHeadA": "stomp",
+    "gHeadB": "liftUp",
+    "gHeadC": "triangle",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "heelHook",
+    "topDown": "fourFifty",
+    "topStand": "diveCrossbody",
+    "outDive": "outMoonsault",
+    "taunt": "tRaise"
+   },
+   "logic": {
+    "aggression": 60,
+    "strikes": 45,
+    "highfly": 85,
+    "submission": 30,
+    "weapons": 70,
+    "outside": 65,
+    "pinEager": 55,
+    "finisher": 65,
+    "taunt": 40,
+    "tag": 50
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": "",
+   "sourceNote": "worked GCW cards Nov–Dec 2026 (see SOURCES.md); not on the roster page. No billed height/weight used."
+  },
+  {
+   "id": "gcw-anakin-murphy",
+   "name": "Anakin Murphy",
+   "nick": "",
+   "promo": "gcw",
+   "gender": "m",
+   "align": "face",
+   "style": "Hardcore",
+   "music": "Technician",
+   "look": {
+    "build": "athletic",
+    "skin": "#5a3420",
+    "head": "round",
+    "hair": {
+     "style": "short",
+     "c1": "#2a1a10",
+     "c2": "#1a1410"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#2a1a10"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#d0202a",
+     "c2": "#1f48c8"
+    },
+    "bottom": {
+     "style": "pants",
+     "c1": "#d0202a",
+     "c2": "#1f48c8",
+     "c3": "#3a3a40",
+     "pattern": "stars"
+    },
+    "arms": {
+     "style": "bare",
+     "c1": "#202020"
+    },
+    "gloves": {
+     "style": "fingerless",
+     "c1": "#202020"
+    },
+    "knees": {
+     "style": "pads",
+     "c1": "#d0202a",
+     "c2": "#1f48c8"
+    },
+    "boots": {
+     "style": "tall",
+     "c1": "#d0202a",
+     "c2": "#1f48c8"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "no roster photo — promotion palette"
+   },
+   "stats": {
+    "power": 68,
+    "tech": 60,
+    "speed": 63,
+    "strike": 66,
+    "sub": 56,
+    "aerial": 50,
+    "tough": 77,
+    "stamina": 70,
+    "recovery": 68,
+    "charisma": 66
+   },
+   "moves": {
+    "strA": "punch",
+    "strA2": "headbuttS",
+    "strB": "toeKick",
+    "strB2": "forearm",
+    "strC": "runLariat",
+    "strC2": "bigBoot",
+    "grA": "chopChain",
+    "grA2": "gutKnees",
+    "grB": "ddt",
+    "grB2": "bodySlam",
+    "grC": "stunner",
+    "grC2": "piledriver",
+    "fin": "stunner",
+    "fin2": "piledriver",
+    "bkA": "backRake",
+    "bkB": "atomicDrop",
+    "bkC": "reverseDDT",
+    "runA": "runElbow",
+    "runB": "runBoot",
+    "runC": "runLariat",
+    "ctrRun": "flapjack",
+    "cnA": "cornerPunches",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerSpear",
+    "topGr": "superplex",
+    "gHeadA": "groundPunch",
+    "gHeadB": "liftUp",
+    "gHeadC": "rearChoke",
+    "gLegA": "stomps",
+    "gLegB": "liftUp",
+    "gLegC": "halfCrab",
+    "topDown": "diveElbow",
+    "topStand": "axeHandle",
+    "outDive": "plancha",
+    "taunt": "tCrowd"
+   },
+   "logic": {
+    "aggression": 85,
+    "strikes": 75,
+    "highfly": 10,
+    "submission": 15,
+    "weapons": 70,
+    "outside": 65,
+    "pinEager": 50,
+    "finisher": 65,
+    "taunt": 50,
+    "tag": 30
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": "Team/faction: Do Not Resuscitate.",
+   "sourceNote": "On Wikipedia's GCW roster list; worked GCW cards Nov–Dec 2026 (see SOURCES.md); not on the roster page. No billed height/weight used."
+  },
+  {
+   "id": "gcw-dr-redacted",
+   "name": "Dr. Redacted",
+   "nick": "",
+   "promo": "gcw",
+   "gender": "m",
+   "align": "face",
+   "style": "Hardcore",
+   "music": "Monster Truck",
+   "look": {
+    "build": "athletic",
+    "skin": "#c99068",
+    "head": "square",
+    "hair": {
+     "style": "crew",
+     "c1": "#2a1a10",
+     "c2": "#2a1a10"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#2a1a10"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#111111",
+     "c2": "#c8102e"
+    },
+    "bottom": {
+     "style": "shorts",
+     "c1": "#111111",
+     "c2": "#c8102e",
+     "c3": "#f2f2f2",
+     "pattern": "solid"
+    },
+    "arms": {
+     "style": "elbowpad",
+     "c1": "#111111"
+    },
+    "gloves": {
+     "style": "tape",
+     "c1": "#f0f0f0"
+    },
+    "knees": {
+     "style": "bigpads",
+     "c1": "#202020",
+     "c2": "#c8102e"
+    },
+    "boots": {
+     "style": "mma",
+     "c1": "#1a1a1a",
+     "c2": "#c8102e"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "no roster photo — promotion palette"
+   },
+   "stats": {
+    "power": 68,
+    "tech": 65,
+    "speed": 62,
+    "strike": 72,
+    "sub": 57,
+    "aerial": 49,
+    "tough": 79,
+    "stamina": 66,
+    "recovery": 60,
+    "charisma": 66
+   },
+   "moves": {
+    "strA": "punch",
+    "strA2": "headbuttS",
+    "strB": "toeKick",
+    "strB2": "forearm",
+    "strC": "runLariat",
+    "strC2": "bigBoot",
+    "grA": "chopChain",
+    "grA2": "gutKnees",
+    "grB": "ddt",
+    "grB2": "bodySlam",
+    "grC": "stunner",
+    "grC2": "piledriver",
+    "fin": "stunner",
+    "fin2": "piledriver",
+    "bkA": "backRake",
+    "bkB": "atomicDrop",
+    "bkC": "reverseDDT",
+    "runA": "runElbow",
+    "runB": "runBoot",
+    "runC": "runLariat",
+    "ctrRun": "flapjack",
+    "cnA": "cornerPunches",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerSpear",
+    "topGr": "superplex",
+    "gHeadA": "groundPunch",
+    "gHeadB": "liftUp",
+    "gHeadC": "rearChoke",
+    "gLegA": "stomps",
+    "gLegB": "liftUp",
+    "gLegC": "halfCrab",
+    "topDown": "diveElbow",
+    "topStand": "axeHandle",
+    "outDive": "plancha",
+    "taunt": "tCrowd"
+   },
+   "logic": {
+    "aggression": 85,
+    "strikes": 75,
+    "highfly": 10,
+    "submission": 15,
+    "weapons": 70,
+    "outside": 65,
+    "pinEager": 50,
+    "finisher": 65,
+    "taunt": 50,
+    "tag": 30
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": "Team/faction: Do Not Resuscitate.",
+   "sourceNote": "On Wikipedia's GCW roster list; worked GCW cards Nov–Dec 2026 (see SOURCES.md); not on the roster page. No billed height/weight used."
+  },
+  {
+   "id": "gcw-juni-underwood",
+   "name": "Juni Underwood",
+   "nick": "",
+   "promo": "gcw",
+   "gender": "m",
+   "align": "face",
+   "style": "Hardcore",
+   "music": "Graveyard Shift",
+   "look": {
+    "build": "athletic",
+    "skin": "#5a3420",
+    "head": "long",
+    "hair": {
+     "style": "faux",
+     "c1": "#2a1a10",
+     "c2": "#1a1410"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#2a1a10"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#111111",
+     "c2": "#d4af37"
+    },
+    "bottom": {
+     "style": "trunks",
+     "c1": "#111111",
+     "c2": "#d4af37",
+     "c3": "#c9a64a",
+     "pattern": "stripe"
+    },
+    "arms": {
+     "style": "bare",
+     "c1": "#202020"
+    },
+    "gloves": {
+     "style": "wrist",
+     "c1": "#f0f0f0"
+    },
+    "knees": {
+     "style": "pads",
+     "c1": "#111111",
+     "c2": "#d4af37"
+    },
+    "boots": {
+     "style": "kick",
+     "c1": "#111111",
+     "c2": "#d4af37"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "no roster photo — promotion palette"
+   },
+   "stats": {
+    "power": 67,
+    "tech": 65,
+    "speed": 62,
+    "strike": 72,
+    "sub": 58,
+    "aerial": 54,
+    "tough": 77,
+    "stamina": 70,
+    "recovery": 68,
+    "charisma": 68
+   },
+   "moves": {
+    "strA": "punch",
+    "strA2": "headbuttS",
+    "strB": "toeKick",
+    "strB2": "forearm",
+    "strC": "runLariat",
+    "strC2": "bigBoot",
+    "grA": "chopChain",
+    "grA2": "gutKnees",
+    "grB": "ddt",
+    "grB2": "bodySlam",
+    "grC": "stunner",
+    "grC2": "piledriver",
+    "fin": "stunner",
+    "fin2": "piledriver",
+    "bkA": "backRake",
+    "bkB": "atomicDrop",
+    "bkC": "reverseDDT",
+    "runA": "runElbow",
+    "runB": "runBoot",
+    "runC": "runLariat",
+    "ctrRun": "flapjack",
+    "cnA": "cornerPunches",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerSpear",
+    "topGr": "superplex",
+    "gHeadA": "groundPunch",
+    "gHeadB": "liftUp",
+    "gHeadC": "rearChoke",
+    "gLegA": "stomps",
+    "gLegB": "liftUp",
+    "gLegC": "halfCrab",
+    "topDown": "diveElbow",
+    "topStand": "axeHandle",
+    "outDive": "plancha",
+    "taunt": "tCrowd"
+   },
+   "logic": {
+    "aggression": 85,
+    "strikes": 75,
+    "highfly": 10,
+    "submission": 15,
+    "weapons": 70,
+    "outside": 65,
+    "pinEager": 50,
+    "finisher": 65,
+    "taunt": 50,
+    "tag": 30
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": "",
+   "sourceNote": "On Wikipedia's GCW roster list; worked GCW cards Nov–Dec 2026 (see SOURCES.md); not on the roster page. No billed height/weight used."
+  },
+  {
+   "id": "gcw-charles-mason",
+   "name": "Charles Mason",
+   "nick": "",
+   "promo": "gcw",
+   "gender": "m",
+   "align": "face",
+   "style": "All-Rounder",
+   "music": "Street Brawl",
+   "look": {
+    "build": "athletic",
+    "skin": "#f0c8a4",
+    "head": "square",
+    "hair": {
+     "style": "sidecut",
+     "c1": "#2a1a10",
+     "c2": "#2a1a10"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#2a1a10"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#111111",
+     "c2": "#c8102e"
+    },
+    "bottom": {
+     "style": "tights",
+     "c1": "#111111",
+     "c2": "#c8102e",
+     "c3": "#3a3a40",
+     "pattern": "solid"
+    },
+    "arms": {
+     "style": "tape",
+     "c1": "#202020"
+    },
+    "gloves": {
+     "style": "tape",
+     "c1": "#f0f0f0"
+    },
+    "knees": {
+     "style": "bigpads",
+     "c1": "#202020",
+     "c2": "#c8102e"
+    },
+    "boots": {
+     "style": "mma",
+     "c1": "#1a1a1a",
+     "c2": "#c8102e"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "no roster photo — promotion palette"
+   },
+   "stats": {
+    "power": 67,
+    "tech": 64,
+    "speed": 65,
+    "strike": 64,
+    "sub": 58,
+    "aerial": 54,
+    "tough": 67,
+    "stamina": 67,
+    "recovery": 62,
+    "charisma": 69
+   },
+   "moves": {
+    "strA": "chop",
+    "strA2": "palm",
+    "strB": "dropkickS",
+    "strB2": "spinKick",
+    "strC": "enzuigiri",
+    "strC2": "superkick",
+    "grA": "armDrag",
+    "grA2": "snapmare",
+    "grB": "snapSuplex",
+    "grB2": "jumpNeck",
+    "grC": "frontRana",
+    "grC2": "fishermanBuster",
+    "fin": "dragonSuplex",
+    "fin2": "jumpingDDT",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "dragonSuplex",
+    "runA": "runDropkick",
+    "runB": "runCrossbody",
+    "runC": "runRana",
+    "ctrRun": "catchArmDrag",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerDropkick",
+    "topGr": "topRana",
+    "gHeadA": "stomp",
+    "gHeadB": "liftUp",
+    "gHeadC": "triangle",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "heelHook",
+    "topDown": "fourFifty",
+    "topStand": "diveCrossbody",
+    "outDive": "outMoonsault",
+    "taunt": "tRaise"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 70,
+    "outside": 65,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": "",
+   "sourceNote": "On Wikipedia's GCW roster list; worked GCW cards Nov–Dec 2026 (see SOURCES.md); not on the roster page. No billed height/weight used."
+  },
+  {
+   "id": "gcw-don-freeze",
+   "name": "Don Freeze",
+   "nick": "",
+   "promo": "gcw",
+   "gender": "m",
+   "align": "face",
+   "style": "Striker",
+   "music": "Neon Rush",
+   "look": {
+    "build": "athletic",
+    "skin": "#f0c8a4",
+    "head": "square",
+    "hair": {
+     "style": "sidecut",
+     "c1": "#2a1a10",
+     "c2": "#2a1a10"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#2a1a10"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#3a3a40",
+     "c2": "#d4af37"
+    },
+    "bottom": {
+     "style": "tights",
+     "c1": "#3a3a40",
+     "c2": "#d4af37",
+     "c3": "#c9a64a",
+     "pattern": "side"
+    },
+    "arms": {
+     "style": "elbowpad",
+     "c1": "#202020"
+    },
+    "gloves": {
+     "style": "tape",
+     "c1": "#202020"
+    },
+    "knees": {
+     "style": "none",
+     "c1": "#202020",
+     "c2": "#d4af37"
+    },
+    "boots": {
+     "style": "tall",
+     "c1": "#3a3a40",
+     "c2": "#d4af37"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "no roster photo — promotion palette"
+   },
+   "stats": {
+    "power": 64,
+    "tech": 58,
+    "speed": 68,
+    "strike": 79,
+    "sub": 55,
+    "aerial": 54,
+    "tough": 64,
+    "stamina": 70,
+    "recovery": 63,
+    "charisma": 63
+   },
+   "moves": {
+    "strA": "forearm",
+    "strA2": "chop",
+    "strB": "midKick",
+    "strB2": "elbowStrike",
+    "strC": "rollingElbow",
+    "strC2": "highKick",
+    "grA": "headlock",
+    "grA2": "gutKnees",
+    "grB": "suplex",
+    "grB2": "backbreaker",
+    "grC": "brainbuster",
+    "grC2": "germanHold",
+    "fin": "kneelDriver",
+    "fin2": "superkick",
+    "bkA": "backRake",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "runKnee",
+    "runC": "runLariat",
+    "ctrRun": "catchSlam",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerKnee",
+    "topGr": "superplex",
+    "gHeadA": "soccerKick",
+    "gHeadB": "liftUp",
+    "gHeadC": "crossface",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "kneebar",
+    "topDown": "diveHeadbutt",
+    "topStand": "missileDK",
+    "outDive": "tope",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 70,
+    "outside": 65,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": "",
+   "sourceNote": "On Wikipedia's GCW roster list; worked GCW cards Nov–Dec 2026 (see SOURCES.md); not on the roster page. No billed height/weight used."
+  },
+  {
+   "id": "gcw-slade",
+   "name": "SLADE",
+   "nick": "",
+   "promo": "gcw",
+   "gender": "m",
+   "align": "face",
+   "style": "Hardcore",
+   "music": "Graveyard Shift",
+   "look": {
+    "build": "athletic",
+    "skin": "#e0ac84",
+    "head": "long",
+    "hair": {
+     "style": "spiky",
+     "c1": "#2a1a10",
+     "c2": "#1a1410"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#2a1a10"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#c9a64a",
+     "c2": "#f0f0f0"
+    },
+    "bottom": {
+     "style": "pants",
+     "c1": "#c9a64a",
+     "c2": "#f0f0f0",
+     "c3": "#d0202a",
+     "pattern": "side"
+    },
+    "arms": {
+     "style": "bare",
+     "c1": "#c9a64a"
+    },
+    "gloves": {
+     "style": "wrist",
+     "c1": "#c9a64a"
+    },
+    "knees": {
+     "style": "pads",
+     "c1": "#c9a64a",
+     "c2": "#f0f0f0"
+    },
+    "boots": {
+     "style": "mma",
+     "c1": "#1a1a1a",
+     "c2": "#f0f0f0"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "no roster photo — promotion palette"
+   },
+   "stats": {
+    "power": 65,
+    "tech": 66,
+    "speed": 68,
+    "strike": 73,
+    "sub": 61,
+    "aerial": 52,
+    "tough": 80,
+    "stamina": 68,
+    "recovery": 60,
+    "charisma": 70
+   },
+   "moves": {
+    "strA": "punch",
+    "strA2": "headbuttS",
+    "strB": "toeKick",
+    "strB2": "forearm",
+    "strC": "runLariat",
+    "strC2": "bigBoot",
+    "grA": "chopChain",
+    "grA2": "gutKnees",
+    "grB": "ddt",
+    "grB2": "bodySlam",
+    "grC": "stunner",
+    "grC2": "piledriver",
+    "fin": "stunner",
+    "fin2": "piledriver",
+    "bkA": "backRake",
+    "bkB": "atomicDrop",
+    "bkC": "reverseDDT",
+    "runA": "runElbow",
+    "runB": "runBoot",
+    "runC": "runLariat",
+    "ctrRun": "flapjack",
+    "cnA": "cornerPunches",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerSpear",
+    "topGr": "superplex",
+    "gHeadA": "groundPunch",
+    "gHeadB": "liftUp",
+    "gHeadC": "rearChoke",
+    "gLegA": "stomps",
+    "gLegB": "liftUp",
+    "gLegC": "halfCrab",
+    "topDown": "diveElbow",
+    "topStand": "axeHandle",
+    "outDive": "plancha",
+    "taunt": "tCrowd"
+   },
+   "logic": {
+    "aggression": 85,
+    "strikes": 75,
+    "highfly": 10,
+    "submission": 15,
+    "weapons": 70,
+    "outside": 65,
+    "pinEager": 50,
+    "finisher": 65,
+    "taunt": 50,
+    "tag": 30
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": "",
+   "sourceNote": "On Wikipedia's GCW roster list; worked GCW cards Nov–Dec 2026 (see SOURCES.md); not on the roster page. No billed height/weight used."
+  },
+  {
+   "id": "gcw-sturdy-sal-mistretta",
+   "name": "Sturdy Sal Mistretta",
+   "nick": "",
+   "promo": "gcw",
+   "gender": "m",
+   "align": "face",
+   "style": "All-Rounder",
+   "music": "Monster Truck",
+   "look": {
+    "build": "athletic",
+    "skin": "#c99068",
+    "head": "square",
+    "hair": {
+     "style": "crew",
+     "c1": "#2a1a10",
+     "c2": "#2a1a10"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#2a1a10"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#111111",
+     "c2": "#c8102e"
+    },
+    "bottom": {
+     "style": "tights",
+     "c1": "#111111",
+     "c2": "#c8102e",
+     "c3": "#d0202a",
+     "pattern": "solid"
+    },
+    "arms": {
+     "style": "tape",
+     "c1": "#202020"
+    },
+    "gloves": {
+     "style": "tape",
+     "c1": "#202020"
+    },
+    "knees": {
+     "style": "bigpads",
+     "c1": "#202020",
+     "c2": "#c8102e"
+    },
+    "boots": {
+     "style": "kick",
+     "c1": "#1a1a1a",
+     "c2": "#c8102e"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "no roster photo — promotion palette"
+   },
+   "stats": {
+    "power": 64,
+    "tech": 72,
+    "speed": 66,
+    "strike": 63,
+    "sub": 54,
+    "aerial": 50,
+    "tough": 63,
+    "stamina": 70,
+    "recovery": 66,
+    "charisma": 62
+   },
+   "moves": {
+    "strA": "chop",
+    "strA2": "palm",
+    "strB": "dropkickS",
+    "strB2": "spinKick",
+    "strC": "enzuigiri",
+    "strC2": "superkick",
+    "grA": "armDrag",
+    "grA2": "snapmare",
+    "grB": "snapSuplex",
+    "grB2": "jumpNeck",
+    "grC": "frontRana",
+    "grC2": "fishermanBuster",
+    "fin": "dragonSuplex",
+    "fin2": "jumpingDDT",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "dragonSuplex",
+    "runA": "runDropkick",
+    "runB": "runCrossbody",
+    "runC": "runRana",
+    "ctrRun": "catchArmDrag",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerDropkick",
+    "topGr": "topRana",
+    "gHeadA": "stomp",
+    "gHeadB": "liftUp",
+    "gHeadC": "triangle",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "heelHook",
+    "topDown": "fourFifty",
+    "topStand": "diveCrossbody",
+    "outDive": "outMoonsault",
+    "taunt": "tRaise"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 70,
+    "outside": 65,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": "",
+   "sourceNote": "worked GCW cards Nov–Dec 2026 (see SOURCES.md); not on the roster page. No billed height/weight used."
   }
  ]
 }
