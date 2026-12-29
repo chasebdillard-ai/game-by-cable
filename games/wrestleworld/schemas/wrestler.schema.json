@@ -118,7 +118,7 @@
      "properties": {
       "style": {
        "type": "string",
-       "description": "one of: none, paint, halfpaint, eyepaint, mask, halfmask, openmask, sunglasses, visor, eyepatch, skull"
+       "description": "one of: none, paint, halfpaint, eyepaint, mask, halfmask, openmask, sunglasses, visor, eyepatch, skull, luchamask"
       },
       "c1": {
        "type": "string",
@@ -308,6 +308,24 @@
          "tattoo"
         ]
        }
+      }
+     }
+    },
+    "hat": {
+     "type": "object",
+     "description": "headwear (cap brim front/back, beanie, headband, bandana, bucket hat, cowboy hat)",
+     "properties": {
+      "style": {
+       "type": "string",
+       "description": "one of: none, cap, backcap, beanie, headband, bandana, bucket, cowboy"
+      },
+      "c1": {
+       "type": "string",
+       "pattern": "^#[0-9a-fA-F]{6}$"
+      },
+      "c2": {
+       "type": "string",
+       "pattern": "^#[0-9a-fA-F]{6}$"
       }
      }
     }

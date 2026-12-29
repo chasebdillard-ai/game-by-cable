@@ -83,7 +83,7 @@ export function handLook(gen, h) { if (!h) return gen; const base = { arms: { st
   if (o.face.style === 'mask' && !h.hair) o.hair = Object.assign({}, o.hair, { style: 'bald' }); o.auto = 'hand-matched to the official roster photo'; return o; }
 /** SOURCES.md section listing the photo each hand look was matched to: looks.json top-level "_photos": { ring name: url } (+ optional "_photosAccessed") */
 function lookRefs(H) { const ph = H && H._photos; if (!ph) return ''; return `\n## Look references (hand-matched sprites)\n\nEach wrestler's sprite (skin tone, hair, facial hair, build, ring gear, mask, tattoos, entrance attire) was set by eye from this photo${H._photosAccessed ? ' (accessed ' + H._photosAccessed + ')' : ''}; the photos are not part of this repo.\n\n` +
-  Object.entries(ph).map(([n, u]) => `- ${n}: ${u}`).join('\n') + '\n' + (H._heightsNote ? `\n${H._heightsNote}\n` : ''); }
+  Object.entries(ph).map(([n, u]) => `- ${n}: ${u}`).join('\n') + '\n' + (H._photosNote ? '\n' + H._photosNote + '\n' : '') + (H._heightsNote ? `\n${H._heightsNote}\n` : '') + (H._heights ? '\nHeights: ' + H._heights + '.\n' : ''); }
 const HEEL = /savage|slimeball|demon|death|cogar|graveyard|contra/i;
 export function buildPack(id) { const def = (awaitImport(id)); const R = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/real-packs', id + '.roster.json'), 'utf8'));
   const P = def; const roster = [...R.roster.map(w => Object.assign({}, w, (P.fix || {})[w.name] || {})), ...(P.extraRoster || [])].filter(w => !(P.drop || []).includes(w.name)); const ids = new Map(); const out = [];
