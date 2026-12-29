@@ -60,18 +60,36 @@ export const POSES = {
   swing: { y: 18, t: 26, fs: 80, fe: 0, bs: 75, be: 5, fh: 20, bh: -20 },
   dive: { y: 20, r: 80, t: 0, fs: 170, fe: 0, bs: 170, be: 0, fh: 0, fk: 0, bh: -10, bk: 0 },
   celebrate: { y: 20, t: -10, n: -10, fs: 175, fe: 0, bs: 175, be: 0, fh: 10, bh: -10 },
+  // Phase 5 selling: hunched stances clutching the worked-over part, staggered get-ups
+  hurtBody: { y: 17, t: 38, n: 14, fs: 30, fe: 115, bs: 20, be: 120, fh: 24, fk: -30, bh: -10, bk: -26 },
+  hurtHead: { y: 18, t: 26, n: 20, fs: 150, fe: 120, bs: 20, be: 60, fh: 20, fk: -24, bh: -14, bk: -18 },
+  hurtLeg: { y: 17, t: 30, n: 6, fs: 70, fe: 40, bs: 10, be: 30, fh: 40, fk: -50, bh: -8, bk: -8 },
+  hurtArm: { y: 18, t: 24, n: 10, fs: -10, fe: 10, bs: 40, be: 110, fh: 18, fk: -20, bh: -14, bk: -14 },
+  rollSide: { y: 6, r: -60, t: 30, n: 10, fs: 60, fe: 60, bs: 120, be: 40, fh: 60, fk: -80, bh: 30, bk: -60 },
+  getup2: { y: 14, t: 55, n: -14, fh: 60, fk: -70, bh: -10, bk: -30, fs: 50, fe: 60, bs: 30, be: 70 }, // hands on knees, rising
+  // aerial / athletic (Phase 5)
+  spinKickAir: { y: 22, t: -30, fh: 120, fk: -6, bh: 60, bk: -90, fs: 60, fe: 40, bs: -40, be: 40 },
+  cartwheel: { y: 20, r: 0, t: 0, fs: 175, fe: 0, bs: 175, be: 0, fh: 40, fk: 0, bh: -40, bk: 0 },
+  handstand: { y: 20, r: 180, t: 0, fs: 175, fe: 0, bs: 175, be: 0, fh: 14, fk: 0, bh: -14, bk: 0 },
+  ropeStep: { y: 22, t: 14, fs: 120, fe: 30, bs: 110, be: 30, fh: 80, fk: -90, bh: -20, bk: -20 },
+  legDropAir: { y: 14, t: -30, fs: 80, fe: 0, bs: 70, be: 0, fh: 88, fk: -4, bh: 70, bk: -60 },
 };
 export function getPose(p) { if (!p) return Object.assign({}, BASE); if (typeof p === 'string') return Object.assign({}, BASE, POSES[p] || {}); if (p.$) return Object.assign({}, BASE, POSES[p.$] || {}, p); return Object.assign({}, BASE, p); }
 export function mixPose(a, b, k) { const o = {}; for (const key in BASE) o[key] = lerp(a[key] ?? BASE[key], b[key] ?? BASE[key], k); return o; }
-export function walkPose(ph, run = 0, base = 'idle') {
-  const p = getPose(base), s = Math.sin(ph), c = Math.cos(ph), A = run ? 42 : 24;
-  p.fh = s * A + (run ? 8 : 0); p.bh = -s * A + (run ? 8 : 0);
-  p.fk = -Math.max(0, -c) * (run ? 80 : 40) - 4; p.bk = -Math.max(0, c) * (run ? 80 : 40) - 4;
-  p.fs = -s * (run ? 50 : 22) + (run ? 30 : 8); p.bs = s * (run ? 50 : 22) + (run ? 30 : 8); p.fe = run ? 80 : 20; p.be = run ? 80 : 20;
-  p.t = run ? 20 : 6; p.y = 20 - Math.abs(c) * (run ? 2 : 0.8); return p;
+export function walkPose(ph, run = 0, base = 'idle', limp = 0) {
+  // Phase 5: weight shift — the hips drop on each foot plant and rise at mid-stride, the torso counter-sways, the head settles a beat
+  // behind, arms swing opposite the legs; running leans in, drives the knees and bounces harder. limp (0..1) shortens one stride.
+  const p = getPose(base), s = Math.sin(ph), c = Math.cos(ph), A = (run ? 44 : 26) * (1 - limp * (s > 0 ? 0.45 : 0.1));
+  p.fh = s * A + (run ? 10 : 2); p.bh = -s * A + (run ? 10 : 2);
+  p.fk = -Math.max(0, -c) * (run ? 92 : 46) - 4 - (run ? Math.max(0, s) * 18 : 0); p.bk = -Math.max(0, c) * (run ? 92 : 46) - 4 - (run ? Math.max(0, -s) * 18 : 0);
+  p.fs = -s * (run ? 54 : 24) + (run ? 34 : 8); p.bs = s * (run ? 54 : 24) + (run ? 30 : 8); p.fe = run ? 84 + c * 8 : 22 + Math.max(0, s) * 10; p.be = run ? 84 - c * 8 : 22 + Math.max(0, -s) * 10;
+  const plant = Math.abs(c); // 1 at the passing position (one foot under the hips), 0 at the stride extremes (foot plant)
+  p.t = (run ? 22 : 6) + Math.sin(ph * 2) * (run ? 3 : 1.6) + limp * 8; p.n = -Math.sin(ph * 2 - 0.6) * (run ? 4 : 2.2) - (run ? 6 : 0);
+  p.y = 20 - (1 - plant) * (run ? 2.6 : 1.2) + (run ? plant * 0.8 : 0) - limp * (s > 0 ? 1.2 : 0); return p;
 }
-export function breathe(p, t) { p.y += Math.sin(t * 3) * 0.35; p.fs += Math.sin(t * 3) * 2; p.bs += Math.sin(t * 3 + 1) * 2; return p; }
-
+/** idle breathing + weight shift: chest rises, shoulders lift, the hips drift and the knees soften in turn. k > 1 = blowing hard (tired / hurt) */
+export function breathe(p, t, k = 1) { const r = 3 * (0.8 + k * 0.35), s = Math.sin(t * r), w = Math.sin(t * 0.9);
+  p.y += s * 0.35 * k + w * 0.25; p.t += s * 1.2 * k + w * 1.1; p.n -= s * 1.4 * k; p.fs += s * 2 * k; p.bs += Math.sin(t * r + 1) * 2 * k; p.fk -= Math.max(0, w) * 5; p.bk -= Math.max(0, -w) * 5; p.fh += w * 2; p.bh -= w * 1.5; return p; }
 const BUILDS = {
   slim: { arm: 3.2, leg: 4.1, waist: 6.6, chest: 8.4, belly: 0 }, normal: { arm: 3.6, leg: 4.6, waist: 7.4, chest: 9.6, belly: 0 },
   athletic: { arm: 3.9, leg: 4.8, waist: 7.4, chest: 10.6, belly: 0 }, muscle: { arm: 4.7, leg: 5.4, waist: 8.4, chest: 12.2, belly: 0 },

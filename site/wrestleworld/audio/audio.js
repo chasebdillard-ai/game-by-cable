@@ -24,6 +24,18 @@ function tone(t, dur, f, type = 'sine', vol = 0.5, f2, bus = sfxBus, attack = 0.
   const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + attack); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
   o.connect(g); g.connect(bus); o.start(t); o.stop(t + dur + 0.05);
 }
+/** The sound of a real pro-wrestling ring (original synthesis): a thin mat over wooden boards on a steel frame with springs.
+ *  w ≈ impact × body weight (0.3 back bump … 2.2 heavyweight off the top). Layers: (1) deep hollow boom — two damped low partials
+ *  falling in pitch + lowpassed noise (the boards flexing); (2) a short woody knock (the board edge, bandpassed); (3) springs and
+ *  turnbuckle chains — a handful of inharmonic metal partials plus a scatter of clanks that decays over ~0.3 s; (4) the ropes shiver. */
+function ringBoom(t, w) {
+  const big = Math.min(1, w / 1.6);
+  tone(t, 0.42 + w * 0.22, 62 - big * 16, 'sine', 1.05 * w, 34); tone(t, 0.22 + w * 0.08, 118 - big * 20, 'triangle', 0.42 * w, 70);
+  noise(t, 0.34 + w * 0.12, 420, 0.9, 'lowpass', 0.95 * w, sfxBus, 95); noise(t, 0.09, 230, 6, 'bandpass', 0.55 * w); noise(t + 0.004, 0.05, 820, 3, 'bandpass', 0.22 * w);
+  for (const f of [1460, 2230, 3170, 4480]) tone(t + 0.01, 0.18 + big * 0.3, f * (0.97 + Math.random() * 0.06), 'sine', 0.028 * w, f * 0.985);
+  const n = 3 + Math.round(big * 6); for (let i = 0; i < n; i++) { const dt = 0.02 + i * (0.028 + Math.random() * 0.02); noise(t + dt, 0.04, 2800 + Math.random() * 3200, 10, 'bandpass', 0.16 * w * (1 - i / (n + 1))); }
+  tone(t + 0.015, 0.3 + big * 0.2, 74, 'triangle', 0.16 * w, 58);
+}
 export function sfx(name, v = 1) {
   if (!ctx || settings.muted) return; const t = now(); PV = /^(menu|select|back|bell|bells|special)$/.test(name) ? 1 : 0.94 + Math.random() * 0.12;
   switch (name) {
@@ -33,7 +45,7 @@ export function sfx(name, v = 1) {
     case 'slam': tone(t, 0.45, 90, 'sine', 1.0 * v, 35); noise(t, 0.35, 600, 0.7, 'lowpass', 1.0 * v, sfxBus, 120); noise(t + 0.02, 0.25, 2400, 3, 'bandpass', 0.3 * v); break; // ring boards rattle
     case 'bigslam': tone(t, 0.7, 80, 'sine', 1.2 * v, 28); noise(t, 0.6, 900, 0.6, 'lowpass', 1.2 * v, sfxBus, 90); noise(t + 0.03, 0.4, 2600, 4, 'bandpass', 0.4 * v); break;
     case 'whoosh': noise(t, 0.25, 600, 1, 'bandpass', 0.3 * v, sfxBus, 2400); break;
-    case 'step': noise(t, 0.04, 400, 1, 'lowpass', 0.15 * v); break;
+    case 'step': noise(t, 0.05, 420, 1, 'lowpass', 0.32 * v); tone(t, 0.05, 110, 'sine', 0.18 * v, 70); break;
     case 'rope': tone(t, 0.25, 70, 'triangle', 0.5 * v, 50); noise(t, 0.2, 300, 2, 'bandpass', 0.3 * v); break;
     case 'bell': for (const [f, a] of [[880, 0.5], [1325, 0.3], [2120, 0.2], [2960, 0.12]]) tone(t, 1.8, f, 'sine', a * v, null, sfxBus, 0.001); break;
     case 'bells': for (let i = 0; i < 3; i++) for (const [f, a] of [[880, 0.4], [1325, 0.25], [2120, 0.15]]) tone(t + i * 0.28, 1.2, f, 'sine', a * v, null, sfxBus, 0.001); break;
@@ -54,8 +66,9 @@ export function sfx(name, v = 1) {
     case 'tacks': for (let i = 0; i < 30; i++) tone(t + Math.random() * 0.4, 0.05, 3000 + Math.random() * 4000, 'square', 0.05 * v); break;
     case 'wire': noise(t, 0.3, 2500, 4, 'bandpass', 0.6 * v); tone(t, 0.3, 300, 'sawtooth', 0.15 * v, 200); break;
     // ---- ring surfaces (Phase 3): v scales with move impact and body weight ----
-    case 'canvas': { const w = Math.min(1.6, v); tone(t, 0.5 + w * 0.25, 75 - w * 12, 'sine', 1.0 * w, 30); noise(t, 0.4, 500, 0.7, 'lowpass', 1.0 * w, sfxBus, 110); // boomy board thud
-      for (let i = 0; i < 5; i++) tone(t + 0.03 + i * 0.035, 0.09, 900 + Math.random() * 1400, 'square', 0.035 * w); noise(t + 0.02, 0.3, 2600, 5, 'bandpass', 0.28 * w); break; } // spring / board rattle
+    case 'canvas': ringBoom(t, Math.min(2.2, v)); break; // Phase 5: hollow board boom + spring / chain rattle + rope shiver (see ringBoom)
+    case 'step_canvas': { const w = Math.min(1.4, v); tone(t, 0.09 + w * 0.04, 96 - w * 14, 'sine', 0.55 * w, 48); noise(t, 0.08, 340, 1.4, 'lowpass', 0.5 * w, sfxBus, 140); noise(t, 0.035, 190, 5, 'bandpass', 0.35 * w); // a boot on the boards
+      if (w > 0.45 && Math.random() < 0.45) noise(t + 0.02, 0.05, 3600 + Math.random() * 1800, 9, 'bandpass', 0.06 * w); break; } // and a faint spring tick
     case 'floor': tone(t, 0.25, 95, 'sine', 0.9 * v, 50); noise(t, 0.18, 700, 0.8, 'lowpass', 0.9 * v, sfxBus, 200); noise(t, 0.08, 1800, 1, 'bandpass', 0.3 * v); break; // padded mat on concrete — dead, short
     case 'rope_padded': tone(t, 0.3, 62, 'triangle', 0.55 * v, 44); noise(t, 0.25, 260, 2, 'bandpass', 0.35 * v); noise(t + 0.05, 0.2, 900, 4, 'bandpass', 0.12 * v); break; // soft creak, thick rubber
     case 'rope_cable': tone(t, 0.25, 85, 'triangle', 0.4 * v, 60); for (const f of [1180, 1760, 2650]) tone(t, 0.55, f, 'sine', 0.06 * v, f * 0.985); noise(t, 0.12, 3000, 6, 'bandpass', 0.2 * v); break; // metallic ring of the steel cable

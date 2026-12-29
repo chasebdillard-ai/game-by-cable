@@ -18,6 +18,16 @@ const STRIKE = {
   lowKick: s => ({ dur: 0.42 * s, hit: 0.2 * s, reach: 1.4, frames: [L(0, 'stance'), L(0.1 * s, 'kickWind'), L(0.2 * s, 'lowKick'), L(0.42 * s, 'stance')] }),
   highKick: s => ({ dur: 0.6 * s, hit: 0.3 * s, reach: 1.55, frames: [L(0, 'stance'), L(0.15 * s, 'kickWind'), L(0.3 * s, 'highKick'), L(0.6 * s, 'stance')] }),
   spinKick: s => ({ dur: 0.7 * s, hit: 0.38 * s, reach: 1.55, frames: [L(0, 'stance'), L(0.18 * s, { $: 'kickWind' }, null, 0, 0, { af: -1 }), L(0.3 * s, 'stance', null, 0, 0, { af: 1 }), L(0.38 * s, 'highKick'), L(0.7 * s, 'stance')] }),
+  // Phase 5: spinning heel kick with a real turn (wind, back to the opponent, heel whips through, recover)
+  spinHeel: s => ({ dur: 0.75 * s, hit: 0.4 * s, reach: 1.55, frames: [L(0, 'stance'), L(0.1 * s, { $: 'squat', t: 10 }), L(0.2 * s, { $: 'kickWind', t: -10 }, null, 0, 0, { af: -1 }), L(0.3 * s, { $: 'stance', t: -20, fh: 40 }, null, 0, 0, { af: -1 }),
+    L(0.4 * s, { $: 'highKick', t: -40 }, null, 0, 0, { af: 1 }), L(0.55 * s, { $: 'kick', t: -10 }), L(0.75 * s, 'stance')] }),
+  // RVD jumping spin kick: crouch, leap, full turn in the air, extended kick at the top, land soft
+  jumpSpinKick: s => ({ dur: 0.9 * s, hit: 0.42 * s, reach: 1.6, frames: [L(0, 'stance'), L(0.12 * s, 'squat'), L(0.24 * s, { $: 'tuck', t: 10 }, null, 0, 0, { ay: 14, af: -1 }), L(0.33 * s, { $: 'spinKickAir', t: -10 }, null, 0, 0, { ay: 20, af: -1 }),
+    L(0.42 * s, 'spinKickAir', null, 0, 0, { ay: 20, af: 1 }), L(0.6 * s, { $: 'squat', t: 10 }, null, 0, 0, { ay: 0 }), L(0.9 * s, 'stance')] }),
+  // cartwheel into a back elbow / kick (handspring family): hands down, legs over, land facing them
+  cartwheel: s => ({ dur: 0.95 * s, hit: 0.55 * s, reach: 1.5, frames: [L(0, 'stance'), L(0.1 * s, 'squat', null, 0, 0, { ax: 0 }), L(0.25 * s, { $: 'cartwheel', r: 90 }, null, 0, 0, { ay: 8, ax: 4 }), L(0.38 * s, { $: 'handstand', r: 180 }, null, 0, 0, { ay: 12, ax: 8 }),
+    L(0.5 * s, { $: 'cartwheel', r: 300 }, null, 0, 0, { ay: 6, ax: 12 }), L(0.55 * s, { $: 'elbow', r: 360 }, null, 0, 0, { ay: 0, ax: 13 }), L(0.95 * s, { $: 'stance', r: 360 }, null, 0, 0, { ax: 13 })] }),
+  handspring: s => ({ dur: 0.9 * s, hit: 0.55 * s, reach: 1.5, frames: [L(0, 'stance'), L(0.12 * s, 'squat'), L(0.28 * s, { $: 'handstand', r: -180 }, null, 0, 0, { ay: 10 }), L(0.42 * s, { $: 'tuck', r: -320 }, null, 0, 0, { ay: 8 }), L(0.55 * s, { $: 'elbow', r: -360 }, null, 0, 0, { ay: 0 }), L(0.9 * s, { $: 'stance', r: -360 })] }),
   bigBoot: s => ({ dur: 0.55 * s, hit: 0.28 * s, reach: 1.6, frames: [L(0, 'stance'), L(0.15 * s, 'kickWind'), L(0.28 * s, 'bigBoot'), L(0.55 * s, 'stance')] }),
   kneeStrike: s => ({ dur: 0.5 * s, hit: 0.25 * s, reach: 1.1, frames: [L(0, 'stance'), L(0.12 * s, 'squat'), L(0.25 * s, 'knee', null, 0, 0, { ay: 4 }), L(0.5 * s, 'stance')] }),
   dropkick: s => ({ dur: 1.1 * s, hit: 0.32 * s, reach: 1.7, aDown: 0.6, frames: [L(0, 'stance'), L(0.14 * s, 'squat'), L(0.32 * s, 'dropkick', null, 0, 0, { ay: 16 }), L(0.55 * s, up(), null, 0, 0, { ay: 0 }), L(1.1 * s, up())] }),
@@ -152,7 +162,22 @@ Object.assign(G, {
     L(0.85, { $: 'carry', y: 26 }, { $: 'idle', r: 180, fh: 120, fk: -150, bh: 115, bk: -150 }, 6, 38), L(1.05, 'kneelBoth', { $: 'idle', r: 180, fh: 110, fk: -140, bh: 110, bk: -140 }, 6, 20), L(1.35, 'kneelBoth', up(), 10, 0), L(1.75, 'getup1', up(), 10, 0)], aEnd: 'sit', dEnd: 'up' }),
 });
 // curb stomp: leap and drive the foot onto the downed opponent's head
+// Rolling Thunder (Phase 5): a forward roll across the ring, spring up off the roll and a flipping senton onto the downed man
+// (backs off a couple of steps first so the roll has room — no teleport)
+GS.rollingThunder = () => ({ dur: 2.15, hits: [1.4], aDown: 0.7, frames: [L(0, 'stance', up(), 10, 0, { ax: 0 }), L(0.18, { $: 'stance', fh: -20, bh: 20 }, null, 10, 0, { ax: -12 }), L(0.36, { $: 'stance', fh: 20, bh: -20 }, null, 10, 0, { ax: -24 }), L(0.46, 'squat', null, 10, 0, { ax: -23 }),
+  L(0.62, { $: 'tuck', r: -120, y: 8 }, null, 10, 0, { ax: -19 }), L(0.8, { $: 'tuck', r: -300, y: 8 }, null, 10, 0, { ax: -13 }), L(0.9, { $: 'squat', r: -360 }, null, 10, 0, { ax: -10 }),
+  L(1.1, { $: 'tuck', r: -390, y: 14 }, null, 10, 0, { ax: -6, ay: 28 }), L(1.28, { $: 'tuck', r: -425 }, null, 10, 0, { ax: -2, ay: 14 }), L(1.4, { $: 'lyingUp', r: -450, y: 6 }, null, 10, 0, { ax: 0, ay: 0 }), L(2.15, { $: 'lyingUp', r: -450 }, null, 10, 0, { ax: 0 })] });
 GS.curbStomp = () => ({ dur: 0.95, hits: [0.45], frames: [L(0, 'stance', dn(), 9), L(0.2, { $: 'squat' }, null, 9), L(0.32, { $: 'stomp', y: 26 }, null, 8), L(0.45, 'stompDown', null, 8), L(0.95, 'stance', null, 9)] });
+// Phase 5 aerial set: proper leg-drop pose, springboards (rope step first — Match.updSpring), corkscrew plancha, shooting star
+DIVES.legDrop = { pose: [{ $: 'legDropAir', y: 10 }, { $: 'sitting' }], spin: 0, aDown: 1.0 };
+DIVES.springMoon = { pose: [{ $: 'tuck', r: 0 }, { $: 'lyingDown' }], spin: -360, startBack: true, aDown: 1.0, spring: true };
+DIVES.springBody = { pose: [{ $: 'spread', r: 40 }, { $: 'spread', r: 90 }], spin: 0, aDown: 0.8, standing: true, spring: true };
+DIVES.springDK = { pose: [{ $: 'squat' }, { $: 'dropkick' }], spin: 0, aDown: 0.8, standing: true, spring: true };
+DIVES.spring450 = { pose: [{ $: 'tuck' }, { $: 'spread', r: 90 }], spin: 360, aDown: 1.2, spring: true };
+DIVES.springLeg = { pose: [{ $: 'legDropAir', y: 10 }, { $: 'sitting' }], spin: 0, aDown: 1.0, spring: true };
+DIVES.springTope = { pose: [{ $: 'ropeStep' }, { $: 'spread', r: 85 }], spin: 0, aDown: 1.0, standing: true, spring: true, any: true }; // Air Sabu: off the top rope over to the floor
+DIVES.corkPlancha = { pose: [{ $: 'spread', r: 40 }, { $: 'spread', r: 90 }], spin: 360, aDown: 1.1, standing: true, any: true };
+DIVES.shootingStar = { pose: [{ $: 'tuck' }, { $: 'spread', r: 90 }], spin: -360, startBack: true, aDown: 1.3 };
 DIVES.swanton450 = { pose: [{ $: 'tuck' }, { $: 'lyingUp' }], spin: 540, aDown: 1.4 };
 DIVES.sixThirty = { pose: [{ $: 'tuck' }, { $: 'lyingUp' }], spin: 630, aDown: 1.5 };
 
@@ -368,9 +393,28 @@ add('curbStomp', 'Curb Stomp', 'groundStrike', 3, ['curbStomp'], 12, 'head', { s
 add('swanton450', 'Senton 450', 'topDown', 4, ['dive', 'swanton450'], 19, 'body', { dive: 'swanton450' });
 add('sixThirty', '630 Senton', 'topDown', 4, ['dive', 'sixThirty'], 19, 'body', { dive: 'sixThirty' });
 
+// ---- Phase 5 aerial / athletic moves (own animation) ----
+add('jumpSpinKick', 'Jumping Spin Kick', 'strike', 3, ['jumpSpinKick', 1], 12, 'head', { knock: 1 });
+add('spinHeelKick', 'Spinning Heel Kick (full turn)', 'strike', 3, ['spinHeel', 1], 11, 'head', { knock: 1 });
+add('cartwheelElbow', 'Cartwheel Back Elbow', 'strike', 3, ['cartwheel', 1], 11, 'head', { knock: 1 });
+add('handspringKick', 'Handspring Back Elbow', 'strike', 3, ['handspring', 1], 11, 'head', { knock: 1 });
+add('springMoonsault', 'Springboard Moonsault', 'springboard', 3, ['dive', 'springMoon'], 14, 'body', { dive: 'springMoon' });
+add('springCrossbody', 'Springboard Crossbody', 'springboard', 3, ['dive', 'springBody'], 12, 'body', { dive: 'springBody', pin: 1 });
+add('springDropkick', 'Springboard Dropkick', 'springboard', 3, ['dive', 'springDK'], 12, 'head', { dive: 'springDK' });
+add('spring450', 'Springboard 450 Splash', 'springboard', 4, ['dive', 'spring450'], 17, 'body', { dive: 'spring450' });
+add('springLegDrop', 'Springboard Leg Drop', 'springboard', 3, ['dive', 'springLeg'], 13, 'head', { dive: 'springLeg' });
+add('corkPlancha', 'Corkscrew Plancha', 'outsideDive', 3, ['dive', 'corkPlancha'], 14, 'body', { dive: 'corkPlancha' });
+add('springTope', 'Springboard Tope to the Floor', 'outsideDive', 3, ['dive', 'springTope'], 13, 'body', { dive: 'springTope', spring: 1 });
+add('shootingStar', 'Shooting Star Press', 'topDown', 4, ['dive', 'shootingStar'], 18, 'body', { dive: 'shootingStar' });
+add('rollingThunderR', 'Rolling Thunder (rolling senton)', 'groundStrike', 3, ['rollingThunder'], 12, 'body', { side: 'any' });
+MOVES_PATCH();
+function MOVES_PATCH() { const f = id => M.find(m => m.id === id);
+  // Rolling Thunder gets the real roll; Air Sabu is a springboard off the top rope to the floor; Van Daminator spins for real
+  Object.assign(f('rollingThunder'), { tpl: ['rollingThunder'] }); Object.assign(f('airSabu'), { tpl: ['dive', 'springTope'], dive: 'springTope', spring: 1 }); Object.assign(f('vanDaminator'), { tpl: ['jumpSpinKick', 0.95] });
+  Object.assign(f('spinKick'), { tpl: ['spinHeel', 1] }); Object.assign(f('handspringElbow'), { tpl: ['handspring', 1] }); }
 export const MOVES = Object.fromEntries(M.map(m => [m.id, m]));
 export const MOVE_LIST = M;
-export const CATEGORY_NAMES = { strike: 'Standing Strike', grapple: 'Front Grapple', back: 'Back Grapple', runStrike: 'Running Strike', runGrapple: 'Running Grapple', counterRun: 'Running Counter', corner: 'Corner Grapple', cornerRun: 'Running Corner Attack', topGrapple: 'Top-Rope Grapple', groundStrike: 'Ground Strike', groundGrapple: 'Ground Grapple', sub: 'Submission', topDown: 'Dive (Downed Opponent)', topStand: 'Dive (Standing Opponent)', outsideDive: 'Dive to the Floor', taunt: 'Taunt' };
+export const CATEGORY_NAMES = { strike: 'Standing Strike', grapple: 'Front Grapple', back: 'Back Grapple', runStrike: 'Running Strike', runGrapple: 'Running Grapple', counterRun: 'Running Counter', corner: 'Corner Grapple', cornerRun: 'Running Corner Attack', topGrapple: 'Top-Rope Grapple', groundStrike: 'Ground Strike', groundGrapple: 'Ground Grapple', sub: 'Submission', springboard: 'Springboard', topDown: 'Dive (Downed Opponent)', topStand: 'Dive (Standing Opponent)', outsideDive: 'Dive to the Floor', taunt: 'Taunt' };
 // moveset slots: id, label, allowed categories
 export const SLOTS = [
   ['strA', 'Strike · Weak', ['strike']], ['strA2', 'Strike · Weak + Dir', ['strike']], ['strB', 'Strike · Medium', ['strike']], ['strB2', 'Strike · Medium + Dir', ['strike']], ['strC', 'Strike · Strong', ['strike']], ['strC2', 'Strike · Strong + Dir', ['strike']],
@@ -381,11 +425,13 @@ export const SLOTS = [
   ['cnA', 'Corner · Weak', ['corner']], ['cnC', 'Corner · Strong', ['corner']], ['cnRun', 'Running into Corner', ['cornerRun']], ['topGr', 'Grapple Opponent on Top Rope', ['topGrapple']],
   ['gHeadA', 'Ground (Head) · Strike', ['groundStrike']], ['gHeadB', 'Ground (Head) · Grapple', ['groundGrapple', 'sub']], ['gHeadC', 'Ground (Head) · Submission', ['sub']],
   ['gLegA', 'Ground (Legs) · Strike', ['groundStrike']], ['gLegB', 'Ground (Legs) · Grapple', ['groundGrapple', 'sub']], ['gLegC', 'Ground (Legs) · Submission', ['sub']],
-  ['topDown', 'Top Rope · Downed Opponent', ['topDown']], ['topStand', 'Top Rope · Standing Opponent', ['topStand']], ['outDive', 'Dive to the Floor', ['outsideDive']], ['taunt', 'Taunt', ['taunt']],
+  ['topDown', 'Top Rope · Downed Opponent', ['topDown']], ['spring', 'Springboard (run at the ropes + USE)', ['springboard']], ['topStand', 'Top Rope · Standing Opponent', ['topStand']], ['outDive', 'Dive to the Floor', ['outsideDive']], ['taunt', 'Taunt', ['taunt']],
 ];
 export const DEFAULT_SET = { strA: 'punch', strA2: 'chop', strB: 'frontKick', strB2: 'elbowStrike', strC: 'bigBoot', strC2: 'dropkickS', grA: 'headlock', grA2: 'snapmare', grB: 'bodySlam', grB2: 'suplex', grC: 'ddt', grC2: 'powerbomb', fin: 'piledriver', fin2: 'brainbuster',
   bkA: 'backRake', bkB: 'backSuplex', bkC: 'german', runA: 'runElbow', runB: 'shoulderTackle', runC: 'runLariat', ctrRun: 'backBodyDrop', cnA: 'cornerChops', cnC: 'cornerSuplex', cnRun: 'cornerSplash', topGr: 'superplex',
-  gHeadA: 'stomp', gHeadB: 'liftUp', gHeadC: 'sleeperG', gLegA: 'legStomp', gLegB: 'liftUp', gLegC: 'bostonCrab', topDown: 'diveElbow', topStand: 'missileDK', outDive: 'plancha', taunt: 'tRaise' };
+  gHeadA: 'stomp', gHeadB: 'liftUp', gHeadC: 'sleeperG', gLegA: 'legStomp', gLegB: 'liftUp', gLegC: 'bostonCrab', topDown: 'diveElbow', topStand: 'missileDK', outDive: 'plancha', spring: 'springCrossbody', taunt: 'tRaise' };
+/** Phase 5: style-fitting aerial slots for wrestlers whose data predates them (filled by normWrestler when absent) */
+export const STYLE_AIR = { 'High-Flyer': { spring: 'springMoonsault', outDive: 'corkPlancha' }, Luchador: { spring: 'springDropkick', outDive: 'tope' }, Hardcore: { spring: 'springLegDrop' }, 'All-Rounder': { spring: 'springCrossbody' }, Showman: { spring: 'springCrossbody' } };
 // Build the playable animation for a move (cached)
 const cache = {};
 export function anim(id) {
