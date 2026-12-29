@@ -1,5 +1,5 @@
 // Phase 3 browser test: ladder title match (belt hangs + grab HUD), title change shows on the Champions screen and
-// survives a reload (save file), WarGames on the double ring, cage door, roster records. Skips without Playwright.
+// survives a reload (save file), WarCage on the double ring, cage door, roster records. Skips without Playwright.
 import { spawn } from 'child_process';
 let pw; try { pw = await import('playwright'); } catch (e) { console.log('phase3 browser: playwright not installed — skipped'); process.exit(0); }
 const srv = spawn(process.execPath, ['tools/serve.mjs', '8097', 'src'], { stdio: 'ignore' }); await new Promise(r => setTimeout(r, 600));
@@ -20,9 +20,9 @@ try {
   const champ = await pg.evaluate(async () => { const M = await import('./modes/menus.js'); const U = await import('./modes/ui.js'); const V = await import('./modes/universe.js'); U.show(M.ModeSelect); U.show(V.Champions, true); document.querySelector('[data-key="tab-cwf"]').click(); await new Promise(r => setTimeout(r, 100)); return document.querySelector('[data-key="c-cwf-world"]').textContent; });
   ok(/Victor Vane/.test(champ) && /reign #2/.test(champ), 'Champions screen shows the new champion after a reload (save file)');
   const rec = await pg.evaluate(async () => { const S = await import('./data/store.js'); return [S.recordOf('cwf-vane'), S.recordOf('cwf-halloway')]; }); ok(rec[0].w === 1 && rec[1].l === 1 && rec[0].titles.length === 1, 'W/L records + title history saved');
-  // WarGames on the double ring (staggered), then the cage door
-  await pg.evaluate(R => WW.startMatch({ size: 2, sides: 2, teams: [['cwf-reed', 'cwf-kincaid'], ['llg-cometa', 'llg-halcon']], ctrl: [['cpu', 'cpu'], ['cpu', 'cpu']], rules: Object.assign({}, R, { type: 'wargames', staggered: true, entryEvery: 0.5 }), arenaId: 'llg-arena', noEntrance: true }), RULES); await pg.waitForTimeout(500);
-  ok(await pg.evaluate(() => WW.play.m.ring.multi && WW.r.m.ring.rings.length === 2), 'WarGames uses the double ring'); ok(await ff("m.beyond"), 'all entrants in → Match Beyond'); ok(await ff("m.phase!=='fight'"), 'WarGames finishes');
+  // WarCage on the double ring (staggered), then the cage door
+  await pg.evaluate(R => WW.startMatch({ size: 2, sides: 2, teams: [['cwf-reed', 'cwf-kincaid'], ['llg-cometa', 'llg-halcon']], ctrl: [['cpu', 'cpu'], ['cpu', 'cpu']], rules: Object.assign({}, R, { type: 'warcage', staggered: true, entryEvery: 0.5 }), arenaId: 'llg-arena', noEntrance: true }), RULES); await pg.waitForTimeout(500);
+  ok(await pg.evaluate(() => WW.play.m.ring.multi && WW.r.m.ring.rings.length === 2), 'WarCage uses the double ring'); ok(await ff("m.beyond"), 'all entrants in → Lockdown'); ok(await ff("m.phase!=='fight'"), 'WarCage finishes');
   await pg.evaluate(R => WW.startMatch({ size: 1, sides: 2, teams: [['ntpw-aragami'], ['ntpw-kaminari']], ctrl: [['cpu'], ['cpu']], rules: Object.assign({}, R, { type: 'cage', cageEscape: 'door' }), arenaId: 'ntpw-korakuen', noEntrance: true }), RULES); await pg.waitForTimeout(300);
   await pg.evaluate(() => { const m = WW.play.m; m.all[1].setState('down', { downT: 99 }); m.startDoorExit(m.all[0]); }); ok(await ff("m.phase!=='fight'") && await pg.evaluate(() => WW.play.m.result.method === 'Escaped through the Door'), 'cage door escape wins');
   await pg.waitForTimeout(300); ok(errs.length === 0, 'no page errors ' + errs.join(' | '));

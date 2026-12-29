@@ -51,7 +51,7 @@ export class Renderer {
     // ---- background: floor, stage, padded mats (+ optional second ring)
     const [bg, b] = this.mk(); this.bg = bg; this.bgG = b;
     b.fillStyle = '#07070c'; b.fillRect(0, 0, LW, LH);
-    // WarGames: two rings edge to edge; floor, mats, crowd and barricades follow the outline around both
+    // WarCage: two rings edge to edge; floor, mats, crowd and barricades follow the outline around both
     const RR = R.multi ? R.rings : [R], G = R.multi ? R.outline : R;
     const floorP = G.offset(R.apronW + R.floorW), outer = G.offset(R.apronW + R.floorW + 8);
     b.fillStyle = shade(A.floor || '#2a2630', -0.5); this.poly(b, outer, 0);
@@ -113,12 +113,12 @@ export class Renderer {
     g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(this.ringL, ox, oy); this.world();
     this.drawTacks();
     for (const e of buckets[1]) this.drawEnt(e);
-    if (m.cage || m.rules.wargames) this.drawCage(false);
+    if (m.cage || m.rules.warcage) this.drawCage(false);
     this.drawPostsRopes('back');
     this.world(); for (const e of buckets[2]) this.drawEnt(e);
     this.drawPostsRopes('front');
     this.world(); for (const e of buckets[3]) this.drawEnt(e);
-    if (m.cage || m.rules.wargames) this.drawCage(true);
+    if (m.cage || m.rules.warcage) this.drawCage(true);
     if (m.item) this.drawItem();
     for (const e of buckets[4]) this.drawEnt(e);
     g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(this.fg[0], ox, oy);
@@ -161,8 +161,8 @@ export class Renderer {
       g.fillRect(x - 14, y - 3, 28, 2); g.fillRect(x - 14, y + 1, 28, 2); for (let i = -12; i < 14; i += 5) g.fillRect(x + i, y - 2, 1, 4); return; }
   }
   drawTacks() { const g = this.g; for (const t of this.m.tackAreas) { const rng = seeded(Math.floor(t.seed)); const n = Math.min(60, t.n); for (let i = 0; i < n; i++) { const a = rng() * 6.28, r = Math.sqrt(rng()) * t.r; const p = this.P(t.x + Math.cos(a) * r, t.y + Math.sin(a) * r, t.z); g.fillStyle = rng() > 0.5 ? '#f2f6fa' : '#b8c0c8'; g.fillRect(Math.round(p.x), Math.round(p.y), 1, 1); } } }
-  /** Steel cage around the ring (cage match) or one giant roofed cage over both rings (WarGames), with a door. */
-  drawCage(front) { const g = this.g, m = this.m, R = m.ring; const wg = !!m.rules.wargames; const G = R.multi ? R.outline : R; const ap = G.offset(R.apronW - 0.05); const H = wg ? CAGE_H + 14 : CAGE_H; const d = m.door;
+  /** Steel cage around the ring (cage match) or one giant roofed cage over both rings (WarCage), with a door. */
+  drawCage(front) { const g = this.g, m = this.m, R = m.ring; const wg = !!m.rules.warcage; const G = R.multi ? R.outline : R; const ap = G.offset(R.apronW - 0.05); const H = wg ? CAGE_H + 14 : CAGE_H; const d = m.door;
     G.edges.forEach((e, i) => { if (e.front !== front) return; const a = ap[i], b = ap[(i + 1) % ap.length]; const pa = this.P(a.x, a.y, RING_Z), pb = this.P(b.x, b.y, RING_Z);
       g.save(); g.globalAlpha = front ? 0.42 : 0.72; g.strokeStyle = '#7d848c'; g.lineWidth = 1; const L = Math.hypot(b.x - a.x, b.y - a.y), n = Math.round(L * 2.4);
       // door gap on this wall?
@@ -267,7 +267,7 @@ export class Renderer {
     // clock
     if (m.cfg.rules.timeLimit || true) { const c = Math.floor(m.clock); const s = `${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')}`; h.font = `900 ${Math.round(fs * 0.9)}px "Arial Black", Impact, sans-serif`; h.fillStyle = '#fff'; h.strokeStyle = '#000'; h.lineWidth = 3; h.strokeText(s, Wd / 2, pad * 1.1); h.fillText(s, Wd / 2, pad * 1.1); }
     this.drawGrab(h, Wd, Hd, fs, toS);
-    // WarGames: next-entrant countdown
+    // WarCage: next-entrant countdown
     if (m.wg && m.wg.stag && m.wg.queue.length) { const t = Math.max(0, Math.ceil(m.wg.next)); const nx = m.wg.queue[0]; const s2 = `NEXT IN ${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')} · ${nx.name.toUpperCase()}`; h.font = `900 ${Math.round(fs * 0.8)}px "Arial Black", Impact, sans-serif`; h.lineWidth = 3; h.strokeStyle = '#000'; h.strokeText(s2, Wd / 2, pad * 2.4); h.fillStyle = TEAM_COLORS[nx.team] || '#fff'; h.fillText(s2, Wd / 2, pad * 2.4); }
     else if (m.wg && !m.beyond && m.beyondT > 0) { }
     // pin / submission meters

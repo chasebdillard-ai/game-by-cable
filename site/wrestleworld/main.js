@@ -33,7 +33,7 @@ const game = {
     window.WW = this; // handy for tests and console debugging
   },
   applySettings(s) { this.settings = s; this.r.opts.bars = s.bars; this.r.opts.tags = s.tags || 'name'; aset.sfx = s.sfx; aset.music = s.music; aset.crowd = s.crowd; applyVolumes(); },
-  attract() { const ws = DB.wrestlers; if (ws.length < 2) return; const a = pick(ws), b = pick(ws.filter(x => x !== a)); const r = defaultRules(); r.timeLimit = 10; this.play.start({ teams: [[a.id], [b.id]], ctrl: [['cpu'], ['cpu']], rules: r, arenaId: (DB.arenas.find(x => x.promo === a.promo) || DB.arenas[0]).id }, { attract: true }); this.mode = 'attract'; this.play.onEnd = () => this.attract(); },
+  attract() { const ws = DB.wrestlers; if (ws.length < 2) return; const a = pick(ws), b = pick(ws.filter(x => x !== a)); const r = defaultRules(); this.play.start({ teams: [[a.id], [b.id]], ctrl: [['cpu'], ['cpu']], rules: r, arenaId: (DB.arenas.find(x => x.promo === a.promo) || DB.arenas[0]).id }, { attract: true }); this.mode = 'attract'; this.play.onEnd = () => this.attract(); },
   tick(dt) {
     input.poll(dt); const evs = input.drainMenu();
     if (this.mode === 'match') { for (const e of evs) if (e.a === 'start' && this.play.humanCount() === 0) this.pause(); this.play.frame(dt); return; }

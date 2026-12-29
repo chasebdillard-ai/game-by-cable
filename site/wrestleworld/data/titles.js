@@ -36,20 +36,20 @@ export function vacate(title, date) { const t = JSON.parse(JSON.stringify(title)
 export function titlesOf(titles, wid) { return titles.filter(t => (t.holders || []).includes(wid)); }
 /** How many holders a title needs (Tag = 2, Trios = 3, else 1). */
 export function holderCount(t) { if (t && [1, 2, 3].includes(+t.teamSize)) return +t.teamSize; const d = String((t && t.division) || '').toLowerCase(); return d.includes('trio') || d.includes('six') ? 3 : d.includes('tag') ? 2 : 1; }
-/** Titles that can be on the line: same team size (1v1 singles, 2v2 tag, 3v3 trios); WarGames also allows a smaller title (the fall scorer + partners become champions). */
-export function eligibleTitles(titles, size, type) { return titles.filter(t => holderCount(t) === size || (type === 'wargames' && holderCount(t) < size)); }
+/** Titles that can be on the line: same team size (1v1 singles, 2v2 tag, 3v3 trios); WarCage also allows a smaller title (the fall scorer + partners become champions). */
+export function eligibleTitles(titles, size, type) { return titles.filter(t => holderCount(t) === size || (type === 'warcage' && holderCount(t) < size)); }
 function sameSet(a, b) { a = a || []; b = b || []; return a.length === b.length && a.every(x => b.includes(x)); }
 
 /**
  * Title rules per match type (Phase 3: any match type can be a title match). Returns which finishes change the title
  * and a one-line explanation used by the Exhibition menu and the results screen.
  *  - Normal / Submission: DQ and count-out never change the title (classic rule).
- *  - No DQ, FCA, Cage, Ladder, Barbed wire, WarGames, multi-person: no DQ or count-out exists, every decisive finish changes it
+ *  - No DQ, FCA, Cage, Ladder, Barbed wire, WarCage, multi-person: no DQ or count-out exists, every decisive finish changes it
  *    (Cage: pin, submission or escape; Ladder: only retrieving the belt; multi-person: the champion does not have to be pinned).
  *  - A draw (time limit, double count-out) never changes the title.
  */
 export function titleRules(type, opts = {}) { const sides = opts.sides || 2;
-  const finishes = { normal: 'pinfall or submission', nodq: 'pinfall or submission', submission: 'submission', fca: 'pinfall or submission anywhere', cage: 'pinfall, submission or escaping the cage', ladder: 'retrieving the championship from above the ring', wargames: 'pinfall or submission (after every entrant is in)' }[type] || 'pinfall or submission';
+  const finishes = { normal: 'pinfall or submission', nodq: 'pinfall or submission', submission: 'submission', fca: 'pinfall or submission anywhere', cage: 'pinfall, submission or escaping the cage', ladder: 'retrieving the championship from above the ring', warcage: 'pinfall or submission (after every entrant is in)' }[type] || 'pinfall or submission';
   const noDQ = type !== 'normal' && type !== 'submission' || opts.barbed || sides > 2;
   let txt = 'Title changes hands on ' + finishes + '.';
   if (!noDQ) txt += ' Not on DQ or count-out.';
@@ -57,7 +57,7 @@ export function titleRules(type, opts = {}) { const sides = opts.sides || 2;
   if (opts.teamSize && opts.holders && opts.teamSize > opts.holders) txt += ` The wrestler who scores the fall (plus ${opts.holders - 1 ? 'a partner' : 'nobody else'}) becomes champion.`;
   return { allowDQ: false, finishes, text: txt, changes: m => changesHands(m) && !/draw/i.test(m) };
 }
-/** Who gets the title when the winning team is bigger than the title needs (WarGames, 3v3 for a tag title): champions first if they are on it, then the fall scorer, then partners. */
+/** Who gets the title when the winning team is bigger than the title needs (WarCage, 3v3 for a tag title): champions first if they are on it, then the fall scorer, then partners. */
 export function newHolders(title, winners, scorer, n) { n = n || holderCount(title); const held = (title.holders || []).filter(h => winners.includes(h));
   const order = []; const add = id => { if (id && winners.includes(id) && !order.includes(id)) order.push(id); };
   if (held.length >= Math.min(n, (title.holders || []).length) && held.length) held.forEach(add); add(scorer); winners.forEach(add); return order.slice(0, n); }

@@ -6,7 +6,7 @@ export const POST_Z = 31;
 export function iso(x, y) { return { x: (x - y) * KX, y: (x + y) * KY }; }
 
 export class RingGeo {
-  /** @param sides 4|6  @param cx,cy ring centre in world units (WarGames second ring)  @param base first edge index (unique rope ids across rings) */
+  /** @param sides 4|6  @param cx,cy ring centre in world units (WarCage second ring)  @param base first edge index (unique rope ids across rings) */
   constructor(sides = 4, cx = 0, cy = 0, base = 0, idx = 0) {
     this.sides = sides === 6 ? 6 : 4; this.cx = cx; this.cy = cy; this.idx = idx;
     const v = [];
@@ -84,7 +84,7 @@ export function hull(pts) { const p = pts.map(q => ({ x: q.x, y: q.y })).sort((a
   up.pop(); lo.pop(); return lo.concat(up); }
 
 /**
- * Two rings side by side (WarGames). Same interface as RingGeo for the engine: area/sd/nearestEdge/clampTo use the ring
+ * Two rings side by side (WarCage). Same interface as RingGeo for the engine: area/sd/nearestEdge/clampTo use the ring
  * the point belongs to; verts/edges are the concatenation (vertex and edge indices are global). Edges that face the
  * other ring are flagged `inner` — walking through them climbs over into the other ring.
  */

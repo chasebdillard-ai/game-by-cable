@@ -25,7 +25,7 @@
     "single",
     "double"
    ],
-   "description": "double = two rings (WarGames structure), Phase 2"
+   "description": "double = two rings (WarCage structure), Phase 2"
   },
   "mat": {
    "type": "string",
@@ -238,7 +238,7 @@
   },
   "double": {
    "type": "boolean",
-   "description": "double-ring layout: a second dressed ring beside the main one (WarGames-style structures)"
+   "description": "double-ring layout: a second dressed ring beside the main one (WarCage-style structures)"
   },
   "venue": {
    "type": "string",

@@ -10,6 +10,7 @@ import { Brain } from '../ai/ai.js';
 export const DT = 1 / 60;
 const ROPE_BREAKS_SUB = 5;
 const TEAM_COL = ['#ff6b6b', '#6bb5ff', '#6be08a', '#ffd23c'];
+export const SAFETY_CAP = 75; // game-minutes; internal bug guard only
 const WALK = 2.5, RUN = 5.6, WIN0 = 0.1, WIN1 = 0.42, LOCK_MAX = 0.85, CLOCK = 3, DMG = 0.22;
 const TOP_Z = 27, LADDER_Z = 44, CAGE_TOP = 62, TABLE_Z = 11;
 export const GRIPS = 3; // ladder mini-game: successful grips needed to unhook the belt / briefcase
@@ -46,17 +47,17 @@ export class Wrestler {
 export class Match {
   constructor(cfg) {
     this.cfg = cfg; this.rules = effectiveRules(cfg.rules, cfg.teams.length); this.arena = cfg.arena; this.rope = ropeStyle(cfg.arena && cfg.arena.ropeType);
-    this.ring = this.rules.wargames ? new MultiRing(cfg.arena?.sides || 4) : new RingGeo(cfg.arena?.sides || 4);
+    this.ring = this.rules.warcage ? new MultiRing(cfg.arena?.sides || 4) : new RingGeo(cfg.arena?.sides || 4);
     this.diff = DIFF[cfg.rules.difficulty || 'normal'] || DIFF.normal;
     this.time = 0; this.clock = 0; this.phase = 'fight'; this.events = []; this.result = null; this.heat = 0.25; this.momentum = 0; this.swings = 0;
     this.objects = []; this.tackAreas = []; this.decals = []; this.texts = []; this.particles = []; this.highSpots = 0; this.lastLeader = -1;
     this.ref = { x: 0, y: 3, dir: -Math.PI / 2, state: 'walk', t: 0, downT: 0, count: 0, countT: 0, pose: getPose('idle'), face: 1, z: RING_Z, ph: 0, say: '', sayT: 0 };
-    this.countout = 0; this.pins = null; this.subs = null; this.lockups = []; this.pairs = []; this.tornado = !!cfg.rules.tornado || this.rules.wargames || cfg.teams.length > 2;
+    this.countout = 0; this.pins = null; this.subs = null; this.lockups = []; this.pairs = []; this.tornado = !!cfg.rules.tornado || this.rules.warcage || cfg.teams.length > 2;
     this.teams = cfg.teams.map((tm, ti) => tm.map((d, si) => new Wrestler(this, d, ti, si, (cfg.ctrl && cfg.ctrl[ti] && cfg.ctrl[ti][si]) ?? 'cpu')));
     this.all = this.teams.flat();
     this.teamSize = Math.max(...this.teams.map(t => t.length));
     this.tagMode = this.teamSize > 1 && !this.tornado;
-    this.falls = true; // pins/submissions can end the match (WarGames: only after every entrant is in — "the match beyond")
+    this.falls = true; // pins/submissions can end the match (WarCage: only after every entrant is in — "the Lockdown")
     // starting positions: team 0 / 1 in opposite corners, teams 3-4 (multi-person) in the remaining corners
     const R = this.ring; this.corners = this.teamCorners();
     this.teams.forEach((tm, ti) => {
@@ -69,13 +70,13 @@ export class Match {
       });
     });
     this.ref.x = R.verts[0].x * 0.5; this.ref.y = R.verts[0].y * 0.5; this.ref.ring = 0; this.refs = [this.ref];
-    if (this.rules.wargames) { const c = R.rings[1]; this.refs.push(Object.assign({}, this.ref, { x: c.cx + c.verts[2].x * 0.0 - (c.verts[2].x - c.cx) * 0.5, y: c.cy - (c.verts[2].y - c.cy) * 0.5, pose: getPose('idle'), ring: 1 })); this.ref2 = this.refs[1]; }
+    if (this.rules.warcage) { const c = R.rings[1]; this.refs.push(Object.assign({}, this.ref, { x: c.cx + c.verts[2].x * 0.0 - (c.verts[2].x - c.cx) * 0.5, y: c.cy - (c.verts[2].y - c.cy) * 0.5, pose: getPose('idle'), ring: 1 })); this.ref2 = this.refs[1]; }
     // stipulation props
     if (this.rules.ladder) { const n = Math.max(2, Math.min(4, this.teams.length + 1)); for (let i = 0; i < n; i++) { const e = R.edges[(i * 2 + 1) % R.edges.length]; const mx = (e.a.x + e.b.x) / 2, my = (e.a.y + e.b.y) / 2; this.addObj('ladder', mx + e.n.x * (R.apronW + 1.6), my + e.n.y * (R.apronW + 1.6)); }
       this.item = { x: 0, y: 0, z: LADDER_Z + 96, taken: false, kind: cfg.rules.title ? 'belt' : (cfg.rules.item === 'trophy' ? 'trophy' : 'briefcase'), sway: 0 }; }
     if (this.rules.cage) this.cage = true;
-    if (this.rules.cage || this.rules.wargames) this.setupDoor();
-    if (this.rules.wargames) this.setupWarGames();
+    if (this.rules.cage || this.rules.warcage) this.setupDoor();
+    if (this.rules.warcage) this.setupWarCage();
     this.emit({ type: 'sfx', name: 'bell' }); this.banner('FIGHT!');
   }
   emit(e) { this.events.push(e); }
@@ -101,7 +102,7 @@ export class Match {
     for (const P of this.pairs.slice()) this.updPair(P);
     if (this.pins) this.updPin(); if (this.subs) this.updSub();
     for (const w of this.all) this.updW(w);
-    this.separate(); for (const rf of this.refs) this.updRef(rf); this.updObjects(); this.updDoor(); this.updWarGames(); this.updRules(); this.updFx();
+    this.separate(); for (const rf of this.refs) this.updRef(rf); this.updObjects(); this.updDoor(); this.updWarCage(); this.updRules(); this.updFx();
     this.heat = clamp(this.heat - DT * 0.012, 0.12, 1);
     for (const w of this.all) { if (w.special > 0) { w.special -= DT; if (w.special <= 0) w.spirit = 70; } else if (w.spirit >= 100) { w.special = 14; this.sfx('special'); this.pop(w, 'SPECIAL!', '#ffd23c'); this.heat = clamp(this.heat + 0.15, 0, 1); } }
     for (const k of this.all) if (k.inp) k.inp.pressed = {};
@@ -164,7 +165,7 @@ export class Match {
       const e = R.nearestEdge(w.x, w.y), sd = R.sd(w.x, w.y);
       if (wv && sd > -0.5 && wv.x * e.n.x + wv.y * e.n.y > 0.55) { w.exitT += DT;
         if (e.inner && w.exitT > 0.38) { w.exitT = 0; return this.crossOver(w, e); }
-        if (w.exitT > 0.38 && !this.rules.cage && !this.rules.wargames && !(this.tagMode && !w.legal)) { w.exitT = 0; const p = { x: w.x + e.n.x * (R.apronW * 0.55 - sd), y: w.y + e.n.y * (R.apronW * 0.55 - sd) }; return this.startTrans(w, p, 0.5, 'apron', 'stand'); } } else w.exitT = 0;
+        if (w.exitT > 0.38 && !this.rules.cage && !this.rules.warcage && !(this.tagMode && !w.legal)) { w.exitT = 0; const p = { x: w.x + e.n.x * (R.apronW * 0.55 - sd), y: w.y + e.n.y * (R.apronW * 0.55 - sd) }; return this.startTrans(w, p, 0.5, 'apron', 'stand'); } } else w.exitT = 0;
       this.keepIn(w);
     } else if (area === 'apron') { w.setState('apron'); return; }
     else { // floor
@@ -219,6 +220,9 @@ export class Match {
     if (a === 'ring' && !['trans'].includes(w.state)) p = R.clampTo(w.x, w.y, -0.32); else if (a === 'floor') { p = R.clampTo(w.x, w.y, R.floorLimit()); const sd = R.sd(p.x, p.y); if (sd < R.apronW + 0.28) { const e = R.nearestEdge(p.x, p.y); p.x += e.n.x * (R.apronW + 0.28 - sd); p.y += e.n.y * (R.apronW + 0.28 - sd); } } else return;
     w.x = p.x; w.y = p.y; }
   startTrans(w, p, dur, kind, endState) { w.setState('trans', { tr: { x0: w.x, y0: w.y, z0: w.z, x1: p.x, y1: p.y, dur, kind, end: endState } }); w.dir = Math.atan2(p.y - w.y, p.x - w.x); }
+  /** roll a downed opponent from the floor back under the bottom rope (CPU uses it once a match needs a pinfall in the ring) */
+  rollIn(att, def) { if (def.area !== 'floor' || def.state !== 'down') return false; const e = this.ring.nearestEdge(def.x, def.y); const sd = this.ring.sd(def.x, def.y); const p = { x: def.x - e.n.x * (sd + 1.0), y: def.y - e.n.y * (sd + 1.0) };
+    this.startTrans(def, p, 0.8, 'roll', 'down'); def.tr.after = () => { def.downT = 1.4; def.downFace = 'up'; }; this.pop(att, 'ROLLS HIM IN', '#cdd'); return true; }
   updTrans(w) { const tr = w.tr, k = clamp(w.t / tr.dur, 0, 1); w.x = lerp(tr.x0, tr.x1, k); w.y = lerp(tr.y0, tr.y1, k); const zt = this.ring.area(tr.x1, tr.y1) === 'floor' ? 0 : RING_Z; w.z = lerp(tr.z0, zt, k) + Math.sin(k * Math.PI) * (tr.kind === 'climb' ? 6 : 4);
     w.pose = tr.kind === 'climb' ? getPose('climb') : getPose({ $: 'crouch', t: 50 }); if (k >= 1) { w.setState(tr.end); if (tr.end === 'apron') { w.z = RING_Z; } if (tr.after) tr.after(); } }
   updApron(w) {
@@ -232,7 +236,7 @@ export class Match {
       if (w.exitT > 0.25) { w.exitT = 0; if (d > 0.4) { const p = { x: w.x + e.n.x * 1.25, y: w.y + e.n.y * 1.25 }; return this.startTrans(w, p, 0.45, 'drop', 'stand'); } if (d < -0.4) { const p = { x: w.x - e.n.x * 1.4, y: w.y - e.n.y * 1.4 }; return this.startTrans(w, p, 0.6, 'enter', 'stand'); } } }
     if (w.inp.pressed.use) { const p = { x: w.x - e.n.x * 1.4, y: w.y - e.n.y * 1.4 }; return this.startTrans(w, p, 0.6, 'enter', 'stand'); }
   }
-  /** WarGames: climb over the ropes between the two rings */
+  /** WarCage: climb over the ropes between the two rings */
   crossOver(w, e) { const R = this.ring, sd = R.sd(w.x, w.y); const d = 2 * R.apronW - sd + 0.75; const p = { x: w.x + e.n.x * d, y: w.y + e.n.y * d }; this.startTrans(w, p, 0.85, 'climb', 'stand'); w.tr.cross = true; this.sfx('rope', 0.4); }
   useAction(w, wv) {
     const R = this.ring;
@@ -254,8 +258,8 @@ export class Match {
     if (this.tagMode && w.legal && w.area === 'ring') { const ci = w.team === 0 ? R.cornerA : R.cornerB; const v = R.verts[ci]; if (dist(w.x, w.y, v.x, v.y) < 1.9) { const mate = this.teams[w.team].filter(m => !m.legal && m.state === 'apron' && !m.out).sort((a, b) => dist(a.x, a.y, v.x, v.y) - dist(b.x, b.y, v.x, v.y))[0]; if (mate) return this.tag(w, mate); } }
     if (w.area === 'ring') { const c = R.nearestCorner(w.x, w.y); if (c.d < 1.5) { const p0 = R.cornerInside(c.i, 0.42); w.tx0 = w.x; w.ty0 = w.y; w.tx1 = p0.x; w.ty1 = p0.y; w.dir = Math.atan2(-p0.y, -p0.x); w.cornerI = c.i; return w.setState('climbTop'); }
       if (this.rules.cage && ['both', 'door'].includes(this.rules.escape) && this.nearDoor(w) && R.sd(w.x, w.y) > -0.9 && this.startDoorExit(w)) return;
-      if ((this.rules.cage || this.rules.wargames) && R.sd(w.x, w.y) > -0.7) { const e = R.nearestEdge(w.x, w.y); if (e.inner) return this.crossOver(w, e); w.cageE = e; w.dir = Math.atan2(e.n.y, e.n.x); w.cz = 0; return w.setState('climbCage'); }
-      const e = R.nearestEdge(w.x, w.y), sd = R.sd(w.x, w.y); if (sd > -0.6 && !this.rules.cage && !this.rules.wargames && !(this.tagMode && !w.legal)) { const p = { x: w.x + e.n.x * (R.apronW * 0.55 - sd), y: w.y + e.n.y * (R.apronW * 0.55 - sd) }; return this.startTrans(w, p, 0.5, 'apron', 'apron'); } }
+      if ((this.rules.cage || this.rules.warcage) && R.sd(w.x, w.y) > -0.7) { const e = R.nearestEdge(w.x, w.y); if (e.inner) return this.crossOver(w, e); w.cageE = e; w.dir = Math.atan2(e.n.y, e.n.x); w.cz = 0; return w.setState('climbCage'); }
+      const e = R.nearestEdge(w.x, w.y), sd = R.sd(w.x, w.y); if (sd > -0.6 && !this.rules.cage && !this.rules.warcage && !(this.tagMode && !w.legal)) { const p = { x: w.x + e.n.x * (R.apronW * 0.55 - sd), y: w.y + e.n.y * (R.apronW * 0.55 - sd) }; return this.startTrans(w, p, 0.5, 'apron', 'apron'); } }
     if (w.area === 'floor' && R.isRingside(w.x, w.y) && (this.rules.weapons || this.rules.ladder)) { const e = R.nearestEdge(w.x, w.y); w.dir = Math.atan2(-e.n.y, -e.n.x); return w.setState('reach'); }
   }
   underRing(w) { const ws = this.cfg.rules.weaponSet || {}; const types = ['chair', 'tube', 'tacks', 'table', 'ladder'].filter(t => ws[t] !== false); if (this.rules.ladder && !types.includes('ladder')) types.push('ladder'); if (!types.length) return; const t = pick(types); const o = this.addObj(t, w.x, w.y, 'held'); o.holder = w; w.held = o; this.pop(w, t.toUpperCase() + '!', '#ffd23c'); this.heat = clamp(this.heat + 0.06, 0, 1); this.sfx(t === 'ladder' ? 'ladder' : t === 'tacks' ? 'tacks' : 'chair', 0.5); }
@@ -546,9 +550,11 @@ export class Match {
   // ---------------- pins ----------------
   startPin(att, def, quick) {
     if (!this.rules.pins || this.pins || this.subs || !this.falls) return; if (def.area === 'floor' && !this.rules.fca) return; if (this.tagMode && (!att.legal || !def.legal)) return;
+    // late in a match (or after a stall) the attacker drags the opponent away from the ropes before covering — no endless rope breaks
+    if (this.rules.ropeBreaks && def.area === 'ring' && this.ring.sd(def.x, def.y) > -1.0 && this.urgency() > 0.15) { const c = (this.ring.ringAt ? this.ring.ringAt(def.x, def.y) : this.ring).center(); const dx = c.x - def.x, dy = c.y - def.y, L = Math.hypot(dx, dy) || 1; def.x += dx / L * 1.6; def.y += dy / L * 1.6; this.pop(att, 'DRAGS TO THE MIDDLE', '#cdd'); }
     const hd = this.headDir(def); const sidev = { x: -hd.y, y: hd.x }; att.x = def.x + sidev.x * 0.35; att.y = def.y + sidev.y * 0.35; att.dir = Math.atan2(def.y - att.y, def.x - att.x) ; att.z = def.surf;
     this.pins = { att, def, t: 0, count: 0, nextT: 0.7, meter: 0, need: 0, quick, ropeChecked: false };
-    const dr = def.dmgRatio(); this.pins.need = 18 + dr * dr * 130 + (att.special > 0 ? 10 : 0);
+    const dr = def.dmgRatio(); this.pins.need = (18 + dr * dr * 130 + (att.special > 0 ? 10 : 0)) * (1 - this.urgency() * 0.45); this.progress();
     if (def.brain) def.brain.onPinned(this.pins);
     att.setState('pin'); def.setState('pinned'); def.downFace = 'up'; this.sfx('slam', 0.5);
   }
@@ -562,7 +568,7 @@ export class Match {
     if (def.ctrl === 'cpu' && def.brain) P.meter += def.brain.kickMash(P) * DT;
     if (near) { P.countT = (P.countT || 0) + DT; if (P.countT >= 0.8) { P.countT = 0; // check rope break before each count
         if (this.rules.ropeBreaks && def.area === 'ring' && this.ring.sd(def.x, def.y) > -0.8) { this.pop(def, 'ROPE BREAK!', '#8cf'); ref.say = 'ROPES!'; ref.sayT = 1; return this.breakPin(); }
-        P.count++; this.emit({ type: 'count', n: P.count }); this.sfx('count'); ref.say = String(P.count); ref.sayT = 0.7; P.ref = ref;
+        P.count++; if (P.count >= 2) this.progress(); this.emit({ type: 'count', n: P.count }); this.sfx('count'); ref.say = String(P.count); ref.sayT = 0.7; P.ref = ref;
         if (P.count >= 3) { this.pins = null; return this.endMatch(att.team, 'Pinfall', [def], att); } } }
     if (P.meter >= P.need && P.t > 0.4) { const nf = P.count >= 2; this.pop(def, nf ? 'KICK OUT AT 2!' : 'KICK OUT!', '#fff'); if (nf) { def.stats.nearfalls++; this.heat = clamp(this.heat + 0.18, 0, 1); this.emit({ type: 'crowd', kind: 'pop' }); this.nearfalls = (this.nearfalls || 0) + 1; } this.sfx('kickout'); def.spirit = Math.min(100, def.spirit + (nf ? 14 : 5)); return this.breakPin(true); }
   }
@@ -596,16 +602,16 @@ export class Match {
   /** Submission-only matches: each wrestler gets ROPE_BREAKS_SUB rope breaks, then the ropes no longer save them. */
   ropeBreakLeft(w) { return this.cfg.rules.type !== 'submission' || (w.ropeBreaks || 0) < ROPE_BREAKS_SUB; }
   endSub() { const S = this.subs; this.subs = null; S.att.setState('stand'); S.def.setState('down', { downT: 0.8, downFace: S.def.downFace }); }
-  // ---------------- corners, WarGames, cage door ----------------
+  // ---------------- corners, WarCage, cage door ----------------
   /** starting corner (vertex index) per team: A/B opposite; 3rd/4th teams take the remaining corners (multi-person). */
   teamCorners() { const R = this.ring; const out = [R.cornerA, R.cornerB]; const rest = R.verts.map((_, i) => i).filter(i => !out.includes(i) && (!R.multi || R.vRing[i] === 0));
     rest.sort((i, j) => (R.verts[i].x + R.verts[i].y) - (R.verts[j].x + R.verts[j].y)); for (let t = 2; t < this.teams.length; t++) out.push(rest[(t - 2) % rest.length] ?? out[t % 2]); return out; }
-  /** cage door: middle of the front edge that faces the camera most (ring A in WarGames) */
+  /** cage door: middle of the front edge that faces the camera most (ring A in WarCage) */
   setupDoor() { const R = this.ring; const edges = R.multi ? R.rings[0].edges : R.edges; let e = edges.filter(x => !x.inner).sort((p, q) => (q.n.y - Math.abs(q.n.x) * 0.5) - (p.n.y - Math.abs(p.n.x) * 0.5))[0];
     const mx = (e.a.x + e.b.x) / 2, my = (e.a.y + e.b.y) / 2; this.door = { e, x: mx, y: my, open: 0, user: null, w: 1.0 }; }
   nearDoor(w, r = 1.15) { const d = this.door; return d && dist(w.x, w.y, d.x, d.y) < r; }
-  /** WarGames: one wrestler per team starts, the rest wait outside the cage door; coin toss decides who sends the next entrant; entries alternate. */
-  setupWarGames() { const R = this.ring, r = this.cfg.rules; const stag = r.staggered !== false && this.teamSize > 1; this.wg = { stag, adv: Math.random() < 0.5 ? 0 : 1, queue: [], next: 0, every: Math.max(0.25, +r.entryEvery || 1) * 60, n: 0, total: this.all.length };
+  /** WarCage: one wrestler per team starts, the rest wait outside the cage door; coin toss decides who sends the next entrant; entries alternate. */
+  setupWarCage() { const R = this.ring, r = this.cfg.rules; const stag = r.staggered !== false && this.teamSize > 1; this.wg = { stag, adv: Math.random() < 0.5 ? 0 : 1, queue: [], next: 0, every: Math.max(0.25, +r.entryEvery || 1) * 60, n: 0, total: this.all.length };
     // non-staggered: team 0 starts in ring A, team 1 in ring B
     this.teams.forEach((tm, ti) => tm.forEach((w, si) => { if (stag && si > 0) { w.setState('waiting'); w.legal = true; } }));
     if (stag) { const q = []; const a = this.wg.adv, b = 1 - a; const ta = this.teams[a].slice(1), tb = this.teams[b].slice(1); while (ta.length || tb.length) { if (ta.length) q.push(ta.shift()); if (tb.length) q.push(tb.shift()); } this.wg.queue = q; this.wg.next = this.wg.every; this.falls = false;
@@ -613,12 +619,12 @@ export class Match {
       this.emit({ type: 'banner', text: 'COIN TOSS: ' + (this.teams[a][0].name.toUpperCase()) + "'S TEAM HAS THE ADVANTAGE", color: '#7cf' }); }
     this.beyond = !stag; }
   waitSpot(k) { const d = this.door; const e = d.e; const out = this.ring.apronW + 1.4 + Math.floor(k / 3) * 0.9; const side = ((k % 3) - 1) * 0.8; return { x: d.x + e.n.x * out + e.tx * side, y: d.y + e.n.y * out + e.ty * side }; }
-  updWarGames() { const W = this.wg; if (!W) return; if (W.stag && W.queue.length) { W.next -= DT * CLOCK;
+  updWarCage() { const W = this.wg; if (!W) return; if (W.stag && W.queue.length) { W.next -= DT * CLOCK;
       if (W.next <= 0) { const w = W.queue.shift(); W.n++; W.next = W.every; this.banner('ENTRANT #' + (this.wg.total - W.queue.length) + ': ' + w.name.toUpperCase(), TEAM_COL[w.team] || '#fff'); this.sfx('cage', 0.8); this.heat = clamp(this.heat + 0.12, 0, 1); this.emit({ type: 'crowd', kind: 'pop' });
         const d = this.door, ip = { x: d.x - d.e.n.x * 1.3, y: d.y - d.e.n.y * 1.3 }; d.open = Math.max(d.open, 0.01); d.hold = 1.6; w.setState('trans', { tr: { x0: w.x, y0: w.y, z0: 0, x1: ip.x, y1: ip.y, dur: 1.3, kind: 'enter', end: 'stand' } });
         W.queue.forEach((q, k) => { const p = this.waitSpot(k); q.x = p.x; q.y = p.y; });
         if (!W.queue.length) { this.beyondT = 1.5; } } }
-    if (this.beyondT > 0) { this.beyondT -= DT; if (this.beyondT <= 0) { this.beyond = true; this.falls = true; this.fallsClock = this.clock; this.banner('THE MATCH BEYOND!', '#ffd23c'); this.sfx('bells'); this.heat = clamp(this.heat + 0.2, 0, 1); } } }
+    if (this.beyondT > 0) { this.beyondT -= DT; if (this.beyondT <= 0) { this.beyond = true; this.falls = true; this.fallsClock = this.clock; this.banner('LOCKDOWN — EVERYONE IS IN!', '#ffd23c'); this.sfx('bells'); this.heat = clamp(this.heat + 0.2, 0, 1); } } }
   updDoor() { const d = this.door; if (!d) return; if (d.hold > 0) d.hold -= DT; const want = (d.user && d.user.state === 'doorExit') || d.hold > 0 ? 1 : 0; d.open = clamp(d.open + (want ? DT * 2.2 : -DT * 1.2), 0, 1); if (d.user && d.user.state !== 'doorExit') d.user = null; }
   startDoorExit(w) { const d = this.door; if (d.user && d.user !== w) return false; d.user = w; w.setState('doorExit', { dx0: w.x, dy0: w.y }); w.dir = Math.atan2(d.e.n.y, d.e.n.x); this.sfx('cage', 0.7); this.pop(w, 'GOING FOR THE DOOR!', '#ffd23c'); this.heat = clamp(this.heat + 0.08, 0, 1); return true; }
   updDoorExit(w) { const d = this.door, e = d.e; // 0-0.7 s open the door, then crawl through (1.6 s): both feet on the floor = escape
@@ -633,20 +639,20 @@ export class Match {
   updCage(w) {
     const e = w.cageE; w.pose = getPose({ $: 'climb', t: 0 }); w.dir = Math.atan2(e.n.y, e.n.x); const rg = this.ring.ringAt(w.x, w.y); const sd = rg.sd(w.x, w.y); w.x += e.n.x * (-0.25 - sd); w.y += e.n.y * (-0.25 - sd);
     const sp = 6 + (w.inp.pressed.use || w.inp.pressed.run ? 9 : 0) + (w.brain ? w.brain.climbBoost() : 0); w.cz += sp * DT * (0.6 + w.stam / 200) * 1.6; w.z = RING_Z + w.cz; w.pose.y += Math.sin(w.t * 10);
-    const esc = this.rules.escape === 'both' || this.rules.escape === 'top'; const top = this.rules.wargames ? CAGE_TOP - 14 : CAGE_TOP - 8;
+    const esc = this.rules.escape === 'both' || this.rules.escape === 'top'; const top = this.rules.warcage ? CAGE_TOP - 14 : CAGE_TOP - 8;
     if (w.cz >= top && esc && !w.overT) { w.overT = 0.01; }
     else if (w.cz >= top && !esc) { w.cz = top; w.z = RING_Z + top; return w.setState('cageTop'); }
     if (w.overT) { w.overT += DT; w.pose = getPose({ $: 'perch', r: 20 }); if (w.overT > 0.8) { const R = this.ring; w.x += e.n.x * (R.apronW + 1.3); w.y += e.n.y * (R.apronW + 1.3); w.z = 0; this.highSpots += 1.5; this.sfx('cage'); return this.endMatch(w.team, 'Escaped over the Cage', this.oppsOf(w), w); } }
     if ((w.inp.pressed.pin || w.inp.pressed.strong) && w.cz < 10) { w.z = RING_Z; w.setState('stand'); }
   }
-  /** perched high on the cage wall (WarGames roof, or escape off): dive onto someone, or climb back down */
+  /** perched high on the cage wall (WarCage roof, or escape off): dive onto someone, or climb back down */
   ctrlCageTop(w) { w.pose = breathe(getPose({ $: 'perch', r: 10 }), this.time); w.z = RING_Z + w.cz; const o = this.nearestOpp(w); if (o) w.dir = Math.atan2(o.y - w.y, o.x - w.x);
     if (w.inp.pressed.pin || w.inp.pressed.use || w.t > 6) { w.z = RING_Z; const p = this.ring.clampTo(w.x, w.y, -0.6); w.x = p.x; w.y = p.y; return w.setState('stand'); }
     const b = this.btn(w); if (b) { let tgt = null, bd = 7; for (const op of this.oppsOf(w)) { const d = dist(w.x, w.y, op.x, op.y); if (d < bd && op.area === 'ring') { bd = d; tgt = op; } }
       this.banner('OFF THE TOP OF THE CAGE!', '#ffd23c'); this.highSpots += 1.5; this.startDive(w, tgt, tgt && tgt.state !== 'down' ? w.set.topStand : w.set.topDown, false); } }
   // ---------------- ladders: climb, the grab mini-game, contests, tipping ----------------
   /** late in a match, contests get less effective so CPU matches build to a finish (1 → 0.45 between 10 and 25 game-min) */
-  lateK() { const mins = this.clock / 60; return clamp(1 - (mins - 8) / 20, 0.35, 1); }
+  lateK() { const mins = this.clock / 60; return clamp(1 - (mins - 8) / 20, 0.35, 1) * (1 - this.urgency() * 0.3); }
   ladderUnderItem(L) { const it = this.item; return it && !it.taken && L && dist(L.x, L.y, it.x, it.y) < 1.5; }
   startClimbLadder(w, lad) { if (!lad.climber) { lad.climber = w; w.ladSide = 0; } else if (!lad.climber2 && lad.climber !== w) { lad.climber2 = w; w.ladSide = 1; this.pop(w, 'CLIMBS THE OTHER SIDE!', '#ffd23c'); this.heat = clamp(this.heat + 0.08, 0, 1); } else return false;
     w.lad = lad; w.held = null; w.setState('climbLadder'); this.sfx('ladder', 0.4); return true; }
@@ -670,13 +676,13 @@ export class Match {
   /** Grab mini-game (stop the meter): a needle sweeps a bar; press any button (or tap) while it is inside the gold zone.
    *  GRIPS good presses unhook the item. A miss shakes the ladder; enough shaking tips you off. Opponents can knock the
    *  ladder, tip it over, or climb the other side to fight on top. */
-  startGrab(w) { w.setState('grab'); w.grab = { pos: 0, dir: 1, zone: this.newZone(0), grips: 0, cool: 0, speed: 1.05, misses: 0 }; if (w.brain) w.brain.onGrab(w.grab); if (!w.grabbedOnce) { w.grabbedOnce = true; this.pop(w, 'REACHING!', '#ffd23c'); this.heat = clamp(this.heat + 0.12, 0, 1); this.emit({ type: 'crowd', kind: 'ooh' }); } }
-  newZone(g) { const wdt = 0.24 - g * 0.04; const c = 0.2 + Math.random() * 0.6; return { a: clamp(c - wdt / 2, 0.02, 0.98 - wdt), b: 0 , w: wdt }; }
+  startGrab(w) { w.setState('grab'); const kept = this.urgency() > 0.3 ? Math.min(GRIPS - 1, w.bestGrips || 0) : 0; w.grab = { pos: 0, dir: 1, zone: this.newZone(kept), grips: kept, cool: 0, speed: 1.05, misses: 0 }; if (w.brain) w.brain.onGrab(w.grab); if (!w.grabbedOnce) { w.grabbedOnce = true; this.pop(w, 'REACHING!', '#ffd23c'); this.heat = clamp(this.heat + 0.12, 0, 1); this.emit({ type: 'crowd', kind: 'ooh' }); } }
+  newZone(g) { const wdt = 0.24 - g * 0.04 + this.urgency() * 0.22; const c = 0.2 + Math.random() * 0.6; return { a: clamp(c - wdt / 2, 0.02, 0.98 - wdt), b: 0 , w: wdt }; }
   updGrab(w) { const G = w.grab, L = w.lad; w.pose = getPose({ $: 'liftHigh', y: 20 }); w.pose.fs += Math.sin(this.time * 12) * 4;
     G.pos += G.dir * DT * G.speed * (1 + G.grips * 0.28); if (G.pos >= 1) { G.pos = 1; G.dir = -1; } if (G.pos <= 0) { G.pos = 0; G.dir = 1; } G.cool -= DT; G.flash = Math.max(0, (G.flash || 0) - DT);
     const p = w.inp.pressed; let press = !!(p.use || p.weak || p.med || p.strong || p.run); if (w.brain) press = w.brain.grabPress(G) || false;
     if (press && G.cool <= 0) { G.cool = 0.22; const z = G.zone; const inZ = G.pos >= z.a && G.pos <= z.a + z.w;
-      if (inZ) { G.grips++; G.flash = 0.25; G.hit = 'good'; this.sfx('chair', 0.35); this.pop(w, G.grips >= GRIPS ? 'GOT IT!' : 'GRIP ' + G.grips + '/' + GRIPS, '#ffd23c'); this.item.sway = 1; G.zone = this.newZone(G.grips); this.heat = clamp(this.heat + 0.05, 0, 1);
+      if (inZ) { G.grips++; w.bestGrips = Math.max(w.bestGrips || 0, G.grips); this.progress(); G.flash = 0.25; G.hit = 'good'; this.sfx('chair', 0.35); this.pop(w, G.grips >= GRIPS ? 'GOT IT!' : 'GRIP ' + G.grips + '/' + GRIPS, '#ffd23c'); this.item.sway = 1; G.zone = this.newZone(G.grips); this.heat = clamp(this.heat + 0.05, 0, 1);
         if (G.grips >= GRIPS) { const it = this.item; it.taken = true; it.holder = w; this.highSpots += 2; this.emit({ type: 'crowd', kind: 'cheer' }); this.banner(it.kind === 'belt' ? 'THE CHAMPIONSHIP IS RETRIEVED!' : it.kind === 'trophy' ? 'THE TROPHY IS RETRIEVED!' : 'THE BRIEFCASE IS RETRIEVED!', '#ffd23c'); return this.endMatch(w.team, 'Ladder Retrieval', this.oppsOf(w), w); } }
       else { G.misses++; G.hit = 'miss'; G.flash = 0.25; L.wobble = Math.min(1.2, (L.wobble || 0) + 0.3); this.sfx('ladder', 0.3); this.pop(w, 'SLIPS!', '#f88'); G.grips = Math.max(0, G.grips - (G.misses % 3 === 0 ? 1 : 0)); } }
     L.wobble = Math.max(0, (L.wobble || 0) - DT * 0.35); if (L.wobble >= 1.15) this.tipLadder(L, null); }
@@ -696,7 +702,7 @@ export class Match {
   // ---------------- damage ----------------
   hurt(t, src, part, amt) {
     if (!t || amt <= 0) return; part = part || 'body'; let k = 1; if (t.tacks.skin > 0) k *= 1 + 0.035 * Math.min(15, t.tacks.skin);
-    k *= (1.15 - (t.S.tough - 50) / 300) * DMG; const a = amt * k;
+    k *= (1.15 - (t.S.tough - 50) / 300) * DMG * this.lateDmg(); const a = amt * k;
     t.dmg[part] = (t.dmg[part] || 0) + a; for (const o of ['head', 'body', 'arms', 'legs']) if (o !== part) t.dmg[o] += a * 0.12;
     t.stam = Math.max(0, t.stam - a * 1.3); t.spirit = Math.max(0, t.spirit - a * 0.6); t.stats.taken += a;
     if (src) { src.spirit = Math.min(100, src.spirit + a * 1.7 + src.S.charisma / 60); src.stats.dealt += a; }
@@ -723,11 +729,12 @@ export class Match {
     if (P) { const hd = this.headDir(P.def); tx = P.def.x + hd.x * 0.9 - hd.y * 0.5; ty = P.def.y + hd.y * 0.9 + hd.x * 0.5; }
     else { let act = this.all.filter(w => (w.legal || this.tornado) && !w.out && w.state !== 'waiting'); if (R.multi) act = act.filter(w => R.ringAt(w.x, w.y) === RG); let cx = 0, cy = 0; act.forEach(w => { cx += w.x; cy += w.y; }); if (act.length) { cx /= act.length; cy /= act.length; } else { cx = RG.cx; cy = RG.cy; }
       const a = Math.atan2(cy - RG.cy, cx - RG.cx) + Math.PI * 0.75; tx = RG.cx + (cx - RG.cx) * 0.6 + Math.cos(a) * 2.6; ty = RG.cy + (cy - RG.cy) * 0.6 + Math.sin(a) * 2.6; }
-    const p = RG.clampTo(tx, ty, -0.6); tx = p.x; ty = p.y;
+    // falls count anywhere: the referee follows the cover to the apron / floor (otherwise he stays inside the ropes)
+    const outPin = P && this.ring.area(P.def.x, P.def.y) !== 'ring'; const p = outPin ? { x: tx, y: ty } : RG.clampTo(tx, ty, -0.6); tx = p.x; ty = p.y;
     const d = dist(r.x, r.y, tx, ty); const sp = P ? 4.2 : 2.0;
     if (d > 0.15) { r.x += (tx - r.x) / d * Math.min(d, sp * DT); r.y += (ty - r.y) / d * Math.min(d, sp * DT); r.dir = Math.atan2(ty - r.y, tx - r.x); r.ph += DT * 9; r.pose = walkPose(r.ph); }
     else { r.pose = P && this.pins ? getPose({ $: 'kneel', fs: (this.pins.countT || 0) < 0.25 ? 20 : 130, t: 30 }) : breathe(getPose('idle'), this.time); const o = this.all.find(w => w.legal && w.state !== 'waiting'); if (o) r.dir = Math.atan2(o.y - r.y, o.x - r.x); }
-    const s = Math.cos(r.dir) - Math.sin(r.dir); if (Math.abs(s) > 0.2) r.face = s > 0 ? 1 : -1; r.z = RING_Z;
+    const s = Math.cos(r.dir) - Math.sin(r.dir); if (Math.abs(s) > 0.2) r.face = s > 0 ? 1 : -1; r.z = this.ring.area(r.x, r.y) === 'floor' ? 0 : RING_Z;
   }
   updObjects() { for (const o of this.objects) if (o.state === 'held' && o.holder) { const w = o.holder; const f = w.fv(); o.x = w.x + f.x * 0.2; o.y = w.y + f.y * 0.2; o.z = w.z + 22; o.dir = w.dir; } }
   updFx() { for (const t of this.texts) { t.life -= DT; t.z += DT * 10; } this.texts = this.texts.filter(t => t.life > 0); }
@@ -738,11 +745,12 @@ export class Match {
     if (this.rules.countout) {
       const legal = this.all.filter(w => (w.legal || this.tornado) && !w.out); const outside = legal.filter(w => w.area !== 'ring' && !['trans', 'pairA', 'pairD', 'dive'].includes(w.state));
       if (outside.length && this.ref.state !== 'down') { const prev = Math.floor(this.countout); this.countout += DT * 1.35; const n = Math.floor(this.countout); if (n > prev && n > 0) { this.emit({ type: 'countout', n }); this.ref.say = n + '!'; this.ref.sayT = 0.6; }
-        if (this.countout >= 20) { const teamsOut = new Set(outside.map(w => w.team)); if (teamsOut.size >= this.teams.length) return this.endMatch(-1, 'Double Count-Out', outside); return this.endMatch(1 - outside[0].team, 'Count-Out', outside); } }
+        if (this.countout >= 20) { const teamsOut = new Set(outside.map(w => w.team)); if (teamsOut.size >= this.teams.length) return this.restartMatch('Double Count-Out'); return this.endMatch(1 - outside[0].team, 'Count-Out', outside); } }
       else if (!outside.length) this.countout = 0;
     }
-    // time limit
-    if (this.cfg.rules.timeLimit && this.clock >= this.cfg.rules.timeLimit * 60) return this.endMatch(-1, 'Time Limit Draw', []);
+    // No time limits and no draws (Chase, 2026-12-28): matches escalate instead (see urgency / lateDmg) and CPUs commit to
+    // their win condition. SAFETY_CAP is only a bug guard — tests treat reaching it as a failure; it is never shown as a draw.
+    if (this.clock >= SAFETY_CAP * 60) { this.capped = true; if (typeof console !== 'undefined') console.warn('WW27 safety cap reached', this.cfg.rules.type); const t = this.leaderTeam(); return this.endMatch(t, 'Referee Stoppage', this.all.filter(w => w.team !== t)); }
     // AI partner saves
     if (this.pins && this.tagMode && this.pins.count >= 1 && !this.saving) { const tm = this.pins.def.team; const mate = this.teams[tm].find(m => !m.legal && m.state === 'apron' && m.ctrl === 'cpu'); if (mate && chance(0.012 * (1 + mate.L.aggression / 50))) { this.saving = true; this.save(mate); } }
   }
@@ -750,8 +758,19 @@ export class Match {
     mate.saveFrom = mate.apronSpot; this.startTrans(mate, q, 0.4, 'enter', 'stand');
     mate.tr.after = () => { mate.saving = true; mate.brain = mate.brain || new Brain(mate); mate.brain.saveTarget = att; };
   }
+  /** Escalation 0..1: grows after 12 game-min and when nobody has made progress (pin counts, submissions, big moves) for 3 game-min. */
+  urgency() { const mins = this.clock / 60; const stall = (this.clock - (this.progressClock || 0)) / 60; return clamp(Math.max((mins - 12) / 10, (stall - 3) / 3), 0, 1); }
+  /** damage multiplier that rises as the match goes on, so finishers and pins land more late in a match */
+  lateDmg() { const mins = this.clock / 60; return 1 + clamp((mins - 8) * 0.05, 0, 1.5) + this.urgency() * 0.5; }
+  progress() { this.progressClock = this.clock; }
+  /** the team that has dealt the most damage (only used by the internal safety cap) */
+  leaderTeam() { let best = 0, bv = -1; this.teams.forEach((tm, ti) => { const v = tm.reduce((s, w) => s + w.stats.dealt, 0); if (v > bv) { bv = v; best = ti; } }); return best; }
+  /** No draws: a double count-out (or any finish without a winner) makes the referee restart the match as No DQ / no count-out. */
+  restartMatch(why) { this.restarts = (this.restarts || 0) + 1; this.rules.dq = false; this.rules.countout = false; this.cfg.rules = Object.assign({}, this.cfg.rules, { restarted: true }); this.countout = 0; this.progress();
+    this.banner('THE REF ORDERS IT RESTARTED — NO DQ, NO COUNT-OUT!', '#ffd23c'); this.emit({ type: 'crowd', kind: 'pop' }); this.ref.say = 'RESTART!'; this.ref.sayT = 1.5; this.restartNote = why; }
   endMatch(winTeam, method, losers, winner) {
-    if (this.phase !== 'fight') return; this.phase = 'end'; this.pins = null; this.subs = null; this.sfx('bells'); this.emit({ type: 'crowd', kind: 'cheer' });
+    if (this.phase !== 'fight') return;
+    if (!(winTeam >= 0)) return this.restartMatch(method); this.phase = 'end'; this.pins = null; this.subs = null; this.sfx('bells'); this.emit({ type: 'crowd', kind: 'cheer' });
     this.result = { winTeam, method, losers: losers.map(l => l.id), winner: winner ? winner.id : null, scorer: winner ? winner.d.id : null, loserIds: losers.map(l => l.d.id), clock: this.clock, time: this.time, type: this.cfg.rules.type };
     for (const w of this.all) { if (winTeam >= 0 && w.team === winTeam && !['down', 'pinned', 'subD'].includes(w.state)) w.setState('celebrate'); }
     this.result.rating = this.rate(); this.banner(winTeam < 0 ? 'DRAW' : method.toUpperCase() + '!', '#ffd23c');

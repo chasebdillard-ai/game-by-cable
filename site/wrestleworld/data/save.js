@@ -10,10 +10,10 @@
 // save") implements the same 3 calls — load(slot) / store(slot, doc) / list() — and merges by `rev` + `updated`.
 // The game never touches localStorage directly; it calls get/set/update below. `onChange` listeners fire after
 // every write so a sync layer can push the dirty document later.
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 export const SAVE_FORMAT = 'ww27-save';
-export const SECTIONS = ['wrestlers', 'arenas', 'titles', 'promos', 'titleState', 'records', 'settings', 'controls', 'lastSetup'];
-const DEFAULTS = { wrestlers: [], arenas: [], titles: [], promos: [], titleState: {}, records: {}, settings: {}, controls: null, lastSetup: null };
+export const SECTIONS = ['wrestlers', 'arenas', 'titles', 'promos', 'titleState', 'records', 'settings', 'controls', 'lastSetup', 'tournaments', 'trophies', 'trophyState', 'contenders'];
+const DEFAULTS = { wrestlers: [], arenas: [], titles: [], promos: [], titleState: {}, records: {}, settings: {}, controls: null, lastSetup: null, tournaments: [], trophies: [], trophyState: {}, contenders: {} };
 // pre-save-file keys (Phase 1–2) → migrated into the first slot once
 const LEGACY = { wrestlers: 'ww27.wrestlers', arenas: 'ww27.arenas', titles: 'ww27.titles', promos: 'ww27.promos', titleState: 'ww27.titleState', settings: 'ww27.settings', lastSetup: 'ww27.lastSetup', controls: 'ww27.controls' };
 const INDEX_KEY = 'ww27.saveIndex', SLOT_KEY = s => 'ww27.save.' + s;
@@ -33,7 +33,12 @@ export function memStore() { const m = new Map(); return { getItem: k => m.has(k
 export function newSave(slot = 'slot1', name = 'Save 1') { const now = new Date().toISOString(); return { format: SAVE_FORMAT, version: SAVE_VERSION, slot, name, created: now, updated: now, rev: 0, data: JSON.parse(JSON.stringify(DEFAULTS)) }; }
 /** Bring any older/partial document up to the current version (add new sections, keep unknown ones). */
 export function migrate(doc) { if (!doc || doc.format !== SAVE_FORMAT) return null; const o = JSON.parse(JSON.stringify(doc)); o.data = Object.assign(JSON.parse(JSON.stringify(DEFAULTS)), o.data || {});
-  // v0 → v1: nothing to transform yet; future versions add steps here (`if (o.version < 2) {...}`)
+  // v0 → v1: nothing to transform. v1 → v2 (2026-12-28): WarGames was renamed WarCage (match-type id 'wargames' → 'warcage'),
+  // new sections tournaments / trophies / trophyState / contenders (added empty by DEFAULTS above).
+  if ((o.version || 0) < 2) { const fix = s => typeof s === 'string' ? s.replace(/WarGames/g, 'WarCage').replace(/^wargames$/, 'warcage') : s; const D = o.data;
+    if (D.lastSetup && D.lastSetup.rules) D.lastSetup.rules.type = fix(D.lastSetup.rules.type);
+    for (const r of Object.values(D.records || {})) for (const x of r.last || []) { x.type = fix(x.type); x.method = fix(x.method); }
+    for (const st of Object.values(D.titleState || {})) for (const h of st.history || []) { h.event = fix(h.event); h.method = fix(h.method); } }
   o.version = SAVE_VERSION; o.rev = o.rev || 0; return o; }
 
 let backend = null, doc = null, listeners = [];
@@ -67,7 +72,9 @@ export function importSave(d, mode = 'replace') { const m = migrate(d); if (!m) 
   doc.data = mergeData(doc.data, m.data); return commit(SECTIONS); }
 /** Merge two save `data` objects (used by import-merge now and by the first-sign-in upload later). */
 export function mergeData(a, b) { const o = JSON.parse(JSON.stringify(a)); const byId = (x, y) => { const m = new Map((x || []).map(i => [i.id, i])); for (const i of y || []) m.set(i.id, i); return [...m.values()]; };
-  for (const k of ['wrestlers', 'arenas', 'titles', 'promos']) o[k] = byId(o[k], b[k]);
+  for (const k of ['wrestlers', 'arenas', 'titles', 'promos', 'tournaments', 'trophies']) o[k] = byId(o[k], b[k]);
+  o.trophyState = Object.assign({}, o.trophyState); for (const [id, st] of Object.entries(b.trophyState || {})) { const mine = o.trophyState[id]; if (!mine || (st.history || []).length >= (mine.history || []).length) o.trophyState[id] = st; }
+  o.contenders = Object.assign({}, b.contenders, a.contenders);
   o.titleState = Object.assign({}, o.titleState); for (const [id, st] of Object.entries(b.titleState || {})) { const mine = o.titleState[id]; if (!mine || (st.history || []).length >= (mine.history || []).length) o.titleState[id] = st; }
   o.records = Object.assign({}, o.records); for (const [id, r] of Object.entries(b.records || {})) { const m = o.records[id]; o.records[id] = m ? { w: m.w + r.w, l: m.l + r.l, d: m.d + r.d, matches: m.matches + r.matches, titles: [...(m.titles || []), ...(r.titles || [])], last: [...(r.last || []), ...(m.last || [])].slice(0, 10) } : r; }
   o.settings = Object.assign({}, b.settings, a.settings); o.controls = a.controls || b.controls; o.lastSetup = a.lastSetup || b.lastSetup; return o; }

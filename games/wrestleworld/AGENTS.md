@@ -34,8 +34,8 @@ npm run dev | npm run build | npm test | npm run test:engine | node tests/human.
 | W/L records, reign days | `src/data/records.js` |
 | Champions / Roster & Records screens | `src/modes/universe.js` |
 | title rules per match type, eligible titles | `titleRules`, `eligibleTitles`, `newHolders` in `src/data/titles.js` |
-| WarGames double ring geometry | `MultiRing`, `PolyGeo`, `doubleOffset` in `src/engine/ring.js` |
-| WarGames entries, cage door, ladder mini-game, tables | `setupWarGames/updWarGames`, `setupDoor/updDoorExit`, `startGrab/updGrab`, `breakTable` in `match.js` |
+| WarCage double ring geometry | `MultiRing`, `PolyGeo`, `doubleOffset` in `src/engine/ring.js` |
+| WarCage entries, cage door, ladder mini-game, tables | `setupWarCage/updWarCage`, `setupDoor/updDoorExit`, `startGrab/updGrab`, `breakTable` in `match.js` |
 | venues + lighting | `VENUES` in `data.js`; `venueBackdrop`, `venueLight` in `render/arena-tex.js` |
 | canvas resolution / integer pixel scaling | `fitCanvas` in `src/render/render.js` (+ `fit()` in `main.js`) |
 | crisp sprites (palette snap, outline) | `src/render/crisp.js` (`drawCrisp`, `crispPortrait`) |
@@ -49,7 +49,7 @@ npm run dev | npm run build | npm test | npm run test:engine | node tests/human.
 
 ## Phase 3 notes for collaborators
 - **Saves:** never touch `localStorage` directly. All player data goes through `src/data/save.js` (`get/set/update`, slots, export/import, `mergeData`, `onChange`). `store.js` wraps it for the DB lists. Bump `SAVE_VERSION` and add a step in `migrate()` when you change the shape; schema in `schemas/save.schema.json`.
-- **Rings:** `RingGeo(sides, cx, cy)` can be off-centre; `MultiRing` (WarGames) exposes the same API (`area/sd/nearestEdge/clampTo/corner*`) plus `rings`, `outline` (convex hull, a `PolyGeo`) and `edge.inner` for the ropes between the rings. Renderers loop `ring.rings` for platforms/ropes and use `ring.outline` for floor, crowd, barricades and the cage.
+- **Rings:** `RingGeo(sides, cx, cy)` can be off-centre; `MultiRing` (WarCage) exposes the same API (`area/sd/nearestEdge/clampTo/corner*`) plus `rings`, `outline` (convex hull, a `PolyGeo`) and `edge.inner` for the ropes between the rings. Renderers loop `ring.rings` for platforms/ropes and use `ring.outline` for floor, crowd, barricades and the cage.
 - **Ladder mini-game:** `Match.startGrab/updGrab` (`GRIPS`, `newZone`), contests in `shakeLadder/tipLadder/startLadderBrawl`; CPU timing in `Brain.grabPress`; HUD in `Renderer.drawGrab`. `lateK()` softens contests late in a match so CPU matches finish.
 - **Titles:** `titles.titleRules(type, opts)` (text + which finishes change the title), `eligibleTitles(titles, size, type)`, `newHolders(...)`, `holderCount` reads `teamSize` (1/2/3). `main.recordTitle` + `recordResult` write titleState + records.
 - **Venues:** `VENUES` / `applyVenue` in `data.js`; painting in `arena-tex.js` (`venueBackdrop`, `venueLight`).

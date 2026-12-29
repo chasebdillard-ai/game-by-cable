@@ -26,7 +26,7 @@ export class Brain {
   onWhipped(att) { this.react = { kind: 'whipped', target: att }; }
   onDive(att) { if (this.w.state !== 'down' && chance(this.D.react * 0.45)) this.react = { kind: 'dodge', t: 0 }; }
   onPinned(P) { const w = this.w; const dr = w.dmgRatio(); let p = clamp((1 - Math.pow(dr, 2.6)) * this.D.kick + (w.spirit > 80 ? 0.1 : 0) - (P.att.special > 0 ? 0.1 : 0), 0.02, 0.995);
-    if (this.m.clock - (this.m.fallsClock || 0) < 120 + (this.m.rules.wargames ? 150 : 0)) p = Math.max(p, 0.97); this.kick = chance(p) ? rnd(0.6, chance(0.4) ? 2.35 : 1.8) : 99; }
+    if (this.m.urgency) p *= (1 - this.m.urgency() * 0.55) * clamp(1 - (this.m.clock / 60 - 25) / 15, 0, 1); if (this.m.clock - (this.m.fallsClock || 0) < 120 + (this.m.rules.warcage ? 150 : 0)) p = Math.max(p, 0.97); this.kick = chance(p) ? rnd(0.6, chance(0.4) ? 2.35 : 1.8) : 99; }
   kickMash(P) { if (P.t >= this.kick) return 900; return 0; }
   onSub(S) { this.subPlan = 0; }
   subMash() { return this.D.mash * (0.7 + rnd(0.6)); }
@@ -59,9 +59,9 @@ export class Brain {
     // counter an incoming runner
     for (const op of m.oppsOf(w)) if ((op.state === 'run') && w.state === 'stand') { const d = dist(w.x, w.y, op.x, op.y); const f = op.fv(); const toMe = ((w.x - op.x) * f.x + (w.y - op.y) * f.y) / (d || 1); if (d < 1.7 && toMe > 0.6 && chance(this.D.react * dt * 8)) { o.pressed[pick(['strong', 'med'])] = true; return o; } }
     if (!['stand', 'run', 'top', 'onLadder'].includes(w.state)) return o;
-    // stop an escape / break up a pin in multi-person & WarGames
+    // stop an escape / break up a pin in multi-person & WarCage
     if (w.state === 'stand') { const esc = m.oppsOf(w).find(x => x.state === 'doorExit' || (x.state === 'climbCage' && m.rules.cage)); if (esc) { const d = this.toward(o, esc.x, esc.y, 0.5); if (d < 1.3) o.pressed.use = true; return o; }
-      if (m.tornado && (m.pins || m.subs)) { const P = m.pins || m.subs; if (P.att.team !== w.team && P.def.team !== w.team || (P.def.team === w.team && P.def !== w)) { if (P.att.team !== w.team) { const d = this.toward(o, P.att.x, P.att.y, 0.5); if (d < 1.2) o.pressed.weak = true; return o; } } } }
+      if (m.tornado && (m.pins || m.subs)) { const P = m.pins || m.subs; P.bk = P.bk || {}; if (P.bk[w.id] === undefined) P.bk[w.id] = chance(1 - m.urgency() * 0.8) && w.stam > 3; if (P.bk[w.id] && (P.att.team !== w.team && P.def.team !== w.team || (P.def.team === w.team && P.def !== w))) { if (P.att.team !== w.team) { const d = this.toward(o, P.att.x, P.att.y, 0.5); if (d < 1.2) o.pressed.weak = true; return o; } } } }
     if (w.state === 'run') { const tg = m.nearestOpp(w); if (tg) { const d = dist(w.x, w.y, tg.x, tg.y); if (d < 1.4 && tg.state !== 'down') { o.pressed[pick(['weak', 'med', 'strong'])] = true; } else if (tg.state === 'down' || d > 7) o.pressed.pin = true; } return o; }
     // save partner (illegal man run-in)
     if (this.saveTarget) { const t = this.saveTarget; if (!m.pins || m.pins.att !== t) { this.saveTarget = null; this.returnHome = true; } else { const d = this.toward(o, t.x, t.y, 0.6); if (d < 0.9) { m.breakPin(false); m.pop(w, 'SAVE!', '#7cf'); m.hurt(t, w, 'body', 4); m.sfx('hit'); this.saveTarget = null; this.returnHome = true; } return o; } }
@@ -81,7 +81,7 @@ export class Brain {
     // ladder match plan
     if (m.rules.ladder) { const r = this.ladderPlan(o, opp, d); if (r) return r; }
     // cage escape: the door (close, slower to get through) or over the top (always possible, can be knocked off)
-    const esc = m.rules.escape; if (m.rules.cage && esc !== 'off' && opp.state === 'down' && opp.downT > 1.6 && myArea === 'ring' && w.stam > 25 && (opp.dmgRatio() > 0.35 || m.clock > 480) && (this.escaping || chance(0.45))) { this.escaping = true; const dr = m.door; const useDoor = (esc === 'door' || esc === 'both') && (esc === 'door' || dist(w.x, w.y, dr.x, dr.y) < 6 || this.viaDoor);
+    const esc = m.rules.escape; if (m.rules.cage && esc !== 'off' && opp.state === 'down' && opp.downT > 1.6 && myArea === 'ring' && w.stam > 25 && (opp.dmgRatio() > 0.35 || m.clock > 480 || m.urgency() > 0.3) && (this.escaping || chance(0.45 + m.urgency() * 0.5))) { this.escaping = true; const dr = m.door; const useDoor = (esc === 'door' || esc === 'both') && (esc === 'door' || dist(w.x, w.y, dr.x, dr.y) < 6 || this.viaDoor);
       if (useDoor) { this.viaDoor = true; const d = this.toward(o, dr.x - dr.e.n.x * 0.6, dr.y - dr.e.n.y * 0.6, 0.25); if (d < 0.7) { o.pressed.use = true; this.escaping = false; this.viaDoor = false; } return o; }
       const e = R.nearestEdge(w.x, w.y); const sd = R.sd(w.x, w.y); if (sd > -0.8) { o.pressed.use = true; this.escaping = false; return o; } o.wx = e.n.x; o.wy = e.n.y; return o; }
     if (opp.state !== 'down') this.escaping = false;
@@ -92,14 +92,18 @@ export class Brain {
     if (m.tagMode && w.legal && myArea === 'ring') { const ci = w.team === 0 ? R.cornerA : R.cornerB, v = R.verts[ci]; const tired = w.stam < 35 || w.dmgRatio() > 0.55 || chance(this.L('tag') * 0.02);
       if (tired && opp.state !== 'pinned' && (opp.isDown() || d > 3)) { const mates = m.teams[w.team].filter(x => !x.legal && x.state === 'apron'); if (mates.length) { const dd = dist(w.x, w.y, v.x, v.y); if (dd < 1.8) { o.pressed.use = true; return o; } const ip = R.cornerInside(ci, 1.0); this.goal = { x: ip.x, y: ip.y, until: m.time + 2 }; this.toward(o, ip.x, ip.y, 0.2); return o; } } }
     // held weapon
-    if (w.held) return this.weaponPlan(o, opp, d);
+    if (w.held) { const U = m.urgency(); const okPin = m.rules.pins && m.falls && (oArea === 'ring' || m.rules.fca) && (!m.tagMode || (w.legal && opp.legal));
+      if (U > 0.4 && okPin && opp.state === 'down') { if (d < 1.6) { m.dropHeld(w); o.pressed.pin = true; return o; } this.toward(o, opp.x, opp.y, 1.0); return o; }
+      return this.weaponPlan(o, opp, d); }
     // countout awareness
     if (m.rules.countout && myArea !== 'ring' && m.countout > 11 - this.L('outside') * 4) return this.goInside(o);
     // opponent down
     if (opp.state === 'down' || opp.state === 'getup') {
       if (opp.state === 'getup') { this.toward(o, opp.x, opp.y, 1.2); return o; }
       const canPin = m.rules.pins && m.falls && (oArea === 'ring' || m.rules.fca) && (!m.tagMode || (w.legal && opp.legal));
-      if (canPin && (dr > 0.42 || (opp.lastBig && chance(0.3))) && chance(0.35 + this.L('pinEager') * 0.5)) { if (d < 1.6) { o.pressed.pin = true; return o; } this.toward(o, opp.x, opp.y, 1.0); return o; }
+      const U = m.urgency ? m.urgency() : 0; if (canPin && (dr > 0.42 - U * 0.3 || (opp.lastBig && chance(0.3 + U * 0.5))) && chance(0.35 + this.L('pinEager') * 0.5 + U * 0.6)) { if (d < 1.6) { o.pressed.pin = true; return o; } this.toward(o, opp.x, opp.y, 1.0); return o; }
+      // a match that needs a pin in the ring: roll the opponent back inside instead of brawling on the floor forever
+      if (U > 0.35 && m.rules.pins && m.falls && !m.rules.fca && oArea === 'floor' && opp.state === 'down' && !w.held) { if (d < 1.4 && m.rollIn(w, opp)) return o; this.toward(o, opp.x, opp.y, 0.9); return o; }
       // climb for a dive
       if (myArea === 'ring' && oArea === 'ring' && opp.downT > 1.6 && chance(this.L('highfly') * 0.35)) { const c = R.nearestCorner(w.x, w.y); if (c.d < 1.4) { o.pressed.use = true; return o; } if (c.d < 4.5) { this.goal = { x: c.v.x * 0.86, y: c.v.y * 0.86, until: m.time + 1.6 }; return this.idleMove(o); } }
       // fetch weapon from under the ring
@@ -130,7 +134,7 @@ export class Brain {
     return o;
   }
   /** on the apron: drop to the floor (going for a ladder / opponent outside) or climb back in? */
-  wantFloor() { const w = this.w, m = this.m, R = m.ring; const opp = m.nearestOpp(w); if (m.rules.cage || m.rules.wargames) return false;
+  wantFloor() { const w = this.w, m = this.m, R = m.ring; const opp = m.nearestOpp(w); if (m.rules.cage || m.rules.warcage) return false;
     if (m.rules.ladder && m.item && !m.item.taken && !w.held) { const setup = m.objects.some(x => x.type === 'ladder' && x.state === 'setup' && dist(x.x, x.y, m.item.x, m.item.y) < 1.5); const inRing = m.objects.some(x => x.type === 'ladder' && x.state === 'floor' && R.area(x.x, x.y) !== 'floor');
       if (!setup && !inRing && (this.fetch || !opp || opp.area === 'floor' || opp.isDown())) return true; if (setup || inRing) return false; }
     return !!(opp && opp.area === 'floor' && (!m.rules.countout || m.countout < 9)); }

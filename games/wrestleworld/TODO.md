@@ -34,18 +34,18 @@ creations (wrestlers, belts, promotions), Build-An-Arena rings, the championship
 - [ ] Move preview for chain/whip moves (shown as a static pair).
 
 ## Phase 3 — Stipulations, structures, title universe ✅ (shipped 2026-12-28)
-- [x] Championship on the line in ANY match type (normal, No DQ, submission, FCA, cage, ladder, barbed wire, WarGames, tag/tornado, triple threat, fatal 4-way); per-type title rules shown in Exhibition + results (`titles.titleRules`).
+- [x] Championship on the line in ANY match type (normal, No DQ, submission, FCA, cage, ladder, barbed wire, WarCage, tag/tornado, triple threat, fatal 4-way); per-type title rules shown in Exhibition + results (`titles.titleRules`).
 - [x] Ladder match: real belt art (or briefcase/trophy) hanging from a hook above the ring; stop-the-meter grab mini-game (3 grips), shake/tip the ladder, climb the other side → brawl on top; tap-anywhere on touch; CPU fetches, sets up, climbs, grabs and interrupts.
-- [x] WarGames on the double ring under one roofed cage, any team size (1v1 included), optional staggered timed entries (coin toss), Match Beyond, climbing between rings, second referee.
+- [x] WarCage on the double ring under one roofed cage, any team size (1v1 included), optional staggered timed entries (coin toss), Lockdown, climbing between rings, second referee.
 - [x] Steel cage door (door / over the top / both / off), drag-back, cage climbing + perch on top when escape is off.
 - [x] Tables: lay an opponent on a set-up table, splash/slams break it into halves + splinters; light tubes pop and leave shards that cut.
-- [x] Balance: CPU singles ~10–14 game-min, submission matches finish (5 rope breaks each), cage/ladder/WarGames finish (tools/balance.mjs).
+- [x] Balance: CPU singles ~10–14 game-min, submission matches finish (5 rope breaks each), cage/ladder/WarCage finish (tools/balance.mjs).
 - [x] Champions screen (by promotion, holders, belt, reign days/defenses, lineage) + Roster & Records (W/L/D, recent matches, title history); one save file (local now, cloud-ready).
 ### Phase 3 follow-ups
 - [ ] Ladder bridges, ladder as a see-saw, ladders leaning in corners.
-- [ ] WarGames: CPU spreads the fight across both rings more; weapons thrown in by entrants; 4-team WarGames.
-- [ ] Entrances for WarGames end at the waiting spot outside the cage (currently they walk to the ring then reset).
-- [ ] Cage: wrestlers fighting on top of the cage wall; dives off the WarGames roof.
+- [ ] WarCage: CPU spreads the fight across both rings more; weapons thrown in by entrants; 4-team WarCage.
+- [ ] Entrances for WarCage end at the waiting spot outside the cage (currently they walk to the ring then reset).
+- [ ] Cage: wrestlers fighting on top of the cage wall; dives off the WarCage roof.
 - [ ] Triple threat / fatal 4-way: CPU breaks up pins more often; 3-4 team tag (Exhibition only offers up to 4 sides).
 - [ ] Ring editor logo picker listing pack logos (`packs/<id>/logo.png`) for skirts, canvas, pads, posts and barricades (Phase 4, needs the logo files).
 

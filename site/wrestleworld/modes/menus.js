@@ -29,7 +29,7 @@ export const ModeSelect = { render() { const info = el('div', { class: 'modeinfo
   return el('div', { class: 'screen' }, el('div', { class: 'hdr' }, 'WRESTLEWORLD 2027', el('small', {}, 'MODE SELECT')),
     el('div', { class: 'modes' }, el('div', { class: 'panel' }, el('h3', {}, 'MAIN MENU'), mk('exh', () => show(Exhibition, true)), mk('watch', () => quickWatch()), mk('champs', () => show(Champions, true)), mk('roster', () => show(Roster, true)), mk('edit', () => show(EditMenu, true)), mk('opt', () => show(Options, true))), info),
     foot(['↑↓', 'Select'], ['A/✕/Enter', 'Confirm'], ['B/○/Esc', 'Back'])); }, onBack() { show(Title); } };
-function quickWatch() { const ws = DB.wrestlers; const a = pick(ws), b = pick(ws.filter(x => x !== a)); const r = defaultRules(); r.type = pick(['normal', 'normal', 'nodq', 'fca', 'cage', 'ladder', 'wargames']); G.startMatch({ size: 1, teams: [[a.id], [b.id]], ctrl: [['cpu'], ['cpu']], rules: r, arenaId: (DB.arenas.find(x => x.promo === a.promo) || DB.arenas[0]).id, watch: true }); }
+function quickWatch() { const ws = DB.wrestlers; const a = pick(ws), b = pick(ws.filter(x => x !== a)); const r = defaultRules(); r.type = pick(['normal', 'normal', 'nodq', 'fca', 'cage', 'ladder', 'warcage']); G.startMatch({ size: 1, teams: [[a.id], [b.id]], ctrl: [['cpu'], ['cpu']], rules: r, arenaId: (DB.arenas.find(x => x.promo === a.promo) || DB.arenas[0]).id, watch: true }); }
 // ---------------- Exhibition ----------------
 function defaultSetup() { const ws = DB.wrestlers; return { size: 1, sides: 2, teams: [[ws[0].id], [ws[1].id]], ctrl: [[0], ['cpu']], rules: defaultRules(), arenaId: DB.arenas[0].id }; }
 let S = null; export function __resetExh() { S = null; } // tests: reload the setup from the save
@@ -37,7 +37,7 @@ export const CORNER_NAMES = ['RED CORNER', 'BLUE CORNER', 'GREEN CORNER', 'GOLD 
 export const SIDES = [[2, 'Two sides'], [3, 'Triple Threat (3 sides)'], [4, 'Fatal 4-Way (4 sides)']];
 /** titles that can be on the line for this setup: singles titles for 1-per-side, tag/trios titles when the teams are big enough */
 export function titleChoices(size) { return eligibleTitles(DB.titles, size, S && S.rules && S.rules.type); }
-function fixSetup() { const ws = DB.wrestlers; S.sides = S.sides || 2; while (S.teams.length < S.sides) { S.teams.push([]); S.ctrl.push([]); } S.teams.length = S.sides; S.ctrl.length = S.sides; if (S.rules.type === 'wargames' && S.sides > 2) S.sides = 2, S.teams.length = 2, S.ctrl.length = 2;
+function fixSetup() { const ws = DB.wrestlers; S.sides = S.sides || 2; while (S.teams.length < S.sides) { S.teams.push([]); S.ctrl.push([]); } S.teams.length = S.sides; S.ctrl.length = S.sides; if (S.rules.type === 'warcage' && S.sides > 2) S.sides = 2, S.teams.length = 2, S.ctrl.length = 2;
   S.rules.cageEscape = cageEscapeMode(S.rules.cageEscape); if (S.rules.title && !titleChoices(S.size).some(t => t.id === S.rules.title)) S.rules.title = null;
   for (let t = 0; t < S.teams.length; t++) { while (S.teams[t].length < S.size) S.teams[t].push(pick(ws).id); S.teams[t].length = S.size; while (S.ctrl[t].length < S.size) S.ctrl[t].push('cpu'); S.ctrl[t].length = S.size; S.teams[t] = S.teams[t].map(id => wrestler(id) ? id : pick(ws).id); } if (!DB.arenas.find(a => a.id === S.arenaId)) S.arenaId = DB.arenas[0].id; }
 const CTRL = [[0, 'P1'], [1, 'P2'], ['cpu', 'CPU']];
@@ -51,13 +51,12 @@ export const Exhibition = { render() {
   const rulesP = el('div', { class: 'panel', style: { flex: '1 1 300px' } }, el('h3', {}, 'MATCH RULES'),
     opt('Team size', [1, 2, 3, 4, 5, 6].map(n => [n, n + ' vs ' + n]), () => S.size, v => { S.size = v; fixSetup(); refresh(); }, 'size'),
     S.size > 1 ? opt('Tag format', [[false, 'Tag (legal man + apron)'], [true, 'Tornado (all in)']], () => R.tornado, v => R.tornado = v) : null,
-    opt('Sides', SIDES, () => S.sides || 2, v => { S.sides = v; if (v > 2 && R.type === 'wargames') R.type = 'normal'; fixSetup(); refresh(); }, 'sides'),
+    opt('Sides', SIDES, () => S.sides || 2, v => { S.sides = v; if (v > 2 && R.type === 'warcage') R.type = 'normal'; fixSetup(); refresh(); }, 'sides'),
     opt('Match type', RULE_TYPES, () => R.type, v => { R.type = v; fixSetup(); refresh(); }, 'type'),
-    R.type === 'wargames' && S.size > 1 ? opt('WarGames entries', [[true, 'Staggered (coin toss, timed)'], [false, 'Everyone starts']], () => R.staggered !== false, v => { R.staggered = v; refresh(); }, 'stag') : null,
-    R.type === 'wargames' && S.size > 1 && R.staggered !== false ? opt('Entry interval', [[0.5, '0:30'], [1, '1:00'], [2, '2:00'], [3, '3:00']], () => R.entryEvery || 1, v => R.entryEvery = v, 'every') : null,
+    R.type === 'warcage' && S.size > 1 ? opt('WarCage entries', [[true, 'Staggered (coin toss, timed)'], [false, 'Everyone starts']], () => R.staggered !== false, v => { R.staggered = v; refresh(); }, 'stag') : null,
+    R.type === 'warcage' && S.size > 1 && R.staggered !== false ? opt('Entry interval', [[0.5, '0:30'], [1, '1:00'], [2, '2:00'], [3, '3:00']], () => R.entryEvery || 1, v => R.entryEvery = v, 'every') : null,
     R.type === 'ladder' && !R.title ? opt('Hanging item', LADDER_ITEMS, () => R.item || 'briefcase', v => R.item = v, 'item') : null,
     opt('Barbed wire ropes', [[false, 'Off'], [true, 'On']], () => R.barbed, v => R.barbed = v),
-    opt('Time limit', [[0, 'None'], [10, '10 min'], [15, '15 min'], [20, '20 min'], [30, '30 min'], [60, '60 min']], () => R.timeLimit, v => R.timeLimit = v),
     opt('Disqualification', [[true, 'On'], [false, 'Off']], () => R.dq, v => R.dq = v), opt('Count-out', [[true, 'On'], [false, 'Off']], () => R.countout, v => R.countout = v),
     opt('Rope breaks', [[true, 'On'], [false, 'Off']], () => R.ropeBreaks, v => R.ropeBreaks = v), opt('Weapons under ring', [[true, 'On'], [false, 'Off']], () => R.weapons, v => R.weapons = v),
     opt('Blood', [[true, 'On'], [false, 'Off']], () => R.blood, v => R.blood = v), R.type === 'cage' ? opt('Cage escape', CAGE_ESCAPES, () => cageEscapeMode(R.cageEscape), v => R.cageEscape = v, 'escape') : null,

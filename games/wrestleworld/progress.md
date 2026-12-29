@@ -3,19 +3,19 @@
 _Updated 2026-12-28 (Phase 3)._
 
 ## Phase 3 — Stipulations, structures, title universe ✅
-- **Title on the line in any match type.** Exhibition → Championship works with Normal, No DQ, Submission, FCA, Steel Cage, Ladder, WarGames, barbed wire, tag/tornado and the new multi-person sides (Triple Threat, Fatal 4-Way). The menu and the results screen show the rule for that type: no change on DQ/count-out where those exist; ladder = only retrieving the belt; cage = pin, submission or escape; multi-person = the champion doesn't have to be pinned. Titles carry a team size (singles / tag / trios) and a women's flag; the picker offers titles matching the team size (WarGames also allows smaller titles — the fall scorer + partners become champions).
+- **Title on the line in any match type.** Exhibition → Championship works with Normal, No DQ, Submission, FCA, Steel Cage, Ladder, WarCage, barbed wire, tag/tornado and the new multi-person sides (Triple Threat, Fatal 4-Way). The menu and the results screen show the rule for that type: no change on DQ/count-out where those exist; ladder = only retrieving the belt; cage = pin, submission or escape; multi-person = the champion doesn't have to be pinned. Titles carry a team size (singles / tag / trios) and a women's flag; the picker offers titles matching the team size (WarCage also allows smaller titles — the fall scorer + partners become champions).
 - **Ladder match.** The actual championship's belt art hangs from a hook over the ring centre (briefcase or trophy for non-title matches). Climb, then a stop-the-meter mini-game: press (or tap anywhere on iPhone) while the needle is in the gold, 3 grips to unhook it. Misses shake the ladder; opponents can strike the climber, shake or tip the ladder, or climb the other side for a slugfest on top. CPU vs CPU ladder matches now finish (fetch/set up/climb/grab/interrupt AI).
-- **WarGames.** Two rings edge to edge under one roofed cage, any team size including 1v1, optional staggered entries (coin toss, interval 0:30–3:00, entrants come through the cage door), "The Match Beyond" once everyone is in, climbing over the ropes between rings, a referee per ring.
+- **WarCage.** Two rings edge to edge under one roofed cage, any team size including 1v1, optional staggered entries (coin toss, interval 0:30–3:00, entrants come through the cage door), "The Lockdown" once everyone is in, climbing over the ropes between rings, a referee per ring.
 - **Steel cage door.** Escape through the door, over the top, either, or off; opponents drag you back in; with escape off you perch on top and can dive.
 - **Tables & glass.** Lay a downed opponent on a set-up table; splashes and slams break it into two halves with splinters. Light tubes pop and shatter; shards on the mat cut whoever lands on them.
-- **Balance.** CPU singles ≈ 10–14 game-min, submission matches finish (5 rope breaks each), cage/ladder/WarGames finish (`npm run balance`).
+- **Balance.** CPU singles ≈ 10–14 game-min, submission matches finish (5 rope breaks each), cage/ladder/WarCage finish (`npm run balance`).
 - **Save-file universe.** One versioned save per slot (`src/data/save.js`): creations, rings, champions + lineage, W/L records, settings, controls. Champions screen (by promotion: holders, belt, days, defenses, reign #, full lineage) and Roster & Records (W-L-D, recent matches, title history). Old Phase 1–2 local saves migrate automatically.
 - **Build-An-Arena venues.** Arena, soundstage/TV studio, stadium, bar, backyard, beach, outdoor music venue + time of day, house lights, colour wash, strobe and haze (Ring editor → VENUE & LIGHTS).
 - **Sound + blood.** Surface sounds (canvas, floor, three rope types, turnbuckle, steel, barricade, wood crack, light tube) with pitch variation; bleeding wrestlers leave drip trails and pools and smear opponents.
 - Tests: `tests/phase3.mjs` (20 checks) + `tests/phase3-browser.mjs` (12 checks) in `npm test`.
 
 ### Known rough edges (Phase 3)
-- WarGames CPUs tend to brawl in one ring; entrances in WarGames walk to the ring before resetting outside the door.
+- WarCage CPUs tend to brawl in one ring; entrances in WarCage walk to the ring before resetting outside the door.
 - Ladder: no ladder bridges yet; the hanging belt is drawn above the climber's hands rather than in them until retrieved.
 - Venue backdrops are mostly visible at the top of the screen; the match camera doesn't reframe for them.
 - Name tags stack up in 6-person matches.
@@ -32,7 +32,7 @@ _Updated 2026-12-28 (Phase 3)._
 
 ### Known rough edges (Phase 2)
 - The turntable rotates the side-view sprite (no true front/back art yet).
-- Double ring is drawn in the ring editor/matches but matches still use the main ring (WarGames in Phase 3); no barricade around the second ring.
+- Double ring is drawn in the ring editor/matches but matches still use the main ring (WarCage in Phase 3); no barricade around the second ring.
 - Move previews for chain/whip moves show a static pair.
 - Ring editor camera pans but doesn't zoom.
 
