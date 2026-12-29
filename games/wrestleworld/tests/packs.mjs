@@ -14,7 +14,8 @@ for (const id of real) { const p = JSON.parse(fs.readFileSync(`src/data/packs/${
   t(`${id}: belts use the photo cut-out (files exist), or are a marked placeholder when there is no photo`, () => { for (const b of p.belts) { if (b.photo) { assert.ok(fs.existsSync('src/' + b.photo) && fs.existsSync('src/' + b.photoSmall), b.id); assert.ok(b.photoAspect > 0.8, b.id); assert.ok(!b.placeholder, b.id); } else assert.ok(b.placeholder, b.id + ' has no photo and is not a placeholder'); } });
   t(`${id}: preset ring(s) valid, logo files exist`, () => { for (const a of [p.arena, ...(p.arenas || [])]) { const A = normArena(a); assert.ok(ROPE_TYPES.some(r => r[0] === A.ropeType)); assert.ok([4, 6].includes(A.sides));
       for (const k of ['matLogo', 'apronLogo', 'padLogo', 'postLogo', 'stageLogo', 'barricadeLogo']) if (A[k]) assert.ok(fs.existsSync('src/' + A[k]), id + ' ' + k + ' ' + A[k]); }
-    assert.ok(fs.existsSync(`src/data/packs/${id}/logo.png`)); for (const s of p.shows || []) if (s.logo) assert.ok(fs.existsSync('src/' + s.logo), s.logo); assert.ok(fs.existsSync(`src/data/packs/${id}/SOURCES.md`)); });
+    if (p.logoPending) assert.ok(!p.logo, id + ' logoPending but logo set'); else assert.ok(fs.existsSync(`src/data/packs/${id}/logo.png`)); for (const s of p.shows || []) if (s.logo) assert.ok(fs.existsSync('src/' + s.logo), s.logo); assert.ok(fs.existsSync(`src/data/packs/${id}/SOURCES.md`)); });
+  t(`${id}: trophy winners are on the roster`, () => { for (const tr of p.trophies || []) for (const h of tr.history || []) assert.ok((h.holders || []).every(x => ids.has(x)), tr.id); });
   t(`${id}: teams resolve to roster wrestlers`, () => { for (const tm of p.teams || []) { assert.ok(tm.members.length >= 2); assert.ok(tm.members.every(m => ids.has(m)), tm.id); } });
   t(`${id}: no WWE names/content`, () => { assert.ok(!/\bWWE\b|\bWWF\b/.test(JSON.stringify(p))); }); }
 console.log(`packs tests: ${n} checks PASS`);

@@ -1,6 +1,20 @@
 # WrestleWorld 2027 — progress
 
-_Updated 2026-12-29 (Tournament mode + Chamber/Tables/venues/mobile nav)._
+_Updated 2026-12-29 (Phase 4 pack 2/6: MLW)._
+
+## Phase 4 — real promotion packs (in progress)
+- **Pack 1/6 TNA Wrestling** ✅ (commit bdba8a4; belts as photo cut-outs since f62b044).
+- **Pack 2/6 Major League Wrestling (`mlw`)** ✅ — 33 wrestlers from mlw.com (original sprites from roster data + photo-sampled colours; masks for Místico, Templario, Black Tiger, Titán), 4 teams/factions (The Good Brothers, Glasgow Boys on Top, CONTRA Unit, The Skyscrapers), 6 championships **as aired** (World Heavyweight: Josh Bishop · National Openweight: Austin Aries · World Middleweight: Templario · Southern Crown: Joe Coffey · World Tag: The Good Brothers · World Women's Featherweight: Masha), Opera Cup trophy (2026: Austin Aries), "MLW Fusion ring" preset (text, no logos), MLW Fusion show. Taped-not-aired results NOT applied: Matt Riddle (National Openweight, taped Nov 8) and LaBron Kozone (Southern Crown, taped Oct 3) — reasoning in each title's `aired` note and in `SOURCES.md`.
+- Builder: `logo: null` + `logoPending: true` = a pack with no logo file yet (store probes `logo.png` and falls back to the wordmark); pack trophies can carry winner history by ring name (`history[].holders` → ids + `names`). `tests/packs.mjs`: logo file required unless `logoPending`; trophy winners must be on the roster.
+
+### Pending owner files (MLW)
+- **No MLW belt photos** in the workspace → all 6 MLW belts are the generic pixel placeholder (`placeholder: true`, shown as "Placeholder belt art" on Champions). Drop photos in and cut them out with `phase4/tools/beltcut.py` → `data/packs/mlw/belts/<title id>.webp` (+ `-s.webp`, `.json`), remove `placeholder: true` in `tools/real-packs/mlw.mjs`, rebuild.
+- **No MLW logo / MLW Fusion show logo** → no `logo.png` ships; the preset ring uses text ("MLW", "MAJOR LEAGUE WRESTLING", "MLW FUSION"). When the files arrive: add `data/packs/mlw/logo.png` (+ `shows/mlw-fusion.png`), drop `logo: null, logoPending: true`, put the logo paths on the ring, rebuild.
+- **No MLW ring photo** → the preset ring is an original approximation in MLW colours.
+
+### Known rough edges (MLW)
+- Most MLW roster entries have no billed height/weight or finisher on mlw.com, so many movesets are the generic style template (only well-documented finishers are mapped).
+- Heel/face and teams are from late-2026 Fusion reports; The Skyscrapers are a former team (Bishop and Dijak are feuding on air).
 
 ## 2026-12-29 — Chamber, Tables, new venues, mobile navigation ✅
 - **Chamber of Elimination** (`engine/chamber.js`, art `render/chamber-draw.js`): original pod-cage structure (chamfered chain-link wall, beamed roof, 4 steel-and-glass pods), 2 start + 4 timed pod entries (`rules.entryEvery` minutes, arena dims + the next pod's light flashes for the countdown), eliminations by pinfall/submission, last side left wins, titles on the line, tag variant (6 teams of 2). The **results screen lists the elimination order** (who, how, by whom, when; winner last) from `result.elims`.
