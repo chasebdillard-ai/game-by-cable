@@ -1,12 +1,12 @@
 // Procedural layered pixel wrestlers. Every part is drawn from data so the editor can swap/recolor it.
 import { shade, cachedImg, lerp } from '../engine/util.js';
 const D2R = Math.PI / 180;
-export const BASE = { x: 0, y: 20, t: 4, n: 0, fs: 10, fe: 16, bs: -8, be: 16, fh: 5, fk: -4, bh: -5, bk: -4, r: 0, j: 0 };
+export const BASE = { x: 0, y: 20, t: 4, n: 0, fs: 10, fe: 16, bs: -8, be: 16, fh: 5, fk: -4, bh: -5, bk: -4, r: 0, j: 0, sp: 0 }; // sp = turn about the vertical axis (deg): drawn as a facing flip + horizontal squash (cos sp)
 // Pose library (facing right, y up). Unspecified fields come from BASE.
 export const POSES = {
   idle: {}, stance: { y: 19, t: 12, fs: 45, fe: 75, bs: 30, be: 95, fh: 16, fk: -16, bh: -16, bk: -6 },
-  lock: { y: 19, t: 24, n: -10, fs: 85, fe: 30, bs: 75, be: 45, fh: 18, fk: -12, bh: -22, bk: -4 },
-  lockD: { y: 19, t: 28, n: -16, fs: 80, fe: 25, bs: 65, be: 50, fh: 14, fk: -14, bh: -24, bk: -2 },
+  lock: { y: 18, t: 34, n: -14, fs: 72, fe: 28, bs: 62, be: 60, fh: 24, fk: -20, bh: -26, bk: -6 }, // collar-and-elbow: leaning in, one hand behind the neck, one on the elbow
+  lockD: { y: 18, t: 36, n: -18, fs: 70, fe: 30, bs: 58, be: 62, fh: 20, fk: -18, bh: -28, bk: -4 },
   bentOver: { y: 18, t: 75, n: -30, fs: 10, fe: 10, bs: 0, be: 10, fh: 8, fk: -10, bh: -10, bk: -6 },
   punchWind: { y: 19, t: 6, fs: 30, fe: 110, bs: 50, be: 100, fh: 14, fk: -12, bh: -16 },
   punch: { y: 19, t: 18, fs: 92, fe: 4, bs: 20, be: 100, fh: 20, fk: -10, bh: -20, bk: -4 },

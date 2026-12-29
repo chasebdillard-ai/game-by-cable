@@ -22,8 +22,11 @@ const STRIKE = {
   spinHeel: s => ({ dur: 0.75 * s, hit: 0.4 * s, reach: 1.55, frames: [L(0, 'stance'), L(0.1 * s, { $: 'squat', t: 10 }), L(0.2 * s, { $: 'kickWind', t: -10 }, null, 0, 0, { af: -1 }), L(0.3 * s, { $: 'stance', t: -20, fh: 40 }, null, 0, 0, { af: -1 }),
     L(0.4 * s, { $: 'highKick', t: -40 }, null, 0, 0, { af: 1 }), L(0.55 * s, { $: 'kick', t: -10 }), L(0.75 * s, 'stance')] }),
   // RVD jumping spin kick: crouch, leap, full turn in the air, extended kick at the top, land soft
-  jumpSpinKick: s => ({ dur: 0.9 * s, hit: 0.42 * s, reach: 1.6, frames: [L(0, 'stance'), L(0.12 * s, 'squat'), L(0.24 * s, { $: 'tuck', t: 10 }, null, 0, 0, { ay: 14, af: -1 }), L(0.33 * s, { $: 'spinKickAir', t: -10 }, null, 0, 0, { ay: 20, af: -1 }),
-    L(0.42 * s, 'spinKickAir', null, 0, 0, { ay: 20, af: 1 }), L(0.6 * s, { $: 'squat', t: 10 }, null, 0, 0, { ay: 0 }), L(0.9 * s, 'stance')] }),
+  jumpSpinKick: s => ({ dur: 0.92 * s, hit: 0.42 * s, reach: 1.85, travel: 1.72, tko: 0.03 * s, frames: [L(0, 'stance'), L(0.08 * s, { $: 'squat', fs: 20, bs: 10, t: 14 }), L(0.14 * s, { $: 'squat', y: 13, t: 26, fs: -20, bs: -30 }),
+    // takeoff: arms whip round to start the turn, back to the camera at the apex (sp 180), leg chambered, then the full extended kick lands at 360°
+    L(0.2 * s, { $: 'airUp', t: 6, sp: 40 }, null, 0, 0, { ay: 14 }), L(0.27 * s, { $: 'tuck', t: 12, sp: 150 }, null, 0, 0, { ay: 26 }), L(0.35 * s, { $: 'spinKickAir', t: -16, fh: 96, fk: -40, sp: 265 }, null, 0, 0, { ay: 30 }),
+    L(0.42 * s, { $: 'spinKickAir', sp: 360 }, null, 0, 0, { ay: 28 }), L(0.52 * s, { $: 'spinKickAir', fh: 112, sp: 368 }, null, 0, 0, { ay: 20 }), L(0.62 * s, { $: 'squat', t: 14, sp: 360 }, null, 0, 0, { ay: 0 }),
+    L(0.75 * s, { $: 'squat', y: 16, t: 10, sp: 360 }), L(0.92 * s, { $: 'stance', sp: 360 })] }),
   // cartwheel into a back elbow / kick (handspring family): hands down, legs over, land facing them
   cartwheel: s => ({ dur: 0.95 * s, hit: 0.55 * s, reach: 1.5, frames: [L(0, 'stance'), L(0.1 * s, 'squat', null, 0, 0, { ax: 0 }), L(0.25 * s, { $: 'cartwheel', r: 90 }, null, 0, 0, { ay: 8, ax: 4 }), L(0.38 * s, { $: 'handstand', r: 180 }, null, 0, 0, { ay: 12, ax: 8 }),
     L(0.5 * s, { $: 'cartwheel', r: 300 }, null, 0, 0, { ay: 6, ax: 12 }), L(0.55 * s, { $: 'elbow', r: 360 }, null, 0, 0, { ay: 0, ax: 13 }), L(0.95 * s, { $: 'stance', r: 360 }, null, 0, 0, { ax: 13 })] }),
@@ -394,7 +397,7 @@ add('swanton450', 'Senton 450', 'topDown', 4, ['dive', 'swanton450'], 19, 'body'
 add('sixThirty', '630 Senton', 'topDown', 4, ['dive', 'sixThirty'], 19, 'body', { dive: 'sixThirty' });
 
 // ---- Phase 5 aerial / athletic moves (own animation) ----
-add('jumpSpinKick', 'Jumping Spin Kick', 'strike', 3, ['jumpSpinKick', 1], 12, 'head', { knock: 1 });
+add('jumpSpinKick', 'Jumping Spin Kick', 'strike', 3, ['jumpSpinKick', 1], 12, 'head', { knock: 1, snap: 1 });
 add('spinHeelKick', 'Spinning Heel Kick (full turn)', 'strike', 3, ['spinHeel', 1], 11, 'head', { knock: 1 });
 add('cartwheelElbow', 'Cartwheel Back Elbow', 'strike', 3, ['cartwheel', 1], 11, 'head', { knock: 1 });
 add('handspringKick', 'Handspring Back Elbow', 'strike', 3, ['handspring', 1], 11, 'head', { knock: 1 });
