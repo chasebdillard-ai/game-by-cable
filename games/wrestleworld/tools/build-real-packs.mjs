@@ -71,16 +71,27 @@ export function lookOf(w, P, mask) { const s = w.sample || {}; const f = w.gende
   if (mask) { L.face = Object.assign({ style: 'mask', c1: g1, c2: g2, c3: '#101010' }, mask); if (L.face.style === 'mask') L.hair.style = 'bald'; L.facial.style = 'none'; }
   return L; }
 
+
+/** hand-matched looks (owner 2026-12-29: "none of the wrestlers really look like themselves"): tools/real-packs/<id>.looks.json maps a ring
+ *  name to a look authored by eye from the wrestler's current official roster photo (photo URLs in SOURCES.md). A hand look replaces the
+ *  generated one: unspecified parts fall back to a plain base (no random pads/tape/tattoos), so every part shown is a decision.
+ *  Optional `height` (billed cm) fills heightCm when the roster page has none. Keys starting with _ are notes. */
+const HAND = {};
+export function handLook(gen, h) { if (!h) return gen; const base = { arms: { style: 'bare', c1: '#202020' }, gloves: { style: 'none', c1: '#f0f0f0' }, knees: { style: 'none', c1: '#202020', c2: '' },
+    boots: { style: 'tall', c1: '#1a1a1a', c2: '' }, tattoo: { style: 'none', c1: '#203050' }, face: { style: 'none' }, facial: { style: 'none', c1: '#2a1a10' } };
+  const o = Object.assign({}, gen, base); for (const [k, v] of Object.entries(h)) { if (k.startsWith('_') || k === 'height') continue; o[k] = v && typeof v === 'object' && !Array.isArray(v) ? Object.assign({}, base[k] || gen[k] || {}, v) : v; }
+  if (o.face.style === 'mask' && !h.hair) o.hair = Object.assign({}, o.hair, { style: 'bald' }); o.auto = 'hand-matched to the official roster photo'; return o; }
 const HEEL = /savage|slimeball|demon|death|cogar|graveyard|contra/i;
 export function buildPack(id) { const def = (awaitImport(id)); const R = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/real-packs', id + '.roster.json'), 'utf8'));
   const P = def; const roster = [...R.roster.map(w => Object.assign({}, w, (P.fix || {})[w.name] || {})), ...(P.extraRoster || [])].filter(w => !(P.drop || []).includes(w.name)); const ids = new Map(); const out = [];
   const champs = new Map(); for (const t of P.titles) for (const h of (t.holders || [])) champs.set(h, /world/i.test(t.name) && !/tag|trios|six|television|tv/i.test(t.name) ? 'world' : 'yes');
   for (const w of roster) { const wid = id + '-' + slug(w.name); if (ids.has(wid)) continue; ids.set(w.name, wid); ids.set(wid, wid);
     const style = (P.styles || {})[w.name] || styleOf(w); const { moves } = movesOf(w, style); const set = STYLE_SET[style] || 'strong';
-    const look = lookOf(w, P, (P.masked || {})[w.name]); const unknown = [!w.heightCm && 'height', !w.weightKg && 'weight', w.divisionUnknown && 'division'].filter(Boolean);
+    const look = handLook(lookOf(w, P, (P.masked || {})[w.name]), HAND[id] && HAND[id][w.name]); const unknown = [!w.heightCm && 'height', !w.weightKg && 'weight', w.divisionUnknown && 'division'].filter(Boolean);
     const o = { id: wid, name: w.name, nick: w.nick || '', promo: id, gender: w.gender, align: (P.heels || []).includes(w.name) || HEEL.test(w.team || '') ? 'heel' : 'face', style, music: pickH(['Neon Rush', 'Thunder Road', 'Strong Style', 'Highflyer', 'Street Brawl', 'Cold Steel', 'Monster Truck', 'Graveyard Shift', 'Big Man Walk', 'Technician'], w.name, 'm'),
       look, stats: statsOf(w, style, champs.get(w.name)), moves, logic: Object.assign({}, LOGIC[set] || LOGIC.strong, style === 'Hardcore' || P.hardcore ? { weapons: 70, outside: 65 } : {}) };
     if (w.heightCm) o.heightCm = w.heightCm; if (w.weightKg) o.weightKg = w.weightKg; if (unknown.length) o.unknown = unknown;
+    const hl = HAND[id] && HAND[id][w.name]; if (hl && hl.height && !w.heightCm) { o.heightCm = hl.height; if (o.unknown) { o.unknown = o.unknown.filter(u => u !== 'height'); if (!o.unknown.length) delete o.unknown; } } // billed height noted with the hand look
     o.bio = [w.hometown ? 'From ' + w.hometown + '.' : '', w.finisher ? 'Finisher: ' + w.finisher + '.' : '', w.styleHint ? 'Style: ' + w.styleHint + '.' : '', w.team ? 'Team/faction: ' + w.team + '.' : ''].filter(Boolean).join(' ');
     if (w.sourceNote) o.sourceNote = w.sourceNote; out.push(o); }
   const idOf = n => ids.get(n) || (() => { throw new Error(id + ': holder/team member not on roster: ' + n); })();
@@ -104,6 +115,6 @@ export function buildPack(id) { const def = (awaitImport(id)); const R = JSON.pa
   const idx = JSON.parse(fs.readFileSync(path.join(OUT, 'index.json'), 'utf8')); if (!idx.packs.includes(id)) { idx.packs.push(id); fs.writeFileSync(path.join(OUT, 'index.json'), JSON.stringify(idx, null, 1)); }
   return pack; }
 const DEFS = {}; function awaitImport(id) { if (!DEFS[id]) throw new Error('definition not loaded: ' + id); return DEFS[id]; }
-export async function loadDefs(ids) { for (const id of ids) DEFS[id] = (await import(path.join(ROOT, 'tools/real-packs', id + '.mjs'))).default; }
+export async function loadDefs(ids) { for (const id of ids) { DEFS[id] = (await import(path.join(ROOT, 'tools/real-packs', id + '.mjs'))).default; const hf = path.join(ROOT, 'tools/real-packs', id + '.looks.json'); HAND[id] = fs.existsSync(hf) ? JSON.parse(fs.readFileSync(hf, 'utf8')) : null; } }
 if (process.argv[1] && process.argv[1].endsWith('build-real-packs.mjs')) { const want = process.argv.slice(2).length ? process.argv.slice(2) : REAL.filter(id => fs.existsSync(path.join(ROOT, 'tools/real-packs', id + '.mjs')));
   await loadDefs(want); for (const id of want) { const p = buildPack(id); console.log(`${id}: ${p.roster.length} wrestlers, ${p.teams.length} teams, ${p.belts.length} titles (${p.belts.filter(b => b.placeholder).length} placeholder belts), ${1 + p.arenas.length} ring(s), ${p.shows.length} show(s)`); } }
