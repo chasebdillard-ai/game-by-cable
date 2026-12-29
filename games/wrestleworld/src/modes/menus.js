@@ -18,16 +18,19 @@ let G = null; export function bind(game) { G = game; }
 
 export function portrait(w, cw = 36, ch = 44, pose = 'stance') { const c = el('canvas', { width: cw, height: ch }); if (w) lazyPortrait(c, w.look, getPose(pose), 1, 0.92); return c; }
 
+/** the official WrestleWorld 2027 logo (owner-supplied art): WebP with a PNG fallback; 'big' = title screen size */
+function brandLogo(cls, size) { const f = size === 'big' ? 'wrestleworld-logo' : 'wrestleworld-logo-sm'; return el('picture', { class: cls },
+  el('source', { srcset: `./assets/${f}.webp`, type: 'image/webp' }), el('img', { src: `./assets/${f}.png`, alt: 'WrestleWorld 2027 — a GAME by Cable original', draggable: 'false', decoding: 'async' })); }
 // ---------------- Title ----------------
 export const Title = { render() { return el('div', { class: 'screen title', onclick: () => Title.onStart() },
-  el('div', { class: 'logo' }, 'WRESTLEWORLD', el('span', {}, '2027')), el('div', { class: 'kana' }, 'レッスルワールド'), el('div', { class: 'byline' }, 'a ', el('b', {}, 'GAME'), ' by Cable original'),
+  brandLogo('logo', 'big'), el('div', { class: 'kana' }, 'レッスルワールド'),
   el('div', { class: 'press' }, isTouch() ? 'TAP TO START' : 'PRESS START'), el('div', { class: 'ver' }, VERSION + ' · © 2026 Game by Cable · original code & pixel art · NTPW, CWF and LLG are fictional; TNA, MLW, NWA, ROH, GCW and AEW packs are fan-made recreations')); },
   onStart() { initAudio(); sfx('select'); playTheme('Arcade Hero'); show(ModeSelect); }, onBack() {}, noBack: true };
 // ---------------- Mode select ----------------
 const MODE_INFO = { champs: ['CHAMPIONS', 'Every championship by promotion: current holders, belt, reign length, defenses and the full lineage. Title changes from any match type land here and stay in your save.'], tourney: ['TOURNAMENTS', 'Single-elimination brackets (4–32) or round-robin blocks for singles, tag teams or trios. Crown a #1 contender, fill a vacant title (the belt waits on a podium at ringside) or award a cup. Play, watch or sim every match.'], roster: ['ROSTER & RECORDS', 'Every wrestler with win/loss/draw record, recent matches and title history in this save.'], exh: ['EXHIBITION', 'Singles, tag and multi-man matches. Pick wrestlers, rules and the ring, then fight — or set every slot to CPU and watch.'], watch: ['CPU vs CPU', 'The full match setup with every slot on CPU: promotions, any wrestlers, every match type, any title, venue, ring and show — then watch. Any slot can still be switched to a player. RANDOM MATCH picks everything for you. Speed 1x/2x/4x, pause and skip from the pause menu.'], edit: ['EDIT', 'Create and edit wrestlers, championships, rings and promotions. Export and import everything as JSON.'], opt: ['OPTIONS', 'Controls, gamepads, HUD and sound.'] };
 export const ModeSelect = { render() { const info = el('div', { class: 'modeinfo' }, el('div', { class: 'big' }, 'MODE SELECT'), el('div', { id: 'minfo' }, MODE_INFO.exh[1]));
   const mk = (k, f, dis) => { const b = btn(MODE_INFO[k][0], f, { 'data-key': k, disabled: dis || null }); b.addEventListener('focus', () => { const i = document.getElementById('minfo'); if (i) i.textContent = MODE_INFO[k][1]; }); return b; };
-  return el('div', { class: 'screen' }, el('div', { class: 'hdr' }, 'WRESTLEWORLD 2027', el('small', {}, 'MODE SELECT')),
+  return el('div', { class: 'screen' }, el('div', { class: 'hdr' }, brandLogo('hdrlogo'), el('small', {}, 'MODE SELECT')),
     el('div', { class: 'modes' }, el('div', { class: 'panel' }, el('h3', {}, 'MAIN MENU'), mk('exh', () => openExhibition('exh')), mk('watch', () => openExhibition('watch')), mk('tourney', () => show(TournamentHub, true)), mk('champs', () => show(Champions, true)), mk('roster', () => show(Roster, true)), mk('edit', () => show(EditMenu, true)), mk('opt', () => show(Options, true))), info),
     foot(['↑↓', 'Select'], ['A/✕/Enter', 'Confirm'], ['B/○/Esc', 'Back'])); }, onBack() { show(Title); } };
 /** explicit RANDOM MATCH (CPU vs CPU setup screen): random wrestlers, type and their ring */
