@@ -17,6 +17,7 @@ export function stage(r, b, A, R) {
   // ramp edge lights
   b.fillStyle = A.stageAccent || '#ffd23c'; for (let k = 0.1; k < 1; k += 0.12) { const a = { x: s.x + 1.2 + (v.x - 4.3 - s.x - 1.2) * k, y: s.y + 2.2 + (v.y - 5.3 - s.y - 2.2) * k }; const q = P(a.x, a.y, 4); b.fillRect(q.x, q.y, 1, 1); const a2 = { x: s.x + 2.2 + (v.x - 4.3 - s.x - 2.2) * k, y: s.y + 1.2 + (v.y - 5.3 - s.y - 1.2) * k }; const q2 = P(a2.x - 0.15, a2.y + 0.15, 4); b.fillRect(q2.x, q2.y, 1, 1); }
   const p = P(s.x - 3, s.y - 3, 10), q = P(s.x + 3.2, s.y - 3, 10), q2 = P(s.x - 3, s.y + 3.2, 10);
+  r.stageRect = { x0: q2.x - 8, x1: q.x + 8, y0: p.y - 92, y1: p.y + 4 };
   b.fillStyle = A.stage || '#1c1c28'; b.fillRect(q2.x, p.y - 70, q.x - q2.x, 70); b.fillStyle = A.stageAccent || '#ffd23c'; b.fillRect(q2.x, p.y - 72, q.x - q2.x, 3);
   // truss + lamps
   b.fillStyle = '#3a3e48'; b.fillRect(q2.x - 4, p.y - 86, q.x - q2.x + 8, 3); for (let x = q2.x - 4; x < q.x + 4; x += 4) b.fillRect(x, p.y - 86, 1, 6);
@@ -89,7 +90,7 @@ export function seats(r, A, R) {
   const r2 = r.ring2;
   for (let row = 0; row < 9; row++) { const poly = R.offset(R.apronW + R.floorW + 1.0 + row * 0.85); for (let i = 0; i < poly.length; i++) { const a = poly[i], c2 = poly[(i + 1) % poly.length]; const L = Math.hypot(c2.x - a.x, c2.y - a.y);
     for (let s = 0; s < L; s += 0.62) { if (rng() > dens) { rng(); continue; } const k = s / L; const x = a.x + (c2.x - a.x) * k + rng() * 0.2, y = a.y + (c2.y - a.y) * k + rng() * 0.2;
-      const front = (x + y) > 0 && R.edges[i] && R.edges[i].front; if (r.nearStage(x, y)) continue;
+      const front = (x + y) > 0 && R.edges[i] && R.edges[i].front; if (r.nearStage(x, y)) continue; if (r.stageRect && A.ramp !== false) { const sp = r.P(x, y, row * 3.5); const sr = r.stageRect; if (sp.x > sr.x0 && sp.x < sr.x1 && sp.y - 16 < sr.y1 && sp.y > sr.y0) continue; }
       if (r2 && r2.R.sd(x - r2.dx, y - r2.dy) < r2.R.apronW + r2.R.floorW + 0.6) continue;
       const big = rng(); out.push({ x, y, z: row * 3.5, row, front, c: cols[Math.floor(rng() * cols.length)], c2: cols[Math.floor(rng() * cols.length)], skin: SKINS[Math.floor(rng() * SKINS.length)], hair: HAIRC[Math.floor(rng() * HAIRC.length)], hs: HAIRS[Math.floor(rng() * HAIRS.length)],
         sc: big < 0.1 ? 0.78 : big > 0.85 ? 1.12 : 1, wd: big > 0.85 ? 1.25 : 0.9 + rng() * 0.25, stripe: rng() > 0.8, ph: rng() > 0.5 ? 1 : 0, cheer: rng() > 0.35, clap: rng() > 0.6, sign: rng() < signs, signC: ['#ffffff', '#ffe066', '#ffffff', '#ff9ec0', '#9ee6ff'][Math.floor(rng() * 5)], ink: ['#c01020', '#1030c0', '#101010', '#108030'][Math.floor(rng() * 4)], seed: rng() }); } } }

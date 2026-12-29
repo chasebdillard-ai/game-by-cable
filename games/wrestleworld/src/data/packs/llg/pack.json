@@ -45,7 +45,14 @@
   "stage": "#1a0a2a",
   "stageAccent": "#20d0f0",
   "stageText": "GALÁCTICA",
-  "light": 0.7
+  "light": 0.7,
+  "ropeType": "padded",
+  "tapes": [
+   "#ffffff",
+   "#ffffff",
+   "#ffffff"
+  ],
+  "barricadeStyle": "steel"
  },
  "events": [
   "Noche de Estrellas",
