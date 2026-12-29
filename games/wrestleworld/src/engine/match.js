@@ -182,7 +182,7 @@ export class Match {
       case 'run': this.ctrlRun(w, wv); break;
       case 'whipped': this.ctrlWhipped(w); break;
       case 'atk': this.updAtk(w); break;
-      case 'stun': w.pose = mixPose(getPose(w.stunPose || 'reel'), getPose('stance'), clamp(w.t / w.stunT, 0, 1) ** 1.6); if (Math.hypot(w.vx || 0, w.vy || 0) > 0.4) { w.walkPh += DT * 10; const sp = walkPose(-w.walkPh, 0); w.pose.fh = sp.fh * 0.6; w.pose.bh = sp.bh * 0.6; w.pose.fk = sp.fk; w.pose.bk = sp.bk; this.footstep(w, false); } // staggering back if (w.t >= w.stunT) w.setState('stand'); if (w.vx || w.vy) { w.x += w.vx * DT; w.y += w.vy * DT; w.vx *= 0.9; w.vy *= 0.9; this.keepIn(w); } break;
+      case 'stun': w.pose = mixPose(getPose(w.stunPose || 'reel'), getPose('stance'), clamp(w.t / w.stunT, 0, 1) ** 1.6); if (Math.hypot(w.vx || 0, w.vy || 0) > 0.4) { w.walkPh += DT * 10; const sp = walkPose(-w.walkPh, 0); w.pose.fh = sp.fh * 0.6; w.pose.bh = sp.bh * 0.6; w.pose.fk = sp.fk; w.pose.bk = sp.bk; this.footstep(w, false); } /* staggering back */ if (w.t >= w.stunT) w.setState('stand'); if (w.vx || w.vy) { w.x += w.vx * DT; w.y += w.vy * DT; w.vx *= 0.9; w.vy *= 0.9; this.keepIn(w); } break;
       case 'cornered': w.pose = getPose({ $: 'reel', t: -14, fs: 140, fe: -20, bs: 130, be: -20, y: 18 }); if (w.t > w.stunT) w.setState('stand'); break;
       case 'down': this.updDown(w); break;
       case 'getup': { if (w.onTable && w.t < DT * 1.5) { w.onTable = null; } if (w.t < DT * 1.5) w.getupD = (w.fired > 0 ? 0.45 : 0.65 + clamp(w.dmgRatio() - 0.35, 0, 0.6) * 1.1); // selling: hurt men get up slowly, in stages

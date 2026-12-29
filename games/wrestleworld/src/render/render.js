@@ -340,7 +340,7 @@ export class Renderer {
   /** move a label of half-width hw centred at p sideways off the prize box (keeps it readable, keeps the belt visible) */
   dodgePrize(box, p, hw, hh) { if (!box) return; if (p.x + hw < box.x0 || p.x - hw > box.x1 || p.y + hh < box.y0 || p.y - hh > box.y1) return; p.x = p.x <= box.cx ? box.x0 - hw - 4 : box.x1 + hw + 4; }
   // name tag / colour indicator above each wrestler (Options → Name tags: name | colour | off)
-  drawTags(h, toS, fs) { const m = this.m, mode = this.opts.tags || 'off'; if (mode === 'off' || this.hideTags) return;
+  drawTags(h, toS, fs) { const m = this.m, mode = this.opts.tags || 'off'; if (mode === 'off' || this.hideTags || this.plate) return; // entrances: the name plate names them; no tag over the raised / carried belt
     const placed = []; const box = this.prizeBox(toS);
     for (const w of m.all) { if (w.hidden || w.out) continue; if (m.tagMode && !w.legal && mode === 'color') continue;
       const hs = (w.look.height || 185) / 185; const top = ['down', 'pinned', 'subD'].includes(w.state) ? 26 : (this.present && this.present.ids.includes(w.d.id) ? 64 + 0.75 * DU_PER_M : 64) * hs; const p = toS(w.x, w.y, (w.z || 0) + top); const col = TEAM_COLORS[w.team] || '#fff';
@@ -377,7 +377,11 @@ export class Renderer {
     const toS = (x, y, z) => { const p = this.P(x, y, z); return { x: (p.x * Z + this.ox) * k, y: (p.y * Z + this.oy) * k }; };
     this.drawTags(h, toS, fs);
     // entrance only: champions raise their belt (stage + corner) or carry it at shoulder height on the walk — never worn in the match
-    for (const w of m.all) if ((w.beltRaise || w.beltCarry) && (w.entBelt || (this.plate && this.plate.belt)) && !w.hidden) { const bt = beltThumb(w.entBelt || this.plate.belt, 96); const p = toS(w.x, w.y, (w.z || 0) + (w.beltRaise ? 74 : 50)); if (w.beltCarry) p.x += (w.face || 1) * 0.25 * DU_PER_M * Z * k; const bw = 0.7 * DU_PER_M * Z * k, bh = bw * bt.height / bt.width; h.imageSmoothingEnabled = true; h.drawImage(bt, p.x - bw / 2, p.y - bh / 2, bw, bh); }
+    // Phase 5 (owner 05:16): carried = slung over the shoulder (photo cut-out, tilted, resting behind the neck, bobbing with the stride); raised = held high above the head
+    for (const w of m.all) if ((w.beltRaise || w.beltCarry) && (w.entBelt || (this.plate && this.plate.belt)) && !w.hidden) { const bt = beltThumb(w.entBelt || this.plate.belt, 96); const hs = (w.look.height || 185) / 185; const fc = w.face || 1;
+      if (w.beltRaise) { const p = toS(w.x, w.y, (w.z || 0) + 68 * hs); const bw = 0.78 * DU_PER_M * Z * k, bh = bw * bt.height / bt.width; h.imageSmoothingEnabled = true; h.drawImage(bt, p.x - bw / 2, p.y - bh / 2, bw, bh); continue; }
+      const bob = Math.abs(Math.sin(w.walkPh || 0)) * 0.8; const p = toS(w.x, w.y, (w.z || 0) + (39 - bob) * hs); p.x -= fc * 0.21 * DU_PER_M * Z * k; const bw = 0.56 * DU_PER_M * Z * k, bh = bw * bt.height / bt.width;
+      h.save(); h.translate(p.x, p.y); h.rotate(-fc * 0.55); h.imageSmoothingEnabled = true; h.drawImage(bt, -bw / 2, -bh / 2, bw, bh); h.restore(); }
     if (this.plate) this.drawPlate(h, Wd, Hd, fs);
     // popups
     h.textAlign = 'center'; h.textBaseline = 'middle';
