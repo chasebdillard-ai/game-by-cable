@@ -13,6 +13,8 @@ const TEAM_COL = ['#ff6b6b', '#6bb5ff', '#6be08a', '#ffd23c'];
 export const SAFETY_CAP = 75; // game-minutes; internal bug guard only
 const WALK = 2.5, RUN = 5.6, WIN0 = 0.1, WIN1 = 0.42, LOCK_MAX = 0.85, CLOCK = 3, DMG = 0.22;
 const TOP_Z = 27, LADDER_Z = 44, CAGE_TOP = 62, TABLE_Z = 11;
+/** step-ladder sizes: climb height in design units (top step) — standard ~8 ft A-frame, tall ~12 ft A-frame */
+export const LADDER_SIZES = { std: 60, tall: 78 }; const ladH = L => LADDER_SIZES[L && L.size] || LADDER_Z;
 export const GRIPS = 3; // ladder mini-game: successful grips needed to unhook the belt / briefcase
 const SLAMMY = new Set(['slam', 'suplex', 'german', 'throwFar', 'powerbomb', 'piledriver', 'ddt', 'neckbreaker', 'facebuster', 'chokeslam', 'spinebuster', 'sideslam', 'backbreaker', 'hiptoss', 'stunner', 'rana', 'giantSwing', 'armDrag', 'snapmare']);
 const v2 = a => ({ x: Math.cos(a), y: Math.sin(a) });
@@ -72,8 +74,8 @@ export class Match {
     this.ref.x = R.verts[0].x * 0.5; this.ref.y = R.verts[0].y * 0.5; this.ref.ring = 0; this.refs = [this.ref];
     if (this.rules.warcage) { const c = R.rings[1]; this.refs.push(Object.assign({}, this.ref, { x: c.cx + c.verts[2].x * 0.0 - (c.verts[2].x - c.cx) * 0.5, y: c.cy - (c.verts[2].y - c.cy) * 0.5, pose: getPose('idle'), ring: 1 })); this.ref2 = this.refs[1]; }
     // stipulation props
-    if (this.rules.ladder) { const n = Math.max(2, Math.min(4, this.teams.length + 1)); for (let i = 0; i < n; i++) { const e = R.edges[(i * 2 + 1) % R.edges.length]; const mx = (e.a.x + e.b.x) / 2, my = (e.a.y + e.b.y) / 2; this.addObj('ladder', mx + e.n.x * (R.apronW + 1.6), my + e.n.y * (R.apronW + 1.6)); }
-      this.item = { x: 0, y: 0, z: LADDER_Z + 108, // hook height: the prize hangs just above a top-step climber's head, so the grab reads as reaching up
+    if (this.rules.ladder) { const n = Math.max(3, Math.min(5, this.teams.length + 2)); for (let i = 0; i < n; i++) { const e = R.edges[(i * 2 + 1) % R.edges.length]; const k = 0.5 + (Math.floor(i / R.edges.length) ? 0.22 : 0); const mx = e.a.x + (e.b.x - e.a.x) * k, my = e.a.y + (e.b.y - e.a.y) * k; const o = this.addObj('ladder', mx + e.n.x * (R.apronW + 1.6), my + e.n.y * (R.apronW + 1.6)); o.size = i === 1 || i === 4 ? 'tall' : 'std'; } // several ladders at ringside: standard + tall
+      this.item = { x: 0, y: 0, z: LADDER_SIZES.std + 108, // hook height: the prize hangs just above a top-step climber's head, so the grab reads as reaching up
       taken: false, kind: cfg.rules.title ? 'belt' : (cfg.rules.item === 'trophy' ? 'trophy' : 'briefcase'), sway: 0 }; }
     if (this.rules.cage) this.cage = true;
     if (this.rules.cage || this.rules.warcage) this.setupDoor();
@@ -263,7 +265,7 @@ export class Match {
       const e = R.nearestEdge(w.x, w.y), sd = R.sd(w.x, w.y); if (sd > -0.6 && !this.rules.cage && !this.rules.warcage && !(this.tagMode && !w.legal)) { const p = { x: w.x + e.n.x * (R.apronW * 0.55 - sd), y: w.y + e.n.y * (R.apronW * 0.55 - sd) }; return this.startTrans(w, p, 0.5, 'apron', 'apron'); } }
     if (w.area === 'floor' && R.isRingside(w.x, w.y) && (this.rules.weapons || this.rules.ladder)) { const e = R.nearestEdge(w.x, w.y); w.dir = Math.atan2(-e.n.y, -e.n.x); return w.setState('reach'); }
   }
-  underRing(w) { const ws = this.cfg.rules.weaponSet || {}; const types = ['chair', 'tube', 'tacks', 'table', 'ladder'].filter(t => ws[t] !== false); if (this.rules.ladder && !types.includes('ladder')) types.push('ladder'); if (!types.length) return; const t = pick(types); const o = this.addObj(t, w.x, w.y, 'held'); o.holder = w; w.held = o; this.pop(w, t.toUpperCase() + '!', '#ffd23c'); this.heat = clamp(this.heat + 0.06, 0, 1); this.sfx(t === 'ladder' ? 'ladder' : t === 'tacks' ? 'tacks' : 'chair', 0.5); }
+  underRing(w) { const ws = this.cfg.rules.weaponSet || {}; const types = ['chair', 'tube', 'tacks', 'table', 'ladder'].filter(t => ws[t] !== false); if (this.rules.ladder && !types.includes('ladder')) types.push('ladder'); if (!types.length) return; const t = pick(types); const o = this.addObj(t, w.x, w.y, 'held'); if (t === 'ladder') o.size = chance(0.3) ? 'tall' : 'std'; o.holder = w; w.held = o; this.pop(w, t.toUpperCase() + '!', '#ffd23c'); this.heat = clamp(this.heat + 0.06, 0, 1); this.sfx(t === 'ladder' ? 'ladder' : t === 'tacks' ? 'tacks' : 'chair', 0.5); }
   dropHeld(w) { const h = w.held; if (!h) return; h.state = 'floor'; h.holder = null; const f = w.fv(); h.x = w.x + f.x * 0.6; h.y = w.y + f.y * 0.6; h.z = w.surf; w.held = null; }
   setupObj(w) { const h = w.held; const f = w.fv(); h.state = 'setup'; h.holder = null; h.x = w.x + f.x * 0.95; h.y = w.y + f.y * 0.95; h.z = this.ring.area(h.x, h.y) === 'floor' ? 0 : RING_Z; h.dir = w.dir; w.held = null; this.sfx(h.type === 'ladder' ? 'ladder' : 'table', 0.4); if (this.ring.area(h.x, h.y) === 'apron') { const e = this.ring.nearestEdge(h.x, h.y); h.x -= e.n.x * 1.2; h.y -= e.n.y * 1.2; h.z = RING_Z; } }
   spillTacks(w) { const h = w.held; const f = w.fv(); const x = w.x + f.x * 1.2, y = w.y + f.y * 1.2; this.tackAreas.push({ x, y, r: 0.85, n: 60, seed: Math.random() * 1000, z: this.ring.area(x, y) === 'floor' ? 0 : RING_Z }); this.objects.splice(this.objects.indexOf(h), 1); w.held = null; this.sfx('tacks'); this.pop(w, 'THUMBTACKS!', '#e8eef4'); this.heat = clamp(this.heat + 0.12, 0, 1); this.emit({ type: 'crowd', kind: 'ooh' }); }
@@ -663,8 +665,8 @@ export class Match {
     const L = w.lad; if (!L || L.state !== 'setup') { this.leaveLadder(w); return this.knockOff(w); }
     const sp0 = this.ladderSpot(w); w.x = sp0.x; w.y = sp0.y;
     const other = L.climber === w ? L.climber2 : L.climber;
-    if (w.state === 'climbLadder') { w.pose = getPose('climb'); w.pose.fh = 70 + Math.sin(w.t * 9) * 25; w.climbZ = Math.min(LADDER_Z, (w.climbZ || 0) + DT * 22 * (0.6 + w.S.speed / 150)); w.z = L.z + w.climbZ; if (w.climbZ >= LADDER_Z) { w.climbZ = 0; w.setState('onLadder'); } if (w.inp.pressed.pin) { this.leaveLadder(w); w.z = L.z; w.climbZ = 0; w.setState('stand'); } return; }
-    w.z = L.z + LADDER_Z + Math.sin(this.time * 7) * (L.wobble || 0) * 2; w.face = w.ladSide ? -1 : 1;
+    if (w.state === 'climbLadder') { w.pose = getPose('climb'); w.pose.fh = 70 + Math.sin(w.t * 9) * 25; w.climbZ = Math.min(ladH(L), (w.climbZ || 0) + DT * 22 * (0.6 + w.S.speed / 150)); w.z = L.z + w.climbZ; if (w.climbZ >= ladH(L)) { w.climbZ = 0; w.setState('onLadder'); } if (w.inp.pressed.pin) { this.leaveLadder(w); w.z = L.z; w.climbZ = 0; w.setState('stand'); } return; }
+    w.z = L.z + ladH(L) + Math.sin(this.time * 7) * (L.wobble || 0) * 2; w.face = w.ladSide ? -1 : 1;
     // both at the top: brawl on top of the ladder
     if (other && ['onLadder', 'grab'].includes(other.state) && w.state !== 'ladderBrawl') { this.startLadderBrawl(w, other); return; }
     if (w.state === 'ladderBrawl') return this.updLadderBrawl(w);

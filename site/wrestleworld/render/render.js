@@ -7,6 +7,7 @@
 // 1-px outline), ropes/posts/turnbuckles/crowd are drawn as pixel spans, and the big static layers (floor,
 // crowd, ring platform) are pre-rendered once per match/arena with the textures in render/arena-tex.js.
 import { KX, KY, RING_Z, ROPE_Z, POST_Z, RingGeo } from '../engine/ring.js';
+import { LADDER_SIZES } from '../engine/match.js';
 import { getPose, normLook } from './sprite.js';
 import { drawCrisp } from './crisp.js';
 import { shade, cachedImg, seeded, clamp, lerp } from '../engine/util.js';
@@ -104,7 +105,7 @@ export class Renderer {
     const m = this.m, g = this.g, R = m && m.ring, Z = this.ZM; if (!m) return; const A0 = this.arena;
     this.handleEvents(dt); this.paintDecals();
     let act = m.all.filter(w => (w.legal || m.tornado) && !w.out && !w.hidden && w.state !== 'waiting'); if (!act.length) act = m.all.filter(w => !w.hidden); let cx = 0, cy = 0; act.forEach(w => { const p = this.P(w.x, w.y, w.z); cx += p.x; cy += p.y; }); cx /= act.length || 1; cy /= act.length || 1;
-    let tx = clamp(cx - OX, -230, 230), ty = clamp(cy - 22 - OY - (m.item && m.all.some(w => w.lad && (w.climbZ || 0) > 20) ? 34 : 0), -190, 140); /* ladder climbs: frame the hanging prize too */ if (this.camLock) { tx = this.camLock.x; ty = this.camLock.y; }
+    let tx = clamp(cx - OX, -230, 230), ty = clamp(cy - 22 - OY - (m.item && m.all.some(w => w.lad && (w.climbZ || 0) > 20) ? 52 : 0), -210, 140); /* ladder climbs: frame the hanging prize too */ if (this.camLock) { tx = this.camLock.x; ty = this.camLock.y; }
     const k = this.camLock && this.camLock.snap ? 1 : 0.06; this.cam.x = lerp(this.cam.x, tx, k); this.cam.y = lerp(this.cam.y, ty, k);
     let sx = this.cam.shake > 0 ? (Math.random() - 0.5) * this.cam.shake * 2 : 0, sy = this.cam.shake > 0 ? (Math.random() - 0.5) * this.cam.shake : 0; this.cam.shake = Math.max(0, this.cam.shake - dt * 12);
     this.ox = Math.round((DW / 2 - OX - this.cam.x + sx) * Z); this.oy = Math.round((this.DHv / 2 - OY - this.cam.y + sy) * Z);
@@ -208,10 +209,41 @@ export class Renderer {
       if (o.state === 'setup') { const a = this.P(o.x - 0.9, o.y - 0.45, o.z + 11), b2 = this.P(o.x + 0.9, o.y - 0.45, o.z + 11), c = this.P(o.x + 0.9, o.y + 0.45, o.z + 11), d = this.P(o.x - 0.9, o.y + 0.45, o.z + 11);
         g.fillStyle = '#4b3420'; for (const q of [a, b2, c, d]) g.fillRect(Math.round(q.x), Math.round(q.y), 1, 11); g.fillStyle = '#8a6438'; g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b2.x, b2.y); g.lineTo(c.x, c.y); g.lineTo(d.x, d.y); g.closePath(); g.fill(); g.fillStyle = '#6a4a2a'; g.fillRect(Math.min(c.x, d.x), Math.max(c.y, d.y), Math.abs(c.x - d.x) || 2, 2); return; }
       g.fillStyle = '#8a6438'; g.fillRect(x - 10, y - (held ? 4 : 3), 20, 4); g.fillStyle = '#5a3e22'; g.fillRect(x - 10, y + (held ? 0 : 1), 20, 1); return; }
-    if (o.type === 'ladder') { g.fillStyle = '#c8b020'; const fx = face || 1;
-      if (o.state === 'setup') { const h = 44; g.fillRect(x - 6, y - h, 2, h); g.fillRect(x + 4, y - h, 2, h); g.fillStyle = '#a08a10'; g.fillRect(x - 3, y - h + 2, 2, h - 2); for (let i = 4; i < h; i += 6) { g.fillStyle = '#e0c840'; g.fillRect(x - 5, y - i, 10, 1); } return; }
-      g.fillRect(x - 14, y - 3, 28, 2); g.fillRect(x - 14, y + 1, 28, 2); for (let i = -12; i < 14; i += 5) g.fillRect(x + i, y - 2, 1, 4); return; }
+    if (o.type === 'ladder') return this.drawLadder(o, x, y, held, face);
   }
+  /** Silver aluminium A-frame step ladder (original pixel art). Standing ('setup'): two splayed frames meeting at a dark top cap,
+   *  flat treads on both sides, spreader bars, rubber feet; drawn in world space so it turns with o.dir and leans with its wobble.
+   *  Lying ('floor'): folded flat on the mat. Held: carried folded under the arm. Sizes: std (~8 ft) and tall (~12 ft). */
+  drawLadder(o, x, y, held, face) { const g = this.g; const tall = o.size === 'tall'; const H = LADDER_SIZES[o.size] || LADDER_SIZES.std;
+    const S1 = '#e9edf2', S2 = '#b7bec7', S3 = '#7f8892', CAP = '#2b2f35', FOOT = '#1b1d20';
+    const quad = (a, b, w, col) => { const dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy) || 1, nx = -dy / L * w / 2, ny = dx / L * w / 2; g.fillStyle = col; g.beginPath(); g.moveTo(a.x + nx, a.y + ny); g.lineTo(b.x + nx, b.y + ny); g.lineTo(b.x - nx, b.y - ny); g.lineTo(a.x - nx, a.y - ny); g.closePath(); g.fill(); };
+    if (o.state === 'setup') { const P = (u, v, z) => { const c = Math.cos(o.dir + Math.PI / 2), sn = Math.sin(o.dir + Math.PI / 2); return this.P(o.x + c * u - sn * v, o.y + sn * u + c * v, o.z + z); };
+      const wob = (o.wobble || 0) * Math.sin(this.m.time * 7) * 0.12; const foot = tall ? 0.85 : 0.68, top = 0.13, half = 0.3, thalf = 0.22;
+      const rail = (side, v) => [P(side * foot, v * half, 0), P(side * top + wob, v * thalf, H + 4)];
+      // which frame is nearer the camera (larger screen y at the feet) gets drawn last
+      const sides = [-1, 1].sort((a, b) => P(a * foot, 0, 0).y - P(b * foot, 0, 0).y);
+      for (const sd of sides) { const near = sd === sides[1]; const [a1, b1] = rail(sd, -1), [a2, b2] = rail(sd, 1);
+        quad(a1, b1, 1.8, near ? S2 : S3); quad(a2, b2, 1.8, near ? S2 : S3); quad({ x: a1.x - 0.4, y: a1.y }, { x: b1.x - 0.4, y: b1.y }, 0.7, near ? S1 : S2); quad({ x: a2.x - 0.4, y: a2.y }, { x: b2.x - 0.4, y: b2.y }, 0.7, near ? S1 : S2);
+        const steps = tall ? 7 : 5; for (let i = 1; i <= steps; i++) { const k = i / (steps + 1); const l = { x: a1.x + (b1.x - a1.x) * k, y: a1.y + (b1.y - a1.y) * k }, r = { x: a2.x + (b2.x - a2.x) * k, y: a2.y + (b2.y - a2.y) * k }; quad(l, r, 2.2, near ? S2 : S3); quad({ x: l.x, y: l.y - 0.8 }, { x: r.x, y: r.y - 0.8 }, 0.7, near ? S1 : S2); }
+        g.fillStyle = FOOT; for (const q of [a1, a2]) g.fillRect(Math.round(q.x) - 1, Math.round(q.y) - 1, 3, 2);
+        if (!near) { // spreader bars (folding braces) between the frames, a third of the way up
+          const sA = P(-foot * 0.62 + wob * 0.3, -half * 0.9, H * 0.36), sB = P(foot * 0.62 + wob * 0.3, -half * 0.9, H * 0.36), sC = P(-foot * 0.62 + wob * 0.3, half * 0.9, H * 0.36), sD = P(foot * 0.62 + wob * 0.3, half * 0.9, H * 0.36);
+          quad(sA, sB, 0.9, S3); quad(sC, sD, 0.9, S3); } }
+      // top cap (moulded, dark) across the apex
+      const c1 = P(-top + wob, -thalf - 0.03, H + 4), c2 = P(top + wob, -thalf - 0.03, H + 4), c3 = P(top + wob, thalf + 0.03, H + 4), c4 = P(-top + wob, thalf + 0.03, H + 4);
+      g.fillStyle = CAP; g.beginPath(); g.moveTo(c1.x, c1.y - 2); g.lineTo(c2.x, c2.y - 2); g.lineTo(c3.x, c3.y - 2); g.lineTo(c4.x, c4.y - 2); g.lineTo(c4.x, c4.y + 1); g.lineTo(c1.x, c1.y + 1); g.closePath(); g.fill(); g.fillStyle = '#4a5058'; g.fillRect(Math.round(Math.min(c1.x, c4.x)), Math.round(Math.min(c1.y, c4.y)) - 2, Math.max(2, Math.round(Math.abs(c4.x - c1.x))), 1);
+      return; }
+    if (held) { const L2 = tall ? 20 : 15; const fx = face || 1; // folded, carried at an angle under the arm
+      const a = { x: x - fx * L2, y: y + 5 }, b = { x: x + fx * L2, y: y - 4 }; quad({ x: a.x, y: a.y - 1.5 }, { x: b.x, y: b.y - 1.5 }, 1.6, S2); quad({ x: a.x, y: a.y + 1.5 }, { x: b.x, y: b.y + 1.5 }, 1.6, S3);
+      for (let i = 1; i < (tall ? 8 : 6); i++) { const k = i / (tall ? 8 : 6); const q = { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k }; g.fillStyle = S1; g.fillRect(Math.round(q.x), Math.round(q.y) - 2, 1, 4); }
+      g.fillStyle = CAP; g.fillRect(Math.round(b.x) - 1, Math.round(b.y) - 3, 3, 5); return; }
+    // lying folded on the floor / mat, along its direction
+    const Lm = tall ? 1.7 : 1.25, c = Math.cos(o.dir), sn = Math.sin(o.dir), px = -sn * 0.2, py = c * 0.2; const z = o.z + 1;
+    const e1 = this.P(o.x - c * Lm + px, o.y - sn * Lm + py, z), e2 = this.P(o.x + c * Lm + px, o.y + sn * Lm + py, z), f1 = this.P(o.x - c * Lm - px, o.y - sn * Lm - py, z), f2 = this.P(o.x + c * Lm - px, o.y + sn * Lm - py, z);
+    g.fillStyle = 'rgba(0,0,0,0.25)'; g.beginPath(); g.moveTo(e1.x, e1.y + 1); g.lineTo(e2.x, e2.y + 1); g.lineTo(f2.x, f2.y + 1); g.lineTo(f1.x, f1.y + 1); g.closePath(); g.fill();
+    const n = tall ? 9 : 7; for (let i = 1; i < n; i++) { const k = i / n; quad({ x: e1.x + (e2.x - e1.x) * k, y: e1.y + (e2.y - e1.y) * k }, { x: f1.x + (f2.x - f1.x) * k, y: f1.y + (f2.y - f1.y) * k }, 1.3, S2); }
+    quad(e1, e2, 1.8, S3); quad(f1, f2, 1.8, S2); quad({ x: f1.x, y: f1.y - 0.7 }, { x: f2.x, y: f2.y - 0.7 }, 0.6, S1);
+    g.fillStyle = CAP; const ce = { x: (e2.x + f2.x) / 2, y: (e2.y + f2.y) / 2 }; g.fillRect(Math.round(ce.x) - 2, Math.round(ce.y) - 2, 4, 3); }
   drawTacks() { const g = this.g; for (const t of this.m.tackAreas) { const rng = seeded(Math.floor(t.seed)); const n = Math.min(60, t.n); for (let i = 0; i < n; i++) { const a = rng() * 6.28, r = Math.sqrt(rng()) * t.r; const p = this.P(t.x + Math.cos(a) * r, t.y + Math.sin(a) * r, t.z); g.fillStyle = rng() > 0.5 ? '#f2f6fa' : '#b8c0c8'; g.fillRect(Math.round(p.x), Math.round(p.y), 1, 1); } } }
   /** Steel cage around the ring (cage match) or one giant roofed cage over both rings (WarCage), with a door. */
   drawCage(front) { const g = this.g, m = this.m, R = m.ring; const wg = !!m.rules.warcage; const G = R.multi ? R.outline : R; const ap = G.offset(R.apronW - 0.05); const H = wg ? CAGE_H + 14 : CAGE_H; const d = m.door;

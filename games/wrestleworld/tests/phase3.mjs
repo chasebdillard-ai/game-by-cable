@@ -1,7 +1,7 @@
 // Phase 3 headless tests: ladder grab mini-game, title on the line for every match type, WarCage double ring,
 // cage door, tables, CPU finishing, the save file (versioned, slots, merge) and win/loss records. node tests/phase3.mjs
 import assert from 'assert/strict'; import fs from 'fs';
-import { Match, GRIPS } from '../src/engine/match.js';
+import { Match, GRIPS, LADDER_SIZES } from '../src/engine/match.js';
 import { RingGeo, MultiRing } from '../src/engine/ring.js';
 import { normWrestler, defaultRules, defaultArena, effectiveRules, RULE_TYPES } from '../src/data/data.js';
 import { applyTitleResult, titleRules, newHolders, holderCount, eligibleTitles } from '../src/data/titles.js';
@@ -13,15 +13,16 @@ const match = (rules, size = 1, sides = 2, arena = {}) => new Match({ teams: Arr
 const runOut = (m, maxMin = 15) => { let s = 0; while (m.phase === 'fight' && s < maxMin * 3600) { m.step([]); m.events.length = 0; s++; } return m.result; };
 console.log('phase 3 tests');
 // ---------- ladder ----------
+t('ladder match: several silver step ladders at ringside, standard and tall', () => { const m = match({ type: 'ladder' }); const Ls = m.objects.filter(o => o.type === 'ladder'); assert.ok(Ls.length >= 3); assert.ok(Ls.some(l => l.size === 'tall') && Ls.some(l => l.size === 'std')); assert.ok(LADDER_SIZES.tall > LADDER_SIZES.std); });
 t('ladder match hangs the title belt (or briefcase / trophy) above the ring centre', () => { assert.equal(match({ type: 'ladder', title: 'x' }).item.kind, 'belt'); assert.equal(match({ type: 'ladder' }).item.kind, 'briefcase'); assert.equal(match({ type: 'ladder', item: 'trophy' }).item.kind, 'trophy'); const m = match({ type: 'ladder' }); assert.ok(Math.hypot(m.item.x, m.item.y) < 0.01); });
-function onTop(m, w) { const L = m.objects.find(o => o.type === 'ladder'); L.state = 'setup'; L.x = 0.2; L.y = 0; L.z = 16; L.dir = 0; w.x = 0.2; w.y = 0; w.z = 16; assert.ok(m.startClimbLadder(w, L)); w.climbZ = 44; return L; }
+function onTop(m, w) { const L = m.objects.find(o => o.type === 'ladder'); L.state = 'setup'; L.x = 0.2; L.y = 0; L.z = 16; L.dir = 0; w.x = 0.2; w.y = 0; w.z = 16; assert.ok(m.startClimbLadder(w, L)); w.climbZ = LADDER_SIZES[L.size] || LADDER_SIZES.std; return L; }
 t('grab mini-game: presses inside the gold zone take GRIPS grips and win the match', () => { const m = match({ type: 'ladder', title: 't' }); const [a] = m.all; a.ctrl = 0; a.brain = null; m.all[1].ctrl = 1; m.all[1].brain = null; onTop(m, a);
   const idle = { dx: 0, dy: 0, held: {}, pressed: {} }; for (let i = 0; i < 3; i++) m.step([idle, idle]); assert.equal(a.state, 'onLadder'); m.step([{ dx: 0, dy: 0, held: {}, pressed: { use: true } }, idle]); assert.equal(a.state, 'grab');
   let k = 0; while (m.phase === 'fight' && k++ < 60 * 20) { const G = a.grab; const inZ = G && G.pos > G.zone.a + 0.01 && G.pos < G.zone.a + G.zone.w - 0.01 && G.cool <= 0; m.step([{ dx: 0, dy: 0, held: {}, pressed: inZ ? { weak: true } : {} }, idle]); }
   assert.equal(m.result.method, 'Ladder Retrieval'); assert.equal(m.result.winTeam, 0); assert.ok(m.item.taken); assert.ok(GRIPS >= 2); });
 t('grab mini-game: pressing outside the zone slips and shakes the ladder', () => { const m = match({ type: 'ladder' }); const [a] = m.all; a.ctrl = 0; a.brain = null; m.all[1].ctrl = 1; m.all[1].brain = null; const L = onTop(m, a); const idle = { dx: 0, dy: 0, held: {}, pressed: {} };
   m.step([idle, idle]); m.startGrab(a); a.grab.pos = 0; a.grab.zone = { a: 0.7, w: 0.2 }; m.step([{ dx: 0, dy: 0, held: {}, pressed: { weak: true } }, idle]); assert.equal(a.grab.grips, 0); assert.equal(a.grab.misses, 1); assert.ok(L.wobble > 0); });
-t('opponent can climb the other side → brawl on top; the loser falls', () => { const m = match({ type: 'ladder' }); const [a, b] = m.all; const L = onTop(m, a); m.step([]); assert.ok(m.startClimbLadder(b, L)); assert.equal(L.climber2, b); b.climbZ = 44; for (let i = 0; i < 30; i++) m.step([]); assert.ok(a.state === 'ladderBrawl' || b.state === 'ladderBrawl' || m.phase !== 'fight' || a.state === 'down' || b.state === 'down'); });
+t('opponent can climb the other side → brawl on top; the loser falls', () => { const m = match({ type: 'ladder' }); const [a, b] = m.all; const L = onTop(m, a); m.step([]); assert.ok(m.startClimbLadder(b, L)); assert.equal(L.climber2, b); b.climbZ = LADDER_SIZES[L.size] || LADDER_SIZES.std; for (let i = 0; i < 30; i++) m.step([]); assert.ok(a.state === 'ladderBrawl' || b.state === 'ladderBrawl' || m.phase !== 'fight' || a.state === 'down' || b.state === 'down'); });
 t('tipping the ladder knocks every climber down', () => { const m = match({ type: 'ladder' }); const [a, b] = m.all; const L = onTop(m, a); m.tipLadder(L, b); assert.equal(L.state, 'floor'); assert.equal(a.state, 'down'); assert.equal(a.lad, null); });
 t('CPU vs CPU ladder matches finish (singles + tag + tornado)', () => { let fin = 0; for (const c of [[1], [1], [1], [2], [2, true]]) { const r = runOut(match({ type: 'ladder', tornado: !!c[1] }, c[0]), 30); if (r && r.method === 'Ladder Retrieval') fin++; } assert.ok(fin >= 3, 'ladder finishes ' + fin + '/5'); });
 // ---------- titles on the line ----------
