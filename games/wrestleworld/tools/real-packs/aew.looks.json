@@ -1863,7 +1863,11 @@
    "c1": "#141414",
    "c2": "#3a8ad8"
   },
-  "height": 178
+  "height": 178,
+  "tattoo": {
+   "style": "forearm",
+   "c1": "#1e1e26"
+  }
  },
  "David Finlay": {
   "skin": "#e8bb98",
@@ -2043,7 +2047,11 @@
    "c1": "#4a4a50",
    "c2": "#8a8a90"
   },
-  "height": 155
+  "height": 155,
+  "tattoo": {
+   "style": "forearm",
+   "c1": "#2a2a34"
+  }
  },
  "Don Callis": {
   "skin": "#dba683",
@@ -2184,7 +2192,11 @@
    "c1": "#2a3ab0",
    "c2": "#141414"
   },
-  "height": 193
+  "height": 193,
+  "tattoo": {
+   "style": "tribal",
+   "c1": "#4a2a2a"
+  }
  },
  "Eddie Kingston": {
   "skin": "#cc946c",
