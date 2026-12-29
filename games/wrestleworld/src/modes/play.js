@@ -14,7 +14,7 @@ export class Play {
     const arena = matchArena(normArena(DB.arenas.find(a => a.id === setup.arenaId) || DB.arenas[0]), setup.venue, setup.arenaSize); // nothing locked: any ring, any venue, any size
     const show = setup.show ? (DB.shows || []).find(x => x.name === setup.show) : null; if (show && show.logo) arena.stageLogo = show.logo; // weekly-show branding on the big screen
     this.setup = setup; this.opts = opts; this.presented = false; this.speed = 1; this.paused = false; this.acc = 0; this.endT = 0; this.skipping = false;
-    this.m = new Match({ teams, ctrl: setup.ctrl, rules: setup.rules, arena, followLegal: true });
+    this.m = new Match({ teams, ctrl: setup.ctrl, rules: setup.rules, arena, followLegal: true, managers: (setup.managers || []).map(id => (id && wrestler(id)) || null) });
     this.r.belt = setup.rules && setup.rules.title ? DB.titles.find(t => t.id === setup.rules.title) || null : null;
     this.r.setMatch(this.m); input.setKb2(setup.ctrl.flat().includes(1)); input.clearPressed();
     this.titleOutcome = null; this.entr = null;

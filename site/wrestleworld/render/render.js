@@ -126,6 +126,7 @@ export class Renderer {
     const ents = [];
     for (const w of m.all) if (!w.hidden) ents.push({ k: 'w', w, x: w.x, y: w.y });
     for (const rf of (m.refs || [m.ref])) if (!rf.hidden) ents.push({ k: 'ref', r: rf, x: rf.x, y: rf.y });
+    for (const mg of (m.managers || [])) if (!mg.hidden) ents.push({ k: 'mgr', mg, x: mg.x, y: mg.y });
     for (const o of m.objects) if (o.state !== 'held') ents.push({ k: 'o', o, x: o.x, y: o.y });
     for (const pr of this.props || []) if (pr.k === 'desk' || (pr.k === 'podium' && this.podium)) ents.push(pr);
     if (m.ch) for (const p of m.ch.pods) { ents.push({ k: 'pod', half: 'back', p, x: p.x - 1.2, y: p.y - 1.2 }); ents.push({ k: 'pod', half: 'front', p, x: p.x + 1.2, y: p.y + 1.2 }); }
@@ -165,6 +166,7 @@ export class Renderer {
       this.world(); if (w.held) this.drawObj(w.held, p.x + w.face * 6, p.y - 26, true, w.face);
       return; }
     if (e.k === 'ref') { const r = e.r || m.ref; const p = this.P(r.x, r.y, r.z); g.fillStyle = 'rgba(0,0,0,0.25)'; g.beginPath(); g.ellipse(p.x, p.y, 8, 3, 0, 0, 7); g.fill(); drawCrisp(g, REF_LOOK, r.pose, p.x * Z + this.ox, p.y * Z + this.oy, r.face, 1.0 * Z, {}); this.world(); return; }
+    if (e.k === 'mgr') { const mg = e.mg; const p = this.P(mg.x, mg.y, mg.z || 0); g.fillStyle = 'rgba(0,0,0,0.25)'; g.beginPath(); g.ellipse(p.x, p.y, 8, 3, 0, 0, 7); g.fill(); drawCrisp(g, mg.look, mg.pose, p.x * Z + this.ox, p.y * Z + this.oy, mg.face, SPRITE_SCALE * Z, {}); this.world(); return; }
     if (e.k === 'desk') return this.drawDesk(e);
     if (e.k === 'podium') return this.drawPodium(e);
     if (e.k === 'pod') { drawPod(this, e.p, e.half); return this.world(); }
@@ -296,14 +298,16 @@ export class Renderer {
     if (it.kind === 'trophy-old') { g.fillStyle = '#e2b84a'; g.fillRect(x - 5, y + 2, 10, 6); g.fillRect(x - 2, y + 8, 4, 3); g.fillRect(x - 4, y + 11, 8, 2); g.fillStyle = '#fff3b0'; g.fillRect(x - 4, y + 3, 2, 3); g.strokeStyle = '#c99a32'; g.beginPath(); g.arc(x - 6, y + 4, 2, Math.PI / 2, Math.PI * 1.5); g.arc(x + 6, y + 4, 2, -Math.PI / 2, Math.PI / 2); g.stroke(); return; }
     g.fillStyle = '#3a2a18'; g.fillRect(x - 7, y + 2, 14, 10); g.fillStyle = '#5a4228'; g.fillRect(x - 7, y + 2, 14, 2); g.fillStyle = '#c9a64a'; g.fillRect(x - 2, y, 4, 2); g.fillRect(x - 7, y + 7, 14, 1); g.fillRect(x + 4, y + 5, 2, 2); }
   drawSparks(dt) { const g = this.g; this.world();
-    for (const s of this.sparks) { s.t += dt; if (s.vx !== undefined) { s.x += s.vx * dt; s.y += s.vy * dt; } if (s.vz !== undefined) { s.z += s.vz * dt; s.vz -= 120 * dt; if (s.z < 0) s.z = 0; } const p = this.P(s.x, s.y, s.z);
+    for (const s of this.sparks) { s.t += dt; if (s.vx !== undefined) { s.x += s.vx * dt; s.y += s.vy * dt; } if (s.vz !== undefined) { s.z += s.vz * dt; s.vz -= (s.g ?? 120) * dt; if (s.z < 0) s.z = 0; } const p = this.P(s.x, s.y, s.z);
       if (s.kind === 'spark') { const r = 2 + s.t * 30; g.strokeStyle = `rgba(255,240,180,${Math.max(0, 1 - s.t * 5)})`; g.lineWidth = 1; for (let i = 0; i < 6; i++) { const a = i * 1.047; g.beginPath(); g.moveTo(p.x + Math.cos(a) * r * 0.4, p.y + Math.sin(a) * r * 0.4); g.lineTo(p.x + Math.cos(a) * r, p.y + Math.sin(a) * r); g.stroke(); } }
       else if (s.kind === 'dust') { g.fillStyle = `rgba(230,225,210,${Math.max(0, 0.6 - s.t)})`; g.fillRect(Math.round(p.x), Math.round(p.y), 2, 2); }
       else if (s.kind === 'glass') { g.fillStyle = `rgba(220,250,255,${Math.max(0, 1 - s.t)})`; g.fillRect(Math.round(p.x), Math.round(p.y), 1, 1); }
       else if (s.kind === 'pyro') { g.fillStyle = s.t < 0.5 ? '#fff6c0' : s.c; g.fillRect(Math.round(p.x), Math.round(p.y), 1.5, 1.5); }
       else if (s.kind === 'smoke') { g.fillStyle = `rgba(210,214,222,${Math.max(0, 0.45 - s.t * 0.3)})`; g.beginPath(); g.arc(p.x, p.y, 2 + s.t * 7, 0, 7); g.fill(); }
+      else if (s.kind === 'shades') { g.fillStyle = '#0c0c10'; const x = Math.round(p.x), y = Math.round(p.y); g.fillRect(x - 3, y, 2, 1); g.fillRect(x + 1, y, 2, 1); g.fillRect(x - 1, y, 2, 1); }
+      else if (s.kind === 'mic') { const x = Math.round(p.x), y = Math.round(p.y); g.fillStyle = '#b8bcc4'; g.fillRect(x, y - 30, 1, 30); g.fillStyle = '#1a1a1e'; g.fillRect(x - 1, y, 3, 4); g.fillStyle = '#9aa0aa'; g.fillRect(x - 1, y - 2, 3, 2); }
       else if (s.kind === 'wood') { g.fillStyle = '#7a5530'; g.fillRect(Math.round(p.x), Math.round(p.y), 3, 1); } }
-    this.sparks = this.sparks.filter(s => s.t < (s.kind === 'smoke' ? 1.6 : 1.2)); g.setTransform(1, 0, 0, 1, 0, 0); }
+    this.sparks = this.sparks.filter(s => s.t < (s.life || (s.kind === 'smoke' ? 1.6 : 1.2))); g.setTransform(1, 0, 0, 1, 0, 0); }
   /** HUD-space box of the hanging ladder prize (hook to the bottom of the belt/briefcase/trophy), so tags and popups can step aside */
   prizeBox(toS) { const m = this.m, it = m.item; if (!it || it.taken) return null; const a = toS(it.x, it.y, RING_Z + it.z - 22), b = toS(it.x, it.y, RING_Z + it.z - 22 - 0.75 * DU_PER_M); const hw = Math.abs(b.y - a.y) * 0.75; return { x0: a.x - hw, x1: a.x + hw, y0: a.y - 6, y1: b.y + 4, cx: a.x }; }
   /** move a label of half-width hw centred at p sideways off the prize box (keeps it readable, keeps the belt visible) */

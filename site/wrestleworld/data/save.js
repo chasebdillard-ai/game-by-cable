@@ -4,7 +4,8 @@
 // Shape (versioned JSON, one document per save slot):
 //   { format: 'ww27-save', version: SAVE_VERSION, slot, name, created, updated, rev,
 //     data: { wrestlers: [], arenas: [], titles: [], promos: [], titleState: {id:{holders,history}},
-//             records: {wrestlerId:{w,l,d,matches,titles:[...],last:[...]}}, settings: {}, controls: null, lastSetup: null } }
+//             records: {wrestlerId:{w,l,d,matches,titles:[...],last:[...]}}, settings: {}, controls: null, lastSetup: null,
+//             signings: {wrestlerId: promoId} (pack wrestlers moved/signed to another promotion; pack files untouched) } }
 //
 // Backends: LocalBackend (localStorage, now). A CloudBackend (Phase 3.5: Worker API + D1, see TODO.md "Accounts & cloud
 // save") implements the same 3 calls — load(slot) / store(slot, doc) / list() — and merges by `rev` + `updated`.
@@ -12,8 +13,8 @@
 // every write so a sync layer can push the dirty document later.
 export const SAVE_VERSION = 2;
 export const SAVE_FORMAT = 'ww27-save';
-export const SECTIONS = ['wrestlers', 'arenas', 'titles', 'promos', 'titleState', 'records', 'settings', 'controls', 'lastSetup', 'tournaments', 'trophies', 'trophyState', 'contenders'];
-const DEFAULTS = { wrestlers: [], arenas: [], titles: [], promos: [], titleState: {}, records: {}, settings: {}, controls: null, lastSetup: null, tournaments: [], trophies: [], trophyState: {}, contenders: {} };
+export const SECTIONS = ['wrestlers', 'arenas', 'titles', 'promos', 'titleState', 'records', 'settings', 'controls', 'lastSetup', 'tournaments', 'trophies', 'trophyState', 'contenders', 'signings'];
+const DEFAULTS = { wrestlers: [], arenas: [], titles: [], promos: [], titleState: {}, records: {}, settings: {}, controls: null, lastSetup: null, tournaments: [], trophies: [], trophyState: {}, contenders: {}, signings: {} };
 // pre-save-file keys (Phase 1–2) → migrated into the first slot once
 const LEGACY = { wrestlers: 'ww27.wrestlers', arenas: 'ww27.arenas', titles: 'ww27.titles', promos: 'ww27.promos', titleState: 'ww27.titleState', settings: 'ww27.settings', lastSetup: 'ww27.lastSetup', controls: 'ww27.controls' };
 const INDEX_KEY = 'ww27.saveIndex', SLOT_KEY = s => 'ww27.save.' + s;
@@ -74,7 +75,7 @@ export function importSave(d, mode = 'replace') { const m = migrate(d); if (!m) 
 export function mergeData(a, b) { const o = JSON.parse(JSON.stringify(a)); const byId = (x, y) => { const m = new Map((x || []).map(i => [i.id, i])); for (const i of y || []) m.set(i.id, i); return [...m.values()]; };
   for (const k of ['wrestlers', 'arenas', 'titles', 'promos', 'tournaments', 'trophies']) o[k] = byId(o[k], b[k]);
   o.trophyState = Object.assign({}, o.trophyState); for (const [id, st] of Object.entries(b.trophyState || {})) { const mine = o.trophyState[id]; if (!mine || (st.history || []).length >= (mine.history || []).length) o.trophyState[id] = st; }
-  o.contenders = Object.assign({}, b.contenders, a.contenders);
+  o.contenders = Object.assign({}, b.contenders, a.contenders); o.signings = Object.assign({}, b.signings, a.signings);
   o.titleState = Object.assign({}, o.titleState); for (const [id, st] of Object.entries(b.titleState || {})) { const mine = o.titleState[id]; if (!mine || (st.history || []).length >= (mine.history || []).length) o.titleState[id] = st; }
   o.records = Object.assign({}, o.records); for (const [id, r] of Object.entries(b.records || {})) { const m = o.records[id]; o.records[id] = m ? { w: m.w + r.w, l: m.l + r.l, d: m.d + r.d, matches: m.matches + r.matches, titles: [...(m.titles || []), ...(r.titles || [])], last: [...(r.last || []), ...(m.last || [])].slice(0, 10) } : r; }
   o.settings = Object.assign({}, b.settings, a.settings); o.controls = a.controls || b.controls; o.lastSetup = a.lastSetup || b.lastSetup; return o; }

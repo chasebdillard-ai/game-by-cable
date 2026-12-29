@@ -10,7 +10,7 @@
 import fs from 'fs'; import path from 'path';
 import { SETS, LOGIC } from './pack-common.mjs';
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..'); const OUT = path.join(ROOT, 'src/data/packs');
-export const REAL = ['tna', 'mlw', 'nwa', 'roh', 'gcw', 'aew'];
+export const REAL = ['tna', 'mlw', 'nwa', 'roh', 'gcw', 'aew', 'omr'];
 export const slug = s => String(s).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const hash = s => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
 const pickH = (arr, s, salt = '') => arr[hash(s + salt) % arr.length];
@@ -85,7 +85,18 @@ export function handLook(gen, h) { if (!h) return gen; const base = { arms: { st
 function lookRefs(H) { const ph = H && H._photos; if (!ph) return ''; return `\n## Look references (hand-matched sprites)\n\nEach wrestler's sprite (skin tone, hair, facial hair, build, ring gear, mask, tattoos, entrance attire) was set by eye from this photo${H._photosAccessed ? ' (accessed ' + H._photosAccessed + ')' : ''}; the photos are not part of this repo.\n\n` +
   Object.entries(ph).map(([n, u]) => `- ${n}: ${u}`).join('\n') + '\n' + (H._photosNote ? '\n' + H._photosNote + '\n' : '') + (H._heightsNote ? `\n${H._heightsNote}\n` : '') + (H._heights ? '\nHeights: ' + H._heights + '.\n' : ''); }
 const HEEL = /savage|slimeball|demon|death|cogar|graveyard|contra/i;
-export function buildPack(id) { const def = (awaitImport(id)); const R = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/real-packs', id + '.roster.json'), 'utf8'));
+/** Legends / Free Agents DLC (One More Run): every wrestler is hand-authored in the definition (look from the owner's photos,
+ *  real finishers/signatures, billed size, entrance); no roster.json, no promotion, titles, rings or shows. */
+function buildLegends(id, P) { const out = P.wrestlers.map(w => { const o = JSON.parse(JSON.stringify(w)); o.id = id + '-' + slug(w.name.replace(/\s'\d\d\b/, '')); o.promo = id; o.legend = true; return o; });
+  const idOf = n => (out.find(w => w.name === n) || (() => { throw new Error(id + ': not on roster: ' + n); })()).id;
+  const teams = (P.teams || []).map(t => Object.assign({ id: id + '-team-' + slug(t.name), name: t.name, kind: t.kind, members: t.members.map(idOf) }, t.manager ? { manager: idOf(t.manager) } : {}));
+  const pack = { schema: 'wrestleworld.pack/1', id, name: P.name, short: P.short, label: P.label, labelShort: P.labelShort, original: false, real: true, legends: true, freeAgents: true, dlc: !!P.dlc, colors: P.colors, logo: P.logo, sources: 'SOURCES.md', asOf: P.asOf,
+    shows: [], events: [], belts: [], teams, trophies: [], roster: out };
+  fs.mkdirSync(path.join(OUT, id), { recursive: true }); fs.writeFileSync(path.join(OUT, id, 'pack.json'), JSON.stringify(pack, null, 1));
+  fs.writeFileSync(path.join(OUT, id, 'SOURCES.md'), P.sources());
+  const idx = JSON.parse(fs.readFileSync(path.join(OUT, 'index.json'), 'utf8')); if (!idx.packs.includes(id)) { idx.packs.push(id); fs.writeFileSync(path.join(OUT, 'index.json'), JSON.stringify(idx, null, 1)); }
+  return Object.assign({ arenas: [] }, pack); }
+export function buildPack(id) { const def = (awaitImport(id)); if (def.legends) return buildLegends(id, def); const R = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/real-packs', id + '.roster.json'), 'utf8'));
   const P = def; const roster = [...R.roster.map(w => Object.assign({}, w, (P.fix || {})[w.name] || {})), ...(P.extraRoster || [])].filter(w => !(P.drop || []).includes(w.name)); const ids = new Map(); const out = [];
   const champs = new Map(); for (const t of P.titles) for (const h of (t.holders || [])) champs.set(h, /world/i.test(t.name) && !/tag|trios|six|television|tv/i.test(t.name) ? 'world' : 'yes');
   for (const w of roster) { const wid = id + '-' + slug(w.name); if (ids.has(wid)) continue; ids.set(w.name, wid); ids.set(wid, wid);

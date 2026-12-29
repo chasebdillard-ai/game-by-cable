@@ -86,7 +86,11 @@ export function crowd(on, heat = 0.3) {
   if (crowdGain) { crowdGain.gain.setTargetAtTime(0.04 + heat * 0.22, now(), 0.4); crowdFilt.frequency.setTargetAtTime(600 + heat * 700, now(), 0.4); }
 }
 // ---------- chiptune ----------
-export const THEMES = ['Neon Rush', 'Iron Will', 'Rising Sun Riot', 'Southern Storm', 'Masked Avenger', 'Graveyard Shift', 'Highflyer', 'Big Man Walk', 'Technician', 'Street Brawl', 'Champion March', 'Wild Card', 'Midnight Express', 'Thunder Road', 'Lucha Fiesta', 'Strong Style', 'Cold Steel', 'Hardcore Heaven', 'Diva Spark', 'Shadow Ninja', 'Monster Truck', 'Golden Era', 'Arcade Hero', 'Final Bell'];
+export const THEMES = ['Neon Rush', 'Iron Will', 'Rising Sun Riot', 'Southern Storm', 'Masked Avenger', 'Graveyard Shift', 'Highflyer', 'Big Man Walk', 'Technician', 'Street Brawl', 'Champion March', 'Wild Card', 'Midnight Express', 'Thunder Road', 'Lucha Fiesta', 'Strong Style', 'Cold Steel', 'Hardcore Heaven', 'Diva Spark', 'Shadow Ninja', 'Monster Truck', 'Golden Era', 'Arcade Hero', 'Final Bell',
+  // One More Run legends (original tunes; names are ours, never the wrestlers' real music)
+  'Hitman Excellence', 'Robe & Wooo', 'Captain Charisma March', 'Beast Breakdown', 'Suicidal Dive', 'Five-Star Groove', 'Straight Edge Walkout', 'Animal Unleashed', 'Union Jack Jam', 'Blue-Chip Strut', 'Beer Money Boogie', 'Cowboy Last Call', 'Medal Stand Fanfare', 'Ninth Wonder Stomp', 'Ceiling Mic Drop', 'Streak Walk', 'Feed Me Riff'];
+// per-theme feel for the legends' tunes (tempo / scale); everything else comes from the seeded generator
+const THEME_FEEL = { 'Robe & Wooo': { tempo: 96, scale: 'major' }, 'Streak Walk': { tempo: 168, scale: 'phryg' }, 'Beast Breakdown': { tempo: 150, scale: 'harm' }, 'Hitman Excellence': { tempo: 132, scale: 'dorian' }, 'Medal Stand Fanfare': { tempo: 124, scale: 'major' }, 'Cowboy Last Call': { tempo: 118, scale: 'dorian' }, 'Feed Me Riff': { tempo: 140, scale: 'minor' }, 'Animal Unleashed': { tempo: 112, scale: 'phryg' } };
 const SCALES = { minor: [0, 2, 3, 5, 7, 8, 10], major: [0, 2, 4, 5, 7, 9, 11], dorian: [0, 2, 3, 5, 7, 9, 10], phryg: [0, 1, 3, 5, 7, 8, 10], harm: [0, 2, 3, 5, 7, 8, 11] };
 function makeTheme(name) {
   const r = seeded(hashStr(name)); const sk = Object.keys(SCALES); const scale = SCALES[sk[Math.floor(r() * sk.length)]];
@@ -94,7 +98,7 @@ function makeTheme(name) {
   const prog = [0, [3, 4, 5][Math.floor(r() * 3)], [5, 6, 3][Math.floor(r() * 3)], [4, 6, 1][Math.floor(r() * 3)]];
   const lead = []; let deg = 7; for (let i = 0; i < 32; i++) { if (r() < 0.25) { lead.push(null); continue; } deg += Math.floor(r() * 5) - 2; deg = Math.max(2, Math.min(13, deg)); lead.push(deg); }
   const bassPat = [0, null, 0, 0, null, 0, 4, null].map(x => x); const drum = Math.floor(r() * 3);
-  return { scale, tempo, root, prog, lead, bassPat, drum, lead2: r() < 0.5 };
+  const F = THEME_FEEL[name]; return { scale: F && F.scale ? SCALES[F.scale] : scale, tempo: (F && F.tempo) || tempo, root, prog, lead, bassPat, drum, lead2: r() < 0.5 };
 }
 const midi = n => 440 * Math.pow(2, (n - 69) / 12);
 let musTimer = null, musStep = 0, musNext = 0, musTheme = null;

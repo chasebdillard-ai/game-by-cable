@@ -78,6 +78,10 @@ export class Match {
     });
     this.ref.x = R.verts[0].x * 0.5; this.ref.y = R.verts[0].y * 0.5; this.ref.ring = 0; this.refs = [this.ref];
     if (this.rules.warcage) { const c = R.rings[1]; this.refs.push(Object.assign({}, this.ref, { x: c.cx + c.verts[2].x * 0.0 - (c.verts[2].x - c.cx) * 0.5, y: c.cy - (c.verts[2].y - c.cy) * 0.5, pose: getPose('idle'), ring: 1 })); this.ref2 = this.refs[1]; }
+    // ringside managers (One More Run: "Ric Flair '11 (Manager)"; any wrestler flagged manager can accompany a corner). Non-combatants on
+    // the floor by their team's corner: they follow the legal man along the apron, cheer, pound the apron on near-falls, strut + "Wooo!"
+    this.managers = []; if (!this.rules.warcage && !this.rules.chamber) (cfg.managers || []).forEach((d, ti) => { if (!d || ti >= this.teams.length || this.all.some(w => w.d.id === d.id)) return;
+      const c = R.verts[this.corners[ti]]; const L = Math.hypot(c.x, c.y) || 1; const k = (L + R.apronW + 1.5) / L; this.managers.push({ d, look: d.look, team: ti, home: { x: c.x * k, y: c.y * k }, x: c.x * k, y: c.y * k, z: 0, face: 1, pose: getPose('stance'), t: 0, act: 0, actPose: null, next: 4 + ti * 2, ph: 0 }); });
     // stipulation props
     if (this.rules.ladder) { const n = Math.max(3, Math.min(5, this.teams.length + 2)); for (let i = 0; i < n; i++) { const e = R.edges[(i * 2 + 1) % R.edges.length]; const k = 0.5 + (Math.floor(i / R.edges.length) ? 0.22 : 0); const mx = e.a.x + (e.b.x - e.a.x) * k, my = e.a.y + (e.b.y - e.a.y) * k; const o = this.addObj('ladder', mx + e.n.x * (R.apronW + 1.6), my + e.n.y * (R.apronW + 1.6)); o.size = i === 1 || i === 4 ? 'tall' : 'std'; } // several ladders at ringside: standard + tall
       this.item = { x: 0, y: 0, z: LADDER_SIZES.std + 108, // hook height: the prize hangs just above a top-step climber's head, so the grab reads as reaching up
@@ -89,6 +93,21 @@ export class Match {
     if (this.rules.tables) { const n = Math.min(6, 2 + Math.floor(this.all.length / 2)); for (let i = 0; i < n; i++) { const e = R.edges[(i * 2) % R.edges.length]; const k = 0.3 + 0.4 * (Math.floor(i / R.edges.length) % 2); const mx = e.a.x + (e.b.x - e.a.x) * k, my = e.a.y + (e.b.y - e.a.y) * k; const o = this.addObj('table', mx + e.n.x * (R.apronW + 1.5), my + e.n.y * (R.apronW + 1.5)); o.dir = Math.atan2(e.b.y - e.a.y, e.b.x - e.a.x); } this.banner('TABLES MATCH — PUT THEM THROUGH A TABLE TO WIN', '#ffd23c'); }
     this.emit({ type: 'sfx', name: 'bell' }); this.banner('FIGHT!');
   }
+  /** ringside managers: walk the floor to stay level with the legal teammate, react to pins/near-falls and to their side's momentum */
+  updManagers() { const R = this.ring; for (const mg of this.managers) { mg.t += DT; const mates = this.teams[mg.team]; const lead = mates.find(w => w.legal && !w.out) || mates[0]; if (!lead) continue;
+    // target: the floor spot outside the edge nearest the teammate (1.5 past the apron), clear of wrestlers on the floor
+    const e = R.nearestEdge(lead.x, lead.y); const d = (lead.x - e.a.x) * e.n.x + (lead.y - e.a.y) * e.n.y; const want = R.apronW + 1.5; let tx = lead.x + e.n.x * (want - d), ty = lead.y + e.n.y * (want - d);
+    if (lead.area === 'floor' || this.phase !== 'fight') { tx = mg.home.x; ty = mg.home.y; } for (const w of this.all) if (w.area === 'floor' && dist(w.x, w.y, tx, ty) < 1.2) { tx += (tx - w.x) * 0.8; ty += (ty - w.y) * 0.8; }
+    const keepOut = (x, y) => { for (let it = 0; it < 3; it++) { const sd = R.sd(x, y); if (sd >= want - 0.3) break; const ed = R.nearestEdge(x, y); x += ed.n.x * (want - 0.3 - sd); y += ed.n.y * (want - 0.3 - sd); } return R.clampTo(x, y, R.floorLimit()); }; ({ x: tx, y: ty } = keepOut(tx, ty));
+    const dd = dist(mg.x, mg.y, tx, ty); const moving = dd > 0.35 && mg.act <= 0; if (moving) { const sp = Math.min(dd, 1.7 * DT); mg.x += (tx - mg.x) / dd * sp; mg.y += (ty - mg.y) / dd * sp; mg.ph += DT * 7; }
+    ({ x: mg.x, y: mg.y } = keepOut(mg.x, mg.y));
+    mg.face = ((lead.x - lead.y) - (mg.x - mg.y)) >= 0 ? 1 : -1;
+    // reactions
+    const mine = mates.some(w => w.state === 'pin'), theirs = mates.some(w => w.state === 'pinned'); if (mine && mg.act <= 0) { mg.act = 1.2; mg.actPose = 'taunt1'; } else if (theirs && mg.act <= 0) { mg.act = 1.0; mg.actPose = 'apron'; }
+    mg.next -= DT; if (mg.next <= 0 && mg.act <= 0 && this.phase === 'fight') { mg.next = 7 + rnd(6); const opp = this.all.filter(w => w.team !== mg.team); const hurt = w => w.dmg ? w.dmg.head + w.dmg.body + w.dmg.arms + w.dmg.legs : 0; const ahead = opp.length && hurt(lead) < Math.min(...opp.map(hurt)) + 5;
+      const say = MOVES[mg.d.moves && mg.d.moves.taunt] && MOVES[mg.d.moves.taunt].say; mg.act = 1.6; mg.actPose = ahead ? 'strut' : 'cheer'; if (ahead && say) this.pop(mg, say, '#ffd23c'); if (lead.spirit !== undefined) lead.spirit = Math.min(100, lead.spirit + 4); }
+    if (mg.act > 0) { mg.act -= DT; const k = mg.actPose; mg.pose = breathe(k === 'strut' ? walkPose(mg.t * 6, 0, 'stance') : k === 'cheer' ? getPose(Math.floor(mg.t * 4) % 2 ? 'taunt1' : 'stance') : k === 'apron' ? getPose(Math.floor(mg.t * 5) % 2 ? 'reach' : 'stance') : getPose(k), mg.t); if (k === 'strut' && mg.act > 0) { const sp = 0.9 * DT; mg.x += -mg.face * 0.7071 * sp * 0.4; mg.y += mg.face * 0.7071 * sp * 0.4; } }
+    else mg.pose = moving ? walkPose(mg.ph, 0) : breathe(getPose('stance'), mg.t); } }
   emit(e) { this.events.push(e); }
   sfx(n, v) { if (n === 'rope' && this.rope && this.rope.none) return; this.emit({ type: 'sfx', name: n, v }); }
   /** a body hits a surface: canvas (boomy, rattles; scaled by impact × body weight) or the floor mats outside */
@@ -102,8 +121,9 @@ export class Match {
 
   // ---------------- main step ----------------
   step(inputs) {
-    if (this.phase !== 'fight') { this.time += DT; this.updFx(); return; }
+    if (this.phase !== 'fight') { this.time += DT; this.updFx(); if (this.managers.length) this.updManagers(); return; }
     this.time += DT; this.clock += DT * CLOCK;
+    if (this.managers.length) this.updManagers();
     for (const w of this.all) {
       if (w.ctrl === 'cpu') w.inp = w.brain.think(DT); else w.inp = inputs[w.ctrl] || { dx: 0, dy: 0, held: {}, pressed: {} };
       for (const k in w.inp.pressed) if (w.inp.pressed[k]) w.pressT[k] = this.time;
@@ -137,7 +157,7 @@ export class Match {
       case 'cornered': w.pose = getPose({ $: 'reel', t: -14, fs: 140, fe: -20, bs: 130, be: -20, y: 18 }); if (w.t > w.stunT) w.setState('stand'); break;
       case 'down': this.updDown(w); break;
       case 'getup': { if (w.onTable && w.t < DT * 1.5) { w.onTable = null; } const k = clamp(w.t / 0.65, 0, 1); w.pose = k < 0.5 ? mixPose(getPose(w.downFace === 'down' ? 'lyingDown' : w.downFace === 'sit' ? 'sitting' : 'lyingUp'), getPose('getup1'), k * 2) : mixPose(getPose('getup1'), getPose('stance'), (k - 0.5) * 2); if (k >= 1) w.setState('stand'); break; }
-      case 'taunt': { const a = anim(w.tauntMove || 'tRaise'); w.pose = sample(a.frames, w.t).a; if (w.t > 0.5 && !w.tauntDone) { w.tauntDone = true; w.spirit = Math.min(100, w.spirit + 9 + w.S.charisma / 10); this.heat = clamp(this.heat + 0.05 + w.S.charisma / 1200, 0, 1); this.sfx(w.d.align === 'heel' ? 'boo' : 'cheer', 0.6); } if (w.t >= a.dur) w.setState('stand'); break; }
+      case 'taunt': { const a = anim(w.tauntMove || 'tRaise'); w.pose = sample(a.frames, w.t).a; if (w.t > 0.5 && !w.tauntDone && MOVES[w.tauntMove] && MOVES[w.tauntMove].say) this.pop(w, MOVES[w.tauntMove].say, '#ffd23c'); if (w.t > 0.5 && !w.tauntDone) { w.tauntDone = true; w.spirit = Math.min(100, w.spirit + 9 + w.S.charisma / 10); this.heat = clamp(this.heat + 0.05 + w.S.charisma / 1200, 0, 1); this.sfx(w.d.align === 'heel' ? 'boo' : 'cheer', 0.6); } if (w.t >= a.dur) w.setState('stand'); break; }
       case 'tacks': w.pose = getPose({ $: 'bentOver', t: 40, fs: 60, fe: 60 }); if (w.t > 1.2) { w.tacks.skin = Math.max(0, w.tacks.skin - 6); w.tacks.soles = 0; this.pop(w, 'PULLS TACKS', '#cde'); w.setState('stand'); } break;
       case 'trans': this.updTrans(w); break;
       case 'apron': this.updApron(w); break;

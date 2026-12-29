@@ -103,9 +103,20 @@
       },
       "arenaId": {
        "type": "string",
-       "description": "id of a pack or saved arena (see arena.schema.json: venue, timeOfDay, sway\u2026)"
+       "description": "id of a pack or saved arena (see arena.schema.json: venue, timeOfDay, sway…)"
+      },
+      "managers": {
+       "type": "array",
+       "description": "per corner: id of a wrestler accompanying that corner as a ringside manager (or null)"
       }
      }
+    },
+    "signings": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "string"
+     },
+     "description": "wrestler id -> promotion id: pack wrestlers (incl. One More Run legends / free agents) moved or signed to another promotion in this save. Pack files are never edited; 'custom' = released to free agency."
     }
    }
   }
@@ -182,7 +193,7 @@
     "entryEvery": {
      "type": "number",
      "minimum": 0.25,
-     "description": "minutes between entries \u2014 WarCage staggered entries and Chamber of Elimination pod openings (2 start, 4 enter from pods; the arena dims and the next pod's light flashes for the countdown)"
+     "description": "minutes between entries — WarCage staggered entries and Chamber of Elimination pod openings (2 start, 4 enter from pods; the arena dims and the next pod's light flashes for the countdown)"
     },
     "weaponSet": {
      "type": "object",

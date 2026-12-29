@@ -74,6 +74,16 @@ const G = {
   sideslam: () => ({ dur: 1.3, hits: [0.65], aDown: 0.4, frames: [L(0, 'lock', 'lockD', 11), L(0.3, 'liftChest', up({ r: -90 }), 4, 22), L(0.65, 'sitting', up(), 8, 0), L(1.3, 'getup1', up(), 10, 0)], aEnd: 'sit', dEnd: 'up' }),
   giantSwing: () => ({ dur: 2.6, hits: [2.1], frames: [L(0, 'lock', up(), 12), L(0.3, { $: 'squat', fs: 80 }, up(), 14), ...[0, 1, 2, 3, 4, 5].map(i => L(0.5 + i * 0.25, { $: 'lock', t: -10, fs: 70 }, up({ r: -90 }), 14, 12, { af: i % 2 ? -1 : 1 })), L(2.1, 'stance', up(), 22, 0, { af: 1 }), L(2.6, 'dazed', up(), 22, 0)], aEnd: 'stand', dEnd: 'up' }),
   armDrag: () => ({ dur: 1.0, hits: [0.45], frames: [L(0, 'lock', 'lockD', 11), L(0.25, { $: 'squat', t: -10 }, { $: 'idle', r: -90 }, 4, 14, { af: -1 }), L(0.45, 'stance', dn(), -12, 0), L(1.0, 'stance', dn(), -12, 0, { af: 1 })], aEnd: 'stand', dEnd: 'down' }),
+  // fireman's carry family (One More Run legends pack): lift across the shoulders, then o.end = 'throw' (F-5: swing the legs out,
+  // face-first), 'knee' (GTS: drop onto a rising knee), 'face' (Shell Shocked / Mic Check: fall forward face-first), 'roll' (Angle Slam)
+  fireman: (o = {}) => { const lift = [L(0, 'lock', 'lockD', 11), L(0.28, 'squat', 'bentOver', 8), L(0.62, { $: 'carry', t: 0 }, dn({ r: 95, fh: 20, bh: -20 }), 1, 30)];
+    if (o.end === 'throw') return { dur: 1.75, hits: [1.12], frames: [...lift, L(0.88, { $: 'stance', t: -8, fs: 130, fe: 40, bs: 120 }, dn({ r: 130 }), 4, 28, { af: -1 }), L(1.12, 'squat', dn({ r: 90 }), 15, 2, { af: 1 }), L(1.75, 'stance', dn(), 16, 0)], aEnd: 'stand', dEnd: 'down' };
+    if (o.end === 'knee') return { dur: 1.8, hits: [1.02], frames: [...lift, L(0.86, { $: 'stance', fs: 90, bs: 80 }, dn({ r: 70 }), 8, 16), L(1.02, 'knee', { $: 'reelF', t: 60 }, 9, 6), L(1.3, 'stance', { $: 'fallBack' }, 12, 0), L(1.8, 'stance', up(), 15, 0)], aEnd: 'stand', dEnd: 'up' };
+    if (o.end === 'roll') return { dur: 1.7, hits: [1.05], aDown: 0.45, frames: [...lift, L(0.85, { $: 'fallBack', r: -30 }, up({ r: -40 }), 2, 26), L(1.05, up(), up(), 8, 0), L(1.7, up(), up(), 10, 0)], aEnd: 'down', dEnd: 'up' };
+    return { dur: 1.75, hits: [1.0], aDown: o.spin ? 0.5 : 0.35, frames: [...lift, ...(o.spin ? [L(0.82, { $: 'carry' }, dn({ r: 95 }), 1, 30, { af: -1 }), L(0.9, { $: 'carry' }, dn({ r: 95 }), 1, 30, { af: 1 })] : []), L(1.0, { $: 'fallFwd', r: 60 }, dn({ r: 90 }), 12, 3), L(1.75, dn(), dn(), 14, 0)], aEnd: 'down', dEnd: 'down' }; },
+  // vertical suplex held upside-down, then driven down into a pinning powerslam (Jackhammer)
+  jackhammer: () => ({ dur: 1.9, hits: [1.3], frames: [L(0, 'lock', 'lockD', 11), L(0.3, { $: 'liftHigh', y: 21 }, { $: 'idle', r: 180, y: 20 }, 4, 34), L(0.95, { $: 'liftHigh', y: 22 }, { $: 'idle', r: 180, y: 20 }, 4, 36),
+    L(1.12, { $: 'liftHigh', t: 10 }, { $: 'idle', r: 250 }, 8, 30), L(1.3, 'pinCover', up(), 14, 0), L(1.9, 'getup1', up(), 14, 0)], aEnd: 'stand', dEnd: 'up' }),
   rana: () => ({ dur: 1.5, hits: [0.75], aDown: 0.2, frames: [L(0, 'lock', 'lockD', 11), L(0.3, { $: 'tuck' }, 'dazed', 7, 0, { ay: 22 }), L(0.55, { $: 'tuck', r: -160 }, { $: 'idle', r: -90 }, 6, 10, { ay: 18 }), L(0.75, up(), { $: 'lyingUp', r: -260 }, -10, 0, { ay: 0 }), L(1.5, 'getup1', up(), -12, 0)], aEnd: 'stand', dEnd: 'up' }),
 };
 // ---------- ground grapples & submissions (pair, defender lying) ----------
@@ -89,6 +99,7 @@ const SUB = {
   leglock: { a: up({ fh: 50, fk: -50, fs: 60 }), d: up({ fh: 30 }), dx: 12 },
   choke: { a: { $: 'kneel', fs: 70, fe: 80, bs: 70, be: 80, t: 30 }, d: up({ n: 10 }), dx: 4 },
   dragon: { a: { $: 'sitting', fs: 150, fe: 60, t: -20 }, d: { $: 'sitting', n: -40, t: -30 }, dx: 5, df: 1 },
+  anaconda: { a: up({ fs: 150, fe: 70, bs: 130, be: 80, fh: 50, fk: -60 }), d: up({ r: -70, n: 20, fs: 120 }), dx: 3 },
   stretch: { a: { $: 'stance', t: 6, fs: 70, fe: 0, bs: 80, be: 0 }, d: up({ r: -40, y: 12, fh: 40 }), dx: 10 },
 };
 // ---------- dives (engine-driven arc + pose by phase) ----------
@@ -118,6 +129,10 @@ export const TAUNTS = {
   flex: [L(0, 'idle'), L(0.4, 'taunt2'), L(1.4, { $: 'taunt2', t: 6 }), L(1.8, 'idle')],
   point: [L(0, 'idle'), L(0.3, 'taunt3'), L(1.3, 'taunt3'), L(1.7, 'idle')],
   crowd: [L(0, 'idle'), L(0.3, { $: 'taunt1', bs: 20, fe: 90 }), L(1.4, { $: 'taunt1', bs: 20, fe: 100, n: 10 }), L(1.8, 'idle')],
+  strut: [L(0, 'idle'), L(0.25, { $: 'stance', t: -14, fs: 60, bs: 40, fh: 22, bh: -10 }), L(0.6, { $: 'stance', t: -14, fs: 40, bs: 60, fh: -6, bh: 18 }), L(0.95, { $: 'stance', t: -14, fs: 60, bs: 40, fh: 22, bh: -10 }), L(1.3, { $: 'taunt1', t: -16 }), L(1.8, 'idle')],
+  thumbs: [L(0, 'idle'), L(0.3, { $: 'taunt3', fs: 120, fe: -30, bs: 100, be: -60 }), L(1.1, { $: 'taunt3', fs: 120, fe: -30, bs: 100, be: -60, n: 6 }), L(1.6, 'idle')],
+  fistpump: [L(0, 'idle'), L(0.25, { $: 'taunt1', fs: 170, bs: 20, be: 90 }), L(0.5, { $: 'stance', fs: 110, fe: 90 }), L(0.75, { $: 'taunt1', fs: 170, bs: 20, be: 90 }), L(1.0, { $: 'stance', fs: 110, fe: 90 }), L(1.25, { $: 'taunt1', fs: 175, bs: 20, be: 90 }), L(1.7, 'idle')],
+  roar: [L(0, 'idle'), L(0.3, { $: 'taunt2', t: 14, n: 12 }), L(1.3, { $: 'taunt2', t: 18, n: 16 }), L(1.7, 'idle')],
   belt: [L(0, 'idle'), L(0.3, { $: 'taunt2', fe: -40, be: -120 }), L(1.4, { $: 'taunt2', fe: -40, be: -120 }), L(1.8, 'idle')],
 };
 
@@ -276,6 +291,54 @@ for (const [id, name, d, dmg, part] of odives) add(id, name, 'outsideDive', 3, [
 // taunts
 for (const [id, name, k] of [['tRaise', 'Arms Raised', 'raise'], ['tFlex', 'Double Biceps', 'flex'], ['tPoint', 'Point to the Crowd', 'point'], ['tCrowd', 'Cup the Ear', 'crowd'], ['tBelt', 'Belt Gesture', 'belt']]) add(id, name, 'taunt', 0, ['taunt', k], 0, 'body');
 
+// ---- One More Run legends pack (2026-12-29): real finishers/signatures of the legends that had no close match in the library.
+// Animations are built from the existing templates/poses above (fireman's carry + Jackhammer templates added for them).
+add('f5', 'F-5', 'grapple', 4, ['fireman', { end: 'throw' }], 18, 'head');
+add('gts', 'GTS (Go To Sleep)', 'grapple', 4, ['fireman', { end: 'knee' }], 18, 'head');
+add('shellShocked', 'Shell Shocked', 'grapple', 4, ['fireman', { end: 'face', spin: 1 }], 18, 'head');
+add('micCheck', 'Mic Check', 'grapple', 4, ['fireman', { end: 'face' }], 17, 'head');
+add('angleSlam', 'Angle Slam', 'grapple', 4, ['fireman', { end: 'roll' }], 18, 'body');
+add('steamroller', 'Rolling Fireman\'s Carry Slam', 'grapple', 3, ['fireman', { end: 'roll' }], 12, 'body');
+add('jackhammer', 'Jackhammer', 'grapple', 4, ['jackhammer'], 19, 'body', { pin: 1 });
+add('batistaBomb', 'Batista Bomb', 'grapple', 4, ['powerbomb', { high: 1, sit: 1 }], 19, 'body', { pin: 1 });
+add('unprettier', 'Unprettier (Killswitch)', 'grapple', 4, ['ddt'], 17, 'head');
+add('payOff', 'Pay Off (Fisherman Neckbreaker)', 'grapple', 4, ['suplex', { land: 232, ldx: -4, headDrop: 1, speed: 0.85 }], 17, 'head');
+add('eyeOfStorm', 'Eye of the Storm', 'grapple', 4, ['throwFar', { dist: -22 }], 16, 'body');
+add('closingTime', 'Closing Time (Double Knee Facebreaker)', 'grapple', 3, ['knees'], 12, 'head');
+add('russianLegsweep', 'Russian Legsweep', 'grapple', 2, ['neckbreaker', { lie: 1 }], 9, 'head');
+add('pendulumBB', 'Pendulum Backbreaker', 'grapple', 3, ['backbreaker'], 11, 'body');
+add('pressSlam', 'Military Press Slam', 'grapple', 3, ['slam'], 13, 'body');
+add('pressPowerslam', 'Gorilla Press Powerslam', 'grapple', 4, ['slam', { fall: 1 }], 16, 'body', { pin: 1 });
+add('carryPowerslam', 'Running Powerslam', 'grapple', 4, ['slam', { fall: 1 }], 17, 'body', { pin: 1 });
+add('overheadBelly', 'Overhead Belly-to-Belly', 'grapple', 3, ['throwFar', { dist: -34 }], 14, 'body');
+add('rollingGermans', 'Rolling German Suplexes', 'back', 4, ['german', { bridge: 1 }], 16, 'head', { pin: 1 });
+add('armTrapNeck', 'Arm-Trap Swinging Neckbreaker', 'grapple', 3, ['neckbreaker', { lie: 1 }], 12, 'head');
+add('arabianDriver', 'Arabian Piledriver', 'grapple', 4, ['piledriver'], 17, 'head');
+add('lastCall', 'Last Call (Superkick)', 'strike', 4, ['bigBoot', 0.85], 16, 'head', { knock: 1 });
+add('vanDaminator', 'Van Daminator (Spinning Wheel Kick)', 'strike', 4, ['spinKick', 0.95], 15, 'head', { knock: 1 });
+add('lariatS', 'Short-Range Lariat', 'strike', 3, ['lariat', 1], 12, 'head', { knock: 1 });
+add('lowBlow', 'Low Blow', 'strike', 2, ['lowKick', 0.9], 8, 'body');
+add('eyePoke', 'Eye Rake', 'strike', 1, ['punch', 0.9], 3, 'head');
+add('mongolianChop', 'Mongolian Chop', 'strike', 2, ['chop', 1.05], 7, 'head');
+add('roundhouse', 'Roundhouse Kick', 'strike', 3, ['highKick', 0.9], 12, 'head', { knock: 1 });
+add('handspringElbow', 'Handspring Back Elbow', 'runStrike', 3, ['elbow', 1.1], 11, 'head', { knock: 1 });
+add('meatHook', 'Meat Hook Clothesline', 'runStrike', 3, ['lariat', 0.9], 13, 'head', { knock: 1 });
+add('goldbergSpear', 'Spear (charging)', 'runStrike', 4, ['spear', 0.9], 17, 'body', { knock: 1 });
+add('slingBlade', 'Sling Blade', 'runGrapple', 3, ['neckbreaker', { lie: 1 }], 12, 'head');
+add('cornerFlairFlip', 'Corner Whip (Flair Flip)', 'corner', 2, ['throwFar', { dist: -20 }], 9, 'body');
+add('rollingThunder', 'Rolling Thunder', 'groundStrike', 3, ['senton'], 11, 'body', { side: 'any' });
+add('kneeDropFlair', 'Running Knee Drop', 'groundStrike', 2, ['kneeDrop'], 9, 'head', { side: 'head' });
+add('guillotineLegDrop', 'Guillotine Leg Drop', 'groundStrike', 2, ['legDrop'], 10, 'head', { side: 'any' });
+for (const [id, name, part, pose, side, tier] of [['sharpshooter', 'Sharpshooter', 'legs', 'crab', 'legs', 4], ['anacondaVise', 'Anaconda Vise', 'arms', 'anaconda', 'head', 4], ['brockLock', 'Brock Lock', 'legs', 'crab', 'legs', 3],
+  ['arabianClutch', 'Arabian Clutch (Camel Clutch)', 'body', 'camel', 'head', 4], ['fujiwara', 'Fujiwara Armbar', 'arms', 'armbar', 'head', 4], ['chickenwing', 'Crossface Chickenwing', 'head', 'camel', 'head', 4], ['armTrapCrossface', 'Arm-Trap Crossface', 'head', 'crossface', 'head', 4]])
+  add(id, name, 'sub', tier, ['sub', pose], 3, part, { side, sub: pose });
+for (const [id, name, d, dmg, part] of [['fiveStar', 'Five-Star Frog Splash', 'frogSplash', 19, 'body'], ['splitMoonsault', 'Split-Legged Moonsault', 'moonsault', 16, 'body'], ['tripleJumpMoon', 'Triple Jump Moonsault', 'moonsault', 17, 'body'],
+  ['arabianFacebuster', 'Arabian Facebuster', 'legDrop', 17, 'head'], ['kentonBomb', 'Kenton Bomb', 'senton', 16, 'body'], ['bigGuySplash', 'Big Guy Splash', 'splash', 16, 'body'], ['airVanDam', 'Air Van Dam', 'senton', 15, 'body']])
+  add(id, name, 'topDown', dmg >= 17 ? 4 : 3, ['dive', d], dmg, part, { dive: d });
+add('vanTerminator', 'Van Terminator', 'topStand', 4, ['dive', 'missile'], 15, 'head', { dive: 'missile' });
+add('airSabu', 'Air Sabu (Springboard Dive)', 'outsideDive', 3, ['dive', 'plancha'], 13, 'body', { dive: 'plancha' });
+for (const [id, name, k, say] of [['tStrut', 'Strut + "Wooo!"', 'strut', 'WOOOO!'], ['tThumbs', 'Thumb Point', 'thumbs', ''], ['tFistPump', 'Fist Pump', 'fistpump', ''], ['tRoar', 'Primal Roar', 'roar', ''], ['tFeed', '"Feed Me More"', 'fistpump', 'FEED ME MORE!'], ['tSpinebusterPose', 'Thumbs-Down Pose', 'flex', '']])
+  add(id, name, 'taunt', 0, ['taunt', k], 0, 'body', say ? { say } : {});
 export const MOVES = Object.fromEntries(M.map(m => [m.id, m]));
 export const MOVE_LIST = M;
 export const CATEGORY_NAMES = { strike: 'Standing Strike', grapple: 'Front Grapple', back: 'Back Grapple', runStrike: 'Running Strike', runGrapple: 'Running Grapple', counterRun: 'Running Counter', corner: 'Corner Grapple', cornerRun: 'Running Corner Attack', topGrapple: 'Top-Rope Grapple', groundStrike: 'Ground Strike', groundGrapple: 'Ground Grapple', sub: 'Submission', topDown: 'Dive (Downed Opponent)', topStand: 'Dive (Standing Opponent)', outsideDive: 'Dive to the Floor', taunt: 'Taunt' };

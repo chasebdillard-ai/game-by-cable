@@ -34,6 +34,8 @@ export function rebuild() {
   DB.teams = DB.packs.flatMap(p => (p.teams || []).map(t => Object.assign({ promo: p.id }, t)));
   const custom = ls.get(K.wrestlers, []); const cIds = new Set(custom.map(w => w.id));
   DB.wrestlers = [...DB.packs.flatMap(p => (p.roster || []).filter(w => !cIds.has(w.id)).map(w => normWrestler(Object.assign({ promo: p.id }, w)))), ...custom.map(w => Object.assign(normWrestler(w), { custom: true }))];
+  // signings (save section): a pack wrestler moved/signed to another promotion keeps its pack ('home') and shows under the new one
+  const sg = ls.get('signings', {}) || {}; for (const w of DB.wrestlers) { const home = w.promo; w.home = home; if (sg[w.id] && !w.custom) w.promo = sg[w.id]; }
   const ca = ls.get(K.arenas, []); DB.arenas = [...DB.packs.filter(p => p.arena).map(p => normArena(Object.assign({ promo: p.id }, p.arena))), ...(DB.packs.flatMap(p => (p.arenas || []).map(a => normArena(Object.assign({ promo: p.id }, a))))), ...ca.map(a => Object.assign(normArena(a), { custom: true }))];
   const ct = ls.get(K.titles, []); const ctIds = new Set(ct.map(t => t.id)); const state = ls.get(K.titleState, {});
   DB.titles = [...DB.packs.flatMap(p => (p.belts || []).filter(b => !ctIds.has(b.id)).map(b => Object.assign(defaultBelt(), { promo: p.id }, b))), ...ct.map(t => Object.assign(defaultBelt(), t, { custom: true }))];
@@ -44,12 +46,20 @@ export function rebuild() {
   for (const t of DB.trophies) t.history = (tst[t.id] && tst[t.id].history) || t.history || [];
   // promotions: packs first; a local promo with the same id overrides the pack's name/colours/logo (the pack stays untouched)
   const cp = ls.get(K.promos, []); const cpIds = new Map(cp.map(p => [p.id, p]));
-  DB.promos = [...DB.packs.map(p => { const base = { id: p.id, name: p.name, short: p.short, colors: p.colors, logoUrl: p.logoUrl, events: p.events || [], shows: p.shows || [], real: !!p.real, pack: true, arenaId: p.arena && p.arena.id }; const o = cpIds.get(p.id); return o ? Object.assign(base, o, { logoUrl: o.logo || p.logoUrl, pack: true, override: true }) : base; }),
+  DB.promos = [...DB.packs.map(p => { const base = { id: p.id, name: p.freeAgents ? p.label || 'Legends / Free Agents' : p.name, short: p.freeAgents ? p.labelShort || 'LEGENDS' : p.short, freeAgents: !!p.freeAgents, dlc: !!p.dlc, packName: p.name, colors: p.colors, logoUrl: p.logoUrl, events: p.events || [], shows: p.shows || [], real: !!p.real, pack: true, arenaId: p.arena && p.arena.id }; const o = cpIds.get(p.id); return o ? Object.assign(base, o, { logoUrl: o.logo || p.logoUrl, pack: true, override: true }) : base; }),
     ...cp.filter(p => !DB.packs.some(k => k.id === p.id)).map(p => Object.assign({}, p, { logoUrl: p.logo || '', custom: true }))];
 }
 export function wrestler(id) { return DB.wrestlers.find(w => w.id === id); }
+/** promotions that can sign wrestlers (every promotion except the Legends / Free Agents pool) */
+export function companies() { return DB.promos.filter(p => !p.freeAgents); }
+/** sign / move any wrestler (pack or custom) to promotion `promoId`; null or the wrestler's own pack = release back home.
+ *  Pack wrestlers are recorded in the save's `signings` section (pack files untouched); custom wrestlers save their promo. */
+export function signWrestler(id, promoId) { const w = wrestler(id); if (!w) return false;
+  if (w.custom) { const c = JSON.parse(JSON.stringify(w)); c.promo = promoId || 'custom'; saveWrestler(c); return true; }
+  SAVE.update('signings', sg => { if (!promoId || promoId === w.home) delete sg[id]; else sg[id] = promoId; return sg; }); rebuild(); return true; }
+export function signings() { return ls.get('signings', {}) || {}; }
 export function promo(id) { return DB.promos.find(p => p.id === id); }
-export function saveWrestler(w) { const list = ls.get(K.wrestlers, []); const i = list.findIndex(x => x.id === w.id); const c = JSON.parse(JSON.stringify(w)); delete c.custom; if (i >= 0) list[i] = c; else list.push(c); const ok = ls.set(K.wrestlers, list); rebuild(); return ok; }
+export function saveWrestler(w) { const list = ls.get(K.wrestlers, []); const i = list.findIndex(x => x.id === w.id); const c = JSON.parse(JSON.stringify(w)); delete c.custom; delete c.home; if (i >= 0) list[i] = c; else list.push(c); const ok = ls.set(K.wrestlers, list); rebuild(); return ok; }
 export function deleteWrestler(id) { ls.set(K.wrestlers, ls.get(K.wrestlers, []).filter(w => w.id !== id)); rebuild(); }
 export function saveArena(a) { a = JSON.parse(JSON.stringify(a)); delete a.custom; const list = ls.get(K.arenas, []); const i = list.findIndex(x => x.id === a.id); if (i >= 0) list[i] = a; else list.push(a); ls.set(K.arenas, list); rebuild(); }
 export function deleteArena(id) { ls.set(K.arenas, ls.get(K.arenas, []).filter(a => a.id !== id)); rebuild(); }
