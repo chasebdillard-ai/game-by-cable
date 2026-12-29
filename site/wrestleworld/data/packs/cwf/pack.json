@@ -61,6 +61,16 @@
   "Fallout",
   "Crown Jewel Classic"
  ],
+ "trophies": [
+  {
+   "id": "cwf-crimson-cup",
+   "name": "Crimson Classic Cup",
+   "style": "loving",
+   "metal": "silver",
+   "ribbon": "#a8101c",
+   "desc": "The Crimson Classic tournament cup."
+  }
+ ],
  "belts": [
   {
    "id": "cwf-world",

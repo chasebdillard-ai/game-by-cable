@@ -7,7 +7,7 @@ Owner: Chase ("Cable"). Brand line: **WrestleWorld 2027 — a GAME by Cable orig
 - Plain JS ES modules, Canvas 2D, WebAudio, Gamepad API. No frameworks, bundlers, CDNs or runtime deps. Node ≥ 18 for tools/tests.
 - Engine (`src/engine`, `src/ai`, `src/data/moves.js`, `src/data/data.js`) must stay DOM-free so `tests/sim.mjs` runs in Node.
 - Look & feel target: classic isometric Japanese wrestling sims (fixed 3/4 camera, pixel sprites, timing grapples, minimal HUD) — but every asset, name, font and line of code is ours.
-- Real promotions (TNA, MLW, NWA, ROH, CZW, AEW — owner's decision, never WWE) ship as data packs with text wordmarks and pixel recreations; logo images are dropped in by the owner at `data/packs/<id>/logo.png`. Keep a `SOURCES.md` per real pack (URLs + access date).
+- Real promotions (TNA, MLW, NWA, ROH, GCW, AEW — owner's decision, never WWE) ship as data packs with text wordmarks and pixel recreations; logo images are dropped in by the owner at `data/packs/<id>/logo.png`. Keep a `SOURCES.md` per real pack (URLs + access date).
 - Work in phases; each phase ends with screenshots in `/workspace/work/wrestleworld/phaseN/` (Hark workspace) and an updated `progress.md`.
 
 ## Run / test
@@ -66,7 +66,7 @@ npm run dev | npm run build | npm test | npm run test:engine | node tests/human.
 - Editors save through `store.js` into the save file (`save.js`, slot docs `ww27.save.<slot>`); uploaded images are downscaled data URLs (`fileToDataURL`). Pack files are never modified by the editors — editing a pack item saves a local override with the same id.
 - JSON formats: `{format:'ww27-wrestler', wrestler}`, `{format:'ww27-belt', belt}`, `{format:'ww27-arena', arena}`, `{format:'ww27-pack', promo, wrestlers, titles, arenas}`; share codes are `WW27:` + base64 JSON.
 - Tests: `npm test` = engine sims + `tests/editors.mjs` + `tests/phase3.mjs` (titles, rope physics, models, schemas) + browser smoke + `tests/editors-browser.mjs` (every editor, persistence, entrance skip, title change). Add a case when you add an editor field.
-- Phase 4 real packs: ids `tna, mlw, nwa, roh, czw, aew` (never WWE). Owner-supplied roster links and belt reference photos live in the Hark workspace (`/workspace/work/wrestleworld/sources/`), not in the repo.
+- Phase 4 real packs: ids `tna, mlw, nwa, roh, gcw, aew` (never WWE). Owner-supplied roster links and belt reference photos live in the Hark workspace (`/workspace/work/wrestleworld/sources/`), not in the repo.
 
 ## Do / don't
 - DO keep the fixed-step engine deterministic-ish and allocation-light (60 Hz on iPhone Safari).

@@ -60,6 +60,16 @@
   "Eclipse Total",
   "Aniversario Galáctico"
  ],
+ "trophies": [
+  {
+   "id": "llg-copa",
+   "name": "Copa Galáctica",
+   "style": "open",
+   "metal": "silver",
+   "ribbon": "#20d0f0",
+   "desc": "Copa de la Lucha Libre Galáctica."
+  }
+ ],
  "belts": [
   {
    "id": "llg-galactico",

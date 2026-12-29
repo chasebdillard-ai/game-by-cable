@@ -1,5 +1,5 @@
 // WrestleWorld 2027 — a GAME by Cable original. Entry point: boot, main loop, routing between menus and matches.
-import { loadAll, DB, settings, setTitleState, recordMatch } from './data/store.js';
+import { loadAll, DB, settings, setTitleState, recordMatch, contenderFor, setContender } from './data/store.js';
 import { applyTitleResult, localDate, holderCount, newHolders, titleRules } from './data/titles.js';
 import { RULE_TYPES } from './data/data.js';
 const RULE_NAME = t => (RULE_TYPES.find(x => x[0] === t) || [, 'Match'])[1];
@@ -7,6 +7,8 @@ import { Renderer, fitCanvas } from './render/render.js';
 import { Play } from './modes/play.js';
 import * as ui from './modes/ui.js';
 import * as menus from './modes/menus.js';
+import { bindUniverse } from './modes/universe.js';
+import { bindTournament, recordTournamentMatch, TournamentHub, Bracket } from './modes/tournament.js';
 import * as input from './input/input.js';
 import { mountTouch, showTouch, isTouch } from './input/touch.js';
 import { initAudio, settings as aset, applyVolumes, stopMusic, playTheme, crowd } from './audio/audio.js';
@@ -18,7 +20,7 @@ const game = {
   async boot() {
     input.loadCfg(); await loadAll('./data/packs/');
     const canvas = document.getElementById('game'), hud = document.getElementById('hud');
-    this.r = new Renderer(canvas, hud); this.play = new Play(this.r); menus.bind(this); mountTouch(); this.applySettings(settings());
+    this.r = new Renderer(canvas, hud); this.play = new Play(this.r); menus.bind(this); bindTournament(this); bindUniverse(this); mountTouch(); this.applySettings(settings());
     const view = document.getElementById('view');
     // integer pixel scaling: canvas = device pixels / n (see fitCanvas); HUD canvas covers the same box at full device resolution
     const fit = () => { const r = view.getBoundingClientRect(); const dpr = window.devicePixelRatio || 1; const f = fitCanvas(r.width, r.height, dpr);
@@ -53,12 +55,14 @@ const game = {
     const losers = r.winTeam >= 0 ? m.teams.flatMap((tm, ti) => ti === r.winTeam ? [] : ids(ti)) : m.all.map(w => w.d.id);
     const names = Object.fromEntries(m.all.map(w => [w.d.id, w.name])); const old = (t.holders || []).slice();
     const out = applyTitleResult(t, { winners, losers, method: r.method, names, draw: r.winTeam < 0, date: localDate(), event: (this.play.setup && this.play.setup.event) || RULE_NAME(r.type) });
-    setTitleState(t.id, out.title.holders, out.title.history); this.play.titleOutcome = Object.assign({ belt: DB.titles.find(x => x.id === t.id) || t, rules: titleRules(r.type, { sides: m.teams.length }) }, out);
+    setTitleState(t.id, out.title.holders, out.title.history); const cn = contenderFor(t.id); if (cn && cn.ids.some(id => m.all.some(w => w.d.id === id))) setContender(t.id, null); /* the #1 contender got the title shot */ this.play.titleOutcome = Object.assign({ belt: DB.titles.find(x => x.id === t.id) || t, rules: titleRules(r.type, { sides: m.teams.length }) }, out);
     return out.outcome === 'new' || out.outcome === 'vacant-filled' ? { titleId: t.id, titleName: t.name, newHolders: out.title.holders, oldHolders: old } : null; },
   recordResult(m, titleChange) { const r = m.result; if (!r || this.play.opts.attract) return; recordMatch({ date: localDate(), type: r.type, method: r.method, title: this.play.title ? this.play.title.name : null, teams: m.teams.map(tm => tm.map(w => w.d.id)), names: Object.fromEntries(m.all.map(w => [w.d.id, w.name])), winTeam: r.winTeam, titleChange }); },
   pause() { if (this.mode !== 'match') return; this.mode = 'paused'; showTouch(false); ui.show(menus.Pause(this.play)); },
   resume() { ui.root().innerHTML = ''; this.mode = 'match'; const humans = this.play.humanCount(); const st = this.settings; showTouch(humans && (st.touch === 'on' || (st.touch === 'auto' && isTouch()))); input.clearPressed(); },
-  onMatchEnd(m) { const tc = this.recordTitle(m); this.recordResult(m, tc); this.mode = 'results'; showTouch(false); crowd(false); playTheme('Final Bell'); ui.show(menus.Results(this.play)); },
+  toTournaments() { ui.show(menus.ModeSelect); ui.show(TournamentHub, true); },
+  toBracket(id) { this.quit(); ui.show(menus.ModeSelect); ui.show(TournamentHub, true); ui.show(Bracket(id), true); },
+  onMatchEnd(m) { const tc = this.recordTitle(m); this.recordResult(m, tc); this.play.tourney = this.play.setup && this.play.setup.tournament && !this.play.opts.attract ? recordTournamentMatch(this.play.setup, m) : null; this.mode = 'results'; showTouch(false); crowd(false); playTheme('Final Bell'); ui.show(menus.Results(this.play)); },
   quit() { showTouch(false); crowd(false); this.attract(); ui.show(menus.ModeSelect); playTheme('Arcade Hero'); },
 };
 // Esc / tap on the canvas pauses a CPU-only match

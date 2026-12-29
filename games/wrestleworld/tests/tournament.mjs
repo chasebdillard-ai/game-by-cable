@@ -1,0 +1,43 @@
+// Tournament tests (headless): bracket advancement + byes + seeding, round-robin blocks, vacant title crowning,
+// #1 contender tag, trophy history, save persistence (export → fresh save → import) and the no-draw rule. node tests/tournament.mjs
+import assert from 'assert/strict'; import fs from 'fs';
+import * as TZ from '../src/data/tournament.js';
+import * as SAVE from '../src/data/save.js';
+import * as S from '../src/data/store.js';
+let n = 0; const t = (name, f) => { f(); n++; console.log('  ✓', name); };
+console.log('tournament tests');
+SAVE.initSave(new SAVE.LocalBackend(SAVE.memStore()));
+const packs = JSON.parse(fs.readFileSync('src/data/packs/index.json', 'utf8')).packs.map(id => Object.assign(JSON.parse(fs.readFileSync(`src/data/packs/${id}/pack.json`, 'utf8')), { id }));
+S.DB.packs = packs; S.rebuild();
+const ids = S.DB.wrestlers.map(w => w.id);
+const mkT = (k, o = {}) => TZ.newTournament(Object.assign({ name: 'T' + k, bracketSize: k <= 4 ? 4 : k <= 8 ? 8 : k <= 16 ? 16 : 32, entrants: ids.slice(0, k).map((id, i) => ({ key: 'e' + i, members: [id], name: '' })) }, o));
+const playAll = (T, pickA = () => true) => { let m, g = 0; while ((m = TZ.nextMatch(T)) && g++ < 500) TZ.reportResult(T, m.id, pickA(m) ? 'a' : 'b', { method: 'Pinfall' }); return T; };
+t('seed order puts 1 and 2 on opposite halves (1v8, 4v5, 2v7, 3v6)', () => { assert.deepEqual(TZ.seedOrder(8), [1, 8, 4, 5, 2, 7, 3, 6]); assert.equal(TZ.seedOrder(32).length, 32); assert.equal(TZ.seedOrder(16)[1], 16); });
+t('8-man bracket: winners advance round by round to a champion', () => { const T = TZ.startTournament(mkT(8)); assert.equal(T.matches.length, 7); assert.equal(TZ.roundCount(T), 3); assert.equal(TZ.roundName(T, 3), 'Final'); assert.equal(TZ.roundName(T, 2), 'Semifinals');
+  const first = TZ.nextMatch(T); TZ.reportResult(T, first.id, 'b', { method: 'Submission' }); const sf = T.matches.find(m => m.round === 2 && m.slot === 0); assert.equal(sf.a, first.b, 'r1 winner feeds the semifinal');
+  playAll(T); assert.equal(T.status, 'done'); assert.ok(T.champion !== null); assert.equal(T.matches.find(m => m.stage === 'final').winner, T.champion); });
+t('byes: 5 entrants in an 8 bracket → top 3 seeds advance automatically', () => { const T = TZ.startTournament(mkT(5)); const byes = T.matches.filter(m => m.status === 'bye'); assert.equal(byes.length, 3); assert.deepEqual(byes.map(m => m.winner).sort(), [0, 1, 2]); assert.equal(TZ.playable(T).length, 2, '4v5 and the 2v3 semifinal'); playAll(T); assert.equal(T.status, 'done'); });
+t('bracket sizes 4/16/32 and seeding by record / random', () => { for (const k of [4, 16]) { const T = playAll(TZ.startTournament(mkT(k))); assert.equal(T.status, 'done'); assert.equal(T.matches.length, k - 1); }
+  const big = TZ.startTournament(mkT(14, { bracketSize: 32 })); assert.equal(big.bracketSize, 32); playAll(big); assert.equal(big.status, 'done');
+  const R = TZ.startTournament(mkT(8, { seeding: 'record' }), { rating: e => e.members[0] === ids[5] ? 99 : 1 }); assert.equal(R.entrants[0].members[0], ids[5], 'best record = seed 1');
+  let r = 0.3; const X = TZ.startTournament(mkT(8, { seeding: 'random' }), { rng: () => (r = (r * 7.3) % 1) }); assert.equal(X.entrants.length, 8); assert.deepEqual(X.entrants.map(e => e.seed), [1, 2, 3, 4, 5, 6, 7, 8]); });
+t('tag and trios entrants carry their members', () => { const T = TZ.startTournament(TZ.newTournament({ teamSize: 2, entrants: [0, 1, 2, 3].map(i => ({ key: 'k' + i, members: [ids[2 * i], ids[2 * i + 1]] })) })); assert.equal(TZ.entrantName(T, 0, id => id), ids[0] + ' & ' + ids[1]); playAll(T); assert.equal(T.status, 'done'); });
+t('round-robin blocks: points (2 per win), head-to-head, block winners meet in the final', () => { const T = TZ.startTournament(mkT(8, { format: 'blocks', blocks: 2 })); assert.equal(T.matches.filter(m => m.stage === 'block').length, 12); assert.equal(TZ.nextMatch(T).stage, 'block');
+  playAll(T, m => m.stage !== 'final' ? T.entrants[m.a].seed < T.entrants[m.b].seed : true); const st = TZ.standings(T, 0); assert.equal(st[0].pts, 6); assert.equal(T.status, 'done'); const fin = T.matches.find(m => m.stage === 'final'); assert.equal(T.entrants[fin.a].seed, 1); assert.equal(T.entrants[fin.b].seed, 2);
+  const one = TZ.startTournament(mkT(4, { format: 'blocks', blocks: 1 })); playAll(one); assert.equal(one.status, 'done'); });
+t('no draws: reporting a draw throws; quickSim always returns a winner', () => { const T = TZ.startTournament(mkT(4)); const m = TZ.nextMatch(T); assert.throws(() => TZ.reportResult(T, m.id, null)); for (let i = 0; i < 50; i++) assert.ok(['a', 'b'].includes(TZ.quickSim(T, m, () => 50).side)); });
+t('per-round match types (e.g. ladder final)', () => { const T = mkT(8); TZ.fitRounds(T); T.rounds[2].type = 'ladder'; TZ.startTournament(T); assert.equal(TZ.matchType(T, T.matches.find(m => m.stage === 'final')), 'ladder'); assert.equal(TZ.matchType(T, T.matches[0]), 'normal'); });
+t('VACANT title tournament: title vacated at the start, winner crowned with lineage "Won tournament"', () => { const title = S.DB.titles.find(x => x.id === 'cwf-world'); const before = (title.history || []).length;
+  const T = mkT(4, { purpose: 'vacant', titleId: 'cwf-world', name: 'Crimson Crown' }); TZ.startTournament(T); assert.ok(S.vacateForTournament(T, '2026-12-29')); S.saveTournament(T);
+  let ti = S.DB.titles.find(x => x.id === 'cwf-world'); assert.equal(ti.holders.length, 0); assert.match(ti.history[ti.history.length - 1].method, /Vacated/);
+  playAll(T); const res = S.completeTournament(T); ti = S.DB.titles.find(x => x.id === 'cwf-world'); assert.deepEqual(ti.holders, T.entrants[T.champion].members); const r = ti.history[ti.history.length - 1]; assert.equal(r.method, 'Won tournament'); assert.match(r.event, /Crimson Crown/); assert.ok(ti.history.length >= before + 2); assert.equal(res.kind, 'vacant');
+  assert.equal(S.completeTournament(T), res, 'applying twice does nothing'); assert.equal(S.DB.titles.find(x => x.id === 'cwf-world').history.length, ti.history.length); });
+t('#1 CONTENDER tournament: winner tagged for the title', () => { const T = playAll(TZ.startTournament(mkT(4, { purpose: 'contender', titleId: 'ntpw-heavy', name: 'Number One Cup' }))); S.completeTournament(T); const c = S.contenderFor('ntpw-heavy'); assert.deepEqual(c.ids, T.entrants[T.champion].members); assert.equal(c.tournament, 'Number One Cup'); });
+t('TROPHY tournament: winner engraved in the trophy history with the year; trophiesOf finds it', () => { const T = playAll(TZ.startTournament(mkT(8, { purpose: 'trophy', trophyId: 'cwf-crimson-cup', name: 'Crimson Classic 2027' }), { date: '2027-03-01' }));
+  S.completeTournament(T); const tr = S.trophy('cwf-crimson-cup'); assert.equal(tr.history.length, 1); assert.equal(tr.history[0].year, 2027); assert.deepEqual(tr.history[0].holders, T.entrants[T.champion].members); assert.equal(S.trophiesOf(T.entrants[T.champion].members[0]).length, 1); });
+t('custom trophy: create, save, history kept separately from its look', () => { S.saveTrophy({ id: 'trophy-my-cup', name: 'My Cup', style: 'open', metal: 'gold', history: [{ year: 2026, names: ['X'], holders: ['x'] }] }); assert.equal(S.trophy('trophy-my-cup').history.length, 1); assert.equal(S.trophy('trophy-my-cup').custom, true); });
+t('save persistence: tournaments, trophies, trophy history and contenders survive export → new save → import', () => { const doc = SAVE.exportSave(); assert.equal(doc.version, SAVE.SAVE_VERSION); assert.ok(doc.data.tournaments.length >= 3, 'saved tournaments: ' + doc.data.tournaments.map(x => x.name));
+  SAVE.initSave(new SAVE.LocalBackend(SAVE.memStore())); S.rebuild(); assert.equal(S.tournaments().length, 0); SAVE.importSave(doc, 'replace'); S.rebuild();
+  assert.ok(S.tournaments().some(x => x.name === 'Crimson Classic 2027' && x.status === 'done')); assert.equal(S.trophy('cwf-crimson-cup').history.length, 1); assert.ok(S.contenderFor('ntpw-heavy')); assert.ok(S.trophy('trophy-my-cup'));
+  const old = JSON.parse(JSON.stringify(doc)); old.version = 1; delete old.data.tournaments; old.data.lastSetup = { rules: { type: 'wargames' } }; const mg = SAVE.migrate(old); assert.deepEqual(mg.data.tournaments, []); assert.equal(mg.data.lastSetup.rules.type, 'warcage'); });
+console.log(`tournament tests: ${n} passed`);

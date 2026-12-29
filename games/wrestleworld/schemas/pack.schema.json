@@ -23,7 +23,7 @@
     "mlw",
     "nwa",
     "roh",
-    "czw",
+    "gcw",
     "aew"
    ]
   },
@@ -89,5 +89,5 @@
    "description": "path to SOURCES.md with URLs + access dates (real promotions)"
   }
  },
- "description": "Planned real-promotion packs (Phase 4, owner's call, never WWE): tna, mlw, nwa, roh, czw, aew — each with SOURCES.md, logo.png drop-in, events/<slug>.png, belts/<id>.png."
+ "description": "Planned real-promotion packs (Phase 4, owner's call, never WWE): tna, mlw, nwa, roh, gcw, aew — each with SOURCES.md, logo.png drop-in, events/<slug>.png, belts/<id>.png."
 }

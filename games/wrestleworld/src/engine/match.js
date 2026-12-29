@@ -142,7 +142,7 @@ export class Match {
       case 'reach': w.pose = getPose({ $: 'crouch', fs: 100, fe: 0 }); if (w.t > 0.8) { this.underRing(w); w.setState('stand'); } break;
       case 'lockup': case 'pairA': case 'pairD': case 'pin': case 'pinned': case 'subA': case 'subD': break;
       case 'entering': w.pose = walkPose(w.walkPh += DT * 8); break;
-      case 'celebrate': w.pose = breathe(getPose(w.t % 2 < 1 ? 'celebrate' : 'taunt1'), w.t); break;
+      case 'celebrate': w.pose = breathe(getPose(w.aloft || w.t % 2 < 1 ? 'celebrate' : 'taunt1'), w.t); break;
       case 'sideline': w.pose = getPose('dazed'); break;
     }
     if (!['climbTop', 'top', 'dive', 'climbCage', 'climbLadder', 'onLadder', 'grab', 'ladderBrawl', 'cageTop', 'doorExit', 'waiting', 'trans', 'pairA', 'pairD', 'atk'].includes(w.state)) w.z = lerp(w.z, w.surf, 0.35);
@@ -750,6 +750,8 @@ export class Match {
     }
     // No time limits and no draws (Chase, 2026-12-28): matches escalate instead (see urgency / lateDmg) and CPUs commit to
     // their win condition. SAFETY_CAP is only a bug guard — tests treat reaching it as a failure; it is never shown as a draw.
+    // last escalation (30 game-min): the referee rules that falls now count anywhere, so a brawl on the floor still ends in a pin
+    if (!this.anywhere && this.clock >= 30 * 60 && this.rules.pins && !this.rules.fca && !this.rules.ladder) { this.anywhere = true; this.rules.fca = true; this.rules.countout = false; this.banner('FALLS NOW COUNT ANYWHERE!', '#ffd23c'); this.ref.say = 'ANYWHERE!'; this.ref.sayT = 1.5; }
     if (this.clock >= SAFETY_CAP * 60) { this.capped = true; if (typeof console !== 'undefined') console.warn('WW27 safety cap reached', this.cfg.rules.type); const t = this.leaderTeam(); return this.endMatch(t, 'Referee Stoppage', this.all.filter(w => w.team !== t)); }
     // AI partner saves
     if (this.pins && this.tagMode && this.pins.count >= 1 && !this.saving) { const tm = this.pins.def.team; const mate = this.teams[tm].find(m => !m.legal && m.state === 'apron' && m.ctrl === 'cpu'); if (mate && chance(0.012 * (1 + mate.L.aggression / 50))) { this.saving = true; this.save(mate); } }

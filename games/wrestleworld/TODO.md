@@ -50,12 +50,12 @@ creations (wrestlers, belts, promotions), Build-An-Arena rings, the championship
 - [ ] Ring editor logo picker listing pack logos (`packs/<id>/logo.png`) for skirts, canvas, pads, posts and barricades (Phase 4, needs the logo files).
 
 ## Phase 4 — Promotion packs (real, owner's call; never WWE)
-- [ ] TNA Wrestling, Major League Wrestling, National Wrestling Alliance, Ring of Honor, Combat Zone Wrestling, All Elite Wrestling (AEW — added by Chase 2026-12-28). Pack ids: `tna, mlw, nwa, roh, czw, aew`.
+- [ ] TNA Wrestling, Major League Wrestling, National Wrestling Alliance, Ring of Honor, Game Changer Wrestling (GCW — replaced CZW, Chase 2026-12-29), All Elite Wrestling (AEW — added by Chase 2026-12-28). Pack ids: `tna, mlw, nwa, roh, gcw, aew`.
 - [ ] Use the owner's official roster links + belt reference photos (kept in the Hark workspace `sources/`, not committed) as the starting source list; record every URL + access date in each pack's `SOURCES.md`.
 - [ ] Rosters current as of Dec 2026 (official roster pages, Wikipedia personnel lists, Cagematch), pixel recreations by ring name (gear colours, hair, build), movesets.
 - [ ] All current titles by name with accurate pixel belt designs (+ large renders); current champions as holders.
 - [ ] Arena/ring looks from 2026 events (TNA 6-sided option, rope/apron/set colours). Each pack ships a preset ring matching Chase's photos (`/workspace/work/wrestleworld/sources/rings/`).
-- [ ] Promotion logos from Chase (`/workspace/work/wrestleworld/sources/logos/{tna,mlw,nwa,roh,czw,aew}-logo.png`; the JPEG-sourced ones need the background cut out) → `packs/<id>/logo.png`, usable in the ring editor for skirts, canvas, turnbuckle pads, posts and barricades. Not committed until Phase 4.
+- [ ] Promotion logos from Chase (`/workspace/work/wrestleworld/sources/logos/{tna,mlw,nwa,roh,gcw,aew}-logo.png`; the JPEG-sourced ones need the background cut out) → `packs/<id>/logo.png`, usable in the ring editor for skirts, canvas, turnbuckle pads, posts and barricades. Not committed until Phase 4.
 - [ ] Trios titles in the packs (AEW World Trios, ROH World Six-Man Tag Team) use `teamSize: 3` (tests already cover the fictional examples).
 - [ ] Event/PPV name lists + drop-in image slots (`events/<slug>.png`) usable on aprons, pads, stage, intros.
 - [ ] `SOURCES.md` per pack (URLs + access date) so packs can be refreshed.

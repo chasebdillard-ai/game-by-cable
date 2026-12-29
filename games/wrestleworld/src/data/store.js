@@ -4,10 +4,13 @@
 import { normWrestler, normArena, defaultBelt } from './data.js';
 import * as SAVE from './save.js';
 import { emptyRecord, applyRecords } from './records.js';
+import { applyTitleResult, vacate, localDate } from './titles.js';
+import { outcome as tourneyOutcome } from './tournament.js';
+import { defaultTrophy } from './trophy.js';
 const K = { wrestlers: 'wrestlers', arenas: 'arenas', titles: 'titles', promos: 'promos', titleState: 'titleState', settings: 'settings', last: 'lastSetup', records: 'records' };
 export const STORAGE_KEYS = K; export { SAVE };
 const ls = { get(k, d) { return SAVE.get(k, d); }, set(k, v) { return SAVE.set(k, v); } };
-export const DB = { packs: [], wrestlers: [], arenas: [], titles: [], promos: [] };
+export const DB = { packs: [], wrestlers: [], arenas: [], titles: [], promos: [], trophies: [] };
 export async function loadAll(base = './data/packs/') {
   let ids = [];
   try { ids = (await (await fetch(base + 'index.json')).json()).packs || []; } catch (e) { console.warn('pack index missing', e); }
@@ -26,6 +29,10 @@ export function rebuild() {
   const ct = ls.get(K.titles, []); const ctIds = new Set(ct.map(t => t.id)); const state = ls.get(K.titleState, {});
   DB.titles = [...DB.packs.flatMap(p => (p.belts || []).filter(b => !ctIds.has(b.id)).map(b => Object.assign(defaultBelt(), { promo: p.id }, b))), ...ct.map(t => Object.assign(defaultBelt(), t, { custom: true }))];
   for (const t of DB.titles) if (state[t.id]) { t.holders = state[t.id].holders; t.history = state[t.id].history || []; }
+  // trophies / cups (Phase 3.5): pack trophies + the player's own; winner history lives in trophyState (like titleState)
+  const cr = ls.get('trophies', []); const crIds = new Set(cr.map(t => t.id)); const tst = ls.get('trophyState', {});
+  DB.trophies = [...DB.packs.flatMap(p => (p.trophies || []).filter(t => !crIds.has(t.id)).map(t => Object.assign(defaultTrophy(), { promo: p.id }, t))), ...cr.map(t => Object.assign(defaultTrophy(), t, { custom: true }))];
+  for (const t of DB.trophies) t.history = (tst[t.id] && tst[t.id].history) || t.history || [];
   // promotions: packs first; a local promo with the same id overrides the pack's name/colours/logo (the pack stays untouched)
   const cp = ls.get(K.promos, []); const cpIds = new Map(cp.map(p => [p.id, p]));
   DB.promos = [...DB.packs.map(p => { const base = { id: p.id, name: p.name, short: p.short, colors: p.colors, logoUrl: p.logoUrl, events: p.events || [], pack: true, arenaId: p.arena && p.arena.id }; const o = cpIds.get(p.id); return o ? Object.assign(base, o, { logoUrl: o.logo || p.logoUrl, pack: true, override: true }) : base; }),
@@ -57,3 +64,31 @@ export function recordOf(id) { return Object.assign(emptyRecord(), records()[id]
 export function recordMatch(entry) { SAVE.update(K.records, r => applyRecords(r, entry)); }
 /** after a slot switch / import: reload derived DB lists */
 SAVE.onChange((d, sections) => { if (sections.length > 1) try { rebuild(); } catch (e) { } });
+
+// ---- trophies (creatable items like belts: name, art, winner history) ----
+export function trophy(id) { return DB.trophies.find(t => t.id === id); }
+export function saveTrophy(t) { t = JSON.parse(JSON.stringify(t)); delete t.custom; const hist = t.history; delete t.history; const list = ls.get('trophies', []); const i = list.findIndex(x => x.id === t.id); if (i >= 0) list[i] = t; else list.push(t); ls.set('trophies', list); if (hist) setTrophyHistory(t.id, hist); rebuild(); }
+export function deleteTrophy(id) { ls.set('trophies', ls.get('trophies', []).filter(t => t.id !== id)); rebuild(); }
+export function setTrophyHistory(id, history) { const s = ls.get('trophyState', {}); s[id] = { history: (history || []).slice(-200) }; ls.set('trophyState', s); rebuild(); }
+// ---- #1 contenders: { titleId: { ids, names, tournament, date } } ----
+export function contenders() { return ls.get('contenders', {}); }
+export function contenderFor(titleId) { return contenders()[titleId] || null; }
+export function setContender(titleId, c) { SAVE.update('contenders', o => { if (c) o[titleId] = c; else delete o[titleId]; return o; }); }
+// ---- tournaments ----
+export function tournaments() { return ls.get('tournaments', []); }
+export function tournament(id) { return tournaments().find(t => t.id === id) || null; }
+export function saveTournament(t) { SAVE.update('tournaments', list => { const c = JSON.parse(JSON.stringify(t)); const i = list.findIndex(x => x.id === t.id); if (i >= 0) list[i] = c; else list.push(c); return list; }); }
+export function deleteTournament(id) { SAVE.update('tournaments', list => list.filter(t => t.id !== id)); }
+/** a VACANT-title tournament vacates the title when it starts (lineage gets a "Vacated" entry) */
+export function vacateForTournament(t, date) { const title = DB.titles.find(x => x.id === t.titleId); if (!title || !(title.holders || []).length) return false; const v = vacate(title, date || localDate()); const cur = v.history[v.history.length - 1]; cur.method = 'Vacated for the ' + t.name; setTitleState(title.id, v.holders, v.history); return true; }
+/** apply a finished tournament's purpose once: crown the champion, tag the #1 contender or engrave the trophy. Returns what happened. */
+export function completeTournament(t) { if (t.applied) return t.appliedResult || null; const nameOf = id => (wrestler(id) || {}).name || id; const o = tourneyOutcome(t, nameOf); if (!o) return null; const date = localDate(); const names = Object.fromEntries(o.members.map(id => [id, nameOf(id)])); let res = { kind: o.purpose, name: o.name, members: o.members };
+  if (o.purpose === 'vacant' && o.titleId) { const title = DB.titles.find(x => x.id === o.titleId); if (title) { const r = applyTitleResult(title, { winners: o.members, losers: o.runnerUp, method: 'Won tournament', names, date, event: t.name });
+      const rg = r.title.history[r.title.history.length - 1]; rg.method = 'Won tournament'; rg.event = t.name + (o.method ? ' (final: ' + o.method + ')' : ''); setTitleState(title.id, r.title.holders, r.title.history);
+      recordMatchTitle(o.members, title, date); res = Object.assign(res, { titleId: title.id, titleName: title.name, reign: rg }); } }
+  if (o.purpose === 'contender' && o.titleId) { const title = DB.titles.find(x => x.id === o.titleId); setContender(o.titleId, { ids: o.members, names: o.members.map(nameOf), tournament: t.name, date }); res = Object.assign(res, { titleId: o.titleId, titleName: title ? title.name : o.titleId }); }
+  if (o.purpose === 'trophy' && o.trophyId) { const tr = trophy(o.trophyId); const hist = (tr && tr.history || []).slice(); const entry = { year: t.year || +date.slice(0, 4), date, holders: o.members, names: o.members.map(nameOf), tournament: t.name, tid: t.id, method: o.method || '' }; hist.push(entry); setTrophyHistory(o.trophyId, hist); res = Object.assign(res, { trophyId: o.trophyId, trophyName: tr ? tr.name : o.trophyId, entry }); }
+  t.applied = true; t.appliedResult = res; t.finished = date; saveTournament(t); return res; }
+function recordMatchTitle(ids, title, date) { SAVE.update(K.records, recs => { for (const id of ids) { const r = Object.assign(emptyRecord(), recs[id] || {}); r.titles = [...(r.titles || []), { title: title.id, name: title.name, won: date, lost: null, method: 'Won tournament' }]; recs[id] = r; } return recs; }); }
+/** trophies a wrestler has won (scans every trophy's history) */
+export function trophiesOf(id) { return DB.trophies.flatMap(t => (t.history || []).filter(h => (h.holders || []).includes(id)).map(h => ({ trophy: t, entry: h }))); }

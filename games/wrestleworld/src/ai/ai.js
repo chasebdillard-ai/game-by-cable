@@ -78,6 +78,8 @@ export class Brain {
     const d = dist(w.x, w.y, opp.x, opp.y); const myArea = w.area, oArea = opp.area; const dr = opp.dmgRatio();
     // tacks in me?
     if ((w.tacks.skin > 6 || w.tacks.soles > 4) && d > 3 && chance(0.35)) { o.pressed.taunt = true; return o; }
+    // late / stalled match that needs a pin or submission in the ring: get back inside (roll a downed opponent in first)
+    const UU = m.urgency(); if (UU > 0.5 && m.rules.pins && m.falls && !m.rules.fca && !m.rules.ladder && myArea !== 'ring' && !(opp.state === 'down' && oArea !== 'ring' && d < 4)) return this.goInside(o);
     // ladder match plan
     if (m.rules.ladder) { const r = this.ladderPlan(o, opp, d); if (r) return r; }
     // cage escape: the door (close, slower to get through) or over the top (always possible, can be knocked off)
@@ -89,11 +91,12 @@ export class Brain {
     if (!w.held && opp.state === 'down' && !opp.onTable) { const T = m.objects.find(t => t.type === 'table' && t.state === 'setup' && dist(t.x, t.y, opp.x, opp.y) < 2.4 && Math.abs(t.z - opp.base) < 6); if (T && d < 1.7) { o.pressed.use = true; return o; } }
     if (opp.onTable && opp.state === 'down') { if (d < 1.5) { if (myArea !== 'floor' && opp.area === 'floor' && R.sd(w.x, w.y) < R.apronW + 0.2) { o.pressed.run = true; o.wx = (opp.x - w.x) / d; o.wy = (opp.y - w.y) / d; return o; } o.pressed[chance(0.6) ? 'strong' : 'med'] = true; return o; } this.toward(o, opp.x, opp.y, 1.0); return o; }
     // tag out when tired
-    if (m.tagMode && w.legal && myArea === 'ring') { const ci = w.team === 0 ? R.cornerA : R.cornerB, v = R.verts[ci]; const tired = w.stam < 35 || w.dmgRatio() > 0.55 || chance(this.L('tag') * 0.02);
+    if (m.tagMode && w.legal && myArea === 'ring') { const ci = w.team === 0 ? R.cornerA : R.cornerB, v = R.verts[ci]; const tired = (w.stam < 35 || w.dmgRatio() > 0.55 || chance(this.L('tag') * 0.02)) && chance(1 - m.urgency() * 0.9); // late in a match the legal man stays in and goes for the win
       if (tired && opp.state !== 'pinned' && (opp.isDown() || d > 3)) { const mates = m.teams[w.team].filter(x => !x.legal && x.state === 'apron'); if (mates.length) { const dd = dist(w.x, w.y, v.x, v.y); if (dd < 1.8) { o.pressed.use = true; return o; } const ip = R.cornerInside(ci, 1.0); this.goal = { x: ip.x, y: ip.y, until: m.time + 2 }; this.toward(o, ip.x, ip.y, 0.2); return o; } } }
     // held weapon
     if (w.held) { const U = m.urgency(); const okPin = m.rules.pins && m.falls && (oArea === 'ring' || m.rules.fca) && (!m.tagMode || (w.legal && opp.legal));
       if (U > 0.4 && okPin && opp.state === 'down') { if (d < 1.6) { m.dropHeld(w); o.pressed.pin = true; return o; } this.toward(o, opp.x, opp.y, 1.0); return o; }
+      if (U > 0.4 && m.rules.pins && m.falls && !m.rules.fca && oArea === 'floor' && opp.state === 'down') { if (d < 1.4) { m.dropHeld(w); m.rollIn(w, opp); return o; } this.toward(o, opp.x, opp.y, 1.0); return o; }
       return this.weaponPlan(o, opp, d); }
     // countout awareness
     if (m.rules.countout && myArea !== 'ring' && m.countout > 11 - this.L('outside') * 4) return this.goInside(o);
@@ -140,7 +143,7 @@ export class Brain {
     return !!(opp && opp.area === 'floor' && (!m.rules.countout || m.countout < 9)); }
   followTo(o, opp) { const w = this.w, m = this.m, R = m.ring; const myArea = w.area;
     if (myArea === 'ring') { const e = R.nearestEdge(opp.x, opp.y); const tx = opp.x - e.n.x * (R.sd(opp.x, opp.y) + 0.6), ty = opp.y - e.n.y * (R.sd(opp.x, opp.y) + 0.6); const d = this.toward(o, tx, ty, 0.15); if (d < 0.6) { o.wx = e.n.x; o.wy = e.n.y; } return o; }
-    if (myArea === 'floor') { if (opp.area === 'floor') { this.toward(o, opp.x, opp.y, 0.2); return o; } return this.goInside(o); }
+    if (myArea === 'floor') { if (opp.area === 'floor') { this.toward(o, opp.x, opp.y, 0.2); return o; } if (opp.area === 'apron') { this.toward(o, opp.x, opp.y, 1.7); return o; } return this.goInside(o); } // wait below an opponent on the apron (no endless swapping of places)
     const e = R.nearestEdge(w.x, w.y); o.wx = opp.area === 'floor' ? e.n.x : -e.n.x; o.wy = opp.area === 'floor' ? e.n.y : -e.n.y; return o; }
   goInside(o) { const w = this.w, R = this.m.ring; if (w.area === 'apron') { const e = R.nearestEdge(w.x, w.y); o.wx = -e.n.x; o.wy = -e.n.y; return o; } const e = R.nearestEdge(w.x, w.y); o.wx = -e.n.x; o.wy = -e.n.y; return o; }
   goUnderRing(o) { const w = this.w, R = this.m.ring; if (this.m.rules.cage) return null;

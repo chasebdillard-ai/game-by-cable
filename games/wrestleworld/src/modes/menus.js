@@ -5,6 +5,7 @@ import { DB, wrestler, promo, settings, saveSettings, lastSetup, saveLastSetup }
 import { defaultRules, RULE_TYPES, CAGE_ESCAPES, LADDER_ITEMS, cageEscapeMode } from '../data/data.js';
 import { holderCount, titleRules, eligibleTitles } from '../data/titles.js';
 import { Champions, Roster } from './universe.js';
+import { TournamentHub } from './tournament.js';
 import { drawBelt } from '../render/belt.js';
 import { EditMenu } from './edit/edit-menu.js';
 import { drawWrestler, getPose } from '../render/sprite.js';
@@ -12,7 +13,7 @@ import { crispPortrait } from '../render/crisp.js';
 import * as input from '../input/input.js';
 import { sfx, playTheme, stopMusic, settings as aset, applyVolumes, initAudio, THEMES } from '../audio/audio.js';
 import { showTouch, isTouch } from '../input/touch.js';
-export const VERSION = 'v0.3 · Phase 3';
+export const VERSION = 'v0.3.5 · Phase 3.5';
 let G = null; export function bind(game) { G = game; }
 
 export function portrait(w, cw = 36, ch = 44, pose = 'stance') { const c = el('canvas', { width: cw, height: ch }); if (w) crispPortrait(c, w.look, getPose(pose), 1, 0.92); return c; }
@@ -23,11 +24,11 @@ export const Title = { render() { return el('div', { class: 'screen title', oncl
   el('div', { class: 'press' }, isTouch() ? 'TAP TO START' : 'PRESS START'), el('div', { class: 'ver' }, VERSION + ' · © 2026 Game by Cable · all wrestlers, promotions and art in this build are fictional')); },
   onStart() { initAudio(); sfx('select'); playTheme('Arcade Hero'); show(ModeSelect); }, onBack() {} };
 // ---------------- Mode select ----------------
-const MODE_INFO = { champs: ['CHAMPIONS', 'Every championship by promotion: current holders, belt, reign length, defenses and the full lineage. Title changes from any match type land here and stay in your save.'], roster: ['ROSTER & RECORDS', 'Every wrestler with win/loss/draw record, recent matches and title history in this save.'], exh: ['EXHIBITION', 'Singles, tag and multi-man matches. Pick wrestlers, rules and the ring, then fight — or set every slot to CPU and watch.'], watch: ['CPU vs CPU', 'Quick watch mode with a random match. Speed 1x/2x/4x, pause and skip to the finish from the pause menu.'], edit: ['EDIT', 'Create and edit wrestlers, championships, rings and promotions. Export and import everything as JSON.'], opt: ['OPTIONS', 'Controls, gamepads, HUD and sound.'] };
+const MODE_INFO = { champs: ['CHAMPIONS', 'Every championship by promotion: current holders, belt, reign length, defenses and the full lineage. Title changes from any match type land here and stay in your save.'], tourney: ['TOURNAMENTS', 'Single-elimination brackets (4–32) or round-robin blocks for singles, tag teams or trios. Crown a #1 contender, fill a vacant title (the belt waits on a podium at ringside) or award a cup. Play, watch or sim every match.'], roster: ['ROSTER & RECORDS', 'Every wrestler with win/loss/draw record, recent matches and title history in this save.'], exh: ['EXHIBITION', 'Singles, tag and multi-man matches. Pick wrestlers, rules and the ring, then fight — or set every slot to CPU and watch.'], watch: ['CPU vs CPU', 'Quick watch mode with a random match. Speed 1x/2x/4x, pause and skip to the finish from the pause menu.'], edit: ['EDIT', 'Create and edit wrestlers, championships, rings and promotions. Export and import everything as JSON.'], opt: ['OPTIONS', 'Controls, gamepads, HUD and sound.'] };
 export const ModeSelect = { render() { const info = el('div', { class: 'modeinfo' }, el('div', { class: 'big' }, 'MODE SELECT'), el('div', { id: 'minfo' }, MODE_INFO.exh[1]));
   const mk = (k, f, dis) => { const b = btn(MODE_INFO[k][0], f, { 'data-key': k, disabled: dis || null }); b.addEventListener('focus', () => { const i = document.getElementById('minfo'); if (i) i.textContent = MODE_INFO[k][1]; }); return b; };
   return el('div', { class: 'screen' }, el('div', { class: 'hdr' }, 'WRESTLEWORLD 2027', el('small', {}, 'MODE SELECT')),
-    el('div', { class: 'modes' }, el('div', { class: 'panel' }, el('h3', {}, 'MAIN MENU'), mk('exh', () => show(Exhibition, true)), mk('watch', () => quickWatch()), mk('champs', () => show(Champions, true)), mk('roster', () => show(Roster, true)), mk('edit', () => show(EditMenu, true)), mk('opt', () => show(Options, true))), info),
+    el('div', { class: 'modes' }, el('div', { class: 'panel' }, el('h3', {}, 'MAIN MENU'), mk('exh', () => show(Exhibition, true)), mk('watch', () => quickWatch()), mk('tourney', () => show(TournamentHub, true)), mk('champs', () => show(Champions, true)), mk('roster', () => show(Roster, true)), mk('edit', () => show(EditMenu, true)), mk('opt', () => show(Options, true))), info),
     foot(['↑↓', 'Select'], ['A/✕/Enter', 'Confirm'], ['B/○/Esc', 'Back'])); }, onBack() { show(Title); } };
 function quickWatch() { const ws = DB.wrestlers; const a = pick(ws), b = pick(ws.filter(x => x !== a)); const r = defaultRules(); r.type = pick(['normal', 'normal', 'nodq', 'fca', 'cage', 'ladder', 'warcage']); G.startMatch({ size: 1, teams: [[a.id], [b.id]], ctrl: [['cpu'], ['cpu']], rules: r, arenaId: (DB.arenas.find(x => x.promo === a.promo) || DB.arenas[0]).id, watch: true }); }
 // ---------------- Exhibition ----------------
@@ -106,6 +107,12 @@ export function Pause(play) { return { render() { const m = play.m; const allCpu
     el('div', { class: 'keys', style: { marginTop: '8px' } }, CONTROL_HELP))); }, onBack() { G.resume(); } }; }
 export const CONTROL_HELP = 'Move: WASD / stick · Weak J/□/X · Medium K/✕/A · Strong L/○/B · Run I/△/Y · Pin U/R1 · Use (climb, tag, weapon) O/L1 · Taunt P/R2 · Walk into the opponent to lock up, then press a button with good timing.';
 // ---------------- Results ----------------
+function tourneyBlock(play) { const { T, done } = play.tourney; if (!T) return null; const tz = play.setup.tournament;
+  if (!done) return el('div', { class: 'titleres' }, el('div', { class: 'tr-h' }, (T.name || 'TOURNAMENT').toUpperCase() + ' · ' + (tz.label || '').toUpperCase()), el('div', { class: 'tr-s' }, T.status === 'done' ? 'Tournament complete' : 'Advances in the bracket'));
+  const c = el('canvas', { width: 420, height: 160, class: 'beltc' }); const g = c.getContext('2d');
+  if (done.trophyId) { import('../render/trophy.js').then(M => { const tr = DB.trophies.find(x => x.id === done.trophyId); if (tr) M.drawTrophy(g, tr, 210, 158, 150); }); } else if (done.titleId) { const b = DB.titles.find(x => x.id === done.titleId); if (b) drawBelt(g, b, 210, 80, 400); }
+  const head = done.kind === 'vacant' ? 'AND NEW ' + (done.titleName || '').toUpperCase() : done.kind === 'contender' ? 'NEW #1 CONTENDER — ' + (done.titleName || '').toUpperCase() : done.kind === 'trophy' ? (done.trophyName || 'CUP').toUpperCase() + ' WINNER' : (T.name || '').toUpperCase() + ' WINNER';
+  return el('div', { class: 'titleres' }, c, el('div', { class: 'tr-h' }, head), el('div', { class: 'tr-s' }, done.name + ' wins the ' + T.name + (done.entry ? ' · ' + done.entry.year : '') + (done.reign ? ' · reign #' + done.reign.reign : ''))); }
 function titleBlock(o) { const c = el('canvas', { width: 520, height: 170, class: 'beltc' }); drawBelt(c.getContext('2d'), o.belt, 260, 85, 500);
   const head = o.outcome === 'new' ? 'AND NEW ' + (o.belt.name || 'CHAMPION').toUpperCase() : o.outcome === 'vacant-filled' ? 'NEW ' + (o.belt.name || 'CHAMPION').toUpperCase() : 'AND STILL ' + (o.belt.name || 'CHAMPION').toUpperCase();
   const sub = o.outcome === 'retain' ? (o.note || `Successful defense #${o.reign ? o.reign.defenses : 1}`) : `Reign #${o.reign.reign} · ${o.reign.names.join(' & ')}${o.reign.from && o.reign.from.length ? ' · defeated ' + o.reign.from.join(' & ') : ''}`;
@@ -120,7 +127,7 @@ export function Results(play) { return { render() {
   return el('div', { class: 'screen res' }, el('div', { class: 'hdr', style: { alignSelf: 'stretch' } }, 'MATCH RESULT'),
     el('div', { style: { flex: 1, overflow: 'auto', width: '100%', padding: '10px 20px 70px', textAlign: 'center' } },
       el('div', { class: 'win' }, r.winTeam < 0 ? 'DRAW' : 'WINNER: ' + winTxt),
-      play.titleOutcome ? titleBlock(play.titleOutcome) : null, el('div', { class: 'how' }, `${r.method.toUpperCase()} · ${tStr}`), el('div', { class: 'how', style: { color: '#cdd' } }, 'MATCH RATING'), starEl,
+      play.titleOutcome ? titleBlock(play.titleOutcome) : null, play.tourney ? tourneyBlock(play) : null, el('div', { class: 'how' }, `${r.method.toUpperCase()} · ${tStr}`), el('div', { class: 'how', style: { color: '#cdd' } }, 'MATCH RATING'), starEl,
       el('table', { class: 'st' }, el('tr', {}, el('th', {}, ''), ...ws.map(w => el('th', {}, w.name))), ...rows.map(([n, f]) => el('tr', {}, el('td', {}, n), ...ws.map(w => el('td', {}, String(f(w))))))),
-      el('div', { class: 'row' }, btn('REMATCH', () => G.startMatch(play.setup), { 'data-key': 're' }), btn('MATCH SETUP', () => { G.quit(); show(ModeSelect); show(Exhibition, true); }), btn('CHAMPIONS', () => { G.quit(); show(ModeSelect); show(Champions, true); }), btn('MAIN MENU', () => G.quit()))),
+      play.tourney && play.tourney.T ? el('div', { class: 'row' }, btn('▶ BRACKET', () => G.toBracket(play.tourney.T.id), { 'data-key': 'bracket' }), btn('MAIN MENU', () => G.quit())) : el('div', { class: 'row' }, btn('REMATCH', () => G.startMatch(play.setup), { 'data-key': 're' }), btn('MATCH SETUP', () => { G.quit(); show(ModeSelect); show(Exhibition, true); }), btn('CHAMPIONS', () => { G.quit(); show(ModeSelect); show(Champions, true); }), btn('MAIN MENU', () => G.quit()))),
     foot(['A', 'Select'])); }, onBack() { G.quit(); } }; }

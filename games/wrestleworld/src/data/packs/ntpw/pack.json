@@ -60,6 +60,16 @@
   "Budokan Blaze",
   "Neo Year Dome"
  ],
+ "trophies": [
+  {
+   "id": "ntpw-summer-cup",
+   "name": "Summer Sword Cup",
+   "style": "loving",
+   "metal": "gold",
+   "ribbon": "#d01c28",
+   "desc": "Awarded to the winner of the Summer Sword Series."
+  }
+ ],
  "belts": [
   {
    "id": "ntpw-heavy",

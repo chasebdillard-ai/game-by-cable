@@ -169,3 +169,35 @@ table.lineage{font-size:12px;width:100%}
 .rs-r{color:var(--hi);font-size:18px;min-width:80px;text-align:right}.rs-t{display:flex;flex-direction:column;gap:2px;font-family:system-ui;font-weight:800;font-size:11px}.gold{color:var(--hi)}
 .rs-h{color:var(--hi);font-style:italic;margin:8px 0 2px}.res-W{color:#6be08a!important}.res-L{color:#ff6b6b!important}.res-D{color:#ccc!important}
 .slots.multi{flex-wrap:wrap}.titlerule{margin:4px 2px;color:#ffd23c;font-weight:800}
+/* ---- tournaments (Phase 3.5) ---- */
+.tz-hub .tz-row{display:flex;align-items:center;gap:12px;padding:10px 14px;background:#0b1222;border:2px solid #1d2a48;margin:6px 0;cursor:pointer;font-style:italic}
+.tz-row:focus,.tz-row:hover{outline:none;border-color:var(--hi);background:#1a2238}
+.tz-n{flex:1;font-size:17px}.tz-n small{display:block;color:var(--dim);font:700 11px system-ui;font-style:normal}
+.tz-s{font-size:13px;padding:4px 8px;border:1px solid #445;border-radius:3px}.tz-s.done{color:#ffd23c;border-color:#7a6418}.tz-s.running{color:#7cf}
+.tz-ents{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px;margin-top:8px;max-height:52vh;overflow:auto}
+.tz-ent{display:flex;align-items:center;gap:5px;background:#0b1222;border:1px solid #24365e;padding:4px 6px;font-style:italic;font-size:13px}
+.tz-ent b{color:var(--dim);font-size:11px;width:24px}.tz-ent canvas{width:30px;height:36px;image-rendering:pixelated}.tz-ent .nm{flex:1;line-height:1.1}
+.btn.mini.p1{background:#7a1a1a;border-color:#ff4b4b}
+.tz-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 22px;background:#0a0f1c;border-bottom:1px solid #1d2a48}
+.tz-next{flex:1 1 260px;font-style:italic;font-size:14px}.tz-next small{color:var(--dim);font:700 11px system-ui}
+.tz-body{overflow:auto;padding-bottom:70px}
+.tz-bracket{display:flex;gap:14px;align-items:stretch;overflow-x:auto;padding:6px 2px 10px;-webkit-overflow-scrolling:touch}
+.tz-round{flex:0 0 220px;display:flex;flex-direction:column}.tz-round h4{margin:0 0 6px;font-size:11px;color:var(--dim);letter-spacing:.06em}
+.tz-col{display:flex;flex-direction:column;justify-content:space-around;flex:1;gap:8px}
+.tz-m{background:linear-gradient(180deg,#14203a,#0b1222);border:2px solid #24365e;padding:3px;cursor:pointer;min-height:56px}
+.tz-m:focus,.tz-m:hover,.tz-m.sel{outline:none;border-color:var(--hi)}.tz-m.fin{border-color:#7a6418}
+.tz-e{display:flex;align-items:center;gap:5px;font-style:italic;font-size:13px;padding:2px 3px;min-height:26px}
+.tz-e small{color:var(--dim);font:800 10px system-ui;width:16px;text-align:right}.tz-e canvas{width:20px;height:24px;image-rendering:pixelated}.tz-e span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tz-e em{font:800 9px system-ui;color:#ff8080;font-style:normal}
+.tz-e.won{background:rgba(255,210,60,.16);color:#ffd23c}.tz-e.lost{opacity:.45;text-decoration:line-through}.tz-e.tbd,.tz-e.bye{color:var(--dim);font-size:11px}
+.tz-meth{font:700 10px system-ui;color:var(--dim);padding:1px 4px}
+.tz-blocks{display:flex;gap:10px;flex-wrap:wrap}.tz-block{flex:1 1 280px}
+.tz-prize{display:flex;align-items:center;gap:10px;color:var(--dim);font:700 12px system-ui}.tz-prize canvas{width:160px;height:70px;image-rendering:pixelated}
+.tz-champ{display:flex;align-items:center;gap:16px;padding:8px 22px;background:linear-gradient(90deg,#2a1e06,#0a0f1c)}.tz-champ canvas{width:220px;height:120px;image-rendering:pixelated}
+.ch-s.contender{color:#fff}.ch-s.contender small{color:var(--dim)}.ch-s.contender .btn{margin-left:8px}
+canvas.trc{width:90px;height:100px;image-rendering:pixelated;flex:none}
+@media (max-width:700px){.tz-round{flex-basis:170px}.tz-e{font-size:11px}.tz-ents{grid-template-columns:1fr}.tz-champ canvas{width:150px;height:82px}}
+.tz-bar .btn{width:auto;display:inline-block;margin:2px;padding:8px 14px;font-size:14px}.tz-bar .btn:focus,.tz-bar .btn:hover{transform:none}
+.tz-ent .btn.mini{padding:3px 6px;font-size:11px;min-width:0;width:auto;margin:0}
+.tz-hub .row .btn,.tz-champ .btn{width:auto;display:inline-block}
+.ch-s.contender .btn{width:auto;display:inline-block;padding:4px 10px;font-size:12px}.ch-s.contender .btn:focus,.ch-s.contender .btn:hover{transform:none}

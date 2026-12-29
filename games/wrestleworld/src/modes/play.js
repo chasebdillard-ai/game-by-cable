@@ -12,11 +12,15 @@ export class Play {
   start(setup, opts = {}) {
     const teams = setup.teams.map(t => t.map(id => wrestler(id)).filter(Boolean));
     const arena = normArena(DB.arenas.find(a => a.id === setup.arenaId) || DB.arenas[0]);
-    this.setup = setup; this.opts = opts; this.speed = 1; this.paused = false; this.acc = 0; this.endT = 0; this.skipping = false;
+    this.setup = setup; this.opts = opts; this.presented = false; this.speed = 1; this.paused = false; this.acc = 0; this.endT = 0; this.skipping = false;
     this.m = new Match({ teams, ctrl: setup.ctrl, rules: setup.rules, arena, followLegal: true });
     this.r.belt = setup.rules && setup.rules.title ? DB.titles.find(t => t.id === setup.rules.title) || null : null;
     this.r.setMatch(this.m); input.setKb2(setup.ctrl.flat().includes(1)); input.clearPressed();
     this.titleOutcome = null; this.entr = null;
+    // tournament prize on the podium by the commentary desk (vacant-title tournaments: the belt; cup tournaments: the trophy)
+    const tz = setup.tournament; this.r.present = null; this.r.podium = null;
+    if (tz && tz.prize) { if (tz.prize.kind === 'belt') { const b = DB.titles.find(t => t.id === tz.prize.id); if (b) this.r.podium = { kind: 'belt', belt: b }; } else if (tz.prize.kind === 'trophy') { const tr = (DB.trophies || []).find(t => t.id === tz.prize.id); if (tr) this.r.podium = { kind: 'trophy', trophy: tr }; } }
+    if (tz && this.m.item && this.m.item.kind === 'trophy' && this.r.podium && this.r.podium.kind === 'trophy') this.m.item.trophy = this.r.podium.trophy;
     // champions wear their belt; a title match names the title and who is defending it
     const title = setup.rules && setup.rules.title ? DB.titles.find(t => t.id === setup.rules.title) : null; this.title = title || null; let champTeam = -1;
     for (const w of this.m.all) { const held = titlesOf(DB.titles, w.d.id)[0]; if (held) w.beltShow = { strap: held.strap, plate: (held.plate && held.plate.color) || '#e7c14a' }; if (title && (title.holders || []).includes(w.d.id)) champTeam = w.team; }
@@ -37,13 +41,19 @@ export class Play {
       while (this.acc >= DT) { this.acc -= DT; const ins = [first ? p0 : { dx: p0.dx, dy: p0.dy, held: p0.held, pressed: {} }, first ? p1 : { dx: p1.dx, dy: p1.dy, held: p1.held, pressed: {} }]; first = false; m.step(ins); this.events(); }
     }
     this.r.draw(dt);
-    if (m.phase === 'end') { this.endT += dt; if (this.endT > (this.opts.attract ? 2.5 : 3.2) && !this.ended) { this.ended = true; this.onEnd && this.onEnd(m); } } else this.ended = false;
+    if (m.phase === 'end' && !this.presented) this.presentPrize();
+    if (m.phase === 'end') { this.endT += dt; if (this.endT > (this.opts.attract ? 2.5 : this.r.present ? 6.5 : 3.2) && !this.ended) { this.ended = true; this.onEnd && this.onEnd(m); } } else this.ended = false;
   }
   events() { const m = this.m; const quiet = this.opts.attract;
     for (const e of m.events) { if (quiet) continue; if (e.type === 'sfx') sfx(e.name, e.v ?? 1); else if (e.type === 'crowd') sfx(e.kind); }
     if (!quiet) crowd(true, m.heat);
     // renderer consumes events too; keep them for this frame then clear in renderer.draw
     this.r.handleEvents(0); m.events.length = 0; }
+  /** tournament final: the winner is presented the belt / trophy from the podium and holds it aloft */
+  presentPrize() { this.presented = true; const tz = this.setup && this.setup.tournament, m = this.m; if (!tz || !tz.final || !m.result || m.result.winTeam < 0) return;
+    const ids = m.teams[m.result.winTeam].map(w => w.d.id); const pd = this.r.podium; const label = tz.name ? tz.name.toUpperCase() : 'TOURNAMENT';
+    if (pd) { this.r.present = Object.assign({ ids }, pd); for (const w of m.teams[m.result.winTeam]) { w.aloft = true; if (!['down', 'pinned', 'subD'].includes(w.state)) w.setState('celebrate'); } }
+    m.events.push({ type: 'banner', text: tz.purpose === 'contender' ? 'NEW #1 CONTENDER!' : pd && pd.kind === 'belt' ? 'AND NEW ' + (pd.belt.name || 'CHAMPION').toUpperCase() + '!' : 'WINNER OF THE ' + label + '!', color: '#ffd23c', low: true, hold: 3 }); }
   skip() { if (this.entr && !this.entr.done) this.entr.skip(); this.skipping = true; this.paused = false; }
   inEntrance() { return !!(this.entr && !this.entr.done); }
   stop() { this.m = null; crowd(false); }

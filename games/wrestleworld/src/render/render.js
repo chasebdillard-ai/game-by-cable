@@ -12,7 +12,12 @@ import { drawCrisp } from './crisp.js';
 import { shade, cachedImg, seeded, clamp, lerp } from '../engine/util.js';
 import { ropeStyle, normArena } from '../data/data.js';
 import * as T from './arena-tex.js';
-import { beltThumb } from './belt.js';
+import { beltThumb, plateThumb } from './belt.js';
+import { drawTrophy, trophyCanvas } from './trophy.js';
+// real-world scale (Chase, 2026-12-28): a 185 cm wrestler is ~64 design units tall, so 1 m ≈ 34.6 du.
+// A belt's centre plate is ~30 cm (≈10 du), the whole strap ~1.2 m; a cup trophy ~60–70 cm (≈23 du).
+export const DU_PER_M = 34.6;
+const ANN_LOOKS = [normLook({ build: 'heavy', skin: '#e0b090', hair: { style: 'short', c1: '#5a4a3a' }, top: { style: 'jacket', c1: '#1c2230', c2: '#e8e8e8' }, bottom: { style: 'pants', c1: '#1c2230' }, boots: { style: 'shoes', c1: '#111' }, arms: { style: 'longsleeve' } }), normLook({ build: 'normal', skin: '#b07a52', hair: { style: 'bald', c1: '#222' }, facial: { style: 'goatee', c1: '#222' }, top: { style: 'jacket', c1: '#3a1418', c2: '#f0f0f0' }, bottom: { style: 'pants', c1: '#151515' }, boots: { style: 'shoes', c1: '#111' }, arms: { style: 'longsleeve' } })];
 export const DW = 416, DH = 234; // design viewport (world drawing is authored at this size)
 export const W = DW, H = DH;     // kept for older imports
 const LW = 960, LH = 620, OX = 480, OY = 300; // static layer size / origin of iso(0,0), design units
@@ -38,7 +43,7 @@ export class Renderer {
     this.c.width = pw; this.c.height = ph; this.ZM = pw / DW; this.DHv = ph / this.ZM; this.g = this.c.getContext('2d'); this.g.imageSmoothingEnabled = false;
     if (this.m) this.buildLayers();
   }
-  setMatch(m) { this.m = m; this.arena = normArena(m.arena); this.buildLayers(); this.decalCount = 0; this.cam.x = 0; this.cam.y = -10; this.sparks = []; this.banners = []; this.ropeFx = {}; this.tint = null; this.spot = null; }
+  setMatch(m) { this.m = m; this.arena = normArena(m.arena); this.props = this.placeProps(); this.buildLayers(); this.decalCount = 0; this.cam.x = 0; this.cam.y = -10; this.sparks = []; this.banners = []; this.ropeFx = {}; this.tint = null; this.spot = null; }
   P(x, y, z = 0) { return { x: (x - y) * KX + OX, y: (x + y) * KY + OY - z }; }
   /** canvas-pixel position of a world point for the current frame */
   PX(x, y, z = 0) { const p = this.P(x, y, z); return { x: p.x * this.ZM + this.ox, y: p.y * this.ZM + this.oy }; }
@@ -78,6 +83,14 @@ export class Renderer {
     const cp = P(0, 0, RING_Z); const grd = this.g.createRadialGradient(cp.x, cp.y, 40, cp.x, cp.y, 330);
     grd.addColorStop(0, 'rgba(0,0,0,0)'); grd.addColorStop(0.55, 'rgba(0,0,0,0.06)'); grd.addColorStop(1, `rgba(0,0,0,${0.55 * (A.light ?? 0.85)})`); this.vignette = grd;
   }
+  /** commentary desk (always, unless the arena turns it off) + a podium beside it for tournament prizes.
+   *  Placed on the floor along the back-right side of the ring, between the apron and the barricade. */
+  placeProps() { const m = this.m, R = m.ring, A = this.arena; if (A.announce === false) return []; const G = R.multi ? R.outline : R; const d = { x: 0.28, y: -0.96 };
+    let e = G.edges[0]; for (const q of G.edges) if (q.n.x * d.x + q.n.y * d.y > e.n.x * d.x + e.n.y * d.y) e = q;
+    const mx = (e.a.x + e.b.x) / 2, my = (e.a.y + e.b.y) / 2; const off = R.apronW + 2.5; const t = { x: e.tx, y: e.ty }; const side = (t.x - t.y) > 0 ? 1 : -1; // +1 = towards screen right
+    const desk = { k: 'desk', x: mx + e.n.x * off + t.x * side * 1.0, y: my + e.n.y * off + t.y * side * 1.0, n: e.n, t: { x: t.x * side, y: t.y * side }, len: 3.6 };
+    const pod = { k: 'podium', x: desk.x - desk.t.x * 3.3 - e.n.x * 0.6, y: desk.y - desk.t.y * 3.3 - e.n.y * 0.6, n: e.n };
+    return [desk, pod]; }
   nearStage(x, y) { const s = this.stageGeo; if (this.arena.ramp === false) return false; if (Math.abs(x - s.x) < 4 && Math.abs(y - s.y) < 4) return true; const v = this.m.ring.verts[0]; const t = ((x - s.x) * (v.x - s.x) + (y - s.y) * (v.y - s.y)) / ((v.x - s.x) ** 2 + (v.y - s.y) ** 2); if (t > 0 && t < 1) { const px = s.x + (v.x - s.x) * t, py = s.y + (v.y - s.y) * t; if (Math.hypot(x - px, y - py) < 1.4) return true; } return false; }
   // persistent decals painted straight into the floor / ring layers
   paintDecals() { const m = this.m; const total = m.decalN || m.decals.length; if (this.decalCount < total - m.decals.length) this.decalCount = total - m.decals.length; while (this.decalCount < total) { const d = m.decals[m.decals.length - (total - this.decalCount++)]; if (!d) continue; const onMat = d.z > 0; const g = onMat ? this.ringG : this.bgG; const p = this.P(d.x, d.y, d.z);
@@ -107,6 +120,7 @@ export class Renderer {
     for (const w of m.all) if (!w.hidden) ents.push({ k: 'w', w, x: w.x, y: w.y });
     for (const rf of (m.refs || [m.ref])) if (!rf.hidden) ents.push({ k: 'ref', r: rf, x: rf.x, y: rf.y });
     for (const o of m.objects) if (o.state !== 'held') ents.push({ k: 'o', o, x: o.x, y: o.y });
+    for (const pr of this.props || []) if (pr.k === 'desk' || (pr.k === 'podium' && this.podium)) ents.push(pr);
     const reg = e => { const sd = R.sd(e.x, e.y); if (sd <= 0.05) return 2; const ed = R.nearestEdge(e.x, e.y); const ap = sd <= R.apronW + 0.05; return ed.front ? (ap ? 3 : 4) : (ap ? 1 : 0); };
     const buckets = [[], [], [], [], []]; for (const e of ents) buckets[reg(e)].push(e); for (const bk of buckets) bk.sort((a, b) => (a.x + a.y) - (b.x + b.y) || a.y - b.y);
     this.world(); for (const e of buckets[0]) this.drawEnt(e);
@@ -121,6 +135,7 @@ export class Renderer {
     if (m.cage || m.rules.warcage) this.drawCage(true);
     if (m.item) this.drawItem();
     for (const e of buckets[4]) this.drawEnt(e);
+    if (this.present) this.drawPresent();
     g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(this.fg[0], ox, oy);
     this.world(); g.fillStyle = this.vignette; g.fillRect(-ox / Z, -oy / Z, this.c.width / Z, this.c.height / Z);
     if (A0.venue && A0.venue !== 'arena' || A0.wash || A0.haze || A0.strobe || (A0.houseLights ?? 0.15) !== 0.15) T.venueLight(this, g, A0, m, cheer, this.c.width, this.c.height);
@@ -128,7 +143,7 @@ export class Renderer {
     this.drawSparks(dt);
     if (this.h) { if (this.hideHud) this.h.clearRect(0, 0, this.hud.width, this.hud.height); else this.drawHud(dt); }
   }
-  handleEvents(dt) { const m = this.m; for (const e of m.events) { if (e.type === 'shake') this.cam.shake = Math.max(this.cam.shake, e.amt); else if (e.type === 'banner') { for (const b0 of this.banners) b0.t = Math.max(b0.t, 1.6); this.banners.push({ text: e.text, c: e.color || '#fff', t: 0 }); } else if (e.type === 'spark') this.sparks.push({ x: e.x, y: e.y, z: e.z, t: 0, kind: 'spark' }); else if (e.type === 'dust') for (let i = 0; i < 8; i++) this.sparks.push({ x: e.x + (Math.random() - 0.5), y: e.y + (Math.random() - 0.5), z: e.z + 2, t: 0, kind: 'dust', vz: 10 + Math.random() * 14 }); else if (e.type === 'glass') for (let i = 0; i < 18; i++) this.sparks.push({ x: e.x, y: e.y, z: e.z, t: 0, kind: 'glass', vx: (Math.random() - 0.5) * 3, vy: (Math.random() - 0.5) * 3, vz: 20 + Math.random() * 30 }); else if (e.type === 'debris') for (let i = 0; i < 16; i++) this.sparks.push({ x: e.x, y: e.y, z: e.z, t: 0, kind: 'wood', vx: (Math.random() - 0.5) * 4, vy: (Math.random() - 0.5) * 4, vz: 20 + Math.random() * 40 }); else if (e.type === 'rope') this.ropeFx[e.edge] = { t: 0 }; else if (e.type === 'crowd' && (e.kind === 'pop' || e.kind === 'cheer')) this.cheerT = 1.6; else if (e.type === 'pyro') this.pyro(e.x, e.y, e.z || 0, e.color, e.kind); } }
+  handleEvents(dt) { const m = this.m; for (const e of m.events) { if (e.type === 'shake') this.cam.shake = Math.max(this.cam.shake, e.amt); else if (e.type === 'banner') { for (const b0 of this.banners) b0.t = Math.max(b0.t, 1.6); this.banners.push({ text: e.text, c: e.color || '#fff', t: 0, low: !!e.low, hold: e.hold || 0 }); } else if (e.type === 'spark') this.sparks.push({ x: e.x, y: e.y, z: e.z, t: 0, kind: 'spark' }); else if (e.type === 'dust') for (let i = 0; i < 8; i++) this.sparks.push({ x: e.x + (Math.random() - 0.5), y: e.y + (Math.random() - 0.5), z: e.z + 2, t: 0, kind: 'dust', vz: 10 + Math.random() * 14 }); else if (e.type === 'glass') for (let i = 0; i < 18; i++) this.sparks.push({ x: e.x, y: e.y, z: e.z, t: 0, kind: 'glass', vx: (Math.random() - 0.5) * 3, vy: (Math.random() - 0.5) * 3, vz: 20 + Math.random() * 30 }); else if (e.type === 'debris') for (let i = 0; i < 16; i++) this.sparks.push({ x: e.x, y: e.y, z: e.z, t: 0, kind: 'wood', vx: (Math.random() - 0.5) * 4, vy: (Math.random() - 0.5) * 4, vz: 20 + Math.random() * 40 }); else if (e.type === 'rope') this.ropeFx[e.edge] = { t: 0 }; else if (e.type === 'crowd' && (e.kind === 'pop' || e.kind === 'cheer')) this.cheerT = 1.6; else if (e.type === 'pyro') this.pyro(e.x, e.y, e.z || 0, e.color, e.kind); } }
   pyro(x, y, z, c, kind) { const n = kind === 'smoke' ? 26 : 34; for (let i = 0; i < n; i++) this.sparks.push(kind === 'smoke' ? { x: x + (Math.random() - 0.5) * 3, y: y + (Math.random() - 0.5) * 3, z, t: 0, kind: 'smoke', vz: 8 + Math.random() * 12, c: c || '#cfd4dc' } : { x, y, z: z + 10, t: 0, kind: 'pyro', vx: (Math.random() - 0.5) * 4, vy: (Math.random() - 0.5) * 4, vz: 60 + Math.random() * 70, c: c || '#ffcc33' }); }
   drawEnt(e) {
     const g = this.g, m = this.m, Z = this.ZM;
@@ -139,8 +154,45 @@ export class Renderer {
       this.world(); if (w.held) this.drawObj(w.held, p.x + w.face * 6, p.y - 26, true, w.face);
       return; }
     if (e.k === 'ref') { const r = e.r || m.ref; const p = this.P(r.x, r.y, r.z); g.fillStyle = 'rgba(0,0,0,0.25)'; g.beginPath(); g.ellipse(p.x, p.y, 8, 3, 0, 0, 7); g.fill(); drawCrisp(g, REF_LOOK, r.pose, p.x * Z + this.ox, p.y * Z + this.oy, r.face, 1.0 * Z, {}); this.world(); return; }
+    if (e.k === 'desk') return this.drawDesk(e);
+    if (e.k === 'podium') return this.drawPodium(e);
     if (e.k === 'o') { const o = e.o; const p = this.P(o.x, o.y, o.z); this.drawObj(o, p.x, p.y, false, 1); }
   }
+  /** commentary desk: two announcers behind a skirted table with monitors + headsets (original art) */
+  drawDesk(e) { const g = this.g, Z = this.ZM, A = this.arena; const H = 24, L = e.len / 2, D = 0.5; const t = e.t, n = e.n;
+    const c = (u, v, z) => this.P(e.x + t.x * u + n.x * v, e.y + t.y * u + n.y * v, z);
+    // announcers behind the desk (further from the ring), facing the ring
+    for (const [k, u] of [[0, -0.9], [1, 0.9]]) { const p = c(u, 0.9, 0); const face = (n.x - n.y) > 0 ? -1 : 1; drawCrisp(g, ANN_LOOKS[k], getPose('stance'), Math.round(p.x * Z + this.ox), Math.round(p.y * Z + this.oy), face, SPRITE_SCALE * Z * 0.98, {});
+      this.world(); const hp = c(u, 0.9, 60); g.fillStyle = '#111'; g.fillRect(Math.round(hp.x) - 4, Math.round(hp.y) - 1, 8, 1); g.fillRect(Math.round(hp.x) + (face > 0 ? 3 : -4), Math.round(hp.y), 1, 4); g.fillStyle = '#d33'; g.fillRect(Math.round(hp.x) + (face > 0 ? 3 : -5), Math.round(hp.y) + 4, 2, 1); }
+    this.world();
+    const quad = (pts, col) => { g.fillStyle = col; g.beginPath(); pts.forEach((q, i) => i ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y)); g.closePath(); g.fill(); };
+    const top = [c(-L, -D, H), c(L, -D, H), c(L, D, H), c(-L, D, H)]; const front = [c(-L, -D, H), c(L, -D, H), c(L, -D, 0), c(-L, -D, 0)]; const endc = (t.x - t.y) > 0 ? [c(-L, -D, H), c(-L, D, H), c(-L, D, 0), c(-L, -D, 0)] : [c(L, -D, H), c(L, D, H), c(L, D, 0), c(L, -D, 0)];
+    quad(endc, '#14161c'); quad(front, '#1d2029'); quad(top, '#2e323d');
+    // skirt print + trim
+    g.strokeStyle = A.ropes ? (A.ropes[0] || '#e2b84a') : '#e2b84a'; g.lineWidth = 1; g.beginPath(); g.moveTo(front[0].x, front[0].y + 1); g.lineTo(front[1].x, front[1].y + 1); g.stroke();
+    const mid = c(0, -D, H * 0.45); g.save(); g.translate(mid.x, mid.y); g.transform(1, (front[1].y - front[0].y) / (front[1].x - front[0].x || 1), 0, 1, 0, 0); g.fillStyle = '#cfd5de'; g.font = '700 5px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(((A.deskText || A.matText || 'WRESTLEWORLD') + '').toUpperCase().slice(0, 18), 0, 0); g.restore();
+    // monitors + laptops on top
+    for (const u of [-1.3, -0.4, 0.5, 1.4]) { const q = c(u, 0.1, H); g.fillStyle = '#0b0d12'; g.fillRect(Math.round(q.x) - 3, Math.round(q.y) - 6, 6, 5); g.fillStyle = u < 0 ? '#3a6fb0' : '#4a8a5a'; g.fillRect(Math.round(q.x) - 2, Math.round(q.y) - 5, 4, 3); }
+    const tl = c(0, 0.2, H); g.fillStyle = '#c9c9c9'; g.fillRect(Math.round(tl.x) - 1, Math.round(tl.y) - 3, 2, 3); }
+  /** prize podium beside the commentary desk: the vacant title's belt or the tournament trophy, until it is presented */
+  drawPodium(e) { const g = this.g, Z = this.ZM; const pd = this.podium; if (!pd) return; const H = 16, S = 0.42; const c = (u, v, z) => this.P(e.x + u, e.y + v, z);
+    const quad = (pts, col) => { g.fillStyle = col; g.beginPath(); pts.forEach((q, i) => i ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y)); g.closePath(); g.fill(); };
+    quad([c(-S, S, H), c(S, S, H), c(S, S, 0), c(-S, S, 0)], '#15171d'); quad([c(S, -S, H), c(S, S, H), c(S, S, 0), c(S, -S, 0)], '#0e1014'); quad([c(-S, -S, H), c(S, -S, H), c(S, S, H), c(-S, S, H)], '#3a3f4a');
+    g.fillStyle = '#c9a64a'; const a = c(-S, S, H), b = c(S, S, H), b2 = c(S, -S, H); g.fillRect(Math.round(a.x), Math.round(a.y), Math.round(b.x - a.x), 1); g.fillRect(Math.round(b.x), Math.round(b2.y), 1, Math.round(b.y - b2.y) + 1);
+    const a0 = c(-S, S, 0), b0 = c(S, S, 0); g.fillRect(Math.round(a0.x), Math.round(a0.y) - 1, Math.round(b0.x - a0.x), 1);
+    if (this.present) return; // already handed to the winner
+    const top = c(0, 0, H); const sx = Math.round(top.x * Z + this.ox), sy = Math.round(top.y * Z + this.oy); g.setTransform(1, 0, 0, 1, 0, 0);
+    if (pd.kind === 'trophy') drawTrophy(g, pd.trophy, sx, sy + Math.round(Z), Math.round(0.66 * DU_PER_M * Z));
+    else if (pd.belt) { // belt on a small stand: the plate faces the camera, the strap curls round behind it (~0.6 m across)
+      const st = Math.round(3 * Z); g.fillStyle = '#20232a'; g.fillRect(sx - Math.round(Z), sy - st, Math.round(2 * Z), st); const bt = beltThumb(pd.belt, Math.round(0.62 * DU_PER_M * Z)); g.drawImage(bt, sx - Math.round(bt.width / 2), sy - st - Math.round(bt.height * 0.8)); }
+    this.world(); }
+  /** the winner holds the prize above the head in the victory pose */
+  drawPresent() { const pr = this.present; if (!pr) return; const g = this.g, Z = this.ZM, m = this.m; g.setTransform(1, 0, 0, 1, 0, 0);
+    for (const w of m.all) { if (!pr.ids.includes(w.d.id) || w.hidden) continue; const hs = (w.look.height || 185) / 185; const p = this.P(w.x, w.y, (w.z || 0) + 70 * hs); const sx = Math.round(p.x * Z + this.ox), sy = Math.round(p.y * Z + this.oy);
+      if (pr.kind === 'trophy') drawTrophy(g, pr.trophy, sx, sy + Math.round(4 * Z), Math.round(0.66 * DU_PER_M * Z));
+      else if (pr.belt) { const bt = beltThumb(pr.belt, Math.round(0.7 * DU_PER_M * Z)); g.drawImage(bt, sx - Math.round(bt.width / 2), sy - Math.round(bt.height / 2)); }
+      if (pr.one) break; }
+    this.world(); }
   drawPostsRopes(which) { const g = this.g; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); for (const rg of this.m.ring.rings) T.ringRopes(this, g, this.arena, rg, (x, y, z) => this.PX(x, y, z), which, this.ropeFx); g.restore(); }
   drawObj(o, x, y, held, face) {
     const g = this.g; x = Math.round(x); y = Math.round(y);
@@ -193,10 +245,12 @@ export class Renderer {
     g.fillStyle = '#c0c6ce'; g.fillRect(Math.round(hook.x) - 1, Math.round(hook.y), 2, 3); g.strokeStyle = '#c0c6ce'; g.beginPath(); g.arc(hook.x, hook.y + 4, 1.6, 0, Math.PI); g.stroke();
     if (it.taken) { const w = m.all.find(x => x.id === (m.result && m.result.winner)); if (!w) return; hook.x = this.P(w.x, w.y, w.z + 66).x; hook.y = this.P(w.x, w.y, w.z + 66).y - 4; }
     const y = Math.round(hook.y + 6), x = Math.round(hook.x);
-    if (it.kind === 'belt' && this.belt) { const bt = beltThumb(this.belt, Math.round(62 * Z)); const bw = bt.width / Z, bh = bt.height / Z; g.save(); g.translate(x, y + bh / 2); g.rotate(Math.sin(m.time * 1.7) * 0.06); g.drawImage(bt, -bw / 2, -bh / 2, bw, bh); g.restore();
+    if (it.kind === 'belt' && this.belt) { // real proportion: ~30 cm plate hanging from the hook, strap ends hanging down behind it
+      const pw = Math.round(0.32 * DU_PER_M * Z); const bt = plateThumb(this.belt, pw); const bw = bt.width / Z, bh = bt.height / Z; const sl = 0.42 * DU_PER_M; g.fillStyle = this.belt.strap || '#16110e'; g.fillRect(Math.round(x - bw * 0.42), y + 2, 2, Math.round(sl)); g.fillRect(Math.round(x + bw * 0.42) - 2, y + 2, 2, Math.round(sl * 0.92)); g.save(); g.translate(x, y + bh / 2 + 1); g.rotate(Math.sin(m.time * 1.7) * 0.06); g.drawImage(bt, -bw / 2, -bh / 2, bw, bh); g.restore();
       g.strokeStyle = '#2a2018'; g.beginPath(); g.moveTo(x - 6, y); g.lineTo(x, y - 4); g.lineTo(x + 6, y); g.stroke(); return; }
     if (it.kind === 'belt') { g.fillStyle = '#1a1410'; g.fillRect(x - 12, y + 2, 24, 5); g.fillStyle = '#e2b84a'; g.beginPath(); g.ellipse(x, y + 4, 6, 5, 0, 0, 7); g.fill(); g.fillStyle = '#d01020'; g.fillRect(x - 1, y + 3, 2, 2); return; }
-    if (it.kind === 'trophy') { g.fillStyle = '#e2b84a'; g.fillRect(x - 5, y + 2, 10, 6); g.fillRect(x - 2, y + 8, 4, 3); g.fillRect(x - 4, y + 11, 8, 2); g.fillStyle = '#fff3b0'; g.fillRect(x - 4, y + 3, 2, 3); g.strokeStyle = '#c99a32'; g.beginPath(); g.arc(x - 6, y + 4, 2, Math.PI / 2, Math.PI * 1.5); g.arc(x + 6, y + 4, 2, -Math.PI / 2, Math.PI / 2); g.stroke(); return; }
+    if (it.kind === 'trophy') { g.setTransform(1, 0, 0, 1, 0, 0); drawTrophy(g, it.trophy || { id: 'ladder-cup', style: 'loving', metal: 'gold' }, Math.round(x * Z + this.ox), Math.round((y + 0.66 * DU_PER_M) * Z + this.oy), Math.round(0.66 * DU_PER_M * Z)); this.world(); return; }
+    if (it.kind === 'trophy-old') { g.fillStyle = '#e2b84a'; g.fillRect(x - 5, y + 2, 10, 6); g.fillRect(x - 2, y + 8, 4, 3); g.fillRect(x - 4, y + 11, 8, 2); g.fillStyle = '#fff3b0'; g.fillRect(x - 4, y + 3, 2, 3); g.strokeStyle = '#c99a32'; g.beginPath(); g.arc(x - 6, y + 4, 2, Math.PI / 2, Math.PI * 1.5); g.arc(x + 6, y + 4, 2, -Math.PI / 2, Math.PI / 2); g.stroke(); return; }
     g.fillStyle = '#3a2a18'; g.fillRect(x - 7, y + 2, 14, 10); g.fillStyle = '#5a4228'; g.fillRect(x - 7, y + 2, 14, 2); g.fillStyle = '#c9a64a'; g.fillRect(x - 2, y, 4, 2); g.fillRect(x - 7, y + 7, 14, 1); g.fillRect(x + 4, y + 5, 2, 2); }
   drawSparks(dt) { const g = this.g; this.world();
     for (const s of this.sparks) { s.t += dt; if (s.vx !== undefined) { s.x += s.vx * dt; s.y += s.vy * dt; } if (s.vz !== undefined) { s.z += s.vz * dt; s.vz -= 120 * dt; if (s.z < 0) s.z = 0; } const p = this.P(s.x, s.y, s.z);
@@ -211,7 +265,7 @@ export class Renderer {
   drawTags(h, toS, fs) { const m = this.m, mode = this.opts.tags || 'off'; if (mode === 'off' || this.hideTags) return;
     const placed = [];
     for (const w of m.all) { if (w.hidden || w.out) continue; if (m.tagMode && !w.legal && mode === 'color') continue;
-      const hs = (w.look.height || 185) / 185; const top = ['down', 'pinned', 'subD'].includes(w.state) ? 26 : 64 * hs; const p = toS(w.x, w.y, (w.z || 0) + top); const col = TEAM_COLORS[w.team] || '#fff';
+      const hs = (w.look.height || 185) / 185; const top = ['down', 'pinned', 'subD'].includes(w.state) ? 26 : (this.present && this.present.ids.includes(w.d.id) ? 64 + 0.75 * DU_PER_M : 64) * hs; const p = toS(w.x, w.y, (w.z || 0) + top); const col = TEAM_COLORS[w.team] || '#fff';
       for (let it = 0; it < 4; it++) { const hit = placed.find(q => Math.abs(q.x - p.x) < fs * 4.5 && Math.abs(q.y - p.y) < fs * 1.25); if (!hit) break; p.y = hit.y - fs * 1.3; } placed.push({ x: p.x, y: p.y });
       const who = w.ctrl === 0 ? 'P1' : w.ctrl === 1 ? 'P2' : ''; const s = Math.max(6, fs * 0.38);
       h.globalAlpha = (!w.legal && m.tagMode) ? 0.55 : 0.95;
@@ -243,7 +297,7 @@ export class Renderer {
     const h = this.h, m = this.m, cv = this.hud; const Wd = cv.width, Hd = cv.height; h.clearRect(0, 0, Wd, Hd); const k = Wd / this.c.width, Z = this.ZM; const fs = Math.max(11, Math.round(Hd / 26));
     const toS = (x, y, z) => { const p = this.P(x, y, z); return { x: (p.x * Z + this.ox) * k, y: (p.y * Z + this.oy) * k }; };
     this.drawTags(h, toS, fs);
-    for (const w of m.all) if (w.beltRaise && this.plate && this.plate.belt && !w.hidden) { const bt = beltThumb(this.plate.belt, 96); const p = toS(w.x, w.y, (w.z || 0) + 78); const bw = fs * 5.2, bh = bw * bt.height / bt.width; h.imageSmoothingEnabled = true; h.drawImage(bt, p.x - bw / 2, p.y - bh / 2, bw, bh); }
+    for (const w of m.all) if (w.beltRaise && this.plate && this.plate.belt && !w.hidden) { const bt = beltThumb(this.plate.belt, 96); const p = toS(w.x, w.y, (w.z || 0) + 74); const bw = 0.7 * DU_PER_M * Z * k, bh = bw * bt.height / bt.width; h.imageSmoothingEnabled = true; h.drawImage(bt, p.x - bw / 2, p.y - bh / 2, bw, bh); }
     if (this.plate) this.drawPlate(h, Wd, Hd, fs);
     // popups
     h.textAlign = 'center'; h.textBaseline = 'middle';
@@ -253,9 +307,9 @@ export class Renderer {
     const r = m.ref; if (r.sayT > 0 && r.say) { const p = toS(r.x, r.y, r.z + 58); h.font = `900 ${Math.round(fs * 1.6)}px "Arial Black", Impact, sans-serif`; h.lineWidth = 5; h.strokeStyle = '#000'; h.strokeText(r.say, p.x, p.y); h.fillStyle = '#fff'; h.fillText(r.say, p.x, p.y); }
     if (m.countout > 0.5 && m.rules.countout) { h.font = `900 ${Math.round(fs * 1.1)}px "Arial Black", Impact, sans-serif`; h.fillStyle = '#ffd23c'; h.strokeStyle = '#000'; h.lineWidth = 4; const s = 'COUNT ' + Math.floor(m.countout); h.strokeText(s, Wd / 2, Hd * 0.14); h.fillText(s, Wd / 2, Hd * 0.14); }
     // banners (critical / finisher flashes)
-    for (const b of this.banners) { b.t += dt; const a = b.t < 0.15 ? b.t / 0.15 : b.t > 1.6 ? Math.max(0, 1 - (b.t - 1.6) / 0.4) : 1; h.globalAlpha = a; h.fillStyle = 'rgba(0,0,0,0.55)'; const y = Hd * 0.32; h.fillRect(0, y - fs * 1.4, Wd, fs * 2.8);
+    for (const b of this.banners) { b.t += dt; const ht = 1.6 + (b.hold || 0); const a = b.t < 0.15 ? b.t / 0.15 : b.t > ht ? Math.max(0, 1 - (b.t - ht) / 0.4) : 1; h.globalAlpha = a; h.fillStyle = 'rgba(0,0,0,0.55)'; const y = Hd * (b.low ? 0.8 : 0.32); h.fillRect(0, y - fs * 1.4, Wd, fs * 2.8);
       h.fillStyle = b.c; h.font = `900 italic ${Math.round(fs * 2.1)}px "Arial Black", Impact, sans-serif`; const sx = (1 - Math.min(1, b.t * 5)) * Wd * 0.3; h.fillText(b.text, Wd / 2 + sx, y); }
-    h.globalAlpha = 1; this.banners = this.banners.filter(b => b.t < 2.1);
+    h.globalAlpha = 1; this.banners = this.banners.filter(b => b.t < 2.1 + (b.hold || 0));
     // names (FPWW-style minimal HUD) + optional bars
     const teams = this.plate ? [] : m.teams; const pad = fs * 0.8;
     teams.forEach((tm, ti) => { const ws = tm.filter(w => (w.legal || m.tornado) && w.state !== 'waiting'); ws.slice(0, 3).forEach((w, j) => { const left = ti === 0; const x = left ? pad : Wd - pad; const y = Hd - pad - j * fs * (this.opts.bars ? 2.6 : 1.6);
