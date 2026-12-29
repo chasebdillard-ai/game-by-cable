@@ -14,6 +14,7 @@ export class Play {
     const arena = normArena(DB.arenas.find(a => a.id === setup.arenaId) || DB.arenas[0]);
     this.setup = setup; this.opts = opts; this.speed = 1; this.paused = false; this.acc = 0; this.endT = 0; this.skipping = false;
     this.m = new Match({ teams, ctrl: setup.ctrl, rules: setup.rules, arena, followLegal: true });
+    this.r.belt = setup.rules && setup.rules.title ? DB.titles.find(t => t.id === setup.rules.title) || null : null;
     this.r.setMatch(this.m); input.setKb2(setup.ctrl.flat().includes(1)); input.clearPressed();
     this.titleOutcome = null; this.entr = null;
     // champions wear their belt; a title match names the title and who is defending it

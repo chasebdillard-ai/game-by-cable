@@ -4,11 +4,12 @@
 import { el, deepCopy } from '../../engine/util.js';
 import { back, btn, toast, refresh, foot } from '../ui.js';
 import { DB, saveArena, deleteArena, promo as promoOf } from '../../data/store.js';
+import { VENUE_LIST, applyVenue } from '../../data/data.js';
 import { defaultArena, normArena, defaultRules, ROPE_TYPES } from '../../data/data.js';
 import { Match } from '../../engine/match.js';
 import { getPose, breathe } from '../../render/sprite.js';
 import { row, color, slider, text, choice, upload, tabs, actions, exportJSON, importDialog, listPicker, newId } from './common.js';
-const TABS = [['info', 'RING'], ['ropes', 'ROPES'], ['buckles', 'TURNBUCKLES'], ['posts', 'POSTS'], ['apron', 'APRON SKIRT'], ['mat', 'CANVAS'], ['floor', 'FLOOR & BARRICADE'], ['crowd', 'CROWD'], ['stage', 'STAGE & LIGHTS']];
+const TABS = [['info', 'RING'], ['venue', 'VENUE & LIGHTS'], ['ropes', 'ROPES'], ['buckles', 'TURNBUCKLES'], ['posts', 'POSTS'], ['apron', 'APRON SKIRT'], ['mat', 'CANVAS'], ['floor', 'FLOOR & BARRICADE'], ['crowd', 'CROWD'], ['stage', 'STAGE & LIGHTS']];
 const VIEWS = [['overview', 'Overview'], ['corner', 'Corner close-up'], ['apron', 'Apron & mats'], ['crowd', 'Crowd & stage'], ['ring2', 'Second ring']];
 const G = () => window.WW;
 export function RingEditor(startId) {
@@ -32,6 +33,13 @@ export function RingEditor(startId) {
       choice('Sides', [[4, '4-sided (square)'], [6, '6-sided']], () => A.sides, v => { A.sides = v; A.apronSides = null; A.padColors = null; preview(true); }, 'sides'),
       choice('Layout', [[false, 'Single ring'], [true, 'Double ring (two rings side by side)']], () => !!A.double, v => { A.double = v; preview(true); refresh(); }, 'double'),
       el('p', { class: 'hint' }, 'Double ring is the layout used by two-ring structures. In Phase 2 matches use the main ring; the second ring is fully drawn and dressed.'));
+    if (tab === 'venue') P.push(choice('Venue', VENUE_LIST, () => A.venue || 'arena', v => { applyVenue(A, v); preview(true); refresh(); }, 'venue'),
+      el('p', { class: 'hint' }, 'A venue sets the floor, backdrop, crowd size and lighting; everything stays editable afterwards.'),
+      choice('Time of day', [['night', 'Night'], ['dusk', 'Dusk'], ['day', 'Day']], () => A.timeOfDay || 'night', v => { A.timeOfDay = v; preview(true); }, 'tod'),
+      slider('House lights', 0, 1, () => A.houseLights ?? 0.15, v => { A.houseLights = v; }, 0.05, 'house', v => Math.round(v * 100) + '%'),
+      color('Colour wash (blank = none)', () => A.wash || '', v => { A.wash = v; }, 'wash'), choice('Strobe / entrance lights on big moments', [[false, 'Off'], [true, 'On']], () => !!A.strobe, v => { A.strobe = v; }, 'strobe'),
+      slider('Smoke / haze / fog', 0, 1, () => A.haze || 0, v => { A.haze = v; }, 0.05, 'haze', v => Math.round(v * 100) + '%'),
+      slider('Crowd rows', 0, 16, () => A.crowdRows ?? 9, v => { A.crowdRows = Math.round(v); rebuild(); }, 1, 'rows', v => String(Math.round(v))));
     if (tab === 'ropes') P.push(choice('Rope type', ROPE_TYPES, () => A.ropeType || 'padded', v => { A.ropeType = v; rebuild(); }, 'rtype'),
       el('p', { class: 'hint' }, { padded: 'Modern padded: thick matte rubber-sleeved ropes taped in segments, big rounded turnbuckle covers, the bounciest rebounds.', cable: 'Cable: steel cable in a hose sleeve with tape wraps, tight with little sag, metal turnbuckle connectors, quicker and stiffer rebounds.', twisted: 'Classic rope: twisted rope look with exposed hardware and small pads, in between on bounce.' }[A.ropeType || 'padded']),
       CA('Top rope', 'ropes', 0, 'r0'), CA('Middle rope', 'ropes', 1, 'r1'), CA('Bottom rope', 'ropes', 2, 'r2'), el('h4', {}, 'TAPE'), CA('Top rope tape', 'tapes', 0, 't0'), CA('Middle rope tape', 'tapes', 1, 't1'), CA('Bottom rope tape', 'tapes', 2, 't2'),

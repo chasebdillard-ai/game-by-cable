@@ -1,9 +1,12 @@
 // Packs + local saves. Packs are folders under data/packs/<id>/ listed in data/packs/index.json.
-// User data (custom wrestlers, arenas, titles, promotions, title history) lives in localStorage.
+// User data (custom wrestlers, arenas, titles, promotions, title history, records, settings) lives in the save file —
+// see save.js (one versioned JSON document per slot; local now, cloud later). Nothing here touches localStorage.
 import { normWrestler, normArena, defaultBelt } from './data.js';
-const K = { wrestlers: 'ww27.wrestlers', arenas: 'ww27.arenas', titles: 'ww27.titles', promos: 'ww27.promos', titleState: 'ww27.titleState', settings: 'ww27.settings', last: 'ww27.lastSetup' };
-export const STORAGE_KEYS = K;
-const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { console.warn('save failed', e); return false; } } };
+import * as SAVE from './save.js';
+import { emptyRecord, applyRecords } from './records.js';
+const K = { wrestlers: 'wrestlers', arenas: 'arenas', titles: 'titles', promos: 'promos', titleState: 'titleState', settings: 'settings', last: 'lastSetup', records: 'records' };
+export const STORAGE_KEYS = K; export { SAVE };
+const ls = { get(k, d) { return SAVE.get(k, d); }, set(k, v) { return SAVE.set(k, v); } };
 export const DB = { packs: [], wrestlers: [], arenas: [], titles: [], promos: [] };
 export async function loadAll(base = './data/packs/') {
   let ids = [];
@@ -36,7 +39,7 @@ export function saveArena(a) { a = JSON.parse(JSON.stringify(a)); delete a.custo
 export function deleteArena(id) { ls.set(K.arenas, ls.get(K.arenas, []).filter(a => a.id !== id)); rebuild(); }
 export function saveTitle(t) { t = JSON.parse(JSON.stringify(t)); delete t.custom; const list = ls.get(K.titles, []); const i = list.findIndex(x => x.id === t.id); if (i >= 0) list[i] = t; else list.push(t); ls.set(K.titles, list); setTitleState(t.id, t.holders, t.history); rebuild(); }
 export function deleteTitle(id) { ls.set(K.titles, ls.get(K.titles, []).filter(a => a.id !== id)); rebuild(); }
-export function setTitleState(id, holders, history) { const s = ls.get(K.titleState, {}); s[id] = { holders, history: (history || []).slice(-50) }; ls.set(K.titleState, s); rebuild(); }
+export function setTitleState(id, holders, history) { const s = ls.get(K.titleState, {}); s[id] = { holders, history: (history || []).slice(-200) }; ls.set(K.titleState, s); rebuild(); }
 export function deletePromo(id) { ls.set(K.promos, ls.get(K.promos, []).filter(a => a.id !== id)); rebuild(); }
 export function savePromo(p) { p = JSON.parse(JSON.stringify(p)); for (const k of ['custom', 'pack', 'override', 'logoUrl']) delete p[k]; const list = ls.get(K.promos, []); const i = list.findIndex(x => x.id === p.id); if (i >= 0) list[i] = p; else list.push(p); ls.set(K.promos, list); rebuild(); }
 export function settings() { return Object.assign({ bars: false, tags: 'name', entrances: true, sfx: 0.8, music: 0.55, crowd: 0.6, difficulty: 'normal', touch: 'auto' }, ls.get(K.settings, {})); }
@@ -46,4 +49,11 @@ export function saveLastSetup(s) { ls.set(K.last, s); }
 export function exportCode(obj) { return 'WW27:' + btoa(unescape(encodeURIComponent(JSON.stringify(obj)))); }
 export function importCode(code) { code = (code || '').trim(); if (code.startsWith('WW27:')) code = code.slice(5); try { return JSON.parse(decodeURIComponent(escape(atob(code)))); } catch (e) { try { return JSON.parse(code); } catch (e2) { return null; } } }
 /** Bytes used by WrestleWorld's local saves (images are stored as small data URLs). */
-export function storageUsed() { let n = 0; try { for (const k of Object.values(K)) n += (localStorage.getItem(k) || '').length; } catch (e) { } return n; }
+export function storageUsed() { return SAVE.bytes(); }
+// ---- universe: per-wrestler records ----
+export function records() { return ls.get(K.records, {}); }
+export function recordOf(id) { return Object.assign(emptyRecord(), records()[id] || {}); }
+/** store a finished match in every participant's record (see records.js) */
+export function recordMatch(entry) { SAVE.update(K.records, r => applyRecords(r, entry)); }
+/** after a slot switch / import: reload derived DB lists */
+SAVE.onChange((d, sections) => { if (sections.length > 1) try { rebuild(); } catch (e) { } });

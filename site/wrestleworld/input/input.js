@@ -1,3 +1,4 @@
+import * as SAVE from '../data/save.js';
 // Keyboard + Gamepad API (Xbox / PlayStation, hot-plug, multiple pads) + touch. Remappable.
 export const ACTIONS = ['up', 'down', 'left', 'right', 'weak', 'med', 'strong', 'run', 'pin', 'use', 'taunt', 'pause'];
 export const ACTION_NAMES = { up: 'Up', down: 'Down', left: 'Left', right: 'Right', weak: 'Weak (A)', med: 'Medium (B)', strong: 'Strong (C)', run: 'Run / Whip', pin: 'Pin', use: 'Use · Climb · Tag · Weapon', taunt: 'Taunt · Pull tacks', pause: 'Pause' };
@@ -79,6 +80,6 @@ export function cancelCapture() { capture = null; }
 export function setTouch(dx, dy) { touch.dx = dx; touch.dy = dy; }
 export function setTouchBtn(a, v) { touch.btn[a] = v; }
 export function keyName(code) { return (code || '').replace(/^Key/, '').replace(/^Digit/, '').replace(/^Arrow/, '').replace('Numpad', 'Num '); }
-export function saveCfg() { try { localStorage.setItem('ww27.controls', JSON.stringify(cfg)); } catch (e) {} }
-export function loadCfg() { try { const c = JSON.parse(localStorage.getItem('ww27.controls') || 'null'); if (c && c.kb && c.pad) { cfg.kb = c.kb; cfg.pad = c.pad; cfg.deadzone = c.deadzone || 0.35; } } catch (e) {} }
+export function saveCfg() { SAVE.set('controls', JSON.parse(JSON.stringify(cfg))); }
+export function loadCfg() { try { const c = SAVE.get('controls', null); if (c && c.kb && c.pad) { cfg.kb = c.kb; cfg.pad = c.pad; cfg.deadzone = c.deadzone || 0.35; } } catch (e) {} }
 export function resetCfg() { cfg.kb = JSON.parse(JSON.stringify(DEFAULT_KB)); cfg.pad = [Object.assign({}, DEFAULT_PAD), Object.assign({}, DEFAULT_PAD)]; saveCfg(); }
