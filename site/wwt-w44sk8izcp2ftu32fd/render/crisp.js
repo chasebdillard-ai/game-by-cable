@@ -2,7 +2,7 @@
 // offscreen buffer at the real on-screen pixel size, then (1) hard-thresholds alpha, (2) snaps every pixel to the
 // wrestler's own palette (no blended/blurry in-between colours) and (3) adds a 1-pixel dark outline around the
 // silhouette. The result is blitted at integer pixel positions, so it stays sharp at any device pixel ratio.
-import { drawWrestler } from './sprite.js';
+import { drawWrestler, lookTones, TONE_D, TONE_L } from './sprite.js';
 import { shade } from '../engine/util.js';
 export const OUTLINE = '#140c12';
 const FIXED = [OUTLINE, '#ffffff', '#f2f2ee', '#f4f4f4', '#1b1016', '#eef3f8', '#e8eef4', '#b3001b', '#9e0016', '#111111', '#101014', '#e7c14a', '#c8102e', '#6a7078'];
@@ -13,8 +13,8 @@ function collect(o, out) { if (!o) return; if (typeof o === 'string') { if (HEX.
 /** Palette for one look: every colour it uses plus the shades sprite.js derives from them. */
 export function paletteOf(look, extra) {
   let p = palCache.get(look); if (p && !extra) return p;
-  const set = new Set(FIXED); collect(look, set); if (extra) extra.forEach(c => c && HEX.test(c) && set.add(c.toLowerCase()));
-  for (const c of [...set]) for (const k of [-0.2, -0.25, -0.35, -0.4]) set.add(shade(c, k));
+  const set = new Set(FIXED); collect(look, set); if (extra) extra.forEach(c => c && HEX.test(c) && set.add(c.toLowerCase())); lookTones(look).forEach(c => set.add(c));
+  for (const c of [...set]) { for (const k of [-0.2, -0.25, -0.35, -0.4, TONE_D, TONE_L]) set.add(shade(c, k)); set.add(shade(shade(c, -0.2), TONE_D)); } // + core shadow of the darker back limbs
   if (look.hair && look.hair.c1 && HEX.test(look.hair.c1)) set.add(shade(look.hair.c1, 0.22)); // hair highlight (sprite.js hairShape)
   const cols = [...set].map(rgbOf); const flat = new Int32Array(cols.length * 3); cols.forEach((c, i) => { flat[i * 3] = c[0]; flat[i * 3 + 1] = c[1]; flat[i * 3 + 2] = c[2]; });
   p = { flat, n: cols.length, map: new Map() }; if (!extra) palCache.set(look, p); return p;
@@ -62,25 +62,30 @@ function renderCrisp(look, pose, face, pxScale, o) {
   const R = Math.ceil(60 * S) + 3, size = R * 2; const ctx = ensure(size, size);
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, size, size); ctx.imageSmoothingEnabled = false;
   const fy = R + Math.round(20 * S);
-  drawWrestler(ctx, look, pose, R, fy, face, Object.assign({}, o, { scale: pxScale, alpha: undefined }));
-  const img = ctx.getImageData(0, 0, size, size); const d32 = new Uint32Array(img.data.buffer); const N = size * size;
+  const J = drawWrestler(ctx, look, pose, R, fy, face, Object.assign({}, o, { scale: pxScale, alpha: undefined }));
+  // read back only the box around the joints (+ room for limb width, head, hanging hair, hats, robes): ~3-4x fewer pixels than the whole buffer
+  let bx0 = size, by0 = size, bx1 = 0, by1 = 0; const fs = face < 0 ? -S : S;
+  for (const q of [J.hip, J.sh, J.head, ...J.fa, ...J.ba, ...J.fl, ...J.bl]) { const X = R + fs * q.x, Y = fy - S * q.y; if (X < bx0) bx0 = X; if (X > bx1) bx1 = X; if (Y < by0) by0 = Y; if (Y > by1) by1 = Y; }
+  const mg = Math.ceil(20 * S) + 2; bx0 = Math.max(0, Math.floor(bx0 - mg)); by0 = Math.max(0, Math.floor(by0 - mg)); bx1 = Math.min(size, Math.ceil(bx1 + mg)); by1 = Math.min(size, Math.ceil(by1 + mg));
+  const bw = bx1 - bx0, bh = by1 - by0; if (bw <= 2 || bh <= 2) return null;
+  const img = ctx.getImageData(bx0, by0, bw, bh); const d32 = new Uint32Array(img.data.buffer); const N = bw * bh;
   if (mask.length < N) mask = new Uint8Array(N);
   const pal = paletteOf(look); const dat = img.data;
-  let minX = size, minY = size, maxX = -1, maxY = -1;
+  let minX = bw, minY = bh, maxX = -1, maxY = -1; let lastRgb = -1, lastV = 0;
   for (let i = 0, j = 0; i < N; i++, j += 4) {
     if (dat[j + 3] < 120) { d32[i] = 0; mask[i] = 0; continue; }
-    mask[i] = 1; d32[i] = o.flash ? 0xffffffff : nearest(pal, dat[j], dat[j + 1], dat[j + 2]);
-    const x = i % size, y = (i / size) | 0; if (x < minX) minX = x; if (x > maxX) maxX = x; if (y < minY) minY = y; if (y > maxY) maxY = y;
+    mask[i] = 1; if (o.flash) d32[i] = 0xffffffff; else { const rgb = (dat[j] << 16) | (dat[j + 1] << 8) | dat[j + 2]; if (rgb !== lastRgb) { lastRgb = rgb; lastV = nearest(pal, dat[j], dat[j + 1], dat[j + 2]); } d32[i] = lastV; } // runs of one colour skip the lookup
+    const x = i % bw, y = (i / bw) | 0; if (x < minX) minX = x; if (x > maxX) maxX = x; if (y < minY) minY = y; if (y > maxY) maxY = y;
   }
   if (maxX < 0) return null;
   if (o.outline !== false) { // 1px outline around the silhouette (4-neighbour dilation)
-    const x0 = Math.max(1, minX - 1), x1 = Math.min(size - 2, maxX + 1), y0 = Math.max(1, minY - 1), y1 = Math.min(size - 2, maxY + 1);
-    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const i = y * size + x; if (mask[i]) continue; if (mask[i - 1] || mask[i + 1] || mask[i - size] || mask[i + size]) d32[i] = OUTPX; }
+    const x0 = Math.max(1, minX - 1), x1 = Math.min(bw - 2, maxX + 1), y0 = Math.max(1, minY - 1), y1 = Math.min(bh - 2, maxY + 1);
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const i = y * bw + x; if (mask[i]) continue; if (mask[i - 1] || mask[i + 1] || mask[i - bw] || mask[i + bw]) d32[i] = OUTPX; }
     minX = x0; maxX = x1; minY = y0; maxY = y1;
   }
   const w = maxX - minX + 1, h = maxY - minY + 1; const c = document.createElement('canvas'); c.width = w; c.height = h;
   c.getContext('2d').putImageData(img, -minX, -minY, minX, minY, w, h);
-  return { c, dx: minX - R, dy: minY - fy };
+  return { c, dx: bx0 + minX - R, dy: by0 + minY - fy };
 }
 /** Portrait/preview canvas helper: crisp wrestler centred in a canvas of w×h pixels. */
 export function crispPortrait(canvas, look, pose, face = 1, fill = 0.9) {

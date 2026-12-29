@@ -57,7 +57,7 @@ export function WrestlerEditor(startId) {
   const tmp = document.createElement('canvas');
   function draw() { const g = cv.getContext('2d'); const Wc = cv.width, Hc = cv.height; g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false;
     g.fillStyle = '#e9e4d8'; g.fillRect(0, 0, Wc, Hc); g.fillStyle = 'rgba(0,0,0,0.05)'; for (let y = 0; y < Hc; y += 4) for (let x = (y / 4) % 2 ? 2 : 0; x < Wc; x += 4) g.fillRect(x, y, 2, 2);
-    const look = normLook(Object.assign({}, W.look, { height: W.heightCm, body: W.gender === 'f' ? 'f' : 'm' })); const s = Hc / 64; const fy = Hc - 12;
+    const look = normLook(Object.assign({}, W.look, { height: W.heightCm, weight: W.weightKg, body: W.gender === 'f' ? 'f' : 'm' })); const s = Hc / 64; const fy = Hc - 12;
     g.fillStyle = 'rgba(0,0,0,0.18)'; g.beginPath(); g.ellipse(Wc / 2, fy, 26 * s / 2.2, 6 * s / 2.2, 0, 0, 7); g.fill();
     if (moveId && tab === 'moves') { drawMove(g, look, s, fy); return; }
     let p; const tt = performance.now() / 1000; if (pose === 'walk' || pose === 'run') p = walkPose(tt * (pose === 'run' ? 14 : 7), pose === 'run' ? 1 : 0); else p = breathe(getPose(pose), tt);

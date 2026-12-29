@@ -22,7 +22,7 @@ export function entranceFor(w) { const e = defaultEntrance(); const st = w.style
   e.pyro = /Showman|Luchador|High-Flyer/.test(st) ? 'sparks' : /Hardcore|Giant/.test(st) ? 'smoke' : w.align === 'heel' ? 'smoke' : 'sparks'; return e; }
 export function normWrestler(w) {
   const d = defaultWrestler(); const o = Object.assign({}, d, w || {});
-  o.look = normLook(Object.assign({}, w && w.look, { height: o.heightCm, body: o.gender === 'f' ? 'f' : 'm' }));
+  o.look = normLook(Object.assign({}, w && w.look, { height: o.heightCm, weight: o.weightKg, body: o.gender === 'f' ? 'f' : 'm' }));
   o.stats = Object.assign({}, d.stats, w && w.stats); o.logic = Object.assign({}, d.logic, w && w.logic);
   o.moves = Object.assign({}, d.moves, w && w.moves); for (const k in o.moves) if (!MOVES[o.moves[k]]) o.moves[k] = d.moves[k];
   { const air = STYLE_AIR[o.style] || {}; for (const k in air) if (!(w && w.moves && w.moves[k] && MOVES[w.moves[k]]) && (k !== 'outDive' || !(w && w.moves && w.moves.outDive))) o.moves[k] = air[k]; } // Phase 5: style-fitting springboard / dive slots
