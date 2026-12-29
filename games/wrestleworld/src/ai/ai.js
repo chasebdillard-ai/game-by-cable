@@ -193,8 +193,9 @@ export class Brain {
     if (setup && !busy && w.area !== 'floor') { const clear = early ? (opp.isDown() && opp.downT > 2.5 && opp.dmgRatio() > 0.3) : (opp.isDown() || d > 3.2 || opp.area !== 'ring' || chance(0.004 + this.L('highfly') * 0.004)); const dd = dist(w.x, w.y, setup.x, setup.y);
       if (clear || dd < 1.2) { if (dd < 0.95) { o.pressed.use = true; return o; } this.toward(o, setup.x, setup.y, 0.3); return o; } return null; }
     if (setup && w.area === 'floor') return this.goInside(o);
-    if (this.fetch && (this.fetch.state !== 'floor' || setup || w.held)) this.fetch = null;
-    if (!setup && !w.held && (this.fetch || opp.isDown() || d > 2.2 || chance(0.35))) { const lad = this.fetch || m.objects.filter(x => x.type === 'ladder' && x.state === 'floor').sort((a, b) => dist(w.x, w.y, a.x, a.y) - dist(w.x, w.y, b.x, b.y))[0]; this.fetch = lad || null;
+    const free = x => x.type === 'ladder' && (x.state === 'floor' || (x.state === 'setup' && !x.climber && !x.climber2 && dist(x.x, x.y, it.x, it.y) >= 1.5)); // ladders lying anywhere, or stood up away from the prize
+    if (this.fetch && (!free(this.fetch) || setup || w.held)) this.fetch = null;
+    if (!setup && !w.held && (this.fetch || opp.isDown() || d > 2.2 || chance(0.35))) { const lad = this.fetch || m.objects.filter(free).sort((a, b) => dist(w.x, w.y, a.x, a.y) - dist(w.x, w.y, b.x, b.y))[0]; this.fetch = lad || null;
       if (lad && d < 1.3 && !opp.isDown() && chance(0.5)) return null; // fight back when the opponent is in my face
       if (!lad) return this.goUnderRing(o) || null;
       const la = R.area(lad.x, lad.y), dd = dist(w.x, w.y, lad.x, lad.y);
