@@ -265,10 +265,14 @@ export function ringRopes(r, g, A, R, X, which, ropeFx) {
       if (st.wire && padStyle === 'classic') return; // bare wire strands: no covers in the classic look
       const [pw, ph] = padDims(R, i, padStyle, st.pad, Z);
       const sp = padSprite(r, st.pad, pc, A.padStitch, pi === 0 || padStyle === 'long' ? ((A.padLogos && A.padLogos[i]) || A.padLogo) : null, padStyle, pw, ph, A.padLogoOutline || ''); g.drawImage(sp, Math.round(q.x - sp.width / 2), Math.round(q.y - sp.height / 2)); }); };
-  const drawEdge = e => { if (st.none) return; let wob = 0; const fx = ropeFx && ropeFx[e.i]; if (fx) { fx.t += 1 / 60; wob = Math.sin(fx.t * 40) * Math.max(0, 1 - fx.t * 2.5) * 2.2 * st.wobble; if (fx.t > 0.5) delete ropeFx[e.i]; }
+  const drawEdge = e => { if (st.none) return; let wob = 0; const fx = ropeFx && ropeFx[e.i]; if (fx) { fx.t += 1 / 60; wob = Math.sin(fx.t * 40) * Math.max(0, 1 - fx.t * 2.5) * 2.2 * st.wobble; if (fx.t > 0.6) delete ropeFx[e.i]; }
     const ia = R.verts.indexOf(e.a), ib = R.verts.indexOf(e.b); const pa = ia >= 0 ? R.padPos(ia, 0.04) : e.a, pb = ib >= 0 ? R.padPos(ib, 0.04) : e.b;
-    ROPE_Z.forEach((rz, k) => { const ri = 2 - k; const a = X(pa.x, pa.y, RING_Z + rz), b = X(pb.x, pb.y, RING_Z + rz);
-      ropeSpan(g, a, b, (st.sag + Math.abs(wob) * 0.5) * Z, th, st.wire ? '#9aa2ac' : (ropes[ri] || '#eee'), tapes[ri] || '#eee', st);
+    // Phase 5: a body hitting the ropes stretches them outward at the contact point (u along the edge), then they twang back
+    const str = fx && fx.u !== undefined ? Math.max(0, Math.sin(Math.min(1, fx.t * 7) * Math.PI * 0.5)) * Math.exp(-Math.max(0, fx.t - 0.14) * 9) * Math.cos(Math.max(0, fx.t - 0.14) * 38) * 0.42 * (fx.amp || 1) * (st.bounce || 1) : 0;
+    ROPE_Z.forEach((rz, k) => { const ri = 2 - k; const a = X(pa.x, pa.y, RING_Z + rz), b = X(pb.x, pb.y, RING_Z + rz); const col = st.wire ? '#9aa2ac' : (ropes[ri] || '#eee');
+      if (Math.abs(str) > 0.02) { const kk = [0.75, 1, 0.55][k] || 0.7, u = fx.u; const mx = pa.x + (pb.x - pa.x) * u + e.n.x * str * kk, my = pa.y + (pb.y - pa.y) * u + e.n.y * str * kk; const c = X(mx, my, RING_Z + rz - Math.abs(str) * 3 * kk);
+        ropeSpan(g, a, c, st.sag * Z * u, th, col, tapes[ri] || '#eee', st); ropeSpan(g, c, b, st.sag * Z * (1 - u), th, col, tapes[ri] || '#eee', st); }
+      else ropeSpan(g, a, b, (st.sag + Math.abs(wob) * 0.5) * Z, th, col, tapes[ri] || '#eee', st);
       if (barbedOpt) { g.fillStyle = '#c8ccd4'; const nn = 12; for (let s = 1; s < nn; s++) { const px = a.x + (b.x - a.x) * s / nn, py = a.y + (b.y - a.y) * s / nn + st.sag * Z * 4 * (s / nn) * (1 - s / nn); g.fillRect(Math.round(px), Math.round(py) - 2, 1, th + 4); g.fillRect(Math.round(px) - 1, Math.round(py) + (th >> 1), 3, 1); } } }); };
   const isFrontPost = i => R.edges[i].front && R.edges[(i - 1 + n) % n].front;
   if (which !== 'front') { R.edges.forEach(e => { if (!e.front) drawEdge(e); }); R.verts.forEach((v, i) => { if (!isFrontPost(i)) drawPost(i); }); }

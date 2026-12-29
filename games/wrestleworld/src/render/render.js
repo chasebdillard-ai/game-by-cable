@@ -116,7 +116,7 @@ export class Renderer {
   // ---------------- frame ----------------
   draw(dt) {
     const m = this.m, g = this.g, R = m && m.ring, Z = this.ZM; if (!m) return; const A0 = this.arena;
-    this.handleEvents(dt); this.paintDecals();
+    this.handleEvents(dt); this.paintDecals(); this.stepRing(dt || 1 / 60); const rb = Math.round((this.ringBob || 0) * Z);
     let act = m.all.filter(w => (w.legal || m.tornado) && !w.out && !w.hidden && w.state !== 'waiting'); if (!act.length) act = m.all.filter(w => !w.hidden); let cx = 0, cy = 0; act.forEach(w => { const p = this.P(w.x, w.y, w.z); cx += p.x; cy += p.y; }); cx /= act.length || 1; cy /= act.length || 1;
     let tx = clamp(cx - OX, -230, 230), ty = clamp(cy - 22 - OY - (m.item && m.all.some(w => w.lad && (w.climbZ || 0) > 20) ? 52 : 0), -210, 140); /* ladder climbs: frame the hanging prize too */ if (this.camLock) { tx = this.camLock.x; ty = this.camLock.y; }
     const k = this.camLock && this.camLock.snap ? 1 : 0.06; this.cam.x = lerp(this.cam.x, tx, k); this.cam.y = lerp(this.cam.y, ty, k);
@@ -141,8 +141,8 @@ export class Renderer {
     const buckets = [[], [], [], [], []]; for (const e of ents) buckets[reg(e)].push(e); for (const bk of buckets) bk.sort((a, b) => (a.x + a.y) - (b.x + b.y) || a.y - b.y);
     this.world(); if (m.ch) { drawChamber(this, false); this.world(); }
     this.world(); for (const e of buckets[0]) this.drawEnt(e);
-    g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(this.ringL, ox, oy); this.world();
-    this.drawTacks();
+    g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(this.ringL, ox, oy + rb); this.world(); this.drawDips();
+    this.drawTacks(); this.entBob = this.ringBob || 0;
     for (const e of buckets[1]) this.drawEnt(e);
     if (m.cage || m.rules.warcage) this.drawCage(false);
     this.drawPostsRopes('back');
@@ -151,7 +151,7 @@ export class Renderer {
     this.world(); for (const e of buckets[3]) this.drawEnt(e);
     if (m.cage || m.rules.warcage) this.drawCage(true);
     if (m.item) this.drawItem();
-    for (const e of buckets[4]) this.drawEnt(e);
+    this.entBob = 0; for (const e of buckets[4]) this.drawEnt(e);
     if (m.ch) { this.world(); drawChamber(this, true); this.world(); }
     if (this.present) this.drawPresent();
     g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(this.fg[0], ox, oy);
@@ -162,17 +162,26 @@ export class Renderer {
     this.drawSparks(dt);
     if (this.h) { if (this.hideHud) this.h.clearRect(0, 0, this.hud.width, this.hud.height); else this.drawHud(dt); }
   }
-  handleEvents(dt) { const m = this.m; for (const e of m.events) { if (e.type === 'shake') this.cam.shake = Math.max(this.cam.shake, e.amt); else if (e.type === 'banner') { for (const b0 of this.banners) b0.t = Math.max(b0.t, 1.6); this.banners.push({ text: e.text, c: e.color || '#fff', t: 0, low: !!e.low, hold: e.hold || 0 }); } else if (e.type === 'spark') this.sparks.push({ x: e.x, y: e.y, z: e.z, t: 0, kind: 'spark' }); else if (e.type === 'dust') for (let i = 0; i < 8; i++) this.sparks.push({ x: e.x + (Math.random() - 0.5), y: e.y + (Math.random() - 0.5), z: e.z + 2, t: 0, kind: 'dust', vz: 10 + Math.random() * 14 }); else if (e.type === 'glass') for (let i = 0; i < 18; i++) this.sparks.push({ x: e.x, y: e.y, z: e.z, t: 0, kind: 'glass', vx: (Math.random() - 0.5) * 3, vy: (Math.random() - 0.5) * 3, vz: 20 + Math.random() * 30 }); else if (e.type === 'debris') for (let i = 0; i < 16; i++) this.sparks.push({ x: e.x, y: e.y, z: e.z, t: 0, kind: 'wood', vx: (Math.random() - 0.5) * 4, vy: (Math.random() - 0.5) * 4, vz: 20 + Math.random() * 40 }); else if (e.type === 'rope') this.ropeFx[e.edge] = { t: 0 }; else if (e.type === 'crowd' && (e.kind === 'pop' || e.kind === 'cheer')) this.cheerT = 1.6; else if (e.type === 'pyro') this.pyro(e.x, e.y, e.z || 0, e.color, e.kind); } }
+  handleEvents(dt) { const m = this.m; for (const e of m.events) { if (e.type === 'shake') this.cam.shake = Math.max(this.cam.shake, e.amt); else if (e.type === 'banner') { for (const b0 of this.banners) b0.t = Math.max(b0.t, 1.6); this.banners.push({ text: e.text, c: e.color || '#fff', t: 0, low: !!e.low, hold: e.hold || 0 }); } else if (e.type === 'spark') this.sparks.push({ x: e.x, y: e.y, z: e.z, t: 0, kind: 'spark' }); else if (e.type === 'dust') for (let i = 0; i < 8; i++) this.sparks.push({ x: e.x + (Math.random() - 0.5), y: e.y + (Math.random() - 0.5), z: e.z + 2, t: 0, kind: 'dust', vz: 10 + Math.random() * 14 }); else if (e.type === 'glass') for (let i = 0; i < 18; i++) this.sparks.push({ x: e.x, y: e.y, z: e.z, t: 0, kind: 'glass', vx: (Math.random() - 0.5) * 3, vy: (Math.random() - 0.5) * 3, vz: 20 + Math.random() * 30 }); else if (e.type === 'debris') for (let i = 0; i < 16; i++) this.sparks.push({ x: e.x, y: e.y, z: e.z, t: 0, kind: 'wood', vx: (Math.random() - 0.5) * 4, vy: (Math.random() - 0.5) * 4, vz: 20 + Math.random() * 40 }); else if (e.type === 'rope') this.ropeFx[e.edge] = { t: 0, u: e.u, amp: e.amp || 1 }; else if (e.type === 'ring') this.ringImpact(e); else if (e.type === 'crowd' && (e.kind === 'pop' || e.kind === 'cheer')) this.cheerT = 1.6; else if (e.type === 'pyro') this.pyro(e.x, e.y, e.z || 0, e.color, e.kind); } }
   pyro(x, y, z, c, kind) { const n = kind === 'smoke' ? 26 : 34; for (let i = 0; i < n; i++) this.sparks.push(kind === 'smoke' ? { x: x + (Math.random() - 0.5) * 3, y: y + (Math.random() - 0.5) * 3, z, t: 0, kind: 'smoke', vz: 8 + Math.random() * 12, c: c || '#cfd4dc' } : { x, y, z: z + 10, t: 0, kind: 'pyro', vx: (Math.random() - 0.5) * 4, vy: (Math.random() - 0.5) * 4, vz: 60 + Math.random() * 70, c: c || '#ffcc33' }); }
+  /** Phase 5 ring give: an impact pushes the ring's spring (whole platform, apron, ropes and posts bob ∝ impact × weight) and leaves a
+   *  canvas dip that springs back. Pure render state — the engine only emits {type:'ring', x, y, amp}. */
+  ringImpact(e) { const a = Math.min(2.4, e.amp || 0); this.ringV = (this.ringV || 0) + a * 34; if (a < 0.25) return; const D = this.dips || (this.dips = []); D.push({ x: e.x, y: e.y, a, t: 0 }); if (D.length > 6) D.shift(); }
+  stepRing(dt) { let b = this.ringBob || 0, v = this.ringV || 0; const n = Math.max(1, Math.round(dt / (1 / 120))), h = dt / n; for (let i = 0; i < n; i++) { v += (-900 * b - 18 * v) * h; b += v * h; } this.ringBob = Math.abs(b) < 0.01 && Math.abs(v) < 0.05 ? 0 : clamp(b, -3.5, 3.5); this.ringV = this.ringBob ? v : 0;
+    if (this.dips) { for (const d of this.dips) d.t += dt; this.dips = this.dips.filter(d => d.t < 0.6); } }
+  /** canvas dips: a soft shadow bowl at the impact point that rebounds into a faint highlight (2 gradients per live dip, ≤ 6 dips) */
+  drawDips() { if (!this.dips || !this.dips.length) return; const g = this.g, m = this.m; for (const d of this.dips) { if (m.ring.area(d.x, d.y) === 'floor') continue; const depth = d.a * Math.exp(-d.t * 7) * Math.cos(d.t * 24); const p = this.P(d.x, d.y, RING_Z - (this.ringBob || 0)); const r = 13 + d.a * 8;
+      const gr = g.createRadialGradient(p.x, p.y, 0.5, p.x, p.y, r); const al = Math.min(0.5, Math.abs(depth) * 0.42); if (depth > 0) { gr.addColorStop(0, `rgba(0,0,0,${al})`); gr.addColorStop(0.7, `rgba(0,0,0,${al * 0.35})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); } else { gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.75, `rgba(255,255,255,${al * 0.5})`); gr.addColorStop(1, 'rgba(255,255,255,0)'); }
+      g.fillStyle = gr; g.beginPath(); g.ellipse(p.x, p.y, r * 1.6, r * 0.75, 0, 0, 7); g.fill(); } }
   drawEnt(e) {
     const g = this.g, m = this.m, Z = this.ZM;
-    if (e.k === 'w') { const w = e.w; const p = this.P(w.x, w.y, w.z); const gp = this.P(w.x, w.y, w.surf);
+    if (e.k === 'w') { const w = e.w; const eb = w.area === 'floor' ? 0 : (this.entBob || 0); const p = this.P(w.x, w.y, w.z + (w.bz || 0) - eb); const gp = this.P(w.x, w.y, w.surf - eb);
       g.fillStyle = 'rgba(0,0,0,0.28)'; g.beginPath(); g.ellipse(gp.x, gp.y, 9, 3.4, 0, 0, 7); g.fill();
       if (w.special > 0 && Math.floor(m.time * 8) % 2) { g.fillStyle = 'rgba(255,210,60,0.35)'; g.beginPath(); g.ellipse(gp.x, gp.y, 12, 4.6, 0, 0, 7); g.fill(); }
       drawCrisp(g, w.look, w.pose, p.x * Z + this.ox, p.y * Z + this.oy, w.face, SPRITE_SCALE * Z, { blood: m.rules.blood ? w.blood : 0, tacks: w.tacks, flash: w.flashT > 0, robe: w.state === 'entering' });
       this.world(); if (w.held) this.drawObj(w.held, p.x + w.face * 6, p.y - 26, true, w.face);
       return; }
-    if (e.k === 'ref') { const r = e.r || m.ref; const p = this.P(r.x, r.y, r.z); g.fillStyle = 'rgba(0,0,0,0.25)'; g.beginPath(); g.ellipse(p.x, p.y, 8, 3, 0, 0, 7); g.fill(); drawCrisp(g, REF_LOOK, r.pose, p.x * Z + this.ox, p.y * Z + this.oy, r.face, 1.0 * Z, {}); this.world(); return; }
+    if (e.k === 'ref') { const r = e.r || m.ref; const p = this.P(r.x, r.y, r.z - (r.z > 0 ? (this.entBob || 0) : 0)); g.fillStyle = 'rgba(0,0,0,0.25)'; g.beginPath(); g.ellipse(p.x, p.y, 8, 3, 0, 0, 7); g.fill(); drawCrisp(g, REF_LOOK, r.pose, p.x * Z + this.ox, p.y * Z + this.oy, r.face, 1.0 * Z, {}); this.world(); return; }
     if (e.k === 'mgr') { const mg = e.mg; const p = this.P(mg.x, mg.y, mg.z || 0); g.fillStyle = 'rgba(0,0,0,0.25)'; g.beginPath(); g.ellipse(p.x, p.y, 8, 3, 0, 0, 7); g.fill(); drawCrisp(g, mg.look, mg.pose, p.x * Z + this.ox, p.y * Z + this.oy, mg.face, SPRITE_SCALE * Z, {}); this.world(); return; }
     if (e.k === 'desk') return this.drawDesk(e);
     if (e.k === 'podium') return this.drawPodium(e);
@@ -218,7 +227,7 @@ export class Renderer {
       else if (pr.belt) { const bt = beltThumb(pr.belt, Math.round(0.7 * DU_PER_M * Z)); g.drawImage(bt, sx - Math.round(bt.width / 2), sy - Math.round(bt.height / 2)); }
       if (pr.one) break; }
     this.world(); }
-  drawPostsRopes(which) { const g = this.g; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); for (const rg of this.m.ring.rings) T.ringRopes(this, g, this.arena, rg, (x, y, z) => this.PX(x, y, z), which, this.ropeFx); g.restore(); }
+  drawPostsRopes(which) { const g = this.g; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); for (const rg of this.m.ring.rings) T.ringRopes(this, g, this.arena, rg, (x, y, z) => this.PX(x, y, z - (this.ringBob || 0)), which, this.ropeFx); g.restore(); }
   drawObj(o, x, y, held, face) {
     const g = this.g; x = Math.round(x); y = Math.round(y);
     if (o.type === 'chair') { g.fillStyle = '#6a7078'; if (held) { g.fillRect(x - 5, y - 6, 10, 8); g.fillStyle = '#9aa2ac'; g.fillRect(x - 4, y - 5, 8, 2); return; } g.fillRect(x - 4, y - 12, 8, 7); g.fillStyle = '#8b939c'; g.fillRect(x - 5, y - 6, 10, 2); g.fillStyle = '#50565e'; g.fillRect(x - 4, y - 4, 1, 4); g.fillRect(x + 3, y - 4, 1, 4); return; }
