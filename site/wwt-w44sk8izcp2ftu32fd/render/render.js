@@ -364,7 +364,7 @@ export class Renderer {
       const hs = (w.look.height || 185) / 185; const top = ['down', 'pinned', 'subD'].includes(w.state) ? 26 : (this.present && this.present.ids.includes(w.d.id) ? 64 + 0.75 * DU_PER_M : 64) * hs; const p = toS(w.x, w.y, (w.z || 0) + top); const col = TEAM_COLORS[w.team] || '#fff';
       for (let it = 0; it < 4; it++) { const hit = placed.find(q => Math.abs(q.x - p.x) < fs * 4.5 && Math.abs(q.y - p.y) < fs * 1.25); if (!hit) break; p.y = hit.y - fs * 1.3; } placed.push({ x: p.x, y: p.y });
       if (box) { h.font = `900 ${Math.round(fs * 0.62)}px "Arial Black", Impact, sans-serif`; const tw0 = mode === 'name' ? h.measureText(w.name.toUpperCase()).width / 2 + fs * 0.3 : fs * 0.5; const q = { x: p.x, y: p.y - fs * 0.6 }; this.dodgePrize(box, q, tw0, fs * 0.8); p.x = q.x; }
-      const who = w.ctrl === 0 ? 'P1' : w.ctrl === 1 ? 'P2' : ''; const s = Math.max(6, fs * 0.38);
+      const who = this.whoLabel ? this.whoLabel(w) : w.ctrl === 0 ? 'P1' : w.ctrl === 1 ? 'P2' : ''; /* online: whoLabel = 'YOU' over your own wrestler (modes/online.js) */ const s = Math.max(6, fs * 0.38);
       h.globalAlpha = (!w.legal && m.tagMode) ? 0.55 : 0.95;
       h.fillStyle = '#000'; h.beginPath(); h.moveTo(p.x - s - 2, p.y - s * 1.1 - 2); h.lineTo(p.x + s + 2, p.y - s * 1.1 - 2); h.lineTo(p.x, p.y + 2); h.closePath(); h.fill();
       h.fillStyle = col; h.beginPath(); h.moveTo(p.x - s, p.y - s * 1.1); h.lineTo(p.x + s, p.y - s * 1.1); h.lineTo(p.x, p.y); h.closePath(); h.fill();

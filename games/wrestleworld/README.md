@@ -43,13 +43,15 @@ src/            the game (this is exactly what ships)
   engine/       match simulation (rules, states, damage, ring geometry, keyframes)
   ai/           CPU logic
   render/       sprite system + arena/match renderer
-  modes/        screens: title, mode select, exhibition, options, pause, results, match controller
+  modes/        screens: title, mode select, exhibition, online, options, pause, results, match controller
+  net/          online Quick Match: protocol, snapshots, connections
   editor/       edit mode (Phase 2)
   data/         move library, data model, local saves, packs/ (promotion packs)
   input/        keyboard, gamepad, touch
   audio/        generated SFX + chiptune
   assets/       icons
-tests/          headless engine sims, human-input sim, browser smoke test
+tests/          headless engine sims, human-input sim, browser smoke test, online (two-browser) tests
+online/         the Worker + Durable Object behind online Quick Match (deployed with the site's Worker)
 tools/          build, dev server, pack generator
 schemas/        JSON Schemas for packs, wrestlers, arenas, belts
 ```

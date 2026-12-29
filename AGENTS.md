@@ -62,6 +62,7 @@ $10.35 one-time, card only, Square. Schedule is automatic (site/store.json mode 
 - **Cloudflare**: account ID `6b4b77a1384887b1f8d9639169296604`, workers.dev subdomain `cable-tv.workers.dev`. The site is the Worker **`game`**, live at https://game.cable-tv.workers.dev, serving `./site` as static assets. Deploy with `npx wrangler deploy` from the repo root (needs a Cloudflare API token with Workers Scripts Edit in `CLOUDFLARE_API_TOKEN`; never commit tokens).
 - Planned backend for Silent Oath (accounts, cloud saves): Cloudflare Workers + D1 (accounts, save metadata) + R2 (save blobs) + KV/Durable Objects as needed. See the GDD's technical architecture section.
 - Do NOT touch the Cable project's Workers (`watch`, `cable-counts`) or DNS from this repo.
+- **2026-12-29: the `game` Worker has a script for WrestleWorld online Quick Match** (`wrangler.jsonc` `main` = `games/wrestleworld/online/worker.js`, Durable Object `WW_ONLINE`/`WWOnline`, `assets.run_worker_first: ["/ww-online/*"]`). It runs only for `/ww-online/*`; every other path is still served straight from `./site`. Supabase (used by the Cable site) was not usable for this: the project was restricted for exceeding its egress/realtime quotas on 2026-12-29. Details: `games/wrestleworld/AGENTS.md` "Online Quick Match".
 
 ## Brand
 

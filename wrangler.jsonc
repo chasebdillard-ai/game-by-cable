@@ -2,10 +2,16 @@
   // Cloudflare Worker "game" serving the Game by Cable site as static assets from ./site.
   // Live at https://game.cable-tv.workers.dev . Deployed automatically by Cloudflare Workers Builds
   // on every push to main (deploy command: npx wrangler deploy).
+  // 2026-12-29: WrestleWorld online Quick Match. The Worker script only runs for /ww-online/* (run_worker_first); every
+  // other path is served straight from ./site as before. WWOnline = matchmaking queue + one room per match (Durable
+  // Object, SQLite class = available on the Workers Free plan). See games/wrestleworld/online/worker.js.
   "name": "game",
   "compatibility_date": "2026-12-01",
   "account_id": "6b4b77a1384887b1f8d9639169296604",
-  "assets": { "directory": "./site", "not_found_handling": "404-page" },
+  "main": "games/wrestleworld/online/worker.js",
+  "assets": { "directory": "./site", "binding": "ASSETS", "not_found_handling": "404-page", "run_worker_first": ["/ww-online/*"] },
+  "durable_objects": { "bindings": [{ "name": "WW_ONLINE", "class_name": "WWOnline" }] },
+  "migrations": [{ "tag": "ww-online-v1", "new_sqlite_classes": ["WWOnline"] }],
   "workers_dev": true,
   "preview_urls": false
 }

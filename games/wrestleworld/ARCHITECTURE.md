@@ -63,3 +63,7 @@ A pack is a folder `src/data/packs/<id>/` with `pack.json` (name, colours, arena
 - **Aerials:** states `runClimb`, `spring`, `top`, `dive` (`startDive`/`updDive`, ballistic arc, ~0.6 s to the floor); `rollOut` puts a downed man on the floor; the CPU's `divePlan`/`plannedDive` follow up with a dive.
 - **Grapple flow:** lock-up `WIN0..WIN1` + `SWEET` (PERFECT), `successChance` gating, heat meter, comebacks, near-fall drama; referee kneels upstage of the cover.
 - **Entrances:** `modes/entrance.js` walks (stride-matched), beats, `beltCarry`/`beltRaise`; the carried belt is drawn in the world pass by `drawBeltCarry` from the pose joints.
+
+## Online Quick Match (2026-12-29)
+`modes/online.js` (screens + `NetMatch` controller; `main.js` routes `mode === 'online'` to `game.net.frame`) · `net/proto.js` (constants, input codec, validation; DOM-free) · `net/snap.js` (`SnapWriter` host → delta snapshots, `SnapReader` guest → buffered, interpolated, written into a never-stepped `Match`; DOM-free) · `net/link.js` (`Queue` + `Room` WebSockets to `/ww-online/*`, WebRTC upgrade, pings) · `online/worker.js` (the `game` Worker's script for `/ww-online/*` only + Durable Object `WWOnline`: queue + rooms).
+Host: `m.step([localInput, remoteInput])` → every 3 steps `SnapWriter.write(m, events)` → room/P2P. Guest: `SnapReader.push` → `apply(clock)` (~120 ms behind, eased) → `Play.events()` (sfx/renderer) → `Renderer.draw`. `Play.start(setup, { resolve, arena })` takes pack-only wrestlers/ring for online matches. `Renderer.whoLabel` puts YOU over your own wrestler.

@@ -8,6 +8,7 @@ import { Play } from './modes/play.js';
 import * as ui from './modes/ui.js';
 import * as menus from './modes/menus.js';
 import { bindUniverse } from './modes/universe.js';
+import { bindOnline } from './modes/online.js';
 import { bindTournament, recordTournamentMatch, TournamentHub, Bracket } from './modes/tournament.js';
 import * as input from './input/input.js';
 import { mountTouch, showTouch, isTouch } from './input/touch.js';
@@ -20,7 +21,7 @@ const game = {
   async boot() {
     input.loadCfg(); await Promise.all([loadAll('./data/packs/'), DLC.loadStoreConfig('./store.json')]); DLC.recheck().then(ch => { if (ch) rebuildDB(); }); // paid DLC: store switch + re-check online codes (refund = locked again) import('./render/belt.js').then(B => setTimeout(() => B.preloadBelts(DB.titles), 1500)); import('./render/trophy.js').then(T => setTimeout(() => T.preloadTrophies(DB.trophies), 1600)); // belt photo cut-outs, after first paint
     const canvas = document.getElementById('game'), hud = document.getElementById('hud');
-    this.r = new Renderer(canvas, hud); this.play = new Play(this.r); menus.bind(this); bindTournament(this); bindUniverse(this); mountTouch(); this.applySettings(settings());
+    this.r = new Renderer(canvas, hud); this.play = new Play(this.r); menus.bind(this); bindTournament(this); bindUniverse(this); bindOnline(this); mountTouch(); this.applySettings(settings());
     const view = document.getElementById('view');
     // integer pixel scaling: canvas = device pixels / n (see fitCanvas); HUD canvas covers the same box at full device resolution
     const fit = () => { const r = view.getBoundingClientRect(); const dpr = window.devicePixelRatio || 1; const f = fitCanvas(r.width, r.height, dpr);
@@ -38,6 +39,7 @@ const game = {
   attract() { const ws = DB.wrestlers; if (ws.length < 2) return; const a = pick(ws), b = pick(ws.filter(x => x !== a)); const r = defaultRules(); this.play.start({ teams: [[a.id], [b.id]], ctrl: [['cpu'], ['cpu']], rules: r, arenaId: (DB.arenas.find(x => x.promo === a.promo) || DB.arenas[0]).id }, { attract: true }); this.mode = 'attract'; this.play.onEnd = () => this.attract(); },
   tick(dt) {
     input.poll(dt); const evs = input.drainMenu();
+    if (this.mode === 'online') { if (this.net) this.net.frame(dt, evs); else this.r.draw(dt); return; } // online match (modes/online.js NetMatch)
     if (this.mode === 'match') { for (const e of evs) if (e.a === 'start' && this.play.humanCount() === 0) this.pause(); this.play.frame(dt); return; }
     if (this.mode === 'paused') { for (const e of evs) ui.handleMenu(e); this.r.draw(0); return; }
     for (const e of evs) ui.handleMenu(e);
@@ -77,13 +79,14 @@ document.addEventListener('pointerdown', e => { if (game.mode === 'match' && gam
 // screen (nothing to go back to) the gesture is let through so the page can be left normally.
 history.replaceState({ ww: 'base' }, ''); history.pushState({ ww: 'guard' }, '');
 window.addEventListener('popstate', () => {
-  if (game.mode === 'match') { if (game.play.inEntrance()) game.play.skipEntrance = true; else game.pause(); }
+  if (game.mode === 'online') { if (game.net) game.net.openMenu(); }
+  else if (game.mode === 'match') { if (game.play.inEntrance()) game.play.skipEntrance = true; else game.pause(); }
   else if (ui.canGoBack()) ui.goBack();
   else { history.back(); return; }
   history.pushState({ ww: 'guard' }, ''); });
 // In-match pause button (touch devices, every match incl. CPU vs CPU): opens Pause → Resume / Quit to menu
 { const b = document.createElement('button'); b.id = 'mpause'; b.setAttribute('aria-label', 'Pause'); b.textContent = '❚❚'; document.body.append(b);
-  b.addEventListener('pointerdown', e => { e.stopPropagation(); }); b.addEventListener('click', e => { e.stopPropagation(); if (game.mode === 'match') game.pause(); });
-  const tick = () => { document.body.classList.toggle('in-match', game.mode === 'match' && isTouch() && !(game.play && game.play.inEntrance && game.play.inEntrance())); requestAnimationFrame(tick); }; requestAnimationFrame(tick); }
+  b.addEventListener('pointerdown', e => { e.stopPropagation(); }); b.addEventListener('click', e => { e.stopPropagation(); if (game.mode === 'match') game.pause(); else if (game.mode === 'online' && game.net) game.net.openMenu(); });
+  const tick = () => { document.body.classList.toggle('in-match', ((game.mode === 'match' && !(game.play && game.play.inEntrance && game.play.inEntrance())) || (game.mode === 'online' && game.net && !game.net.menuOpen)) && isTouch()); requestAnimationFrame(tick); }; requestAnimationFrame(tick); }
 game.boot();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('./sw.js').catch(() => {});

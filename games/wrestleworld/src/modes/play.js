@@ -10,8 +10,9 @@ import { titlesOf, applyTitleResult, newHolders, holderCount } from '../data/tit
 export class Play {
   constructor(renderer) { this.r = renderer; this.m = null; this.speed = 1; this.paused = false; this.acc = 0; this.skipping = false; }
   start(setup, opts = {}) {
-    const teams = setup.teams.map(t => t.map(id => wrestler(id)).filter(Boolean));
-    const arena = matchArena(normArena(DB.arenas.find(a => a.id === setup.arenaId) || DB.arenas[0]), setup.venue, setup.arenaSize); // nothing locked: any ring, any venue, any size
+    const get = opts.resolve || wrestler; // online: both players resolve wrestlers + ring from the shipped packs (modes/online.js packWrestler/packArena)
+    const teams = setup.teams.map(t => t.map(id => get(id)).filter(Boolean));
+    const arena = matchArena(normArena(opts.arena || DB.arenas.find(a => a.id === setup.arenaId) || DB.arenas[0]), setup.venue, setup.arenaSize); // nothing locked: any ring, any venue, any size
     const show = setup.show ? (DB.shows || []).find(x => x.name === setup.show) : null; if (show && show.logo) arena.stageLogo = show.logo; // weekly-show branding on the big screen
     this.setup = setup; this.opts = opts; this.presented = false; this.speed = 1; this.paused = false; this.acc = 0; this.endT = 0; this.skipping = false;
     this.m = new Match({ teams, ctrl: setup.ctrl, rules: setup.rules, arena, followLegal: true, managers: (setup.managers || []).map(id => (id && wrestler(id)) || null) });

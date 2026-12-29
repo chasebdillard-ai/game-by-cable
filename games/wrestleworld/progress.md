@@ -2,6 +2,12 @@
 
 _Updated 2026-12-29 (Phase 5 in progress: Fire Pro feel — ring give, animation, aerials, grapple flow, entrances; see the Phase 5 section and TODO.md)._
 
+## 2026-12-29 — Online Quick Match (gated game build only; not announced yet)
+- ModeSelect → **ONLINE** → pick your wrestler → **QUICK MATCH**: random pairing from a queue, "Searching for an opponent…" with timer + Cancel, "Play the CPU while you wait" after 45 s (search keeps going), VS screen with the random ring/venue/type (singles, No DQ, submission, falls count anywhere, steel cage), live 1v1, results with REMATCH / FIND NEW OPPONENT / MAIN MENU.
+- Host-authoritative netcode: host simulates + streams 20 snapshots/s (~10 KB/s), guest sends its controller and interpolates; lock-up timing lag compensation; WebRTC peer-to-peer when it connects, relay through the Worker otherwise; ping + route shown in the connection bar.
+- Server = a Durable Object in the site's own Cloudflare Worker (`/ww-online/*` only; Workers Free plan class). No accounts, no chat, no typed names (wrestler + "Player 1234"), nothing stored. Forfeits for leaving, closing, dropping or backgrounding the app.
+- Tests: `tests/online.mjs`, `tests/online-mirror-browser.mjs`, `tests/online-browser.mjs` (two headless browsers).
+
 ## 2026-12-29 — Phase 5: Fire Pro feel (in progress)
 - **Ring give + sound:** synthesized hollow board boom with spring/chain rattle, footsteps on the boards, canvas dip at the impact point, the whole ring bounces with impact × weight, ropes stretch at the contact point and twang back, camera nudge on big slams.
 - **Animation:** walk/run weight shift, limp on worked legs, idle breathing, selling stances, staged slow get-ups, stagger steps; renderer eases poses between states (in-betweens); crisp sprite frame cache.

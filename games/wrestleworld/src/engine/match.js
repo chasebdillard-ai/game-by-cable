@@ -515,8 +515,10 @@ export class Match {
     L.t += DT; const { a, b } = L; a.pose = getPose('lock'); b.pose = L.type === 'back' ? getPose({ $: 'dazed', t: 14 }) : getPose('lockD');
     const sway = Math.sin(L.t * 9) * 1.2; a.pose.t += sway; b.pose.t -= sway;
     const check = (w, key) => { const p = w.inp.pressed; const b3 = p.strong ? 3 : p.med ? 2 : p.weak ? 1 : 0; const whip = p.run;
-      if (!b3 && !whip) return null; if (L.t < WIN0) { if (!L.early[key]) { L.early[key] = true; if (w.ctrl !== 'cpu') this.pop(w, 'TOO SOON!', '#f88'); } return null; } if (L.early[key] || L.t > WIN1) return null;
-      return { b: b3, whip, dir: this.inputVec(w), dirHeld: this.dirHeld(w), at: L.t, perfect: Math.abs(L.t - SWEET) < 0.055 }; };
+      // online guest: lagT = how far behind the host the guest was seeing the match when they pressed (modes/online.js; capped 0.4 s), so the timing is judged on what they saw
+      const lt = w.lagT > 0 ? L.t - Math.min(w.lagT, 0.4) : L.t;
+      if (!b3 && !whip) return null; if (lt < WIN0) { if (!L.early[key]) { L.early[key] = true; if (w.ctrl !== 'cpu') this.pop(w, 'TOO SOON!', '#f88'); } return null; } if (L.early[key] || lt > WIN1) return null;
+      return { b: b3, whip, dir: this.inputVec(w), dirHeld: this.dirHeld(w), at: lt, perfect: Math.abs(lt - SWEET) < 0.055 }; };
     const ra = check(a, 'a'), rb = L.type === 'back' ? null : check(b, 'b'); const rbBack = L.type === 'back' ? check(b, 'b') : null;
     let win = null; // Phase 5: the timing decides it — first good press wins; same frame: closer to the sweet spot (tech breaks a tie)
     if (ra && rb) { const da = Math.abs(ra.at - SWEET) - a.S.tech / 4000, db = Math.abs(rb.at - SWEET) - b.S.tech / 4000; win = da <= db ? ['a', ra] : ['b', rb]; } else if (ra) win = ['a', ra]; else if (rb) win = ['b', rb];

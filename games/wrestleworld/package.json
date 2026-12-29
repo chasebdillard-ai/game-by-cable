@@ -2,13 +2,13 @@
   "name": "wrestleworld-2027",
   "version": "0.3.5",
   "private": true,
-  "description": "WrestleWorld 2027 — a GAME by Cable original. Browser pro-wrestling game in plain ES modules.",
+  "description": "WrestleWorld 2027 \u2014 a GAME by Cable original. Browser pro-wrestling game in plain ES modules.",
   "type": "module",
   "scripts": {
     "dev": "node tools/serve.mjs 8080 src",
     "build": "node tools/build.mjs",
     "packs": "node tools/build-default-packs.mjs",
-    "test": "node tests/gate.mjs && node tests/sim.mjs --quick && node tests/packs.mjs && node tests/omr.mjs && node tests/dlc.mjs && node tests/phase5.mjs && node tests/finish.mjs && node tests/warcage.mjs && node tests/chamber.mjs && node tests/royal.mjs && node tests/rings.mjs && node tests/editors.mjs && node tests/phase3.mjs && node tests/tournament.mjs && node tests/browser-smoke.mjs && node tests/editors-browser.mjs && node tests/phase3-browser.mjs && node tests/tournament-browser.mjs && node tests/royal-browser.mjs && node tests/back-browser.mjs && node tests/watch-browser.mjs && node tests/dlc-browser.mjs",
+    "test": "node tests/gate.mjs && node tests/sim.mjs --quick && node tests/packs.mjs && node tests/omr.mjs && node tests/dlc.mjs && node tests/phase5.mjs && node tests/finish.mjs && node tests/warcage.mjs && node tests/chamber.mjs && node tests/royal.mjs && node tests/rings.mjs && node tests/editors.mjs && node tests/phase3.mjs && node tests/tournament.mjs && node tests/browser-smoke.mjs && node tests/editors-browser.mjs && node tests/phase3-browser.mjs && node tests/tournament-browser.mjs && node tests/royal-browser.mjs && node tests/back-browser.mjs && node tests/watch-browser.mjs && node tests/dlc-browser.mjs && node tests/online.mjs && node tests/online-mirror-browser.mjs && node tests/online-browser.mjs",
     "test:phase3": "node tests/phase3.mjs && node tests/phase3-browser.mjs",
     "balance": "node tools/balance.mjs",
     "test:back": "node tests/back-browser.mjs",
@@ -26,7 +26,8 @@
     "test:omr": "node tests/omr.mjs",
     "test:phase5": "node tests/phase5.mjs",
     "test:dlc": "node tests/dlc.mjs && node tests/dlc-browser.mjs",
-    "test:gate": "node tests/gate.mjs"
+    "test:gate": "node tests/gate.mjs",
+    "test:online": "node tests/online.mjs && node tests/online-mirror-browser.mjs && node tests/online-browser.mjs"
   },
   "devDependencies": {
     "playwright": "^1.66.1"
