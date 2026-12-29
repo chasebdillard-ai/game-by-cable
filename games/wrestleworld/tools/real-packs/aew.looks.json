@@ -1,0 +1,49 @@
+{
+ "_photosAccessed": "2026-12-29",
+ "_photos": {
+  "Chris Sabin": "https://www.allelitewrestling.com/imgproxy/Q8eE7iLxqZqcw2i2MyD3TdcVvc8BME8pXCbUE4RF4Gw/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvNTk3ZDliN2YtNjkyMy00YmM5LTg0ODYtM2MxYmU3MmJjMDJhLmpwZw.jpg"
+ },
+ "_heightsNote": "billed heights from each wrestler's Cagematch profile (cagematch.net) where the roster page has none",
+ "_photosNote": "AEW roster photos are waist-up portraits: skin tone, hair, facial hair, tattoos, upper gear, masks and entrance attire are matched by eye to each photo (and checked against the wrestler's known appearance); trunks/tights, kneepads and boots follow each wrestler's usual ring gear and are the least certain part of each look.",
+ "Chris Sabin": {
+  "skin": "#e8bb98",
+  "build": "athletic",
+  "hair": {
+   "style": "short",
+   "c1": "#5a3a22",
+   "c2": "#5a3a22"
+  },
+  "facial": {
+   "style": "stubble",
+   "c1": "#5a3a22"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#141414",
+   "c2": "#2a6ad8",
+   "pattern": "side"
+  },
+  "gloves": {
+   "style": "wrist",
+   "c1": "#141414"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414",
+   "c2": "#2a6ad8"
+  },
+  "robe": {
+   "style": "jacket",
+   "c1": "#1c1c1c",
+   "c2": "#2a2a2a"
+  },
+  "height": 177
+ }
+}

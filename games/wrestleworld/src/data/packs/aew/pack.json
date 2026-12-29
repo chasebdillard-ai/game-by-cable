@@ -6416,16 +6416,16 @@
    "music": "Neon Rush",
    "look": {
     "build": "athletic",
-    "skin": "#794f40",
+    "skin": "#e8bb98",
     "head": "square",
     "hair": {
-     "style": "crew",
-     "c1": "#281e19",
-     "c2": "#281e19"
+     "style": "short",
+     "c1": "#5a3a22",
+     "c2": "#5a3a22"
     },
     "facial": {
-     "style": "none",
-     "c1": "#281e19"
+     "style": "stubble",
+     "c1": "#5a3a22"
     },
     "face": {
      "style": "none"
@@ -6437,33 +6437,39 @@
     },
     "bottom": {
      "style": "tights",
-     "c1": "#342b29",
-     "c2": "#1f48c8",
+     "c1": "#141414",
+     "c2": "#2a6ad8",
      "c3": "#2a2a30",
-     "pattern": "flame"
+     "pattern": "side"
     },
     "arms": {
-     "style": "armband",
+     "style": "bare",
      "c1": "#202020"
     },
     "gloves": {
-     "style": "tape",
-     "c1": "#202020"
+     "style": "wrist",
+     "c1": "#141414"
     },
     "knees": {
-     "style": "brace",
-     "c1": "#202020",
-     "c2": "#1f48c8"
+     "style": "pads",
+     "c1": "#141414",
+     "c2": ""
     },
     "boots": {
-     "style": "mma",
-     "c1": "#1a1a1a",
-     "c2": "#1f48c8"
+     "style": "tall",
+     "c1": "#141414",
+     "c2": "#2a6ad8"
     },
     "tattoo": {
-     "style": "none"
+     "style": "none",
+     "c1": "#203050"
     },
-    "auto": "colours sampled from the official roster photo"
+    "auto": "hand-matched to the official roster photo",
+    "robe": {
+     "style": "jacket",
+     "c1": "#1c1c1c",
+     "c2": "#2a2a2a"
+    }
    },
    "stats": {
     "power": 68,
@@ -6537,9 +6543,9 @@
     "Hesitation Dropkick"
    ],
    "unknown": [
-    "height",
     "weight"
    ],
+   "heightCm": 177,
    "bio": "From Detroit, Michigan. Finisher: Cradle Shock. Signature moves: Hesitation Dropkick. Team/faction: Motor City Machine Guns."
   },
   {

@@ -21,6 +21,16 @@ Left out: "Mr. Brodie Lee" (memorial profile on the roster page; his son Mr. Bro
 
 **Owner files (2026-12-29):** AEW logo (`logo.png`, black background cut out; `logo-mat.png` = the same mark in canvas grey), AEW Dynamite and AEW Collision show logos (`shows/`) — the promotion's own marks, used on the owner's decision — and one photo per belt cut out (background removed, cropped, straightened) into `belts/*.webp`: Continental from the clean photo A (B carries maker watermarks across the plates), Women's World from photo A (already cut out), National from the top belt of the two-belt photo, TNT/TBS with the loose strap ends erased; TNT flagged as a replica photo, Women's Tag flagged as a likely AI render. The two preset rings (Dynamite, Collision) follow the owner's photos of the real rings. None of the photos are in this repo.
 
+## Look references (hand-matched sprites)
+
+Each wrestler's sprite (skin tone, hair, facial hair, build, ring gear, mask, tattoos, entrance attire) was set by eye from this photo (accessed 2026-12-29); the photos are not part of this repo.
+
+- Chris Sabin: https://www.allelitewrestling.com/imgproxy/Q8eE7iLxqZqcw2i2MyD3TdcVvc8BME8pXCbUE4RF4Gw/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvNTk3ZDliN2YtNjkyMy00YmM5LTg0ODYtM2MxYmU3MmJjMDJhLmpwZw.jpg
+
+AEW roster photos are waist-up portraits: skin tone, hair, facial hair, tattoos, upper gear, masks and entrance attire are matched by eye to each photo (and checked against the wrestler's known appearance); trunks/tights, kneepads and boots follow each wrestler's usual ring gear and are the least certain part of each look.
+
+billed heights from each wrestler's Cagematch profile (cagematch.net) where the roster page has none
+
 ## Finishers, signature moves & movesets (added 2026-12-29)
 
 Real move names are shown in matches; each is animated by the closest move in the game's own library (new library entries added for Swanton 450, 630 senton, short-arm lariat (Rainmaker), sunset-flip powerbomb (Code Red), package piledriver, electric chair driver (One-Winged Angel), fireman's carry knee (GTS family) and curb stomp).
