@@ -47,6 +47,8 @@ export class Wrestler {
   setState(s, extra) { this.state = s; this.t = 0; if (extra) Object.assign(this, extra); }
 }
 
+/** is (x,y) over a set-up table's top (drawn axis-aligned, ±0.9 x ±0.45)? */
+export const onTableTop = (T, x, y) => Math.abs(x - T.x) <= 0.85 && Math.abs(y - T.y) <= 0.42;
 export class Match {
   constructor(cfg) {
     this.cfg = cfg; this.rules = effectiveRules(cfg.rules, cfg.teams.length); this.arena = cfg.arena; this.rope = ropeStyle(cfg.arena && cfg.arena.ropeType);
@@ -55,7 +57,7 @@ export class Match {
     this.time = 0; this.clock = 0; this.phase = 'fight'; this.events = []; this.result = null; this.heat = 0.25; this.momentum = 0; this.swings = 0;
     this.objects = []; this.tackAreas = []; this.decals = []; this.texts = []; this.particles = []; this.highSpots = 0; this.lastLeader = -1;
     this.ref = { x: 0, y: 3, dir: -Math.PI / 2, state: 'walk', t: 0, downT: 0, count: 0, countT: 0, pose: getPose('idle'), face: 1, z: RING_Z, ph: 0, say: '', sayT: 0 };
-    this.countout = 0; this.pins = null; this.subs = null; this.lockups = []; this.pairs = []; this.tornado = !!cfg.rules.tornado || this.rules.warcage || cfg.teams.length > 2;
+    this.countout = 0; this.pins = null; this.subs = null; this.lockups = []; this.pairs = []; this.tornado = !!cfg.rules.tornado || this.rules.warcage || cfg.teams.length > 2 || (this.rules.tables && cfg.teams.some(t => t.length > 1)); // Tables tag: everyone legal, a team is out when both members went through a table
     this.teams = cfg.teams.map((tm, ti) => tm.map((d, si) => new Wrestler(this, d, ti, si, (cfg.ctrl && cfg.ctrl[ti] && cfg.ctrl[ti][si]) ?? 'cpu')));
     this.all = this.teams.flat();
     this.teamSize = Math.max(...this.teams.map(t => t.length));
@@ -82,6 +84,7 @@ export class Match {
     if (this.rules.cage || this.rules.warcage) this.setupDoor();
     if (this.rules.warcage) this.setupWarCage();
     if (this.rules.chamber) setupChamber(this);
+    if (this.rules.tables) { const n = Math.min(6, 2 + Math.floor(this.all.length / 2)); for (let i = 0; i < n; i++) { const e = R.edges[(i * 2) % R.edges.length]; const k = 0.3 + 0.4 * (Math.floor(i / R.edges.length) % 2); const mx = e.a.x + (e.b.x - e.a.x) * k, my = e.a.y + (e.b.y - e.a.y) * k; const o = this.addObj('table', mx + e.n.x * (R.apronW + 1.5), my + e.n.y * (R.apronW + 1.5)); o.dir = Math.atan2(e.b.y - e.a.y, e.b.x - e.a.x); } this.banner('TABLES MATCH — PUT THEM THROUGH A TABLE TO WIN', '#ffd23c'); }
     this.emit({ type: 'sfx', name: 'bell' }); this.banner('FIGHT!');
   }
   emit(e) { this.events.push(e); }
@@ -107,7 +110,7 @@ export class Match {
     for (const P of this.pairs.slice()) this.updPair(P);
     if (this.pins) this.updPin(); if (this.subs) this.updSub();
     for (const w of this.all) this.updW(w);
-    this.separate(); for (const rf of this.refs) this.updRef(rf); this.updObjects(); this.updDoor(); this.updWarCage(); updChamber(this); this.updRules(); this.updFx();
+    this.separate(); for (const rf of this.refs) this.updRef(rf); this.updObjects(); this.updDoor(); this.updWarCage(); updChamber(this); this.updElims(); this.updRules(); this.updFx();
     this.heat = clamp(this.heat - DT * 0.012, 0.12, 1);
     for (const w of this.all) { if (w.special > 0) { w.special -= DT; if (w.special <= 0) w.spirit = 70; } else if (w.spirit >= 100) { w.special = 14; this.sfx('special'); this.pop(w, 'SPECIAL!', '#ffd23c'); this.heat = clamp(this.heat + 0.15, 0, 1); } }
     for (const k of this.all) if (k.inp) k.inp.pressed = {};
@@ -256,14 +259,14 @@ export class Match {
     if (!w.held) { const esc = this.oppsOf(w).find(o => (o.state === 'doorExit' || (o.state === 'climbCage' && o.cz < CAGE_TOP - 14)) && dist(w.x, w.y, o.x, o.y) < 1.5); if (esc) { w.stats.moves.add('pullBack'); return this.pullBack(esc, w); } }
     // lay a downed opponent on a set-up table
     if (!w.held) { const o = this.downOppNear(w, 1.8, true); const T = o && this.objects.find(t => t.type === 'table' && t.state === 'setup' && dist(t.x, t.y, o.x, o.y) < 2.4 && Math.abs(t.z - o.base) < 6 && !this.all.some(x => x.onTable === t));
-      if (o && T) { o.onTable = T; o.x = T.x; o.y = T.y; o.downT = Math.max(o.downT, 2.6); o.downFace = 'up'; o.setState('down', { downT: Math.max(o.downT, 2.6), downFace: 'up', fall: 0.3 }); o.onTable = T; this.pop(w, 'ON THE TABLE!', '#ffd23c'); this.sfx('table', 0.35); this.heat = clamp(this.heat + 0.1, 0, 1); this.emit({ type: 'crowd', kind: 'ooh' }); return; } }
+      if (o && T) { const dT = this.rules.tables ? 0.7 + o.dmgRatio() * 3.4 + this.urgency() * 2 : 2.6; /* Tables Match: a fresh opponent rolls straight off */ o.onTable = T; o.x = T.x; o.y = T.y; o.downT = Math.max(o.downT, dT); o.downFace = 'up'; o.setState('down', { downT: Math.max(o.downT, dT), downFace: 'up', fall: 0.3 }); o.onTable = T; this.pop(w, 'ON THE TABLE!', '#ffd23c'); this.sfx('tableset', 0.8); this.heat = clamp(this.heat + 0.1, 0, 1); this.emit({ type: 'crowd', kind: 'ooh' }); return; } }
     if (w.held) { const h = w.held;
       if (w.area === 'floor' && R.sd(w.x, w.y) < R.apronW + 1.2 && (wv ? (() => { const e = R.nearestEdge(w.x, w.y); return -(wv.x * e.n.x + wv.y * e.n.y) > 0.3; })() : false)) { const e = R.nearestEdge(w.x, w.y); h.state = 'floor'; h.holder = null; w.held = null; const sd = R.sd(w.x, w.y); h.x = w.x - e.n.x * (sd + 1.2); h.y = w.y - e.n.y * (sd + 1.2); h.z = RING_Z; this.sfx(h.type === 'ladder' ? 'ladder' : 'chair', 0.5); return; }
       if (h.type === 'table' || h.type === 'ladder') return this.setupObj(w);
       if (h.type === 'tacks') return this.spillTacks(w);
       return this.dropHeld(w); }
     const lad = this.objNear(w, 'ladder', 1.1, 'setup'); if (lad && (!lad.climber || !lad.climber2) && w.area !== 'floor' && (!this.rules.ladder || this.ladderUnderItem(lad) || lad.climber || lad.climber2) && this.startClimbLadder(w, lad)) return;
-    const o = this.objNear(w, null, 1.0); if (o && (o.state === 'floor' || (o.type === 'ladder' && o.state === 'setup' && !o.climber && !o.climber2 && (w.area === 'floor' || (this.rules.ladder && !this.ladderUnderItem(o)))))) { o.state = 'held'; o.wobble = 0; /* a ladder stood up in the wrong spot folds back up when picked up */ o.holder = w; w.held = o; this.sfx('menu', 0.4); return; }
+    const o = this.objNear(w, null, 1.0); if (o && (o.state === 'floor' || (o.type === 'ladder' && o.state === 'setup' && !o.climber && !o.climber2 && (w.area === 'floor' || (this.rules.ladder && !this.ladderUnderItem(o)))) || (o.type === 'table' && o.state === 'setup' && this.rules.tables && !this.all.some(x => x.onTable === o)))) { o.state = 'held'; o.wobble = 0; /* a ladder stood up in the wrong spot folds back up when picked up */ o.holder = w; w.held = o; this.sfx('menu', 0.4); return; }
     if (this.tagMode && w.legal && w.area === 'ring') { const ci = w.team === 0 ? R.cornerA : R.cornerB; const v = R.verts[ci]; if (dist(w.x, w.y, v.x, v.y) < 1.9) { const mate = this.teams[w.team].filter(m => !m.legal && m.state === 'apron' && !m.out).sort((a, b) => dist(a.x, a.y, v.x, v.y) - dist(b.x, b.y, v.x, v.y))[0]; if (mate) return this.tag(w, mate); } }
     if (w.area === 'ring') { const c = R.nearestCorner(w.x, w.y); if (c.d < 1.5) { const p0 = R.cornerInside(c.i, 0.42); w.tx0 = w.x; w.ty0 = w.y; w.tx1 = p0.x; w.ty1 = p0.y; w.dir = Math.atan2(-p0.y, -p0.x); w.cornerI = c.i; return w.setState('climbTop'); }
       if (this.rules.cage && ['both', 'door'].includes(this.rules.escape) && this.nearDoor(w) && R.sd(w.x, w.y) > -0.9 && this.startDoorExit(w)) return;
@@ -271,9 +274,9 @@ export class Match {
       const e = R.nearestEdge(w.x, w.y), sd = R.sd(w.x, w.y); if (sd > -0.6 && !this.rules.cage && !this.rules.warcage && !(this.tagMode && !w.legal)) { const p = { x: w.x + e.n.x * (R.apronW * 0.55 - sd), y: w.y + e.n.y * (R.apronW * 0.55 - sd) }; return this.startTrans(w, p, 0.5, 'apron', 'apron'); } }
     if (w.area === 'floor' && R.isRingside(w.x, w.y) && (this.rules.weapons || this.rules.ladder)) { const e = R.nearestEdge(w.x, w.y); w.dir = Math.atan2(-e.n.y, -e.n.x); return w.setState('reach'); }
   }
-  underRing(w) { const ws = this.cfg.rules.weaponSet || {}; const types = ['chair', 'tube', 'tacks', 'table', 'ladder'].filter(t => ws[t] !== false); if (this.rules.ladder && !types.includes('ladder')) types.push('ladder'); if (!types.length) return; const t = pick(types); const o = this.addObj(t, w.x, w.y, 'held'); if (t === 'ladder') o.size = chance(0.3) ? 'tall' : 'std'; o.holder = w; w.held = o; this.pop(w, t.toUpperCase() + '!', '#ffd23c'); this.heat = clamp(this.heat + 0.06, 0, 1); this.sfx(t === 'ladder' ? 'ladder' : t === 'tacks' ? 'tacks' : 'chair', 0.5); }
+  underRing(w) { const ws = this.cfg.rules.weaponSet || {}; const types = ['chair', 'tube', 'tacks', 'table', 'ladder'].filter(t => ws[t] !== false); if (this.rules.ladder && !types.includes('ladder')) types.push('ladder'); if (!types.length) return; const t = this.rules.tables && chance(0.75) ? 'table' : pick(types); const o = this.addObj(t, w.x, w.y, 'held'); if (t === 'ladder') o.size = chance(0.3) ? 'tall' : 'std'; o.holder = w; w.held = o; this.pop(w, t.toUpperCase() + '!', '#ffd23c'); this.heat = clamp(this.heat + 0.06, 0, 1); this.sfx(t === 'ladder' ? 'ladder' : t === 'tacks' ? 'tacks' : 'chair', 0.5); }
   dropHeld(w) { const h = w.held; if (!h) return; h.state = 'floor'; h.holder = null; const f = w.fv(); h.x = w.x + f.x * 0.6; h.y = w.y + f.y * 0.6; h.z = w.surf; w.held = null; }
-  setupObj(w) { const h = w.held; const f = w.fv(); h.state = 'setup'; h.holder = null; h.x = w.x + f.x * 0.95; h.y = w.y + f.y * 0.95; h.z = this.ring.area(h.x, h.y) === 'floor' ? 0 : RING_Z; h.dir = w.dir; w.held = null; this.sfx(h.type === 'ladder' ? 'ladder' : 'table', 0.4); if (this.ring.area(h.x, h.y) === 'apron') { const e = this.ring.nearestEdge(h.x, h.y); h.x -= e.n.x * 1.2; h.y -= e.n.y * 1.2; h.z = RING_Z; } }
+  setupObj(w) { const h = w.held; const f = w.fv(); h.state = 'setup'; h.holder = null; h.x = w.x + f.x * 0.95; h.y = w.y + f.y * 0.95; h.z = this.ring.area(h.x, h.y) === 'floor' ? 0 : RING_Z; h.dir = w.dir; w.held = null; if (h.z === 0) { const q = this.ring.clampTo(h.x, h.y, this.ring.floorLimit() - 0.4); h.x = q.x; h.y = q.y; } /* never stood up out past the barricade */ this.sfx(h.type === 'ladder' ? 'ladder' : 'tableset', 0.6); if (this.ring.area(h.x, h.y) === 'apron') { const e = this.ring.nearestEdge(h.x, h.y); h.x -= e.n.x * 1.2; h.y -= e.n.y * 1.2; h.z = RING_Z; } }
   spillTacks(w) { const h = w.held; const f = w.fv(); const x = w.x + f.x * 1.2, y = w.y + f.y * 1.2; this.tackAreas.push({ x, y, r: 0.85, n: 60, seed: Math.random() * 1000, z: this.ring.area(x, y) === 'floor' ? 0 : RING_Z }); this.objects.splice(this.objects.indexOf(h), 1); w.held = null; this.sfx('tacks'); this.pop(w, 'THUMBTACKS!', '#e8eef4'); this.heat = clamp(this.heat + 0.12, 0, 1); this.emit({ type: 'crowd', kind: 'ooh' }); }
   taunt(w) { const id = w.set.taunt || 'tRaise'; w.tauntMove = MOVES[id] ? id : 'tRaise'; w.tauntDone = false; w.setState('taunt'); }
   tag(w, mate) {
@@ -511,7 +514,9 @@ export class Match {
   }
   pinsInvolve(w) { return (this.pins && (this.pins.att === w || this.pins.def === w)) || (this.subs && (this.subs.att === w || this.subs.def === w)); }
   checkLand(def, att, slam) { // tables, tacks, glass
-    const T = (def.onTable && def.onTable.state === 'setup') ? def.onTable : this.objects.find(o => o.type === 'table' && o.state === 'setup' && dist(o.x, o.y, def.x, def.y) < 1.05 && Math.abs(o.z - def.base) < 6);
+    // a table only breaks when they were laid on it, or the landing drives their body onto the table top itself
+    // (centre over the drawn top, 1.8 x 0.9 m) — a slam right next to a table leaves it standing and never counts
+    const T = (def.onTable && def.onTable.state === 'setup') ? def.onTable : this.objects.find(o => o.type === 'table' && o.state === 'setup' && onTableTop(o, def.x, def.y) && Math.abs(o.z - def.base) < 6);
     if (T) this.breakTable(T, def, att);
     const tube = this.objects.find(o => o.type === 'tube' && o.state === 'floor' && dist(o.x, o.y, def.x, def.y) < 0.9 && Math.abs(o.z - def.base) < 6); if (tube && slam !== false) { this.shatterTube(tube, def.x, def.y, def.base + 4); this.hurt(def, null, 'body', 6); this.pop(def, 'ONTO THE LIGHT TUBE!', '#bfefff'); this.bleedMaybe(def, 0.45); this.heat = clamp(this.heat + 0.15, 0, 1); }
     this.glassCut(def);
@@ -519,7 +524,15 @@ export class Match {
   }
   /** a table gives way: two halves + splinters stay on the floor, big pop, extra down time */
   breakTable(T, def, att) { T.state = 'broken'; T.breakT = this.time; T.dir = Math.atan2(def.y - (att ? att.y : def.y + 1), def.x - (att ? att.x : def.x)); if (def.onTable === T) def.onTable = null; for (const w of this.all) if (w.onTable === T) w.onTable = null;
-    this.hurt(def, null, 'body', 11); this.sfx('table'); this.emit({ type: 'shake', amt: 3 }); this.emit({ type: 'debris', x: T.x, y: T.y, z: T.z + 10 }); this.banner('THROUGH THE TABLE!', '#ffd23c'); this.heat = clamp(this.heat + 0.25, 0, 1); this.emit({ type: 'crowd', kind: 'cheer' }); this.highSpots += 1.5; if (att) att.stats.tables++; def.downT = (def.downT || 2) + 1.5; this.bleedMaybe(def, 0.12); }
+    this.hurt(def, null, 'body', 11); this.sfx('table'); this.emit({ type: 'shake', amt: 3 }); this.emit({ type: 'debris', x: T.x, y: T.y, z: T.z + 10 }); this.banner('THROUGH THE TABLE!', '#ffd23c'); this.heat = clamp(this.heat + 0.25, 0, 1); this.emit({ type: 'crowd', kind: 'cheer' }); this.highSpots += 1.5; if (att) att.stats.tables++; def.downT = (def.downT || 2) + 1.5; this.bleedMaybe(def, 0.12); if (this.rules.tables) this.tablesBreak(def, att); }
+  /** Tables Match: only a break caused by an opponent's offense counts (a missed dive or a partner's mistake does not).
+   *  The wrestler put through is eliminated; the side with someone left standing wins (tag: both partners must go through). */
+  tablesBreak(def, att) { if (this.phase !== 'fight' || def.out) return; if (!att || att.team === def.team) { this.pop(def, "DOESN'T COUNT!", '#f88'); this.ref.say = 'NO!'; this.ref.sayT = 1; return; }
+    def.out = true; def.tabled = true; this.progress(); const left = this.teams.map((_, i) => i).filter(i => this.teams[i].some(x => !x.out));
+    if (left.length <= 1) return this.endMatch(att.team, 'Tables', this.all.filter(x => x.team !== att.team), att);
+    def.elimT = 3; this.pins = null; this.subs = null; this.banner(def.name.toUpperCase() + ' IS OUT — THROUGH THE TABLE!', '#ff6b6b'); }
+  /** eliminated wrestlers (Chamber, Tables tag) lie there a moment, then leave */
+  updElims() { for (const w of this.all) if (w.out && !w.hidden && w.elimT !== undefined) { w.elimT -= DT; if (w.elimT <= 0) { w.hidden = true; w.onTable = null; w.setState('waiting'); w.x = 0; w.y = 40; } } }
   /** light-tube / glass shards on the mat cut whoever is slammed onto them */
   glassCut(w) { if ((w.glassT || -9) > this.time - 3) return; const n = this.decals.filter(d => d.kind === 'glass' && Math.abs(d.z - w.base) < 6 && dist(d.x, d.y, w.x, w.y) < 0.9).length; if (n < 2) return;
     w.glassT = this.time; this.hurt(w, null, 'body', 3 + Math.min(4, n * 0.5)); this.pop(w, 'CUT BY THE GLASS!', '#bfefff'); this.sfx('glass', 0.4); this.bleedMaybe(w, 0.35); this.heat = clamp(this.heat + 0.06, 0, 1); }

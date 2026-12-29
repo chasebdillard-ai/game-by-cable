@@ -98,6 +98,7 @@ export class Brain {
     const UU = m.urgency(); if (UU > 0.5 && m.rules.pins && m.falls && !m.rules.fca && !m.rules.ladder && myArea !== 'ring' && !(opp.state === 'down' && oArea !== 'ring' && d < 4)) return this.goInside(o);
     // ladder match plan
     if (m.rules.ladder) { const r = this.ladderPlan(o, opp, d); if (r) return r; }
+    if (m.rules.tables) { const r = this.tablesPlan(o, opp, d); if (r) return r; }
     // cage escape: the door (close, slower to get through) or over the top (always possible, can be knocked off)
     const esc = m.rules.escape; if (m.rules.cage && esc !== 'off' && opp.state === 'down' && opp.downT > 1.6 && myArea === 'ring' && w.stam > 25 && (opp.dmgRatio() > 0.35 || m.clock > 480 || m.urgency() > 0.3) && (this.escaping || chance(0.45 + m.urgency() * 0.5))) { this.escaping = true; const dr = m.door; const useDoor = (esc === 'door' || esc === 'both') && (esc === 'door' || dist(w.x, w.y, dr.x, dr.y) < 6 || this.viaDoor);
       if (useDoor) { this.viaDoor = true; const d = this.toward(o, dr.x - dr.e.n.x * 0.6, dr.y - dr.e.n.y * 0.6, 0.25); if (d < 0.7) { o.pressed.use = true; this.escaping = false; this.viaDoor = false; } return o; }
@@ -154,6 +155,7 @@ export class Brain {
   }
   /** on the apron: drop to the floor (going for a ladder / opponent outside) or climb back in? */
   wantFloor() { const w = this.w, m = this.m, R = m.ring; const opp = m.nearestOpp(w); if (m.rules.cage || m.rules.warcage) return false;
+    if (m.rules.tables && !w.held && this.tableT && (this.tableT.state === 'floor' || this.tableT.state === 'setup') && R.area(this.tableT.x, this.tableT.y) === 'floor' && m.time < (this.tableUntil || 0)) return true; // going for a table at ringside
     if (m.rules.ladder && m.item && !m.item.taken && !w.held) { const setup = m.objects.some(x => x.type === 'ladder' && x.state === 'setup' && dist(x.x, x.y, m.item.x, m.item.y) < 1.5); const inRing = m.objects.some(x => x.type === 'ladder' && x.state === 'floor' && R.area(x.x, x.y) !== 'floor');
       if (!setup && !inRing && (this.fetch || !opp || opp.area === 'floor' || opp.isDown())) return true; if (setup || inRing) return false; }
     return !!(opp && opp.area === 'floor' && (!m.rules.countout || m.countout < 9)); }
@@ -177,6 +179,25 @@ export class Brain {
     const dc = dist(w.x, w.y, it.x, it.y); if (dc < 1.05 && dc > 0.5) { o.wx = (it.x - w.x) / dc; o.wy = (it.y - w.y) / dc; w.dir = Math.atan2(o.wy, o.wx); o.pressed.use = true; return o; }
     if (dc <= 0.5) { o.wx = -(it.x - w.x) / (dc || 1); o.wy = -(it.y - w.y) / (dc || 1); if (!o.wx && !o.wy) o.wx = 1; return o; }
     this.toward(o, it.x, it.y, 0.2); return o; }
+  /** Tables Match plan: keep a table set up near the action — fetch one (ringside, under the ring), stand it up close to the
+   *  opponent, move it if the opponent goes down too far from it; laying them on it and breaking it is the generic logic. */
+  tablesPlan(o, opp, d) { const w = this.w, m = this.m, R = m.ring; const free = t => !m.all.some(x => x.onTable === t);
+    if (!w.held) this.heldTab = null; // so a re-picked table starts a fresh carry timer
+    if (w.held) { if (w.held.type !== 'table') return null; if (this.heldTab !== w.held) { this.heldTab = w.held; this.heldSince = m.time; }
+      if (m.time - this.heldSince > 5 && w.area !== 'apron') { o.pressed.use = true; return o; } // carried it long enough (opponent dodging around): stand it up right here
+      if (opp.state === 'down' ? d < 2.2 : (d < 3.2 && chance(0.4)) || d < 1.6) { o.pressed.use = true; return o; } if (w.area !== opp.area && !(w.area !== 'floor' && opp.area !== 'floor')) return this.followTo(o, opp); this.toward(o, opp.x, opp.y, 1.2); return o; }
+    const setup = m.objects.filter(t => t.type === 'table' && t.state === 'setup' && free(t)); const near = setup.find(t => dist(t.x, t.y, opp.x, opp.y) < 2.4 && Math.abs(t.z - opp.base) < 6);
+    if (opp.state === 'down' && !opp.onTable && near) return null; // generic logic lays them on it
+    if (opp.onTable) return null;
+    if (m.clock < 240 && opp.dmgRatio() < 0.28 && !chance(0.02)) return null; // wear them down before going for the tables
+    if (opp.state !== 'down' && d < 2.4 && chance(0.85)) return null; // wrestle a standing opponent down first
+    if (opp.state === 'down' && opp.downT < 1.2) return null;
+    // need a table near the opponent: move a set-up one, grab a lying one, or go under the ring
+    const cand = m.objects.filter(t => t.type === 'table' && (t.state === 'floor' || (t.state === 'setup' && free(t) && dist(t.x, t.y, opp.x, opp.y) >= 2.4))).sort((a, b) => dist(w.x, w.y, a.x, a.y) - dist(w.x, w.y, b.x, b.y));
+    const T = cand[0]; if (!T) return this.goUnderRing(o) || null; this.tableT = T; this.tableUntil = m.time + 4; const ta = R.area(T.x, T.y), dd = dist(w.x, w.y, T.x, T.y);
+    if (dd < 0.97 && (ta === w.area || (ta !== 'floor' && w.area !== 'floor'))) { o.pressed.use = true; return o; }
+    if (w.area !== 'floor' && ta === 'floor') return this.followTo(o, { x: T.x, y: T.y, area: 'floor' }); if (w.area === 'floor' && ta !== 'floor') return this.goInside(o);
+    this.toward(o, T.x, T.y, 0.3); return o; }
   /** Ladder match plan: (1) knock anyone climbing/grabbing off (tip or strike); (2) climb a ladder set under the item when
    *  the coast is clear (or contest from the other side); (3) otherwise fetch a ladder (ring, floor or under the ring) and set it up. */
   ladderPlan(o, opp, d) { const w = this.w, m = this.m, R = m.ring, it = m.item; if (!it || it.taken) return null;

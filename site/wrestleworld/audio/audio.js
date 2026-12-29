@@ -41,7 +41,14 @@ export function sfx(name, v = 1) {
     case 'kickout': noise(t, 0.18, 1200, 0.8, 'bandpass', 0.6 * v); break;
     case 'chair': for (const f of [420, 663, 1011, 1520, 2400]) tone(t, 0.6, f, 'square', 0.07 * v, f * 0.98); noise(t, 0.12, 3000, 1, 'highpass', 0.7 * v); break;
     case 'glass': for (let i = 0; i < 14; i++) tone(t + Math.random() * 0.25, 0.12 + Math.random() * 0.2, 2500 + Math.random() * 5000, 'sine', 0.12 * v); noise(t, 0.4, 5000, 0.7, 'highpass', 0.9 * v, sfxBus, 9000); break;
-    case 'table': sfx('woodcrack', v); PV = 0.94 + Math.random() * 0.12; tone(t, 0.6, 70, 'sine', 1.1 * v, 30); for (let i = 0; i < 6; i++) noise(t + i * 0.03, 0.15, 500 + i * 300, 3, 'bandpass', 0.7 * v); noise(t, 0.5, 900, 0.5, 'lowpass', 1.0 * v); break;
+    case 'table': // wood table giving way: sharp crack, the top snapping in two, splinters, the body thud, debris settling
+      noise(t, 0.035, 3800, 0.7, 'highpass', 1.3 * v); tone(t, 0.05, 900, 'square', 0.25 * v, 220); // the crack
+      sfx('woodcrack', v); PV = 0.94 + Math.random() * 0.12;
+      for (let i = 0; i < 3; i++) tone(t + 0.01 + i * 0.018, 0.22, [190, 260, 150][i], 'triangle', 0.35 * v, [120, 170, 95][i]); // hollow woody resonance of the top
+      tone(t + 0.02, 0.6, 70, 'sine', 1.2 * v, 30); noise(t + 0.02, 0.5, 900, 0.5, 'lowpass', 1.0 * v); // body + floor thud
+      for (let i = 0; i < 9; i++) noise(t + 0.03 + i * 0.028 + Math.random() * 0.02, 0.08 + Math.random() * 0.08, 600 + Math.random() * 2600, 4, 'bandpass', (0.75 - i * 0.06) * v); // splinters
+      for (let i = 0; i < 6; i++) noise(t + 0.3 + i * 0.07 + Math.random() * 0.05, 0.05, 1200 + Math.random() * 1800, 6, 'bandpass', 0.25 * v); // bits of wood settling
+      break;
     case 'ladder': for (const f of [180, 271, 440, 701]) tone(t, 0.5, f, 'square', 0.08 * v, f * 0.97); noise(t, 0.15, 1500, 1, 'bandpass', 0.6 * v); break;
     case 'cage': for (let i = 0; i < 8; i++) tone(t + i * 0.02, 0.4, 600 + Math.random() * 2400, 'square', 0.04 * v); noise(t, 0.4, 2000, 1, 'bandpass', 0.6 * v); break;
     case 'tacks': for (let i = 0; i < 30; i++) tone(t + Math.random() * 0.4, 0.05, 3000 + Math.random() * 4000, 'square', 0.05 * v); break;
@@ -56,6 +63,7 @@ export function sfx(name, v = 1) {
     case 'buckle': tone(t, 0.3, 110, 'sine', 0.8 * v, 60); noise(t, 0.2, 500, 1, 'lowpass', 0.8 * v); tone(t + 0.02, 0.4, 70, 'triangle', 0.3 * v, 50); break; // padded turnbuckle thump + rope shake
     case 'steel': for (const f of [520, 1310, 2210, 3400]) tone(t, 0.9, f, 'sine', 0.12 * v, f * 0.99); noise(t, 0.08, 4000, 1, 'highpass', 0.7 * v); break; // exposed steel / ring post clang
     case 'barricade': for (const f of [260, 410, 690]) tone(t, 0.5, f, 'square', 0.07 * v, f * 0.95); tone(t, 0.3, 90, 'sine', 0.8 * v, 45); noise(t, 0.3, 1500, 0.8, 'bandpass', 0.9 * v); break;
+    case 'tableset': tone(t, 0.12, 210, 'triangle', 0.4 * v, 140); noise(t, 0.06, 1400, 2, 'bandpass', 0.35 * v); tone(t + 0.07, 0.1, 180, 'triangle', 0.25 * v, 120); break; // legs unfold / body laid on the wood (no break)
     case 'woodcrack': for (let i = 0; i < 7; i++) noise(t + i * 0.022 + Math.random() * 0.01, 0.06, 1500 + Math.random() * 2500, 6, 'bandpass', 0.6 * v); tone(t, 0.08, 300, 'square', 0.15 * v, 120); break; // splinters
     case 'tube': tone(t, 0.05, 180, 'sine', 0.9 * v, 60); noise(t, 0.06, 1200, 1, 'lowpass', 1.0 * v); sfx('glass', v); return; // the pop, then the shatter
     case 'menu': tone(t, 0.06, 880, 'square', 0.12 * v, 1320, sfxBus); break;

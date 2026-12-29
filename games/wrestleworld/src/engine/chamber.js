@@ -52,7 +52,7 @@ export function updChamber(m) { const C = m.ch; if (!C) return; const R = m.ring
     if (C.cd && !was) { m.sfx('cage', 0.5); m.emit({ type: 'crowd', kind: 'pop' }); }
     if (C.next <= 0) { const p = C.pods[C.queue.shift()]; openPod(m, p); C.next = C.every; C.cd = false; C.flash = -1; } }
   // eliminated wrestlers lie there a moment, then leave the structure
-  for (const w of m.all) if (w.out && !w.hidden && w.elimT !== undefined) { w.elimT -= 1 / 60; if (w.elimT <= 0) { w.hidden = true; w.setState('waiting'); w.x = 0; w.y = 40; } }
+  // (eliminated wrestlers leave the structure via Match.updElims)
   // nobody walks through a closed pod or out through the chamber wall
   const wall = C.wall || (C.wall = chamberWall(R)); const k = Math.abs(wall[1].x) + Math.abs(wall[1].y);
   for (const w of m.all) { if (w.hidden || w.state === 'waiting' || w.state === 'trans' || w.area !== 'floor') continue;

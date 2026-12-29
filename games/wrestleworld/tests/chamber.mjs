@@ -21,4 +21,20 @@ t('last one left wins; result lists every eliminated side and all losers', () =>
 t('tag variant: a fall on either partner eliminates the team; pods hold both partners', () => { const m = match({ type: 'chamber' }, 2); const p = m.ch.pods[0]; assert.equal(m.all.filter(w => w.inPod === p).length, 2); const act = m.all.filter(w => w.state !== 'waiting'); const a = act[0], b = act.find(x => x.team !== a.team); m.endMatch(a.team, 'Pinfall', [b], a); assert.ok(m.teams[b.team].every(w => w.out)); });
 t('CPU chamber matches always end with one winner (singles + tag)', () => { for (const size of [1, 2]) for (let i = 0; i < 3; i++) { const m = match({ type: 'chamber', entryEvery: 1 }, size); run(m, 60 * 30); assert.equal(m.phase, 'end'); assert.ok(m.result.winTeam >= 0 && !m.capped); assert.equal(m.result.elims.length, 5); } });
 t('titles can be on the line (explanation)', () => { assert.match(titleRules('chamber', { sides: 6 }).text, /last one left/); });
-console.log('chamber tests: ' + n + ' passed');
+// ---------- Tables Match ----------
+const tbl = (m, near) => { const T = m.addObj('table', near.x + 0.3, near.y); T.state = 'setup'; T.z = near.base; return T; };
+t('Tables Match: listed by name; no pins, no submissions, no DQ / count-out; tables wait at ringside', () => { assert.ok(RULE_TYPES.some(([id, l]) => id === 'tables' && l === 'Tables Match')); const r = effectiveRules({ type: 'tables' }, 2); assert.equal(r.pins, false); assert.equal(r.subs, false); assert.equal(r.dq, false); assert.equal(r.countout, false);
+  const m = match({ type: 'tables' }, 1, 2); assert.ok(m.objects.filter(o => o.type === 'table').length >= 2); });
+t('putting the opponent through a table with offense wins', () => { const m = match({ type: 'tables' }, 1, 2); const [a, b] = m.all; const T = tbl(m, b); m.breakTable(T, b, a); assert.equal(m.phase, 'end'); assert.equal(m.result.method, 'Tables'); assert.equal(m.result.winTeam, a.team); });
+t('an accidental / own break does not count (missed dive, no attacker, or a partner)', () => { const m = match({ type: 'tables' }, 1, 2); const [a, b] = m.all; m.breakTable(tbl(m, a), a, null); assert.equal(m.phase, 'fight'); assert.ok(!a.out);
+  const m2 = match({ type: 'tables' }, 2, 2); const [p, q] = m2.teams[0]; m2.breakTable(tbl(m2, p), p, q); assert.equal(m2.phase, 'fight'); assert.ok(!p.out); });
+t('tag variant: both members of a team must go through a table', () => { const m = match({ type: 'tables' }, 2, 2); const [a1, a2] = m.teams[0], [b1, b2] = m.teams[1]; assert.ok(m.tornado); m.breakTable(tbl(m, b1), b1, a1); assert.equal(m.phase, 'fight'); assert.ok(b1.out);
+  assert.ok(!m.oppsOf(a1).includes(b1)); m.breakTable(tbl(m, b2), b2, a2); assert.equal(m.phase, 'end'); assert.equal(m.result.winTeam, 0); assert.equal(m.result.losers.length, 2); });
+t('a slam next to a table leaves it standing and does not count; laid on it or driven onto the top does', () => { const m = match({ type: 'tables' }, 1, 2); const [a, b] = m.all;
+  const T = m.addObj('table', b.x, b.y + 0.8); T.state = 'setup'; T.z = b.base; m.checkLand(b, a, true); assert.equal(T.state, 'setup'); assert.equal(m.phase, 'fight'); assert.ok(!b.out);
+  const T2 = m.addObj('table', b.x + 1.0, b.y); T2.state = 'setup'; T2.z = b.base; m.checkLand(b, a, true); assert.equal(T2.state, 'setup'); assert.equal(m.phase, 'fight');
+  b.x = T.x + 0.2; b.y = T.y; m.checkLand(b, a, true); assert.equal(T.state, 'broken'); assert.equal(m.phase, 'end'); assert.equal(m.result.method, 'Tables');
+  const m2 = match({ type: 'tables' }, 1, 2); const [c, d] = m2.all; const T3 = m2.addObj('table', d.x + 2, d.y); T3.state = 'setup'; T3.z = d.base; d.onTable = T3; m2.checkLand(d, c, true); assert.equal(T3.state, 'broken'); assert.equal(m2.phase, 'end'); });
+t('titles can be on the line in a Tables Match (explanation)', () => { assert.match(titleRules('tables').text, /through a table/); });
+t('CPU tables matches end with a table break (singles + tag)', () => { for (const size of [1, 2]) for (let i = 0; i < 3; i++) { const m = match({ type: 'tables' }, size, 2); run(m, 60 * 30); assert.equal(m.phase, 'end'); assert.equal(m.result.method, 'Tables'); assert.ok(!m.capped); } });
+console.log('chamber + tables tests: ' + n + ' passed');
