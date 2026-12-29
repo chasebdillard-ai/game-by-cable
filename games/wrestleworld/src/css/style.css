@@ -93,6 +93,7 @@ table.st td:first-child{color:var(--dim)}
 @media (orientation:portrait){#stage{align-items:flex-start;padding-top:9vh}}
 
 /* phase 2: title result */
+.elims{margin:6px auto 8px;max-width:560px;text-align:left;background:rgba(0,0,0,.35);border:1px solid #333a;padding:6px 12px}.elims .el-h{color:var(--hi);font-style:italic;font-size:clamp(12px,1.8vw,18px);text-align:center;text-shadow:2px 2px 0 #000}.elims ol{margin:4px 0 2px;padding-left:26px;font-family:system-ui;font-size:13px;color:#cdd}.elims li{margin:1px 0}.elims .el-n{font-weight:800;color:#fff}.elims .el-w .el-n{color:var(--hi)}.elims .el-s{opacity:.8}
 .titleres{margin:4px auto 6px;text-align:center}.titleres canvas{width:min(420px,80vw);height:auto;display:block;margin:0 auto}
 .titleres .tr-h{color:var(--hi);font-style:italic;font-size:clamp(14px,2.4vw,24px);text-shadow:3px 3px 0 #000}.titleres .tr-s{font-family:system-ui;font-weight:800;color:#cdd;font-size:13px}
 

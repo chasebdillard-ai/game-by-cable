@@ -528,7 +528,7 @@ export class Match {
   /** Tables Match: only a break caused by an opponent's offense counts (a missed dive or a partner's mistake does not).
    *  The wrestler put through is eliminated; the side with someone left standing wins (tag: both partners must go through). */
   tablesBreak(def, att) { if (this.phase !== 'fight' || def.out) return; if (!att || att.team === def.team) { this.pop(def, "DOESN'T COUNT!", '#f88'); this.ref.say = 'NO!'; this.ref.sayT = 1; return; }
-    def.out = true; def.tabled = true; this.progress(); const left = this.teams.map((_, i) => i).filter(i => this.teams[i].some(x => !x.out));
+    def.out = true; def.tabled = true; if (this.teams.some(t => t.length > 1)) (this.tElims || (this.tElims = [])).push({ team: def.team, ids: [def.d.id], names: [def.name], by: att.d.id, byName: att.name, method: 'Tables', clock: this.clock }); this.progress(); const left = this.teams.map((_, i) => i).filter(i => this.teams[i].some(x => !x.out));
     if (left.length <= 1) return this.endMatch(att.team, 'Tables', this.all.filter(x => x.team !== att.team), att);
     def.elimT = 3; this.pins = null; this.subs = null; this.banner(def.name.toUpperCase() + ' IS OUT — THROUGH THE TABLE!', '#ff6b6b'); }
   /** eliminated wrestlers (Chamber, Tables tag) lie there a moment, then leave */
@@ -799,7 +799,7 @@ export class Match {
     if (this.phase !== 'fight') return;
     if (this.ch && winTeam >= 0) { if (chamberElim(this, winTeam, method, losers, winner)) return; losers = this.all.filter(w => w.team !== winTeam); }
     if (!(winTeam >= 0)) return this.restartMatch(method); this.phase = 'end'; this.pins = null; this.subs = null; this.sfx('bells'); this.emit({ type: 'crowd', kind: 'cheer' });
-    this.result = { winTeam, method, losers: losers.map(l => l.id), winner: winner ? winner.id : null, scorer: winner ? winner.d.id : null, loserIds: losers.map(l => l.d.id), clock: this.clock, time: this.time, type: this.cfg.rules.type, elims: this.ch ? this.ch.elims : undefined };
+    this.result = { winTeam, method, losers: losers.map(l => l.id), winner: winner ? winner.id : null, scorer: winner ? winner.d.id : null, loserIds: losers.map(l => l.d.id), clock: this.clock, time: this.time, type: this.cfg.rules.type, elims: this.ch ? this.ch.elims : this.tElims && this.tElims.length ? this.tElims : undefined };
     for (const w of this.all) { if (winTeam >= 0 && w.team === winTeam && !['down', 'pinned', 'subD'].includes(w.state)) w.setState('celebrate'); }
     this.result.rating = this.rate(); this.banner(winTeam < 0 ? 'DRAW' : method.toUpperCase() + '!', '#ffd23c');
   }

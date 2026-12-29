@@ -119,6 +119,12 @@ function titleBlock(o) { const c = el('canvas', { width: 520, height: 170, class
   const head = o.outcome === 'new' ? 'AND NEW ' + (o.belt.name || 'CHAMPION').toUpperCase() : o.outcome === 'vacant-filled' ? 'NEW ' + (o.belt.name || 'CHAMPION').toUpperCase() : 'AND STILL ' + (o.belt.name || 'CHAMPION').toUpperCase();
   const sub = o.outcome === 'retain' ? (o.note || `Successful defense #${o.reign ? o.reign.defenses : 1}`) : `Reign #${o.reign.reign} · ${o.reign.names.join(' & ')}${o.reign.from && o.reign.from.length ? ' · defeated ' + o.reign.from.join(' & ') : ''}`;
   return el('div', { class: 'titleres' }, c, el('div', { class: 'tr-h' }, head), el('div', { class: 'tr-s' }, sub), o.rules ? el('div', { class: 'tr-s', style: { opacity: 0.7, fontSize: '.8em' } }, o.rules.text) : null); }
+/** elimination order (Chamber of Elimination, Tables tag): who went out, in order, how, by whom and when; the winner last */
+function elimBlock(m, r) { const E = r.elims; if (!E || E.length < 2) return null; const ts = c => { c = Math.floor(c); return `${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')}`; };
+  const verb = { Pinfall: 'pinned by', Submission: 'made to submit by', Tables: 'put through a table by' };
+  return el('div', { class: 'elims', 'data-key': 'elims' }, el('div', { class: 'el-h' }, 'ELIMINATION ORDER'),
+    el('ol', {}, ...E.map((e, i) => el('li', {}, el('span', { class: 'el-n' }, (e.names || []).join(' & ')), el('span', { class: 'el-s' }, ` — ${verb[e.method] || e.method + ' ·'} ${e.byName || '—'} · ${ts(e.clock)}`))),
+      el('li', { class: 'el-w' }, el('span', { class: 'el-n' }, m.teams[r.winTeam].map(w => w.name).join(' & ')), el('span', { class: 'el-s' }, ' — last one left · winner')))); }
 export function Results(play) { return { render() {
   const m = play.m, r = m.result; const names = t => m.teams[t].map(w => w.name).join(' & ');
   const winTxt = r.winTeam < 0 ? 'DRAW' : names(r.winTeam); const stars = r.rating; const full = Math.floor(stars), part = stars - full;
@@ -129,7 +135,7 @@ export function Results(play) { return { render() {
   return el('div', { class: 'screen res' }, el('div', { class: 'hdr', style: { alignSelf: 'stretch' } }, 'MATCH RESULT'),
     el('div', { style: { flex: 1, overflow: 'auto', width: '100%', padding: '10px 20px 70px', textAlign: 'center' } },
       el('div', { class: 'win' }, r.winTeam < 0 ? 'DRAW' : 'WINNER: ' + winTxt),
-      play.titleOutcome ? titleBlock(play.titleOutcome) : null, play.tourney ? tourneyBlock(play) : null, el('div', { class: 'how' }, `${r.method.toUpperCase()} · ${tStr}`), el('div', { class: 'how', style: { color: '#cdd' } }, 'MATCH RATING'), starEl,
+      play.titleOutcome ? titleBlock(play.titleOutcome) : null, play.tourney ? tourneyBlock(play) : null, el('div', { class: 'how' }, `${r.method.toUpperCase()} · ${tStr}`), elimBlock(m, r), el('div', { class: 'how', style: { color: '#cdd' } }, 'MATCH RATING'), starEl,
       el('table', { class: 'st' }, el('tr', {}, el('th', {}, ''), ...ws.map(w => el('th', {}, w.name))), ...rows.map(([n, f]) => el('tr', {}, el('td', {}, n), ...ws.map(w => el('td', {}, String(f(w))))))),
       play.tourney && play.tourney.T ? el('div', { class: 'row' }, btn('▶ BRACKET', () => G.toBracket(play.tourney.T.id), { 'data-key': 'bracket' }), btn('MAIN MENU', () => G.quit())) : el('div', { class: 'row' }, btn('REMATCH', () => G.startMatch(play.setup), { 'data-key': 're' }), btn('MATCH SETUP', () => { G.quit(); show(ModeSelect); show(Exhibition, true); }), btn('CHAMPIONS', () => { G.quit(); show(ModeSelect); show(Champions, true); }), btn('MAIN MENU', () => G.quit()))),
     foot(['A', 'Select'])); }, onBack() { G.quit(); } }; }

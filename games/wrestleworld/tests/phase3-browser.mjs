@@ -25,6 +25,11 @@ try {
   ok(await pg.evaluate(() => WW.play.m.ring.multi && WW.r.m.ring.rings.length === 2), 'WarCage uses the double ring'); ok(await ff("m.beyond"), 'all entrants in → Lockdown'); ok(await ff("m.phase!=='fight'"), 'WarCage finishes');
   await pg.evaluate(R => WW.startMatch({ size: 1, sides: 2, teams: [['ntpw-aragami'], ['ntpw-kaminari']], ctrl: [['cpu'], ['cpu']], rules: Object.assign({}, R, { type: 'cage', cageEscape: 'door' }), arenaId: 'ntpw-korakuen', noEntrance: true }), RULES); await pg.waitForTimeout(300);
   await pg.evaluate(() => { const m = WW.play.m; m.all[1].setState('down', { downT: 99 }); m.startDoorExit(m.all[0]); }); ok(await ff("m.phase!=='fight'") && await pg.evaluate(() => WW.play.m.result.method === 'Escaped through the Door'), 'cage door escape wins');
+  // Chamber of Elimination: the results screen lists the elimination order (5 eliminated + the winner)
+  await pg.evaluate(R => WW.startMatch({ size: 1, sides: 6, teams: [['cwf-halloway'], ['cwf-vane'], ['cwf-reed'], ['cwf-kincaid'], ['ntpw-aragami'], ['ntpw-kaminari']], ctrl: Array(6).fill(['cpu']), rules: Object.assign({}, R, { type: 'chamber', entryEvery: 1 }), arenaId: 'cwf-arena', noEntrance: true }), RULES); await pg.waitForTimeout(300);
+  ok(await ff("m.phase!=='fight'"), 'chamber finishes'); await pg.waitForFunction(() => WW.mode === 'results', null, { timeout: 20000 });
+  const el = await pg.evaluate(() => { const b = document.querySelector('[data-key=elims]'); return b ? [...b.querySelectorAll('li')].map(x => x.textContent) : []; });
+  ok(el.length === 6 && /winner/.test(el[5]) && /by .+ · \d+:\d\d/.test(el[0]), 'results screen shows the Chamber elimination order: ' + el.join(' / '));
   await pg.waitForTimeout(300); ok(errs.length === 0, 'no page errors ' + errs.join(' | '));
   console.log(`phase3 browser test: PASS (${n})`);
 } catch (e) { console.error('phase3 browser test: FAIL', e.message, errs); process.exitCode = 1; } finally { await b.close(); srv.kill(); }

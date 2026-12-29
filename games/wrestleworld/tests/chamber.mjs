@@ -29,7 +29,8 @@ t('putting the opponent through a table with offense wins', () => { const m = ma
 t('an accidental / own break does not count (missed dive, no attacker, or a partner)', () => { const m = match({ type: 'tables' }, 1, 2); const [a, b] = m.all; m.breakTable(tbl(m, a), a, null); assert.equal(m.phase, 'fight'); assert.ok(!a.out);
   const m2 = match({ type: 'tables' }, 2, 2); const [p, q] = m2.teams[0]; m2.breakTable(tbl(m2, p), p, q); assert.equal(m2.phase, 'fight'); assert.ok(!p.out); });
 t('tag variant: both members of a team must go through a table', () => { const m = match({ type: 'tables' }, 2, 2); const [a1, a2] = m.teams[0], [b1, b2] = m.teams[1]; assert.ok(m.tornado); m.breakTable(tbl(m, b1), b1, a1); assert.equal(m.phase, 'fight'); assert.ok(b1.out);
-  assert.ok(!m.oppsOf(a1).includes(b1)); m.breakTable(tbl(m, b2), b2, a2); assert.equal(m.phase, 'end'); assert.equal(m.result.winTeam, 0); assert.equal(m.result.losers.length, 2); });
+  assert.ok(!m.oppsOf(a1).includes(b1)); m.breakTable(tbl(m, b2), b2, a2); assert.equal(m.phase, 'end'); assert.equal(m.result.winTeam, 0); assert.equal(m.result.losers.length, 2);
+  assert.deepEqual(m.result.elims.map(e => [e.names[0], e.byName, e.method]), [[b1.name, a1.name, 'Tables'], [b2.name, a2.name, 'Tables']]); });
 t('a slam next to a table leaves it standing and does not count; laid on it or driven onto the top does', () => { const m = match({ type: 'tables' }, 1, 2); const [a, b] = m.all;
   const T = m.addObj('table', b.x, b.y + 0.8); T.state = 'setup'; T.z = b.base; m.checkLand(b, a, true); assert.equal(T.state, 'setup'); assert.equal(m.phase, 'fight'); assert.ok(!b.out);
   const T2 = m.addObj('table', b.x + 1.0, b.y); T2.state = 'setup'; T2.z = b.base; m.checkLand(b, a, true); assert.equal(T2.state, 'setup'); assert.equal(m.phase, 'fight');

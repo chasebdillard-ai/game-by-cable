@@ -61,7 +61,8 @@ export function updChamber(m) { const C = m.ch; if (!C) return; const R = m.ring
 
 /** endMatch hook: a pin or submission eliminates the losing side; returns true while more than one side is left */
 export function chamberElim(m, winTeam, method, losers, winner) { const C = m.ch; if (!C || !/Pinfall|Submission/.test(method)) return false;
-  const lt = [...new Set(losers.map(l => l.team))].filter(t => t !== winTeam); if (!lt.length) return false;
+  const lt0 = [...new Set(losers.map(l => l.team))].filter(t => t !== winTeam); if (!lt0.length) return false;
+  const lt = lt0.filter(t => m.teams[t].some(w => !w.out)); if (!lt.length) { m.pins = null; m.subs = null; return true; } // a side already eliminated can't go out twice
   for (const t of lt) { const tm = m.teams[t]; for (const w of tm) { w.out = true; w.elimT = 2.6; if (!['down', 'pinned', 'subD'].includes(w.state) && w.state !== 'waiting') w.setState('down', { downT: 99 }); else if (w.state !== 'waiting') w.setState('down', { downT: 99 }); }
     C.elims.push({ team: t, ids: tm.map(w => w.d.id), names: tm.map(w => w.name), by: winner ? winner.d.id : null, byName: winner ? winner.name : '', method, clock: m.clock }); }
   m.pins = null; m.subs = null; m.saving = false; m.heat = clamp(m.heat + 0.2, 0, 1); m.progress && m.progress();
