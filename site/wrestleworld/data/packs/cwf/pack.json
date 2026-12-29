@@ -45,7 +45,15 @@
   "stage": "#0e0e14",
   "stageAccent": "#e2b84a",
   "stageText": "CWF · CRIMSON",
-  "light": 0.9
+  "light": 0.9,
+  "ropeType": "cable",
+  "tapes": [
+   "#111111",
+   "#111111",
+   "#111111"
+  ],
+  "barricadeStyle": "padded",
+  "postAccent": "#e2b84a"
  },
  "events": [
   "Crimson Clash",

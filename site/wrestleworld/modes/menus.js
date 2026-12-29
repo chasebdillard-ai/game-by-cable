@@ -3,14 +3,18 @@ import { el, pick, uid } from '../engine/util.js';
 import { show, back, btn, opt, foot, toast, refresh, focusFirst, root } from './ui.js';
 import { DB, wrestler, promo, settings, saveSettings, lastSetup, saveLastSetup } from '../data/store.js';
 import { defaultRules, RULE_TYPES } from '../data/data.js';
+import { holderCount } from '../data/titles.js';
+import { drawBelt } from '../render/belt.js';
+import { EditMenu } from './edit/edit-menu.js';
 import { drawWrestler, getPose } from '../render/sprite.js';
+import { crispPortrait } from '../render/crisp.js';
 import * as input from '../input/input.js';
 import { sfx, playTheme, stopMusic, settings as aset, applyVolumes, initAudio, THEMES } from '../audio/audio.js';
 import { showTouch, isTouch } from '../input/touch.js';
-export const VERSION = 'v0.1 · Phase 1';
+export const VERSION = 'v0.2 · Phase 2';
 let G = null; export function bind(game) { G = game; }
 
-export function portrait(w, cw = 36, ch = 44, pose = 'stance') { const c = el('canvas', { width: cw, height: ch }); const g = c.getContext('2d'); g.imageSmoothingEnabled = false; if (w) drawWrestler(g, w.look, getPose(pose), cw / 2, ch - 3, 1, { scale: ch / 50 * 0.92 * 185 / (w.look.height || 185) }); return c; }
+export function portrait(w, cw = 36, ch = 44, pose = 'stance') { const c = el('canvas', { width: cw, height: ch }); if (w) crispPortrait(c, w.look, getPose(pose), 1, 0.92); return c; }
 
 // ---------------- Title ----------------
 export const Title = { render() { return el('div', { class: 'screen title', onclick: () => Title.onStart() },
@@ -18,11 +22,11 @@ export const Title = { render() { return el('div', { class: 'screen title', oncl
   el('div', { class: 'press' }, isTouch() ? 'TAP TO START' : 'PRESS START'), el('div', { class: 'ver' }, VERSION + ' · © 2026 Game by Cable · all wrestlers, promotions and art in this build are fictional')); },
   onStart() { initAudio(); sfx('select'); playTheme('Arcade Hero'); show(ModeSelect); }, onBack() {} };
 // ---------------- Mode select ----------------
-const MODE_INFO = { exh: ['EXHIBITION', 'Singles, tag and multi-man matches. Pick wrestlers, rules and the ring, then fight — or set every slot to CPU and watch.'], watch: ['CPU vs CPU', 'Quick watch mode with a random match. Speed 1x/2x/4x, pause and skip to the finish from the pause menu.'], edit: ['EDIT', 'Create wrestlers, belts, rings and promotions. (Arrives in Phase 2.)'], opt: ['OPTIONS', 'Controls, gamepads, HUD and sound.'] };
+const MODE_INFO = { exh: ['EXHIBITION', 'Singles, tag and multi-man matches. Pick wrestlers, rules and the ring, then fight — or set every slot to CPU and watch.'], watch: ['CPU vs CPU', 'Quick watch mode with a random match. Speed 1x/2x/4x, pause and skip to the finish from the pause menu.'], edit: ['EDIT', 'Create and edit wrestlers, championships, rings and promotions. Export and import everything as JSON.'], opt: ['OPTIONS', 'Controls, gamepads, HUD and sound.'] };
 export const ModeSelect = { render() { const info = el('div', { class: 'modeinfo' }, el('div', { class: 'big' }, 'MODE SELECT'), el('div', { id: 'minfo' }, MODE_INFO.exh[1]));
   const mk = (k, f, dis) => { const b = btn(MODE_INFO[k][0], f, { 'data-key': k, disabled: dis || null }); b.addEventListener('focus', () => { const i = document.getElementById('minfo'); if (i) i.textContent = MODE_INFO[k][1]; }); return b; };
   return el('div', { class: 'screen' }, el('div', { class: 'hdr' }, 'WRESTLEWORLD 2027', el('small', {}, 'MODE SELECT')),
-    el('div', { class: 'modes' }, el('div', { class: 'panel' }, el('h3', {}, 'MAIN MENU'), mk('exh', () => show(Exhibition, true)), mk('watch', () => quickWatch()), mk('edit', () => toast('Edit Mode arrives in Phase 2')), mk('opt', () => show(Options, true))), info),
+    el('div', { class: 'modes' }, el('div', { class: 'panel' }, el('h3', {}, 'MAIN MENU'), mk('exh', () => show(Exhibition, true)), mk('watch', () => quickWatch()), mk('edit', () => show(EditMenu, true)), mk('opt', () => show(Options, true))), info),
     foot(['↑↓', 'Select'], ['A/✕/Enter', 'Confirm'], ['B/○/Esc', 'Back'])); }, onBack() { show(Title); } };
 function quickWatch() { const ws = DB.wrestlers; const a = pick(ws), b = pick(ws.filter(x => x !== a)); const r = defaultRules(); r.type = pick(['normal', 'normal', 'nodq', 'fca', 'cage']); G.startMatch({ size: 1, teams: [[a.id], [b.id]], ctrl: [['cpu'], ['cpu']], rules: r, arenaId: (DB.arenas.find(x => x.promo === a.promo) || DB.arenas[0]).id, watch: true }); }
 // ---------------- Exhibition ----------------
@@ -47,7 +51,9 @@ export const Exhibition = { render() {
     opt('Rope breaks', [[true, 'On'], [false, 'Off']], () => R.ropeBreaks, v => R.ropeBreaks = v), opt('Weapons under ring', [[true, 'On'], [false, 'Off']], () => R.weapons, v => R.weapons = v),
     opt('Blood', [[true, 'On'], [false, 'Off']], () => R.blood, v => R.blood = v), R.type === 'cage' ? opt('Cage escape wins', [[true, 'On'], [false, 'Off']], () => R.cageEscape, v => R.cageEscape = v) : null,
     opt('CPU difficulty', [['easy', 'Easy'], ['normal', 'Normal'], ['hard', 'Hard'], ['expert', 'Expert']], () => R.difficulty, v => R.difficulty = v),
-    opt('Ring', DB.arenas.map(a => [a.id, a.name + (a.sides === 6 ? ' (6-sided)' : '')]), () => S.arenaId, v => S.arenaId = v));
+    opt('Ring', DB.arenas.map(a => [a.id, a.name + (a.sides === 6 ? ' (6-sided)' : '')]), () => S.arenaId, v => S.arenaId = v),
+    opt('Championship', [[null, 'Non-title'], ...DB.titles.filter(t => holderCount(t) === S.size || (S.size > 3 && holderCount(t) === 1 && false)).map(t => [t.id, t.name])], () => R.title || null, v => R.title = v, 'title'),
+    opt('Entrances', [[true, settings().entrances ? 'On' : 'On (off in Options)'], [false, 'Off']], () => S.entrances !== false, v => S.entrances = v, 'ent'));
   return el('div', { class: 'screen' }, el('div', { class: 'hdr' }, 'EXHIBITION', el('small', {}, 'MATCH SETUP')),
     el('div', { class: 'body' }, el('div', { class: 'panel', style: { flex: '2 1 420px' } }, el('h3', {}, 'WRESTLERS — select a slot to change · tap P1/P2/CPU to switch control'), el('div', { class: 'slots' }, teamCol(0), el('div', { class: 'vs' }, 'VS'), teamCol(1)),
       el('div', { style: { marginTop: '12px' } }, btn('▶  START MATCH', () => { saveLastSetup(S); G.startMatch(JSON.parse(JSON.stringify(S))); }, { 'data-key': 'go' }), btn('RANDOMIZE WRESTLERS', () => { S.teams = S.teams.map(t => t.map(() => pick(DB.wrestlers).id)); refresh(); }, { 'data-key': 'rnd' }))), rulesP),
@@ -71,6 +77,7 @@ export const Options = { render() { const st = settings();
   return el('div', { class: 'screen' }, el('div', { class: 'hdr' }, 'OPTIONS'),
     el('div', { class: 'body' }, el('div', { class: 'panel', style: { flex: '1 1 300px' } }, el('h3', {}, 'GAME'),
       opt('Health bars (HUD)', [[false, 'Off (classic)'], [true, 'On']], () => st.bars, v => { st.bars = v; save(); }), opt('Entrances', [[true, 'On'], [false, 'Off']], () => st.entrances, v => { st.entrances = v; save(); }),
+      opt('Name tags over wrestlers', [['name', 'Name + colour'], ['color', 'Colour marker'], ['off', 'Off']], () => st.tags || 'name', v => { st.tags = v; save(); }),
       opt('Touch controls', [['auto', 'Auto'], ['on', 'Always'], ['off', 'Off']], () => st.touch, v => { st.touch = v; save(); }),
       opt('Sound effects', vol, () => st.sfx, v => { st.sfx = v; save(); }), opt('Music', vol, () => st.music, v => { st.music = v; save(); }), opt('Crowd', vol, () => st.crowd, v => { st.crowd = v; save(); }),
       opt('Default CPU difficulty', [['easy', 'Easy'], ['normal', 'Normal'], ['hard', 'Hard'], ['expert', 'Expert']], () => st.difficulty, v => { st.difficulty = v; save(); }),
@@ -83,10 +90,15 @@ export function Pause(play) { return { render() { const m = play.m; const allCpu
   return el('div', { class: 'screen pause clear' }, el('div', { class: 'panel' }, el('h3', {}, 'PAUSE'), btn('RESUME', () => G.resume()),
     opt('Speed', [[1, '1x'], [2, '2x'], [4, '4x']], () => play.speed, v => play.speed = v, 'speed'),
     opt('Health bars', [[false, 'Off'], [true, 'On']], () => G.r.opts.bars, v => { G.r.opts.bars = v; const s = settings(); s.bars = v; saveSettings(s); }),
+    opt('Name tags', [['name', 'Name'], ['color', 'Colour'], ['off', 'Off']], () => G.r.opts.tags || 'name', v => { G.r.opts.tags = v; const s = settings(); s.tags = v; saveSettings(s); }),
     btn('SKIP TO FINISH', () => { G.resume(); play.skip(); }), btn('RESTART MATCH', () => G.startMatch(play.setup)), btn('QUIT TO MENU', () => G.quit()),
     el('div', { class: 'keys', style: { marginTop: '8px' } }, CONTROL_HELP))); }, onBack() { G.resume(); } }; }
 export const CONTROL_HELP = 'Move: WASD / stick · Weak J/□/X · Medium K/✕/A · Strong L/○/B · Run I/△/Y · Pin U/R1 · Use (climb, tag, weapon) O/L1 · Taunt P/R2 · Walk into the opponent to lock up, then press a button with good timing.';
 // ---------------- Results ----------------
+function titleBlock(o) { const c = el('canvas', { width: 520, height: 170, class: 'beltc' }); drawBelt(c.getContext('2d'), o.belt, 260, 85, 500);
+  const head = o.outcome === 'new' ? 'AND NEW ' + (o.belt.name || 'CHAMPION').toUpperCase() : o.outcome === 'vacant-filled' ? 'NEW ' + (o.belt.name || 'CHAMPION').toUpperCase() : 'AND STILL ' + (o.belt.name || 'CHAMPION').toUpperCase();
+  const sub = o.outcome === 'retain' ? (o.note || `Successful defense #${o.reign ? o.reign.defenses : 1}`) : `Reign #${o.reign.reign} · ${o.reign.names.join(' & ')}${o.reign.from && o.reign.from.length ? ' · defeated ' + o.reign.from.join(' & ') : ''}`;
+  return el('div', { class: 'titleres' }, c, el('div', { class: 'tr-h' }, head), el('div', { class: 'tr-s' }, sub)); }
 export function Results(play) { return { render() {
   const m = play.m, r = m.result; const names = t => m.teams[t].map(w => w.name).join(' & ');
   const winTxt = r.winTeam < 0 ? 'DRAW' : names(r.winTeam); const stars = r.rating; const full = Math.floor(stars), part = stars - full;
@@ -96,7 +108,8 @@ export function Results(play) { return { render() {
   const ws = m.all.slice(0, 6);
   return el('div', { class: 'screen res' }, el('div', { class: 'hdr', style: { alignSelf: 'stretch' } }, 'MATCH RESULT'),
     el('div', { style: { flex: 1, overflow: 'auto', width: '100%', padding: '10px 20px 70px', textAlign: 'center' } },
-      el('div', { class: 'win' }, r.winTeam < 0 ? 'DRAW' : 'WINNER: ' + winTxt), el('div', { class: 'how' }, `${r.method.toUpperCase()} · ${tStr}`), el('div', { class: 'how', style: { color: '#cdd' } }, 'MATCH RATING'), starEl,
+      el('div', { class: 'win' }, r.winTeam < 0 ? 'DRAW' : 'WINNER: ' + winTxt),
+      play.titleOutcome ? titleBlock(play.titleOutcome) : null, el('div', { class: 'how' }, `${r.method.toUpperCase()} · ${tStr}`), el('div', { class: 'how', style: { color: '#cdd' } }, 'MATCH RATING'), starEl,
       el('table', { class: 'st' }, el('tr', {}, el('th', {}, ''), ...ws.map(w => el('th', {}, w.name))), ...rows.map(([n, f]) => el('tr', {}, el('td', {}, n), ...ws.map(w => el('td', {}, String(f(w))))))),
       el('div', { class: 'row' }, btn('REMATCH', () => G.startMatch(play.setup), { 'data-key': 're' }), btn('MATCH SETUP', () => { G.quit(); show(ModeSelect); show(Exhibition, true); }), btn('MAIN MENU', () => G.quit()))),
     foot(['A', 'Select'])); }, onBack() { G.quit(); } }; }

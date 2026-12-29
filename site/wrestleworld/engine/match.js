@@ -4,7 +4,7 @@ import { RingGeo, RING_Z } from './ring.js';
 import { MOVES, anim, PXU, DIVES } from '../data/moves.js';
 import { getPose, mixPose, walkPose, breathe } from '../render/sprite.js';
 import { sample } from './frames.js';
-import { effectiveRules, weightClassOf } from '../data/data.js';
+import { effectiveRules, weightClassOf, ropeStyle } from '../data/data.js';
 import { Brain } from '../ai/ai.js';
 
 export const DT = 1 / 60;
@@ -41,7 +41,7 @@ export class Wrestler {
 
 export class Match {
   constructor(cfg) {
-    this.cfg = cfg; this.rules = effectiveRules(cfg.rules); this.ring = new RingGeo(cfg.arena?.sides || 4); this.arena = cfg.arena;
+    this.cfg = cfg; this.rules = effectiveRules(cfg.rules); this.ring = new RingGeo(cfg.arena?.sides || 4); this.arena = cfg.arena; this.rope = ropeStyle(cfg.arena && cfg.arena.ropeType);
     this.diff = DIFF[cfg.rules.difficulty || 'normal'] || DIFF.normal;
     this.time = 0; this.clock = 0; this.phase = 'fight'; this.events = []; this.result = null; this.heat = 0.25; this.momentum = 0; this.swings = 0;
     this.objects = []; this.tackAreas = []; this.decals = []; this.texts = []; this.particles = []; this.highSpots = 0; this.lastLeader = -1;
@@ -240,7 +240,7 @@ export class Match {
   }
   // ---------------- running / whips ----------------
   ctrlRun(w, wv) {
-    const R = this.ring; const f = w.fv(); const sp = RUN * (0.82 + w.S.speed / 300);
+    const R = this.ring; const f = w.fv(); const sp = RUN * (0.82 + w.S.speed / 300) * (w.rebounds ? (w.ropeK || 1) : 1);
     if (wv) { const dd = wv.x * f.x + wv.y * f.y; if (dd < -0.55) { w.setState('stand'); return; } w.dir += clamp(angDiff(w.dir, Math.atan2(wv.y, wv.x)), -2.2 * DT, 2.2 * DT); }
     w.x += f.x * sp * DT; w.y += f.y * sp * DT; w.walkPh += DT * 14; w.pose = walkPose(w.walkPh, 1); w.stam -= DT * 2.2;
     if (w.area === 'ring') { const e = R.nearestEdge(w.x, w.y), sd = R.sd(w.x, w.y);
@@ -254,11 +254,11 @@ export class Match {
     if (w.inp.pressed.pin || w.inp.pressed.use) return w.setState('stand');
     this.checkRunContact(w, false);
   }
-  rebound(w, e) { const f = w.fv(); const d = f.x * e.n.x + f.y * e.n.y; const rx = f.x - 2 * d * e.n.x, ry = f.y - 2 * d * e.n.y; w.dir = Math.atan2(ry, rx); w.rebounds++; this.sfx(this.cage ? 'cage' : 'rope', 0.6); this.emit({ type: 'rope', edge: e.i, t: this.time });
-    const sd = this.ring.sd(w.x, w.y); w.x -= e.n.x * (sd + 0.45); w.y -= e.n.y * (sd + 0.45);
+  rebound(w, e) { const f = w.fv(); const d = f.x * e.n.x + f.y * e.n.y; const rx = f.x - 2 * d * e.n.x, ry = f.y - 2 * d * e.n.y; w.dir = Math.atan2(ry, rx); w.rebounds++; const rs = this.rope; w.ropeK = rs.bounce; this.sfx(this.cage ? 'cage' : 'rope', rs.sfx); this.emit({ type: 'rope', edge: e.i, t: this.time });
+    const sd = this.ring.sd(w.x, w.y); w.x -= e.n.x * (sd + rs.push); w.y -= e.n.y * (sd + rs.push);
     if (this.rules.barbed) { this.hurt(w, null, 'body', 4); this.sfx('wire'); if (this.rules.blood && chance(0.25)) this.bleed(w); this.pop(w, 'BARBED WIRE!', '#f66'); this.heat = clamp(this.heat + 0.04, 0, 1); } }
   ctrlWhipped(w) {
-    const R = this.ring, f = w.fv(), sp = RUN * 0.95; w.x += f.x * sp * DT; w.y += f.y * sp * DT; w.walkPh += DT * 14; w.pose = walkPose(w.walkPh, 1);
+    const R = this.ring, f = w.fv(), sp = RUN * 0.95 * (w.rebounds ? (w.ropeK || 1) : 1); w.x += f.x * sp * DT; w.y += f.y * sp * DT; w.walkPh += DT * 14; w.pose = walkPose(w.walkPh, 1);
     if (w.whipCorner !== undefined) { const p = R.cornerInside(w.whipCorner, 0.55); if (dist(w.x, w.y, p.x, p.y) < 0.35 || R.sd(w.x, w.y) > -0.3) { w.x = p.x; w.y = p.y; w.dir = Math.atan2(-p.y, -p.x); w.setState('cornered', { stunT: 2.2 - w.S.recovery / 100 }); this.sfx('rope', 0.8); if (this.rules.barbed) { this.hurt(w, null, 'body', 4); this.bleedMaybe(w, 0.2); } return; } }
     else if (R.sd(w.x, w.y) > -0.42) { const e = R.nearestEdge(w.x, w.y); if (f.x * e.n.x + f.y * e.n.y > 0) { this.rebound(w, e); if (w.rebounds > 1) return w.setState('stand'); } }
     if (w.t > 3.5) return w.setState('stand');

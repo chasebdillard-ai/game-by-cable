@@ -12,7 +12,8 @@ const visible = e => e.offsetParent !== null || e.getClientRects().length;
 export function navigate(dir) {
   const scope = document.querySelector('.picker') || root(); const navs = [...scope.querySelectorAll('.nav')].filter(visible); if (!navs.length) return;
   let cur = document.activeElement; if (!navs.includes(cur)) { navs[0].focus(); return; }
-  if ((dir === 'left' || dir === 'right') && cur.classList.contains('opt')) { cur.dispatchEvent(new CustomEvent('cycle', { detail: dir === 'left' ? -1 : 1 })); sfx('menu'); return; }
+  if ((dir === 'left' || dir === 'right') && cur.type === 'range') { const st = +cur.step || 1; cur.value = String(+cur.value + (dir === 'left' ? -st : st) * (+cur.max - +cur.min > 40 ? 5 : 1)); cur.dispatchEvent(new Event('input', { bubbles: true })); sfx('menu'); return; }
+  if ((dir === 'left' || dir === 'right') && (cur.classList.contains('opt') || cur.classList.contains('cyc'))) { cur.dispatchEvent(new CustomEvent('cycle', { detail: dir === 'left' ? -1 : 1 })); sfx('menu'); return; }
   const r = cur.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2; let best = null, bs = 1e9;
   for (const n of navs) { if (n === cur) continue; const q = n.getBoundingClientRect(), x = q.left + q.width / 2, y = q.top + q.height / 2, dx = x - cx, dy = y - cy;
     const ok = dir === 'up' ? dy < -4 : dir === 'down' ? dy > 4 : dir === 'left' ? dx < -4 : dx > 4; if (!ok) continue;

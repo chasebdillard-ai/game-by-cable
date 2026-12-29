@@ -44,7 +44,15 @@
   "stage": "#101018",
   "stageAccent": "#d01c28",
   "stageText": "NTPW",
-  "light": 0.8
+  "light": 0.8,
+  "ropeType": "twisted",
+  "tapes": [
+   "#d01c28",
+   "#d01c28",
+   "#d01c28"
+  ],
+  "barricadeStyle": "steel",
+  "postAccent": "#d01c28"
  },
  "events": [
   "Rising Dawn",
