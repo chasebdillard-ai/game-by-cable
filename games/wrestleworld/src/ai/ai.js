@@ -183,7 +183,8 @@ export class Brain {
    *  opponent, move it if the opponent goes down too far from it; laying them on it and breaking it is the generic logic. */
   tablesPlan(o, opp, d) { const w = this.w, m = this.m, R = m.ring; const free = t => !m.all.some(x => x.onTable === t);
     if (!w.held) this.heldTab = null; // so a re-picked table starts a fresh carry timer
-    if (w.held) { if (w.held.type !== 'table') return null; if (this.heldTab !== w.held) { this.heldTab = w.held; this.heldSince = m.time; }
+    if (w.held && w.held.type !== 'table') { if (chance(0.015 + m.urgency() * 0.03)) { m.dropHeld(w); } return null; } // a chair/ladder is a means, not the goal: put it down before long
+    if (w.held) { if (this.heldTab !== w.held) { this.heldTab = w.held; this.heldSince = m.time; }
       if (m.time - this.heldSince > 5 && w.area !== 'apron') { o.pressed.use = true; return o; } // carried it long enough (opponent dodging around): stand it up right here
       if (opp.state === 'down' ? d < 2.2 : (d < 3.2 && chance(0.4)) || d < 1.6) { o.pressed.use = true; return o; } if (w.area !== opp.area && !(w.area !== 'floor' && opp.area !== 'floor')) return this.followTo(o, opp); this.toward(o, opp.x, opp.y, 1.2); return o; }
     const setup = m.objects.filter(t => t.type === 'table' && t.state === 'setup' && free(t)); const near = setup.find(t => dist(t.x, t.y, opp.x, opp.y) < 2.4 && Math.abs(t.z - opp.base) < 6);
@@ -193,8 +194,14 @@ export class Brain {
     if (opp.state !== 'down' && d < 2.4 && chance(0.85)) return null; // wrestle a standing opponent down first
     if (opp.state === 'down' && opp.downT < 1.2) return null;
     // need a table near the opponent: move a set-up one, grab a lying one, or go under the ring
-    const cand = m.objects.filter(t => t.type === 'table' && (t.state === 'floor' || (t.state === 'setup' && free(t) && dist(t.x, t.y, opp.x, opp.y) >= 2.4))).sort((a, b) => dist(w.x, w.y, a.x, a.y) - dist(w.x, w.y, b.x, b.y));
-    const T = cand[0]; if (!T) return this.goUnderRing(o) || null; this.tableT = T; this.tableUntil = m.time + 4; const ta = R.area(T.x, T.y), dd = dist(w.x, w.y, T.x, T.y);
+    // opponent on the floor: only a table that is already out there will do (or one from under the ring) — fetching one
+    // from inside the ring had CPUs bouncing between the apron and the floor forever
+    const oppFloor = opp.area === 'floor';
+    const cand = m.objects.filter(t => t.type === 'table' && (t.state === 'floor' || (t.state === 'setup' && free(t) && dist(t.x, t.y, opp.x, opp.y) >= 2.4)) && (!oppFloor || R.area(t.x, t.y) === 'floor')).sort((a, b) => dist(w.x, w.y, a.x, a.y) - dist(w.x, w.y, b.x, b.y));
+    const T = cand[0];
+    // opponent down on the floor and every usable table is in the ring: roll them in instead
+    if (!T && oppFloor && opp.state === 'down' && w.area === 'floor' && m.objects.some(t => t.type === 'table' && t.state === 'setup' && free(t) && R.area(t.x, t.y) !== 'floor')) { if (d < 1.4) { m.dropHeld(w); m.rollIn(w, opp); return o; } this.toward(o, opp.x, opp.y, 1.0); return o; }
+    if (!T) { this.tableT = null; if (oppFloor && w.area !== 'floor') return this.followTo(o, opp); return this.goUnderRing(o) || null; } this.tableT = T; this.tableUntil = m.time + 4; const ta = R.area(T.x, T.y), dd = dist(w.x, w.y, T.x, T.y);
     if (dd < 0.97 && (ta === w.area || (ta !== 'floor' && w.area !== 'floor'))) { o.pressed.use = true; return o; }
     if (w.area !== 'floor' && ta === 'floor') return this.followTo(o, { x: T.x, y: T.y, area: 'floor' }); if (w.area === 'floor' && ta !== 'floor') return this.goInside(o);
     this.toward(o, T.x, T.y, 0.3); return o; }

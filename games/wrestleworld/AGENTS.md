@@ -45,6 +45,11 @@ npm run dev | npm run build | npm test | npm run test:engine | node tests/human.
 | titles, title changes, lineage | `src/data/titles.js` (pure); recorded by `recordTitle` in `main.js` |
 | entrances | `src/modes/entrance.js` (`Entrance`), defaults `entranceFor` in `data.js` |
 | editors | `src/modes/edit/` — `edit-menu.js`, `wrestler-editor.js`, `belt-editor.js`, `ring-editor.js`, `promo-editor.js`, shared widgets `common.js` |
+| Chamber of Elimination (pods, entries, eliminations) | `src/engine/chamber.js` (+ `render/chamber-draw.js`); `chamberElim` is called from `Match.endMatch` |
+| Tables Match (what counts, tables at ringside, CPU) | `tablesBreak`, `onTableTop`, `checkLand`, `breakTable` in `match.js`; `Brain.tablesPlan` in `ai.js` |
+| elimination order on the results screen | `result.elims` (Chamber `m.ch.elims`, Tables tag `m.tElims`); `elimBlock` in `modes/menus.js` |
+| baseball stadium / cruise ship venues | `VENUES` in `data.js` (presets); `src/render/venues-extra.js` (`EXTRA_VENUES` backdrop + floor painters, `venueSway`) |
+| Back button, phone back gesture, in-match pause on touch | `addBack/canGoBack/goBack` in `modes/ui.js`; `popstate` guard + `#mpause` in `main.js`; styles `.backbtn`, `#mpause` in `css/style.css` |
 | name tags over wrestlers | `drawTags` in `render.js`, setting `tags` (`name`/`color`/`off`) |
 
 ## Phase 3 notes for collaborators
@@ -55,6 +60,12 @@ npm run dev | npm run build | npm test | npm run test:engine | node tests/human.
 - **Venues:** `VENUES` / `applyVenue` in `data.js`; painting in `arena-tex.js` (`venueBackdrop`, `venueLight`).
 - **Balance:** `npm run balance [N] [caseJSON]` prints finish rate + average length per stipulation; `node tools/trace.mjs '{"rules":{"type":"ladder"}}'` prints wrestler states over time. Run both after touching AI or damage.
 - **Sounds:** use `Match.thud(w, impact)` for bodies hitting a surface; rope sounds are `rope_<ropeType>`; every SFX gets ±6% pitch variation in `audio.js`.
+
+## 2026-12-29 notes for collaborators
+- **Every screen must be escapable on a phone.** A screen object with `onBack` (or pushed with `show(x, true)`) gets the ◀ BACK button automatically; set `noBack: true` only for the title. Don't hide `.backbtn`/`#mpause`; keep `.hdr` titles clear of it (`body.has-back .hdr` adds left padding). `npm run test:back` checks iPhone portrait + landscape.
+- **New match types:** add to `RULE_TYPES`, `effectiveRules`, `titleRules` (titles can be on the line in every type), a `FINISH_CASES` row in `tests/finish.mjs` (no draws, no time limits — every match must end with a winner), and the CPU plan in `ai.js`.
+- **Tables:** never break a table on proximity alone — use `onTableTop` / `def.onTable`.
+- **New venues:** add a preset to `VENUES`, painters to `EXTRA_VENUES` (original pixel art drawn in code; no image assets, no real venue/brand names), the id to `schemas/arena.schema.json` (`tests/phase3.mjs` checks the enum matches `VENUES`).
 
 ## Data schemas
 `schemas/*.schema.json` — wrestler, arena, belt, pack, pack index. Wrestler = `{id,name,nick,promo,gender,heightCm,weightKg,align,style,music,look,stats(10),logic(10),moves(slot->moveId)}`.

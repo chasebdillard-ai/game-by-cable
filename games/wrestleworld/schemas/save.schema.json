@@ -3,21 +3,234 @@
  "$id": "ww27-save",
  "title": "WrestleWorld 2027 save file (one per slot; local now, cloud later)",
  "type": "object",
- "required": ["format", "version", "slot", "data"],
+ "required": [
+  "format",
+  "version",
+  "slot",
+  "data"
+ ],
  "properties": {
-  "format": { "const": "ww27-save" },
-  "version": { "type": "integer", "minimum": 1, "description": "SAVE_VERSION in src/data/save.js; migrate() upgrades older docs" },
-  "slot": { "type": "string" }, "name": { "type": "string" },
-  "created": { "type": "string", "format": "date-time" }, "updated": { "type": "string", "format": "date-time" },
-  "rev": { "type": "integer", "description": "increments on every write; cloud sync compares rev + updated" },
-  "data": { "type": "object", "properties": {
-   "wrestlers": { "type": "array", "items": { "$ref": "wrestler.schema.json" } },
-   "arenas": { "type": "array", "items": { "$ref": "arena.schema.json" } },
-   "titles": { "type": "array", "items": { "$ref": "belt.schema.json" } },
-   "promos": { "type": "array" },
-   "titleState": { "type": "object", "additionalProperties": { "type": "object", "properties": { "holders": { "type": "array", "items": { "type": "string" } }, "history": { "type": "array" } } } },
-   "records": { "type": "object", "description": "wrestlerId -> { w, l, d, matches, titles: [{title,name,won,lost,method}], last: [{date,opp,res,method,type,title}] }" },
-   "settings": { "type": "object" }, "controls": { "type": ["object", "null"] }, "lastSetup": { "type": ["object", "null"] }
-  } }
+  "format": {
+   "const": "ww27-save"
+  },
+  "version": {
+   "type": "integer",
+   "minimum": 1,
+   "description": "SAVE_VERSION in src/data/save.js; migrate() upgrades older docs"
+  },
+  "slot": {
+   "type": "string"
+  },
+  "name": {
+   "type": "string"
+  },
+  "created": {
+   "type": "string",
+   "format": "date-time"
+  },
+  "updated": {
+   "type": "string",
+   "format": "date-time"
+  },
+  "rev": {
+   "type": "integer",
+   "description": "increments on every write; cloud sync compares rev + updated"
+  },
+  "data": {
+   "type": "object",
+   "properties": {
+    "wrestlers": {
+     "type": "array",
+     "items": {
+      "$ref": "wrestler.schema.json"
+     }
+    },
+    "arenas": {
+     "type": "array",
+     "items": {
+      "$ref": "arena.schema.json"
+     },
+     "description": "saved Build-An-Arena rings incl. venue (arena | soundstage | stadium | bar | backyard | beach | baseball | cruise | outdoor), timeOfDay (night | dusk ['Sunset' on the cruise ship] | day), houseLights, wash, strobe, haze, crowdRows and sway (cruise only)"
+    },
+    "titles": {
+     "type": "array",
+     "items": {
+      "$ref": "belt.schema.json"
+     }
+    },
+    "promos": {
+     "type": "array"
+    },
+    "titleState": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "object",
+      "properties": {
+       "holders": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "history": {
+        "type": "array"
+       }
+      }
+     }
+    },
+    "records": {
+     "type": "object",
+     "description": "wrestlerId -> { w, l, d, matches, titles: [{title,name,won,lost,method}], last: [{date,opp,res,method,type,title}] }"
+    },
+    "settings": {
+     "type": "object"
+    },
+    "controls": {
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "lastSetup": {
+     "type": [
+      "object",
+      "null"
+     ],
+     "description": "last Exhibition setup: { size, sides, teams, ctrl, rules, arenaId, ... }",
+     "properties": {
+      "rules": {
+       "$ref": "#/$defs/matchRules"
+      },
+      "arenaId": {
+       "type": "string",
+       "description": "id of a pack or saved arena (see arena.schema.json: venue, timeOfDay, sway\u2026)"
+      }
+     }
+    }
+   }
+  }
+ },
+ "$defs": {
+  "matchRules": {
+   "type": "object",
+   "description": "match rules as saved with a setup or tournament round (defaultRules() in src/data/data.js). No time limit and no draws exist in any type.",
+   "properties": {
+    "type": {
+     "type": "string",
+     "enum": [
+      "normal",
+      "nodq",
+      "submission",
+      "fca",
+      "cage",
+      "ladder",
+      "warcage",
+      "chamber",
+      "tables"
+     ]
+    },
+    "title": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "description": "championship on the line (any type)"
+    },
+    "barbed": {
+     "type": "boolean"
+    },
+    "blood": {
+     "type": "boolean"
+    },
+    "weapons": {
+     "type": "boolean"
+    },
+    "dq": {
+     "type": "boolean"
+    },
+    "countout": {
+     "type": "boolean"
+    },
+    "ropeBreaks": {
+     "type": "boolean"
+    },
+    "tornado": {
+     "type": "boolean"
+    },
+    "cageEscape": {
+     "enum": [
+      "both",
+      "door",
+      "top",
+      "off"
+     ]
+    },
+    "item": {
+     "enum": [
+      "briefcase",
+      "trophy"
+     ],
+     "description": "ladder prize when no title is on the line"
+    },
+    "difficulty": {
+     "type": "string"
+    },
+    "staggered": {
+     "type": "boolean",
+     "description": "WarCage: staggered entries"
+    },
+    "entryEvery": {
+     "type": "number",
+     "minimum": 0.25,
+     "description": "minutes between entries \u2014 WarCage staggered entries and Chamber of Elimination pod openings (2 start, 4 enter from pods; the arena dims and the next pod's light flashes for the countdown)"
+    },
+    "weaponSet": {
+     "type": "object",
+     "properties": {
+      "chair": {
+       "type": "boolean"
+      },
+      "tube": {
+       "type": "boolean"
+      },
+      "tacks": {
+       "type": "boolean"
+      },
+      "table": {
+       "type": "boolean"
+      },
+      "ladder": {
+       "type": "boolean"
+      }
+     }
+    }
+   },
+   "allOf": [
+    {
+     "if": {
+      "properties": {
+       "type": {
+        "const": "chamber"
+       }
+      }
+     },
+     "then": {
+      "description": "Chamber of Elimination: 6 sides (singles or tag pairs), eliminations by pinfall/submission, last side left wins; uses entryEvery; result.elims lists the elimination order"
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "type": {
+        "const": "tables"
+       }
+      }
+     },
+     "then": {
+      "description": "Tables Match: win by putting an opponent through a table with your offense (laid on it or driven onto it; accidental/partner breaks don't count); no pins, submissions, DQ or count-out; tag = both partners must go through; tables wait at ringside"
+     }
+    }
+   ]
+  }
  }
 }
