@@ -1,0 +1,94 @@
+// Championship belt renderer (original procedural designs). Used by the belt editor, title-match intros,
+// entrances and the results screen. drawBelt(ctx, belt, cx, cy, width) draws the whole belt laid flat.
+// Coordinates inside the plate are relative to the plate radius R: x,y in -1..1 (y down), r/size as fractions of R.
+import { shade, cachedImg, seeded } from '../engine/util.js';
+const D = Math.PI / 180;
+export function platePath(g, shape, R, wk = 1, hk = 1, points) {
+  const w = R * wk, h = R * hk; g.beginPath();
+  const poly = pts => pts.forEach(([x, y], i) => i ? g.lineTo(x * w, y * h) : g.moveTo(x * w, y * h));
+  const ngon = (n, rot = 0) => { for (let i = 0; i < n; i++) { const a = (rot + i * 360 / n) * D; const x = Math.cos(a) * w, y = Math.sin(a) * h; i ? g.lineTo(x, y) : g.moveTo(x, y); } };
+  switch (shape) {
+    case 'round': g.arc(0, 0, Math.min(w, h), 0, 7); break;
+    case 'shield': poly([[-0.9, -0.95], [0.9, -0.95], [0.95, 0.1], [0.55, 0.7], [0, 1], [-0.55, 0.7], [-0.95, 0.1]]); break;
+    case 'diamond': poly([[0, -1], [1, 0], [0, 1], [-1, 0]]); break;
+    case 'hexagon': ngon(6, 0); break;
+    case 'octagon': ngon(8, 22.5); break;
+    case 'rect': poly([[-1, -0.8], [1, -0.8], [1, 0.8], [-1, 0.8]]); break;
+    case 'winged': poly([[-0.55, -0.95], [0.55, -0.95], [1.25, -0.55], [0.95, -0.1], [1.3, 0.25], [0.6, 0.55], [0, 1], [-0.6, 0.55], [-1.3, 0.25], [-0.95, -0.1], [-1.25, -0.55]]); break;
+    case 'star': for (let i = 0; i < 10; i++) { const a = (-90 + i * 36) * D, rr = i % 2 ? 0.55 : 1; const x = Math.cos(a) * w * rr, y = Math.sin(a) * h * rr; i ? g.lineTo(x, y) : g.moveTo(x, y); } break;
+    case 'crest': poly([[-0.75, -1], [0, -0.82], [0.75, -1], [1, -0.35], [0.8, 0.45], [0, 1], [-0.8, 0.45], [-1, -0.35]]); break;
+    case 'tombstone': g.moveTo(-w, h); g.lineTo(-w, -h * 0.2); g.ellipse(0, -h * 0.2, w, h * 0.8, 0, Math.PI, 0); g.lineTo(w, h); break;
+    case 'custom': if (points && points.length > 2) { poly(points); break; } // falls through
+    default: g.ellipse(0, 0, w, h, 0, 0, 7);
+  }
+  g.closePath();
+}
+function strapTexture(g, tex, x0, y0, w, h, col, rng) {
+  if (tex === 'snake' || tex === 'croc') { const s = tex === 'croc' ? h / 4 : h / 7; g.strokeStyle = shade(col, 0.18); g.lineWidth = Math.max(1, s * 0.12); for (let y = y0 + s / 2; y < y0 + h; y += s) for (let x = x0 + ((y / s) % 2 ? 0 : s / 2); x < x0 + w; x += s) { g.beginPath(); g.ellipse(x, y, s * 0.45, s * 0.38, 0, 0, 7); g.stroke(); } }
+  else if (tex === 'studded') { g.fillStyle = '#d8dde3'; for (let x = x0 + h * 0.35; x < x0 + w; x += h * 0.5) { g.beginPath(); g.arc(x, y0 + h * 0.25, h * 0.08, 0, 7); g.arc(x, y0 + h * 0.75, h * 0.08, 0, 7); g.fill(); } }
+  else if (tex === 'tooled') { g.strokeStyle = shade(col, 0.22); g.lineWidth = 1; for (let x = x0; x < x0 + w; x += h * 0.7) { g.beginPath(); g.arc(x, y0 + h / 2, h * 0.28, 0, 7); g.stroke(); g.beginPath(); g.moveTo(x + h * 0.28, y0 + h / 2); g.lineTo(x + h * 0.42, y0 + h / 2); g.stroke(); } }
+  else if (tex === 'velvet') { g.fillStyle = 'rgba(255,255,255,0.06)'; g.fillRect(x0, y0, w, h * 0.35); }
+  else { g.fillStyle = 'rgba(255,255,255,0.05)'; for (let i = 0; i < w * h / 40; i++) g.fillRect(x0 + rng() * w, y0 + rng() * h, 1, 1); }
+}
+function layer(g, L, R, P) {
+  const c = L.color || '#9a7020'; g.save();
+  switch (L.kind) {
+    case 'ring': g.strokeStyle = c; g.lineWidth = R * 0.06; g.beginPath(); g.arc(0, (L.y || 0) * R, (L.r || 0.8) * R, 0, 7); g.stroke(); g.strokeStyle = shade(c, 0.4); g.lineWidth = R * 0.015; g.beginPath(); g.arc(0, (L.y || 0) * R, (L.r || 0.8) * R - R * 0.03, 0, 7); g.stroke(); break;
+    case 'globe': { const r = (L.r || 0.45) * R, y = (L.y || 0) * R; g.fillStyle = c; g.beginPath(); g.arc(0, y, r, 0, 7); g.fill(); g.strokeStyle = shade(c, -0.35); g.lineWidth = Math.max(1, r * 0.06); for (const k of [-0.5, 0, 0.5]) { g.beginPath(); g.ellipse(0, y, r, r * 0.25, 0, 0, 7); g.stroke(); g.beginPath(); g.moveTo(-r * Math.cos(k), y + r * Math.sin(k)); g.lineTo(r * Math.cos(k), y + r * Math.sin(k)); g.stroke(); } g.beginPath(); g.ellipse(0, y, r * 0.4, r, 0, 0, 7); g.stroke(); g.fillStyle = 'rgba(255,255,255,0.25)'; g.beginPath(); g.arc(-r * 0.35, y - r * 0.35, r * 0.25, 0, 7); g.fill(); break; }
+    case 'star': { const r = (L.r || 0.5) * R, y = (L.y || 0) * R; g.fillStyle = c; g.beginPath(); for (let i = 0; i < 10; i++) { const a = (-90 + i * 36) * D, rr = i % 2 ? r * 0.45 : r; i ? g.lineTo(Math.cos(a) * rr, y + Math.sin(a) * rr) : g.moveTo(Math.cos(a) * rr, y + Math.sin(a) * rr); } g.closePath(); g.fill(); g.strokeStyle = shade(c, -0.35); g.lineWidth = Math.max(1, r * 0.05); g.stroke(); break; }
+    case 'eagle': { const r = (L.r || 0.6) * R, y = (L.y || 0) * R - r * 0.2; g.fillStyle = c; g.beginPath(); g.moveTo(0, y - r * 0.35); g.quadraticCurveTo(-r * 0.6, y - r * 0.9, -r * 1.3, y - r * 0.55); g.lineTo(-r * 0.85, y - r * 0.3); g.lineTo(-r * 1.15, y - r * 0.1); g.lineTo(-r * 0.7, y); g.lineTo(-r * 0.9, y + r * 0.25); g.quadraticCurveTo(-r * 0.3, y + r * 0.2, 0, y + r * 0.75); g.quadraticCurveTo(r * 0.3, y + r * 0.2, r * 0.9, y + r * 0.25); g.lineTo(r * 0.7, y); g.lineTo(r * 1.15, y - r * 0.1); g.lineTo(r * 0.85, y - r * 0.3); g.lineTo(r * 1.3, y - r * 0.55); g.quadraticCurveTo(r * 0.6, y - r * 0.9, 0, y - r * 0.35); g.fill(); g.beginPath(); g.arc(0, y - r * 0.45, r * 0.17, 0, 7); g.fill(); g.strokeStyle = shade(c, -0.4); g.lineWidth = Math.max(1, r * 0.03); for (let i = 1; i < 4; i++) { g.beginPath(); g.moveTo(-r * 0.2 * i, y - r * 0.2); g.lineTo(-r * 0.25 * i - r * 0.1, y + r * 0.05); g.moveTo(r * 0.2 * i, y - r * 0.2); g.lineTo(r * 0.25 * i + r * 0.1, y + r * 0.05); g.stroke(); } break; }
+    case 'crown': { const r = (L.r || 0.4) * R, y = (L.y || -0.55) * R; g.fillStyle = c; g.beginPath(); g.moveTo(-r, y + r * 0.4); g.lineTo(-r, y - r * 0.3); g.lineTo(-r * 0.5, y + r * 0.05); g.lineTo(0, y - r * 0.5); g.lineTo(r * 0.5, y + r * 0.05); g.lineTo(r, y - r * 0.3); g.lineTo(r, y + r * 0.4); g.closePath(); g.fill(); break; }
+    case 'text': { const sz = (L.size || 0.14) * R; g.font = `900 ${sz}px "Arial Black", Impact, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = Math.max(1, sz * 0.12); g.strokeStyle = shade(c, -0.5); g.fillStyle = c; const y = (L.y || 0) * R; const mw = R * 1.7 * (P.wk || 1); g.strokeText(L.text || '', 0, y, mw); g.fillText(L.text || '', 0, y, mw); break; }
+    case 'band': { const h = (L.h || 0.16) * R, y = (L.y || 0) * R; g.fillStyle = c; g.fillRect(-R * 1.4, y - h / 2, R * 2.8, h); g.fillStyle = shade(c, 0.35); g.fillRect(-R * 1.4, y - h / 2, R * 2.8, Math.max(1, h * 0.12)); break; }
+    case 'dots': { const n = L.count || 12, r = (L.r || 0.88) * R; g.fillStyle = c; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; g.beginPath(); g.arc(Math.cos(a) * r, Math.sin(a) * r * (P.hk || 1), R * 0.035, 0, 7); g.fill(); } break; }
+    case 'laurel': { const r = (L.r || 0.75) * R; g.fillStyle = c; for (const s of [-1, 1]) for (let i = 0; i < 8; i++) { const a = (100 + i * 17) * D; g.save(); g.translate(s * Math.cos(a) * -r, Math.sin(a) * r * 0.9); g.rotate(s * (a - Math.PI / 2)); g.beginPath(); g.ellipse(0, 0, R * 0.05, R * 0.11, 0, 0, 7); g.fill(); g.restore(); } break; }
+    case 'bolt': { const r = (L.r || 0.4) * R; g.fillStyle = c; g.beginPath(); g.moveTo(r * 0.15, -r); g.lineTo(-r * 0.45, r * 0.1); g.lineTo(-r * 0.02, r * 0.1); g.lineTo(-r * 0.2, r); g.lineTo(r * 0.45, -r * 0.15); g.lineTo(r * 0.02, -r * 0.15); g.closePath(); g.fill(); break; }
+    case 'shape': { g.translate(0, (L.y || 0) * R); g.fillStyle = c; platePath(g, L.shape || 'diamond', (L.r || 0.4) * R, 1, 1); g.fill(); break; }
+    case 'image': { const im = cachedImg(L.src); if (im) { const r = (L.r || 0.6) * R; const s = r * 2 / Math.max(im.width, im.height); g.drawImage(im, -im.width * s / 2, (L.y || 0) * R - im.height * s / 2, im.width * s, im.height * s); } break; }
+  }
+  g.restore();
+}
+/** Draw a belt laid flat, centred at cx,cy, `width` px wide. opts.plateOnly draws just the centre plate. */
+export function drawBelt(g, b, cx, cy, width, opts = {}) {
+  if (!b) return; const rng = seeded(7); const img = cachedImg(b.image);
+  g.save(); g.translate(cx, cy);
+  const W = width, H = W * 0.16, pl = b.plate || {}; const R = W * 0.17;
+  if (img) { const s = W / img.width; g.drawImage(img, -W / 2, -img.height * s / 2, W, img.height * s); g.restore(); return; }
+  if (!opts.plateOnly) {
+    // strap
+    g.fillStyle = shade(b.strap || '#16110e', -0.4); g.beginPath(); g.roundRect ? g.roundRect(-W / 2 - 1, -H / 2 - 1, W + 2, H + 2, H / 2) : g.rect(-W / 2 - 1, -H / 2 - 1, W + 2, H + 2); g.fill();
+    g.fillStyle = b.strap || '#16110e'; g.beginPath(); g.roundRect ? g.roundRect(-W / 2, -H / 2, W, H, H / 2) : g.rect(-W / 2, -H / 2, W, H); g.fill();
+    g.save(); g.beginPath(); g.rect(-W / 2, -H / 2, W, H); g.clip(); strapTexture(g, b.strapTex, -W / 2, -H / 2, W, H, b.strap || '#16110e', rng); g.restore();
+    g.fillStyle = b.strapEdge || shade(b.strap || '#16110e', 0.25); g.fillRect(-W / 2 + H / 2, -H / 2, W - H, Math.max(1, H * 0.08)); g.fillRect(-W / 2 + H / 2, H / 2 - Math.max(1, H * 0.08), W - H, Math.max(1, H * 0.08));
+    g.fillStyle = b.stitch || '#c9a64a'; for (let x = -W / 2 + H / 2; x < W / 2 - H / 2; x += Math.max(3, H * 0.22)) { g.fillRect(x, -H / 2 + H * 0.14, Math.max(1, H * 0.1), Math.max(1, H * 0.04)); g.fillRect(x, H / 2 - H * 0.18, Math.max(1, H * 0.1), Math.max(1, H * 0.04)); }
+    // snaps on the ends
+    g.fillStyle = '#c8ccd2'; for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(s * (W / 2 - H * 0.5 - i * H * 0.42), 0, H * 0.1, 0, 7); g.fill(); }
+    // side plates
+    const sp = b.sides || {}; const n = Math.max(0, Math.min(8, sp.count | 0)); const per = Math.ceil(n / 2);
+    for (let k = 0; k < n; k++) { const side = k < per ? -1 : 1, idx = k < per ? k : k - per; const x = side * (R * (pl.w || 1) + R * 0.55 + idx * R * (0.95 + (sp.gap || 0.1))); const r = R * 0.42;
+      g.save(); g.translate(x, 0); g.fillStyle = shade(sp.edge || '#8a6418', -0.2); platePath(g, sp.shape === 'tab' ? 'rect' : sp.shape || 'rect', r * 1.12, sp.shape === 'tab' ? 0.7 : 1, 1); g.fill(); g.fillStyle = sp.color || '#e2b84a'; platePath(g, sp.shape === 'tab' ? 'rect' : sp.shape || 'rect', r, sp.shape === 'tab' ? 0.7 : 1, 1); g.fill();
+      g.fillStyle = sp.inner || '#c99a32'; platePath(g, sp.shape === 'tab' ? 'rect' : sp.shape || 'rect', r * 0.62, sp.shape === 'tab' ? 0.7 : 1, 1); g.fill();
+      const sl = sp.images && sp.images[k] && cachedImg(sp.images[k]); if (sl) { const s = r * 1.1 / Math.max(sl.width, sl.height); g.drawImage(sl, -sl.width * s / 2, -sl.height * s / 2, sl.width * s, sl.height * s); }
+      else if (sp.text) { g.fillStyle = shade(sp.color || '#e2b84a', -0.55); g.font = `900 ${r * 0.42}px "Arial Black", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(sp.text, 0, 0, r * 1.5); }
+      g.fillStyle = 'rgba(255,255,255,0.28)'; g.beginPath(); g.ellipse(-r * 0.3, -r * 0.4, r * 0.35, r * 0.15, -0.4, 0, 7); g.fill(); g.restore(); }
+  }
+  // centre plate: drop shadow, edge, face, inner
+  const wk = pl.w || 1, hk = pl.h || 1;
+  g.fillStyle = 'rgba(0,0,0,0.35)'; g.save(); g.translate(R * 0.04, R * 0.06); platePath(g, pl.shape, R * 1.08, wk, hk, pl.points); g.fill(); g.restore();
+  g.fillStyle = pl.edge || '#8a6418'; platePath(g, pl.shape, R * 1.08, wk, hk, pl.points); g.fill();
+  const grd = g.createLinearGradient(-R, -R, R, R); grd.addColorStop(0, shade(pl.color || '#e2b84a', 0.35)); grd.addColorStop(0.5, pl.color || '#e2b84a'); grd.addColorStop(1, shade(pl.color || '#e2b84a', -0.25));
+  g.fillStyle = grd; platePath(g, pl.shape, R, wk, hk, pl.points); g.fill();
+  g.fillStyle = pl.inner || '#f3d37a'; g.globalAlpha = 0.55; platePath(g, pl.shape, R * 0.86, wk, hk, pl.points); g.fill(); g.globalAlpha = 1;
+  g.save(); platePath(g, pl.shape, R, wk, hk, pl.points); g.clip();
+  for (const L of (b.layers || [])) layer(g, L, R, { wk, hk });
+  // gems
+  const gm = b.gems || {}; const gn = Math.min(12, gm.count | 0); g.fillStyle = gm.color || '#d01020';
+  for (let i = 0; i < gn; i++) { let x, y; if (gm.pattern === 'row') { x = (i - (gn - 1) / 2) * R * 0.22; y = -R * 0.72 * hk; } else if (gm.pattern === 'ring') { const a = i / gn * Math.PI * 2; x = Math.cos(a) * R * 0.86 * wk; y = Math.sin(a) * R * 0.86 * hk; } else { const a = (-150 + (gn > 1 ? i * 120 / (gn - 1) : 60)) * D; x = Math.cos(a) * R * 0.78 * wk; y = Math.sin(a) * R * 0.78 * hk; }
+    g.beginPath(); g.moveTo(x, y - R * 0.07); g.lineTo(x + R * 0.06, y); g.lineTo(x, y + R * 0.07); g.lineTo(x - R * 0.06, y); g.closePath(); g.fill(); g.fillStyle = 'rgba(255,255,255,0.6)'; g.fillRect(x - R * 0.02, y - R * 0.04, R * 0.025, R * 0.025); g.fillStyle = gm.color || '#d01020'; }
+  // shine
+  g.fillStyle = 'rgba(255,255,255,0.18)'; g.beginPath(); g.ellipse(-R * 0.35 * wk, -R * 0.5 * hk, R * 0.6, R * 0.18, -0.5, 0, 7); g.fill();
+  g.restore(); g.restore();
+}
+/** Small pixel belt for HUD/name plates: rendered once at low res then scaled with nearest-neighbour. */
+const smallCache = new Map();
+export function beltThumb(b, w = 64) { const key = (b && b.id) + ':' + w + ':' + JSON.stringify(b && [b.plate, b.layers, b.strap, b.image]).length; if (smallCache.has(key)) return smallCache.get(key); const c = document.createElement('canvas'); c.width = w; c.height = Math.round(w * 0.42); const g = c.getContext('2d'); drawBelt(g, b, w / 2, c.height / 2, w * 0.98); smallCache.set(key, c); return c; }
