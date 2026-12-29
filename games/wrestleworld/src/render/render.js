@@ -8,7 +8,7 @@
 // crowd, ring platform) are pre-rendered once per match/arena with the textures in render/arena-tex.js.
 import { KX, KY, RING_Z, ROPE_Z, POST_Z, RingGeo } from '../engine/ring.js';
 import { LADDER_SIZES } from '../engine/match.js';
-import { drawChamber, drawPod, chamberLights } from './chamber-draw.js';
+import { drawChamber, drawPod, chamberLights, paintChamberFloor } from './chamber-draw.js';
 import { getPose, normLook } from './sprite.js';
 import { drawCrisp } from './crisp.js';
 import { shade, cachedImg, whenImg, seeded, clamp, lerp } from '../engine/util.js';
@@ -73,6 +73,7 @@ export class Renderer {
     if (A.venue && A.venue !== 'arena') T.venueFloor(this, b, A, G, floorP);
     if (this.ring2) { const r2 = this.ring2; const P2 = (x, y, z) => P(x + r2.dx, y + r2.dy, z); b.fillStyle = A.floor || '#2a2630'; this.poly(b, r2.R.offset(r2.R.apronW + r2.R.floorW), 0, P2); T.floorMats(this, b, A, r2.R, P2); }
     if (R.multi) { b.fillStyle = A.mats || '#3a3446'; this.poly(b, G.offset(R.apronW + 1.6), 0); for (const rg of RR) T.floorMats(this, b, A, rg, P); } else T.floorMats(this, b, A, R, P);
+    if (this.m.ch) paintChamberFloor(this, b); // Chamber of Elimination: raised black steel-grate deck inside the round wall
     // ---- crowd: three frames (idle, bob, cheer) of readable pixel fans
     const seats = T.seats(this, A, G); this.seats = seats;
     this.crowd = [0, 1, 2].map(fr => { const [cc, cg] = this.mk(); cg.setTransform(1, 0, 0, 1, 0, 0); for (const s of seats) if (!s.front) T.fan(cg, s, fr, Z, P(s.x, s.y, s.z), false); return [cc, cg]; });
@@ -91,7 +92,7 @@ export class Renderer {
   }
   /** commentary desk (always, unless the arena turns it off) + a podium beside it for tournament prizes.
    *  Placed on the floor along the back-right side of the ring, between the apron and the barricade. */
-  placeProps() { const m = this.m, R = m.ring, A = this.arena; if (A.announce === false) return []; const G = R.multi ? R.outline : R; const d = { x: 0.28, y: -0.96 };
+  placeProps() { const m = this.m, R = m.ring, A = this.arena; if (A.announce === false || m.ch) return []; /* no announce desk inside the round Chamber */ const G = R.multi ? R.outline : R; const d = { x: 0.28, y: -0.96 };
     let e = G.edges[0]; for (const q of G.edges) if (q.n.x * d.x + q.n.y * d.y > e.n.x * d.x + e.n.y * d.y) e = q;
     const mx = (e.a.x + e.b.x) / 2, my = (e.a.y + e.b.y) / 2; const off = R.apronW + 2.5; const t = { x: e.tx, y: e.ty }; const side = (t.x - t.y) > 0 ? 1 : -1; // +1 = towards screen right
     const desk = { k: 'desk', x: mx + e.n.x * off + t.x * side * 1.0, y: my + e.n.y * off + t.y * side * 1.0, n: e.n, t: { x: t.x * side, y: t.y * side }, len: 3.6 };

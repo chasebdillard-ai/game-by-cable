@@ -11,17 +11,21 @@ export const POD_HALF = 1.05;          // half-size of a pod (world units, squar
 export const CHAMBER_CD = 10;           // countdown length in game-seconds before a pod opens (lights dim + flash)
 const CLOCK = 3;                        // game-seconds per real second (matches match.js)
 
-/** where the four pods stand: on the floor, on each corner diagonal, between the apron corner and the chamber wall */
-export function podSpots(R) { const rc = Math.max(...R.verts.map(v => Math.hypot(v.x, v.y))); const d = rc + 4.1;
+export const POD_R = 1.25;              // pods are rounded (semicircular footprint, curved glass toward the ring); collision radius
+/** radius of the round chamber wall (world units) — encloses the ring, the steel-grate floor and the four pods */
+export function chamberRadius(R) { const rc = Math.max(...R.verts.map(v => Math.hypot(v.x - (R.cx || 0), v.y - (R.cy || 0)))); return rc + 5.2; }
+/** where the four pods stand: on the steel floor, on each corner diagonal, between the apron corner and the round wall */
+export function podSpots(R) { const rc = Math.max(...R.verts.map(v => Math.hypot(v.x, v.y))); const d = rc + 3.65;
   return [0, 1, 2, 3].map(k => { const a = Math.PI / 4 + k * Math.PI / 2; return { x: Math.cos(a) * d, y: Math.sin(a) * d, a }; }); }
-/** the chamber wall: the floor boundary (ring offset by the floor limit) with its four corners chamfered behind the pods */
-export function chamberWall(R) { const L = R.floorLimit() + 0.45; const sq = R.offset(L); const cut = 2.4; const out = [];
-  sq.forEach((v, i) => { const p = sq[(i + sq.length - 1) % sq.length], n = sq[(i + 1) % sq.length]; const tp = cut / Math.hypot(p.x - v.x, p.y - v.y), tn = cut / Math.hypot(n.x - v.x, n.y - v.y);
-    out.push({ x: v.x + (p.x - v.x) * tp, y: v.y + (p.y - v.y) * tp }, { x: v.x + (n.x - v.x) * tn, y: v.y + (n.y - v.y) * tn }); }); return out; }
+/** the chamber wall: a round (28-sided) wall of chain-link around everything */
+export function chamberWall(R) { const Rw = chamberRadius(R), n = 28; return Array.from({ length: n }, (_, i) => { const a = (i + 0.5) / n * Math.PI * 2; return { x: Math.cos(a) * Rw, y: Math.sin(a) * Rw }; }); }
+/** the round structure needs more floor than a normal ringside: widen the floor (barricades + crowd move out with it) */
+export function chamberFloor(R) { const Rw = chamberRadius(R); const rin = R.apothem || Math.max(...R.verts.map(v => Math.hypot(v.x, v.y))) * Math.cos(Math.PI / (R.sides || 4));
+  const need = Rw + 0.6 - rin - R.apronW; if (need > R.floorW) { R.floorW = need; R.floor = R.offset(R.floorW); } }
 
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
-export function setupChamber(m) { const R = m.ring, r = m.cfg.rules; const order = shuffle(m.teams.map((_, i) => i)); const starters = order.slice(0, 2), podTeams = order.slice(2, 6);
+export function setupChamber(m) { const R = m.ring, r = m.cfg.rules; chamberFloor(R); const order = shuffle(m.teams.map((_, i) => i)); const starters = order.slice(0, 2), podTeams = order.slice(2, 6);
   const spots = podSpots(R); const pods = spots.map((s, k) => ({ id: k, x: s.x, y: s.y, a: s.a, open: 0, released: false, team: podTeams[k] ?? -1 }));
   // starters: opposite corners inside the ring
   starters.forEach((ti, k) => { const ci = k ? R.cornerB : R.cornerA; const ip = R.cornerInside(ci, 2.6); const cd = R.cornerDir(ci); const px = -cd.y, py = cd.x;
@@ -54,10 +58,10 @@ export function updChamber(m) { const C = m.ch; if (!C) return; const R = m.ring
   // eliminated wrestlers lie there a moment, then leave the structure
   // (eliminated wrestlers leave the structure via Match.updElims)
   // nobody walks through a closed pod or out through the chamber wall
-  const wall = C.wall || (C.wall = chamberWall(R)); const k = Math.abs(wall[1].x) + Math.abs(wall[1].y);
+  const Rw = chamberRadius(R) - 0.55; C.wall = C.wall || chamberWall(R);
   for (const w of m.all) { if (w.hidden || w.state === 'waiting' || w.state === 'trans' || w.area !== 'floor') continue;
-    for (const p of C.pods) { if (p.released && p.open > 0.9) continue; const dx = w.x - p.x, dy = w.y - p.y; const h = POD_HALF + 0.35; if (Math.abs(dx) < h && Math.abs(dy) < h) { if (Math.abs(dx) > Math.abs(dy)) w.x = p.x + Math.sign(dx || 1) * h; else w.y = p.y + Math.sign(dy || 1) * h; } }
-    const s = Math.abs(w.x) + Math.abs(w.y); if (s > k - 0.4) { const f = (k - 0.4) / s; w.x *= f; w.y *= f; } } }
+    for (const p of C.pods) { if (p.released && p.open > 0.9) continue; const dx = w.x - p.x, dy = w.y - p.y, d = Math.hypot(dx, dy), h = POD_R + 0.35; if (d < h) { const k = h / (d || 1); w.x = p.x + (d ? dx : 1) * k; w.y = p.y + (d ? dy : 0) * k; } }
+    const s = Math.hypot(w.x, w.y); if (s > Rw) { const f = Rw / s; w.x *= f; w.y *= f; } } }
 
 /** endMatch hook: a pin or submission eliminates the losing side; returns true while more than one side is left */
 export function chamberElim(m, winTeam, method, losers, winner) { const C = m.ch; if (!C || !/Pinfall|Submission/.test(method)) return false;
