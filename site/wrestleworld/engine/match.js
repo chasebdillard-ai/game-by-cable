@@ -744,8 +744,9 @@ export class Match {
   momentumTo(team, amt) { this.momentum = clamp(this.momentum + (team === 0 ? 1 : -1) * amt, -60, 60); const lead = this.momentum > 15 ? 0 : this.momentum < -15 ? 1 : this.lastLeader; if (lead !== this.lastLeader && this.lastLeader !== -1) this.swings++; this.lastLeader = lead; }
   // ---------------- separation, ref, objects ----------------
   separate() {
-    const ws = this.all.filter(w => ['stand', 'run', 'stun', 'taunt', 'tacks', 'getup'].includes(w.state));
-    for (let i = 0; i < ws.length; i++) for (let j = i + 1; j < ws.length; j++) { const a = ws[i], b = ws[j]; if (a.area !== b.area) continue; const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy); if (d < 0.55 && d > 0.001) { const p = (0.55 - d) / 2; a.x -= dx / d * p; a.y -= dy / d * p; b.x += dx / d * p; b.y += dy / d * p; } }
+    const ws = this.all.filter(w => !w.hidden && ['stand', 'run', 'stun', 'taunt', 'tacks', 'getup', 'atk'].includes(w.state));
+    for (let i = 0; i < ws.length; i++) for (let j = i + 1; j < ws.length; j++) { const a = ws[i], b = ws[j]; if (a.area !== b.area) continue; let dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
+      if (d <= 0.001) { const t = (a.dir || 0) + Math.PI / 2 + (a.team - b.team) * 0.7; dx = Math.cos(t) * 0.01; dy = Math.sin(t) * 0.01; d = 0.01; } /* stacked on the exact same spot (strikes whiff forever): split them */ if (d < 0.55 && d > 0.001) { const p = (0.55 - d) / 2; a.x -= dx / d * p; a.y -= dy / d * p; b.x += dx / d * p; b.y += dy / d * p; } }
   }
   updRef(r = this.ref) {
     const R = this.ring, RG = R.rings[r.ring || 0]; r.t += DT; if (r.sayT > 0) r.sayT -= DT;
