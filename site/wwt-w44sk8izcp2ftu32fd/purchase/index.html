@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#05060b">
+<title>One More Run (DLC) — your unlock code · WrestleWorld 2027</title>
+<link rel="icon" href="../assets/icon-192.png">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#1a2746,#05060b 70%);color:#eef2ff;font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;display:flex;justify-content:center;padding:24px 16px}
+main{width:100%;max-width:560px}
+h1{font:900 italic clamp(24px,5vw,34px)/1.1 system-ui;margin:0 0 4px;letter-spacing:.02em}
+h1 span{color:#ffcf4a}
+.sub{color:#9fb0d6;margin:0 0 18px;font-weight:600}
+.card{background:#0c1426;border:2px solid #24365e;border-radius:6px;padding:18px;margin:14px 0}
+label{display:block;font-weight:800;font-size:13px;letter-spacing:.06em;color:#9fb0d6;margin:10px 0 4px;text-transform:uppercase}
+input{width:100%;padding:12px;border-radius:4px;border:2px solid #24365e;background:#05060b;color:#fff;font-size:17px}
+input:focus{outline:none;border-color:#ffcf4a}
+button,.btn{display:inline-block;margin-top:14px;padding:12px 18px;border:0;border-radius:4px;background:linear-gradient(90deg,#ffcf4a,#ff9d1a);color:#1a0c00;font-weight:900;font-size:16px;cursor:pointer;text-decoration:none}
+.btn.alt{background:#1a2746;color:#eef2ff;border:2px solid #24365e}
+.small{font-size:13px;color:#9fb0d6}
+.msg{margin-top:14px}
+.err{color:#ff8a8a;font-weight:700}
+.code{font:900 clamp(20px,6vw,28px) ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;background:#05060b;border:2px dashed #ffcf4a;border-radius:4px;padding:12px;text-align:center;margin:12px 0;user-select:all;word-break:break-all}
+ol{padding-left:20px;margin:8px 0}
+a{color:#ffcf4a}
+</style>
+</head>
+<body>
+<main>
+<h1>WRESTLEWORLD <span>2027</span></h1>
+<p class="sub">One More Run (DLC) · 17 legends · $2.25 one-time · the base game is free to play</p>
+
+<div class="card" id="thanks" hidden><strong>Thanks for buying One More Run!</strong> <span class="small">Your code is ready a few minutes after checkout (the store checks for paid orders every 15 minutes).</span></div>
+
+<form class="card" id="f" autocomplete="on">
+  <strong>Get your unlock code</strong>
+  <p class="small">Use the email you entered at checkout and the receipt number from your Square receipt (shown after paying and in the receipt email, e.g. <b>Ab12</b>).</p>
+  <label for="em">Checkout email</label>
+  <input id="em" type="email" inputmode="email" autocomplete="email" required>
+  <label for="rc">Square receipt number</label>
+  <input id="rc" type="text" autocomplete="off" autocapitalize="characters" required>
+  <button type="submit" id="go">Show my code</button>
+  <div id="out" class="msg" aria-live="polite"></div>
+</form>
+
+<div class="card">
+  <strong>How to unlock in the game</strong>
+  <ol class="small">
+    <li>Open WrestleWorld and pick any wrestler slot (or <b>Options → DLC</b>).</li>
+    <li>Tap <b>ENTER CODE</b> and type your <b>WWOMR-…</b> code.</li>
+    <li>All 17 legends unlock everywhere: Exhibition, CPU vs CPU, battle royals, tournaments and signings. The code is kept in your save (and in save exports).</li>
+  </ol>
+  <a class="btn alt" href="../">Open WrestleWorld</a>
+  <span id="buyslot"></span>
+  <p class="small">Questions or a refund: <a href="mailto:officialcable@protonmail.com">officialcable@protonmail.com</a>. Card statements show the Game by Cable store.</p>
+</div>
+</main>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var CFG = null;
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function normEmail(e) { e = String(e || "").trim().toLowerCase(); return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e) ? e : ""; }
+  function normReceipt(r) { return String(r || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); }
+  function hex(buf) { return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ("0" + b.toString(16)).slice(-2); }).join(""); }
+  function b64(s) { var bin = atob(s), u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; }
+  function cat(a, b) { var u = new Uint8Array(a.length + b.length); u.set(a, 0); u.set(b, a.length); return u; }
+  var te = new TextEncoder(), S = crypto.subtle;
+  // same scheme as chasebdillard-ai/cable scripts/wrestleworld_square.py derive() + silent_oath_square.seal()
+  function derive(email, receipt, kdf) {
+    return S.importKey("raw", te.encode(email + "|" + receipt), "PBKDF2", false, ["deriveBits"]).then(function (base) {
+      return S.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: te.encode(kdf.salt), iterations: kdf.iter }, base, 256);
+    }).then(function (bits) {
+      var k = new Uint8Array(bits);
+      return Promise.all([S.digest("SHA-256", cat(te.encode("id:"), k)), S.digest("SHA-256", cat(te.encode("enc:"), k))]).then(function (d) { return { id: hex(d[0]).slice(0, 32), enc: d[1] }; });
+    });
+  }
+  function open(box, enc) {
+    return S.importKey("raw", enc, "AES-GCM", false, ["decrypt"]).then(function (key) { return S.decrypt({ name: "AES-GCM", iv: b64(box.iv) }, key, b64(box.ct)); })
+      .then(function (pt) { return JSON.parse(new TextDecoder().decode(pt)); });
+  }
+  window.__wwStore = { derive: derive, open: open, normEmail: normEmail, normReceipt: normReceipt }; // tests (tests/dlc-browser.mjs)
+  if (/[?&]paid=1/.test(location.search)) $("thanks").hidden = false;
+  fetch("../store.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (c) {
+    CFG = c;
+    var live = c && c.checkout_url && (c.mode === "live" || (c.mode === "auto" && Date.now() >= Date.parse(c.launch)));
+    if (live) $("buyslot").innerHTML = " <a class='btn' rel='noopener' href='" + esc(c.checkout_url) + "'>Buy One More Run · " + esc(c.price || "$2.25") + "</a>";
+  }).catch(function () {});
+  $("f").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var out = $("out"), e = normEmail($("em").value), r = normReceipt($("rc").value);
+    if (!e) { out.innerHTML = "<span class='err'>Enter the email you used at checkout.</span>"; return; }
+    if (r.length < 4) { out.innerHTML = "<span class='err'>Enter the receipt number from your Square receipt.</span>"; return; }
+    $("go").disabled = true; out.textContent = "Checking…";
+    var url = (CFG && CFG.purchases_url) || "https://raw.githubusercontent.com/chasebdillard-ai/cable/main/store/wrestleworld-purchases.json";
+    fetch(url + "?t=" + Date.now(), { cache: "no-store" }).then(function (x) { if (!x.ok) throw new Error("HTTP " + x.status); return x.json(); }).then(function (P) {
+      return derive(e, r, P.kdf).then(function (k) {
+        var box = (P.buyers || {})[k.id];
+        if (!box) { out.innerHTML = "<span class='err'>No paid order found for that email and receipt number yet.</span> <span class='small'>New orders appear within about 15 minutes of paying. Check the spelling of the email and the receipt number (it&rsquo;s on your Square receipt).</span>"; return; }
+        return open(box, k.enc).then(function (res) {
+          out.innerHTML = "<strong>You own One More Run.</strong><div class='code' id='code'>" + esc(res.code) + "</div>" +
+            "<button type='button' class='btn alt' id='copy'>Copy code</button>" +
+            "<p class='small'>In WrestleWorld tap <b>ENTER CODE</b> (on a wrestler slot or in Options → DLC) and type this code. It&rsquo;s for your purchase; please don&rsquo;t share it.</p>";
+          $("copy").onclick = function () { (navigator.clipboard ? navigator.clipboard.writeText(res.code) : Promise.reject()).then(function () { $("copy").textContent = "Copied"; }, function () {}); };
+        });
+      });
+    }).catch(function () { out.innerHTML = "<span class='err'>Couldn&rsquo;t reach the store. Check your connection and try again.</span>"; })
+      .then(function () { $("go").disabled = false; });
+  });
+})();
+</script>
+</body>
+</html>

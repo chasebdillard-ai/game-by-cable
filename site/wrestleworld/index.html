@@ -3,44 +3,188 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#05060b">
+<title>WrestleWorld 2027 — Free to play · Launches Mon Jan 4, 2027 · a GAME by Cable original</title>
+<meta name="description" content="WrestleWorld 2027 — a GAME by Cable original. Free-to-play pro wrestling in your browser on phone and PC. TNA, MLW, NWA, ROH, AEW and GCW rosters, every match type, ring and wrestler editors. Launches Mon Jan 4, 2027 at 5:00 PM ET.">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>WrestleWorld 2027 — a GAME by Cable original</title>
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="WrestleWorld">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="mobile-web-app-capable" content="yes">
 <meta name="application-name" content="WrestleWorld">
-<meta name="description" content="WrestleWorld 2027 — a GAME by Cable original. Free to play pro wrestling in your browser. Optional One More Run legends DLC.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="GAME by Cable">
-<meta property="og:title" content="WrestleWorld 2027 — a GAME by Cable original">
-<meta property="og:description" content="Free to play pro wrestling in your browser. A GAME by Cable original.">
+<meta property="og:title" content="WrestleWorld 2027 — Free to play · Mon Jan 4, 5 PM ET">
+<meta property="og:description" content="Free-to-play pro wrestling in your browser. Six real promotions, every match type, ring and wrestler editors. Launches Mon Jan 4, 2027 at 5:00 PM ET.">
 <meta property="og:url" content="https://game.cable-tv.workers.dev/wrestleworld/">
 <meta property="og:image" content="https://game.cable-tv.workers.dev/wrestleworld/assets/og-image.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="WrestleWorld 2027 official logo">
+<meta property="og:image:alt" content="WrestleWorld 2027 official logo — a GAME by Cable original">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="WrestleWorld 2027 — a GAME by Cable original">
-<meta name="twitter:description" content="Free to play pro wrestling in your browser. A GAME by Cable original.">
+<meta name="twitter:title" content="WrestleWorld 2027 — Free to play · Mon Jan 4, 5 PM ET">
+<meta name="twitter:description" content="Free-to-play pro wrestling in your browser. Six real promotions, every match type, ring and wrestler editors.">
 <meta name="twitter:image" content="https://game.cable-tv.workers.dev/wrestleworld/assets/og-image.jpg">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./assets/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png">
-<link rel="icon" type="image/png" sizes="16x16" href="./assets/favicon-16.png">
-<link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png">
 <link rel="apple-touch-icon" sizes="167x167" href="./assets/apple-touch-icon-167.png">
 <link rel="apple-touch-icon" sizes="152x152" href="./assets/apple-touch-icon-152.png">
-<link rel="apple-touch-icon" sizes="120x120" href="./assets/apple-touch-icon-120.png">
 <link rel="preload" as="image" href="./assets/wrestleworld-logo.webp" type="image/webp">
-<link rel="stylesheet" href="./css/style.css">
+<link rel="stylesheet" href="./landing.css">
 </head>
-<body>
-<div id="stage"><div id="view"><canvas id="game" width="416" height="234"></canvas><canvas id="hud"></canvas></div></div>
-<div id="ui"></div>
-<noscript>WrestleWorld 2027 needs JavaScript.</noscript>
-<script type="module" src="./main.js"></script>
+<body data-state="pre" data-launch="2027-01-04T22:00:00Z">
+<a class="skip" href="#features">Skip to content</a>
+<nav class="top" aria-label="Sections">
+  <a class="brand" href="#top" aria-label="WrestleWorld 2027 — top"><img src="./assets/wrestleworld-logo-sm.webp" alt="" width="64" height="40"></a>
+  <div class="links"><a href="#features">Features</a><a href="#rosters">Rosters</a><a href="#legends">Legends</a><a href="#screens">Screens</a><a href="#faq">FAQ</a></div>
+  <span class="pill nav-pill">FREE TO PLAY</span>
+</nav>
+
+<header class="hero" id="top">
+  <div class="glow" aria-hidden="true"></div>
+  <picture class="logo">
+    <source srcset="./assets/wrestleworld-logo.webp" type="image/webp">
+    <img src="./assets/wrestleworld-logo.png" alt="WrestleWorld 2027 — a GAME by Cable original" width="1400" height="876" fetchpriority="high">
+  </picture>
+  <p class="tag">Pro wrestling in your browser — phone or PC.</p>
+  <p class="badges"><span class="pill big">FREE TO PLAY</span></p>
+  <div class="launch" id="launch">
+    <p class="when"><span class="lbl">Launches</span> <strong>Mon Jan 4, 2027 · 5:00 PM ET</strong></p>
+    <p class="local" id="localtime" hidden></p>
+    <div class="count" id="count" role="timer" aria-live="off" aria-label="Countdown to launch">
+      <div><b id="cd-d">–</b><span>days</span></div><div><b id="cd-h">–</b><span>hours</span></div><div><b id="cd-m">–</b><span>min</span></div><div><b id="cd-s">–</b><span>sec</span></div>
+    </div>
+    <div class="golive" id="golive" hidden>
+      <p class="livebadge">WRESTLEWORLD 2027 IS LIVE</p>
+      <a class="btn" id="playnow" href="./">Play now</a>
+    </div>
+  </div>
+  <div class="homescreen">
+    <span class="hs-ico" aria-hidden="true"><img src="./assets/icon-192.png" alt="" width="44" height="44"></span>
+    <p><strong>Add it to your Home Screen today.</strong> On launch day the same icon opens the game — full screen, no app store.
+      <span class="how"><b>iPhone/iPad:</b> Safari → Share → <em>Add to Home Screen</em>. <b>Android:</b> Chrome → ⋮ → <em>Add to Home screen</em> / <em>Install app</em>.</span></p>
+  </div>
+  <ul class="stats">
+    <li><b>6</b><span>real promotions</span></li>
+    <li><b>423</b><span>wrestlers</span></li>
+    <li><b>44</b><span>championships</span></li>
+    <li><b>17</b><span>legends (DLC)</span></li>
+  </ul>
+</header>
+
+<main>
+<section id="features" class="sec">
+  <h2><span>Features</span></h2>
+  <p class="lead">Fixed 3/4 camera, hand-matched pixel wrestlers and timing-based grapples — every match you can book, any ring, anywhere.</p>
+  <div class="cards">
+    <article class="card wide"><h3>Every match type</h3>
+      <ul class="chips"><li>Singles</li><li>Tag team</li><li>Trios</li><li>Triple Threat</li><li>Fatal 4-Way</li><li>Steel Cage</li><li>WarCage</li><li>Chamber of Elimination</li><li>Ladder</li><li>Tables</li><li>Over-the-Top-Rope Battle Royal</li><li>No DQ</li><li>Falls Count Anywhere</li><li>Submission</li></ul></article>
+    <article class="card"><h3>Title matches</h3><p>Put any championship on the line in any match type. Champions don't wear the gold in the ring — the real belt sits on a podium at ringside and the winner collects it. Reigns, defenses and full lineage are tracked.</p></article>
+    <article class="card"><h3>Tournaments</h3><p>Brackets for singles, tag and trios, Battle Royal heats with a final, #1 contender and vacant-title tournaments, belt or trophy on the podium.</p></article>
+    <article class="card"><h3>CPU vs CPU — any match, anywhere</h3><p>Watch any match the CPU fights on its own. Nothing is locked: any promotion, any ring, any match type, any venue, any crowd size.</p></article>
+    <article class="card"><h3>Venues</h3><p>Full arena, TV studio, stadium, baseball stadium, cruise-ship top deck, outdoor music venue, bar, backyard and beach.</p></article>
+    <article class="card"><h3>Ring editor</h3><p>4 or 6 sides, square or round posts, rounded felt or long indie turnbuckle pads, ropes as taped bullrope, cable, classic or padded — or barbed-wire-wrapped, barbed wire in place of ropes, or no ropes at all. Ring height, skirts, mat and logos.</p></article>
+    <article class="card"><h3>Wrestler &amp; promotion editors</h3><p>Build wrestlers — look, moveset, finishers, entrance — and whole promotions with their rosters, belts and shows. Sign anyone, move any wrestler to any promotion.</p></article>
+    <article class="card"><h3>Signings &amp; managers</h3><p>Sign free agents and legends to your promotion and put a manager in the corner at ringside.</p></article>
+    <article class="card"><h3>Fire Pro-style timed grapples</h3><p>Lock-ups are won on timing — hit the sweet spot for a PERFECT!, go too soon and you're stuffed. Big moves only open up as your opponent wears down; stamina matters.</p></article>
+    <article class="card"><h3>Aerials</h3><p>Top-rope dives, springboards, moonsaults, dives to the floor and running climbs.</p></article>
+    <article class="card"><h3>Crowd heat &amp; comebacks</h3><p>A hot crowd fills your special faster. Comebacks fire up, near-falls go to 2.9, heels cheat behind the ref's back.</p></article>
+    <article class="card"><h3>Real ring sound</h3><p>The ring booms and rattles with every bump, footsteps, rope rebounds, tables giving way, the bell and the crowd.</p></article>
+  </div>
+</section>
+
+<section id="screens" class="sec">
+  <h2><span>Screens</span></h2>
+  <p class="lead">Real in-game screenshots from the current build.</p>
+  <div class="gallery" id="gallery">
+<figure><a href="shots/title-podium.webp" data-cap="Title match — the TNA World Championship waits on the ringside podium"><img src="shots/title-podium-s.webp" srcset="shots/title-podium-s.webp 640w, shots/title-podium.webp 1280w" sizes="(min-width: 900px) 33vw, (min-width: 600px) 50vw, 100vw" width="640" height="360" alt="Title match — the TNA World Championship waits on the ringside podium" loading="eager" decoding="async"></a><figcaption>Title match — the TNA World Championship waits on the ringside podium</figcaption></figure>
+<figure><a href="shots/battle-royal.webp" data-cap="Over-the-Top-Rope Battle Royal — six men, one winner"><img src="shots/battle-royal-s.webp" srcset="shots/battle-royal-s.webp 640w, shots/battle-royal.webp 1280w" sizes="(min-width: 900px) 33vw, (min-width: 600px) 50vw, 100vw" width="640" height="360" alt="Over-the-Top-Rope Battle Royal — six men, one winner" loading="eager" decoding="async"></a><figcaption>Over-the-Top-Rope Battle Royal — six men, one winner</figcaption></figure>
+<figure><a href="shots/steel-cage.webp" data-cap="Steel Cage — escape through the door or over the top"><img src="shots/steel-cage-s.webp" srcset="shots/steel-cage-s.webp 640w, shots/steel-cage.webp 1280w" sizes="(min-width: 900px) 33vw, (min-width: 600px) 50vw, 100vw" width="640" height="360" alt="Steel Cage — escape through the door or over the top" loading="lazy" decoding="async"></a><figcaption>Steel Cage — escape through the door or over the top</figcaption></figure>
+<figure><a href="shots/chamber.webp" data-cap="Chamber of Elimination — pods open on a timer"><img src="shots/chamber-s.webp" srcset="shots/chamber-s.webp 640w, shots/chamber.webp 1280w" sizes="(min-width: 900px) 33vw, (min-width: 600px) 50vw, 100vw" width="640" height="360" alt="Chamber of Elimination — pods open on a timer" loading="lazy" decoding="async"></a><figcaption>Chamber of Elimination — pods open on a timer</figcaption></figure>
+<figure><a href="shots/warcage.webp" data-cap="WarCage — two rings under one roofed cage"><img src="shots/warcage-s.webp" srcset="shots/warcage-s.webp 640w, shots/warcage.webp 1280w" sizes="(min-width: 900px) 33vw, (min-width: 600px) 50vw, 100vw" width="640" height="360" alt="WarCage — two rings under one roofed cage" loading="lazy" decoding="async"></a><figcaption>WarCage — two rings under one roofed cage</figcaption></figure>
+<figure><a href="shots/baseball-ladder.webp" data-cap="Ladder match at a baseball stadium"><img src="shots/baseball-ladder-s.webp" srcset="shots/baseball-ladder-s.webp 640w, shots/baseball-ladder.webp 1280w" sizes="(min-width: 900px) 33vw, (min-width: 600px) 50vw, 100vw" width="640" height="360" alt="Ladder match at a baseball stadium" loading="lazy" decoding="async"></a><figcaption>Ladder match at a baseball stadium</figcaption></figure>
+<figure><a href="shots/cruise-ship.webp" data-cap="Main event on the top deck of a cruise ship"><img src="shots/cruise-ship-s.webp" srcset="shots/cruise-ship-s.webp 640w, shots/cruise-ship.webp 1280w" sizes="(min-width: 900px) 33vw, (min-width: 600px) 50vw, 100vw" width="640" height="360" alt="Main event on the top deck of a cruise ship" loading="lazy" decoding="async"></a><figcaption>Main event on the top deck of a cruise ship</figcaption></figure>
+<figure><a href="shots/tag-title.webp" data-cap="Tag team title match — legal man in, partner on the apron"><img src="shots/tag-title-s.webp" srcset="shots/tag-title-s.webp 640w, shots/tag-title.webp 1280w" sizes="(min-width: 900px) 33vw, (min-width: 600px) 50vw, 100vw" width="640" height="360" alt="Tag team title match — legal man in, partner on the apron" loading="lazy" decoding="async"></a><figcaption>Tag team title match — legal man in, partner on the apron</figcaption></figure>
+<figure><a href="shots/podium-closeup.webp" data-cap="The real belt on the podium while the champion fights"><img src="shots/podium-closeup-s.webp" srcset="shots/podium-closeup-s.webp 640w, shots/podium-closeup.webp 1280w" sizes="(min-width: 900px) 33vw, (min-width: 600px) 50vw, 100vw" width="640" height="360" alt="The real belt on the podium while the champion fights" loading="lazy" decoding="async"></a><figcaption>The real belt on the podium while the champion fights</figcaption></figure>
+<figure><a href="shots/sprites-closeup.webp" data-cap="Hand-matched pixel wrestlers, timed grapples"><img src="shots/sprites-closeup-s.webp" srcset="shots/sprites-closeup-s.webp 640w, shots/sprites-closeup.webp 1280w" sizes="(min-width: 900px) 33vw, (min-width: 600px) 50vw, 100vw" width="640" height="360" alt="Hand-matched pixel wrestlers, timed grapples" loading="lazy" decoding="async"></a><figcaption>Hand-matched pixel wrestlers, timed grapples</figcaption></figure>
+<figure><a href="shots/backyard-barbed.webp" data-cap="Backyard deathmatch with barbed-wire ropes"><img src="shots/backyard-barbed-s.webp" srcset="shots/backyard-barbed-s.webp 640w, shots/backyard-barbed.webp 1280w" sizes="(min-width: 900px) 33vw, (min-width: 600px) 50vw, 100vw" width="640" height="360" alt="Backyard deathmatch with barbed-wire ropes" loading="lazy" decoding="async"></a><figcaption>Backyard deathmatch with barbed-wire ropes</figcaption></figure>
+  </div>
+</section>
+
+<section id="rosters" class="sec">
+  <h2><span>Rosters</span></h2>
+  <p class="lead">Every wrestler in the game, by promotion. Champions in <span class="gold">gold</span> — titles as aired (rosters as of 2026-12-28).</p>
+  <div class="search"><label for="q" class="sr">Find a wrestler</label><input id="q" type="search" placeholder="Find a wrestler…" autocomplete="off" enterkeyhint="search"><span id="qn" aria-live="polite"></span></div>
+  <div class="tabs" role="tablist" aria-label="Promotions"><button class="tab" role="tab" id="t-tna" aria-controls="p-tna" aria-selected="true" data-p="tna"><img src="promos/tna.png" alt="" width="40" height="24" loading="lazy"><span>TNA</span></button><button class="tab" role="tab" id="t-mlw" aria-controls="p-mlw" aria-selected="false" data-p="mlw"><img src="promos/mlw.png" alt="" width="40" height="24" loading="lazy"><span>MLW</span></button><button class="tab" role="tab" id="t-nwa" aria-controls="p-nwa" aria-selected="false" data-p="nwa"><img src="promos/nwa.png" alt="" width="40" height="24" loading="lazy"><span>NWA</span></button><button class="tab" role="tab" id="t-roh" aria-controls="p-roh" aria-selected="false" data-p="roh"><img src="promos/roh.png" alt="" width="40" height="24" loading="lazy"><span>ROH</span></button><button class="tab" role="tab" id="t-aew" aria-controls="p-aew" aria-selected="false" data-p="aew"><img src="promos/aew.png" alt="" width="40" height="24" loading="lazy"><span>AEW</span></button><button class="tab" role="tab" id="t-gcw" aria-controls="p-gcw" aria-selected="false" data-p="gcw"><img src="promos/gcw.png" alt="" width="40" height="24" loading="lazy"><span>GCW</span></button></div>
+  <div class="panels">
+<section class="panel" role="tabpanel" id="p-tna" aria-labelledby="t-tna">
+  <header class="ph"><img src="promos/tna.png" alt="TNA Wrestling logo" height="44" loading="lazy"><div><h3>TNA Wrestling</h3><p>53 wrestlers · 7 championships</p></div></header>
+  <div class="champs"><h4>Current champions <small>titles as aired</small></h4><ul><li><span class="bt">TNA World Championship</span><span class="bh">Leon Slater</span></li><li><span class="bt">TNA World Tag Team Championship</span><span class="bh">The Nemeths (Nic Nemeth &amp; Ryan Nemeth)</span></li><li><span class="bt">TNA X Division Championship</span><span class="bh">Amazing Red</span></li><li><span class="bt">TNA International Championship</span><span class="bh">AJ Francis</span></li><li><span class="bt">TNA Knockouts World Championship</span><span class="bh">Indi Hartwell</span></li><li><span class="bt">TNA Knockouts World Tag Team Championship</span><span class="bh">Apex (Zoey Serrano &amp; Shayna Baszler)</span></li><li><span class="bt">TNA Knockouts Television Championship</span><span class="bh">Elayna Black</span></li></ul></div>
+  <div class="roster"><h4>Men <small>33</small></h4><ul class="names"><li class="champ">AJ Francis<em title="International">International</em></li><li class="champ">Amazing Red<em title="X Division">X Division</em></li><li>Avery Styles</li><li>BDE</li><li>Bear Bronson</li><li>Brian Myers</li><li>Cedric Alexander</li><li>Chris Bey</li><li>Dutch</li><li>Eddie Edwards</li><li>Elijah</li><li>Fabian Aichner</li><li>Frankie Kazarian</li><li>Jason Hotch</li><li>Jeff Hardy</li><li>Joe Alonzo</li><li>John Skyler</li><li>Joseph Sawyer</li><li>KC Navarro</li><li class="champ">Leon Slater<em title="World">World</em></li><li>Matt Hardy</li><li>Moose</li><li>Mr. Elegance</li><li>Mustafa Ali</li><li class="champ">Nic Nemeth<em title="World Tag">World Tag</em></li><li>Rich Swann</li><li>Ricky Sosa</li><li class="champ">Ryan Nemeth<em title="World Tag">World Tag</em></li><li>Samuel Shaw</li><li>The Home Town Man</li><li>Trey Miguel</li><li>Vincent</li><li>Zer0</li></ul><h4>Women <small>20</small></h4><ul class="names"><li>Alisha Edwards</li><li>Allie</li><li>Ash</li><li>Daria Rae</li><li class="champ">Elayna Black<em title="Knockouts TV">Knockouts TV</em></li><li>Gabby Forza</li><li>Harley Hudson</li><li>Heather Reckless</li><li class="champ">Indi Hartwell<em title="Knockouts World">Knockouts World</em></li><li>Jada Stone</li><li>Kiera Hogan</li><li>M</li><li>Mila Moore</li><li>Rosemary</li><li class="champ">Shayna Baszler<em title="Knockouts Tag">Knockouts Tag</em></li><li>Shotzi Blackheart</li><li>Taryn Terrell</li><li>Tasha Steelz</li><li>Xia</li><li class="champ">Zoey Serrano<em title="Knockouts Tag">Knockouts Tag</em></li></ul></div>
+</section>
+<section class="panel" role="tabpanel" id="p-mlw" aria-labelledby="t-mlw" data-hide>
+  <header class="ph"><img src="promos/mlw.png" alt="Major League Wrestling logo" height="44" loading="lazy"><div><h3>Major League Wrestling</h3><p>33 wrestlers · 6 championships</p></div></header>
+  <div class="champs"><h4>Current champions <small>titles as aired</small></h4><ul><li><span class="bt">MLW World Heavyweight Championship</span><span class="bh">Josh Bishop</span></li><li><span class="bt">MLW National Openweight Championship</span><span class="bh">Austin Aries</span></li><li><span class="bt">MLW World Middleweight Championship</span><span class="bh">Templario</span></li><li><span class="bt">MLW Southern Crown Championship</span><span class="bh">Joe Coffey</span></li><li><span class="bt">MLW World Tag Team Championship</span><span class="bh">The Good Brothers (Doc Gallows &amp; Karl Anderson)</span></li><li><span class="bt">MLW Women's World Championship</span><span class="bh">Masha</span></li></ul></div>
+  <div class="roster"><h4>Men <small>28</small></h4><ul class="names"><li>Andrew Everett</li><li class="champ">Austin Aries<em title="National">National</em></li><li>Beastman</li><li>Big Damo</li><li>Black Tiger</li><li>Brick Savage</li><li>CJ Gallows</li><li>Diego Hill</li><li class="champ">Doc Gallows<em title="World Tag">World Tag</em></li><li>Don Gato</li><li>Donovan Dijak</li><li>Ikuro Kwon</li><li>Jesús Rodríguez</li><li class="champ">Joe Coffey<em title="Southern Crown">Southern Crown</em></li><li class="champ">Josh Bishop<em title="World">World</em></li><li>JUMBO</li><li class="champ">Karl Anderson<em title="World Tag">World Tag</em></li><li>Killer Kross</li><li>LaBron Kozone</li><li>Mark Coffey</li><li>Matt Riddle</li><li>Místico</li><li>Okumura</li><li class="champ">Templario<em title="Middleweight">Middleweight</em></li><li>Titán</li><li>Trevor Lee</li><li>Último Guerrero</li><li>Wolfgang</li></ul><h4>Women <small>5</small></h4><ul class="names"><li class="champ">Masha<em title="Women's World">Women's World</em></li><li>Scarlett Bordeaux</li><li>Shotzi</li><li>Tessa Blanchard</li><li>Zamaya</li></ul></div>
+</section>
+<section class="panel" role="tabpanel" id="p-nwa" aria-labelledby="t-nwa" data-hide>
+  <header class="ph"><img src="promos/nwa.png" alt="National Wrestling Alliance logo" height="44" loading="lazy"><div><h3>National Wrestling Alliance</h3><p>50 wrestlers · 10 championships</p></div></header>
+  <div class="champs"><h4>Current champions <small>titles as aired</small></h4><ul><li><span class="bt">NWA World's Heavyweight Championship</span><span class="bh">Silas Mason</span></li><li><span class="bt">NWA National Heavyweight Championship</span><span class="bh">Bryan Idol</span></li><li><span class="bt">NWA World Television Championship</span><span class="bh">Heath</span></li><li><span class="bt">NWA Mid-America Heavyweight Championship</span><span class="bh">Kerry Morton</span></li><li><span class="bt">NWA World Junior Heavyweight Championship</span><span class="bh">Hayden Backlund</span></li><li><span class="bt">NWA World Tag Team Championship</span><span class="bh">The Country Gentlemen (AJ Cazana &amp; KC Cazana)</span></li><li><span class="bt">NWA United States Tag Team Championship</span><span class="bh">Hardway (Jack Vaughn &amp; Dalton McKenzie)</span></li><li><span class="bt">NWA World Women's Championship</span><span class="bh">Tiffany Nieves</span></li><li><span class="bt">NWA World Women's Television Championship</span><span class="bh">Sirena Veil</span></li><li><span class="bt">NWA World Women's Tag Team Championship</span><span class="bh">Liviyah &amp; Mackenzie Morgan (Liviyah &amp; Mackenzie Morgan)</span></li></ul></div>
+  <div class="roster"><h4>Men <small>40</small></h4><ul class="names"><li class="champ">AJ Cazana<em title="World Tag">World Tag</em></li><li>Alex Taylor</li><li>Axton Ray</li><li>Bonez</li><li class="champ">Bryan Idol<em title="National">National</em></li><li>Buster</li><li>Carnage</li><li>Carson Drake</li><li>Colby Corino</li><li>Daisy Kill</li><li class="champ">Dalton McKenzie<em title="US Tag">US Tag</em></li><li>Damage</li><li>Damian Fenrir</li><li>Eddie Grayson</li><li>El Dragon Nihan</li><li>Eric Smalls</li><li>Gilroy</li><li class="champ">Hayden Backlund<em title="Junior">Junior</em></li><li class="champ">Heath<em title="TV">TV</em></li><li>Jack Valor</li><li class="champ">Jack Vaughn<em title="US Tag">US Tag</em></li><li>Jacob The Necromancer</li><li class="champ">KC Cazana<em title="World Tag">World Tag</em></li><li class="champ">Kerry Morton<em title="Mid-America">Mid-America</em></li><li>King Trevor Murdoch I</li><li>Kratos</li><li>Lockjaw Drake</li><li>Mike Mondo</li><li>Mims</li><li>Mzry</li><li>Pretty Boy Smooth</li><li>Sage Chantz</li><li class="champ">Silas Mason<em title="World's">World's</em></li><li>Sir Michael Duke of Knox</li><li>Slade</li><li>Squire Franks</li><li>The Pope</li><li>Thom Latimer</li><li>Tommy Rant</li><li>WB Legursky</li></ul><h4>Women <small>10</small></h4><ul class="names"><li>Ava Brooks</li><li>Gisele Shaw</li><li>Gretta</li><li>Kenzie Paige</li><li>Kylie Paige</li><li class="champ">Liviyah<em title="Women's Tag">Women's Tag</em></li><li class="champ">Mackenzie Morgan<em title="Women's Tag">Women's Tag</em></li><li>Natalia Markova</li><li class="champ">Sirena Veil<em title="Women's TV">Women's TV</em></li><li class="champ">Tiffany Nieves<em title="Women's">Women's</em></li></ul></div>
+</section>
+<section class="panel" role="tabpanel" id="p-roh" aria-labelledby="t-roh" data-hide>
+  <header class="ph"><img src="promos/roh.png" alt="Ring of Honor logo" height="44" loading="lazy"><div><h3>Ring of Honor</h3><p>44 wrestlers · 8 championships</p></div></header>
+  <div class="champs"><h4>Current champions <small>titles as aired</small></h4><ul><li><span class="bt">ROH World Championship</span><span class="bh">Mark Davis</span></li><li><span class="bt">ROH World Television Championship</span><span class="bh">Adam Priest</span></li><li><span class="bt">ROH Pure Championship</span><span class="bh">Lee Moriarty</span></li><li><span class="bt">ROH World Tag Team Championship</span><span class="bh">El Sky Team (Místico &amp; Máscara Dorada)</span></li><li><span class="bt">ROH World Six-Man Tag Team Championship</span><span class="bh">The Lethal Twist (Jay Lethal, Blake Christian &amp; Lee Johnson)</span></li><li><span class="bt">ROH Women's World Championship</span><span class="bh">Athena</span></li><li><span class="bt">ROH Women's World Television Championship</span><span class="bh">Mina Shirakawa</span></li><li><span class="bt">ROH Women's Pure Championship</span><span class="bh">Deonna Purrazzo</span></li></ul></div>
+  <div class="roster"><h4>Men <small>32</small></h4><ul class="names"><li class="champ">Adam Priest<em title="TV">TV</em></li><li>Angelico</li><li>Anthony Henry</li><li>AR Fox</li><li>Bandido</li><li class="champ">Blake Christian<em title="Six-Man">Six-Man</em></li><li>Brian Cage</li><li>Carlie Bravo</li><li>Dalton Castle</li><li>Griff Garrison</li><li>Jacked Jameson</li><li class="champ">Jay Lethal<em title="Six-Man">Six-Man</em></li><li>JD Drake</li><li>Komander</li><li class="champ">Lee Johnson<em title="Six-Man">Six-Man</em></li><li class="champ">Lee Moriarty<em title="Pure">Pure</em></li><li>Mansoor</li><li>Mark Briscoe</li><li class="champ">Mark Davis<em title="World">World</em></li><li>Marshall Von Erich</li><li class="champ">Máscara Dorada<em title="World Tag">World Tag</em></li><li>Mason Madden</li><li>Mike Bennett</li><li class="champ">Místico<em title="World Tag">World Tag</em></li><li>Nick Wayne</li><li>Ross Von Erich</li><li>Sammy Guevara</li><li>Serpentico</li><li>Shane Taylor</li><li>Shawn Dean</li><li>The Beast Mortos</li><li>Tony Nese</li></ul><h4>Women <small>12</small></h4><ul class="names"><li class="champ">Athena<em title="Women's World">Women's World</em></li><li>Billie Starkz</li><li>Charlette Renegade</li><li>Christyan XO</li><li class="champ">Deonna Purrazzo<em title="Women's Pure">Women's Pure</em></li><li>Diamante</li><li>Marina Shafir</li><li class="champ">Mina Shirakawa<em title="Women's TV">Women's TV</em></li><li>Rachael Ellering</li><li>Red Velvet</li><li>Robyn Renegade</li><li>Trish Adora</li></ul></div>
+</section>
+<section class="panel" role="tabpanel" id="p-aew" aria-labelledby="t-aew" data-hide>
+  <header class="ph"><img src="promos/aew.png" alt="All Elite Wrestling logo" height="44" loading="lazy"><div><h3>All Elite Wrestling</h3><p>191 wrestlers · 10 championships</p></div></header>
+  <div class="champs"><h4>Current champions <small>titles as aired</small></h4><ul><li><span class="bt">AEW World Championship</span><span class="bh">MJF</span></li><li><span class="bt">AEW Women's World Championship</span><span class="bh">Mercedes Moné</span></li><li><span class="bt">AEW World Tag Team Championship</span><span class="bh">Young Bucks (Matt Jackson &amp; Nick Jackson)</span></li><li><span class="bt">AEW World Trios Championship</span><span class="bh">The Dangerous New Level (Swerve Strickland, Kofi &amp; Austin Creed)</span></li><li><span class="bt">AEW Continental Championship</span><span class="bh">Jon Moxley</span></li><li><span class="bt">AEW International Championship</span><span class="bh">Kazuchika Okada</span></li><li><span class="bt">AEW National Championship</span><span class="bh">Ilja Dragunov</span></li><li><span class="bt">AEW TNT Championship</span><span class="bh">Darby Allin</span></li><li><span class="bt">AEW TBS Championship</span><span class="bh">Queen Aminata</span></li><li><span class="bt">AEW Women's World Tag Team Championship</span><span class="bh">The Brawling Birds (Jamie Hayter &amp; Alex Windsor)</span></li></ul></div>
+  <div class="roster"><h4>Men <small>151</small></h4><ul class="names"><li>Aaron Solo</li><li>Ace Austin</li><li>Action Andretti</li><li>Adam Cole</li><li>Adam Copeland</li><li>Adam Page</li><li>Alec Price</li><li>Alex Reynolds</li><li>Alex Shelley</li><li>Andrade El Idolo</li><li>Angelico</li><li>Angelo Parker</li><li>Anthony Bowens</li><li>Anthony Ogogo</li><li>AR Fox</li><li>Ariya Daivari</li><li class="champ">Austin Creed<em title="Trios">Trios</em></li><li>Austin Gunn</li><li>Bandido</li><li>Big Boom AJ</li><li>Billy Gunn</li><li>Bishop Kaun</li><li>Blake Christian</li><li>Bobby Lashley</li><li>Brandon Cutler</li><li>Brian Cage</li><li>Brody King</li><li>Bryan Keith</li><li>Buddy Matthews</li><li>Carlie Bravo</li><li>Cash Wheeler</li><li>Chris Jericho</li><li>Chris Sabin</li><li>Christian Cage</li><li>Chuck Taylor</li><li>Clark Connors</li><li>Claudio Castagnoli</li><li>Colt Cabana</li><li>Colten Gunn</li><li>Daniel Garcia</li><li>Dante Martin</li><li class="champ">Darby Allin<em title="TNT">TNT</em></li><li>Darius Martin</li><li>David Finlay</li><li>Dax Harwood</li><li>Dezmond Xavier</li><li>Don Callis</li><li>Dralistico</li><li>Drew Kasper</li><li>Dustin Rhodes</li><li>Eddie Kingston</li><li>El Clon</li><li>Evil Uno</li><li>Gabe Kidd</li><li>Griff Garrison</li><li>Hechicero</li><li>Hologram</li><li>HOOK</li><li class="champ">Ilja Dragunov<em title="National">National</em></li><li>Isiah Kassidy</li><li>Jack Perry</li><li>Jacob Kasper</li><li>Jake Doyle</li><li>James Drake</li><li>Jay Lethal</li><li>Jay White</li><li>Jeff Jarrett</li><li>John Silver</li><li>Johnny TV</li><li class="champ">Jon Moxley<em title="Continental">Continental</em></li><li>Jordan Oliver</li><li>Josh Alexander</li><li>Josh Woods</li><li>Juice Robinson</li><li>Katsuyori Shibata</li><li class="champ">Kazuchika Okada<em title="International">International</em></li><li>Keith Lee</li><li>Kenny Omega</li><li>Kevin Knight</li><li>Kip Sabian</li><li class="champ">Kofi<em title="Trios">Trios</em></li><li>Komander</li><li>Konosuke Takeshita</li><li>Kota Ibushi</li><li>Kyle Fletcher</li><li>Kyle O'Reilly</li><li>Lance Archer</li><li>Lee Johnson</li><li>Lee Moriarty</li><li>Lio Rush</li><li>Luchasaurus</li><li>Luther</li><li>Mansoor</li><li>Mark Briscoe</li><li>Mark Davis</li><li>Mark Sterling</li><li>Marq Quen</li><li>Máscara Dorada</li><li>Mason Madden</li><li class="champ">Matt Jackson<em title="World Tag">World Tag</em></li><li>Matt Menard</li><li>Matt Sydal</li><li>Michael Nakazawa</li><li>Mike Bailey</li><li>Mike Bennett</li><li>Místico</li><li class="champ">MJF<em title="World">World</em></li><li>Mr. Brodie Lee Jr</li><li>Mustafa Ali</li><li>MVP</li><li>Myron Reed</li><li class="champ">Nick Jackson<em title="World Tag">World Tag</em></li><li>Nick Wayne</li><li>Orange Cassidy</li><li>Ortiz</li><li>PAC</li><li>Peter Avalon</li><li>Preston Vance</li><li>Prince Nana</li><li>QT Marshall</li><li>Ricochet</li><li>Rocky Romero</li><li>Roderick Strong</li><li>Rush</li><li>Sammy Guevara</li><li>Samoa Joe</li><li>Satnam Singh</li><li>Scorpio Sky</li><li>Serpentico</li><li>Shane Taylor</li><li>Shawn Dean</li><li>Shelton Benjamin</li><li>Sonjay Dutt</li><li>Steven Borden</li><li>Sting</li><li>Stokely</li><li class="champ">Swerve Strickland<em title="Trios">Trios</em></li><li>The Beast Mortos</li><li>The Blade</li><li>The Butcher</li><li>Toa Liona</li><li>Tommaso Ciampa</li><li>Tony Nese</li><li>Trent Beretta</li><li>Truth Magnum</li><li>Turbo Floyd</li><li>Wardlow</li><li>Wheeler Yuta</li><li>Will Ospreay</li><li>Zachary Wentz</li><li>Zack Gibson</li></ul><h4>Women <small>40</small></h4><ul class="names"><li class="champ">Alex Windsor<em title="Women's Tag">Women's Tag</em></li><li>Anna Jay</li><li>Athena</li><li>Britt Baker D.M.D</li><li>Dani Luna</li><li>Deonna Purrazzo</li><li>Diamante</li><li>Emi Sakura</li><li>Harley Cameron</li><li>Hikaru Shida</li><li>Hyan</li><li class="champ">Jamie Hayter<em title="Women's Tag">Women's Tag</em></li><li>Julia Hart</li><li>Kamille</li><li>Karen Jarrett</li><li>Kris Statlander</li><li>Leila Grey</li><li>Lena Kross</li><li>Marina Shafir</li><li>Maya World</li><li>Megan Bayne</li><li class="champ">Mercedes Moné<em title="Women's World">Women's World</em></li><li>Mina Shirakawa</li><li>Mother Wayne</li><li>Nyla Rose</li><li>Penelope Ford</li><li>Persephone</li><li class="champ">Queen Aminata<em title="TBS">TBS</em></li><li>Rebel</li><li>Red Velvet</li><li>Riho</li><li>Ruby Soho</li><li>Serena Deeb</li><li>Skye Blue</li><li>Thekla</li><li>Thunder Rosa</li><li>Toni Storm</li><li>Willow Nightingale</li><li>Yuka Sakazaki</li><li>Zayda Steel</li></ul></div>
+</section>
+<section class="panel" role="tabpanel" id="p-gcw" aria-labelledby="t-gcw" data-hide>
+  <header class="ph"><img src="promos/gcw.png" alt="Game Changer Wrestling logo" height="44" loading="lazy"><div><h3>Game Changer Wrestling</h3><p>52 wrestlers · 3 championships</p></div></header>
+  <div class="champs"><h4>Current champions <small>titles as aired</small></h4><ul><li><span class="bt">GCW World Championship</span><span class="bh">Atticus Cogar</span></li><li><span class="bt">GCW Ultraviolent Championship</span><span class="bh">Vipress</span></li><li><span class="bt">GCW World Tag Team Championship</span><span class="bh">KJ Orso &amp; Sam Stackhouse (KJ Orso &amp; Sam Stackhouse)</span></li></ul></div>
+  <div class="roster"><h4>Men <small>45</small></h4><ul class="names"><li>&quot;Main Man&quot; Oro</li><li>1 Called Manders</li><li>2 Cold Scorpio</li><li>Alec Price</li><li>Anakin Murphy</li><li class="champ">Atticus Cogar<em title="World">World</em></li><li>Avery Styles</li><li>Bear Bronson</li><li>Blake Christian</li><li>Charles Mason</li><li>Christian Napier</li><li>Colin Delaney</li><li>Don Freeze</li><li>Dr. Redacted</li><li>Effy</li><li>Gringo Loco</li><li>Gurv Sihra</li><li>Harv Sihra</li><li>Jack Cartwheel</li><li>Jeffrey John</li><li>Joey Janela</li><li>Jordan Oliver</li><li>Joseph Sawyer</li><li>Josh Barnett</li><li>Juni Underwood</li><li>Kerry Morton</li><li class="champ">KJ Orso<em title="World Tag">World Tag</em></li><li>Lio Rush</li><li>Mance Warner</li><li>Marcus Mathers</li><li>Matthew Justice</li><li>Mr. Danger</li><li>Nick Gage</li><li>Nino Extremo</li><li>Otis Cogar</li><li>Raj Dhesi</li><li>Rey Horus</li><li>Ricky Morton</li><li class="champ">Sam Stackhouse<em title="World Tag">World Tag</em></li><li>SLADE</li><li>Soleil</li><li>Sturdy Sal Mistretta</li><li>Thomas Shire</li><li>Tony Deppen</li><li>Tracy Williams</li></ul><h4>Women <small>7</small></h4><ul class="names"><li>Gabby Forza</li><li>Maki Itoh</li><li>Masha Slamovich</li><li>Megan Bayne</li><li>Priscilla Kelly</li><li>Steph De Lander</li><li class="champ">Vipress<em title="Ultraviolent">Ultraviolent</em></li></ul></div>
+</section>
+  </div>
+</section>
+
+<section id="legends" class="sec legends">
+  <h2><span>Legends &amp; Free Agents</span></h2>
+  <div class="omr">
+    <img class="omr-logo" src="./promos/omr.png" alt="One More Run — Legends · Free Agents" width="610" height="216" loading="lazy">
+    <div>
+      <h3>One More Run <span class="pill dlc">DLC · $2.25</span></h3>
+      <p>17 legends from classic eras, no promotion — sign them anywhere, use them in any match. One-time $2.25, card only. <strong>Available at launch</strong>, unlocked right in the game.</p>
+    </div>
+  </div>
+  <ul class="names legend-names"><li>Bret Hart '10<small>The Hitman</small></li><li>Ric Flair '11<small>The Nature Boy</small></li><li>Ric Flair '11 (Manager)<small>The Nature Boy</small></li><li>Christian Cage '06<small>Captain Charisma</small></li><li>Brock Lesnar '06<small>The Next Big Thing</small></li><li>Sabu '97<small>Homicidal, Suicidal, Genocidal</small></li><li>Rob Van Dam '97<small>Mr. Monday Night</small></li><li>CM Punk '16<small>The Best in the World</small></li><li>Batista '14<small>The Animal</small></li><li>British Bulldog '99<small>The British Bulldog</small></li><li>Bobby Roode '11<small>Beer Money</small></li><li>James Storm '15<small>The Cowboy</small></li><li>Kurt Angle '16<small>The Olympic Hero</small></li><li>Chyna '02<small>The Ninth Wonder of the World</small></li><li>Mr. Anderson '10<small>Mr. Anderson</small></li><li>Goldberg '02</li><li>Ryback '14<small>The Big Guy</small></li></ul>
+</section>
+
+<section id="faq" class="sec">
+  <h2><span>FAQ</span></h2>
+  <div class="faq">
+    <details open><summary>When does it launch?</summary><p>Mon Jan 4, 2027 · 5:00 PM ET. The countdown above shows it in your own time zone too. The game opens on this page the moment it's live.</p></details>
+    <details><summary>What can I play it on?</summary><p>It plays right in your web browser on phones, tablets and computers — nothing to install. Touch controls on phones, keyboard or a gamepad on PC. For the best experience, add it to your Home Screen so it opens full screen like an app.</p></details>
+    <details><summary>How do I add it to my Home Screen?</summary><p><b>iPhone/iPad:</b> open this page in Safari, tap Share, then <em>Add to Home Screen</em>. <b>Android:</b> in Chrome tap ⋮ then <em>Add to Home screen</em> or <em>Install app</em>. Add it now — on launch day the same icon opens the game.</p></details>
+    <details><summary>How much does it cost?</summary><p>WrestleWorld 2027 is free to play. Every promotion, match type, venue and editor is included. The only paid extra is the optional One More Run legends DLC.</p></details>
+    <details><summary>How do I unlock One More Run?</summary><p>From launch, tap the One More Run button in the game ($2.25 one-time, card). After checkout the legends unlock in your game, and your unlock is saved with your game. Questions or a refund: <a href="mailto:officialcable@protonmail.com">officialcable@protonmail.com</a>.</p></details>
+    <details><summary>Do I need an account?</summary><p>No. Your game saves automatically in your browser, and you can export and import your save file from the menu.</p></details>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <img src="./assets/wrestleworld-logo-sm.webp" alt="WrestleWorld 2027" width="160" height="100" loading="lazy">
+  <p><strong>WrestleWorld 2027</strong> — a GAME by Cable original. Free to play.</p>
+  <p class="small">Contact: <a href="mailto:officialcable@protonmail.com">officialcable@protonmail.com</a> · Already bought One More Run? <a href="./purchase/">My purchase</a></p>
+  <p class="small">Promotion names, logos and championship designs belong to their respective owners.</p>
+</footer>
+
+<dialog id="lb" aria-label="Screenshot"><button class="x" aria-label="Close">×</button><img alt=""><p></p></dialog>
+<script src="./landing.js" defer></script>
 </body>
 </html>

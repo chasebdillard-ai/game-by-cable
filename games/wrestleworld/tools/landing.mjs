@@ -1,0 +1,78 @@
+// Pre-launch landing page for /wrestleworld/ (owner 2026-12-29). Called by tools/build.mjs.
+// Static HTML: rosters, champions (titles as aired) and the One More Run legends are rendered here at build time straight
+// from the pack data in src/data/packs, so the page never needs the game code. Files: landing/ (template, css, js, sw,
+// manifest, shots/ = real in-game screenshots) + a few src/assets (logo, icons, og-image).
+// Rules: never WWE; legends listed by name + year only (no company names/logos); no download links; noindex until the owner announces.
+import fs from 'fs'; import path from 'path';
+const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const SRC = path.join(ROOT, 'src'), LAND = path.join(ROOT, 'landing');
+export const PROMOS = ['tna', 'mlw', 'nwa', 'roh', 'aew', 'gcw'];
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const pack = id => JSON.parse(fs.readFileSync(path.join(SRC, 'data/packs', id, 'pack.json'), 'utf8'));
+const byName = (a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' });
+
+function holderText(p, belt, names) { const hs = belt.holders || []; if (!hs.length) return 'Vacant';
+  const team = (p.teams || []).find(t => t.members.length === hs.length && hs.every(h => t.members.includes(h)));
+  const who = hs.map(h => names[h] || h); const list = who.length > 2 ? who.slice(0, -1).join(', ') + ' & ' + who.slice(-1) : who.join(' & ');
+  return team && hs.length > 1 ? `${team.name} (${list})` : list; }
+
+export function rosterData() {
+  return PROMOS.map(id => { const p = pack(id); const names = Object.fromEntries(p.roster.map(w => [w.id, w.name])); const logoFile = path.join(SRC, 'data/packs', id, 'logo.png'); const hasLogo = fs.existsSync(logoFile);
+    const champ = {}; for (const b of p.belts || []) for (const h of b.holders || []) (champ[h] = champ[h] || []).push(b.short || b.name);
+    const belts = (p.belts || []).map(b => ({ name: b.name, holder: holderText(p, b, names), women: !!b.women, team: (b.teamSize || 1) > 1 }));
+    const roster = p.roster.map(w => ({ name: w.name, gender: w.gender, champ: champ[w.id] || null })).sort(byName);
+    return { id, name: p.name, short: p.short || id.toUpperCase(), logo: hasLogo ? `promos/${id}.png` : null, asOf: p.asOf, belts, roster, srcLogo: hasLogo ? logoFile : null };
+  });
+}
+export function legendData() { const p = pack('omr'); return p.roster.map(w => ({ name: w.name, nick: w.nick || '', manager: !!w.manager })); }
+
+const SHOTS = [
+  ['title-podium', 'Title match — the TNA World Championship waits on the ringside podium'],
+  ['battle-royal', 'Over-the-Top-Rope Battle Royal — six men, one winner'],
+  ['steel-cage', 'Steel Cage — escape through the door or over the top'],
+  ['chamber', 'Chamber of Elimination — pods open on a timer'],
+  ['warcage', 'WarCage — two rings under one roofed cage'],
+  ['baseball-ladder', 'Ladder match at a baseball stadium'],
+  ['cruise-ship', 'Main event on the top deck of a cruise ship'],
+  ['tag-title', 'Tag team title match — legal man in, partner on the apron'],
+  ['podium-closeup', 'The real belt on the podium while the champion fights'],
+  ['sprites-closeup', 'Hand-matched pixel wrestlers, timed grapples'],
+  ['backyard-barbed', 'Backyard deathmatch with barbed-wire ropes'],
+];
+
+function rosterHTML(R) {
+  const tabs = R.map((p, i) => `<button class="tab" role="tab" id="t-${p.id}" aria-controls="p-${p.id}" aria-selected="${i === 0}" data-p="${p.id}">${p.logo ? `<img src="${p.logo}" alt="" width="40" height="24" loading="lazy">` : ''}<span>${esc(p.short)}</span></button>`).join('');
+  const panels = R.map((p, i) => {
+    const belts = p.belts.map(b => `<li><span class="bt">${esc(b.name)}</span><span class="bh">${esc(b.holder)}</span></li>`).join('');
+    const group = (label, ws) => ws.length ? `<h4>${label} <small>${ws.length}</small></h4><ul class="names">${ws.map(w => `<li${w.champ ? ' class="champ"' : ''}>${esc(w.name)}${w.champ ? `<em title="${esc(w.champ.join(', '))}">${esc(w.champ.join(' · '))}</em>` : ''}</li>`).join('')}</ul>` : '';
+    return `<section class="panel" role="tabpanel" id="p-${p.id}" aria-labelledby="t-${p.id}"${i ? ' data-hide' : ''}>
+  <header class="ph">${p.logo ? `<img src="${p.logo}" alt="${esc(p.name)} logo" height="44" loading="lazy">` : ''}<div><h3>${esc(p.name)}</h3><p>${p.roster.length} wrestlers · ${p.belts.length} championships</p></div></header>
+  <div class="champs"><h4>Current champions <small>titles as aired</small></h4><ul>${belts}</ul></div>
+  <div class="roster">${group('Men', p.roster.filter(w => w.gender !== 'f'))}${group('Women', p.roster.filter(w => w.gender === 'f'))}</div>
+</section>`; }).join('\n');
+  return { tabs, panels };
+}
+
+export function buildLanding(out, { launch, label, live }) {
+  const R = rosterData(), LG = legendData();
+  fs.mkdirSync(out, { recursive: true }); for (const d of ['assets', 'shots', 'promos']) fs.mkdirSync(path.join(out, d), { recursive: true });
+  for (const f of ['landing.css', 'landing.js']) fs.copyFileSync(path.join(LAND, f), path.join(out, f));
+  if (!live) { fs.copyFileSync(path.join(LAND, 'sw.js'), path.join(out, 'sw.js')); fs.copyFileSync(path.join(LAND, 'manifest.webmanifest'), path.join(out, 'manifest.webmanifest')); }
+  for (const f of ['wrestleworld-logo.webp', 'wrestleworld-logo.png', 'wrestleworld-logo-sm.webp', 'og-image.jpg', 'favicon.ico', 'favicon-16.png', 'favicon-32.png', 'apple-touch-icon.png', 'apple-touch-icon-167.png', 'apple-touch-icon-152.png', 'apple-touch-icon-120.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-192.png', 'icon-maskable-512.png'])
+    fs.copyFileSync(path.join(SRC, 'assets', f), path.join(out, 'assets', f));
+  for (const p of R) if (p.srcLogo) fs.copyFileSync(p.srcLogo, path.join(out, p.logo));
+  fs.copyFileSync(path.join(SRC, 'data/packs/omr/logo.png'), path.join(out, 'promos/omr.png'));
+  for (const [n] of SHOTS) for (const s of ['', '-s']) fs.copyFileSync(path.join(LAND, 'shots', n + s + '.webp'), path.join(out, 'shots', n + s + '.webp'));
+  const total = R.reduce((a, p) => a + p.roster.length, 0), titles = R.reduce((a, p) => a + p.belts.length, 0);
+  const { tabs, panels } = rosterHTML(R);
+  const gallery = SHOTS.map(([n, c], i) => `<figure><a href="shots/${n}.webp" data-cap="${esc(c)}"><img src="shots/${n}-s.webp" srcset="shots/${n}-s.webp 640w, shots/${n}.webp 1280w" sizes="(min-width: 900px) 33vw, (min-width: 600px) 50vw, 100vw" width="640" height="360" alt="${esc(c)}" loading="${i < 2 ? 'eager' : 'lazy'}" decoding="async"></a><figcaption>${esc(c)}</figcaption></figure>`).join('\n');
+  const legends = LG.map(w => `<li>${esc(w.name)}${w.nick ? `<small>${esc(w.nick)}</small>` : ''}</li>`).join('');
+  const legendCount = LG.length;
+  let html = fs.readFileSync(path.join(LAND, 'index.html'), 'utf8');
+  const V = { LAUNCH: launch, LAUNCH_LABEL: esc(label), TOTAL: total, TITLES: titles, PROMO_COUNT: R.length, ROSTER_TABS: tabs, ROSTER_PANELS: panels, GALLERY: gallery, LEGENDS: legends, LEGEND_COUNT: legendCount, LIVE: live ? 'live' : 'pre', AS_OF: esc(R.map(p => p.asOf).sort().slice(-1)[0] || '') };
+  html = html.replace(/\{\{(\w+)\}\}/g, (m, k) => { if (!(k in V)) throw new Error('landing: unknown placeholder ' + k); return String(V[k]); });
+  // after launch this page lives at /wrestleworld/about/: manifest, Play now and My purchase point one level up
+  if (live) html = html.replace('href="./manifest.webmanifest"', 'href="../manifest.webmanifest"').replace('id="playnow" href="./"', 'id="playnow" href="../"').replace('href="./purchase/"', 'href="../purchase/"');
+  fs.writeFileSync(path.join(out, 'index.html'), html);
+  return { total, titles, legends: legendCount };
+}

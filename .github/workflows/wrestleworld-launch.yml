@@ -1,0 +1,114 @@
+# WrestleWorld 2027 launch gate (owner 2026-12-29): the game is NOT playable on the public site until
+# Mon Jan 4, 2027 5:00 PM ET (games/wrestleworld/launch.json "launch" = 2027-01-04T22:00:00Z).
+#
+# What it does: sets games/wrestleworld/launch.json "mode", runs the WrestleWorld build (tools/build.mjs decides what
+# /wrestleworld/ serves: landing page before launch, the game after; the game is always also built to the private owner
+# path), checks the result (tests/gate.mjs --check-site) and pushes the generated site/ to main. Cloudflare Workers
+# Builds deploys every push to main, so the push IS the publish.
+#
+#  - schedule: launch evening, every few minutes from 22:01Z (GitHub can start cron runs late, so it keeps trying), then
+#    every 3 h on Jan 5. Each run does nothing until launch time has passed; then it sets mode "live" once.
+#  - push (main, WrestleWorld paths): re-runs the build so a commit made with an old build script (which copied the whole
+#    game to site/wrestleworld/) is re-gated automatically. Pushes made here with GITHUB_TOKEN don't re-trigger it.
+#  - workflow_dispatch: manual. mode = live (open now) / auto / prelaunch (hold); dry_run = build + check, no push;
+#    now = pretend clock (ISO, e.g. 2027-01-04T22:00:30Z) to test the schedule logic (only used with dry_run).
+name: WrestleWorld launch
+
+on:
+  schedule:
+    - cron: "1-59/4 22 4 1 *"
+    - cron: "3-59/10 23 4 1 *"
+    - cron: "7 0-23/3 5 1 *"
+  push:
+    branches: [main]
+    paths:
+      - "games/wrestleworld/**"
+      - "site/wrestleworld/**"
+      - ".github/workflows/wrestleworld-launch.yml"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Mode to set: live = game public now; auto = by launch time; prelaunch = landing page only"
+        type: choice
+        options: [live, auto, prelaunch, schedule-check]
+        default: live
+      dry_run:
+        description: "Dry run: build + check only, push nothing"
+        type: boolean
+        default: true
+      now:
+        description: "Dry run only: pretend current time (ISO UTC), e.g. 2027-01-04T22:00:30Z"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: wrestleworld-launch
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+          filter: blob:none
+          sparse-checkout: |
+            games/wrestleworld
+            site/wrestleworld
+            .github
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Publish (build, check, push)
+        env:
+          EVENT: ${{ github.event_name }}
+          IN_MODE: ${{ github.event.inputs.mode }}
+          IN_DRY: ${{ github.event.inputs.dry_run }}
+          IN_NOW: ${{ github.event.inputs.now }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          DRY=false; [ "$EVENT" = workflow_dispatch ] && [ "$IN_DRY" = true ] && DRY=true
+          NOW=""; [ "$DRY" = true ] && [ -n "$IN_NOW" ] && NOW="$IN_NOW"
+          WANT=""                       # mode to write into launch.json ("" = leave it)
+          case "$EVENT" in
+            schedule) WANT=schedule-check ;;
+            workflow_dispatch) WANT="$IN_MODE" ;;
+          esac
+          step() {   # set mode (if asked), rebuild, check; prints changed paths
+            if [ -n "$WANT" ]; then
+              WW_NOW_IN="$NOW" WANT="$WANT" node -e '
+                const fs=require("fs"), f="games/wrestleworld/launch.json", L=JSON.parse(fs.readFileSync(f,"utf8"));
+                const now=process.env.WW_NOW_IN?new Date(process.env.WW_NOW_IN):new Date(), launch=new Date(L.launch); let m=process.env.WANT;
+                if (m==="schedule-check") { if (now<launch) { console.log("schedule: not launch time yet ("+now.toISOString()+" < "+L.launch+"), mode stays "+L.mode); m=L.mode; } else { m="live"; console.log("schedule: launch time passed -> mode live"); } }
+                if (!["auto","prelaunch","live"].includes(m)) throw new Error("bad mode "+m);
+                if (L.mode!==m) { L.mode=m; fs.writeFileSync(f, JSON.stringify(L,null,2)+"\n"); console.log("launch.json mode -> "+m); } else console.log("launch.json mode already "+m);'
+            fi
+            OWN=$(node -p 'require("./games/wrestleworld/launch.json").owner_path')
+            git sparse-checkout add "site/$OWN" >/dev/null 2>&1 || true
+            if [ -n "$NOW" ]; then WW_NOW="$NOW" node games/wrestleworld/tools/build.mjs; WW_NOW="$NOW" node games/wrestleworld/tests/gate.mjs --check-site | tail -3
+            else node games/wrestleworld/tools/build.mjs; node games/wrestleworld/tests/gate.mjs --check-site | tail -3; fi
+            git add -A games/wrestleworld/launch.json site/wrestleworld "site/$OWN"
+          }
+          step
+          if git diff --cached --quiet; then echo "Nothing to publish (site already matches launch.json)."; exit 0; fi
+          git diff --cached --stat | tail -5
+          MODE=$(node -p 'require("./games/wrestleworld/launch.json").mode')
+          if [ "$DRY" = true ]; then echo "DRY RUN: would commit + push the above (mode $MODE). Nothing pushed."; exit 0; fi
+          git commit -q -m "WrestleWorld: publish site (mode $MODE, $EVENT) [launch workflow]"
+          for i in 1 2 3 4 5 6; do
+            if git push origin HEAD:main; then echo "Pushed. Cloudflare Workers Builds deploys it."; exit 0; fi
+            echo "push rejected (someone pushed first) - rebuilding on the new main ($i)"; sleep $((i * 7))
+            git fetch -q --depth=1 --filter=blob:none origin main && git reset -q --hard origin/main
+            step
+            if git diff --cached --quiet; then echo "New main already matches."; exit 0; fi
+            git commit -q -m "WrestleWorld: publish site (mode $(node -p 'require("./games/wrestleworld/launch.json").mode'), $EVENT) [launch workflow]"
+          done
+          echo "Could not push after 6 tries"; exit 1

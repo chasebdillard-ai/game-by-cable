@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#05060b">
+<title>WrestleWorld 2027 — Free to play · Launches Mon Jan 4, 2027 · a GAME by Cable original</title>
+<meta name="description" content="WrestleWorld 2027 — a GAME by Cable original. Free-to-play pro wrestling in your browser on phone and PC. TNA, MLW, NWA, ROH, AEW and GCW rosters, every match type, ring and wrestler editors. Launches Mon Jan 4, 2027 at 5:00 PM ET.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="WrestleWorld">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="application-name" content="WrestleWorld">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GAME by Cable">
+<meta property="og:title" content="WrestleWorld 2027 — Free to play · Mon Jan 4, 5 PM ET">
+<meta property="og:description" content="Free-to-play pro wrestling in your browser. Six real promotions, every match type, ring and wrestler editors. Launches Mon Jan 4, 2027 at 5:00 PM ET.">
+<meta property="og:url" content="https://game.cable-tv.workers.dev/wrestleworld/">
+<meta property="og:image" content="https://game.cable-tv.workers.dev/wrestleworld/assets/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="WrestleWorld 2027 official logo — a GAME by Cable original">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="WrestleWorld 2027 — Free to play · Mon Jan 4, 5 PM ET">
+<meta name="twitter:description" content="Free-to-play pro wrestling in your browser. Six real promotions, every match type, ring and wrestler editors.">
+<meta name="twitter:image" content="https://game.cable-tv.workers.dev/wrestleworld/assets/og-image.jpg">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="167x167" href="./assets/apple-touch-icon-167.png">
+<link rel="apple-touch-icon" sizes="152x152" href="./assets/apple-touch-icon-152.png">
+<link rel="preload" as="image" href="./assets/wrestleworld-logo.webp" type="image/webp">
+<link rel="stylesheet" href="./landing.css">
+</head>
+<body data-state="{{LIVE}}" data-launch="{{LAUNCH}}">
+<a class="skip" href="#features">Skip to content</a>
+<nav class="top" aria-label="Sections">
+  <a class="brand" href="#top" aria-label="WrestleWorld 2027 — top"><img src="./assets/wrestleworld-logo-sm.webp" alt="" width="64" height="40"></a>
+  <div class="links"><a href="#features">Features</a><a href="#rosters">Rosters</a><a href="#legends">Legends</a><a href="#screens">Screens</a><a href="#faq">FAQ</a></div>
+  <span class="pill nav-pill">FREE TO PLAY</span>
+</nav>
+
+<header class="hero" id="top">
+  <div class="glow" aria-hidden="true"></div>
+  <picture class="logo">
+    <source srcset="./assets/wrestleworld-logo.webp" type="image/webp">
+    <img src="./assets/wrestleworld-logo.png" alt="WrestleWorld 2027 — a GAME by Cable original" width="1400" height="876" fetchpriority="high">
+  </picture>
+  <p class="tag">Pro wrestling in your browser — phone or PC.</p>
+  <p class="badges"><span class="pill big">FREE TO PLAY</span></p>
+  <div class="launch" id="launch">
+    <p class="when"><span class="lbl">Launches</span> <strong>{{LAUNCH_LABEL}}</strong></p>
+    <p class="local" id="localtime" hidden></p>
+    <div class="count" id="count" role="timer" aria-live="off" aria-label="Countdown to launch">
+      <div><b id="cd-d">–</b><span>days</span></div><div><b id="cd-h">–</b><span>hours</span></div><div><b id="cd-m">–</b><span>min</span></div><div><b id="cd-s">–</b><span>sec</span></div>
+    </div>
+    <div class="golive" id="golive" hidden>
+      <p class="livebadge">WRESTLEWORLD 2027 IS LIVE</p>
+      <a class="btn" id="playnow" href="./">Play now</a>
+    </div>
+  </div>
+  <div class="homescreen">
+    <span class="hs-ico" aria-hidden="true"><img src="./assets/icon-192.png" alt="" width="44" height="44"></span>
+    <p><strong>Add it to your Home Screen today.</strong> On launch day the same icon opens the game — full screen, no app store.
+      <span class="how"><b>iPhone/iPad:</b> Safari → Share → <em>Add to Home Screen</em>. <b>Android:</b> Chrome → ⋮ → <em>Add to Home screen</em> / <em>Install app</em>.</span></p>
+  </div>
+  <ul class="stats">
+    <li><b>{{PROMO_COUNT}}</b><span>real promotions</span></li>
+    <li><b>{{TOTAL}}</b><span>wrestlers</span></li>
+    <li><b>{{TITLES}}</b><span>championships</span></li>
+    <li><b>{{LEGEND_COUNT}}</b><span>legends (DLC)</span></li>
+  </ul>
+</header>
+
+<main>
+<section id="features" class="sec">
+  <h2><span>Features</span></h2>
+  <p class="lead">Fixed 3/4 camera, hand-matched pixel wrestlers and timing-based grapples — every match you can book, any ring, anywhere.</p>
+  <div class="cards">
+    <article class="card wide"><h3>Every match type</h3>
+      <ul class="chips"><li>Singles</li><li>Tag team</li><li>Trios</li><li>Triple Threat</li><li>Fatal 4-Way</li><li>Steel Cage</li><li>WarCage</li><li>Chamber of Elimination</li><li>Ladder</li><li>Tables</li><li>Over-the-Top-Rope Battle Royal</li><li>No DQ</li><li>Falls Count Anywhere</li><li>Submission</li></ul></article>
+    <article class="card"><h3>Title matches</h3><p>Put any championship on the line in any match type. Champions don't wear the gold in the ring — the real belt sits on a podium at ringside and the winner collects it. Reigns, defenses and full lineage are tracked.</p></article>
+    <article class="card"><h3>Tournaments</h3><p>Brackets for singles, tag and trios, Battle Royal heats with a final, #1 contender and vacant-title tournaments, belt or trophy on the podium.</p></article>
+    <article class="card"><h3>CPU vs CPU — any match, anywhere</h3><p>Watch any match the CPU fights on its own. Nothing is locked: any promotion, any ring, any match type, any venue, any crowd size.</p></article>
+    <article class="card"><h3>Venues</h3><p>Full arena, TV studio, stadium, baseball stadium, cruise-ship top deck, outdoor music venue, bar, backyard and beach.</p></article>
+    <article class="card"><h3>Ring editor</h3><p>4 or 6 sides, square or round posts, rounded felt or long indie turnbuckle pads, ropes as taped bullrope, cable, classic or padded — or barbed-wire-wrapped, barbed wire in place of ropes, or no ropes at all. Ring height, skirts, mat and logos.</p></article>
+    <article class="card"><h3>Wrestler &amp; promotion editors</h3><p>Build wrestlers — look, moveset, finishers, entrance — and whole promotions with their rosters, belts and shows. Sign anyone, move any wrestler to any promotion.</p></article>
+    <article class="card"><h3>Signings &amp; managers</h3><p>Sign free agents and legends to your promotion and put a manager in the corner at ringside.</p></article>
+    <article class="card"><h3>Fire Pro-style timed grapples</h3><p>Lock-ups are won on timing — hit the sweet spot for a PERFECT!, go too soon and you're stuffed. Big moves only open up as your opponent wears down; stamina matters.</p></article>
+    <article class="card"><h3>Aerials</h3><p>Top-rope dives, springboards, moonsaults, dives to the floor and running climbs.</p></article>
+    <article class="card"><h3>Crowd heat &amp; comebacks</h3><p>A hot crowd fills your special faster. Comebacks fire up, near-falls go to 2.9, heels cheat behind the ref's back.</p></article>
+    <article class="card"><h3>Real ring sound</h3><p>The ring booms and rattles with every bump, footsteps, rope rebounds, tables giving way, the bell and the crowd.</p></article>
+  </div>
+</section>
+
+<section id="screens" class="sec">
+  <h2><span>Screens</span></h2>
+  <p class="lead">Real in-game screenshots from the current build.</p>
+  <div class="gallery" id="gallery">
+{{GALLERY}}
+  </div>
+</section>
+
+<section id="rosters" class="sec">
+  <h2><span>Rosters</span></h2>
+  <p class="lead">Every wrestler in the game, by promotion. Champions in <span class="gold">gold</span> — titles as aired (rosters as of {{AS_OF}}).</p>
+  <div class="search"><label for="q" class="sr">Find a wrestler</label><input id="q" type="search" placeholder="Find a wrestler…" autocomplete="off" enterkeyhint="search"><span id="qn" aria-live="polite"></span></div>
+  <div class="tabs" role="tablist" aria-label="Promotions">{{ROSTER_TABS}}</div>
+  <div class="panels">
+{{ROSTER_PANELS}}
+  </div>
+</section>
+
+<section id="legends" class="sec legends">
+  <h2><span>Legends &amp; Free Agents</span></h2>
+  <div class="omr">
+    <img class="omr-logo" src="./promos/omr.png" alt="One More Run — Legends · Free Agents" width="610" height="216" loading="lazy">
+    <div>
+      <h3>One More Run <span class="pill dlc">DLC · $2.25</span></h3>
+      <p>{{LEGEND_COUNT}} legends from classic eras, no promotion — sign them anywhere, use them in any match. One-time $2.25, card only. <strong>Available at launch</strong>, unlocked right in the game.</p>
+    </div>
+  </div>
+  <ul class="names legend-names">{{LEGENDS}}</ul>
+</section>
+
+<section id="faq" class="sec">
+  <h2><span>FAQ</span></h2>
+  <div class="faq">
+    <details open><summary>When does it launch?</summary><p>{{LAUNCH_LABEL}}. The countdown above shows it in your own time zone too. The game opens on this page the moment it's live.</p></details>
+    <details><summary>What can I play it on?</summary><p>It plays right in your web browser on phones, tablets and computers — nothing to install. Touch controls on phones, keyboard or a gamepad on PC. For the best experience, add it to your Home Screen so it opens full screen like an app.</p></details>
+    <details><summary>How do I add it to my Home Screen?</summary><p><b>iPhone/iPad:</b> open this page in Safari, tap Share, then <em>Add to Home Screen</em>. <b>Android:</b> in Chrome tap ⋮ then <em>Add to Home screen</em> or <em>Install app</em>. Add it now — on launch day the same icon opens the game.</p></details>
+    <details><summary>How much does it cost?</summary><p>WrestleWorld 2027 is free to play. Every promotion, match type, venue and editor is included. The only paid extra is the optional One More Run legends DLC.</p></details>
+    <details><summary>How do I unlock One More Run?</summary><p>From launch, tap the One More Run button in the game ($2.25 one-time, card). After checkout the legends unlock in your game, and your unlock is saved with your game. Questions or a refund: <a href="mailto:officialcable@protonmail.com">officialcable@protonmail.com</a>.</p></details>
+    <details><summary>Do I need an account?</summary><p>No. Your game saves automatically in your browser, and you can export and import your save file from the menu.</p></details>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <img src="./assets/wrestleworld-logo-sm.webp" alt="WrestleWorld 2027" width="160" height="100" loading="lazy">
+  <p><strong>WrestleWorld 2027</strong> — a GAME by Cable original. Free to play.</p>
+  <p class="small">Contact: <a href="mailto:officialcable@protonmail.com">officialcable@protonmail.com</a> · Already bought One More Run? <a href="./purchase/">My purchase</a></p>
+  <p class="small">Promotion names, logos and championship designs belong to their respective owners.</p>
+</footer>
+
+<dialog id="lb" aria-label="Screenshot"><button class="x" aria-label="Close">×</button><img alt=""><p></p></dialog>
+<script src="./landing.js" defer></script>
+</body>
+</html>
