@@ -46,7 +46,7 @@ const game = {
   startMatch(setup) {
     initAudio(); stopMusic(); this.play.onEnd = m => this.onMatchEnd(m); this.play.start(setup); this.mode = 'match'; ui.root().innerHTML = '';
     const humans = setup.ctrl.flat().some(c => c !== 'cpu'); const st = this.settings; showTouch(humans && (st.touch === 'on' || (st.touch === 'auto' && isTouch())));
-    if (!humans) ui.toast('CPU vs CPU — press Start / Esc / tap for speed & pause', 2600);
+    if (!humans) ui.toast(isTouch() ? 'CPU vs CPU — tap ❚❚ (top left) or the ring for speed, pause & quit' : 'CPU vs CPU — press Start / Esc / tap for speed & pause', 2600);
   },
   // title match bookkeeping (any match type): champions retain or a new reign starts; then every participant's W/L record.
   // Both go through the save file (data/save.js) so they persist and will sync with cloud saves.
@@ -70,5 +70,18 @@ document.addEventListener('keydown', e => { if (game.mode === 'match' && game.pl
 document.addEventListener('pointerdown', e => { if (game.mode === 'match' && game.play.inEntrance()) { game.play.skipEntrance = true; return; }
   // ladder mini-game on touch: tapping anywhere on the ring view counts as a grab press for P1
   if (game.mode === 'match' && game.play.m && !e.target.closest('#touch') && game.play.m.all.some(w => w.ctrl === 0 && (w.state === 'grab' || (w.state === 'onLadder' && w.lad)))) { input.setTouchBtn('use', true); setTimeout(() => input.setTouchBtn('use', false), 70); return; } if (game.mode === 'match' && game.play.humanCount() === 0 && !e.target.closest('#touch')) game.pause(); });
+// Phone / browser back gesture: one screen back instead of leaving the page. A guard history entry is kept armed; each
+// popstate goes back one step (match → pause menu, pause → resume, menus → previous screen) and re-arms. On the title
+// screen (nothing to go back to) the gesture is let through so the page can be left normally.
+history.replaceState({ ww: 'base' }, ''); history.pushState({ ww: 'guard' }, '');
+window.addEventListener('popstate', () => {
+  if (game.mode === 'match') { if (game.play.inEntrance()) game.play.skipEntrance = true; else game.pause(); }
+  else if (ui.canGoBack()) ui.goBack();
+  else { history.back(); return; }
+  history.pushState({ ww: 'guard' }, ''); });
+// In-match pause button (touch devices, every match incl. CPU vs CPU): opens Pause → Resume / Quit to menu
+{ const b = document.createElement('button'); b.id = 'mpause'; b.setAttribute('aria-label', 'Pause'); b.textContent = '❚❚'; document.body.append(b);
+  b.addEventListener('pointerdown', e => { e.stopPropagation(); }); b.addEventListener('click', e => { e.stopPropagation(); if (game.mode === 'match') game.pause(); });
+  const tick = () => { document.body.classList.toggle('in-match', game.mode === 'match' && isTouch() && !(game.play && game.play.inEntrance && game.play.inEntrance())); requestAnimationFrame(tick); }; requestAnimationFrame(tick); }
 game.boot();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('./sw.js').catch(() => {});

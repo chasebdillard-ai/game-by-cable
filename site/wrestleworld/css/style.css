@@ -203,3 +203,10 @@ canvas.trc{width:90px;height:100px;image-rendering:pixelated;flex:none}
 .tz-hub .row .btn,.tz-champ .btn{width:auto;display:inline-block}
 .ch-s.contender .btn{width:auto;display:inline-block;padding:4px 10px;font-size:12px}.ch-s.contender .btn:focus,.ch-s.contender .btn:hover{transform:none}
 @media (max-height:450px){.tz-prize canvas{width:80px;height:35px}.tz-prize{font-size:10px}.tz-champ canvas{width:120px;height:66px}.tz-bar{padding:3px 12px}.tz-bar .btn{padding:5px 10px;font-size:12px}}
+
+/* on-screen Back (every menu / sub-screen) + in-match pause on touch — thumb-sized, top-left, clear of the notch */
+.backbtn{position:fixed;top:max(8px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));z-index:80;min-width:64px;height:44px;padding:0 14px;border:2px solid #ffd23c;border-radius:10px;background:rgba(12,16,32,.92);color:#fff;font:italic 900 15px/40px system-ui,sans-serif;letter-spacing:.04em;box-shadow:0 2px 0 #000,0 0 0 1px #000;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.backbtn:active{background:#ffd23c;color:#000}
+body.has-back .hdr{padding-left:max(96px,calc(env(safe-area-inset-left) + 88px))}
+#mpause{position:fixed;top:max(8px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));z-index:70;width:48px;height:44px;border:2px solid rgba(255,255,255,.75);border-radius:10px;background:rgba(0,0,0,.55);color:#fff;font:900 16px/40px system-ui,sans-serif;display:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+body.in-match #mpause{display:block}

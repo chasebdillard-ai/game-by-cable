@@ -5,8 +5,15 @@ export const root = () => document.getElementById('ui');
 let stack = []; export let current = null;
 export function show(scr, push = false) { if (!push) stack = []; else if (current) stack.push(current); mount(scr); }
 export function back() { const prev = stack.pop(); if (prev) { mount(prev); sfx('back'); } }
-function mount(scr) { root().innerHTML = ''; current = scr; const node = scr.render(); scr.node = node; root().append(node); node.append(el('div', { class: 'scan' })); requestAnimationFrame(() => focusFirst(node, scr.focus)); }
-export function refresh() { if (current) { const f = document.activeElement && document.activeElement.dataset.key; root().innerHTML = ''; const node = current.render(); current.node = node; root().append(node); node.append(el('div', { class: 'scan' })); focusFirst(node, f); } }
+function mount(scr) { root().innerHTML = ''; current = scr; const node = scr.render(); scr.node = node; root().append(node); node.append(el('div', { class: 'scan' })); addBack(node, scr); requestAnimationFrame(() => focusFirst(node, scr.focus)); }
+/** can this screen go back (on-screen Back button, phone back gesture)? The title screen can't. */
+export const canGoBack = () => !!current && !current.noBack && (stack.length > 0 || typeof current.onBack === 'function');
+/** one step back: closes an open picker first, then the screen's own onBack (editors, pause → resume, results → menu) or the previous screen */
+export function goBack() { handleMenu({ a: 'back' }); }
+/** thumb-sized Back button, top-left, on every screen that can go back (touch and mouse; keyboard/pad keep B / Esc) */
+function addBack(node, scr) { const on = !scr.noBack && (stack.length > 0 || typeof scr.onBack === 'function'); document.body.classList.toggle('has-back', on); if (!on) return;
+  node.append(el('button', { class: 'backbtn', 'data-key': 'backbtn', 'aria-label': 'Back', onclick: e => { e.stopPropagation(); goBack(); } }, '◀ BACK')); }
+export function refresh() { if (current) { const f = document.activeElement && document.activeElement.dataset.key; root().innerHTML = ''; const node = current.render(); current.node = node; root().append(node); node.append(el('div', { class: 'scan' })); addBack(node, current); focusFirst(node, f); } }
 export function focusFirst(node, key) { const navs = [...node.querySelectorAll('.nav')].filter(visible); const t = (key && navs.find(n => n.dataset.key === key)) || navs[0]; if (t) t.focus({ preventScroll: false }); }
 const visible = e => e.offsetParent !== null || e.getClientRects().length;
 export function navigate(dir) {
