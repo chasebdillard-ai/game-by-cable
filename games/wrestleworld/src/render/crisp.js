@@ -39,7 +39,24 @@ let mask = new Uint8Array(0);
  * @param pxScale target pixels per sprite unit (sprite scale × camera zoom)
  * @param o       drawWrestler options (blood, tacks, flash, alpha) plus `outline` (default true)
  */
+// Phase 5 frame cache (60 Hz on iPhone): the crisp render (getImageData + palette snap + outline) is the costly part, so each
+// finished sprite is kept per look, keyed by the pose quantized to 3° / 0.5 px plus face, scale and overlays (blood, tacks,
+// flash, robe, hair sway step). Repeating frames (idle breathing, walk/run cycles, holds, lying, the ref) are then a single
+// drawImage. LRU across all looks, capped at CACHE_MAX entries (~10–20 MB). Smooth in-between poses still render fresh.
+const CACHE_MAX = 700; const fcache = new WeakMap(); let fcount = 0; const fring = [];
+const POSE_KEYS = ['x', 'y', 't', 'n', 'fs', 'fe', 'bs', 'be', 'fh', 'fk', 'bh', 'bk', 'r', 'j'];
+function poseKey(p) { let k = ''; for (const f of POSE_KEYS) { const v = p[f] || 0; k += (f === 'x' || f === 'y' ? Math.round(v * 2) : Math.round(v / 3)) + ','; } return k; }
+export const crispStats = { hit: 0, miss: 0 };
 export function drawCrisp(g, look, pose, px, py, face, pxScale, o = {}) {
+  const sway = o.sway ?? Math.round(Math.sin((typeof performance !== 'undefined' ? performance.now() : 0) / 380 + px * 0.03) * 3) / 3;
+  const key = face + '|' + pxScale.toFixed(3) + '|' + (o.flash ? 1 : 0) + (o.robe ? 1 : 0) + (o.outline === false ? 1 : 0) + '|' + Math.round((o.blood || 0) * 10) + '|' + (o.tacks ? (o.tacks.skin > 0 ? 1 : 0) + (o.tacks.soles > 0 ? 2 : 0) : 0) + '|' + sway + '|' + poseKey(pose);
+  let M = fcache.get(look); if (!M) { M = new Map(); fcache.set(look, M); } let E = M.get(key);
+  if (E) { crispStats.hit++; } else { crispStats.miss++; E = renderCrisp(look, pose, face, pxScale, Object.assign({}, o, { sway })); if (!E) return; M.set(key, E); fring.push([M, key]); fcount++;
+    while (fcount > CACHE_MAX) { const [m0, k0] = fring.shift(); if (m0.delete(k0)) fcount--; else fcount--; } }
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; if (o.alpha !== undefined) g.globalAlpha = o.alpha;
+  g.drawImage(E.c, Math.round(px) + E.dx, Math.round(py) + E.dy); g.restore();
+}
+function renderCrisp(look, pose, face, pxScale, o) {
   const hs = (look.height || 185) / 185; const S = pxScale * hs;
   const R = Math.ceil(60 * S) + 3, size = R * 2; const ctx = ensure(size, size);
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, size, size); ctx.imageSmoothingEnabled = false;
@@ -54,17 +71,15 @@ export function drawCrisp(g, look, pose, px, py, face, pxScale, o = {}) {
     mask[i] = 1; d32[i] = o.flash ? 0xffffffff : nearest(pal, dat[j], dat[j + 1], dat[j + 2]);
     const x = i % size, y = (i / size) | 0; if (x < minX) minX = x; if (x > maxX) maxX = x; if (y < minY) minY = y; if (y > maxY) maxY = y;
   }
-  if (maxX < 0) return;
+  if (maxX < 0) return null;
   if (o.outline !== false) { // 1px outline around the silhouette (4-neighbour dilation)
     const x0 = Math.max(1, minX - 1), x1 = Math.min(size - 2, maxX + 1), y0 = Math.max(1, minY - 1), y1 = Math.min(size - 2, maxY + 1);
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const i = y * size + x; if (mask[i]) continue; if (mask[i - 1] || mask[i + 1] || mask[i - size] || mask[i + size]) d32[i] = OUTPX; }
     minX = x0; maxX = x1; minY = y0; maxY = y1;
   }
-  ctx.putImageData(img, 0, 0, minX, minY, maxX - minX + 1, maxY - minY + 1);
-  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; if (o.alpha !== undefined) g.globalAlpha = o.alpha;
-  const dx = Math.round(px) - R, dy = Math.round(py) - fy;
-  g.drawImage(buf, minX, minY, maxX - minX + 1, maxY - minY + 1, dx + minX, dy + minY, maxX - minX + 1, maxY - minY + 1);
-  g.restore();
+  const w = maxX - minX + 1, h = maxY - minY + 1; const c = document.createElement('canvas'); c.width = w; c.height = h;
+  c.getContext('2d').putImageData(img, -minX, -minY, minX, minY, w, h);
+  return { c, dx: minX - R, dy: minY - fy };
 }
 /** Portrait/preview canvas helper: crisp wrestler centred in a canvas of w×h pixels. */
 export function crispPortrait(canvas, look, pose, face = 1, fill = 0.9) {

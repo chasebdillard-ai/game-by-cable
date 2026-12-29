@@ -170,10 +170,14 @@ export class Match {
       case 'run': this.ctrlRun(w, wv); break;
       case 'whipped': this.ctrlWhipped(w); break;
       case 'atk': this.updAtk(w); break;
-      case 'stun': w.pose = mixPose(getPose(w.stunPose || 'reel'), getPose('stance'), clamp(w.t / w.stunT, 0, 1)); if (w.t >= w.stunT) w.setState('stand'); if (w.vx || w.vy) { w.x += w.vx * DT; w.y += w.vy * DT; w.vx *= 0.9; w.vy *= 0.9; this.keepIn(w); } break;
+      case 'stun': w.pose = mixPose(getPose(w.stunPose || 'reel'), getPose('stance'), clamp(w.t / w.stunT, 0, 1) ** 1.6); if (Math.hypot(w.vx || 0, w.vy || 0) > 0.4) { w.walkPh += DT * 10; const sp = walkPose(-w.walkPh, 0); w.pose.fh = sp.fh * 0.6; w.pose.bh = sp.bh * 0.6; w.pose.fk = sp.fk; w.pose.bk = sp.bk; this.footstep(w, false); } // staggering back if (w.t >= w.stunT) w.setState('stand'); if (w.vx || w.vy) { w.x += w.vx * DT; w.y += w.vy * DT; w.vx *= 0.9; w.vy *= 0.9; this.keepIn(w); } break;
       case 'cornered': w.pose = getPose({ $: 'reel', t: -14, fs: 140, fe: -20, bs: 130, be: -20, y: 18 }); if (w.t > w.stunT) w.setState('stand'); break;
       case 'down': this.updDown(w); break;
-      case 'getup': { if (w.onTable && w.t < DT * 1.5) { w.onTable = null; } const k = clamp(w.t / 0.65, 0, 1); w.pose = k < 0.5 ? mixPose(getPose(w.downFace === 'down' ? 'lyingDown' : w.downFace === 'sit' ? 'sitting' : 'lyingUp'), getPose('getup1'), k * 2) : mixPose(getPose('getup1'), getPose('stance'), (k - 0.5) * 2); if (k >= 1) w.setState('stand'); break; }
+      case 'getup': { if (w.onTable && w.t < DT * 1.5) { w.onTable = null; } if (w.t < DT * 1.5) w.getupD = (w.fired > 0 ? 0.45 : 0.65 + clamp(w.dmgRatio() - 0.35, 0, 0.6) * 1.1); // selling: hurt men get up slowly, in stages
+        const k = clamp(w.t / (w.getupD || 0.65), 0, 1), lie = getPose(w.downFace === 'down' ? 'lyingDown' : w.downFace === 'sit' ? 'sitting' : 'lyingUp'), slow = (w.getupD || 0.65) > 0.9;
+        w.pose = !slow ? (k < 0.5 ? mixPose(lie, getPose('getup1'), k * 2) : mixPose(getPose('getup1'), getPose('stance'), (k - 0.5) * 2))
+          : k < 0.25 ? mixPose(lie, getPose(w.downFace === 'up' ? 'rollSide' : 'getup1'), k / 0.25) : k < 0.5 ? mixPose(getPose(w.downFace === 'up' ? 'rollSide' : 'getup1'), getPose('getup1'), (k - 0.25) / 0.25) : k < 0.78 ? mixPose(getPose('getup1'), getPose('getup2'), (k - 0.5) / 0.28) : mixPose(getPose('getup2'), this.idlePose(w), (k - 0.78) / 0.22);
+        if (k >= 1) w.setState('stand'); break; }
       case 'taunt': { const a = anim(w.tauntMove || 'tRaise'); w.pose = sample(a.frames, w.t).a; if (w.t > 0.5 && !w.tauntDone && MOVES[w.tauntMove] && MOVES[w.tauntMove].say) this.pop(w, MOVES[w.tauntMove].say, '#ffd23c'); if (w.t > 0.5 && !w.tauntDone) { w.tauntDone = true; w.spirit = Math.min(100, w.spirit + 9 + w.S.charisma / 10); this.heat = clamp(this.heat + 0.05 + w.S.charisma / 1200, 0, 1); this.sfx(w.d.align === 'heel' ? 'boo' : 'cheer', 0.6); } if (w.t >= a.dur) w.setState('stand'); break; }
       case 'tacks': w.pose = getPose({ $: 'bentOver', t: 40, fs: 60, fe: 60 }); if (w.t > 1.2) { w.tacks.skin = Math.max(0, w.tacks.skin - 6); w.tacks.soles = 0; this.pop(w, 'PULLS TACKS', '#cde'); w.setState('stand'); } break;
       case 'trans': this.updTrans(w); break;
@@ -206,8 +210,8 @@ export class Match {
     const R = this.ring, inp = w.inp;
     // movement
     if (wv) { const sp = WALK * (0.8 + w.S.speed / 250) * (w.held ? 0.85 : 1) * (w.stam < 20 ? 0.75 : 1); w.x += wv.x * sp * DT; w.y += wv.y * sp * DT; w.dir = Math.atan2(wv.y, wv.x); w.walkPh += DT * 9; this.footstep(w, false);
-      w.pose = w.held ? Object.assign(walkPose(w.walkPh), { fs: 120, fe: 30, bs: 110, be: 40 }) : walkPose(w.walkPh); }
-    else { const o = this.nearestOpp(w); if (o && dist(w.x, w.y, o.x, o.y) < 6) { const a = Math.atan2(o.y - w.y, o.x - w.x); w.dir += angDiff(w.dir, a) * 0.12; } w.pose = breathe(getPose(w.held ? 'holdWeapon' : 'stance'), this.time + w.slot); }
+      const limp = clamp(w.dmg.legs / w.maxHP * 2.2 - 0.35, 0, 0.8); w.pose = w.held ? Object.assign(walkPose(w.walkPh, 0, 'idle', limp), { fs: 120, fe: 30, bs: 110, be: 40 }) : walkPose(w.walkPh, 0, 'idle', limp); }
+    else { const o = this.nearestOpp(w); if (o && dist(w.x, w.y, o.x, o.y) < 6) { const a = Math.atan2(o.y - w.y, o.x - w.x); w.dir += angDiff(w.dir, a) * 0.12; } w.pose = w.held ? breathe(getPose('holdWeapon'), this.time + w.slot) : this.idlePose(w); }
     // ring edges
     const area = w.area;
     if (area === 'ring') {
@@ -250,6 +254,13 @@ export class Match {
         const back = Math.abs(angDiff(o.dir, Math.atan2(w.y - o.y, w.x - o.x))) > 2.0; return this.startLockup(w, o, back ? 'back' : 'front'); }
     }
   }
+  /** Phase 5 selling: the standing pose leans toward a hunched 'clutching the worked-over part' pose as damage builds, and breathing
+   *  gets heavier with low stamina; fired-up wrestlers stand tall and bounce */
+  idlePose(w) { const dr = w.dmgRatio(), d = w.dmg; const tired = clamp((45 - w.stam) / 45, 0, 1);
+    if (w.fired > 0) return breathe(getPose({ $: 'stance', t: 4, fs: 60, fe: 100, bs: 50, be: 110 }), this.time * 1.8 + w.slot, 1.6);
+    const k = clamp((dr - 0.32) * 1.7 + tired * 0.35, 0, 0.85); let p = getPose('stance');
+    if (k > 0.02) { const part = d.head >= d.body && d.head >= d.legs && d.head >= d.arms ? 'hurtHead' : d.legs > d.body && d.legs >= d.arms ? 'hurtLeg' : d.arms > d.body ? 'hurtArm' : 'hurtBody'; p = mixPose(p, getPose(part), k); }
+    return breathe(p, this.time + w.slot, 1 + tired * 1.4 + k * 0.6); }
   oppNear(w, r) { return this.oppsOf(w).some(o => dist(w.x, w.y, o.x, o.y) < r && !o.isDown()); }
   downOppNear(w, r, any) { let best = null, bd = r; for (const o of this.oppsOf(w)) { if (o.state !== 'down') continue; if (o.area === 'floor' && !this.rules.fca && !any) continue; if (w.area !== o.area && !(w.area !== 'floor' && o.area !== 'floor')) continue; const d = dist(w.x, w.y, o.x, o.y); if (d < bd) { bd = d; best = o; } } return best; }
   objNear(w, type, r, state) { let best = null, bd = r; for (const o of this.objects) { if (type && o.type !== type) continue; if (state && o.state !== state) continue; if (!state && !['floor', 'setup'].includes(o.state)) continue; const d = dist(w.x, w.y, o.x, o.y); if (d < bd && Math.abs((o.z || 0) - w.surf) < 6) { bd = d; best = o; } } return best; }

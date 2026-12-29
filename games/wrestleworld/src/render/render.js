@@ -116,7 +116,7 @@ export class Renderer {
   // ---------------- frame ----------------
   draw(dt) {
     const m = this.m, g = this.g, R = m && m.ring, Z = this.ZM; if (!m) return; const A0 = this.arena;
-    this.handleEvents(dt); this.paintDecals(); this.stepRing(dt || 1 / 60); const rb = Math.round((this.ringBob || 0) * Z);
+    this.fdt = Math.min(dt || 0, 0.1); this.handleEvents(dt); this.paintDecals(); this.stepRing(dt || 1 / 60); const rb = Math.round((this.ringBob || 0) * Z);
     let act = m.all.filter(w => (w.legal || m.tornado) && !w.out && !w.hidden && w.state !== 'waiting'); if (!act.length) act = m.all.filter(w => !w.hidden); let cx = 0, cy = 0; act.forEach(w => { const p = this.P(w.x, w.y, w.z); cx += p.x; cy += p.y; }); cx /= act.length || 1; cy /= act.length || 1;
     let tx = clamp(cx - OX, -230, 230), ty = clamp(cy - 22 - OY - (m.item && m.all.some(w => w.lad && (w.climbZ || 0) > 20) ? 52 : 0), -210, 140); /* ladder climbs: frame the hanging prize too */ if (this.camLock) { tx = this.camLock.x; ty = this.camLock.y; }
     const k = this.camLock && this.camLock.snap ? 1 : 0.06; this.cam.x = lerp(this.cam.x, tx, k); this.cam.y = lerp(this.cam.y, ty, k);
@@ -173,12 +173,17 @@ export class Renderer {
   drawDips() { if (!this.dips || !this.dips.length) return; const g = this.g, m = this.m; for (const d of this.dips) { if (m.ring.area(d.x, d.y) === 'floor') continue; const depth = d.a * Math.exp(-d.t * 7) * Math.cos(d.t * 24); const p = this.P(d.x, d.y, RING_Z - (this.ringBob || 0)); const r = 13 + d.a * 8;
       const gr = g.createRadialGradient(p.x, p.y, 0.5, p.x, p.y, r); const al = Math.min(0.5, Math.abs(depth) * 0.42); if (depth > 0) { gr.addColorStop(0, `rgba(0,0,0,${al})`); gr.addColorStop(0.7, `rgba(0,0,0,${al * 0.35})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); } else { gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.75, `rgba(255,255,255,${al * 0.5})`); gr.addColorStop(1, 'rgba(255,255,255,0)'); }
       g.fillStyle = gr; g.beginPath(); g.ellipse(p.x, p.y, r * 1.6, r * 0.75, 0, 0, 7); g.fill(); } }
+  /** Phase 5 in-betweens: the drawn pose eases toward the engine pose (half the gap per 60 Hz frame), so state changes
+   *  (strike → stance, getup → walk, lock-up → throw) blend over 2–3 frames instead of snapping. Spins and flips snap (r jumps). */
+  smoothPose(w) { const tp = w.pose; let dp = w._dp; const k = 1 - Math.pow(0.5, (this.fdt || 1 / 60) * 60);
+    if (!dp || w.face !== w._dpf || Math.abs((tp.r || 0) - (dp.r || 0)) > 100 || this.fdt === 0) { w._dp = Object.assign({}, tp); w._dpf = w.face; return w._dp; }
+    for (const key in tp) { const a = dp[key] ?? tp[key]; dp[key] = a + (tp[key] - a) * k; } return dp; }
   drawEnt(e) {
     const g = this.g, m = this.m, Z = this.ZM;
     if (e.k === 'w') { const w = e.w; const eb = w.area === 'floor' ? 0 : (this.entBob || 0); const p = this.P(w.x, w.y, w.z + (w.bz || 0) - eb); const gp = this.P(w.x, w.y, w.surf - eb);
       g.fillStyle = 'rgba(0,0,0,0.28)'; g.beginPath(); g.ellipse(gp.x, gp.y, 9, 3.4, 0, 0, 7); g.fill();
       if (w.special > 0 && Math.floor(m.time * 8) % 2) { g.fillStyle = 'rgba(255,210,60,0.35)'; g.beginPath(); g.ellipse(gp.x, gp.y, 12, 4.6, 0, 0, 7); g.fill(); }
-      drawCrisp(g, w.look, w.pose, p.x * Z + this.ox, p.y * Z + this.oy, w.face, SPRITE_SCALE * Z, { blood: m.rules.blood ? w.blood : 0, tacks: w.tacks, flash: w.flashT > 0, robe: w.state === 'entering' });
+      drawCrisp(g, w.look, this.smoothPose(w), p.x * Z + this.ox, p.y * Z + this.oy, w.face, SPRITE_SCALE * Z, { blood: m.rules.blood ? w.blood : 0, tacks: w.tacks, flash: w.flashT > 0, robe: w.state === 'entering' });
       this.world(); if (w.held) this.drawObj(w.held, p.x + w.face * 6, p.y - 26, true, w.face);
       return; }
     if (e.k === 'ref') { const r = e.r || m.ref; const p = this.P(r.x, r.y, r.z - (r.z > 0 ? (this.entBob || 0) : 0)); g.fillStyle = 'rgba(0,0,0,0.25)'; g.beginPath(); g.ellipse(p.x, p.y, 8, 3, 0, 0, 7); g.fill(); drawCrisp(g, REF_LOOK, r.pose, p.x * Z + this.ox, p.y * Z + this.oy, r.face, 1.0 * Z, {}); this.world(); return; }
