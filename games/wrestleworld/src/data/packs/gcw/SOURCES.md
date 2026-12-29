@@ -29,6 +29,67 @@ gcwrestling.com / Cagematch pages were not used (time cap); the results reports 
 
 **Owner files (2026-12-29):** GCW logo (background cut out; `logo.png` white for dark skirts/pads/barricades/menus, `logo-black.png` black for the white canvas — same mark, recoloured) and one photo per belt cut out (background removed, cropped, straightened) into `belts/*.webp`: World from the clean photo A (photo B has a watermark), World Tag from the frontal photo B, Ultraviolent from the promo graphic (flagged). The photos themselves are not in this repo. No GCW show logo was supplied. The preset ring follows the owner's GCW ring photo (pale-blue canvas, black skirts with the white GCW logo, black ropes/pads/posts, crowd at ringside), in the game's own pixel style with the GCW logo in place of the event-sponsor marks on the real canvas; the photo is not in this repo.
 
+## Look references (hand-matched sprites)
+
+Each wrestler's sprite (skin tone, hair, facial hair, build, ring gear, mask, tattoos, entrance attire) was set by eye from this photo (accessed 2026-12-29); the photos are not part of this repo.
+
+- 2 Cold Scorpio: https://www.thesmackdownhotel.com/images/jch-optimize/ng/images_wrestling_wrestlers_full-body_2-cold-scorpio-new.webp
+- Alec Price: https://www.thesmackdownhotel.com/images/jch-optimize/ng/images_wrestling_wrestlers_full-body_alec-price.avif
+- Avery Styles: https://www.thesmackdownhotel.com/images/wrestling/wrestlers/full-body/avery%20styles%2026.png
+- Bear Bronson: https://www.thesmackdownhotel.com/images/wrestling/wrestlers/full-body/bear-bronson-26.png
+- Blake Christian: https://www.thesmackdownhotel.com/images/jch-optimize/ng/images_wrestling_wrestlers_full-body_Blake%20Christian%2026.avif
+- Colin Delaney: https://www.thesmackdownhotel.com/images/wrestling/wrestlers/full-body/colin-delaney.png
+- Gabby Forza: https://www.thesmackdownhotel.com/images/wrestling/wrestlers/full-body/gabby-forza.png
+- Gringo Loco: https://www.thesmackdownhotel.com/images/jch-optimize/ng/images_wrestling_wrestlers_full-body_gringo-loco.webp
+- Gurv Sihra: https://www.thesmackdownhotel.com/images/jch-optimize/ng/images_wrestling_wrestlers_full-body_sunil-singh.avif
+- Harv Sihra: https://www.thesmackdownhotel.com/images/jch-optimize/ng/images_wrestling_wrestlers_full-body_samir-singh.avif
+- Jack Cartwheel: https://www.thesmackdownhotel.com/images/jch-optimize/ng/images_wrestling_wrestlers_full-body_jack-cartwheel.avif
+- Joey Janela: https://www.thesmackdownhotel.com/images/jch-optimize/ng/images_wrestling_wrestlers_full-body_joey-janela.avif
+- Jordan Oliver: https://www.allelitewrestling.com/imgproxy/kxT5uB6H9CrSxMIFPqnRuEFJ6FvxzKNXc_NFpgQnxxs/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvOGIxNzYwNmQtNzhjNC00N2ZkLTliMjEtYWM5NTBiNTRiNjZhLmpwZw.jpg
+- Joseph Sawyer: https://www.thesmackdownhotel.com/images/wrestling/wrestlers/full-body/Joseph%20Sawyer%202026.png
+- Josh Barnett: https://www.thesmackdownhotel.com/images/wrestling/wrestlers/full-body/josh-barnett.png
+- Kerry Morton: https://www.thesmackdownhotel.com/images/jch-optimize/ng/images_wrestling_wrestlers_full-body_kerry-morton.avif
+- KJ Orso: https://www.thesmackdownhotel.com/images/jch-optimize/ng/images_wrestling_wrestlers_full-body_fuego-del-sol.avif
+- Lio Rush: https://www.thesmackdownhotel.com/images/jch-optimize/ng/images_wrestling_wrestlers_full-body_lio-rush-26.avif
+- "Main Man" Oro: https://www.thesmackdownhotel.com/images/wrestling/wrestlers/full-body/oro-menash.png
+- Maki Itoh: https://www.thesmackdownhotel.com/images/jch-optimize/ng/images_wrestling_wrestlers_full-body_maki-itoh.webp
+- Mance Warner: https://www.thesmackdownhotel.com/images/jch-optimize/ng/images_wrestling_wrestlers_full-body_mance-warner.avif
+- Marcus Mathers: https://www.thesmackdownhotel.com/images/jch-optimize/ng/images_wrestling_wrestlers_full-body_marcus-mathers.avif
+- Masha Slamovich: https://www.thesmackdownhotel.com/images/jch-optimize/ng/images_wrestling_wrestlers_full-body_masha-slamovich.webp
+- Megan Bayne: https://www.thesmackdownhotel.com/images/jch-optimize/ng/images_wrestling_wrestlers_full-body_megan-bayne.avif
+- Nick Gage: https://www.thesmackdownhotel.com/images/jch-optimize/ng/images_wrestling_wrestlers_full-body_nick-gage.avif
+- Priscilla Kelly: https://www.thesmackdownhotel.com/images/wrestling/wrestlers/full-body/gigi-dolan.png
+- Raj Dhesi: https://www.thesmackdownhotel.com/images/wrestling/wrestlers/full-body/jinder-mahal.png
+- Rey Horus: https://www.thesmackdownhotel.com/images/jch-optimize/ng/images_wrestling_wrestlers_full-body_rey-horus.avif
+- Ricky Morton: https://www.thesmackdownhotel.com/images/wrestling/wrestlers/full-body/ricky-morton.png
+- Soleil: https://www.thesmackdownhotel.com/images/wrestling/wrestlers/full-body/scrypts.png
+- Steph De Lander: https://www.thesmackdownhotel.com/images/wrestling/wrestlers/full-body/persia.png
+- Tony Deppen: https://www.thesmackdownhotel.com/images/jch-optimize/ng/images_wrestling_wrestlers_full-body_tony-deppen.avif
+- Tracy Williams: https://www.thesmackdownhotel.com/images/jch-optimize/ng/images_wrestling_wrestlers_full-body_tracy-williams.avif
+- Atticus Cogar: https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT0Trl1k0Bdp5MpeO2_ji9PxDFZZ_5fuZB3XNrzKfVjjQ&s=10
+- Sam Stackhouse: https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a0/Sam_Stackhouse_%28cropped%29.jpg/960px-Sam_Stackhouse_%28cropped%29.jpg
+- Vipress: https://i.ytimg.com/vi/2S7Zv2Xt9DQ/maxresdefault.jpg
+- 1 Called Manders: https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQwvG805OTmbib5o7D7BWPo-ILiYYCgiMaPYRrEPcUC3A&s
+- Thomas Shire: https://images.squarespace-cdn.com/content/v1/67e5c788eb7a066aedc58721/e20550e9-dd94-486e-ae6c-fa8c2f052f67/WCP+Wrestler+Roster+-+SShire+%28TAG+CHAMP%29.png
+- Otis Cogar: https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRThioOWtc5-ueqbkr6buVpvocF_THncJ9IBqqG8XFGRw&s=10
+- Christian Napier: https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSOPV8mCOBW03kRBlCvgjnOdTy2jZJZ-CZgsKoeoyTrGQ&s
+- Effy: https://outsports-wp.b-cdn.net/uploads/2026/05/effy-gcw-3-edit.png
+- Matthew Justice: https://i0.wp.com/mlw.com/wp-content/uploads/2025/03/Matthew-Justice.jpg
+- Jeffrey John: https://wrestlingpluginc.wordpress.com/wp-content/uploads/2021/05/img_3834.jpg?w=819
+- Mr. Danger: https://i.ytimg.com/vi/4fs7vZ4ep8o/maxresdefault.jpg
+- Nino Extremo: https://i.ytimg.com/vi/3hvYAixAGU8/maxresdefault.jpg
+- Anakin Murphy: https://i.ytimg.com/vi/GvWcuVSyh28/maxresdefault.jpg
+- Dr. Redacted: https://i0.wp.com/pwponderings.com/wp-content/uploads/2026/04/20260412_085834.jpg
+- Juni Underwood: https://images.squarespace-cdn.com/content/v1/61c8db7dc9d13164d85a24aa/600fcbb5-48b6-4d8f-9bfb-2cff9b14eeec/JUNI+1+POD.png
+- Charles Mason: https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQUlj2w_FITWy9DBpSiAGe0uV_V0w54kyuxAabHus8LiA&s=10
+- Don Freeze: https://i.ytimg.com/vi/eYkFrJV1K-g/maxresdefault.jpg
+- SLADE: https://pbs.twimg.com/media/HJGvHxuWoAAGyoA?format=jpg&name=large
+- Sturdy Sal Mistretta: https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSOhyD9S6960uAAYPwtChhbkKlKlxbgMzhohb4QnghWqA&s
+
+GCW has no official roster photos: the 33 roster-page wrestlers are matched to their full-body renders on The SmackDown Hotel GCW roster (several are WWE-era renders: Priscilla Kelly = Gigi Dolin, Raj Dhesi = Jinder Mahal, Steph De Lander = Persia Pirotta; ring gear follows their current GCW look where known); Jordan Oliver uses his AEW roster photo; the 19 wrestlers added from GCW cards use Wikipedia/Commons, promotion or press photos. Vipress (promo graphic), Dr. Redacted (dark crowd photo), Nino Extremo and Mr. Danger (video thumbnails) and KJ Orso (photo shows him masked as Fuego del Sol; he now wrestles unmasked) are the least certain looks.
+
+billed heights from each wrestler's Cagematch profile (cagematch.net) where the roster page has none
+
 ## Finishers, signature moves & movesets (added 2026-12-29)
 
 Real move names are shown in matches; each is animated by the closest move in the game's own library (new library entries added for Swanton 450, 630 senton, short-arm lariat (Rainmaker), sunset-flip powerbomb (Code Red), package piledriver, electric chair driver (One-Winged Angel), fireman's carry knee (GTS family) and curb stomp).
