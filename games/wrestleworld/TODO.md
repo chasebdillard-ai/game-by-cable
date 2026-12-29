@@ -24,7 +24,7 @@
 - [ ] Balance pass: CPU-vs-CPU singles averaging 10–15 game minutes, submission-only finishes, near-fall drama.
 
 ## Phase 4 — Promotion packs (real, owner's call; never WWE)
-- [ ] TNA Wrestling, Major League Wrestling, National Wrestling Alliance, Ring of Honor, 1FW, Combat Zone Wrestling, All Elite Wrestling (AEW — added by Chase 2026-12-28). Pack ids: `tna, mlw, nwa, roh, 1fw, czw, aew`.
+- [ ] TNA Wrestling, Major League Wrestling, National Wrestling Alliance, Ring of Honor, Combat Zone Wrestling, All Elite Wrestling (AEW — added by Chase 2026-12-28). Pack ids: `tna, mlw, nwa, roh, czw, aew`.
 - [ ] Use the owner's official roster links + belt reference photos (kept in the Hark workspace `sources/`, not committed) as the starting source list; record every URL + access date in each pack's `SOURCES.md`.
 - [ ] Rosters current as of Dec 2026 (official roster pages, Wikipedia personnel lists, Cagematch), pixel recreations by ring name (gear colours, hair, build), movesets.
 - [ ] All current titles by name with accurate pixel belt designs (+ large renders); current champions as holders.
