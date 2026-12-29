@@ -14,7 +14,19 @@
   },
   "id": {
    "type": "string",
-   "pattern": "^[a-z0-9-]+$"
+   "pattern": "^[a-z0-9-]+$",
+   "examples": [
+    "ntpw",
+    "cwf",
+    "llg",
+    "tna",
+    "mlw",
+    "nwa",
+    "roh",
+    "1fw",
+    "czw",
+    "aew"
+   ]
   },
   "name": {
    "type": "string"
@@ -77,5 +89,6 @@
    "type": "string",
    "description": "path to SOURCES.md with URLs + access dates (real promotions)"
   }
- }
+ },
+ "description": "Planned real-promotion packs (Phase 4, owner's call, never WWE): tna, mlw, nwa, roh, 1fw, czw, aew — each with SOURCES.md, logo.png drop-in, events/<slug>.png, belts/<id>.png."
 }

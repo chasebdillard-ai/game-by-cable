@@ -161,6 +161,18 @@
     },
     "gap": {
      "type": "number"
+    },
+    "text": {
+     "type": "string"
+    },
+    "images": {
+     "type": "array",
+     "items": {
+      "type": [
+       "string",
+       "null"
+      ]
+     }
     }
    }
   },
@@ -177,9 +189,8 @@
     "pattern": {
      "enum": [
       "arc",
-      "ring",
       "row",
-      "none"
+      "ring"
      ]
     }
    }
@@ -190,6 +201,51 @@
     "type": "string"
    },
    "description": "wrestler ids (2+ for tag titles)"
+  },
+  "history": {
+   "type": "array",
+   "description": "lineage, oldest first",
+   "items": {
+    "type": "object",
+    "properties": {
+     "holders": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "names": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "won": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "lost": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "method": {
+      "type": "string"
+     },
+     "from": {
+      "type": "array"
+     },
+     "defenses": {
+      "type": "integer"
+     },
+     "reign": {
+      "type": "integer"
+     }
+    }
+   }
   }
  }
 }

@@ -268,19 +268,27 @@
      "items": {
       "type": "object",
       "properties": {
+       "src": {
+        "type": "string",
+        "description": "data URL or image path"
+       },
        "slot": {
         "enum": [
          "chest",
          "back",
-         "waist"
+         "waist",
+         "arm",
+         "leg"
         ]
-       },
-       "src": {
-        "type": "string",
-        "description": "image URL or data: URL"
        },
        "size": {
         "type": "number"
+       },
+       "kind": {
+        "enum": [
+         "print",
+         "tattoo"
+        ]
        }
       }
      }
@@ -408,20 +416,39 @@
   },
   "entrance": {
    "type": "object",
-   "description": "(Phase 2) walk style, pose, light colour, pyro",
+   "description": "short entrance",
    "properties": {
-    "walk": {
-     "type": "string"
+    "style": {
+     "enum": [
+      "walk",
+      "strut",
+      "run",
+      "slow"
+     ]
     },
     "pose": {
-     "type": "string"
+     "enum": [
+      "taunt1",
+      "taunt2",
+      "taunt3",
+      "celebrate"
+     ]
     },
     "light": {
      "type": "string",
      "pattern": "^#[0-9a-fA-F]{6}$"
     },
     "pyro": {
-     "type": "string"
+     "enum": [
+      "none",
+      "sparks",
+      "smoke",
+      "both"
+     ]
+    },
+    "theme": {
+     "type": "string",
+     "description": "music theme ('' = wrestler's music)"
     }
    }
   },

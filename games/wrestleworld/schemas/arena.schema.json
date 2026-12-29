@@ -47,7 +47,9 @@
     "type": "string",
     "pattern": "^#[0-9a-fA-F]{6}$"
    },
-   "description": "[top, middle, bottom]"
+   "minItems": 3,
+   "maxItems": 3,
+   "description": "rope colours [top, middle, bottom]"
   },
   "posts": {
    "type": "string",
@@ -59,31 +61,44 @@
     "type": "string",
     "pattern": "^#[0-9a-fA-F]{6}$"
    },
-   "description": "turnbuckle pads [top, middle, bottom]"
+   "minItems": 3,
+   "maxItems": 3,
+   "description": "turnbuckle cover colours [top, middle, bottom]"
   },
   "padColors": {
-   "type": "array",
-   "description": "optional per-corner [[top,mid,bottom],...]"
+   "type": [
+    "array",
+    "null"
+   ],
+   "description": "per corner [[top,mid,bottom],...] overrides"
   },
   "padLogo": {
-   "type": "string"
+   "type": "string",
+   "description": "image (URL or data URL) on every top pad"
   },
   "padLogos": {
    "type": "array",
    "items": {
     "type": "string"
-   }
+   },
+   "description": "per-corner top pad images"
   },
   "apron": {
    "type": "string",
    "pattern": "^#[0-9a-fA-F]{6}$"
   },
   "apronSides": {
-   "type": "array",
+   "type": [
+    "array",
+    "null"
+   ],
    "items": {
-    "type": "string",
-    "pattern": "^#[0-9a-fA-F]{6}$"
-   }
+    "type": [
+     "string",
+     "null"
+    ]
+   },
+   "description": "per-edge skirt colour"
   },
   "apronText": {
    "type": "string"
@@ -98,9 +113,12 @@
   "apronLogos": {
    "type": "array",
    "items": {
-    "type": "string"
+    "type": [
+     "string",
+     "null"
+    ]
    },
-   "description": "per-side image"
+   "description": "per-edge skirt image"
   },
   "floor": {
    "type": "string",
@@ -156,6 +174,71 @@
   "lightColor": {
    "type": "string",
    "pattern": "^#[0-9a-fA-F]{6}$"
+  },
+  "ropeType": {
+   "enum": [
+    "padded",
+    "cable",
+    "twisted"
+   ],
+   "description": "padded = Modern padded (thick taped rubber sleeves, big covers, bounciest); cable = steel cable in hose + tape wraps, tight, metal connectors; twisted = classic rope"
+  },
+  "tapes": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "pattern": "^#[0-9a-fA-F]{6}$"
+   },
+   "minItems": 3,
+   "maxItems": 3,
+   "description": "tape colours per rope [top, middle, bottom]"
+  },
+  "padStitch": {
+   "type": "string",
+   "description": "stitching colour ('' = automatic)"
+  },
+  "postLogo": {
+   "type": "string"
+  },
+  "postAccent": {
+   "type": "string",
+   "description": "colour band on the posts ('' = none)"
+  },
+  "apronTextColors": {
+   "type": [
+    "array",
+    "null"
+   ]
+  },
+  "skirtFolds": {
+   "type": "boolean"
+  },
+  "matWeave": {
+   "type": "boolean"
+  },
+  "matWear": {
+   "type": "number",
+   "minimum": 0,
+   "maximum": 1
+  },
+  "matLogoSize": {
+   "type": "number"
+  },
+  "barricadeStyle": {
+   "enum": [
+    "steel",
+    "padded"
+   ]
+  },
+  "signs": {
+   "type": "number",
+   "minimum": 0,
+   "maximum": 1,
+   "description": "share of fans holding signs"
+  },
+  "double": {
+   "type": "boolean",
+   "description": "double-ring layout: a second dressed ring beside the main one (WarGames-style structures)"
   }
  }
 }
