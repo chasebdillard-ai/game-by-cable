@@ -146,6 +146,33 @@ function part(a, b, k) { return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y)
 function quad(ctx, a, b, wa, wb) { const dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy) || 0.001, nx = -dy / L, ny = dx / L;
   ctx.beginPath(); ctx.moveTo(a.x + nx * wa / 2, a.y + ny * wa / 2); ctx.lineTo(b.x + nx * wb / 2, b.y + ny * wb / 2); ctx.lineTo(b.x - nx * wb / 2, b.y - ny * wb / 2); ctx.lineTo(a.x - nx * wa / 2, a.y - ny * wa / 2); ctx.closePath(); ctx.fill(); }
 
+// --- realism helpers (2026-12-29): tapered limbs, cylinder shading, mixed tones (all colours stay in the crisp palette: see lookTones)
+function limb(ctx, a, b, wa, wb) { quad(ctx, a, b, wa, wb); ctx.beginPath(); ctx.arc(a.x, a.y, wa / 2, 0, 7); ctx.fill(); ctx.beginPath(); ctx.arc(b.x, b.y, wb / 2, 0, 7); ctx.fill(); }
+const LX = 0.5, LY = 0.866; // key light: above and in front of the wrestler (local units: +x = the way he faces, +y = up)
+function awayN(a, b) { const dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy) || 0.001; let nx = -dy / L, ny = dx / L; if (nx * LX + ny * LY > 0) { nx = -nx; ny = -ny; } return { x: nx, y: ny }; }
+/** cylinder shading over a limb / torso segment already filled: core shadow on the side away from the light, thin highlight on the lit side */
+function tone(ctx, a, b, wa, wb, dark, lite) { const n = awayN(a, b);
+  if (dark) { ctx.fillStyle = dark; quad(ctx, { x: a.x + n.x * wa * 0.25, y: a.y + n.y * wa * 0.25 }, { x: b.x + n.x * wb * 0.25, y: b.y + n.y * wb * 0.25 }, wa * 0.5, wb * 0.5); }
+  if (lite) { ctx.fillStyle = lite; quad(ctx, { x: a.x - n.x * wa * 0.27, y: a.y - n.y * wa * 0.27 }, { x: b.x - n.x * wb * 0.27, y: b.y - n.y * wb * 0.27 }, wa * 0.16, wb * 0.16); } }
+export function mixHex(a, b, k) { const A = parseInt((a || '#888888').slice(1), 16), B = parseInt((b || '#888888').slice(1), 16); const ch = s => Math.round(((A >> s) & 255) * (1 - k) + ((B >> s) & 255) * k);
+  return '#' + [16, 8, 0].map(s => ch(s).toString(16).padStart(2, '0')).join(''); }
+export const TONE_D = -0.16, TONE_L = 0.14; // shading steps (crisp.js adds both shades of every look colour to the palette)
+const dk = c => shade(c, TONE_D), lt = c => shade(c, TONE_L);
+/** colours drawWrestler mixes that are not a plain shade of one look colour (stubble, tattoo ink): crisp.js adds them to the palette */
+export function lookTones(look) { const sk = look.skin || '#c99068', out = [];
+  if (look.facial && look.facial.c1) out.push(mixHex(sk, look.facial.c1, 0.45));
+  if (look.tattoo && look.tattoo.style && look.tattoo.style !== 'none') { out.push(mixHex(sk, look.tattoo.c1, 0.72)); out.push(mixHex(sk, look.tattoo.c1, 0.45)); }
+  return out; }
+// body widths: the build's base widths nudged by the billed weight for the billed height (BMI), so two "heavy" wrestlers of different
+// size don't look identical; women get a narrower waist and ribcage and fuller hips.
+const BUILD_BMI = { slim: 23.5, normal: 26.5, athletic: 28, muscle: 30.5, heavy: 34, super: 39 };
+const dimCache = new WeakMap();
+export function bodyDims(look) { let d = dimCache.get(look); if (d) return d; const b = BUILDS[look.build] || BUILDS.normal, fem = look.body === 'f';
+  const hm = (look.height || 185) / 100, bmi = look.weight ? look.weight / (hm * hm) : 0, ref = BUILD_BMI[look.build] || 27;
+  const k = bmi ? Math.max(0.91, Math.min(1.12, 1 + (bmi - ref) * 0.016)) : 1;
+  d = { arm: b.arm * k * (fem ? 0.9 : 1), leg: b.leg * k * (fem ? 0.97 : 1), waist: b.waist * k * (fem ? 0.86 : 1), chest: b.chest * (1 + (k - 1) * 0.8) * (fem ? 0.84 : 1),
+    belly: b.belly ? b.belly + Math.max(0, bmi - ref) * 0.1 : 0, hips: fem ? 1.2 : 1, k };
+  dimCache.set(look, d); return d; }
 const OUT = '#140c12';
 export const HEAD_K = 1.16;
 // pattern fill helper: draws pattern detail over a shape already filled
@@ -180,23 +207,24 @@ export function drawWrestler(ctx, look, pose, sx, sy, face, o = {}) {
   ctx.save(); ctx.translate(Math.round(sx), Math.round(sy)); ctx.scale(face * S, -S);
   if (o.alpha !== undefined) ctx.globalAlpha = o.alpha;
   const skin = look.skin, skinD = shade(skin, -0.25), sk = (o.flash ? '#ffffff' : null);
-  const W = L0; const top = look.top, bot = look.bottom, fem = look.body === 'f';
+  const W = bodyDims(look); const top = look.top, bot = look.bottom, fem = look.body === 'f';
   const longLegs = ['tights', 'pants', 'mma', 'jeans'].includes(bot.style), legCol = longLegs ? bot.c1 : skin, legColD = longLegs ? shade(bot.c1, -0.25) : skinD;
   const sleeveFull = ['jacket', 'rashguard', 'hoodie', 'gi', 'jersey', 'suit', 'robe'].includes(top.style) || look.arms.style === 'longsleeve';
   const armColF = sleeveFull ? (look.arms.style === 'longsleeve' && !['jacket', 'rashguard', 'hoodie', 'gi', 'jersey', 'suit', 'robe'].includes(top.style) ? look.arms.c1 : top.c1) : skin;
   const bootH = { short: 0.28, tall: 0.62, kick: 0.85, sneakers: 0.18, bare: 0, mma: 0, shoes: 0.12, cowboy: 0.5 }[look.boots.style] ?? 0.3;
   const drawLimbArm = (A, back, pass) => { // pass 0 outline, 1 fill
-    const w = W.arm + (pass ? 0 : 1.6);
-    if (pass === 0) { ctx.fillStyle = OUT; cap(ctx, A[0], A[1], w); cap(ctx, A[1], A[2], w * 0.95); ctx.beginPath(); ctx.arc(A[2].x, A[2].y, w * 0.62, 0, 7); ctx.fill(); return; }
+    const w = W.arm + (pass ? 0 : 1.6), g0 = pass ? 0 : 1.6, u0 = W.arm * 1.12 + g0, u1 = W.arm * 0.9 + g0, f0 = W.arm * 0.95 + g0, f1 = W.arm * 0.74 + g0; // deltoid -> elbow -> wrist taper
+    const fd = { x: (A[2].x - A[1].x) / (Math.hypot(A[2].x - A[1].x, A[2].y - A[1].y) || 1), y: (A[2].y - A[1].y) / (Math.hypot(A[2].x - A[1].x, A[2].y - A[1].y) || 1) }, hEnd = { x: A[2].x + fd.x * 1.5, y: A[2].y + fd.y * 1.5 };
+    if (pass === 0) { ctx.fillStyle = OUT; limb(ctx, A[0], A[1], u0, u1); limb(ctx, A[1], A[2], f0, f1); if (look.gloves.style === 'boxing') { ctx.beginPath(); ctx.arc(A[2].x, A[2].y, w * 0.95, 0, 7); ctx.fill(); } else limb(ctx, A[2], hEnd, W.arm * 0.86 + g0, W.arm * 0.74 + g0); return; }
     const c = back ? shade(armColF, -0.2) : armColF;
-    ctx.fillStyle = sk || c; cap(ctx, A[0], A[1], w); cap(ctx, A[1], A[2], w * 0.95);
+    ctx.fillStyle = sk || c; limb(ctx, A[0], A[1], u0, u1); limb(ctx, A[1], A[2], f0, f1);
+    if (!sk) { tone(ctx, A[0], A[1], u0, u1, dk(c), back ? null : lt(c)); tone(ctx, A[1], A[2], f0, f1, dk(c), back ? null : lt(c)); }
     if (sleeveFull && top.sc && !sk) { ctx.fillStyle = top.sc; for (const k of (top.style === 'jersey' ? [0.35, 0.62] : [0.5, 0.68])) cap(ctx, part(A[1], A[2], k), part(A[1], A[2], k + (top.style === 'jersey' ? 0.13 : 0.08)), w + 0.25); if (top.style === 'robe') { ctx.fillStyle = top.c2; cap(ctx, part(A[1], A[2], 0.72), part(A[1], A[2], 0.86), w + 1.4); } }
     if (!sleeveFull && top.style === 'tee') { ctx.fillStyle = sk || (back ? shade(top.c1, -0.2) : top.c1); cap(ctx, A[0], part(A[0], A[1], 0.5), w + 0.3); }
-    if (look.tattoo.style === 'sleeve' || look.tattoo.style === 'full' || (look.tattoo.style === 'forearm' && !back)) { if (!sleeveFull) { ctx.fillStyle = look.tattoo.c1; ctx.globalAlpha *= 0.7; const st = look.tattoo.style === 'forearm' ? 1 : 0; if (!st) cap(ctx, part(A[0], A[1], 0.25), A[1], w * 0.6); cap(ctx, A[1], part(A[1], A[2], 0.75), w * 0.55); ctx.globalAlpha = o.alpha ?? 1; } }
-    if (look.tattoo.style === 'tribal' && !back && !sleeveFull) { ctx.fillStyle = look.tattoo.c1; cap(ctx, part(A[0], A[1], 0.3), part(A[0], A[1], 0.6), w * 0.5); }
+    if (!sleeveFull && !sk) armInk(ctx, look, A, back, u0, u1, f0, f1);
     if (!back && !sleeveFull && !sk) limbDecals(ctx, look, 'arm', A[0], A[1], A[2], w);
     const a = look.arms;
-    if (a.style === 'elbowpad') { ctx.fillStyle = sk || a.c1; cap(ctx, part(A[0], A[1], 0.78), part(A[1], A[2], 0.2), w + 0.8); }
+    if (a.style === 'elbowpad') { ctx.fillStyle = sk || a.c1; cap(ctx, part(A[0], A[1], 0.78), part(A[1], A[2], 0.2), w + 0.8); if (!sk) tone(ctx, part(A[0], A[1], 0.78), part(A[1], A[2], 0.2), w + 0.8, w + 0.8, dk(a.c1), back ? null : lt(a.c1)); }
     else if (a.style === 'sleeve') { ctx.fillStyle = sk || a.c1; cap(ctx, part(A[0], A[1], 0.1), part(A[1], A[2], 0.9), w + 0.2); }
     else if (a.style === 'tape') { ctx.fillStyle = sk || '#f2f2ee'; cap(ctx, part(A[1], A[2], 0.55), A[2], w + 0.1); }
     else if (a.style === 'gauntlet') { ctx.fillStyle = sk || a.c1; cap(ctx, part(A[1], A[2], 0.25), part(A[1], A[2], 0.9), w + 0.9); }
@@ -204,23 +232,27 @@ export function drawWrestler(ctx, look, pose, sx, sy, face, o = {}) {
     const g = look.gloves; let hc = skin;
     if (g.style === 'wrist' || g.style === 'tape') { ctx.fillStyle = sk || (g.style === 'tape' ? '#f2f2ee' : g.c1); cap(ctx, part(A[1], A[2], 0.75), A[2], w + 0.4); }
     if (g.style === 'fingerless' || g.style === 'mma' || g.style === 'boxing') hc = g.c1;
-    ctx.fillStyle = sk || (back ? shade(hc, -0.2) : hc); ctx.beginPath(); ctx.arc(A[2].x, A[2].y, w * (g.style === 'boxing' ? 0.95 : 0.62), 0, 7); ctx.fill();
+    const hcol = back ? shade(hc, -0.2) : hc; ctx.fillStyle = sk || hcol; if (g.style === 'boxing') { ctx.beginPath(); ctx.arc(A[2].x, A[2].y, w * 0.95, 0, 7); ctx.fill(); } else { limb(ctx, A[2], hEnd, W.arm * 0.86, W.arm * 0.74); if (!sk) tone(ctx, A[2], hEnd, W.arm * 0.86, W.arm * 0.74, dk(hcol), null); }
   };
   const drawLeg = (Lg, back, pass) => {
     const w = W.leg + (pass ? 0 : 1.6), foot = Lg[2], kn = Lg[1];
     const fwd = { x: Math.cos(-J.tang * 0 + 0), y: 0 }; // boots point along +x in local space (rotated by global r)
     const rr = p.r * D2R; const bx = Math.cos(-rr) , by = Math.sin(-rr);
     const toe = { x: foot.x + bx * 3.6, y: foot.y + by * 3.6 };
-    if (pass === 0) { ctx.fillStyle = OUT; cap(ctx, Lg[0], kn, w); cap(ctx, kn, foot, w * 0.92); cap(ctx, foot, toe, 4.2); return; }
+    const g0 = pass ? 0 : 1.6, loose = ['pants', 'jeans', 'mma'].includes(bot.style), t0 = W.leg * 1.14 + g0, t1 = W.leg * (loose ? 0.98 : 0.84) + g0, cM = W.leg * 0.96 + g0, a1 = W.leg * (loose ? 0.86 : 0.62) + g0, cm = part(kn, foot, 0.33); // thigh -> knee -> calf -> ankle
+    const shinW = k => (k < 0.33 ? lerp(t1, cM, k / 0.33) : lerp(cM, a1, (k - 0.33) / 0.67)) - g0, thW = k => lerp(t0, t1, k) - g0;
+    if (pass === 0) { ctx.fillStyle = OUT; limb(ctx, Lg[0], kn, t0, t1); limb(ctx, kn, cm, t1, cM); limb(ctx, cm, foot, cM, a1); cap(ctx, foot, toe, 4.2); return; }
     const c = back ? legColD : legCol;
-    ctx.fillStyle = sk || c; cap(ctx, Lg[0], kn, w); cap(ctx, kn, foot, w * 0.92);
+    ctx.fillStyle = sk || c; limb(ctx, Lg[0], kn, t0, t1); limb(ctx, kn, cm, t1, cM); limb(ctx, cm, foot, cM, a1);
+    if (!sk) { const L1 = back ? null : lt(c); tone(ctx, Lg[0], kn, t0, t1, dk(c), L1); tone(ctx, kn, cm, t1, cM, dk(c), L1); tone(ctx, cm, foot, cM, a1, dk(c), L1); }
     if (longLegs) patternOver(ctx, bot.pattern, Lg[0], foot, w, bot.c2, bot.c3);
-    if (look.tattoo.style === 'leg' && !longLegs) { ctx.fillStyle = look.tattoo.c1; cap(ctx, part(Lg[0], kn, 0.3), part(kn, foot, 0.4), w * 0.55); }
+    if (look.tattoo.style === 'leg' && !longLegs && !sk) { ctx.fillStyle = mixHex(skin, look.tattoo.c1, 0.72); cap(ctx, part(Lg[0], kn, 0.3), part(kn, foot, 0.4), w * 0.55); }
     if (!back && !sk && !longLegs) limbDecals(ctx, look, 'leg', Lg[0], kn, foot, w);
     // trunks over thighs
     const cover = { briefs: 0.18, trunks: 0.34, shorts: 0.55, kilt: 0.7, skirt: 0.5 }[bot.style];
     // flat-ended trunks + kneepads so the thigh between them shows (rounded caps used to cover it completely)
-    if (cover) { ctx.fillStyle = sk || (back ? shade(bot.c1, -0.2) : bot.c1); cap(ctx, Lg[0], part(Lg[0], kn, Math.min(cover, 0.2)), w + 0.6); quad(ctx, Lg[0], part(Lg[0], kn, cover), w + 0.6, w + 0.6);
+    if (cover) { const tc = back ? shade(bot.c1, -0.2) : bot.c1; ctx.fillStyle = sk || tc; cap(ctx, Lg[0], part(Lg[0], kn, Math.min(cover, 0.2)), thW(0) + 0.6); quad(ctx, Lg[0], part(Lg[0], kn, cover), thW(0) + 0.6, thW(cover) + 0.6);
+      if (!sk) tone(ctx, Lg[0], part(Lg[0], kn, cover), thW(0) + 0.6, thW(cover) + 0.6, dk(tc), back ? null : lt(tc));
       if (!sk && !back && bot.pattern && bot.pattern !== 'solid') { const e = part(Lg[0], kn, cover); const dx = kn.x - Lg[0].x, dy = kn.y - Lg[0].y, Ln = Math.hypot(dx, dy) || 1; const n = { x: -dy / Ln * w * 0.25, y: dx / Ln * w * 0.25 };
         if (bot.pattern === 'split') { ctx.fillStyle = bot.c2; quad(ctx, { x: part(Lg[0], kn, cover * 0.45).x - n.x, y: part(Lg[0], kn, cover * 0.45).y - n.y }, { x: e.x - n.x, y: e.y - n.y }, w * 0.5, w * 0.62); }
         else if (bot.pattern === 'usa') { ctx.fillStyle = bot.c2; quad(ctx, part(Lg[0], kn, cover * 0.78), part(Lg[0], kn, cover * 0.88), w + 0.8, w + 0.8); ctx.fillStyle = bot.c3 || '#f4f4f4'; quad(ctx, part(Lg[0], kn, cover * 0.88), e, w + 0.8, w + 0.8); const q = part(Lg[0], kn, cover * 0.45); ctx.fillRect(q.x - 0.9, q.y - 0.9, 1.8, 1.8); }
@@ -229,34 +261,48 @@ export function drawWrestler(ctx, look, pose, sx, sy, face, o = {}) {
     if (look.legs && look.legs.style === 'fishnet' && !longLegs && !sk) { ctx.fillStyle = look.legs.c1; ctx.globalAlpha *= 0.42; cap(ctx, part(Lg[0], kn, cover || 0.2), kn, w); cap(ctx, kn, part(kn, foot, 1 - bootH), w * 0.92); ctx.globalAlpha = o.alpha ?? 1;
       ctx.fillStyle = shade(look.legs.c1, 0.1); for (let i = 0; i < 4; i++) { const q = part(kn, foot, 0.1 + i * 0.12); ctx.fillRect(q.x - 0.4, q.y - 0.4, 0.8, 0.8); } }
     const kp = look.knees;
-    if (kp.style === 'pads' || kp.style === 'bigpads') { ctx.fillStyle = sk || (back ? shade(kp.c1, -0.2) : kp.c1); { const pw = w + (kp.style === 'bigpads' ? 1.8 : 1); quad(ctx, part(Lg[0], kn, kp.style === 'bigpads' ? 0.74 : 0.8), kn, pw, pw); quad(ctx, kn, part(kn, foot, kp.style === 'bigpads' ? 0.3 : 0.24), pw, pw); ctx.beginPath(); ctx.arc(kn.x, kn.y, pw / 2, 0, 7); ctx.fill(); } if (kp.c2 && kp.style === 'bigpads') { ctx.fillStyle = kp.c2; const q = part(kn, foot, 0.02); ctx.fillRect(q.x - 0.6, q.y - 0.6, 1.4, 1.4); } }
+    if (kp.style === 'pads' || kp.style === 'bigpads') { const kc = back ? shade(kp.c1, -0.2) : kp.c1; ctx.fillStyle = sk || kc; { const pw = W.leg * 0.86 + (kp.style === 'bigpads' ? 2.4 : 1.5), ka = part(Lg[0], kn, kp.style === 'bigpads' ? 0.74 : 0.8), kb = part(kn, foot, kp.style === 'bigpads' ? 0.3 : 0.24); quad(ctx, ka, kn, pw, pw); quad(ctx, kn, kb, pw, pw); ctx.beginPath(); ctx.arc(kn.x, kn.y, pw / 2, 0, 7); ctx.fill();
+        if (!sk) { tone(ctx, ka, kn, pw, pw, dk(kc), back ? null : lt(kc)); tone(ctx, kn, kb, pw, pw, dk(kc), null); ctx.fillStyle = dk(kc); quad(ctx, part(kn, kb, 0.82), kb, pw, pw); } } if (kp.c2 && kp.style === 'bigpads') { ctx.fillStyle = kp.c2; const q = part(kn, foot, 0.02); ctx.fillRect(q.x - 0.6, q.y - 0.6, 1.4, 1.4); } }
     else if (kp.style === 'brace') { ctx.fillStyle = sk || kp.c1; cap(ctx, part(Lg[0], kn, 0.85), part(kn, foot, 0.15), w + 0.4); }
     else if (kp.style === 'legwarmers') { ctx.fillStyle = sk || kp.c1; cap(ctx, part(kn, foot, 0.35), foot, w + 1.2); }
     if (look._hem) { const e = look._hem > 1 ? part(kn, foot, look._hem - 1) : kn; ctx.fillStyle = sk || (back ? shade(look.top.c1, -0.2) : look.top.c1); cap(ctx, Lg[0], e, w + 1.6); if (!sk && look.top.c2 !== look.top.c1) { ctx.fillStyle = look.top.c2; cap(ctx, part(Lg[0], e, 0.88), e, w + 1.7); } } // robe / long coat skirt
     const bt = look.boots; const bc = back ? shade(bt.c1, -0.2) : bt.c1;
     if (bt.style === 'bare') { ctx.fillStyle = sk || (back ? skinD : skin); cap(ctx, foot, toe, 3.2); }
-    else if (bt.style === 'mma') { ctx.fillStyle = sk || bc; cap(ctx, part(kn, foot, 0.7), foot, w + 0.4); ctx.fillStyle = sk || (back ? skinD : skin); cap(ctx, foot, toe, 3); }
-    else { ctx.fillStyle = sk || bc; if (bootH) cap(ctx, part(kn, foot, 1 - bootH), foot, w + 0.7); cap(ctx, foot, toe, 4); if (bt.c2) { ctx.fillStyle = bt.c2; if (bt.style === 'kick') cap(ctx, part(kn, foot, 0.3), part(kn, foot, 0.75), w * 0.5); else if (bootH > 0.2) quad(ctx, part(kn, foot, 1 - bootH), part(kn, foot, 1 - bootH + 0.09), w + 0.8, w + 0.8); } }
+    else if (bt.style === 'mma') { ctx.fillStyle = sk || bc; limb(ctx, part(kn, foot, 0.7), foot, shinW(0.7) + 0.5, a1 + 0.6); ctx.fillStyle = sk || (back ? skinD : skin); cap(ctx, foot, toe, 3); }
+    else { ctx.fillStyle = sk || bc; const bt0 = part(kn, foot, 1 - bootH); if (bootH) limb(ctx, bt0, foot, shinW(1 - bootH) + 0.8, a1 + 1.0); cap(ctx, foot, toe, 4);
+      if (!sk) { if (bootH > 0.15) tone(ctx, bt0, foot, shinW(1 - bootH) + 0.8, a1 + 1.0, dk(bc), back ? null : lt(bc)); const dn = { x: by, y: -bx }; ctx.fillStyle = shade(bc, -0.4); cap(ctx, { x: foot.x + dn.x * 1.5, y: foot.y + dn.y * 1.5 }, { x: toe.x + dn.x * 1.5, y: toe.y + dn.y * 1.5 }, 0.9); // sole
+        if (!back && bootH > 0.4 && (bt.style === 'tall' || bt.style === 'kick')) { ctx.fillStyle = lt(bc); for (let i = 0; i < 4; i++) { const q = part(bt0, foot, 0.12 + i * 0.2), hw = (shinW(1 - bootH * (1 - (0.12 + i * 0.2))) + 0.8) * 0.36; ctx.fillRect(q.x + bx * hw - 0.45, q.y + by * hw - 0.25, 0.9, 0.5); } } } // laces down the shin
+      if (bt.c2) { ctx.fillStyle = bt.c2; if (bt.style === 'kick') cap(ctx, part(kn, foot, 0.3), part(kn, foot, 0.75), shinW(0.5) * 0.5); else if (bootH > 0.2) quad(ctx, part(kn, foot, 1 - bootH), part(kn, foot, 1 - bootH + 0.09), shinW(1 - bootH) + 0.9, shinW(1 - bootH + 0.09) + 0.9); } }
     if (o.tacks && o.tacks.soles > 0) { ctx.fillStyle = '#e8eef4'; for (let i = 0; i < Math.min(5, o.tacks.soles); i++) ctx.fillRect(foot.x - 1 + i * 1.1, foot.y - 2.4, 0.9, 0.9); }
   };
   const drawTorso = (pass) => {
-    const hip = J.hip, sh = J.sh; const ww = W.waist + (pass ? 0 : 1.6), cw = W.chest + (pass ? 0 : 1.6);
-    if (pass === 0) { ctx.fillStyle = OUT; quad(ctx, hip, sh, ww, cw); ctx.beginPath(); ctx.arc(sh.x, sh.y, cw / 2, 0, 7); ctx.fill(); ctx.beginPath(); ctx.arc(hip.x, hip.y, ww / 2, 0, 7); ctx.fill(); if (W.belly) { const m = part(hip, sh, 0.35); ctx.beginPath(); ctx.arc(m.x + Math.cos(J.tang) * W.belly, m.y - Math.sin(J.tang) * W.belly, ww / 2 + 1, 0, 7); ctx.fill(); } return; }
+    const hip = J.hip, sh = J.sh; const ww = W.waist + (pass ? 0 : 1.6), cw = W.chest + (pass ? 0 : 1.6), fx = Math.cos(J.tang), fy = -Math.sin(J.tang);
+    const mus = look.build === 'muscle' || look.build === 'athletic' || look.build === 'super', ripped = !fem && (look.build === 'muscle' || look.build === 'athletic');
+    const nw = Math.max(2.8, Math.min(5.6, W.chest * 0.4 + (look.build === 'muscle' || look.build === 'super' ? 0.5 : 0))), nTop = part(sh, J.head, 0.72);
+    // silhouette: hips -> waist -> ribcage -> shoulders (V-taper; women: fuller hips, narrower waist), rounded deltoids, neck + trapezius
+    const body = (g, neck, k0 = 0) => { const W0 = W.waist, C0 = W.chest; const sec = (fem ? [[0, W0 * W.hips], [0.42, W0 * 0.94], [0.74, C0], [1, C0 * 0.86]] : [[0, W0], [0.4, W0 + (C0 - W0) * 0.3], [0.76, C0], [1, C0 * 0.9]]).filter(q => q[0] >= k0);
+      if (k0 > 0) sec.unshift([k0, sec.length ? sec[0][1] : C0]);
+      ctx.beginPath(); sec.forEach(([k, wd], i) => { const c = part(hip, sh, k), x = c.x + fx * (wd / 2 + g), y = c.y + fy * (wd / 2 + g); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); });
+      for (let i = sec.length - 1; i >= 0; i--) { const [k, wd] = sec[i], c = part(hip, sh, k); ctx.lineTo(c.x - fx * (wd / 2 + g), c.y - fy * (wd / 2 + g)); } ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.arc(sh.x, sh.y, C0 * 0.46 + g, 0, 7); ctx.fill();
+      if (neck) limb(ctx, sh, nTop, nw * 1.35 + g * 2, nw + g * 2);
+      if (!fem && (look.build === 'muscle' || look.build === 'super') && (neck || g)) { const c1 = part(hip, sh, 0.8); ctx.beginPath(); ctx.arc(c1.x + fx * (C0 / 2 - 1.0), c1.y + fy * (C0 / 2 - 1.0), 1.6 + g, 0, 7); ctx.fill(); } }; // pec / chest
+    if (pass === 0) { ctx.fillStyle = OUT; body(0.8, true); ctx.beginPath(); ctx.arc(hip.x, hip.y, W.waist * W.hips / 2 + 0.8, 0, 7); ctx.fill(); if (W.belly) { const m = part(hip, sh, 0.35); ctx.beginPath(); ctx.arc(m.x + Math.cos(J.tang) * W.belly, m.y - Math.sin(J.tang) * W.belly, ww / 2 + 1, 0, 7); ctx.fill(); } return; }
     const covered = ['tank', 'tee', 'singlet', 'jacket', 'rashguard', 'hoodie', 'gi', 'top', 'vest', 'jersey', 'suit', 'robe'].includes(top.style);
-    ctx.fillStyle = sk || skin; quad(ctx, hip, sh, ww, cw); ctx.beginPath(); ctx.arc(sh.x, sh.y, cw / 2, 0, 7); ctx.fill();
-    if (W.belly) { const m = part(hip, sh, 0.35); ctx.beginPath(); ctx.arc(m.x + Math.cos(J.tang) * W.belly, m.y - Math.sin(J.tang) * W.belly, ww / 2 + 0.2, 0, 7); ctx.fill(); }
-    // muscle shading line
-    if (!covered && !sk) { const fx = Math.cos(J.tang), fy = -Math.sin(J.tang); const mus = look.build === 'muscle' || look.build === 'athletic' || look.build === 'super';
-      ctx.fillStyle = shade(skin, mus ? -0.3 : -0.2); const a1 = part(hip, sh, 0.7), b1 = part(hip, sh, 0.76); cap(ctx, { x: a1.x + fx * 0.6, y: a1.y + fy * 0.6 }, { x: b1.x + fx * (cw / 2 - 0.9), y: b1.y + fy * (cw / 2 - 0.9) }, 0.75);
-      if (!fem && !W.belly) for (const k of [0.36, 0.5]) { const q = part(hip, sh, k); ctx.fillRect(q.x + fx * (ww / 2 - 1.6) - 0.4, q.y + fy * (ww / 2 - 1.6) - 0.4, 0.9, 0.9); }
-      ctx.fillStyle = shade(skin, 0.18); const hl = part(hip, sh, 0.86); ctx.fillRect(hl.x + fx * (cw / 2 - 1.4) - 0.5, hl.y + fy * (cw / 2 - 1.4) - 0.5, 1, 1); }
-    if (fem && !sk) { ctx.fillStyle = covered ? top.c1 : skin; const c1 = part(hip, sh, 0.72); ctx.beginPath(); ctx.arc(c1.x + Math.cos(J.tang) * (cw / 2 - 0.4), c1.y - Math.sin(J.tang) * (cw / 2 - 0.4), 2.2, 0, 7); ctx.fill(); }
-    if (look.tattoo.style === 'chest' || look.tattoo.style === 'full') { ctx.fillStyle = look.tattoo.c1; const c1 = part(hip, sh, 0.75); ctx.globalAlpha *= 0.75; ctx.beginPath(); ctx.arc(c1.x + Math.cos(J.tang) * 2.2, c1.y - Math.sin(J.tang) * 2.2, 2.4, 0, 7); ctx.fill(); ctx.globalAlpha = o.alpha ?? 1; }
-    if (look.tattoo.style === 'back' || look.tattoo.style === 'full') { ctx.fillStyle = look.tattoo.c1; const c1 = part(hip, sh, 0.6); ctx.globalAlpha *= 0.75; ctx.beginPath(); ctx.arc(c1.x - Math.cos(J.tang) * 3, c1.y + Math.sin(J.tang) * 3, 2.6, 0, 7); ctx.fill(); ctx.globalAlpha = o.alpha ?? 1; }
+    ctx.fillStyle = sk || skin; body(0, true); if (!sk) { tone(ctx, sh, nTop, nw * 1.35, nw, dk(skin), null); ctx.fillStyle = dk(skin); const q = part(sh, nTop, 0.75); ctx.beginPath(); ctx.arc(q.x + fx * 0.6, q.y + fy * 0.6, nw * 0.36, 0, 7); ctx.fill(); } // neck in the head's shadow
+    if (W.belly) { const m = part(hip, sh, 0.35); ctx.fillStyle = sk || skin; ctx.beginPath(); ctx.arc(m.x + Math.cos(J.tang) * W.belly, m.y - Math.sin(J.tang) * W.belly, ww / 2 + 0.2, 0, 7); ctx.fill(); }
+    if (!covered && !sk) { tone(ctx, hip, sh, ww, cw, dk(skin), lt(skin));
+      if (W.belly) { const m = part(hip, sh, 0.28); ctx.fillStyle = dk(skin); ctx.beginPath(); ctx.arc(m.x + fx * (W.belly + 0.4), m.y + fy * (W.belly + 0.4) - 0.2, ww / 2 - 1.2, Math.PI * 1.05, Math.PI * 1.95); ctx.fill(); } // belly underside
+      ctx.fillStyle = shade(skin, mus ? -0.3 : -0.2); const a1 = part(hip, sh, 0.66), b1 = part(hip, sh, 0.72); cap(ctx, { x: a1.x + fx * 0.6, y: a1.y + fy * 0.6 }, { x: b1.x + fx * (cw / 2 + (ripped ? 0.4 : -0.9)), y: b1.y + fy * (cw / 2 + (ripped ? 0.4 : -0.9)) }, 0.75); // lower pec line
+      if (ripped && !W.belly) { ctx.fillStyle = shade(skin, -0.25); for (const k of [0.3, 0.41, 0.52]) for (const d of [1.2, 2.7]) { const q = part(hip, sh, k); ctx.fillRect(q.x + fx * (ww / 2 - d) - 0.35, q.y + fy * (ww / 2 - d) - 0.25, 0.75, 0.5); } } // abs
+      if (!W.belly) { ctx.fillStyle = shade(skin, -0.3); const q = part(hip, sh, 0.24); ctx.fillRect(q.x + fx * (ww / 2 - 1.3) - 0.3, q.y + fy * (ww / 2 - 1.3) - 0.3, 0.6, 0.6); } // navel
+      ctx.fillStyle = lt(skin); const hl = part(hip, sh, 0.84); ctx.fillRect(hl.x + fx * (cw / 2 - 1.2) - 0.5, hl.y + fy * (cw / 2 - 1.2) - 0.5, 1.1, 0.9); } // chest highlight
+    if (fem && !sk) { ctx.fillStyle = covered ? top.c1 : skin; const c1 = part(hip, sh, 0.72); ctx.beginPath(); ctx.arc(c1.x + Math.cos(J.tang) * (cw / 2 - 0.4), c1.y - Math.sin(J.tang) * (cw / 2 - 0.4), 2.2, 0, 7); ctx.fill(); if (!covered) { ctx.fillStyle = dk(skin); ctx.beginPath(); ctx.arc(c1.x + fx * (cw / 2 - 0.6), c1.y + fy * (cw / 2 - 0.6) - 0.6, 1.4, Math.PI * 1.1, Math.PI * 1.9); ctx.fill(); } }
+    if (!sk && !covered) torsoInk(ctx, look, hip, sh, ww, cw, fx, fy);
     if (covered) {
       ctx.fillStyle = sk || top.c1;
       const to = top.style === 'top' ? part(hip, sh, 0.62) : hip;
-      quad(ctx, top.style === 'top' ? part(hip, sh, 0.6) : hip, sh, ww + 0.3, cw + 0.3); ctx.beginPath(); ctx.arc(sh.x, sh.y, cw / 2 + 0.15, 0, 7); ctx.fill();
+      body(0.15, false, top.style === 'top' ? 0.6 : 0); if (!sk) tone(ctx, top.style === 'top' ? part(hip, sh, 0.6) : hip, sh, ww, cw, dk(top.c1), lt(top.c1)); ctx.fillStyle = sk || top.c1;
       if (W.belly && top.style !== 'top') { const m = part(hip, sh, 0.35); ctx.beginPath(); ctx.arc(m.x + Math.cos(J.tang) * W.belly, m.y - Math.sin(J.tang) * W.belly, ww / 2 + 0.4, 0, 7); ctx.fill(); }
       if (!sk) { ctx.fillStyle = top.c2; if (top.style === 'suit') { const a = part(hip, sh, 0.18), b = part(hip, sh, 0.98); const off = { x: Math.cos(J.tang) * (cw / 2 - 1.3), y: -Math.sin(J.tang) * (cw / 2 - 1.3) }; quad(ctx, { x: a.x + off.x, y: a.y + off.y }, { x: b.x + off.x, y: b.y + off.y }, 2.4, 4.4); if (top.c3) { ctx.fillStyle = top.c3; quad(ctx, { x: a.x + off.x * 1.08, y: a.y + off.y * 1.08 }, { x: b.x + off.x * 1.08, y: b.y + off.y * 1.08 }, 0.6, 0.9); } }
         else if (top.style === 'jacket' || top.style === 'vest' || top.style === 'hoodie' || top.style === 'gi' || top.style === 'robe') { const a = part(hip, sh, 0.05), b = part(hip, sh, 0.95); const off = { x: Math.cos(J.tang) * (cw / 2 - 0.6), y: -Math.sin(J.tang) * (cw / 2 - 0.6) }; cap(ctx, { x: a.x + off.x, y: a.y + off.y }, { x: b.x + off.x, y: b.y + off.y }, 1.3); }
@@ -285,6 +331,10 @@ export function drawWrestler(ctx, look, pose, sx, sy, face, o = {}) {
     // neck
     if (!sk) {
       const f = look.face, fc = look.facial;
+      if (!['paint', 'skull', 'mask', 'luchamask'].includes(f.style)) { // form shading: shadow crescent on the back / underside of the skull + jaw, cheekbone highlight
+        ctx.save(); ctx.beginPath(); if (shape === 'square') ctx.rect(-rx, -ry, rx * 2, ry * 2); else ctx.ellipse(0, 0, rx, ry, 0, 0, 7); ctx.clip();
+        ctx.fillStyle = dk(skin); ctx.fillRect(-rx - 1, -ry - 1, rx * 2 + 2, ry * 2 + 2); ctx.fillStyle = skin; ctx.beginPath(); if (shape === 'square') ctx.rect(-rx + 0.8, -ry + 0.7, rx * 2, ry * 2); else ctx.ellipse(0.8, 0.65, rx, ry, 0, 0, 7); ctx.fill();
+        ctx.fillStyle = lt(skin); ctx.fillRect(2.2, -1.25, 1.5, 0.7); ctx.fillRect(1.4, 2.6, 2.6, 0.6); ctx.restore(); }
       if (f.style === 'paint') { ctx.fillStyle = f.c1; ctx.beginPath(); ctx.ellipse(0.5, 0, rx - 0.3, ry - 0.3, 0, 0, 7); ctx.fill(); ctx.fillStyle = f.c2; ctx.fillRect(1.5, 0.2, 3, 1.2); ctx.fillRect(1.6, -2.5, 2.4, 0.9); }
       if (f.style === 'halfpaint') { ctx.fillStyle = f.c1; ctx.fillRect(0, -1, rx, ry); }
       if (f.style === 'eyepaint') { ctx.fillStyle = f.c1; ctx.fillRect(1.2, 0, 3.4, 2); }
@@ -297,7 +347,9 @@ export function drawWrestler(ctx, look, pose, sx, sy, face, o = {}) {
         ctx.fillStyle = skin; ctx.fillRect(2.4, -3.0, 1.6, 1.0); }
       if (f.style === 'halfmask') { ctx.fillStyle = f.c1; ctx.beginPath(); ctx.ellipse(0, 1, rx + 0.2, ry - 0.8, 0, Math.PI, 0, true); ctx.fill(); ctx.fillRect(-rx, -0.4, rx * 2 + 0.2, 1.8); ctx.fillStyle = f.c2; ctx.fillRect(1.6, 0.1, 2.8, 1.2); }
       const masked = f.style === 'mask' || f.style === 'halfmask' || f.style === 'openmask' || f.style === 'luchamask';
-      if (!masked && f.style !== 'paint' && f.style !== 'skull') { ctx.fillStyle = shade(skin, -0.18); ctx.fillRect(-1.2, -0.8, 1.3, 1.9); /* ear */ ctx.fillRect(rx - 0.5, -1.3, 0.9, 1.3); /* nose */ }
+      if (!masked && f.style !== 'paint' && f.style !== 'skull') { ctx.fillStyle = dk(skin); ctx.beginPath(); ctx.ellipse(-0.55, 0.15, 0.85, 1.2, 0, 0, 7); ctx.fill(); ctx.fillStyle = shade(skin, -0.3); ctx.fillRect(-0.6, -0.3, 0.5, 0.9); /* ear */
+        ctx.fillStyle = skin; ctx.beginPath(); ctx.moveTo(rx - 0.9, 1.0); ctx.lineTo(rx + 0.7, -0.95); ctx.lineTo(rx - 0.2, -1.45); ctx.lineTo(rx - 0.9, -1.2); ctx.closePath(); ctx.fill(); ctx.fillStyle = dk(skin); ctx.fillRect(rx - 0.55, -1.45, 0.8, 0.45); /* nose + nostril shade */
+        ctx.fillRect(1.7, 1.45, 2.3, 0.3); /* brow-ridge shadow over the eye */ }
       if (!masked) { ctx.fillStyle = look.hair.style === 'bald' ? shade(skin, -0.45) : look.hair.c1; ctx.fillRect(1.6, 1.7, 2.4, 0.6); /* brow */ }
       if (f.style !== 'sunglasses' && f.style !== 'visor') { ctx.fillStyle = '#f4f4f4'; ctx.fillRect(1.9, 0.25, 1.9, 1.35); }
       // eye
@@ -309,12 +361,15 @@ export function drawWrestler(ctx, look, pose, sx, sy, face, o = {}) {
       // mouth line
       if (!['mask', 'luchamask'].includes(f.style)) { ctx.fillStyle = shade(skin, -0.4); ctx.fillRect(2.6, -2.6, 1.2, 0.5); }
       if (fc.style !== 'none' && f.style !== 'mask' && f.style !== 'luchamask') { ctx.fillStyle = fc.c1;
-        if (fc.style === 'stubble') { ctx.globalAlpha *= 0.45; ctx.beginPath(); ctx.ellipse(1.2, -2.4, 3.2, 2.2, 0, 0, 7); ctx.fill(); ctx.globalAlpha = o.alpha ?? 1; }
+        const jaw = (x) => { ctx.beginPath(); ctx.moveTo(0.1, 0.9); ctx.lineTo(1.0, 0.9); ctx.lineTo(1.3, -0.9); ctx.lineTo(rx - 0.3, -1.6); ctx.lineTo(rx + 0.1 + x * 0.3, -3.0 - x * 0.3); ctx.lineTo(rx - 0.6, -ry + 0.35 - x); ctx.lineTo(0.8, -ry - x * 0.8); ctx.lineTo(-0.9, -ry * 0.6 - x * 0.3); ctx.lineTo(-0.6, -0.9); ctx.closePath(); ctx.fill(); };
+        if (fc.style === 'stubble') { ctx.save(); ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, 0, 7); ctx.clip(); ctx.fillStyle = mixHex(skin, fc.c1, 0.45); jaw(0); ctx.restore(); ctx.fillStyle = fc.c1; }
+        if (fc.style === 'beard' || fc.style === 'fullbeard') { jaw(fc.style === 'fullbeard' ? 1.4 : 0.5); ctx.fillStyle = dk(fc.c1); ctx.fillRect(0.0, -ry - (fc.style === 'fullbeard' ? 1.0 : 0.3), 2.4, 0.6); ctx.fillStyle = lt(fc.c1); ctx.fillRect(1.6, -2.9, 1.0, 0.5); ctx.fillStyle = fc.c1; ctx.fillRect(1.6, -2.0, 3.0, 0.9); }
         if (fc.style === 'mustache' || fc.style === 'horseshoe' || fc.style === 'goatee' || fc.style === 'fullbeard') ctx.fillRect(1.6, -2.0, 3.0, 0.9);
         if (fc.style === 'horseshoe') { ctx.fillRect(3.4, -4.2, 0.9, 2.6); }
         if (fc.style === 'goatee') ctx.fillRect(2.4, -4.6, 1.8, 2.2);
-        if (fc.style === 'beard' || fc.style === 'fullbeard' || fc.style === 'chinstrap') { ctx.beginPath(); ctx.ellipse(1.0, -2.6, 3.6, fc.style === 'chinstrap' ? 1.6 : 2.5, 0, Math.PI * 0.95, Math.PI * 0.05 + Math.PI * 2, true); ctx.fill(); if (fc.style !== 'chinstrap') ctx.fillRect(-2, -3.6, 6, 2.2); }
-        if (fc.style === 'longbeard') { ctx.beginPath(); ctx.moveTo(-1.5, -1.8); ctx.lineTo(4.6, -1.8); ctx.lineTo(3.2, -8.5); ctx.lineTo(0.6, -7.8); ctx.closePath(); ctx.fill(); }
+        if (fc.style === 'chinstrap') { ctx.beginPath(); ctx.ellipse(1.0, -2.6, 3.6, fc.style === 'chinstrap' ? 1.6 : 2.5, 0, Math.PI * 0.95, Math.PI * 0.05 + Math.PI * 2, true); ctx.fill(); if (fc.style !== 'chinstrap') ctx.fillRect(-2, -3.6, 6, 2.2); }
+        if (fc.style === 'longbeard') { ctx.beginPath(); ctx.moveTo(-1.5, -1.8); ctx.lineTo(4.6, -1.8); ctx.lineTo(3.2, -8.5); ctx.lineTo(0.6, -7.8); ctx.closePath(); ctx.fill(); ctx.fillStyle = dk(fc.c1); ctx.fillRect(1.0, -7.4, 1.0, 4.4); }
+        if (fc.style !== 'stubble') { ctx.fillStyle = shade(skin, -0.4); ctx.fillRect(2.7, -2.6, 1.1, 0.45); } // mouth stays readable through the beard
       }
       hairShape(ctx, look.hair.style, rx, ry, 0, look.hair.c1, look.hair.c2, f.style === 'mask' || f.style === 'luchamask', J.ang, hairSway);
       hatShape(ctx, look.hat, rx, ry, 0);
@@ -339,6 +394,24 @@ function topPattern(ctx, top, hip, sh, ww, cw, J) { const fx = Math.cos(J.tang),
   else if (P === 'scales') { ctx.fillStyle = top.c2; for (let i = 0; i < 6; i++) { const q = part(hip, sh, 0.25 + i * 0.12); const sd = (i % 2 ? 1.6 : -0.4); ctx.fillRect(q.x + fx * sd - 0.6, q.y + fy * sd - 0.5, 1.4, 1); } }
   else if (P === 'skull') { ctx.fillStyle = top.c3 || '#f0f0f0'; const c0 = part(hip, sh, 0.68); ctx.beginPath(); ctx.arc(c0.x + fx * 2.2, c0.y + fy * 2.2, 1.9, 0, 7); ctx.fill(); ctx.fillStyle = top.c2; ctx.fillRect(c0.x + fx * 2.2 - 0.9, c0.y + fy * 2.2 - 2.6, 1.8, 1); }
   else if (P === 'hem') { ctx.fillStyle = top.c2; quad(ctx, part(hip, sh, -0.02), part(hip, sh, 0.12), ww + 0.7, ww + 0.7); } }
+// tattoo ink (look.tattoo): a solid mix of skin + ink colour (no alpha, so the crisp palette keeps it clean) with lighter linework breaking it
+// up, so a sleeve reads as artwork rather than a stocking. sleeve/full = both arms shoulder to wrist; forearm = front forearm; tribal = band.
+function armInk(ctx, look, A, back, u0, u1, f0, f1) { const t = look.tattoo, st = t && t.style; if (!st || st === 'none' || st === 'chest' || st === 'back' || st === 'leg') return;
+  const ink = mixHex(look.skin, t.c1, 0.72), mid = mixHex(look.skin, t.c1, 0.45), inkB = back ? shade(ink, -0.2) : ink;
+  const up = st === 'sleeve' || st === 'full', fore = up || (st === 'forearm' && !back);
+  if (up) { const a = part(A[0], A[1], 0.14); ctx.fillStyle = inkB; limb(ctx, a, A[1], lerp(u0, u1, 0.14) * 0.94, u1 * 0.94); tone(ctx, a, A[1], u0 * 0.94, u1 * 0.94, dk(inkB), null);
+    if (!back) { ctx.fillStyle = mid; for (const [k, s] of [[0.32, 0.22], [0.55, -0.18], [0.78, 0.2]]) { const q = part(A[0], A[1], k); const n = awayN(A[0], A[1]); ctx.fillRect(q.x + n.x * s * u0 - 0.45, q.y + n.y * s * u0 - 0.35, 0.9, 0.7); } } }
+  if (fore) { const b = part(A[1], A[2], 0.8); ctx.fillStyle = inkB; limb(ctx, up ? A[1] : part(A[1], A[2], 0.12), b, f0 * 0.92, lerp(f0, f1, 0.8) * 0.92); tone(ctx, A[1], b, f0 * 0.92, f1 * 0.92, dk(inkB), null);
+    if (!back) { ctx.fillStyle = mid; for (const [k, s] of [[0.3, -0.2], [0.55, 0.2]]) { const q = part(A[1], A[2], k); const n = awayN(A[1], A[2]); ctx.fillRect(q.x + n.x * s * f0 - 0.45, q.y + n.y * s * f0 - 0.35, 0.9, 0.7); } } }
+  if (st === 'tribal' && !back) { ctx.fillStyle = ink; const a = part(A[0], A[1], 0.3), b = part(A[0], A[1], 0.6); quad(ctx, a, b, u0 * 0.96, lerp(u0, u1, 0.6) * 0.96); const n = awayN(A[0], A[1]); ctx.fillStyle = mid; ctx.fillRect(a.x - n.x * u0 * 0.2 - 0.4, a.y - n.y * u0 * 0.2 - 0.6, 0.8, 0.8); } }
+// chest / back / full-body pieces on a bare torso (front = +f side, back = -f side)
+function torsoInk(ctx, look, hip, sh, ww, cw, fx, fy) { const t = look.tattoo, st = t && t.style; if (!st || !['chest', 'back', 'full'].includes(st)) return;
+  const ink = mixHex(look.skin, t.c1, 0.72), mid = mixHex(look.skin, t.c1, 0.45);
+  if (st === 'chest' || st === 'full') { const c = part(hip, sh, 0.76); ctx.fillStyle = ink; ctx.beginPath(); ctx.ellipse(c.x + fx * (cw / 2 - 2.2), c.y + fy * (cw / 2 - 2.2), 2.2, 1.7, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = mid; ctx.fillRect(c.x + fx * (cw / 2 - 2.0) - 0.5, c.y + fy * (cw / 2 - 2.0) - 0.4, 1, 0.8);
+    if (st === 'full') { const d = part(hip, sh, 0.45); ctx.fillStyle = ink; ctx.beginPath(); ctx.ellipse(d.x + fx * (ww / 2 - 2.4), d.y + fy * (ww / 2 - 2.4), 1.7, 2.6, 0, 0, 7); ctx.fill(); } }
+  if (st === 'back' || st === 'full') { const c = part(hip, sh, 0.62); ctx.fillStyle = ink; ctx.beginPath(); ctx.ellipse(c.x - fx * (cw / 2 - 2.0), c.y - fy * (cw / 2 - 2.0), 1.9, 3.6, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = mid; ctx.fillRect(c.x - fx * (cw / 2 - 2.0) - 0.4, c.y - fy * (cw / 2 - 2.0) - 0.5, 0.8, 1); } }
 // uploaded images on limbs (tattoos / arm & leg prints): drawn along the limb, mid upper-arm / thigh
 function limbDecals(ctx, look, slot, a, b, c, w) { for (const d of (look.decals || [])) { if (!d || !d.src || d.slot !== slot) continue; const im = cachedImg(d.src); if (!im) continue;
   const m = part(a, b, slot === 'leg' ? 0.55 : 0.5), ang = Math.atan2(b.y - a.y, b.x - a.x); const sz = (d.size || 1) * (slot === 'leg' ? 5 : 4.2);
