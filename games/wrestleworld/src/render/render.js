@@ -74,6 +74,7 @@ export class Renderer {
     if (A.venue && A.venue !== 'arena') T.venueFloor(this, b, A, G, floorP);
     if (this.ring2) { const r2 = this.ring2; const P2 = (x, y, z) => P(x + r2.dx, y + r2.dy, z); b.fillStyle = A.floor || '#2a2630'; this.poly(b, r2.R.offset(r2.R.apronW + r2.R.floorW), 0, P2); T.floorMats(this, b, A, r2.R, P2); }
     if (R.multi) { b.fillStyle = A.mats || '#3a3446'; this.poly(b, G.offset(R.apronW + 1.6), 0); for (const rg of RR) T.floorMats(this, b, A, rg, P); } else T.floorMats(this, b, A, R, P);
+    if (A.ramp !== false && !this.m.ch) T.ramp(this, b, A, RR[0]); // entrance ramp over the floor + mats
     if (this.m.ch) paintChamberFloor(this, b); // Chamber of Elimination: raised black steel-grate deck inside the round wall
     // ---- crowd: three frames (idle, bob, cheer) of readable pixel fans
     const seats = T.seats(this, A, G); this.seats = seats;
@@ -102,9 +103,15 @@ export class Renderer {
     const fd = { x: -0.28, y: 0.96 }; let f = G.edges[0]; for (const q of G.edges) if (q.n.x * fd.x + q.n.y * fd.y > f.n.x * fd.x + f.n.y * fd.y) f = q;
     const fx = (f.a.x + f.b.x) / 2, fy = (f.a.y + f.b.y) / 2; const ft = { x: f.tx, y: f.ty }; const fs = (ft.x - ft.y) < 0 ? 1 : -1; // towards screen left
     const fo = m.ch ? R.apronW + 2.2 : R.apronW + 1.7; const flen = Math.hypot(f.b.x - f.a.x, f.b.y - f.a.y);
-    const pod = { k: 'podium', x: fx + f.n.x * fo + ft.x * fs * flen * 0.28, y: fy + f.n.y * fo + ft.y * fs * flen * 0.28, n: f.n };
-    if (m.ch || A.announce === false) return [pod]; // no announce desk inside the round Chamber, or when the arena turns it off
-    return [desk, pod]; }
+    const pod = { k: 'podium', x: fx + f.n.x * fo + ft.x * fs * flen * (A.steps === false || R.multi || m.ch ? 0.28 : 0.04), y: fy + f.n.y * fo + ft.y * fs * flen * (A.steps === false || R.multi || m.ch ? 0.28 : 0.04), n: f.n };
+    // steel ring steps (2026-12-29 realism pass): against the apron by the two side corners, on the camera-facing sides (right corner
+    // on the front-right side, left corner on the front-left side; the podium stands further along that side). Visual only.
+    const steps = [];
+    if (!R.multi && !m.ch && A.steps !== false) for (const [dx, dy, pick] of [[1, 0, 1], [0, 1, -1]]) { let s = G.edges[0]; for (const q of G.edges) if (q.n.x * dx + q.n.y * dy > s.n.x * dx + s.n.y * dy) s = q;
+      const ca = (s.a.x - s.a.y) * pick > (s.b.x - s.b.y) * pick ? s.a : s.b, cb = ca === s.a ? s.b : s.a; const L = Math.hypot(cb.x - ca.x, cb.y - ca.y); const tx = (cb.x - ca.x) / L, ty = (cb.y - ca.y) / L;
+      const D = 1.4, u0 = 1.15, off = R.apronW + D / 2 + 0.04; steps.push({ k: 'steps', x: ca.x + tx * u0 + s.n.x * off, y: ca.y + ty * u0 + s.n.y * off, t: { x: tx, y: ty }, n: s.n, W: 1.3, D }); }
+    if (m.ch || A.announce === false) return [pod, ...steps]; // no announce desk inside the round Chamber, or when the arena turns it off
+    return [desk, pod, ...steps]; }
   nearStage(x, y) { const s = this.stageGeo; if (this.arena.ramp === false) return false; if (Math.abs(x - s.x) < 4 && Math.abs(y - s.y) < 4) return true; const v = this.m.ring.verts[0]; const t = ((x - s.x) * (v.x - s.x) + (y - s.y) * (v.y - s.y)) / ((v.x - s.x) ** 2 + (v.y - s.y) ** 2); if (t > 0 && t < 1) { const px = s.x + (v.x - s.x) * t, py = s.y + (v.y - s.y) * t; if (Math.hypot(x - px, y - py) < 1.4) return true; } return false; }
   // persistent decals painted straight into the floor / ring layers
   paintDecals() { const m = this.m; const total = m.decalN || m.decals.length; if (this.decalCount < total - m.decals.length) this.decalCount = total - m.decals.length; while (this.decalCount < total) { const d = m.decals[m.decals.length - (total - this.decalCount++)]; if (!d) continue; const onMat = d.z > 0; const g = onMat ? this.ringG : this.bgG; const p = this.P(d.x, d.y, d.z);
@@ -135,7 +142,7 @@ export class Renderer {
     for (const rf of (m.refs || [m.ref])) if (!rf.hidden) ents.push({ k: 'ref', r: rf, x: rf.x, y: rf.y });
     for (const mg of (m.managers || [])) if (!mg.hidden) ents.push({ k: 'mgr', mg, x: mg.x, y: mg.y });
     for (const o of m.objects) if (o.state !== 'held') ents.push({ k: 'o', o, x: o.x, y: o.y });
-    for (const pr of this.props || []) if (pr.k === 'desk' || (pr.k === 'podium' && this.podium)) ents.push(pr);
+    for (const pr of this.props || []) if (pr.k === 'desk' || pr.k === 'steps' || (pr.k === 'podium' && this.podium)) ents.push(pr);
     if (m.ch) for (const p of m.ch.pods) { ents.push({ k: 'pod', half: 'back', p, x: p.x - 1.2, y: p.y - 1.2 }); ents.push({ k: 'pod', half: 'front', p, x: p.x + 1.2, y: p.y + 1.2 }); }
     const reg = e => { const sd = R.sd(e.x, e.y); if (sd <= 0.05) return 2; const ed = R.nearestEdge(e.x, e.y); const ap = sd <= R.apronW + 0.05; return ed.front ? (ap ? 3 : 4) : (ap ? 1 : 0); };
     const buckets = [[], [], [], [], []]; for (const e of ents) buckets[reg(e)].push(e); for (const bk of buckets) bk.sort((a, b) => (a.x + a.y) - (b.x + b.y) || a.y - b.y);
@@ -203,6 +210,7 @@ export class Renderer {
     if (e.k === 'mgr') { const mg = e.mg; const p = this.P(mg.x, mg.y, mg.z || 0); g.fillStyle = 'rgba(0,0,0,0.25)'; g.beginPath(); g.ellipse(p.x, p.y, 8, 3, 0, 0, 7); g.fill(); drawCrisp(g, mg.look, mg.pose, p.x * Z + this.ox, p.y * Z + this.oy, mg.face, SPRITE_SCALE * Z, {}); this.world(); return; }
     if (e.k === 'desk') return this.drawDesk(e);
     if (e.k === 'podium') return this.drawPodium(e);
+    if (e.k === 'steps') return this.drawSteps(e);
     if (e.k === 'pod') { drawPod(this, e.p, e.half); return this.world(); }
     if (e.k === 'o') { const o = e.o; const p = this.P(o.x, o.y, o.z); this.drawObj(o, p.x, p.y, false, 1); }
   }
@@ -233,10 +241,37 @@ export class Renderer {
     quad(endc, '#14161c'); quad(front, '#1d2029'); quad(top, '#2e323d');
     // skirt print + trim
     g.strokeStyle = A.ropes ? (A.ropes[0] || '#e2b84a') : '#e2b84a'; g.lineWidth = 1; g.beginPath(); g.moveTo(front[0].x, front[0].y + 1); g.lineTo(front[1].x, front[1].y + 1); g.stroke();
-    const mid = c(0, -D, H * 0.45); g.save(); g.translate(mid.x, mid.y); g.transform(1, (front[1].y - front[0].y) / (front[1].x - front[0].x || 1), 0, 1, 0, 0); g.fillStyle = '#cfd5de'; g.font = '700 5px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(((A.deskText || A.matText || 'WRESTLEWORLD') + '').toUpperCase().slice(0, 18), 0, 0); g.restore();
+    const dl = cachedImg(A.deskLogo || A.apronLogo || A.matLogo); // the promotion's logo across the desk front (logos on everything)
+    if (dl && dl.width) { const tl = c(-L, -D, H - 3), tr = c(L, -D, H - 3), bl = c(-L, -D, 3); const fw = Math.hypot(tr.x - tl.x, tr.y - tl.y), fh = Math.abs(bl.y - tl.y) || 1; const lh = 0.86, lw = Math.min(0.8, lh * fh / fw * dl.width / dl.height); const lh2 = lw * fw / fh * dl.height / dl.width;
+      g.save(); g.transform(tr.x - tl.x, tr.y - tl.y, bl.x - tl.x, bl.y - tl.y, tl.x, tl.y); g.imageSmoothingEnabled = true; g.globalAlpha = 0.95; g.drawImage(dl, (1 - lw) / 2, (1 - lh2) / 2, lw, lh2); g.restore(); g.imageSmoothingEnabled = false; }
+    else { const mid = c(0, -D, H * 0.45); g.save(); g.translate(mid.x, mid.y); g.transform(1, (front[1].y - front[0].y) / (front[1].x - front[0].x || 1), 0, 1, 0, 0); g.fillStyle = '#cfd5de'; g.font = '700 5px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(((A.deskText || A.matText || 'WRESTLEWORLD') + '').toUpperCase().slice(0, 18), 0, 0); g.restore(); }
     // monitors + laptops on top
     for (const u of [-1.3, -0.4, 0.5, 1.4]) { const q = c(u, 0.1, H); g.fillStyle = '#0b0d12'; g.fillRect(Math.round(q.x) - 3, Math.round(q.y) - 6, 6, 5); g.fillStyle = u < 0 ? '#3a6fb0' : '#4a8a5a'; g.fillRect(Math.round(q.x) - 2, Math.round(q.y) - 5, 4, 3); }
     const tl = c(0, 0.2, H); g.fillStyle = '#c9c9c9'; g.fillRect(Math.round(tl.x) - 1, Math.round(tl.y) - 3, 2, 3); }
+  /** steel ring steps: three treads rising toward the apron, steel sides with a diamond-plate sheen, padded treads in the ring's
+   *  skirt colour, and the ring's skirt logo printed on the side the camera sees (logos on everything). Faces facing away are skipped. */
+  drawSteps(e) { const g = this.g, A = this.arena; this.world(); const t = e.t, n = e.n, W = e.W / 2, D = e.D;
+    const c = (u, v, z) => this.P(e.x + t.x * u + n.x * v, e.y + t.y * u + n.y * v, z);
+    const quad = (pts, col) => { g.fillStyle = col; g.beginPath(); pts.forEach((q, i) => i ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y)); g.closePath(); g.fill(); };
+    { const s0 = c(0, 0, 0); g.fillStyle = 'rgba(0,0,0,0.22)'; g.beginPath(); g.ellipse(s0.x, s0.y + 1, 17, 6, 0, 0, 7); g.fill(); } // contact shadow on the mats
+    const steel = A.stepsColor || '#8d949e', pad = A.stepsPad || A.apron || '#1a1c22', vis = f => f.x + f.y > 0.02; // face normal toward the camera (+x+y)
+    const hz = [0.86, 0.58, 0.3].map(k => RING_Z * k); const tiers = [0, 1, 2].map(k => ({ v0: -D / 2 + k * D / 3, v1: -D / 2 + (k + 1) * D / 3, h: hz[k] }));
+    // far-to-near so nearer treads overlap farther ones
+    tiers.sort((a, b) => { const da = (n.x + n.y) * (a.v0 + a.v1), db = (n.x + n.y) * (b.v0 + b.v1); return da - db; });
+    const sideU = vis(t) ? W : -W; const sn = vis(t) ? t : { x: -t.x, y: -t.y };
+    for (const T of tiers) { const { v0, v1, h } = T;
+      if (vis(n)) quad([c(-W, v1, h), c(W, v1, h), c(W, v1, 0), c(-W, v1, 0)], shade(steel, -0.18)); else quad([c(-W, v0, h), c(W, v0, h), c(W, v0, 0), c(-W, v0, 0)], shade(steel, -0.18));
+      quad([c(sideU, v0, h), c(sideU, v1, h), c(sideU, v1, 0), c(sideU, v0, 0)], shade(steel, (sn.x - sn.y) > 0 ? -0.32 : 0.02));
+      quad([c(-W, v0, h), c(W, v0, h), c(W, v1, h), c(-W, v1, h)], shade(pad, 0.1)); // padded tread
+      g.fillStyle = shade(pad, 0.4); const a0 = c(-W, vis(n) ? v1 : v0, h), a1 = c(W, vis(n) ? v1 : v0, h); g.fillRect(Math.min(a0.x, a1.x), Math.min(a0.y, a1.y), Math.abs(a1.x - a0.x) || 0.5, 0.5); // nosing highlight
+      // diamond plate dots on the riser
+      g.fillStyle = 'rgba(255,255,255,0.16)'; for (let i = 1; i < 6; i++) for (let j = 1; j < 3; j++) { const q = c(-W + i * 2 * W / 6, vis(n) ? v1 : v0, h * j / 3); g.fillRect(q.x, q.y, 0.5, 0.5); } }
+    // logo across the side profile (clipped to the staircase outline)
+    const logo = cachedImg(A.stepsLogo || A.apronLogo || A.matLogo); if (logo && logo.width) { const prof = [c(sideU, -D / 2, 0), c(sideU, -D / 2, hz[0]), c(sideU, -D / 6, hz[0]), c(sideU, -D / 6, hz[1]), c(sideU, D / 6, hz[1]), c(sideU, D / 6, hz[2]), c(sideU, D / 2, hz[2]), c(sideU, D / 2, 0)];
+      g.save(); g.beginPath(); prof.forEach((q, i) => i ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y)); g.closePath(); g.clip();
+      const tl = c(sideU, -D / 2, hz[0] * 0.62), tr = c(sideU, D / 2, hz[0] * 0.62), bl = c(sideU, -D / 2, hz[0] * 0.08); const fw = Math.hypot(tr.x - tl.x, tr.y - tl.y), fh = Math.abs(bl.y - tl.y) || 1; const lw = Math.min(0.92, fh / fw * logo.width / logo.height * 0.95), lh = lw * fw / fh * logo.height / logo.width;
+      g.transform(tr.x - tl.x, tr.y - tl.y, bl.x - tl.x, bl.y - tl.y, tl.x, tl.y); g.imageSmoothingEnabled = true; g.globalAlpha = 0.92; g.drawImage(logo, (1 - lw) / 2, (1 - lh) / 2, lw, lh); g.restore(); g.imageSmoothingEnabled = false; }
+  }
   /** prize podium beside the commentary desk: the vacant title's belt or the tournament trophy, until it is presented */
   drawPodium(e) { const g = this.g, Z = this.ZM; const pd = this.podium; if (!pd) return; const A = this.arena;
     // display podium (2026-12-29 realism pass): plinth + velvet column with the promotion's logo on both camera faces, gold trim,
@@ -287,7 +322,12 @@ export class Renderer {
       else if (pr.belt) { const bw = Math.round(0.7 * DU_PER_M * Z); if (photoBox(pr.belt, bw)) drawBeltLit(g, pr.belt, sx, sy, bw, { maxH: bw * 0.5, phase: shinePhase(undefined, 2.4), shine: 0.9, shadow: false }); else { const bt = beltThumb(pr.belt, bw); g.drawImage(bt, sx - Math.round(bt.width / 2), sy - Math.round(bt.height / 2)); } }
       if (pr.one) break; }
     this.world(); }
-  drawPostsRopes(which) { const g = this.g; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); for (const rg of this.m.ring.rings) T.ringRopes(this, g, this.arena, rg, (x, y, z) => this.PX(x, y, z - (this.ringBob || 0)), which, this.ropeFx); g.restore(); }
+  /** rope tension (2026-12-29 realism pass): a wrestler standing against / leaning on the ropes pushes them out a little where he
+   *  touches them (heavier = more), so the ropes give under weight instead of staying ruler-straight. Recomputed once per frame. */
+  ropeLeans() { const m = this.m, out = {}; for (const w of m.all) { if (w.hidden || w.out) continue; for (const rg of m.ring.rings) { const sd = rg.sd(w.x, w.y); if (sd < -0.62 || sd > 0.4) continue; const e = rg.nearestEdge(w.x, w.y);
+      const u = clamp(((w.x - e.a.x) * e.tx + (w.y - e.a.y) * e.ty) / e.len, 0.06, 0.94); const kg = clamp(((w.d && w.d.weightKg) || 100) / 110, 0.7, 1.5); const amt = clamp((sd + 0.62) / 0.8, 0, 1) * 0.26 * kg;
+      if (!out[e.i] || out[e.i].amt < amt) out[e.i] = { u, amt }; } } this.ropeLean = out; }
+  drawPostsRopes(which) { if (which === 'back') this.ropeLeans(); const g = this.g; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); for (const rg of this.m.ring.rings) T.ringRopes(this, g, this.arena, rg, (x, y, z) => this.PX(x, y, z - (this.ringBob || 0)), which, this.ropeFx); g.restore(); }
   drawObj(o, x, y, held, face) {
     const g = this.g; x = Math.round(x); y = Math.round(y);
     if (o.type === 'chair') { g.fillStyle = '#6a7078'; if (held) { g.fillRect(x - 5, y - 6, 10, 8); g.fillStyle = '#9aa2ac'; g.fillRect(x - 4, y - 5, 8, 2); return; } g.fillRect(x - 4, y - 12, 8, 7); g.fillStyle = '#8b939c'; g.fillRect(x - 5, y - 6, 10, 2); g.fillStyle = '#50565e'; g.fillRect(x - 4, y - 4, 1, 4); g.fillRect(x + 3, y - 4, 1, 4); return; }

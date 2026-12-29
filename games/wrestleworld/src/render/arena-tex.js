@@ -15,9 +15,7 @@ function pattern(r, w, h, paint) { const c = document.createElement('canvas'); c
 export function stage(r, b, A, R) {
   const s = r.stageGeo, P = r.P.bind(r);
   b.fillStyle = shade(A.stage || '#1c1c28', -0.2); r.poly(b, [{ x: s.x - 3, y: s.y - 3 }, { x: s.x + 3.2, y: s.y - 3 }, { x: s.x + 3.2, y: s.y + 3.2 }, { x: s.x - 3, y: s.y + 3.2 }], 10);
-  const v = R.verts[0]; b.fillStyle = A.stage || '#1c1c28'; r.poly(b, [{ x: s.x + 1.2, y: s.y + 2.2 }, { x: s.x + 2.2, y: s.y + 1.2 }, { x: v.x - 4.3, y: v.y - 5.3 }, { x: v.x - 5.3, y: v.y - 4.3 }], 4);
-  // ramp edge lights
-  b.fillStyle = A.stageAccent || '#ffd23c'; for (let k = 0.1; k < 1; k += 0.12) { const a = { x: s.x + 1.2 + (v.x - 4.3 - s.x - 1.2) * k, y: s.y + 2.2 + (v.y - 5.3 - s.y - 2.2) * k }; const q = P(a.x, a.y, 4); b.fillRect(q.x, q.y, 1, 1); const a2 = { x: s.x + 2.2 + (v.x - 4.3 - s.x - 2.2) * k, y: s.y + 1.2 + (v.y - 5.3 - s.y - 1.2) * k }; const q2 = P(a2.x - 0.15, a2.y + 0.15, 4); b.fillRect(q2.x, q2.y, 1, 1); }
+  const v = R.verts[0]; // the ramp itself is painted by ramp() after the floor (the floor used to cover it)
   const p = P(s.x - 3, s.y - 3, 10), q = P(s.x + 3.2, s.y - 3, 10), q2 = P(s.x - 3, s.y + 3.2, 10);
   r.stageRect = { x0: q2.x - 8, x1: q.x + 8, y0: p.y - 92, y1: p.y + 4 };
   b.fillStyle = A.stage || '#1c1c28'; b.fillRect(q2.x, p.y - 70, q.x - q2.x, 70); b.fillStyle = A.stageAccent || '#ffd23c'; b.fillRect(q2.x, p.y - 72, q.x - q2.x, 3);
@@ -27,6 +25,29 @@ export function stage(r, b, A, R) {
   const sl = cachedImg(A.stageLogo); if (sl) { const h = 40, w = Math.min(q.x - q2.x - 8, sl.width / sl.height * h); b.drawImage(sl, (q.x + q2.x) / 2 - w / 2, p.y - 60, w, h * w / (sl.width / sl.height * h)); }
   else if (A.stageText) { b.fillStyle = A.stageAccent || '#ffd23c'; b.font = 'bold 14px "Arial Black", Impact, sans-serif'; b.textAlign = 'center'; b.fillText(A.stageText, (q.x + q2.x) / 2, p.y - 32, q.x - q2.x - 10); }
   b.fillStyle = 'rgba(255,255,255,0.07)'; for (let i = 0; i < 6; i++) b.fillRect(q2.x + 6 + i * ((q.x - q2.x - 12) / 6), p.y - 64, (q.x - q2.x - 12) / 6 - 3, 3);
+  // ---- 2026-12-29 realism pass: LED screen grain + glowing frame, side LED towers with the logo, lamp beams, lit ramp + ramp logo
+  const acc = A.stageAccent || '#ffd23c', X0 = q2.x, X1 = q.x, Y0 = p.y - 70, Y1 = p.y; const logo = cachedImg(A.apronLogo || A.stageLogo || A.matLogo);
+  b.fillStyle = pattern(r, 2, 2, q0 => { q0.fillStyle = 'rgba(0,0,0,0.22)'; q0.fillRect(1, 0, 1, 2); q0.fillRect(0, 1, 2, 1); }); b.fillRect(X0, Y0, X1 - X0, Y1 - Y0); // LED pixel grid
+  b.fillStyle = rgba(acc, 0.85); b.fillRect(X0 - 1, Y0, 1, Y1 - Y0); b.fillRect(X1, Y0, 1, Y1 - Y0); b.fillStyle = rgba(acc, 0.25); b.fillRect(X0 - 3, Y0, 2, Y1 - Y0); b.fillRect(X1 + 1, Y0, 2, Y1 - Y0);
+  for (const sd of [-1, 1]) { const tx = sd < 0 ? X0 - 16 : X1 + 6, tw = 10; b.fillStyle = shade(A.stage || '#1c1c28', -0.1); b.fillRect(tx, Y0 + 6, tw, Y1 - Y0 - 6); b.fillStyle = b.fillStyle = pattern(r, 2, 2, q0 => { q0.fillStyle = 'rgba(0,0,0,0.25)'; q0.fillRect(1, 0, 1, 2); }); b.fillRect(tx, Y0 + 6, tw, Y1 - Y0 - 6);
+    b.fillStyle = rgba(acc, 0.9); b.fillRect(tx, Y0 + 6, tw, 1); b.fillRect(tx + (sd < 0 ? 0 : tw - 1), Y0 + 6, 1, Y1 - Y0 - 6);
+    if (logo && logo.width) { const lw = tw - 2, lh = Math.min(10, lw * logo.height / logo.width); const sm = fitImage(logo, lw * r.ZM, lh * r.ZM, ''); for (let k = 0; k < 3; k++) b.drawImage(sm, tx + 1, Y0 + 14 + k * ((Y1 - Y0 - 22) / 3), lw, lh); } }
+  // lamp beams down onto the stage (soft additive cones)
+  b.save(); b.globalCompositeOperation = 'lighter'; for (let i = 0; i < 7; i += 2) { const x = X0 + 4 + i * ((X1 - X0 - 8) / 6), y = p.y - 79; const gr = b.createLinearGradient(x, y, x, Y1 + 8); gr.addColorStop(0, rgba(A.lightColor || '#ffe9b0', 0.14)); gr.addColorStop(1, rgba(A.lightColor || '#ffe9b0', 0)); b.fillStyle = gr; b.beginPath(); b.moveTo(x - 1, y); b.lineTo(x + 1, y); b.lineTo(x + 9, Y1 + 8); b.lineTo(x - 9, Y1 + 8); b.closePath(); b.fill(); } b.restore();
+}
+
+/** entrance ramp from the stage to the ringside mats: raised deck with side skirts, continuous LED edge strips, the promotion's
+ *  logo printed along it. Painted after the arena floor + mats so it is visible (it used to sit under the floor). */
+export function ramp(r, b, A, R) { const s = r.stageGeo, P = r.P.bind(r), v = R.verts[0]; const acc = A.stageAccent || '#ffd23c'; const logo = cachedImg(A.apronLogo || A.stageLogo || A.matLogo);
+  const ra = { x: s.x + 1.2, y: s.y + 2.2 }, rb = { x: s.x + 2.2, y: s.y + 1.2 }, re = { x: v.x - 2.9, y: v.y - 3.9 }, rf = { x: v.x - 3.9, y: v.y - 2.9 };
+  const deck = A.stage || '#1c1c28'; const Z4 = 4;
+  // side skirts (the camera sees both long sides of the diagonal ramp a little)
+  for (const [m0, m1, k] of [[ra, rf, -0.35], [rb, re, -0.5]]) { const a0 = P(m0.x, m0.y, Z4), a1 = P(m1.x, m1.y, Z4), a2 = P(m1.x, m1.y, 0), a3 = P(m0.x, m0.y, 0); b.fillStyle = shade(deck, k); b.beginPath(); b.moveTo(a0.x, a0.y); b.lineTo(a1.x, a1.y); b.lineTo(a2.x, a2.y); b.lineTo(a3.x, a3.y); b.closePath(); b.fill(); }
+  b.fillStyle = shade(deck, 0.12); r.poly(b, [ra, rb, re, rf], Z4);
+  b.fillStyle = pattern(r, 4, 4, q0 => { q0.fillStyle = 'rgba(255,255,255,0.05)'; q0.fillRect(0, 0, 4, 1); q0.fillStyle = 'rgba(0,0,0,0.12)'; q0.fillRect(0, 2, 4, 1); }); r.poly(b, [ra, rb, re, rf], Z4);
+  // continuous LED strips along both edges + the promotion's logo printed on the ramp
+    b.lineWidth = 0.8; for (const [m0, m1] of [[ra, rf], [rb, re]]) { const a0 = P(m0.x, m0.y, 4), a1 = P(m1.x, m1.y, 4); b.strokeStyle = rgba(acc, 0.35); b.lineWidth = 2.2; b.beginPath(); b.moveTo(a0.x, a0.y); b.lineTo(a1.x, a1.y); b.stroke(); b.strokeStyle = rgba(acc, 0.95); b.lineWidth = 0.7; b.beginPath(); b.moveTo(a0.x, a0.y); b.lineTo(a1.x, a1.y); b.stroke(); }
+  if (logo && logo.width) { const mx = (ra.x + rb.x + re.x + rf.x) / 4, my = (ra.y + rb.y + re.y + rf.y) / 4; const c0 = P(mx, my, 4); b.save(); r.ST(b, KX, KY, -KX, KY, c0.x, c0.y); b.rotate(Math.PI / 4); const L = Math.hypot(re.x - ra.x, re.y - ra.y) * 0.42; const sc = L / logo.width; b.globalAlpha = 0.8; b.imageSmoothingEnabled = true; b.drawImage(logo, -logo.width * sc / 2, -logo.height * sc / 2, logo.width * sc, logo.height * sc); b.restore(); }
 }
 
 // ---------------- padded floor mats around the ring ----------------
@@ -97,6 +118,13 @@ export function platform(r, g, A, R, P) {
     for (let k = 0; k < 70 * wear; k++) { const rr = Math.sqrt(rng()) * 5.6, an = rng() * 6.28; const p = P(Math.cos(an) * rr, Math.sin(an) * rr, RING_Z); const big = rng();
       g.fillStyle = `rgba(40,30,25,${0.04 + rng() * 0.07})`; g.beginPath(); g.ellipse(p.x, p.y, 1 + big * 5, 0.5 + big * 2.2, 0, 0, 7); g.fill();
       if (rng() > 0.6) { g.strokeStyle = `rgba(30,25,20,${0.08 + rng() * 0.08})`; g.lineWidth = 0.5; g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(p.x + (rng() - 0.5) * 10, p.y + (rng() - 0.5) * 4); g.stroke(); } }
+    g.restore(); }
+  // 2026-12-29 realism pass: the lighting rig's hot spot on the canvas, a soft shadow band just inside the ropes (canvas pulled taut
+  // over the edge boards) and faint tension creases running in from each corner
+  if (A.matLight !== false) { g.save(); g.beginPath(); R.verts.forEach((v, i) => { const p = P(v.x, v.y, RING_Z); i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y); }); g.closePath(); g.clip();
+    const c0 = P(R.cx || 0, R.cy || 0, RING_Z); g.save(); g.translate(c0.x, c0.y); g.scale(1, 0.5); const hl = g.createRadialGradient(0, 0, 4, 0, 0, 110); hl.addColorStop(0, 'rgba(255,248,230,0.10)'); hl.addColorStop(0.6, 'rgba(255,248,230,0.03)'); hl.addColorStop(1, 'rgba(0,0,0,0.10)'); g.fillStyle = hl; g.fillRect(-130, -130, 260, 260); g.restore();
+    const inner = R.offset(-0.55); g.fillStyle = 'rgba(0,0,0,0.07)'; g.beginPath(); R.verts.forEach((v, i) => { const p = P(v.x, v.y, RING_Z); i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y); }); g.closePath(); inner.slice().reverse().forEach((v, i) => { const p = P(v.x, v.y, RING_Z); i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y); }); g.closePath(); g.fill('evenodd');
+    g.strokeStyle = 'rgba(0,0,0,0.05)'; g.lineWidth = 0.5; R.verts.forEach((v, i) => { const cx = R.cx || 0, cy = R.cy || 0; for (const k of [-0.07, 0, 0.07]) { const a = P(v.x, v.y, RING_Z); const tx = v.x + (cx - v.x) * 0.22 + (v.y - cy) * k, ty = v.y + (cy - v.y) * 0.22 - (v.x - cx) * k; const b2 = P(tx, ty, RING_Z); g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b2.x, b2.y); g.stroke(); } });
     g.restore(); }
   // centre logo / text
   g.save(); const cp = P(0, 0, RING_Z); r.ST(g, KX, KY, -KX, KY, cp.x, cp.y);
@@ -266,12 +294,14 @@ export function ringRopes(r, g, A, R, X, which, ropeFx) {
       const [pw, ph] = padDims(R, i, padStyle, st.pad, Z);
       const sp = padSprite(r, st.pad, pc, A.padStitch, pi === 0 || padStyle === 'long' ? ((A.padLogos && A.padLogos[i]) || A.padLogo) : null, padStyle, pw, ph, A.padLogoOutline || ''); g.drawImage(sp, Math.round(q.x - sp.width / 2), Math.round(q.y - sp.height / 2)); }); };
   const drawEdge = e => { if (st.none) return; let wob = 0; const fx = ropeFx && ropeFx[e.i]; if (fx) { fx.t += 1 / 60; wob = Math.sin(fx.t * 40) * Math.max(0, 1 - fx.t * 2.5) * 2.2 * st.wobble; if (fx.t > 0.6) delete ropeFx[e.i]; }
-    const ia = R.verts.indexOf(e.a), ib = R.verts.indexOf(e.b); const pa = ia >= 0 ? R.padPos(ia, 0.04) : e.a, pb = ib >= 0 ? R.padPos(ib, 0.04) : e.b;
+    const lean = ropeFx && !st.wire && r.ropeLean ? r.ropeLean[e.i] : null; const ia = R.verts.indexOf(e.a), ib = R.verts.indexOf(e.b); const pa = ia >= 0 ? R.padPos(ia, 0.04) : e.a, pb = ib >= 0 ? R.padPos(ib, 0.04) : e.b;
     // Phase 5: a body hitting the ropes stretches them outward at the contact point (u along the edge), then they twang back
     const str = fx && fx.u !== undefined ? Math.max(0, Math.sin(Math.min(1, fx.t * 7) * Math.PI * 0.5)) * Math.exp(-Math.max(0, fx.t - 0.14) * 9) * Math.cos(Math.max(0, fx.t - 0.14) * 38) * 0.42 * (fx.amp || 1) * (st.bounce || 1) : 0;
     ROPE_Z.forEach((rz, k) => { const ri = 2 - k; const a = X(pa.x, pa.y, RING_Z + rz), b = X(pb.x, pb.y, RING_Z + rz); const col = st.wire ? '#9aa2ac' : (ropes[ri] || '#eee');
       if (Math.abs(str) > 0.02) { const kk = [0.75, 1, 0.55][k] || 0.7, u = fx.u; const mx = pa.x + (pb.x - pa.x) * u + e.n.x * str * kk, my = pa.y + (pb.y - pa.y) * u + e.n.y * str * kk; const c = X(mx, my, RING_Z + rz - Math.abs(str) * 3 * kk);
         ropeSpan(g, a, c, st.sag * Z * u, th, col, tapes[ri] || '#eee', st); ropeSpan(g, c, b, st.sag * Z * (1 - u), th, col, tapes[ri] || '#eee', st); }
+      else if (lean && lean.amt > 0.01) { const kk = [0.8, 1, 0.6][k] || 0.7, u = lean.u; const d = lean.amt * kk * (st.bounce || 1); const c = X(pa.x + (pb.x - pa.x) * u + e.n.x * d, pa.y + (pb.y - pa.y) * u + e.n.y * d, RING_Z + rz - d * 2.2);
+        ropeSpan(g, a, c, st.sag * Z * u, th, col, tapes[ri] || '#eee', st); ropeSpan(g, c, b, st.sag * Z * (1 - u), th, col, tapes[ri] || '#eee', st); } // body weight against the ropes (Renderer.ropeLeans)
       else ropeSpan(g, a, b, (st.sag + Math.abs(wob) * 0.5) * Z, th, col, tapes[ri] || '#eee', st);
       if (barbedOpt) { g.fillStyle = '#c8ccd4'; const nn = 12; for (let s = 1; s < nn; s++) { const px = a.x + (b.x - a.x) * s / nn, py = a.y + (b.y - a.y) * s / nn + st.sag * Z * 4 * (s / nn) * (1 - s / nn); g.fillRect(Math.round(px), Math.round(py) - 2, 1, th + 4); g.fillRect(Math.round(px) - 1, Math.round(py) + (th >> 1), 3, 1); } } }); };
   const isFrontPost = i => R.edges[i].front && R.edges[(i - 1 + n) % n].front;

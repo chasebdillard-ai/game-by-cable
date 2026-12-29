@@ -362,6 +362,22 @@
     "type": "string"
    },
    "description": "skirt trim: [bottom band colour, thin line colour] (either may be '')"
+  },
+  "steps": {
+   "type": "boolean",
+   "description": "steel ring steps at the two side corners (default on)"
+  },
+  "stepsColor": {
+   "type": "string",
+   "description": "steel colour of the ring steps"
+  },
+  "stepsPad": {
+   "type": "string",
+   "description": "padding colour of the step treads (default: skirt colour)"
+  },
+  "stepsLogo": {
+   "type": "string",
+   "description": "logo printed on the steps (default: skirt logo)"
   }
  }
 }
