@@ -95,7 +95,7 @@ export function buildMoveset(base, list, opts = {}) {
   const moves = Object.assign({}, base); const moveNames = {}; const finMoves = []; const finishers = []; const signatures = []; const used = new Set();
   const items = list.map(n => ({ n, r: resolveMove(n) })).filter(x => x.r);
   const put = (slot, id, name) => { moves[slot] = id; if (name && !moveNames[id]) moveNames[id] = displayName(name); used.add(slot); };
-  const free = slots => slots.find(s => !used.has(s));
+  const free = slots => slots.find(s => !used.has(s)); const finSlots = new Set();
   const place = (it, asFin) => { const { cls, id } = it.r; const nm = it.n;
     if (asFin) { finishers.push(displayName(nm));
       if ((cls === 'grap' || cls === 'back') && !used.has('fin')) return put('fin', id, nm);
@@ -104,7 +104,7 @@ export function buildMoveset(base, list, opts = {}) {
     else signatures.push(displayName(nm));
     const S = { grap: ['grC', 'grC2', 'grB2', 'grB'], back: ['bkC', 'bkB'], strike: ['strC2', 'strC', 'strB2'], run: ['runC', 'runB', 'runA'], top: ['topDown'], topS: ['topStand'], subH: ['gHeadC', 'gHeadB'], subL: ['gLegC', 'gLegB'],
       ground: ['gHeadA', 'gLegA'], out: ['outDive'], cnRun: ['cnRun'], topG: ['topGr'], corner: ['cnC', 'cnA'], counter: ['ctrRun'] }[cls] || [];
-    const s = free(S); if (s) put(s, id, nm); else if (asFin && S[0]) put(S[0], id, nm); };
+    const s = free(S); if (s) { put(s, id, nm); if (asFin) finSlots.add(s); } else if (asFin && S[0] && !finSlots.has(S[0])) { put(S[0], id, nm); finSlots.add(S[0]); } };
   // finisher(s)
   const nFin = Math.max(0, opts.finishers ?? 1); items.slice(0, nFin).forEach(it => place(it, true));
   // signatures
@@ -112,7 +112,9 @@ export function buildMoveset(base, list, opts = {}) {
   // no grapple finisher among the real moves (e.g. a 450 or a submission is the finisher): fin keeps the style's heavy grapple, but if a
   // real grapple signature exists, promote it to the FINISHER slot so SPECIAL still fires a real move
   if (!used.has('fin')) { const g = items.slice(nFin).find(it => it.r.cls === 'grap' || it.r.cls === 'back'); if (g) { moves.fin = g.r.id; moveNames[g.r.id] = moveNames[g.r.id] || displayName(g.n); } }
-  return { moves, moveNames, finMoves: [...new Set(finMoves)], finishers, signatures };
+  // keep only names / finisher flags for moves that ended up in the set (two real moves can compete for one slot)
+  const have = new Set(Object.values(moves)); for (const k of Object.keys(moveNames)) if (!have.has(k)) delete moveNames[k];
+  return { moves, moveNames, finMoves: [...new Set(finMoves)].filter(k => have.has(k)), finishers, signatures };
 }
 /** choose the finisher among unordered signature moves (Cagematch lists them alphabetically): named, heavy moves first */
 export function rankFinisher(list, style) { const sc = n => { const r = resolveMove(n); if (!r) return -9; const named = /[A-Z]/.test(String(n).replace(/\(.*?\)/g, '').slice(1)) || /\(/.test(n) ? 1 : 0;

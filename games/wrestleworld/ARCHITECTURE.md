@@ -28,7 +28,7 @@
 ## Modes added in Phase 2
 - `modes/entrance.js` — runs before a match while the engine is paused: stage pose with lighting tint + pyro/smoke, ramp walk (walk/strut/run/slow), apron, through the ropes, corner pose; champions raise the belt; tag teams enter together; any button/tap skips. Toggle: Options → Entrances and per match in Exhibition.
 - `modes/edit/*` — DOM editors over the game. The ring editor uses the live `Renderer` as its preview (a paused `Match` with `camLock`), so the preview is exactly the in-match look.
-- Title matches: Exhibition → Championship sets `rules.title`; `Play.start` marks champions (belt on the waist), `main.recordTitle` applies `titles.applyTitleResult` (no change on DQ/count-out) and stores holders + lineage in `ww27.titleState`.
+- Title matches: Exhibition → Championship sets `rules.title`; `Play.start` puts the title on the ringside podium (`r.podium`; champions never wear it in the match — entrance carry/raise only), `main.recordTitle` applies `titles.applyTitleResult` (no change on DQ/count-out) and stores holders + lineage in `ww27.titleState`.
 
 ## Data (`data/`)
 - `moves.js` — 170 moves: templates (`STRIKE`, `G` grapples, `GS` ground strikes, `SUB` holds, `DIVES`, `TAUNTS`) + the library table + `SLOTS` (35 moveset slots).

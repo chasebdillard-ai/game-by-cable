@@ -39,4 +39,16 @@ for (const id of real) { const p = JSON.parse(fs.readFileSync(`src/data/packs/${
     assert.equal(L("Ric Flair '11 (Manager)").top.style, 'suit'); assert.equal(by("Ric Flair '11").entrance.look.top.style, 'robe'); assert.equal(L("CM Punk '16").gloves.style, 'mma'); assert.equal(L("CM Punk '16").boots.style, 'bare'); assert.equal(L("Rob Van Dam '97").top.pattern, 'tiedye'); assert.equal(L("Kurt Angle '16").top.pattern, 'usa');
     assert.equal(L("Sabu '97").bottom.style, 'pants'); assert.equal(L("British Bulldog '99").bottom.style, 'jeans'); assert.equal(L("Chyna '02").legs.style, 'fishnet'); assert.equal(L("James Storm '15").boots.style, 'cowboy'); assert.equal(L("Goldberg '02").hair.style, 'bald'); });
   t('omr: teams — Beer Money (with Ric Flair as manager) and RVD & Sabu', () => { const bm = p.teams.find(x => x.name === 'Beer Money'); assert.deepEqual(bm.members, [by("Bobby Roode '11").id, by("James Storm '15").id]); assert.equal(bm.manager, by("Ric Flair '11 (Manager)").id); assert.ok(p.teams.find(x => x.name === 'RVD & Sabu')); }); }
+// real finishers / signatures (owner 2026-12-29): every champion has a real finisher; real move names point at moves the wrestler actually has
+{ const { MOVES } = await import('../src/data/moves.js');
+  for (const id of ['tna', 'mlw', 'nwa', 'roh', 'gcw', 'aew']) { const p = JSON.parse(fs.readFileSync(`src/data/packs/${id}/pack.json`, 'utf8')); const champs = new Set(p.belts.flatMap(b => b.holders || []));
+    t(`${id}: every champion has real finisher(s); moveNames / finMoves are moves in the wrestler's own moveset; a SOURCES section lists them`, () => {
+      for (const w of p.roster) { for (const v of Object.values(w.moves)) assert.ok(MOVES[v], w.name + ' ' + v); const have = new Set(Object.values(w.moves));
+        for (const k of Object.keys(w.moveNames || {})) assert.ok(have.has(k), w.name + ' named move not in set: ' + k); for (const k of w.finMoves || []) assert.ok(have.has(k), w.name + ' finMove not in set: ' + k);
+        if (champs.has(w.id)) assert.ok((w.finishers || []).length && Object.keys(w.moveNames || {}).length, 'champion without real moves: ' + w.name); }
+      assert.ok(/## Finishers, signature moves & movesets/.test(fs.readFileSync(`src/data/packs/${id}/SOURCES.md`, 'utf8'))); }); }
+  t('real finishers land where expected (spot checks)', () => { const W = (id, n) => JSON.parse(fs.readFileSync(`src/data/packs/${id}/pack.json`, 'utf8')).roster.find(w => w.name === n);
+    assert.equal(W('aew', 'Kazuchika Okada').moves.fin, 'rainmaker'); assert.equal(W('aew', 'Kazuchika Okada').moveNames.rainmaker, 'Rainmaker'); assert.equal(W('tna', 'Leon Slater').moves.topDown, 'swanton450'); assert.ok(W('tna', 'Leon Slater').finMoves.includes('swanton450'));
+    assert.equal(W('tna', 'Amazing Red').moves.fin, 'codeRed'); assert.equal(W('roh', 'Deonna Purrazzo').moves.fin, 'packageDriver'); assert.equal(W('aew', 'Kenny Omega').moves.fin, 'oneWinged'); assert.equal(W('aew', 'MJF').moveNames.tigerBomb, 'Heatseeker');
+    assert.equal(W('tna', 'AJ Francis').moves.fin, 'chokeslam'); assert.equal(W('roh', 'Athena').moveNames.stunner, 'O-Face'); assert.equal(W('nwa', 'Silas Mason').moveNames.piledriver, 'Thrill Ride'); assert.equal(W('gcw', 'KJ Orso').moves.topDown, 'fourFifty'); }); }
 console.log(`packs tests: ${n} checks PASS`);

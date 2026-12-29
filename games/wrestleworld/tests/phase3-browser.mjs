@@ -12,6 +12,7 @@ try {
   // ladder title match: Vane takes the CWF World title from Halloway by retrieving it
   await pg.evaluate(R => WW.startMatch({ size: 1, sides: 2, teams: [['cwf-halloway'], ['cwf-vane']], ctrl: [['cpu'], ['cpu']], rules: Object.assign({}, R, { type: 'ladder', title: 'cwf-world' }), arenaId: 'cwf-arena', noEntrance: true }), RULES); await pg.waitForTimeout(400);
   ok(await pg.evaluate(() => WW.play.m.item.kind === 'belt' && WW.r.belt && WW.r.belt.id === 'cwf-world'), 'ladder title match hangs the CWF World belt');
+  ok(await pg.evaluate(() => !WW.r.podium), 'ladder title match: no podium (the belt hangs above the ring instead)');
   await pg.evaluate(() => { const m = WW.play.m; const [a, v] = m.all; a.setState('down', { downT: 99 }); const L = m.objects.find(o => o.type === 'ladder'); L.state = 'setup'; L.x = 0.2; L.y = 0; L.z = 16; v.x = 0.2; v.y = 0; m.startClimbLadder(v, L); v.climbZ = 44; });
   ok(await ff("m.all[1].state==='grab'"), 'challenger reaches the grab mini-game'); await pg.waitForTimeout(200); ok(errs.length === 0, 'grab HUD draws without errors');
   ok(await ff("m.phase!=='fight'"), 'retrieval ends the match'); await pg.waitForFunction(() => WW.mode === 'results', null, { timeout: 20000 });
@@ -20,6 +21,13 @@ try {
   const champ = await pg.evaluate(async () => { const M = await import('./modes/menus.js'); const U = await import('./modes/ui.js'); const V = await import('./modes/universe.js'); U.show(M.ModeSelect); U.show(V.Champions, true); document.querySelector('[data-key="tab-cwf"]').click(); await new Promise(r => setTimeout(r, 100)); return document.querySelector('[data-key="c-cwf-world"]').textContent; });
   ok(/Victor Vane/.test(champ) && /reign #2/.test(champ), 'Champions screen shows the new champion after a reload (save file)');
   const rec = await pg.evaluate(async () => { const S = await import('./data/store.js'); return [S.recordOf('cwf-vane'), S.recordOf('cwf-halloway')]; }); ok(rec[0].w === 1 && rec[1].l === 1 && rec[0].titles.length === 1, 'W/L records + title history saved');
+  // owner 2026-12-29: no belt worn in matches — the title sits on the ringside podium (any match type / structure) and the winner collects it
+  for (const [type, teams, arena] of [['normal', [['cwf-vane'], ['cwf-halloway']], 'cwf-arena'], ['chamber', [['cwf-vane'], ['cwf-halloway'], ['cwf-reed'], ['cwf-kincaid']], 'cwf-arena'], ['warcage', [['cwf-vane'], ['cwf-halloway']], 'llg-arena']]) {
+    await pg.evaluate(([R, type, teams, arena]) => WW.startMatch({ size: 1, sides: teams.length, teams, ctrl: teams.map(() => ['cpu']), rules: Object.assign({}, R, { type, title: 'cwf-world', entryEvery: 0.5 }), arenaId: arena, noEntrance: true }), [RULES, type, teams, arena]); await pg.waitForTimeout(300);
+    ok(await pg.evaluate(() => WW.r.podium && WW.r.podium.kind === 'belt' && WW.r.podium.belt.id === 'cwf-world' && WW.r.props.some(p => p.k === 'podium') && WW.play.m.all.every(w => !w.beltShow && !w.entBelt)), type + ' title match: belt on the ringside podium, nobody wearing it');
+  }
+  await pg.evaluate(() => WW.play.skip()); ok(await ff("m.phase!=='fight'"), 'title match finishes'); await pg.waitForTimeout(300);
+  ok(await pg.evaluate(() => WW.r.present && WW.r.present.kind === 'belt' && WW.r.present.ids.length >= 1), 'the champion after the result collects the belt from the podium');
   // WarCage on the double ring (staggered), then the cage door
   await pg.evaluate(R => WW.startMatch({ size: 2, sides: 2, teams: [['cwf-reed', 'cwf-kincaid'], ['llg-cometa', 'llg-halcon']], ctrl: [['cpu', 'cpu'], ['cpu', 'cpu']], rules: Object.assign({}, R, { type: 'warcage', staggered: true, entryEvery: 0.5 }), arenaId: 'llg-arena', noEntrance: true }), RULES); await pg.waitForTimeout(500);
   ok(await pg.evaluate(() => WW.play.m.ring.multi && WW.r.m.ring.rings.length === 2), 'WarCage uses the double ring'); ok(await ff("m.beyond"), 'all entrants in → Lockdown'); ok(await ff("m.phase!=='fight'"), 'WarCage finishes');

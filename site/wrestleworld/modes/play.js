@@ -6,7 +6,7 @@ import * as input from '../input/input.js';
 import { sfx, crowd, stopMusic } from '../audio/audio.js';
 import { Entrance } from './entrance.js';
 import { settings } from '../data/store.js';
-import { titlesOf } from '../data/titles.js';
+import { titlesOf, applyTitleResult, newHolders, holderCount } from '../data/titles.js';
 export class Play {
   constructor(renderer) { this.r = renderer; this.m = null; this.speed = 1; this.paused = false; this.acc = 0; this.skipping = false; }
   start(setup, opts = {}) {
@@ -22,13 +22,17 @@ export class Play {
     const tz = setup.tournament; this.r.present = null; this.r.podium = null;
     if (tz && tz.prize) { if (tz.prize.kind === 'belt') { const b = DB.titles.find(t => t.id === tz.prize.id); if (b) this.r.podium = { kind: 'belt', belt: b }; } else if (tz.prize.kind === 'trophy') { const tr = (DB.trophies || []).find(t => t.id === tz.prize.id); if (tr) this.r.podium = { kind: 'trophy', trophy: tr }; } }
     if (tz && this.m.item && this.m.item.kind === 'trophy' && this.r.podium && this.r.podium.kind === 'trophy') this.m.item.trophy = this.r.podium.trophy;
-    // champions wear their belt; a title match names the title and who is defending it
+    // a title match names the title and who is defending it. Champions do NOT wear their belt in matches (owner 2026-12-29 04:26):
+    // they carry/raise it in the entrance, it sits on the ringside podium while the match is on, and the winner collects it afterwards.
     const title = setup.rules && setup.rules.title ? DB.titles.find(t => t.id === setup.rules.title) : null; this.title = title || null; let champTeam = -1;
-    for (const w of this.m.all) { const held = titlesOf(DB.titles, w.d.id)[0]; if (held) w.beltShow = { id: held.id, strap: held.strap, plate: (held.plate && held.plate.color) || '#e7c14a', photoSmall: held.photo && !held.photoOff && !held.image ? held.photoSmall : null }; /* worn belt = the photo cut-out when there is one */ if (title && (title.holders || []).includes(w.d.id)) champTeam = w.team; }
+    for (const w of this.m.all) if (title && (title.holders || []).includes(w.d.id)) champTeam = w.team;
+    // title on the line (any match type, venue or structure): the belt stands on the podium — except ladder matches, where it hangs above the ring
+    if (title && !this.r.podium) this.r.podium = { kind: 'belt', belt: title };
+    if (this.m.item) this.r.podium = null; // ladder: the prize hangs from the hook instead
     if (!opts.attract) { stopMusic(); crowd(true, 0.3);
       if (show && !title) this.m.events.push({ type: 'banner', text: show.name.toUpperCase(), color: '#ffd23c' });
       if (title) this.m.events.push({ type: 'banner', text: title.name.toUpperCase(), color: '#ffd23c' });
-      const st = settings(); if (st.entrances && setup.entrances !== false && !setup.noEntrance) { this.entr = new Entrance(this, { champTeam, belt: title, promoName: id => (DB.promos.find(p => p.id === id) || {}).name || '' }); this.entr.onDone = () => { stopMusic(); input.clearPressed(); }; } }
+      const st = settings(); if (st.entrances && setup.entrances !== false && !setup.noEntrance) { this.entr = new Entrance(this, { champTeam, belt: title, beltOf: id => (titlesOf(DB.titles, id)[0] || null), promoName: id => (DB.promos.find(p => p.id === id) || {}).name || '' }); this.entr.onDone = () => { stopMusic(); input.clearPressed(); }; } }
     return this.m;
   }
   humanCount() { return this.m ? this.m.all.filter(w => w.ctrl !== 'cpu').length : 0; }
@@ -51,9 +55,17 @@ export class Play {
     if (!quiet) crowd(true, m.heat);
     // renderer consumes events too; keep them for this frame then clear in renderer.draw
     this.r.handleEvents(0); m.events.length = 0; }
-  /** tournament final: the winner is presented the belt / trophy from the podium and holds it aloft */
-  presentPrize() { this.presented = true; const tz = this.setup && this.setup.tournament, m = this.m; if (!tz || !tz.final || !m.result || m.result.winTeam < 0) return;
-    const ids = m.teams[m.result.winTeam].map(w => w.d.id); const pd = this.r.podium; const label = tz.name ? tz.name.toUpperCase() : 'TOURNAMENT';
+  /** after the bell the winner collects the prize from the podium and holds it aloft — tournament finals (belt / trophy) and every
+   *  title match (whoever holds the title after the result: new champions, or champions who retained, even by DQ/count-out) */
+  presentPrize() { this.presented = true; const tz = this.setup && this.setup.tournament, m = this.m; if (!m.result || m.result.winTeam < 0) return;
+    const pd = this.r.podium;
+    if (!(tz && tz.final)) { if (!pd || pd.kind !== 'belt' || !this.title || this.opts.attract) return;
+      const t = this.title, r = m.result, ids = ti => m.teams[ti].map(w => w.d.id); const winners = newHolders(t, ids(r.winTeam), r.scorer, holderCount(t));
+      const losers = m.teams.flatMap((tm, ti) => ti === r.winTeam ? [] : ids(ti)); let after = winners;
+      try { after = applyTitleResult(t, { winners, losers, method: r.method, draw: false }).title.holders || winners; } catch (e) { after = winners; }
+      const takers = m.all.filter(w => after.includes(w.d.id)); const got = takers.length ? takers : m.teams[r.winTeam];
+      this.r.present = Object.assign({ ids: got.map(w => w.d.id) }, pd); for (const w of got) { w.aloft = true; if (!['down', 'pinned', 'subD'].includes(w.state)) w.setState('celebrate'); } return; }
+    const ids = m.teams[m.result.winTeam].map(w => w.d.id); const label = tz.name ? tz.name.toUpperCase() : 'TOURNAMENT';
     if (pd) { this.r.present = Object.assign({ ids }, pd); for (const w of m.teams[m.result.winTeam]) { w.aloft = true; if (!['down', 'pinned', 'subD'].includes(w.state)) w.setState('celebrate'); } }
     m.events.push({ type: 'banner', text: tz.purpose === 'contender' ? 'NEW #1 CONTENDER!' : pd && pd.kind === 'belt' ? 'AND NEW ' + (pd.belt.name || 'CHAMPION').toUpperCase() + '!' : 'WINNER OF THE ' + label + '!', color: '#ffd23c', low: true, hold: 3 }); }
   skip() { if (this.entr && !this.entr.done) this.entr.skip(); this.skipping = true; this.paused = false; }

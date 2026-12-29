@@ -15,7 +15,7 @@ import { sample } from '../engine/frames.js';
 const BEAT = 1.4;
 function mergeLook(base, over) { const o = Object.assign({}, base); for (const k in over) o[k] = over[k] && typeof over[k] === 'object' && !Array.isArray(over[k]) ? Object.assign({}, base[k], over[k]) : over[k]; return o; }
 export const ENTRANCE_STYLES = [['walk', 'Walk'], ['strut', 'Strut'], ['run', 'Run'], ['slow', 'Slow & menacing']];
-export const ENTRANCE_POSES = [['taunt1', 'Arms raised'], ['taunt2', 'Flex'], ['taunt3', 'Point'], ['celebrate', 'Victory']];
+export const ENTRANCE_POSES = [['taunt1', 'Arms raised'], ['taunt2', 'Flex'], ['taunt3', 'Point'], ['celebrate', 'Victory'], ['cupEar', 'Cup the ear'], ['beltPose', 'Belt gesture']];
 export const PYRO = [['none', 'None'], ['sparks', 'Pyro burst'], ['smoke', 'Smoke'], ['both', 'Pyro + smoke']];
 export { defaultEntrance } from '../data/data.js';
 const SPEED = { walk: 3.2, strut: 2.5, run: 6.2, slow: 1.9 };
@@ -42,7 +42,10 @@ export class Entrance {
     gp.stageBeats = (e.beats || []).filter(b => b.at === 'stage'); gp.cornerBeats = (e.beats || []).filter(b => b.at === 'corner'); gp.stageT = 1.1 + gp.stageBeats.length * BEAT; gp.fired = new Set();
     this.r.tint = { c: e.light || '#ffd23c', a: 0.16 }; this.r.spot = { x: this.path.stage.x, y: this.path.stage.y, z: 10, c: e.light || '#ffd23c' };
     const champ = this.opts.belt && gp.team === this.opts.champTeam;
-    this.r.plate = { names: gp.ws.map(w => w.name), nick: gp.ws.length === 1 ? (lead.nick || '') : '', promo: this.opts.promoName ? this.opts.promoName(lead.promo) : '', color: gp.team ? '#3d9bff' : '#ff4b4b', belt: champ ? this.opts.belt : null, t: 0 };
+    // champions carry their belt down to the ring and raise it on the stage and in the corner (title match: the title on the line;
+    // otherwise the first title they hold). It comes off at the bell — the belt is never worn in the match (owner 2026-12-29).
+    gp.ws.forEach(w => { w.entBelt = champ && (this.opts.belt.holders || []).includes(w.d.id) ? this.opts.belt : (!this.opts.belt && this.opts.beltOf ? this.opts.beltOf(w.d.id) : null); });
+    this.r.plate = { names: gp.ws.map(w => w.name), nick: gp.ws.length === 1 ? (lead.nick || '') : '', promo: this.opts.promoName ? this.opts.promoName(lead.promo) : '', color: gp.team ? '#3d9bff' : '#ff4b4b', belt: champ ? this.opts.belt : (gp.ws.find(w => w.entBelt) || {}).entBelt || null, t: 0 };
     playTheme(e.theme || lead.music || 'Neon Rush'); sfx(lead.align === 'heel' ? 'boo' : 'pop', 0.9);
     // legs of the walk, in world units: stage pose 1.1 s, then ramp → floor → apron → inside → own corner spot
     const P = this.path; gp.legs = [[P.stage, P.rampTop], [P.rampTop, P.rampEnd], [P.rampEnd, P.floor], [P.floor, P.apron, 'climb'], [P.apron, { x: P.inside.x, y: P.inside.y, z: RING_Z }, 'through']];
@@ -53,18 +56,18 @@ export class Entrance {
     if (this.done) return; this.t += dt; this.gt += dt; const gp = this.groups[this.gi]; const e = gp.e; this.r.plate && (this.r.plate.t += dt);
     for (const tx of this.m.texts) tx.life -= dt; this.m.texts = this.m.texts.filter(tx => tx.life > 0);
     if (this.gt >= 1.1 && this.gt < gp.stageT) { const i = Math.floor((this.gt - 1.1) / BEAT), bt = (this.gt - 1.1) - i * BEAT, b = gp.stageBeats[i]; this.beat(gp, b, 'stage' + i, bt); gp.mgrs.forEach(mg => { mg.pose = breathe(getPose('stance'), this.t); }); return; }
-    if (this.gt < 1.1) { gp.ws.forEach(w => { w.pose = breathe(getPose(e.pose), this.t); w.face = 1; }); gp.mgrs.forEach(mg => { mg.pose = breathe(getPose('stance'), this.t); }); if (!gp.pyroDone && this.gt > 0.25) { gp.pyroDone = true; const s = this.path.stage; if (e.pyro === 'sparks' || e.pyro === 'both') { this.r.pyro(s.x - 1.2, s.y + 1.2, 12, e.light); this.r.pyro(s.x + 1.2, s.y - 1.2, 12, e.light); sfx('special', 0.6); } if (e.pyro === 'smoke' || e.pyro === 'both') this.r.pyro(s.x, s.y, 8, '#cfd4dc', 'smoke'); } return; }
+    if (this.gt < 1.1) { gp.ws.forEach(w => { w.pose = breathe(getPose(w.entBelt ? 'taunt1' : e.pose), this.t); w.face = 1; w.beltRaise = !!w.entBelt; w.beltCarry = false; }); gp.mgrs.forEach(mg => { mg.pose = breathe(getPose('stance'), this.t); }); if (!gp.pyroDone && this.gt > 0.25) { gp.pyroDone = true; const s = this.path.stage; if (e.pyro === 'sparks' || e.pyro === 'both') { this.r.pyro(s.x - 1.2, s.y + 1.2, 12, e.light); this.r.pyro(s.x + 1.2, s.y - 1.2, 12, e.light); sfx('special', 0.6); } if (e.pyro === 'smoke' || e.pyro === 'both') this.r.pyro(s.x, s.y, 8, '#cfd4dc', 'smoke'); } return; }
     // walk legs
     let tt = (this.gt - gp.stageT) * gp.speed; let k = 0; for (; k < gp.legs.length; k++) { const [a, b, how] = gp.legs[k]; const len = Math.hypot(b.x - a.x, b.y - a.y) * (how === 'climb' ? 3 : how === 'through' ? 2 : 1); if (tt < len) break; tt -= len; }
     if (k >= gp.legs.length) { // final pose in the corner, then next group
       const ft = tt / gp.speed; this.mgrsHome(gp, dt); const nb = gp.cornerBeats.length; if (nb && ft > 0.3 && ft < 0.3 + nb * BEAT) { const i = Math.floor((ft - 0.3) / BEAT); gp.ws.forEach(w => { w.x = lerp(w.x, this.final.find(q => q.w === w).x, Math.min(1, dt * 4)); w.y = lerp(w.y, this.final.find(q => q.w === w).y, Math.min(1, dt * 4)); w.z = RING_Z; }); this.beat(gp, gp.cornerBeats[i], 'corner' + i, ft - 0.3 - i * BEAT); return; }
-      gp.ws.forEach(w => { const f = this.final.find(q => q.w === w); w.x = lerp(w.x, f.x, Math.min(1, dt * 4)); w.y = lerp(w.y, f.y, Math.min(1, dt * 4)); w.z = RING_Z; w.face = f.x - f.y < 0 ? 1 : -1; w.pose = breathe(getPose(e.pose === 'celebrate' ? 'celebrate' : 'taunt1'), this.t); w.beltRaise = !!this.r.plate?.belt; });
+      gp.ws.forEach(w => { const f = this.final.find(q => q.w === w); w.x = lerp(w.x, f.x, Math.min(1, dt * 4)); w.y = lerp(w.y, f.y, Math.min(1, dt * 4)); w.z = RING_Z; w.face = f.x - f.y < 0 ? 1 : -1; w.pose = breathe(getPose(w.entBelt ? 'taunt1' : e.pose), this.t); w.beltRaise = !!w.entBelt; w.beltCarry = false; });
       this.r.spot = null; this.r.tint = { c: e.light, a: Math.max(0, 0.16 - ft * 0.12) };
-      if (ft > 1.3 + nb * BEAT) { gp.ws.forEach(w => { const f = this.final.find(q => q.w === w); w.x = f.x; w.y = f.y; w.beltRaise = false; w.pose = getPose('stance'); if (w._ringLook) { w.look = w._ringLook; w._ringLook = null; } }); gp.mgrs.forEach(mg => { mg.x = mg.home.x; mg.y = mg.home.y; mg.pose = getPose('stance'); }); this.gi++; if (this.gi >= this.groups.length) this.finish(); else this.startGroup(); }
+      if (ft > 1.3 + nb * BEAT) { gp.ws.forEach(w => { const f = this.final.find(q => q.w === w); w.x = f.x; w.y = f.y; w.beltRaise = false; w.beltCarry = false; w.entBelt = null; w.pose = getPose('stance'); if (w._ringLook) { w.look = w._ringLook; w._ringLook = null; } }); gp.mgrs.forEach(mg => { mg.x = mg.home.x; mg.y = mg.home.y; mg.pose = getPose('stance'); }); this.gi++; if (this.gi >= this.groups.length) this.finish(); else this.startGroup(); }
       return; }
     const [a, b, how] = gp.legs[k]; const len = Math.hypot(b.x - a.x, b.y - a.y) * (how === 'climb' ? 3 : how === 'through' ? 2 : 1); const u = Math.min(1, tt / Math.max(0.001, len));
     gp.ws.forEach(w => { const p = { x: lerp(a.x, b.x, u), y: lerp(a.y, b.y, u), z: how === 'climb' ? lerp(a.z, b.z, Math.min(1, u * 1.6)) : lerp(a.z ?? 0, b.z ?? 0, u) }; this.place(w, p);
-      const sx = (b.x - b.y) - (a.x - a.y); w.face = sx >= 0 ? 1 : -1; w.walkPh = (w.walkPh || 0) + dt * (gp.e.style === 'run' ? 14 : gp.e.style === 'slow' ? 5 : 8);
+      w.beltRaise = false; w.beltCarry = !!w.entBelt && how !== 'climb'; const sx = (b.x - b.y) - (a.x - a.y); w.face = sx >= 0 ? 1 : -1; w.walkPh = (w.walkPh || 0) + dt * (gp.e.style === 'run' ? 14 : gp.e.style === 'slow' ? 5 : 8);
       w.pose = how === 'climb' ? getPose(u < 0.6 ? 'climb' : 'stance') : how === 'through' ? getPose(u < 0.5 ? 'crouch' : 'stance') : walkPose(w.walkPh, gp.e.style === 'run' ? 1 : 0, gp.e.style === 'strut' ? 'stance' : 'idle'); });
     if (k < 3) gp.mgrs.forEach(mg => { const p = { x: lerp(a.x, b.x, u), y: lerp(a.y, b.y, u), z: lerp(a.z ?? 0, b.z ?? 0, u) }; this.place(mg, p); mg.face = gp.ws[0].face; mg.ph = (mg.ph || 0) + dt * (gp.e.style === 'strut' ? 6 : 8); mg.pose = walkPose(mg.ph, 0, gp.e.style === 'strut' ? 'stance' : 'idle'); }); else this.mgrsHome(gp, dt);
     this.r.spot = { x: gp.ws[0].x, y: gp.ws[0].y, z: gp.ws[0].z, c: e.light || '#ffd23c' };
@@ -85,7 +88,7 @@ export class Entrance {
   }
   skip() { if (!this.done) this.finish(); }
   finish() {
-    this.done = true; const m = this.m; for (const f of this.final) { const w = f.w; w.hidden = false; w.x = f.x; w.y = f.y; w.dir = f.dir; w.face = f.face; w.z = w.surf; w.beltRaise = false; w.state = f.state === 'entering' ? 'stand' : f.state; w.t = 0; w.pose = getPose(f.state === 'apron' ? 'apron' : 'stance'); }
+    this.done = true; const m = this.m; for (const f of this.final) { const w = f.w; w.hidden = false; w.x = f.x; w.y = f.y; w.dir = f.dir; w.face = f.face; w.z = w.surf; w.beltRaise = false; w.beltCarry = false; w.entBelt = null; w.state = f.state === 'entering' ? 'stand' : f.state; w.t = 0; w.pose = getPose(f.state === 'apron' ? 'apron' : 'stance'); }
     for (const w of m.all) if (w._ringLook) { w.look = w._ringLook; w._ringLook = null; } for (const mg of (m.managers || [])) { mg.hidden = false; mg.x = mg.home.x; mg.y = mg.home.y; mg.z = 0; mg.pose = getPose('stance'); }
     this.r.tint = null; this.r.spot = null; this.r.plate = null; m.events.push(...this.savedEvents); this.onDone && this.onDone();
   }

@@ -526,7 +526,7 @@
     "gLegA": "legStomp",
     "gLegB": "liftUp",
     "gLegC": "figureFour",
-    "topDown": "corkscrew",
+    "topDown": "fourFifty",
     "topStand": "diveCrossbody",
     "outDive": "plancha",
     "taunt": "tPoint"
@@ -545,12 +545,10 @@
    },
    "moveNames": {
     "fourFifty": "Scorpio Splash / Funky Flash Splash",
-    "corkscrew": "Tumbleweed",
     "powerbomb": "Drop The Bomb"
    },
    "finMoves": [
-    "fourFifty",
-    "corkscrew"
+    "fourFifty"
    ],
    "finishers": [
     "Scorpio Splash / Funky Flash Splash",
@@ -1504,7 +1502,7 @@
     "gLegA": "legStomp",
     "gLegB": "liftUp",
     "gLegC": "figureFour",
-    "topDown": "frogSplash",
+    "topDown": "fourFifty",
     "topStand": "diveCrossbody",
     "outDive": "plancha",
     "taunt": "tPoint"
@@ -1523,12 +1521,10 @@
    },
    "moveNames": {
     "fourFifty": "450° Splash",
-    "frogSplash": "Frog Splash",
     "sitoutBomb": "Base Drop"
    },
    "finMoves": [
-    "fourFifty",
-    "frogSplash"
+    "fourFifty"
    ],
    "finishers": [
     "450° Splash",
@@ -1914,7 +1910,7 @@
     "gLegA": "legStomp",
     "gLegB": "liftUp",
     "gLegC": "heelHook",
-    "topDown": "fourFifty",
+    "topDown": "starPress",
     "topStand": "diveCrossbody",
     "outDive": "outMoonsault",
     "taunt": "tRaise"
@@ -1932,12 +1928,10 @@
     "tag": 50
    },
    "moveNames": {
-    "starPress": "Jack Arrow",
-    "fourFifty": "Jack Attack"
+    "starPress": "Jack Arrow"
    },
    "finMoves": [
-    "starPress",
-    "fourFifty"
+    "starPress"
    ],
    "finishers": [
     "Jack Arrow",

@@ -109,6 +109,11 @@ export class Match {
     if (mg.act > 0) { mg.act -= DT; const k = mg.actPose; mg.pose = breathe(k === 'strut' ? walkPose(mg.t * 6, 0, 'stance') : k === 'cheer' ? getPose(Math.floor(mg.t * 4) % 2 ? 'taunt1' : 'stance') : k === 'apron' ? getPose(Math.floor(mg.t * 5) % 2 ? 'reach' : 'stance') : getPose(k), mg.t); if (k === 'strut' && mg.act > 0) { const sp = 0.9 * DT; mg.x += -mg.face * 0.7071 * sp * 0.4; mg.y += mg.face * 0.7071 * sp * 0.4; } }
     else mg.pose = moving ? walkPose(mg.ph, 0) : breathe(getPose('stance'), mg.t); } }
   emit(e) { this.events.push(e); }
+  /** the name shown for a move: the wrestler's real name for it (real packs: wrestler.moveNames) or the library name */
+  mvName(w, id) { const n = w && w.d && w.d.moveNames && w.d.moveNames[id]; return n || (MOVES[id] && MOVES[id].name) || ''; }
+  /** a wrestler's real finisher that sits outside the FINISHER slots (a 450, a running spear, a superkick, a submission): banner + crowd pop,
+   *  and it uses up SPECIAL when they have it */
+  sigFinisher(w, id) { const f = w && w.d && w.d.finMoves; if (!f || !f.includes(id)) return; this.banner(this.mvName(w, id).toUpperCase() + '!!', '#ffd23c'); this.heat = clamp(this.heat + 0.15, 0, 1); this.emit({ type: 'crowd', kind: 'cheer' }); if (w.special > 0) { w.special = 0; w.spirit = 45; w.stats.finishers++; } }
   sfx(n, v) { if (n === 'rope' && this.rope && this.rope.none) return; this.emit({ type: 'sfx', name: n, v }); }
   /** a body hits a surface: canvas (boomy, rattles; scaled by impact × body weight) or the floor mats outside */
   thud(w, impact = 1) { const kg = (w.d && w.d.weightKg) || 100; const v = impact * (0.7 + kg / 330); this.sfx(w.area === 'floor' ? 'floor' : 'canvas', v); }
@@ -372,7 +377,7 @@ export class Match {
     else { const d = this.dirHeld(w); id = b === 3 ? (w.special > 0 && d && MOVES[w.set.fin2]?.cat === 'strike' ? w.set.fin2 : d ? w.set.strC2 : w.set.strC) : b === 2 ? (d ? w.set.strB2 : w.set.strB) : (d ? w.set.strA2 : w.set.strA); }
     const a = id === '_swing' ? { kind: 'strike', ...anim('jab'), ...swingAnim() } : anim(id); if (!a || a.kind !== 'strike') return;
     const o = this.nearestOpp(w); if (o && dist(w.x, w.y, o.x, o.y) < 2.5) w.dir = Math.atan2(o.y - w.y, o.x - w.x);
-    w.setState('atk', { atk: { id, a, hit: false } }); w.stam -= 0.8 + (MOVES[id]?.tier || 1) * 0.5; this.sfx('whoosh', 0.35);
+    w.setState('atk', { atk: { id, a, hit: false, fin: b === 3 && w.special > 0 && id === w.set.fin2 } }); w.stam -= 0.8 + (MOVES[id]?.tier || 1) * 0.5; this.sfx('whoosh', 0.35);
   }
   updAtk(w) {
     const k = w.atk, a = k.a; const s = sample(a.frames, w.t); w.pose = s.a; w.z = w.surf + (s.ay || 0);
@@ -390,6 +395,7 @@ export class Match {
     let dmg = m.dmg; if (isW) { const t = w.held?.type; dmg = t === 'ladder' ? 13 : t === 'tube' ? 11 : 10; }
     if (w.tacks.soles > 0 && /kick|boot|knee/i.test(m.name || '')) dmg += 3;
     if (k.run) dmg *= 1.15;
+    if (k.fin) { w.special = 0; w.spirit = 45; w.stats.finishers++; dmg *= 1.35; this.banner(this.mvName(w, k.id).toUpperCase() + '!!', '#ffd23c'); this.heat = clamp(this.heat + 0.2, 0, 1); this.emit({ type: 'crowd', kind: 'cheer' }); } else if (!isW) this.sigFinisher(w, k.id);
     this.hurt(tgt, w, m.part || 'head', dmg * (0.75 + (w.S.strike || 50) / 200));
     w.stats.strikes++; w.stats.moves.add(k.id); this.momentumTo(w.team, dmg);
     this.sfx(isW ? (w.held?.type === 'tube' ? 'hit' : w.held?.type === 'ladder' ? 'ladder' : 'chair') : /chop/i.test(m.name || '') ? 'chop' : /kick|boot|knee/i.test(m.name || '') ? 'kick' : 'hit', 0.9);
@@ -446,7 +452,7 @@ export class Match {
     const id = att.set[slot]; const m = MOVES[id]; if (!m) return;
     const fin = slot.startsWith('fin');
     let p = this.successChance(att, def, m, fin, back);
-    if (chance(p)) { if (fin) { att.special = 0; att.spirit = 45; att.stats.finishers++; this.banner(m.name.toUpperCase() + '!!', '#ffd23c'); this.heat = clamp(this.heat + 0.2, 0, 1); this.emit({ type: 'crowd', kind: 'cheer' }); } this.startPair(att, def, id, { fin }); }
+    if (chance(p)) { if (fin) { att.special = 0; att.spirit = 45; att.stats.finishers++; this.banner(this.mvName(att, id).toUpperCase() + '!!', '#ffd23c'); this.heat = clamp(this.heat + 0.2, 0, 1); this.emit({ type: 'crowd', kind: 'cheer' }); } this.startPair(att, def, id, { fin }); }
     else { // reversal
       def.stats.reversals++; this.pop(def, 'REVERSAL!', '#7cf'); this.heat = clamp(this.heat + 0.05, 0, 1);
       if (chance(0.55)) { const rid = def.set[chance(0.5) ? 'grA' : 'grA2']; def.dir = Math.atan2(att.y - def.y, att.x - def.x); this.startPair(def, att, rid, {}); }
@@ -480,6 +486,7 @@ export class Match {
     if (a.kind === 'strike') { att.setState('atk', { atk: { id, a, hit: false } }); att.dir = Math.atan2(def.y - att.y, def.x - att.x); return; }
     if (a.kind === 'sub') return this.startSub(att, def, id);
     if (a.kind === 'dive') return this.startDive(att, def, id);
+    if (!opt.fin) this.sigFinisher(att, id);
     if (a.kind === 'taunt') return this.taunt(att);
     const ground = !!a.ground; let dir = att.dir; if (!ground && def.onTable) def.onTable = null;
     if (ground) { // position attacker next to the downed opponent
@@ -586,7 +593,7 @@ export class Match {
     const d = dist(w.x, w.y, tx, ty); const off = Math.min(0.5, d * 0.5); const ang = Math.atan2(ty - w.y, tx - w.x);
     if (!dv.standing && tgt && tgt.state !== 'down') { /* will probably miss */ }
     w.dir = ang; w.setState('dive', { dv: { m, dv, x0: w.x, y0: w.y, z0: w.z, x1: tx - Math.cos(ang) * off * 0.2, y1: ty - Math.sin(ang) * off * 0.2, z1: tgt && tgt.onTable ? tgt.surf : this.ring.area(tx, ty) === 'floor' ? 0 : RING_Z, dur: 0.55 + d * 0.05, tgt, fromRun, done: false } });
-    this.sfx('whoosh', 0.8); this.heat = clamp(this.heat + 0.06, 0, 1); w.stats.dives++; w.stats.moves.add(m.id); w.stam -= 4;
+    this.sfx('whoosh', 0.8); this.heat = clamp(this.heat + 0.06, 0, 1); w.stats.dives++; w.stats.moves.add(m.id); w.stam -= 4; if (tgt) this.sigFinisher(w, m.id);
     if (tgt && tgt.brain) tgt.brain.onDive(w);
   }
   updDive(w) {
@@ -633,7 +640,7 @@ export class Match {
     const a = anim(id), m = MOVES[id]; const hd = this.headDir(def); const ang = Math.atan2(def.y - att.y, def.x - att.x);
     att.x = def.x - Math.cos(ang) * a.dx / PXU; att.y = def.y - Math.sin(ang) * a.dx / PXU; att.dir = ang;
     this.subs = { att, def, id, a, m, t: 0, meter: 45, ang }; att.setState('subA'); def.setState('subD'); att.stats.grapples++; att.stats.moves.add(id);
-    this.pop(att, m.name.toUpperCase(), '#ffd23c'); this.sfx('hit', 0.4); if (def.brain) def.brain.onSub(this.subs);
+    this.pop(att, this.mvName(att, id).toUpperCase(), '#ffd23c'); this.sfx('hit', 0.4); if (def.brain) def.brain.onSub(this.subs); this.sigFinisher(att, id);
   }
   updSub() {
     const S = this.subs, { att, def, a, m } = S; S.t += DT; const wig = Math.sin(S.t * 8) * 3;
