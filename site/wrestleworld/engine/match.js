@@ -7,6 +7,7 @@ import { sample } from './frames.js';
 import { effectiveRules, weightClassOf, ropeStyle } from '../data/data.js';
 import { Brain } from '../ai/ai.js';
 import { setupChamber, updChamber, chamberElim } from './chamber.js';
+import { setupRoyal, updRoyal, updRoyalW, royalGrapple, royalUse, royalStrikeHit, ROYAL_STATES } from './royal.js';
 
 export const DT = 1 / 60;
 const ROPE_BREAKS_SUB = 5;
@@ -43,7 +44,7 @@ export class Wrestler {
   fv() { return v2(this.dir); }
   isDown() { return this.state === 'down' || this.state === 'getup'; }
   isStanding() { return ['stand', 'run', 'stun', 'atk', 'taunt', 'whipped', 'cornered', 'tacks'].includes(this.state); }
-  busy() { return ['lockup', 'pairA', 'pairD', 'pin', 'pinned', 'subA', 'subD', 'dive', 'trans', 'climbTop', 'climbCage', 'climbLadder', 'onLadder', 'grab', 'reach', 'entering', 'ladderBrawl', 'cageTop', 'doorExit', 'waiting'].includes(this.state); }
+  busy() { return ['lockup', 'pairA', 'pairD', 'pin', 'pinned', 'subA', 'subD', 'dive', 'trans', 'climbTop', 'climbCage', 'climbLadder', 'onLadder', 'grab', 'reach', 'entering', 'ladderBrawl', 'cageTop', 'doorExit', 'waiting', 'tossA', 'tossed', 'hang', 'skin', 'leaving', 'drive'].includes(this.state); }
   setState(s, extra) { this.state = s; this.t = 0; if (extra) Object.assign(this, extra); }
 }
 
@@ -59,7 +60,7 @@ export class Match {
     this.time = 0; this.clock = 0; this.phase = 'fight'; this.events = []; this.result = null; this.heat = 0.25; this.momentum = 0; this.swings = 0;
     this.objects = []; this.tackAreas = []; this.decals = []; this.texts = []; this.particles = []; this.highSpots = 0; this.lastLeader = -1;
     this.ref = { x: 0, y: 3, dir: -Math.PI / 2, state: 'walk', t: 0, downT: 0, count: 0, countT: 0, pose: getPose('idle'), face: 1, z: RING_Z, ph: 0, say: '', sayT: 0 };
-    this.countout = 0; this.pins = null; this.subs = null; this.lockups = []; this.pairs = []; this.tornado = !!cfg.rules.tornado || this.rules.warcage || cfg.teams.length > 2 || (this.rules.tables && cfg.teams.some(t => t.length > 1)); // Tables tag: everyone legal, a team is out when both members went through a table
+    this.countout = 0; this.pins = null; this.subs = null; this.lockups = []; this.pairs = []; this.tornado = !!cfg.rules.tornado || this.rules.warcage || this.rules.royal || cfg.teams.length > 2 || (this.rules.tables && cfg.teams.some(t => t.length > 1)); // Tables tag: everyone legal, a team is out when both members went through a table
     this.teams = cfg.teams.map((tm, ti) => tm.map((d, si) => new Wrestler(this, d, ti, si, (cfg.ctrl && cfg.ctrl[ti] && cfg.ctrl[ti][si]) ?? 'cpu')));
     this.all = this.teams.flat();
     this.teamSize = Math.max(...this.teams.map(t => t.length));
@@ -90,6 +91,7 @@ export class Match {
     if (this.rules.cage || this.rules.warcage) this.setupDoor();
     if (this.rules.warcage) this.setupWarCage();
     if (this.rules.chamber) setupChamber(this);
+    if (this.rules.royal) setupRoyal(this);
     if (this.rules.tables) { const n = Math.min(6, 2 + Math.floor(this.all.length / 2)); for (let i = 0; i < n; i++) { const e = R.edges[(i * 2) % R.edges.length]; const k = 0.3 + 0.4 * (Math.floor(i / R.edges.length) % 2); const mx = e.a.x + (e.b.x - e.a.x) * k, my = e.a.y + (e.b.y - e.a.y) * k; const o = this.addObj('table', mx + e.n.x * (R.apronW + 1.5), my + e.n.y * (R.apronW + 1.5)); o.dir = Math.atan2(e.b.y - e.a.y, e.b.x - e.a.x); } this.banner('TABLES MATCH — PUT THEM THROUGH A TABLE TO WIN', '#ffd23c'); }
     this.emit({ type: 'sfx', name: 'bell' }); this.banner('FIGHT!');
   }
@@ -137,7 +139,7 @@ export class Match {
     for (const P of this.pairs.slice()) this.updPair(P);
     if (this.pins) this.updPin(); if (this.subs) this.updSub();
     for (const w of this.all) this.updW(w);
-    this.separate(); for (const rf of this.refs) this.updRef(rf); this.updObjects(); this.updDoor(); this.updWarCage(); updChamber(this); this.updElims(); this.updRules(); this.updFx();
+    this.separate(); for (const rf of this.refs) this.updRef(rf); this.updObjects(); this.updDoor(); this.updWarCage(); updChamber(this); if (this.ry) updRoyal(this); this.updElims(); this.updRules(); this.updFx();
     this.heat = clamp(this.heat - DT * 0.012, 0.12, 1);
     for (const w of this.all) { if (w.special > 0) { w.special -= DT; if (w.special <= 0) w.spirit = 70; } else if (w.spirit >= 100) { w.special = 14; this.sfx('special'); this.pop(w, 'SPECIAL!', '#ffd23c'); this.heat = clamp(this.heat + 0.15, 0, 1); } }
     for (const k of this.all) if (k.inp) k.inp.pressed = {};
@@ -179,8 +181,9 @@ export class Match {
       case 'entering': w.pose = walkPose(w.walkPh += DT * 8); break;
       case 'celebrate': w.pose = breathe(getPose(w.aloft || w.t % 2 < 1 ? 'celebrate' : 'taunt1'), w.t); break;
       case 'sideline': w.pose = getPose('dazed'); break;
+      case 'tossA': case 'tossed': case 'hang': case 'skin': case 'leaving': case 'drive': updRoyalW(this, w); break;
     }
-    if (!['climbTop', 'top', 'dive', 'climbCage', 'climbLadder', 'onLadder', 'grab', 'ladderBrawl', 'cageTop', 'doorExit', 'waiting', 'trans', 'pairA', 'pairD', 'atk'].includes(w.state)) w.z = lerp(w.z, w.surf, 0.35);
+    if (!['climbTop', 'top', 'dive', 'climbCage', 'climbLadder', 'onLadder', 'grab', 'ladderBrawl', 'cageTop', 'doorExit', 'waiting', 'trans', 'pairA', 'pairD', 'atk', ...ROYAL_STATES].includes(w.state)) w.z = lerp(w.z, w.surf, 0.35);
     const s = Math.cos(w.dir) - Math.sin(w.dir); if (Math.abs(s) > 0.2) w.face = s > 0 ? 1 : -1;
     // tacks on floor
     if (w.isStanding() && this.tackAreas.length) for (const ta of this.tackAreas) if (ta.n > 0 && dist(w.x, w.y, ta.x, ta.y) < ta.r && w.z < w.surf + 3) { w.soleT = (w.soleT || 0) + DT; if (w.soleT > 0.6 && w.tacks.soles < 8 && w.d.look.boots.style !== 'bare') { w.soleT = 0; w.tacks.soles++; ta.n--; } }
@@ -213,7 +216,7 @@ export class Match {
     if (p.taunt) { if ((w.tacks.skin > 2 || w.tacks.soles > 2) && !this.oppNear(w, 2.2)) return w.setState('tacks'); const lad = this.objNear(w, 'ladder', 1.0, 'setup'); if (lad && !lad.climber) { lad.state = 'held'; lad.holder = w; w.held = lad; this.sfx('ladder', 0.5); return; } return this.taunt(w); }
     if (p.use) return this.useAction(w, wv);
     if (p.run) { if (w.held && w.held.type !== 'chair' && w.held.type !== 'tube') { this.dropHeld(w); } w.rebounds = 0; const d = wv || w.fv(); w.dir = Math.atan2(d.y, d.x); w.stam -= 1.5; return w.setState('run'); }
-    if (p.pin) { const o = this.downOppNear(w, 1.8); if (o) return this.startPin(w, o); }
+    if (p.pin) { if (this.ry && royalUse(this, w)) return; const o = this.downOppNear(w, 1.8); if (o) return this.startPin(w, o); }
     if (b) {
       if (w.held && ['chair', 'tube', 'ladder'].includes(w.held.type)) return this.startAtk(w, 'swing', b);
       if (w.held && w.held.type === 'tacks') return this.spillTacks(w);
@@ -279,6 +282,7 @@ export class Match {
   crossOver(w, e) { const R = this.ring, sd = R.sd(w.x, w.y); const d = 2 * R.apronW - sd + 0.75; const p = { x: w.x + e.n.x * d, y: w.y + e.n.y * d }; this.startTrans(w, p, 0.85, 'climb', 'stand'); w.tr.cross = true; this.sfx('rope', 0.4); }
   useAction(w, wv) {
     const R = this.ring;
+    if (this.ry && royalUse(this, w)) return; // battle royal: dump a downed man over the top
     // contest a ladder someone else is climbing: tip it over (power + how much it already wobbles) or shake it
     if (!w.held) { const tl = this.objects.find(o => o.type === 'ladder' && o.state === 'setup' && (o.climber || o.climber2) && o.climber !== w && o.climber2 !== w && dist(w.x, w.y, o.x, o.y) < 1.4 && Math.abs(o.z - w.surf) < 6);
       if (tl) { w.setState('atk', { atk: { id: '_shove', a: shoveAnim(), hit: true } }); w.dir = Math.atan2(tl.y - w.y, tl.x - w.x); if (chance((0.1 + w.S.power / 500 + (tl.wobble || 0) * 0.35) * this.lateK())) this.tipLadder(tl, w); else this.shakeLadder(tl, w, 0.4); return; } }
@@ -322,7 +326,7 @@ export class Match {
     if (w.area === 'ring') { const e = R.nearestEdge(w.x, w.y), sd = R.sd(w.x, w.y);
       if (sd > -0.42 && f.x * e.n.x + f.y * e.n.y > 0) { // at ropes
         const outT = this.oppsOf(w).find(o => o.area === 'floor' && R.sd(o.x, o.y) < R.apronW + 4.5 && dist(w.x, w.y, o.x, o.y) < 5.6 && ((o.x - w.x) * e.n.x + (o.y - w.y) * e.n.y) > 0.5);
-        if (outT && (w.inp.pressed.strong || w.inp.pressed.med || (this.time - (w.pressT.strong || -9) < 0.3))) return this.startDive(w, outT, w.set.outDive, true);
+        if (outT && !this.ry && (w.inp.pressed.strong || w.inp.pressed.med || (this.time - (w.pressT.strong || -9) < 0.3))) return this.startDive(w, outT, w.set.outDive, true);
         this.rebound(w, e); if (w.state !== 'run') return; }
       this.keepIn(w);
     } else this.keepIn(w);
@@ -389,7 +393,7 @@ export class Match {
     const f = w.fv(); const reach = k.a.reach || 1.2; const m = MOVES[k.id] || { tier: 2, dmg: 6, part: 'head', name: 'Weapon Shot' }; const isW = k.id === '_swing';
     let tgt = null, bd = reach + 0.25;
     for (const o of this.oppsOf(w)) { if (o.area !== w.area && !(o.area !== 'floor' && w.area !== 'floor')) continue; const dx = o.x - w.x, dy = o.y - w.y, d = Math.hypot(dx, dy); if (d > bd || (dx * f.x + dy * f.y) / (d || 1) < 0.45) continue;
-      if (!['stand', 'run', 'stun', 'atk', 'taunt', 'whipped', 'cornered', 'tacks', 'top', 'climbCage', 'climbLadder', 'onLadder', 'grab', 'ladderBrawl', 'cageTop', 'doorExit', 'apron', 'reach', 'pin', 'subA'].includes(o.state)) continue; bd = d; tgt = o; }
+      if (!['stand', 'run', 'stun', 'atk', 'taunt', 'whipped', 'cornered', 'tacks', 'top', 'climbCage', 'climbLadder', 'onLadder', 'grab', 'ladderBrawl', 'cageTop', 'doorExit', 'apron', 'reach', 'pin', 'subA', 'hang'].includes(o.state)) continue; bd = d; tgt = o; }
     // hit the referee by accident
     if (!tgt) { const r = this.ref; if (r.state !== 'down' && dist(w.x, w.y, r.x, r.y) < reach && chance(0.25)) { r.state = 'down'; r.downT = 5; this.pop(r, 'REF DOWN!', '#ff8'); this.sfx('hit'); } return; }
     let dmg = m.dmg; if (isW) { const t = w.held?.type; dmg = t === 'ladder' ? 13 : t === 'tube' ? 11 : 10; }
@@ -403,6 +407,7 @@ export class Match {
     if (isW) { w.stats.weapon++; this.weaponHit(w, tgt); }
     // reactions
     if (tgt.state === 'pin' || tgt.state === 'subA') { if (this.pins && this.pins.att === tgt) this.breakPin(false); else if (this.subs && this.subs.att === tgt) this.endSub(); tgt.setState('stun', { stunT: 0.5, stunPose: 'reel' }); this.pop(w, 'BREAKS IT UP!', '#7cf'); this.heat = clamp(this.heat + 0.1, 0, 1); this.emit({ type: 'crowd', kind: 'pop' }); return; }
+    if (this.ry && royalStrikeHit(this, w, tgt, k, m)) return;
     if (tgt.state === 'doorExit') return this.pullBack(tgt, w);
     if (tgt.lad && ['climbLadder', 'onLadder', 'grab', 'ladderBrawl'].includes(tgt.state)) { if (tgt.state === 'climbLadder' && (tgt.climbZ || 0) < 14) { this.leaveLadder(tgt); tgt.z = tgt.base; tgt.setState('stun', { stunT: 0.6, stunPose: 'reel' }); return; } if (this.shakeLadder(tgt.lad, w, 0.35 * this.lateK())) return; if (chance(0.45 * this.lateK())) { this.leaveLadder(tgt); return this.knockOff(tgt); } this.pop(tgt, 'HANGS ON!', '#fff'); return; }
     if (['top', 'climbCage', 'cageTop'].includes(tgt.state)) return this.knockOff(tgt);
@@ -444,6 +449,7 @@ export class Match {
   }
   endLockup(L) { this.lockups.splice(this.lockups.indexOf(L), 1); }
   grappleResolve(att, def, r, back) {
+    if (this.ry && !back && royalGrapple(this, att, def, r)) return;
     if (r.whip && !r.b) return this.whip(att, def, r.dir);
     let slot; const sp = att.special > 0 && r.b === 3;
     if (back) slot = sp && MOVES[att.set.fin]?.cat === 'back' ? 'fin' : sp && MOVES[att.set.fin2]?.cat === 'back' ? 'fin2' : ['bkA', 'bkB', 'bkC'][r.b - 1];
@@ -842,7 +848,7 @@ export class Match {
     if (this.phase !== 'fight') return;
     if (this.ch && winTeam >= 0) { if (chamberElim(this, winTeam, method, losers, winner)) return; losers = this.all.filter(w => w.team !== winTeam); }
     if (!(winTeam >= 0)) return this.restartMatch(method); this.phase = 'end'; this.pins = null; this.subs = null; this.sfx('bells'); this.emit({ type: 'crowd', kind: 'cheer' });
-    this.result = { winTeam, method, losers: losers.map(l => l.id), winner: winner ? winner.id : null, scorer: winner ? winner.d.id : null, loserIds: losers.map(l => l.d.id), clock: this.clock, time: this.time, type: this.cfg.rules.type, elims: this.ch ? this.ch.elims : this.tElims && this.tElims.length ? this.tElims : undefined };
+    this.result = { winTeam, method, losers: losers.map(l => l.id), winner: winner ? winner.id : null, scorer: winner ? winner.d.id : null, loserIds: losers.map(l => l.d.id), clock: this.clock, time: this.time, type: this.cfg.rules.type, elims: this.ry ? this.ry.elims : this.ch ? this.ch.elims : this.tElims && this.tElims.length ? this.tElims : undefined };
     for (const w of this.all) { if (winTeam >= 0 && w.team === winTeam && !['down', 'pinned', 'subD'].includes(w.state)) w.setState('celebrate'); }
     this.result.rating = this.rate(); this.banner(winTeam < 0 ? 'DRAW' : method.toUpperCase() + '!', '#ffd23c');
   }

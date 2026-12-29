@@ -31,8 +31,8 @@ export const ModeSelect = { render() { const info = el('div', { class: 'modeinfo
     el('div', { class: 'modes' }, el('div', { class: 'panel' }, el('h3', {}, 'MAIN MENU'), mk('exh', () => openExhibition('exh')), mk('watch', () => openExhibition('watch')), mk('tourney', () => show(TournamentHub, true)), mk('champs', () => show(Champions, true)), mk('roster', () => show(Roster, true)), mk('edit', () => show(EditMenu, true)), mk('opt', () => show(Options, true))), info),
     foot(['↑↓', 'Select'], ['A/✕/Enter', 'Confirm'], ['B/○/Esc', 'Back'])); }, onBack() { show(Title); } };
 /** explicit RANDOM MATCH (CPU vs CPU setup screen): random wrestlers, type and their ring */
-function quickWatch() { const ws = DB.wrestlers; const r = defaultRules(); r.type = pick(RULE_TYPES.map(t => t[0])); const sides = r.type === 'chamber' ? 6 : 2; const used = new Set(); const one = () => { let w; do { w = pick(ws); } while (used.has(w.id) && used.size < ws.length); used.add(w.id); return w.id; };
-  const teams = Array.from({ length: sides }, () => [one()]); const a = wrestler(teams[0][0]); G.startMatch({ size: 1, sides, teams, ctrl: teams.map(() => ['cpu']), rules: r, arenaId: (DB.arenas.find(x => x.promo === a.promo) || DB.arenas[0]).id, watch: true }); }
+function quickWatch() { const ws = DB.wrestlers; const r = defaultRules(); r.type = pick(RULE_TYPES.map(t => t[0])); const sides = r.type === 'chamber' ? 6 : r.type === 'royal' ? 3 + Math.floor(Math.random() * 4) : 2; const used = new Set(); const one = () => { let w; do { w = pick(ws); } while (used.has(w.id) && used.size < ws.length); used.add(w.id); return w.id; };
+  const teams = Array.from({ length: sides }, () => [one()]); const a = wrestler(teams[0][0]); G.startMatch({ size: 1, sides, teams, ctrl: teams.map(() => ['cpu']), rules: r, arenaId: (DB.arenas.find(x => x.promo === a.promo && !(r.type === 'royal' && x.double)) || DB.arenas.find(x => !x.double) || DB.arenas[0]).id, watch: true }); }
 // ---------------- Exhibition ----------------
 function defaultSetup() { const ws = DB.wrestlers; return { size: 1, sides: 2, teams: [[ws[0].id], [ws[1].id]], ctrl: [[0], ['cpu']], rules: defaultRules(), arenaId: DB.arenas[0].id }; }
 let S = null; export function __resetExh() { S = null; } // tests: reload the setup from the save
@@ -41,12 +41,14 @@ export function __exh() { return S; } // tests: the live setup
 let exhMode = 'exh'; export function openExhibition(mode = 'exh') { exhMode = mode; if (!S) S = lastSetup() || defaultSetup(); S.rules = Object.assign(defaultRules(), S.rules); fixSetup(); if (mode === 'watch') S.ctrl = S.ctrl.map(t => t.map(() => 'cpu')); show(Exhibition, true); }
 export const CORNER_NAMES = ['RED CORNER', 'BLUE CORNER', 'GREEN CORNER', 'GOLD CORNER', 'PURPLE CORNER', 'ORANGE CORNER'];
 export const SIDES = [[2, 'Two sides'], [3, 'Triple Threat (3 sides)'], [4, 'Fatal 4-Way (4 sides)']];
+/** Battle Royal: 3–6 wrestlers, every man for himself */
+export const ROYAL_SIDES = [[3, '3 wrestlers'], [4, '4 wrestlers'], [5, '5 wrestlers'], [6, '6 wrestlers']];
 /** titles that can be on the line for this setup: singles titles for 1-per-side, tag/trios titles when the teams are big enough */
 export function titleChoices(size) { return eligibleTitles(DB.titles, size, S && S.rules && S.rules.type); }
-function fixSetup() { const ws = DB.wrestlers; S.sides = S.sides || 2; if (S.rules.type === 'chamber') { S.sides = 6; if (S.size > 2) S.size = 2; } else if (S.sides > 4) S.sides = 2; // Chamber of Elimination: always six sides (singles, or teams of two)
+function fixSetup() { const ws = DB.wrestlers; S.sides = S.sides || 2; if (S.rules.type === 'chamber') { S.sides = 6; if (S.size > 2) S.size = 2; } else if (S.rules.type === 'royal') { S.size = 1; S.sides = Math.max(3, Math.min(6, S.sides || 6)); if (S.sides === 3 && !S.royalSides) S.sides = 6; S.royalSides = S.sides; } else if (S.sides > 4) S.sides = 2; // Chamber of Elimination: always six sides (singles, or teams of two)
   while (S.teams.length < S.sides) { S.teams.push([]); S.ctrl.push([]); } S.teams.length = S.sides; S.ctrl.length = S.sides; if (S.rules.type === 'warcage' && S.sides > 2) S.sides = 2, S.teams.length = 2, S.ctrl.length = 2;
   S.rules.cageEscape = cageEscapeMode(S.rules.cageEscape); if (S.rules.title && !titleChoices(S.size).some(t => t.id === S.rules.title)) S.rules.title = null;
-  for (let t = 0; t < S.teams.length; t++) { while (S.teams[t].length < S.size) S.teams[t].push(pick(ws).id); S.teams[t].length = S.size; while (S.ctrl[t].length < S.size) S.ctrl[t].push('cpu'); S.ctrl[t].length = S.size; S.teams[t] = S.teams[t].map(id => wrestler(id) ? id : pick(ws).id); } if (!DB.arenas.find(a => a.id === S.arenaId)) S.arenaId = DB.arenas[0].id; if (S.show && !(DB.shows || []).some(x => x.name === S.show)) S.show = null;
+  for (let t = 0; t < S.teams.length; t++) { while (S.teams[t].length < S.size) S.teams[t].push(pick(ws).id); S.teams[t].length = S.size; while (S.ctrl[t].length < S.size) S.ctrl[t].push('cpu'); S.ctrl[t].length = S.size; S.teams[t] = S.teams[t].map(id => wrestler(id) ? id : pick(ws).id); } if (!DB.arenas.find(a => a.id === S.arenaId)) S.arenaId = DB.arenas[0].id; if (S.rules.type === 'royal') { const A = DB.arenas.find(a => a.id === S.arenaId); if (A && A.double) S.arenaId = (DB.arenas.find(a => !a.double) || A).id; } /* battle royal: single ring only */ if (S.show && !(DB.shows || []).some(x => x.name === S.show)) S.show = null;
   S.managers = (S.managers || []).slice(0, S.teams.length).map(id => id && wrestler(id) ? id : null); }
 const CTRL = [[0, 'P1'], [1, 'P2'], ['cpu', 'CPU']];
 export const Exhibition = { render() {
@@ -57,20 +59,21 @@ export const Exhibition = { render() {
     s.addEventListener('keydown', e => { if (e.code === 'KeyC' || e.code === 'Tab') { e.preventDefault(); const k = CTRL.findIndex(c => c[0] === S.ctrl[t][i]); S.ctrl[t][i] = CTRL[(k + 1) % 3][0]; refresh(); } }); return s; }));
   const R = S.rules;
   const rulesP = el('div', { class: 'panel', style: { flex: '1 1 300px' } }, el('h3', {}, 'MATCH RULES'),
-    opt('Team size', (R.type === 'chamber' ? [1, 2] : [1, 2, 3, 4, 5, 6]).map(n => [n, n + ' vs ' + n]), () => S.size, v => { S.size = v; fixSetup(); refresh(); }, 'size'),
+    R.type === 'royal' ? opt('Wrestlers', ROYAL_SIDES, () => S.sides, v => { S.sides = v; S.royalSides = v; fixSetup(); refresh(); }, 'sides') : opt('Team size', (R.type === 'chamber' ? [1, 2] : [1, 2, 3, 4, 5, 6]).map(n => [n, n + ' vs ' + n]), () => S.size, v => { S.size = v; fixSetup(); refresh(); }, 'size'),
     S.size > 1 ? opt('Tag format', [[false, 'Tag (legal man + apron)'], [true, 'Tornado (all in)']], () => R.tornado, v => R.tornado = v) : null,
-    R.type === 'chamber' ? null : opt('Sides', SIDES, () => S.sides || 2, v => { S.sides = v; if (v > 2 && R.type === 'warcage') R.type = 'normal'; fixSetup(); refresh(); }, 'sides'),
-    opt('Match type', RULE_TYPES, () => R.type, v => { R.type = v; fixSetup(); refresh(); }, 'type'),
+    R.type === 'chamber' || R.type === 'royal' ? null : opt('Sides', SIDES, () => S.sides || 2, v => { S.sides = v; if (v > 2 && R.type === 'warcage') R.type = 'normal'; fixSetup(); refresh(); }, 'sides'),
+    opt('Match type', RULE_TYPES, () => R.type, v => { const was = R.type; R.type = v; if (was === 'royal' && v !== 'royal') { S.sides = 2; S.royalSides = 0; } fixSetup(); refresh(); }, 'type'),
+    R.type === 'royal' ? el('div', { class: 'keys titlerule', 'data-key': 'royalhelp' }, 'Every man for himself. Throw them over the top rope — both feet on the floor and they\'re out. Last one in the ring wins. Near the ropes: C (strong) grapple = press over the top · big strike = clothesline over · USE by a downed man = dump him over · hit a man hanging on the apron to knock him off · hanging on: press in the gold to skin the cat.') : null,
     R.type === 'warcage' && S.size > 1 ? opt('WarCage entries', [[true, 'Staggered (coin toss, timed)'], [false, 'Everyone starts']], () => R.staggered !== false, v => { R.staggered = v; refresh(); }, 'stag') : null,
     R.type === 'chamber' ? opt('Pod interval', [[0.5, '0:30'], [1, '1:00'], [2, '2:00'], [3, '3:00'], [5, '5:00']], () => R.entryEvery || 1, v => R.entryEvery = v, 'every') : null,
     R.type === 'warcage' && S.size > 1 && R.staggered !== false ? opt('Entry interval', [[0.5, '0:30'], [1, '1:00'], [2, '2:00'], [3, '3:00']], () => R.entryEvery || 1, v => R.entryEvery = v, 'every') : null,
     R.type === 'ladder' && !R.title ? opt('Hanging item', LADDER_ITEMS, () => R.item || 'briefcase', v => R.item = v, 'item') : null,
     opt('Barbed wire ropes', [[false, 'Off'], [true, 'On']], () => R.barbed, v => R.barbed = v),
-    opt('Disqualification', [[true, 'On'], [false, 'Off']], () => R.dq, v => R.dq = v), opt('Count-out', [[true, 'On'], [false, 'Off']], () => R.countout, v => R.countout = v),
-    opt('Rope breaks', [[true, 'On'], [false, 'Off']], () => R.ropeBreaks, v => R.ropeBreaks = v), opt('Weapons under ring', [[true, 'On'], [false, 'Off']], () => R.weapons, v => R.weapons = v),
+    R.type === 'royal' ? null : opt('Disqualification', [[true, 'On'], [false, 'Off']], () => R.dq, v => R.dq = v), R.type === 'royal' ? null : opt('Count-out', [[true, 'On'], [false, 'Off']], () => R.countout, v => R.countout = v),
+    R.type === 'royal' ? null : opt('Rope breaks', [[true, 'On'], [false, 'Off']], () => R.ropeBreaks, v => R.ropeBreaks = v), R.type === 'royal' ? null : opt('Weapons under ring', [[true, 'On'], [false, 'Off']], () => R.weapons, v => R.weapons = v),
     opt('Blood', [[true, 'On'], [false, 'Off']], () => R.blood, v => R.blood = v), R.type === 'cage' ? opt('Cage escape', CAGE_ESCAPES, () => cageEscapeMode(R.cageEscape), v => R.cageEscape = v, 'escape') : null,
     opt('CPU difficulty', [['easy', 'Easy'], ['normal', 'Normal'], ['hard', 'Hard'], ['expert', 'Expert']], () => R.difficulty, v => R.difficulty = v),
-    opt('Ring', DB.arenas.map(a => [a.id, a.name + (a.sides === 6 ? ' (6-sided)' : '')]), () => S.arenaId, v => S.arenaId = v),
+    opt('Ring', (R.type === 'royal' ? DB.arenas.filter(a => !a.double) : DB.arenas).map(a => [a.id, a.name + (a.sides === 6 ? ' (6-sided)' : '') + (a.ropeType === 'none' || a.noRopes ? ' (no ropes)' : '')]), () => S.arenaId, v => S.arenaId = v),
     opt('Venue', [[null, "Ring's own venue"], ...VENUE_LIST], () => S.venue || null, v => S.venue = v, 'venue'), // nothing locked: any ring in any venue, any match type
     opt('Arena size', [[null, "Ring's own"], ...ARENA_SIZES.map(z => [z[0], z[1]])], () => S.arenaSize || null, v => S.arenaSize = v, 'asize'),
     DB.shows && DB.shows.length ? opt('Show', [[null, 'No show branding'], ...DB.shows.map(x => [x.name, x.name])], () => S.show || null, v => { S.show = v; const sh = DB.shows.find(x => x.name === v); if (sh) { const a = DB.arenas.find(a => a.promo === sh.promo && (a.stageLogo === sh.logo || a.apronLogo === sh.logo)) || DB.arenas.find(a => a.promo === sh.promo); if (a) S.arenaId = a.id; } refresh(); }, 'show') : null,
@@ -138,10 +141,11 @@ function titleBlock(o) { const c = el('canvas', { width: 520, height: 170, class
   return el('div', { class: 'titleres' }, c, el('div', { class: 'tr-h' }, head), el('div', { class: 'tr-s' }, sub), o.rules ? el('div', { class: 'tr-s', style: { opacity: 0.7, fontSize: '.8em' } }, o.rules.text) : null); }
 /** elimination order (Chamber of Elimination, Tables tag): who went out, in order, how, by whom and when; the winner last */
 function elimBlock(m, r) { const E = r.elims; if (!E || E.length < 2) return null; const ts = c => { c = Math.floor(c); return `${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')}`; };
-  const verb = { Pinfall: 'pinned by', Submission: 'made to submit by', Tables: 'put through a table by' };
+  const verb = { Pinfall: 'pinned by', Submission: 'made to submit by', Tables: 'put through a table by', 'Over the top': 'thrown over the top rope by', 'Knocked off the apron': 'knocked off the apron by', 'Lost his grip': 'lost his grip on the apron · last hit by', 'Off the edge': 'sent off the edge by', 'Went over the top': 'went over the top ·' };
+  const royal = r.type === 'royal';
   return el('div', { class: 'elims', 'data-key': 'elims' }, el('div', { class: 'el-h' }, 'ELIMINATION ORDER'),
     el('ol', {}, ...E.map((e, i) => el('li', {}, el('span', { class: 'el-n' }, (e.names || []).join(' & ')), el('span', { class: 'el-s' }, ` — ${verb[e.method] || e.method + ' ·'} ${e.byName || '—'} · ${ts(e.clock)}`))),
-      el('li', { class: 'el-w' }, el('span', { class: 'el-n' }, m.teams[r.winTeam].map(w => w.name).join(' & ')), el('span', { class: 'el-s' }, ' — last one left · winner')))); }
+      el('li', { class: 'el-w' }, el('span', { class: 'el-n' }, m.teams[r.winTeam].map(w => w.name).join(' & ')), el('span', { class: 'el-s' }, royal ? ' — last one in the ring · winner' : ' — last one left · winner')))); }
 export function Results(play) { return { render() {
   const m = play.m, r = m.result; const names = t => m.teams[t].map(w => w.name).join(' & ');
   const winTxt = r.winTeam < 0 ? 'DRAW' : names(r.winTeam); const stars = r.rating; const full = Math.floor(stars), part = stars - full;

@@ -28,7 +28,7 @@ export function normWrestler(w) {
   o.entrance = Object.assign(entranceFor(o), w && w.entrance);
   return o;
 }
-export const RULE_TYPES = [['normal', 'Normal'], ['nodq', 'No Disqualification'], ['submission', 'Submission Only'], ['fca', 'Falls Count Anywhere'], ['cage', 'Steel Cage'], ['ladder', 'Ladder Match'], ['warcage', 'WarCage (double ring, roofed cage)'], ['chamber', 'Chamber of Elimination'], ['tables', 'Tables Match']];
+export const RULE_TYPES = [['normal', 'Normal'], ['nodq', 'No Disqualification'], ['submission', 'Submission Only'], ['fca', 'Falls Count Anywhere'], ['cage', 'Steel Cage'], ['ladder', 'Ladder Match'], ['warcage', 'WarCage (double ring, roofed cage)'], ['chamber', 'Chamber of Elimination'], ['tables', 'Tables Match'], ['royal', 'Battle Royal (Over the Top Rope)']];
 // Cage escape: 'both' = through the door or over the top, 'door', 'top', 'off' (old saves used true/false).
 export const CAGE_ESCAPES = [['both', 'Door or over the top'], ['door', 'Door only'], ['top', 'Over the top only'], ['off', 'Off (pin/submission only)']];
 export const LADDER_ITEMS = [['briefcase', 'Briefcase'], ['trophy', 'Trophy']];
@@ -39,9 +39,9 @@ export function defaultRules() { return { type: 'normal', barbed: false, blood: 
 /** saves from before 2026-12-28 23:45 used the id 'wargames' (renamed WarCage) */
 export function migrateRuleType(t) { return t === 'wargames' ? 'warcage' : t; }
 export function effectiveRules(r, sides = 2) { if (r && r.type === 'wargames') r = Object.assign({}, r, { type: 'warcage' });
-  const o = Object.assign({}, r); const hardcore = ['nodq', 'fca', 'cage', 'ladder', 'warcage', 'chamber', 'tables'].includes(r.type) || r.barbed || sides > 2;
-  if (hardcore) o.dq = false; if (['fca', 'cage', 'ladder', 'warcage', 'chamber', 'tables'].includes(r.type) || sides > 2) o.countout = false; if (r.type === 'fca' || r.type === 'warcage') o.ropeBreaks = false;
-  o.pins = !['submission', 'ladder', 'tables'].includes(r.type); o.subs = !['ladder', 'tables'].includes(r.type); o.fca = r.type === 'fca'; o.cage = r.type === 'cage'; o.ladder = r.type === 'ladder'; o.warcage = r.type === 'warcage'; o.chamber = r.type === 'chamber'; o.tables = r.type === 'tables';
+  const o = Object.assign({}, r); const hardcore = ['nodq', 'fca', 'cage', 'ladder', 'warcage', 'chamber', 'tables', 'royal'].includes(r.type) || r.barbed || sides > 2;
+  if (hardcore) o.dq = false; if (['fca', 'cage', 'ladder', 'warcage', 'chamber', 'tables', 'royal'].includes(r.type) || sides > 2) o.countout = false; if (r.type === 'fca' || r.type === 'warcage') o.ropeBreaks = false;
+  o.pins = !['submission', 'ladder', 'tables', 'royal'].includes(r.type); o.subs = !['ladder', 'tables', 'royal'].includes(r.type); o.fca = r.type === 'fca'; o.cage = r.type === 'cage'; o.ladder = r.type === 'ladder'; o.warcage = r.type === 'warcage'; o.chamber = r.type === 'chamber'; o.tables = r.type === 'tables'; o.royal = r.type === 'royal'; if (o.royal) { o.ropeBreaks = false; o.weapons = false; } // Battle Royal: only over the top rope eliminates (engine/royal.js)
   o.escape = o.cage ? cageEscapeMode(r.cageEscape) : 'off'; o.multi = sides > 2;
   return o;
 }

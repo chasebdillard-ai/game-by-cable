@@ -69,7 +69,7 @@ const game = {
 document.addEventListener('keydown', e => { if (game.mode === 'match' && game.play.inEntrance()) { game.play.skipEntrance = true; return; } if (e.code === 'Escape' && game.mode === 'match' && game.play.humanCount() === 0) game.pause(); });
 document.addEventListener('pointerdown', e => { if (game.mode === 'match' && game.play.inEntrance()) { game.play.skipEntrance = true; return; }
   // ladder mini-game on touch: tapping anywhere on the ring view counts as a grab press for P1
-  if (game.mode === 'match' && game.play.m && !e.target.closest('#touch') && game.play.m.all.some(w => w.ctrl === 0 && (w.state === 'grab' || (w.state === 'onLadder' && w.lad)))) { input.setTouchBtn('use', true); setTimeout(() => input.setTouchBtn('use', false), 70); return; } if (game.mode === 'match' && game.play.humanCount() === 0 && !e.target.closest('#touch')) game.pause(); });
+  if (game.mode === 'match' && game.play.m && !e.target.closest('#touch') && game.play.m.all.some(w => w.ctrl === 0 && (w.state === 'grab' || w.state === 'hang' || (w.state === 'onLadder' && w.lad)))) { input.setTouchBtn('use', true); setTimeout(() => input.setTouchBtn('use', false), 70); return; } if (game.mode === 'match' && game.play.humanCount() === 0 && !e.target.closest('#touch')) game.pause(); });
 // Phone / browser back gesture: one screen back instead of leaving the page. A guard history entry is kept armed; each
 // popstate goes back one step (match → pause menu, pause → resume, menus → previous screen) and re-arms. On the title
 // screen (nothing to go back to) the gesture is let through so the page can be left normally.
