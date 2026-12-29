@@ -50,7 +50,7 @@
   "look": {
    "$id": "look",
    "type": "object",
-   "description": "Layered sprite parts. Option lists live in src/render/sprite.js (HAIR_STYLES, FACIAL, FACE, TOPS, BOTTOMS, PATTERNS, ARMS, GLOVES, KNEES, BOOTS, TATTOOS, HEADS).",
+   "description": "Layered sprite parts. Option lists live in src/render/sprite.js (HAIR_STYLES, FACIAL, FACE, TOPS, BOTTOMS, PATTERNS, ARMS, GLOVES, KNEES, BOOTS, TATTOOS, ROBES, HEADS).",
    "properties": {
     "height": {
      "type": "number"
@@ -88,7 +88,7 @@
      "properties": {
       "style": {
        "type": "string",
-       "description": "one of: bald, buzz, short, crew, spiky, mohawk, faux, slick, curly, afro, mullet, shoulder, long, ponytail, bun, topknot, dreads, braids, sidecut, bob, pigtails, wild"
+       "description": "one of: bald, buzz, short, crew, spiky, mohawk, faux, slick, curly, afro, mullet, shoulder, long, ponytail, bun, topknot, dreads, braids, sidecut, bob, pigtails, wild, twists, quiff, halfshave, locs"
       },
       "c1": {
        "type": "string",
@@ -257,6 +257,24 @@
        "description": "one of: none, sleeve, tribal, forearm, chest, full, back, leg"
       },
       "c1": {
+       "type": "string",
+       "pattern": "^#[0-9a-fA-F]{6}$"
+      }
+     }
+    },
+    "robe": {
+     "type": "object",
+     "description": "entrance attire, drawn only during the entrance",
+     "properties": {
+      "style": {
+       "type": "string",
+       "description": "one of: none, robe, jacket, coat, hoodie, vest, tee"
+      },
+      "c1": {
+       "type": "string",
+       "pattern": "^#[0-9a-fA-F]{6}$"
+      },
+      "c2": {
        "type": "string",
        "pattern": "^#[0-9a-fA-F]{6}$"
       }

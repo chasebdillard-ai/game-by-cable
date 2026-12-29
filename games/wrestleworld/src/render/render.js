@@ -161,7 +161,7 @@ export class Renderer {
     if (e.k === 'w') { const w = e.w; const p = this.P(w.x, w.y, w.z); const gp = this.P(w.x, w.y, w.surf);
       g.fillStyle = 'rgba(0,0,0,0.28)'; g.beginPath(); g.ellipse(gp.x, gp.y, 9, 3.4, 0, 0, 7); g.fill();
       if (w.special > 0 && Math.floor(m.time * 8) % 2) { g.fillStyle = 'rgba(255,210,60,0.35)'; g.beginPath(); g.ellipse(gp.x, gp.y, 12, 4.6, 0, 0, 7); g.fill(); }
-      drawCrisp(g, w.look, w.pose, p.x * Z + this.ox, p.y * Z + this.oy, w.face, SPRITE_SCALE * Z, { blood: m.rules.blood ? w.blood : 0, tacks: w.tacks, flash: w.flashT > 0, belt: w.beltShow || null });
+      drawCrisp(g, w.look, w.pose, p.x * Z + this.ox, p.y * Z + this.oy, w.face, SPRITE_SCALE * Z, { blood: m.rules.blood ? w.blood : 0, tacks: w.tacks, flash: w.flashT > 0, belt: w.beltShow || null, robe: w.state === 'entering' });
       this.world(); if (w.held) this.drawObj(w.held, p.x + w.face * 6, p.y - 26, true, w.face);
       return; }
     if (e.k === 'ref') { const r = e.r || m.ref; const p = this.P(r.x, r.y, r.z); g.fillStyle = 'rgba(0,0,0,0.25)'; g.beginPath(); g.ellipse(p.x, p.y, 8, 3, 0, 0, 7); g.fill(); drawCrisp(g, REF_LOOK, r.pose, p.x * Z + this.ox, p.y * Z + this.oy, r.face, 1.0 * Z, {}); this.world(); return; }

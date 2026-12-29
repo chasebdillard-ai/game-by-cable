@@ -6,7 +6,7 @@ import { DB, saveWrestler, deleteWrestler, promo as promoOf } from '../../data/s
 import { defaultWrestler, normWrestler, STAT_KEYS, STAT_NAMES, LOGIC_KEYS, LOGIC_NAMES, STYLES } from '../../data/data.js';
 import { SLOTS, MOVES, movesFor, anim, CATEGORY_NAMES, PXU, DIVES } from '../../data/moves.js';
 import { sample } from '../../engine/frames.js';
-import { getPose, walkPose, breathe, normLook, BUILD_NAMES, HAIR_STYLES, FACIAL, FACE, TOPS, BOTTOMS, PATTERNS, ARMS, GLOVES, KNEES, BOOTS, TATTOOS, HEADS } from '../../render/sprite.js';
+import { getPose, walkPose, breathe, normLook, BUILD_NAMES, HAIR_STYLES, FACIAL, FACE, TOPS, BOTTOMS, PATTERNS, ARMS, GLOVES, KNEES, BOOTS, TATTOOS, HEADS, ROBES } from '../../render/sprite.js';
 import { drawCrisp } from '../../render/crisp.js';
 import { THEMES, playTheme, stopMusic } from '../../audio/audio.js';
 import { ENTRANCE_STYLES, ENTRANCE_POSES, PYRO, defaultEntrance } from '../entrance.js';
@@ -20,7 +20,7 @@ const SLOT_NAMES = [['chest', 'Chest'], ['back', 'Back'], ['waist', 'Waist / tru
 
 export function WrestlerEditor(startId) {
   let W = startId ? deepCopy(DB.wrestlers.find(w => w.id === startId) || defaultWrestler()) : null; let tab = 'profile';
-  let spin = true, ang = 0, pose = 'stance', moveId = null, moveT = 0, raf = 0, last = 0, cv = null, dirty = false;
+  let showRobe = false, spin = true, ang = 0, pose = 'stance', moveId = null, moveT = 0, raf = 0, last = 0, cv = null, dirty = false;
   const fresh = () => { const w = defaultWrestler(); w.name = 'New Wrestler'; w.entrance = defaultEntrance(); return w; };
   if (!W) W = fresh(); W.entrance = Object.assign(defaultEntrance(), W.entrance || {}); W.look = normLook(W.look);
   const ch = () => { dirty = true; }; // value change → preview updates next frame; no re-render needed
@@ -39,7 +39,7 @@ export function WrestlerEditor(startId) {
       row('Skin presets', ...['#f4d3b5', '#e8bc9a', '#d29a72', '#b87a50', '#8a5a3a', '#5a3a22', '#3a2416'].map(c => el('button', { class: 'nav sw', style: { background: c }, onclick: () => { L().skin = c; ch(); refresh(); } }))),
       choice('Head shape', HEADS.map(h => [h, cap(h)]), () => L().head, v => { L().head = v; ch(); }, 'head'), slider('Height (look)', 150, 225, () => W.heightCm, v => { W.heightCm = v; L().height = v; ch(); }, 1, 'h2', v => v + ' cm'));
     if (tab === 'head') P.push(el('h4', {}, 'HAIR'), ...part('hair', HAIR_STYLES, ['c1', 'c2']), el('h4', {}, 'FACIAL HAIR'), ...part('facial', FACIAL, ['c1']), el('h4', {}, 'FACE PAINT · MASK · GLASSES'), ...part('face', FACE, ['c1', 'c2', 'c3']));
-    if (tab === 'attire') P.push(el('h4', {}, 'TOP'), ...part('top', TOPS, ['c1', 'c2', 'c3']), el('h4', {}, 'TRUNKS / PANTS'), choice('Pattern', PATTERNS.map(s => [s, cap(s)]), () => L().bottom.pattern, v => { L().bottom.pattern = v; ch(); }, 'pat'), ...part('bottom', BOTTOMS, ['c1', 'c2', 'c3']));
+    if (tab === 'attire') P.push(el('h4', {}, 'TOP'), ...part('top', TOPS, ['c1', 'c2', 'c3']), el('h4', {}, 'TRUNKS / PANTS'), choice('Pattern', PATTERNS.map(s => [s, cap(s)]), () => L().bottom.pattern, v => { L().bottom.pattern = v; ch(); }, 'pat'), ...part('bottom', BOTTOMS, ['c1', 'c2', 'c3']), el('h4', {}, 'ENTRANCE ATTIRE (robe / jacket, worn only during the entrance)'), ...part('robe', ROBES, ['c1', 'c2']), row('', btn(showRobe ? 'HIDE ENTRANCE ATTIRE' : 'PREVIEW ENTRANCE ATTIRE', () => { showRobe = !showRobe; refresh(); }, { 'data-key': 'robeprev' })));
     if (tab === 'gear') P.push(el('h4', {}, 'ARMS'), ...part('arms', ARMS, ['c1']), el('h4', {}, 'GLOVES / WRISTS'), ...part('gloves', GLOVES, ['c1']), el('h4', {}, 'KNEES'), ...part('knees', KNEES, ['c1', 'c2']), el('h4', {}, 'BOOTS'), ...part('boots', BOOTS, ['c1', 'c2']));
     if (tab === 'images') { P.push(el('h4', {}, 'DRAWN TATTOO'), ...part('tattoo', TATTOOS, ['c1']), el('h4', {}, 'IMAGE & TATTOO UPLOADS (up to 6)'), el('p', { class: 'hint' }, 'Upload a logo, print or tattoo (PNG with transparency works best). It is shrunk to a small pixel image and saved with the wrestler.'));
       (L().decals || []).forEach((d, i) => P.push(el('div', { class: 'decal' }, upload('Image ' + (i + 1), () => d.src, v => { d.src = v; ch(); }, 64, 'dimg' + i), choice('Placement', SLOT_NAMES, () => d.slot || 'chest', v => { d.slot = v; ch(); }, 'dslot' + i), choice('Type', [['print', 'Attire print'], ['tattoo', 'Tattoo (ink look)']], () => d.kind || 'print', v => { d.kind = v; ch(); }, 'dkind' + i), slider('Size', 0.4, 2.2, () => d.size || 1, v => { d.size = v; ch(); }, 0.1, 'dsz' + i, v => v.toFixed(1) + 'x'), row('', btn('REMOVE IMAGE', () => { L().decals.splice(i, 1); ch(); refresh(); })))));
@@ -61,7 +61,7 @@ export function WrestlerEditor(startId) {
     g.fillStyle = 'rgba(0,0,0,0.18)'; g.beginPath(); g.ellipse(Wc / 2, fy, 26 * s / 2.2, 6 * s / 2.2, 0, 0, 7); g.fill();
     if (moveId && tab === 'moves') { drawMove(g, look, s, fy); return; }
     let p; const tt = performance.now() / 1000; if (pose === 'walk' || pose === 'run') p = walkPose(tt * (pose === 'run' ? 14 : 7), pose === 'run' ? 1 : 0); else p = breathe(getPose(pose), tt);
-    tmp.width = Wc; tmp.height = Hc; const tg = tmp.getContext('2d'); tg.clearRect(0, 0, Wc, Hc); drawCrisp(tg, look, p, Wc / 2, fy, 1, s);
+    tmp.width = Wc; tmp.height = Hc; const tg = tmp.getContext('2d'); tg.clearRect(0, 0, Wc, Hc); drawCrisp(tg, look, p, Wc / 2, fy, 1, s, { robe: showRobe && tab === 'attire' });
     const c = Math.cos(ang), sx = (0.3 + 0.7 * Math.abs(c)) * (c < 0 ? -1 : 1); g.save(); g.translate(Wc / 2, 0); g.scale(sx, 1); g.drawImage(tmp, -Wc / 2, 0); g.restore(); }
   function drawMove(g, look, s, fy) { const a = anim(moveId); if (!a) return; const m = MOVES[moveId]; const Wc = cv.width; const k = s * 0.85; let A, Dd, dx = 14, dy = 0, ax = 0, ay = 0, af = 1, df = -1, dur = 1.2;
     if (a.kind === 'strike' || a.kind === 'taunt') { dur = a.dur || 1; const f = sample(a.frames, moveT % (dur + 0.6)); A = f.a; ax = f.ax; ay = f.ay; af = f.af; Dd = a.kind === 'taunt' ? null : getPose(moveT % (dur + 0.6) > (a.hit || 0.3) ? 'reel' : 'stance'); dx = (a.reach || 1.2) * PXU; }

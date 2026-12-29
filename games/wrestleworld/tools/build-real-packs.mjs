@@ -81,6 +81,9 @@ export function handLook(gen, h) { if (!h) return gen; const base = { arms: { st
     boots: { style: 'tall', c1: '#1a1a1a', c2: '' }, tattoo: { style: 'none', c1: '#203050' }, face: { style: 'none' }, facial: { style: 'none', c1: '#2a1a10' } };
   const o = Object.assign({}, gen, base); for (const [k, v] of Object.entries(h)) { if (k.startsWith('_') || k === 'height') continue; o[k] = v && typeof v === 'object' && !Array.isArray(v) ? Object.assign({}, base[k] || gen[k] || {}, v) : v; }
   if (o.face.style === 'mask' && !h.hair) o.hair = Object.assign({}, o.hair, { style: 'bald' }); o.auto = 'hand-matched to the official roster photo'; return o; }
+/** SOURCES.md section listing the photo each hand look was matched to: looks.json top-level "_photos": { ring name: url } (+ optional "_photosAccessed") */
+function lookRefs(H) { const ph = H && H._photos; if (!ph) return ''; return `\n## Look references (hand-matched sprites)\n\nEach wrestler's sprite (skin tone, hair, facial hair, build, ring gear, mask, tattoos, entrance attire) was set by eye from this photo${H._photosAccessed ? ' (accessed ' + H._photosAccessed + ')' : ''}; the photos are not part of this repo.\n\n` +
+  Object.entries(ph).map(([n, u]) => `- ${n}: ${u}`).join('\n') + '\n'; }
 const HEEL = /savage|slimeball|demon|death|cogar|graveyard|contra/i;
 export function buildPack(id) { const def = (awaitImport(id)); const R = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/real-packs', id + '.roster.json'), 'utf8'));
   const P = def; const roster = [...R.roster.map(w => Object.assign({}, w, (P.fix || {})[w.name] || {})), ...(P.extraRoster || [])].filter(w => !(P.drop || []).includes(w.name)); const ids = new Map(); const out = [];
@@ -111,7 +114,7 @@ export function buildPack(id) { const def = (awaitImport(id)); const R = JSON.pa
   const pack = { schema: 'wrestleworld.pack/1', id, name: P.name, short: P.short, original: false, real: true, colors: P.colors, logo: P.logo === null ? null : (P.logo || 'logo.png'), ...(P.logoPending ? { logoPending: true } : {}), sources: 'SOURCES.md', asOf: P.asOf,
     shows: P.shows, events: P.events || P.shows.map(s => s.name), arena: P.arenas[0], arenas: P.arenas.slice(1), belts, teams: T2, trophies: (P.trophies || []).map(tr => Object.assign({}, tr, tr.history ? { history: tr.history.map(h => Object.assign({}, h, { holders: h.holders.map(idOf), names: h.holders.slice() })) } : {})), roster: out };
   fs.mkdirSync(path.join(OUT, id), { recursive: true }); fs.writeFileSync(path.join(OUT, id, 'pack.json'), JSON.stringify(pack, null, 1));
-  if (P.sources) fs.writeFileSync(path.join(OUT, id, 'SOURCES.md'), typeof P.sources === 'function' ? P.sources(R) : P.sources);
+  if (P.sources) fs.writeFileSync(path.join(OUT, id, 'SOURCES.md'), (typeof P.sources === 'function' ? P.sources(R) : P.sources) + lookRefs(HAND[id]));
   const idx = JSON.parse(fs.readFileSync(path.join(OUT, 'index.json'), 'utf8')); if (!idx.packs.includes(id)) { idx.packs.push(id); fs.writeFileSync(path.join(OUT, 'index.json'), JSON.stringify(idx, null, 1)); }
   return pack; }
 const DEFS = {}; function awaitImport(id) { if (!DEFS[id]) throw new Error('definition not loaded: ' + id); return DEFS[id]; }
