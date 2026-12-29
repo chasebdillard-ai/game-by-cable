@@ -1,0 +1,29 @@
+WrestleWorld 2027 — sound effect credits
+All recordings below: CC0 1.0 Universal (public domain), from freesound.org. Cut/processed for the game. No broadcast audio.
+
+ring1–ring6: "thud impact wrestling ring heavy wrestler fall on mat +breath exhale.flac" by kyles — https://freesound.org/people/kyles/sounds/454221/ — CC0 1.0 — real wrestling-ring bumps (body slams, back bumps, ref slap body, turnbuckle thump)
+floor1: "Body fall.wav" by DylanTheFish — https://freesound.org/people/DylanTheFish/sounds/417994/ — CC0 1.0 — body on the floor mats
+floor2, floor3: "Body falling to floor.wav" by jmdh — https://freesound.org/people/jmdh/sounds/181177/ — CC0 1.0 — body on the floor mats
+punch1: "Face/Body Being Punched" by elynch0901 — https://freesound.org/people/elynch0901/sounds/464492/ — CC0 1.0 — punches
+punch2–punch4: "Face Punch, Body Impact, 4x" by Kinoton — https://freesound.org/people/Kinoton/sounds/503277/ — CC0 1.0 — punches, kicks (pitched down)
+chop1: "slap01.wav" by rockwehrmann — https://freesound.org/people/rockwehrmann/sounds/72490/ — CC0 1.0 — knife-edge chops, ref hand on the mat
+chop2: "slap02.wav" by rockwehrmann — https://freesound.org/people/rockwehrmann/sounds/72491/ — CC0 1.0 — chops, ref hand on the mat
+steel1: "metalhit4.wav" by Flamiffer — https://freesound.org/people/Flamiffer/sounds/467606/ — CC0 1.0 — steel chair shot, ladder (pitched down)
+post1: "Metal Pole Hit" by Ev-Dawg — https://freesound.org/people/Ev-Dawg/sounds/336000/ — CC0 1.0 — ring post / exposed steel
+chair1: "Folding chair" by randbsoundbites — https://freesound.org/people/randbsoundbites/sounds/852927/ — CC0 1.0 — folding-chair clatter under a chair shot
+cage1, cage2: "Chain fence hit_sequence-01.R.wav" by Hupguy — https://freesound.org/people/Hupguy/sounds/138250/ — CC0 1.0 — steel cage / chain-link hits
+barricade1: "MetalFences.wav" by sadc0415 — https://freesound.org/people/sadc0415/sounds/236970/ — CC0 1.0 — guard-rail / barricade hits
+table1: "Breaking wooden table" by Mateusz_Chenc — https://freesound.org/people/Mateusz_Chenc/sounds/512218/ — CC0 1.0 — table breaking
+table2: "Table Smash" by NeoSpica — https://freesound.org/people/NeoSpica/sounds/434146/ — CC0 1.0 — table breaking
+bell: "Boxing Bell Signals" by Mateusz_Chenc — https://freesound.org/people/Mateusz_Chenc/sounds/520998/ — CC0 1.0 — ring bell (single ring; the finish rings it three times)
+pyro_launch: "Firework Launch (2)" by LukaCafuka — https://freesound.org/people/LukaCafuka/sounds/750685/ — CC0 1.0 — entrance pyro / spark fountains
+pyro_boom: "fireworks close.WAV" by cupido-1 — https://freesound.org/people/cupido-1/sounds/456314/ — CC0 1.0 — entrance pyro bang
+cheer, pop: "CRWDCheer_Cheering, Whistling, No Clapping_ShaneVincent_GSC24_BIN-AmbeoVR.wav" by ShangusBurger — https://freesound.org/people/ShangusBurger/sounds/763946/ — CC0 1.0 — finisher cheer, kick-out / entrance pops
+boo: "CRWDAngr_Booing, Angry_ShaneVincent_GSC24_BIN-AmbeoVR.wav" by ShangusBurger — https://freesound.org/people/ShangusBurger/sounds/763924/ — CC0 1.0 — heel boos
+gasp: "CRWDReac_Crowd Gasping In Surprise, Voiced 01_ShaneVincent_GSC24_XY-AKG214-96k.wav" by ShangusBurger — https://freesound.org/people/ShangusBurger/sounds/763875/ — CC0 1.0 — crowd "ooh" on big spots / tables
+nearfall: "CRWDReac_Excitement Build Up, Let Down, Some Words_ShaneVincent_GSC24_XY-AKG214-96k.wav" by ShangusBurger — https://freesound.org/people/ShangusBurger/sounds/763884/ — CC0 1.0 — rising crowd "ohhh" on a two-count
+bed_low: "Crowd Talking Quietly Stadium.mp3" by FunWithSound — https://freesound.org/people/FunWithSound/sounds/381373/ — CC0 1.0 — crowd bed: murmur (low heat)
+bed_mid: "R02-08-Applause and Cheering.wav" by craigsmith — https://freesound.org/people/craigsmith/sounds/480684/ — CC0 1.0 — crowd bed: reacting crowd (mid heat)
+bed_hot: "applause cheer ext medium crowd enthusiastic whistling for outdoor show nice if take out close claps.flac" by kyles — https://freesound.org/people/kyles/sounds/455659/ — CC0 1.0 — crowd bed: hot crowd (high heat, near-falls)
+
+All other sounds are original synthesis (WebAudio) by Game by Cable.
