@@ -66,6 +66,7 @@ jobs:
         with:
           node-version: 20
       - name: Publish (build, check, push)
+        id: pub
         env:
           EVENT: ${{ github.event_name }}
           IN_MODE: ${{ github.event.inputs.mode }}
@@ -104,7 +105,7 @@ jobs:
           if [ "$DRY" = true ]; then echo "DRY RUN: would commit + push the above (mode $MODE). Nothing pushed."; exit 0; fi
           git commit -q -m "WrestleWorld: publish site (mode $MODE, $EVENT) [launch workflow]"
           for i in 1 2 3 4 5 6; do
-            if git push origin HEAD:main; then echo "Pushed. Cloudflare Workers Builds deploys it."; exit 0; fi
+            if git push origin HEAD:main; then echo "Pushed. Cloudflare Workers Builds deploys it."; echo "pushed=true" >> "$GITHUB_OUTPUT"; exit 0; fi
             echo "push rejected (someone pushed first) - rebuilding on the new main ($i)"; sleep $((i * 7))
             git fetch -q --depth=1 --filter=blob:none origin main && git reset -q --hard origin/main
             step
@@ -112,3 +113,16 @@ jobs:
             git commit -q -m "WrestleWorld: publish site (mode $(node -p 'require("./games/wrestleworld/launch.json").mode'), $EVENT) [launch workflow]"
           done
           echo "Could not push after 6 tries"; exit 1
+      # Backup deploy (optional): if the repo secret CLOUDFLARE_API_TOKEN exists (Workers Scripts Edit on the account in
+      # wrangler.jsonc), deploy the pushed commit straight away with wrangler as well, so the launch doesn't depend on the
+      # Workers Builds queue. Deploys the WHOLE site/ (full checkout of site/), exactly what Workers Builds would deploy.
+      - name: Backup deploy with wrangler (only if CLOUDFLARE_API_TOKEN secret is set)
+        if: steps.pub.outputs.pushed == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${CLOUDFLARE_API_TOKEN:-}" ]; then echo "No CLOUDFLARE_API_TOKEN secret - relying on Workers Builds."; exit 0; fi
+          git sparse-checkout set site .github games/wrestleworld
+          test -f wrangler.jsonc && test -f site/index.html && test -f site/wrestleworld/index.html
+          npx --yes wrangler@4 deploy
