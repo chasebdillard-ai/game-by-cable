@@ -22,6 +22,7 @@ npm run dev | npm run build | npm test | npm run test:engine | node tests/human.
 | a move / add a move | `src/data/moves.js` (`add(...)` line + template) |
 | moveset slots | `SLOTS`, `DEFAULT_SET` in `src/data/moves.js` |
 | poses / sprite parts | `POSES`, `drawWrestler`, option lists in `src/render/sprite.js` |
+| real-pack wrestler looks (hand-matched to roster photos) | `tools/real-packs/<id>.looks.json` (ring name → look; `_photos` → SOURCES.md), applied by `tools/build-real-packs.mjs` |
 | rules / stipulations | `effectiveRules` in `src/data/data.js`, `Match.updRules`, `Match` constructor |
 | grapple timing | `WIN0`, `WIN1`, `LOCK_MAX` in `src/engine/match.js` |
 | balance (damage, match length) | `DMG`, `CLOCK`, `downTime`, `successChance`, `startPin.need` |
@@ -93,6 +94,15 @@ npm run dev | npm run build | npm test | npm run test:engine | node tests/human.
 - **ROH (2026-12-29):** the preset ring follows the owner's ring photos and uses two ring fields added for it — `matBorder` (stripe just inside the canvas edge) and `apronEnds` (end panels at both corners of each skirt side); both blank = off, editable in the ring editor (Canvas / Skirt tabs). ROH's `logo.png` is the supplied mark with its black words turned white (dark UI); `logo-skirt.png` / `logo-mat.png` are the ring-print versions. Belt photos with two belts are isolated with a hand polygon (`keepPoly`) in the cut-out tool; covered corners may be restored from the mirrored side (say so in `photoNote`).
 - **Trophy photos:** a pack trophy with `image: 'data/packs/<id>/trophies/<trophy id>.webp'` (cut-out, ~400 px tall) draws that photo everywhere (`render/trophy.js`, smoothed; `preloadTrophies`); `artFlag` shows on Champions → Trophies.
 - Tests: `tests/packs.mjs` (holders on roster, team sizes, belts render, logo files exist, no WWE content).
+
+## Wrestler looks / sprite parts (2026-12-29) — for collaborators
+- **Real-pack looks are hand-matched** to each wrestler's current official roster photo and live in `tools/real-packs/<id>.looks.json` (ring name → full `look` + optional `height` cm, `_note`; top-level `_photos` = the reference photo per wrestler, written into the pack's SOURCES.md). Never fix a look in `pack.json`; edit the looks file and `npm run packs:real <id>`. Skin tone is judged from the face (not the backdrop), gear colours from the current photo.
+- **Entrance attire** = `look.robe` (`ROBES`: robe, jacket, coat, hoodie, vest, tee; c1 body, c2 trim). It is drawn only during the entrance (`drawWrestler` option `robe`) and comes off for the match — put ring gear in `top`/`bottom`, never in `robe`.
+- **Headwear** = `look.hat` (`HATS`: cap, backcap, beanie, headband, bandana, bucket, cowboy, beret; c1 + c2 band/brim/print), outlined and drawn over the hair (`hatShape`). Use it for real hats/bandanas instead of colouring the hair.
+- **Hair styles** added for the real packs: `twists`, `locs`, `quiff`, `halfshave` (long hair with one side shaved) — on top of the older list in `HAIR_STYLES`. `locs`, like `long`/`dreads`/`braids`, still shows under a mask.
+- **Face parts:** `skull` = full skull face paint (c1 base, c2 eye sockets + mouth, c3 forehead accent: Jeff Hardy, Rosemary, Mzry, Bonez); `luchamask` = luchador hood with eye trim + forehead crest (c1 hood, c2 trim, c3 crest) — use it for luchadores, `mask` for plain full hoods.
+- **Legwear** = `look.legs` (`LEGWEAR`: fishnet over bare legs; hidden under pants/tights/skirt).
+- Adding a part style: add it to the option list in `sprite.js`, the description in `schemas/wrestler.schema.json`, and draw it in the outline pass too (`e > 0`). The wrestler editor reads the option lists, so it appears there automatically.
 
 ## Data schemas
 `schemas/*.schema.json` — wrestler, arena, belt, pack, pack index. Wrestler = `{id,name,nick,promo,gender,heightCm,weightKg,align,style,music,look,stats(10),logic(10),moves(slot->moveId)}`.

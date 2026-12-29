@@ -21,6 +21,15 @@ _Updated 2026-12-29 (Phase 4: all 6 real packs — TNA, MLW, NWA, GCW, AEW, ROH;
 - WarCage: posts of the two rings meet where the aprons touch (no shared post).
 - Rare long Tables-tag CPU match (1 in ~1,500 over 25 game-min) still possible.
 
+## 2026-12-29 — TNA / MLW / NWA looks redone from the roster photos ✅ (owner: "none of the wrestlers really look like themselves")
+- All 53 TNA, 33 MLW and 50 NWA wrestlers hand-matched to their current official roster photos (`tools/real-packs/{tna,mlw,nwa}.looks.json`; each reference photo listed in the pack's SOURCES.md): skin tone from the face, hair style/colour, facial hair, build, current ring gear colours, pads/boots/tape, tattoos, entrance attire (`look.robe`). Billed heights: NWA from the HEIGHT on each roster card; TNA (43) and MLW from Cagematch where the roster page has none.
+- New sprite parts used: face `skull` (Jeff Hardy, Rosemary, Mzry, Bonez) and `luchamask` (Místico, Templario, Titán in silver, Black Tiger, Don Gato); hair `twists`, `locs`, `quiff`, `halfshave`; headwear (WB Legursky US-flag bandana, AJ & KC Cazana cowboy hats, Sage Chantz + Tommy Rant headbands, The Pope cap, Duke of Knox hat, Elijah cowboy hat, Squire Franks beret — `beret` is new); fishnets for Rosemary, Elayna Black, Natalia Markova.
+- Contact sheets (photo vs sprite): `/workspace/work/ww-looks-a/shots/` (Hark workspace).
+
+### Known rough edges (looks)
+- Sprites are tiny: logos/prints on gear (US flag, Slimeballz tees) read as colour blocks; the US-flag bandana is blue with red dots.
+- Hats with a dark colour (Knox) lose their shape against dark hair.
+
 ## Phase 4 — real promotion packs (in progress)
 - **Owner rule (2026-12-29 03:23): no pixel-art belts anywhere.** The belt champions wear around the waist in matches is now the photo cut-out itself (centre of the small photo pasted across the waist band, rotated with the torso, cached per belt + pixel size; one drawImage per champion per frame). Photo-less belts (e.g. TNA KO Tag) keep the plain placeholder band and the marked placeholder art until a photo arrives. Shoulder carry not done yet.
 - **Pack 1/6 TNA Wrestling** ✅ (commit bdba8a4; belts as photo cut-outs since f62b044).

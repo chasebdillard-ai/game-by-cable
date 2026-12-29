@@ -8,6 +8,11 @@
 - [x] Tables tag CPU stall fixed.
 - [ ] Ring editor: per-corner post colours; exposed-turnbuckle toggle; WarCage shared middle posts; ropes visibly snagging (wire) animation.
 
+## Looks redone from roster photos (2026-12-29)
+- [x] TNA (53), MLW (33), NWA (50) hand-matched looks + billed heights (`tools/real-packs/<id>.looks.json`).
+- [x] Headwear (+ beret), luchador masks, skull paint, fishnets, hair twists/locs/quiff/halfshave.
+- [ ] Printed gear art (flags, faction tees) on hats and tops; hat brims that read on dark hair.
+
 ## Next up (Chase's late Phase 3 asks, 2026-12-28)
 - [ ] **Build-An-Arena venues, round 2.** Shipped: 9 venue types (full-size arena, soundstage/TV studio, stadium, bar, backyard, beach, outdoor music venue; baseball stadium + cruise ship top deck added 2026-12-29) with floor, backdrop, crowd rows/density/palette, time of day, house lights, colour wash, strobe on big moments and smoke/haze. Still to do: venue-specific crowd *styles* (seated vs standing, lawn chairs, swimwear sprites), stadium day/night sky with light-tower beams on the ring, beach waves animation, bar tables/stools props, backyard trampoline/pool props usable as weapons, venue-aware camera framing so the backdrop is visible in matches.
 - [ ] **Surface SFX, round 2.** Shipped: canvas thud + spring rattle scaled by impact × weight, floor thud, Modern padded / Cable (metallic ring) / Classic rope creaks, padded turnbuckle thump, steel/post clang, barricade crash, wood crack on table breaks, light-tube pop + shatter, ±6% pitch variation. Still to do: exposed-turnbuckle toggle in the ring editor (`exposedBuckles` already switches the sound), per-weapon sounds for kendo stick / trash can when those weapons exist, cage rattle on wrestler-into-cage contact.
