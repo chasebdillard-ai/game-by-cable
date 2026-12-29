@@ -13,7 +13,7 @@ export const DT = 1 / 60;
 const ROPE_BREAKS_SUB = 5;
 const TEAM_COL = ['#ff6b6b', '#6bb5ff', '#6be08a', '#ffd23c', '#c27bff', '#ff8a3d'];
 export const SAFETY_CAP = 75; // game-minutes; internal bug guard only
-const WALK = 2.5, RUN = 5.6, WIN0 = 0.1, WIN1 = 0.42, LOCK_MAX = 0.85, CLOCK = 3, DMG = 0.22;
+const WALK = 2.5, RUN = 5.6, WIN0 = 0.1, WIN1 = 0.42, SWEET = 0.22, LOCK_MAX = 0.85, CLOCK = 3, DMG = 0.22;
 const TOP_Z = 27, LADDER_Z = 44, CAGE_TOP = 62, TABLE_Z = 11;
 /** step-ladder sizes: climb height in design units (top step) — standard ~8 ft A-frame, tall ~12 ft A-frame */
 export const LADDER_SIZES = { std: 60, tall: 78 }; const ladH = L => LADDER_SIZES[L && L.size] || LADDER_Z;
@@ -151,9 +151,21 @@ export class Match {
     for (const w of this.all) this.updW(w);
     this.separate(); for (const rf of this.refs) this.updRef(rf); this.updObjects(); this.updDoor(); this.updWarCage(); updChamber(this); if (this.ry) updRoyal(this); this.updElims(); this.updRules(); this.updFx();
     this.heat = clamp(this.heat - DT * 0.012, 0.12, 1);
+    this.updFlow();
     for (const w of this.all) { if (w.special > 0) { w.special -= DT; if (w.special <= 0) w.spirit = 70; } else if (w.spirit >= 100) { w.special = 14; this.sfx('special'); this.pop(w, 'SPECIAL!', '#ffd23c'); this.heat = clamp(this.heat + 0.15, 0, 1); } }
     for (const k of this.all) if (k.inp) k.inp.pressed = {};
   }
+  /** Phase 5 match flow — the comeback: a beaten-down wrestler with a hot crowd behind him fires up (hulk-up) for ~7 s: no-sells light
+   *  strikes, hits harder, gets up fast, big moves come off easier. At most twice a match each, never in the first 3 game-min. */
+  updFlow() { for (const w of this.all) { if (w.fired > 0) { w.fired -= DT; if (w.fired <= 0) { w.fired = 0; } continue; }
+      if ((w.firedN || 0) >= 2 || this.clock < 180 || w.out || !['stand', 'getup', 'stun'].includes(w.state)) continue; const dr = w.dmgRatio();
+      if (this.heat > 0.5 && dr > 0.45 && w.spirit > 35 && chance(DT * (0.025 + this.heat * 0.06) * (w.d.align === 'heel' ? 0.6 : 1) * (0.6 + w.S.charisma / 120))) this.fireUp(w); } }
+  fireUp(w) { w.fired = 7; w.firedN = (w.firedN || 0) + 1; w.spirit = Math.min(100, w.spirit + 25); w.stam = Math.min(100, w.stam + 30); if (w.state !== 'stand') w.setState('stand');
+    this.pop(w, w.d.align === 'heel' ? 'HULKING UP!' : 'FIRED UP!', '#ffd23c'); this.banner(w.name.toUpperCase() + (w.d.align === 'heel' ? ' WON\'T STAY DOWN!' : ' IS FIRED UP!'), '#ffd23c'); this.heat = clamp(this.heat + 0.15, 0, 1); this.emit({ type: 'crowd', kind: 'cheer' }); this.sfx('special', 0.7); this.progress(); }
+  /** Phase 5 heel tactics behind the referee's back: eye rake / low blow (stuns), the ref only warns if he sees it */
+  cheat(w, o) { const r = this.refs.find(q => q.state !== 'down' && dist(q.x, q.y, w.x, w.y) < 3.2); const kind = chance(0.5) ? 'LOW BLOW!' : 'EYE RAKE!'; w.setState('atk', { atk: { id: kind === 'LOW BLOW!' ? 'lowBlow' : 'eyePoke', a: anim(kind === 'LOW BLOW!' ? 'lowBlow' : 'eyePoke'), hit: true } }); w.dir = Math.atan2(o.y - w.y, o.x - w.x);
+    if (r && chance(0.6)) { this.pop(w, kind, '#f88'); r.say = 'HEY!'; r.sayT = 1.2; this.sfx('boo', 0.7); return false; }
+    this.hurt(o, w, kind === 'LOW BLOW!' ? 'body' : 'head', 7); o.setState('stun', { stunT: 1.3, stunPose: kind === 'LOW BLOW!' ? 'hurtBody' : 'hurtHead' }); this.pop(w, kind, '#f66'); this.sfx('hit', 0.8); this.sfx('boo', 0.9); this.heat = clamp(this.heat + 0.06, 0, 1); w.stats.moves.add('cheat'); return true; }
   // ---------------- per-wrestler ----------------
   updW(w) {
     w.t += DT; const inp = w.inp, R = this.ring;
@@ -447,7 +459,7 @@ export class Match {
     if (!tgt) { const r = this.ref; if (r.state !== 'down' && dist(w.x, w.y, r.x, r.y) < reach && chance(0.25)) { r.state = 'down'; r.downT = 5; this.pop(r, 'REF DOWN!', '#ff8'); this.sfx('hit'); } return; }
     let dmg = m.dmg; if (isW) { const t = w.held?.type; dmg = t === 'ladder' ? 13 : t === 'tube' ? 11 : 10; }
     if (w.tacks.soles > 0 && /kick|boot|knee/i.test(m.name || '')) dmg += 3;
-    if (k.run) dmg *= 1.15;
+    if (k.run) dmg *= 1.15; if (w.fired > 0) dmg *= 1.25;
     if (k.fin) { w.special = 0; w.spirit = 45; w.stats.finishers++; dmg *= 1.35; this.banner(this.mvName(w, k.id).toUpperCase() + '!!', '#ffd23c'); this.heat = clamp(this.heat + 0.2, 0, 1); this.emit({ type: 'crowd', kind: 'cheer' }); } else if (!isW) this.sigFinisher(w, k.id);
     this.hurt(tgt, w, m.part || 'head', dmg * (0.75 + (w.S.strike || 50) / 200));
     w.stats.strikes++; w.stats.moves.add(k.id); this.momentumTo(w.team, dmg);
@@ -457,6 +469,7 @@ export class Match {
     // reactions
     if (tgt.state === 'pin' || tgt.state === 'subA') { if (this.pins && this.pins.att === tgt) this.breakPin(false); else if (this.subs && this.subs.att === tgt) this.endSub(); tgt.setState('stun', { stunT: 0.5, stunPose: 'reel' }); this.pop(w, 'BREAKS IT UP!', '#7cf'); this.heat = clamp(this.heat + 0.1, 0, 1); this.emit({ type: 'crowd', kind: 'pop' }); return; }
     if (this.ry && royalStrikeHit(this, w, tgt, k, m)) return;
+    if (tgt.fired > 0 && !k.fin && (m.tier || 1) <= 2 && !isW && tgt.isStanding()) { this.pop(tgt, 'NO-SELL!', '#ffd23c'); this.heat = clamp(this.heat + 0.03, 0, 1); tgt.dir = Math.atan2(w.y - tgt.y, w.x - tgt.x); return; } // fired up: shakes off the light stuff
     if (tgt.state === 'doorExit') return this.pullBack(tgt, w);
     if (tgt.lad && ['climbLadder', 'onLadder', 'grab', 'ladderBrawl'].includes(tgt.state)) { if (tgt.state === 'climbLadder' && (tgt.climbZ || 0) < 14) { this.leaveLadder(tgt); tgt.z = tgt.base; tgt.setState('stun', { stunT: 0.6, stunPose: 'reel' }); return; } if (this.shakeLadder(tgt.lad, w, 0.35 * this.lateK())) return; if (chance(0.45 * this.lateK())) { this.leaveLadder(tgt); return this.knockOff(tgt); } this.pop(tgt, 'HANGS ON!', '#fff'); return; }
     if (['top', 'climbCage', 'cageTop'].includes(tgt.state)) return this.knockOff(tgt);
@@ -487,10 +500,12 @@ export class Match {
     L.t += DT; const { a, b } = L; a.pose = getPose('lock'); b.pose = L.type === 'back' ? getPose({ $: 'dazed', t: 14 }) : getPose('lockD');
     const sway = Math.sin(L.t * 9) * 1.2; a.pose.t += sway; b.pose.t -= sway;
     const check = (w, key) => { const p = w.inp.pressed; const b3 = p.strong ? 3 : p.med ? 2 : p.weak ? 1 : 0; const whip = p.run;
-      if (!b3 && !whip) return null; if (L.t < WIN0) { L.early[key] = true; return null; } if (L.early[key] || L.t > WIN1) return null; return { b: b3, whip, dir: this.inputVec(w), dirHeld: this.dirHeld(w) }; };
+      if (!b3 && !whip) return null; if (L.t < WIN0) { if (!L.early[key]) { L.early[key] = true; if (w.ctrl !== 'cpu') this.pop(w, 'TOO SOON!', '#f88'); } return null; } if (L.early[key] || L.t > WIN1) return null;
+      return { b: b3, whip, dir: this.inputVec(w), dirHeld: this.dirHeld(w), at: L.t, perfect: Math.abs(L.t - SWEET) < 0.055 }; };
     const ra = check(a, 'a'), rb = L.type === 'back' ? null : check(b, 'b'); const rbBack = L.type === 'back' ? check(b, 'b') : null;
-    let win = null;
-    if (ra && rb) win = chance(0.5 + (a.S.tech - b.S.tech) / 300) ? ['a', ra] : ['b', rb]; else if (ra) win = ['a', ra]; else if (rb) win = ['b', rb];
+    let win = null; // Phase 5: the timing decides it — first good press wins; same frame: closer to the sweet spot (tech breaks a tie)
+    if (ra && rb) { const da = Math.abs(ra.at - SWEET) - a.S.tech / 4000, db = Math.abs(rb.at - SWEET) - b.S.tech / 4000; win = da <= db ? ['a', ra] : ['b', rb]; } else if (ra) win = ['a', ra]; else if (rb) win = ['b', rb];
+    if (win && win[1].perfect) { const ww = win[0] === 'a' ? a : b; this.pop(ww, 'PERFECT!', '#7cf'); ww.spirit = Math.min(100, ww.spirit + 3); }
     if (L.type === 'back' && rbBack && chance(0.3 + b.S.tech / 300)) { this.endLockup(L); a.setState('stun', { stunT: 0.6, stunPose: 'reelF' }); b.setState('stand'); this.hurt(a, b, 'head', 4); this.sfx('hit'); this.pop(b, 'REVERSAL', '#7cf'); b.stats.reversals++; return; }
     if (win) { this.endLockup(L); const [k, r] = win; const att = k === 'a' ? a : b, def = k === 'a' ? b : a; this.grappleResolve(att, def, r, L.type === 'back' && k === 'a'); return; }
     if (L.t > LOCK_MAX) { this.endLockup(L); const pa = a.S.power + rnd(40), pb = b.S.power + rnd(40); const loser = pa > pb ? b : a, winner = loser === a ? b : a; const f = v2(Math.atan2(loser.y - winner.y, loser.x - winner.x));
@@ -506,11 +521,12 @@ export class Match {
     else slot = (['grA', 'grB', 'grC'][r.b - 1]) + (r.dirHeld ? '2' : '');
     const id = att.set[slot]; const m = MOVES[id]; if (!m) return;
     const fin = slot.startsWith('fin');
-    let p = this.successChance(att, def, m, fin, back);
+    let p = this.successChance(att, def, m, fin, back) + (r.perfect ? 0.12 : 0);
     if (chance(p)) { if (fin) { att.special = 0; att.spirit = 45; att.stats.finishers++; this.banner(this.mvName(att, id).toUpperCase() + '!!', '#ffd23c'); this.heat = clamp(this.heat + 0.2, 0, 1); this.emit({ type: 'crowd', kind: 'cheer' }); } this.startPair(att, def, id, { fin }); }
     else { // reversal
-      def.stats.reversals++; this.pop(def, 'REVERSAL!', '#7cf'); this.heat = clamp(this.heat + 0.05, 0, 1);
-      if (chance(0.55)) { const rid = def.set[chance(0.5) ? 'grA' : 'grA2']; def.dir = Math.atan2(att.y - def.y, att.x - def.x); this.startPair(def, att, rid, {}); }
+      // Fire Pro gating: a big move on a fresh opponent is too early — he blocks it and counters with something stronger
+      const early = !fin && m.tier >= 3 && def.dmgRatio() < (m.tier >= 4 ? 0.4 : 0.2); def.stats.reversals++; this.pop(def, early ? 'TOO EARLY — BLOCKED!' : 'REVERSAL!', '#7cf'); this.heat = clamp(this.heat + 0.05, 0, 1);
+      if (chance(early ? 0.7 : 0.55)) { const rid = def.set[early ? (chance(0.5) ? 'grB' : 'grA2') : chance(0.5) ? 'grA' : 'grA2']; def.dir = Math.atan2(att.y - def.y, att.x - def.x); this.startPair(def, att, rid, {}); }
       else { const f = v2(Math.atan2(att.y - def.y, att.x - def.x)); att.setState('stun', { stunT: 0.6, stunPose: 'reelF', vx: f.x * 1.4, vy: f.y * 1.4 }); def.setState('stand'); this.hurt(att, def, 'body', 3); this.sfx('hit'); }
     }
   }
@@ -518,7 +534,8 @@ export class Match {
     const dr = def.dmgRatio(); let p = [0, 0.97, 0.58 + dr * 1.1, 0.2 + dr * 1.3, dr * 1.35 - 0.05][m.tier] ?? 0.5;
     if (fin) p = Math.max(p, 0.72 + dr * 0.4);
     if (back) p += 0.18;
-    p += (att.S.tech - def.S.tech) / 320 + (att.stam - def.stam) / 260;
+    p += (att.S.tech - def.S.tech) / 320 + (att.stam - def.stam) / 260; if (att.stam < 22 && m.tier >= 3) p *= 0.7; // gassed: the big lifts don't come off
+    if (att.fired > 0) p += 0.15;
     const lift = ['slam', 'suplex', 'powerbomb', 'piledriver', 'throwFar', 'chokeslam', 'facebuster', 'giantSwing'].includes(Array.isArray(m.tpl) ? m.tpl[0] : '');
     if (lift && def.wclass - att.wclass >= 2 && att.S.power < 85) p *= 0.35; else if (lift) p += (att.S.power - def.S.power) / 300;
     return clamp(p, 0.04, 0.98);
@@ -603,7 +620,7 @@ export class Match {
     w.pose = f < 1 ? mixPose(getPose(w.downFace === 'down' ? 'fallFwd' : 'fallBack'), target, f) : target;
     if (w.downFace !== 'sit' && f >= 1) w.pose.fs += Math.sin(this.time * 2 + w.slot) * 6;
     const mash = w.inp.pressed; if (mash.weak || mash.med || mash.strong || mash.run) w.downT -= 0.12;
-    w.downT -= DT * (0.85 + w.S.recovery / 220);
+    w.downT -= DT * (0.85 + w.S.recovery / 220) * (w.fired > 0 ? 2.5 : 1);
     if (w.downT <= 0 && !this.pinsInvolve(w)) { w.fall = 0; w.setState('getup'); }
   }
   pinsInvolve(w) { return (this.pins && (this.pins.att === w || this.pins.def === w)) || (this.subs && (this.subs.att === w || this.subs.def === w)); }
@@ -677,6 +694,7 @@ export class Match {
     const hd = this.headDir(def); const sidev = { x: -hd.y, y: hd.x }; att.x = def.x + sidev.x * 0.35; att.y = def.y + sidev.y * 0.35; att.dir = Math.atan2(def.y - att.y, def.x - att.x) ; att.z = def.surf;
     this.pins = { att, def, t: 0, count: 0, nextT: 0.7, meter: 0, need: 0, quick, ropeChecked: false };
     const dr = def.dmgRatio(); this.pins.need = (18 + dr * dr * 130 + (att.special > 0 ? 10 : 0)) * (1 - this.urgency() * 0.45); this.progress();
+    if (att.d.align === 'heel' && att.ctrl === 'cpu' && def.area === 'ring' && this.ring.sd(def.x, def.y) > -1.4 && chance(0.35 + att.L.aggression / 300)) { this.pins.feet = true; this.pins.need *= 1.35; this.pop(att, 'FEET ON THE ROPES!', '#f88'); this.sfx('boo', 0.6); } // heel leverage
     if (def.brain) def.brain.onPinned(this.pins);
     att.setState('pin'); def.setState('pinned'); def.downFace = 'up'; this.sfx('slam', 0.5);
   }
@@ -690,9 +708,12 @@ export class Match {
     if (def.ctrl === 'cpu' && def.brain) P.meter += def.brain.kickMash(P) * DT;
     if (near) { P.countT = (P.countT || 0) + DT; if (P.countT >= 0.8) { P.countT = 0; // check rope break before each count
         if (this.rules.ropeBreaks && def.area === 'ring' && this.ring.sd(def.x, def.y) > -0.8) { this.pop(def, 'ROPE BREAK!', '#8cf'); ref.say = 'ROPES!'; ref.sayT = 1; return this.breakPin(); }
+        if (P.feet && P.count === 1 && chance(0.35)) { this.pop(att, 'REF SEES THE FEET!', '#8cf'); ref.say = 'NO!'; ref.sayT = 1; this.sfx('cheer', 0.5); return this.breakPin(); }
         P.count++; if (P.count >= 2) this.progress(); this.emit({ type: 'count', n: P.count }); this.sfx('count'); ref.say = String(P.count); ref.sayT = 0.7; P.ref = ref;
         if (P.count >= 3) { this.pins = null; return this.endMatch(att.team, 'Pinfall', [def], att); } } }
-    if (P.meter >= P.need && P.t > 0.4) { const nf = P.count >= 2; this.pop(def, nf ? 'KICK OUT AT 2!' : 'KICK OUT!', '#fff'); if (nf) { def.stats.nearfalls++; this.heat = clamp(this.heat + 0.18, 0, 1); this.emit({ type: 'crowd', kind: 'pop' }); this.nearfalls = (this.nearfalls || 0) + 1; } this.sfx('kickout'); def.spirit = Math.min(100, def.spirit + (nf ? 14 : 5)); return this.breakPin(true); }
+    if (P.meter >= P.need && P.t > 0.4) { const nf = P.count >= 2, n29 = nf && (P.countT || 0) > 0.5; // Phase 5: the dramatic kick-out — the shoulder comes up a split second before the three
+      this.pop(def, n29 ? 'KICK OUT AT 2.9!!' : nf ? 'KICK OUT AT 2!' : 'KICK OUT!', n29 ? '#ffd23c' : '#fff'); if (nf) { def.stats.nearfalls++; this.heat = clamp(this.heat + (n29 ? 0.28 : 0.18), 0, 1); this.emit({ type: 'crowd', kind: 'pop' }); this.nearfalls = (this.nearfalls || 0) + 1; }
+      if (n29) { this.banner('2.9!! ' + def.name.toUpperCase() + ' KICKS OUT!', '#ffd23c'); this.emit({ type: 'shake', amt: 1.5 }); this.emit({ type: 'flash', a: 0.18 }); this.emit({ type: 'crowd', kind: 'cheer' }); (P.ref || this.ref).say = '2.9!'; (P.ref || this.ref).sayT = 1.0; def.stats.nf29 = (def.stats.nf29 || 0) + 1; } this.sfx('kickout'); def.spirit = Math.min(100, def.spirit + (nf ? 14 : 5)); return this.breakPin(true); }
   }
   breakPin(kick) { const P = this.pins; if (!P) return; this.pins = null; P.att.setState(kick ? 'down' : 'stand', kick ? { downT: 0.35, downFace: 'sit' } : null); P.def.setState('down', { downT: 0.6 + P.def.dmgRatio(), downFace: 'up' }); }
   // ---------------- submissions ----------------
@@ -830,7 +851,7 @@ export class Match {
     k *= (1.15 - (t.S.tough - 50) / 300) * DMG * this.lateDmg(); const a = amt * k;
     t.dmg[part] = (t.dmg[part] || 0) + a; for (const o of ['head', 'body', 'arms', 'legs']) if (o !== part) t.dmg[o] += a * 0.12;
     t.stam = Math.max(0, t.stam - a * 1.3); t.spirit = Math.max(0, t.spirit - a * 0.6); t.stats.taken += a;
-    if (src) { src.spirit = Math.min(100, src.spirit + a * 1.7 + src.S.charisma / 60); src.stats.dealt += a; }
+    if (src) { src.spirit = Math.min(100, src.spirit + (a * 1.7 + src.S.charisma / 60) * (0.8 + this.heat * 0.7)); src.stats.dealt += a; } // a hot crowd fills SPECIAL faster
     if (part === 'head' && this.rules.blood && t.dmg.head > t.maxHP * 0.55 && a > 8) this.bleedMaybe(t, 0.12);
     if (src) this.smear(src, t); if (t.bleeding && amt > 6) this.decal('blood', t.x + rnd(-0.4, 0.4), t.y + rnd(-0.4, 0.4), t.z);
     this.emit({ type: 'hit', id: t.id });
