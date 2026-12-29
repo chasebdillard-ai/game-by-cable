@@ -1,0 +1,8 @@
+{
+ "schema": "wrestleworld.packindex/1",
+ "packs": [
+  "ntpw",
+  "cwf",
+  "llg"
+ ]
+}

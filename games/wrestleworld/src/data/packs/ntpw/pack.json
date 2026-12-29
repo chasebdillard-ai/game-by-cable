@@ -1,0 +1,775 @@
+{
+ "id": "ntpw",
+ "name": "Neo Tokyo Pro Wrestling",
+ "short": "NTPW",
+ "original": true,
+ "colors": {
+  "primary": "#d01c28",
+  "secondary": "#f4f4f4"
+ },
+ "logo": null,
+ "arena": {
+  "id": "ntpw-korakuen",
+  "name": "Neo Tokyo Hall",
+  "sides": 4,
+  "mat": "#eceae2",
+  "matText": "NEO TOKYO PRO",
+  "matTextColor": "#c9c4b6",
+  "ropes": [
+   "#d01c28",
+   "#d01c28",
+   "#d01c28"
+  ],
+  "posts": "#b0b6be",
+  "pads": [
+   "#141414",
+   "#141414",
+   "#141414"
+  ],
+  "apron": "#0e0e12",
+  "apronText": "NEO TOKYO PRO WRESTLING",
+  "apronTextColor": "#e8e8e8",
+  "floor": "#22252e",
+  "mats": "#2c3a56",
+  "barricade": "#1d2130",
+  "barricadeTop": "#d01c28",
+  "crowd": 0.95,
+  "crowdColors": [
+   "#202838",
+   "#3a3a48",
+   "#c03040",
+   "#e8e8e8",
+   "#304878"
+  ],
+  "stage": "#101018",
+  "stageAccent": "#d01c28",
+  "stageText": "NTPW",
+  "light": 0.8
+ },
+ "events": [
+  "Rising Dawn",
+  "Summer Sword Series",
+  "Budokan Blaze",
+  "Neo Year Dome"
+ ],
+ "belts": [
+  {
+   "id": "ntpw-heavy",
+   "name": "NTPW Heavyweight Championship",
+   "division": "Singles",
+   "strap": "#101010",
+   "strapTex": "leather",
+   "stitch": "#d4af37",
+   "plate": {
+    "shape": "octagon",
+    "w": 1.05,
+    "h": 1,
+    "color": "#e4c15a",
+    "edge": "#7a5a12",
+    "inner": "#f2d98a"
+   },
+   "layers": [
+    {
+     "kind": "ring",
+     "color": "#9a7020",
+     "r": 0.8
+    },
+    {
+     "kind": "globe",
+     "color": "#c99a32",
+     "r": 0.45
+    },
+    {
+     "kind": "band",
+     "color": "#c8102e",
+     "y": 0,
+     "h": 0.16
+    },
+    {
+     "kind": "text",
+     "text": "HEAVYWEIGHT",
+     "color": "#ffffff",
+     "y": 0,
+     "size": 0.11
+    }
+   ],
+   "sides": {
+    "count": 2,
+    "shape": "rect",
+    "color": "#e4c15a",
+    "edge": "#7a5a12",
+    "inner": "#c8102e",
+    "gap": 0.1
+   },
+   "gems": {
+    "color": "#c8102e",
+    "count": 4,
+    "pattern": "arc"
+   },
+   "holders": [
+    "ntpw-aragami"
+   ]
+  },
+  {
+   "id": "ntpw-junior",
+   "name": "NTPW Junior Heavyweight Championship",
+   "division": "Singles",
+   "strap": "#0d1a3a",
+   "strapTex": "stitched",
+   "stitch": "#c0c8d0",
+   "plate": {
+    "shape": "shield",
+    "w": 0.95,
+    "h": 1.05,
+    "color": "#cfd6de",
+    "edge": "#6a7480",
+    "inner": "#eef2f6"
+   },
+   "layers": [
+    {
+     "kind": "star",
+     "color": "#1f48c8",
+     "r": 0.5
+    },
+    {
+     "kind": "text",
+     "text": "JUNIOR",
+     "color": "#1a2a4a",
+     "y": 0.55,
+     "size": 0.14
+    }
+   ],
+   "sides": {
+    "count": 2,
+    "shape": "shield",
+    "color": "#cfd6de",
+    "edge": "#6a7480",
+    "inner": "#1f48c8",
+    "gap": 0.1
+   },
+   "gems": {
+    "color": "#1f48c8",
+    "count": 2,
+    "pattern": "arc"
+   },
+   "holders": [
+    "ntpw-kaminari"
+   ]
+  }
+ ],
+ "roster": [
+  {
+   "id": "ntpw-aragami",
+   "name": "Kenji Aragami",
+   "nick": "The Iron Ace",
+   "promo": "ntpw",
+   "gender": "m",
+   "heightCm": 183,
+   "weightKg": 104,
+   "align": "face",
+   "style": "Striker",
+   "music": "Strong Style",
+   "look": {
+    "build": "athletic",
+    "skin": "#e0b088",
+    "hair": {
+     "style": "short",
+     "c1": "#151010"
+    },
+    "bottom": {
+     "style": "briefs",
+     "c1": "#111111",
+     "c2": "#c8102e",
+     "pattern": "solid"
+    },
+    "knees": {
+     "style": "pads",
+     "c1": "#111"
+    },
+    "boots": {
+     "style": "tall",
+     "c1": "#111",
+     "c2": "#c8102e"
+    },
+    "arms": {
+     "style": "elbowpad",
+     "c1": "#111"
+    }
+   },
+   "stats": {
+    "power": 78,
+    "tech": 70,
+    "speed": 60,
+    "strike": 82,
+    "sub": 55,
+    "aerial": 30,
+    "tough": 80,
+    "stamina": 82,
+    "recovery": 70,
+    "charisma": 80
+   },
+   "moves": {
+    "strA": "forearm",
+    "strA2": "chop",
+    "strB": "midKick",
+    "strB2": "elbowStrike",
+    "strC": "rollingElbow",
+    "strC2": "highKick",
+    "grA": "headlock",
+    "grA2": "gutKnees",
+    "grB": "suplex",
+    "grB2": "backbreaker",
+    "grC": "brainbuster",
+    "grC2": "germanHold",
+    "fin": "kneelDriver",
+    "fin2": "superkick",
+    "bkA": "backRake",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "runKnee",
+    "runC": "runLariat",
+    "ctrRun": "catchSlam",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerKnee",
+    "topGr": "superplex",
+    "gHeadA": "soccerKick",
+    "gHeadB": "liftUp",
+    "gHeadC": "crossface",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "kneebar",
+    "topDown": "diveHeadbutt",
+    "topStand": "missileDK",
+    "outDive": "tope",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 10,
+    "outside": 25,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "bio": ""
+  },
+  {
+   "id": "ntpw-kaminari",
+   "name": "Ryuto Kaminari",
+   "nick": "Lightning Bolt",
+   "promo": "ntpw",
+   "gender": "m",
+   "heightCm": 172,
+   "weightKg": 80,
+   "align": "face",
+   "style": "High-Flyer",
+   "music": "Highflyer",
+   "look": {
+    "build": "slim",
+    "skin": "#e6b892",
+    "hair": {
+     "style": "spiky",
+     "c1": "#e8c040",
+     "c2": "#202020"
+    },
+    "bottom": {
+     "style": "tights",
+     "c1": "#f0d020",
+     "c2": "#1a1a1a",
+     "c3": "#1f48c8",
+     "pattern": "flame"
+    },
+    "boots": {
+     "style": "kick",
+     "c1": "#f0d020",
+     "c2": "#1a1a1a"
+    },
+    "knees": {
+     "style": "pads",
+     "c1": "#1a1a1a"
+    }
+   },
+   "stats": {
+    "power": 50,
+    "tech": 74,
+    "speed": 92,
+    "strike": 66,
+    "sub": 40,
+    "aerial": 94,
+    "tough": 58,
+    "stamina": 80,
+    "recovery": 72,
+    "charisma": 76
+   },
+   "moves": {
+    "strA": "chop",
+    "strA2": "palm",
+    "strB": "dropkickS",
+    "strB2": "spinKick",
+    "strC": "enzuigiri",
+    "strC2": "superkick",
+    "grA": "armDrag",
+    "grA2": "snapmare",
+    "grB": "snapSuplex",
+    "grB2": "jumpNeck",
+    "grC": "frontRana",
+    "grC2": "fishermanBuster",
+    "fin": "dragonSuplex",
+    "fin2": "jumpingDDT",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "dragonSuplex",
+    "runA": "runDropkick",
+    "runB": "runCrossbody",
+    "runC": "runRana",
+    "ctrRun": "catchArmDrag",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerDropkick",
+    "topGr": "topRana",
+    "gHeadA": "stomp",
+    "gHeadB": "liftUp",
+    "gHeadC": "triangle",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "heelHook",
+    "topDown": "fourFifty",
+    "topStand": "diveCrossbody",
+    "outDive": "outMoonsault",
+    "taunt": "tRaise"
+   },
+   "logic": {
+    "aggression": 60,
+    "strikes": 45,
+    "highfly": 85,
+    "submission": 30,
+    "weapons": 10,
+    "outside": 45,
+    "pinEager": 55,
+    "finisher": 65,
+    "taunt": 40,
+    "tag": 50
+   },
+   "bio": ""
+  },
+  {
+   "id": "ntpw-ishiyama",
+   "name": "Daigo Ishiyama",
+   "nick": "The Wall",
+   "promo": "ntpw",
+   "gender": "m",
+   "heightCm": 190,
+   "weightKg": 128,
+   "align": "face",
+   "style": "Powerhouse",
+   "music": "Big Man Walk",
+   "look": {
+    "build": "heavy",
+    "skin": "#d6a07a",
+    "hair": {
+     "style": "buzz",
+     "c1": "#1a1410"
+    },
+    "facial": {
+     "style": "goatee",
+     "c1": "#1a1410"
+    },
+    "bottom": {
+     "style": "trunks",
+     "c1": "#3a3a3a",
+     "c2": "#e8e8e8",
+     "pattern": "stripe"
+    },
+    "boots": {
+     "style": "tall",
+     "c1": "#3a3a3a",
+     "c2": "#ddd"
+    },
+    "knees": {
+     "style": "bigpads",
+     "c1": "#3a3a3a",
+     "c2": "#ddd"
+    }
+   },
+   "stats": {
+    "power": 90,
+    "tech": 55,
+    "speed": 40,
+    "strike": 70,
+    "sub": 40,
+    "aerial": 15,
+    "tough": 88,
+    "stamina": 70,
+    "recovery": 66,
+    "charisma": 60
+   },
+   "moves": {
+    "strA": "punch",
+    "strA2": "forearm",
+    "strB": "kneeStrike",
+    "strB2": "headbuttS",
+    "strC": "bigBoot",
+    "strC2": "discus",
+    "grA": "bearhug",
+    "grA2": "gutKnees",
+    "grB": "bodySlam",
+    "grB2": "powerslam",
+    "grC": "chokeslam",
+    "grC2": "spinebuster",
+    "fin": "highBomb",
+    "fin2": "chokeslam",
+    "bkA": "backRake",
+    "bkB": "atomicDrop",
+    "bkC": "olympicSlam",
+    "runA": "shoulderTackle",
+    "runB": "runBoot",
+    "runC": "runPowerslam",
+    "ctrRun": "catchSpine",
+    "cnA": "cornerShoulders",
+    "cnC": "cornerBomb",
+    "cnRun": "cornerSplash",
+    "topGr": "avalancheBomb",
+    "gHeadA": "stomps",
+    "gHeadB": "liftUp",
+    "gHeadC": "camelClutch",
+    "gLegA": "stomp",
+    "gLegB": "liftUp",
+    "gLegC": "bostonCrab",
+    "topDown": "diveSplash",
+    "topStand": "axeHandle",
+    "outDive": "plancha",
+    "taunt": "tFlex"
+   },
+   "logic": {
+    "aggression": 75,
+    "strikes": 45,
+    "highfly": 5,
+    "submission": 25,
+    "weapons": 30,
+    "outside": 35,
+    "pinEager": 60,
+    "finisher": 70,
+    "taunt": 45,
+    "tag": 30
+   },
+   "bio": ""
+  },
+  {
+   "id": "ntpw-senda",
+   "name": "Haruka Senda",
+   "nick": "Kick Queen",
+   "promo": "ntpw",
+   "gender": "f",
+   "heightCm": 165,
+   "weightKg": 60,
+   "align": "face",
+   "style": "Striker",
+   "music": "Rising Sun Riot",
+   "look": {
+    "body": "f",
+    "build": "slim",
+    "skin": "#ecc29c",
+    "hair": {
+     "style": "bob",
+     "c1": "#1a1010"
+    },
+    "top": {
+     "style": "top",
+     "c1": "#1f48c8",
+     "c2": "#ffffff"
+    },
+    "bottom": {
+     "style": "shorts",
+     "c1": "#1f48c8",
+     "c2": "#ffffff",
+     "pattern": "side"
+    },
+    "boots": {
+     "style": "kick",
+     "c1": "#ffffff",
+     "c2": "#1f48c8"
+    },
+    "knees": {
+     "style": "pads",
+     "c1": "#1f48c8"
+    }
+   },
+   "stats": {
+    "power": 48,
+    "tech": 72,
+    "speed": 80,
+    "strike": 88,
+    "sub": 50,
+    "aerial": 60,
+    "tough": 62,
+    "stamina": 76,
+    "recovery": 70,
+    "charisma": 74
+   },
+   "moves": {
+    "strA": "forearm",
+    "strA2": "chop",
+    "strB": "midKick",
+    "strB2": "elbowStrike",
+    "strC": "rollingElbow",
+    "strC2": "highKick",
+    "grA": "headlock",
+    "grA2": "gutKnees",
+    "grB": "suplex",
+    "grB2": "backbreaker",
+    "grC": "brainbuster",
+    "grC2": "germanHold",
+    "fin": "kneelDriver",
+    "fin2": "superkick",
+    "bkA": "backRake",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "runKnee",
+    "runC": "runLariat",
+    "ctrRun": "catchSlam",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerKnee",
+    "topGr": "superplex",
+    "gHeadA": "soccerKick",
+    "gHeadB": "liftUp",
+    "gHeadC": "crossface",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "kneebar",
+    "topDown": "diveHeadbutt",
+    "topStand": "missileDK",
+    "outDive": "tope",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 10,
+    "outside": 25,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "bio": ""
+  },
+  {
+   "id": "ntpw-onizuka",
+   "name": "Tetsuya Onizuka",
+   "nick": "The Professor",
+   "promo": "ntpw",
+   "gender": "m",
+   "heightCm": 178,
+   "weightKg": 95,
+   "align": "heel",
+   "style": "Technician",
+   "music": "Technician",
+   "look": {
+    "build": "normal",
+    "skin": "#d8a47e",
+    "hair": {
+     "style": "slick",
+     "c1": "#4a4040"
+    },
+    "facial": {
+     "style": "mustache",
+     "c1": "#3a3030"
+    },
+    "bottom": {
+     "style": "briefs",
+     "c1": "#5a1a6a",
+     "c2": "#e2b84a",
+     "pattern": "solid"
+    },
+    "boots": {
+     "style": "short",
+     "c1": "#5a1a6a",
+     "c2": "#e2b84a"
+    },
+    "knees": {
+     "style": "brace",
+     "c1": "#ddd"
+    }
+   },
+   "stats": {
+    "power": 58,
+    "tech": 92,
+    "speed": 55,
+    "strike": 55,
+    "sub": 90,
+    "aerial": 25,
+    "tough": 70,
+    "stamina": 78,
+    "recovery": 74,
+    "charisma": 62
+   },
+   "moves": {
+    "strA": "jab",
+    "strA2": "uppercut",
+    "strB": "frontKick",
+    "strB2": "elbowStrike",
+    "strC": "highKick",
+    "strC2": "dropkickS",
+    "grA": "headlock",
+    "grA2": "armDrag",
+    "grB": "northernLights",
+    "grB2": "snapSuplex",
+    "grC": "exploder",
+    "grC2": "germanHold",
+    "fin": "tigerBomb",
+    "fin2": "germanHold",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "shoulderTackle",
+    "runC": "runNeck",
+    "ctrRun": "dropToehold",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerLariat",
+    "topGr": "superplex",
+    "gHeadA": "kneeDropG",
+    "gHeadB": "rollUp",
+    "gHeadC": "stf",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "figureFour",
+    "topDown": "diveElbow",
+    "topStand": "diveCrossbody",
+    "outDive": "plancha",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 45,
+    "strikes": 30,
+    "highfly": 15,
+    "submission": 80,
+    "weapons": 5,
+    "outside": 15,
+    "pinEager": 50,
+    "finisher": 60,
+    "taunt": 20,
+    "tag": 45
+   },
+   "bio": ""
+  },
+  {
+   "id": "ntpw-kuroda",
+   "name": "Shin Kuroda",
+   "nick": "Black Lotus",
+   "promo": "ntpw",
+   "gender": "m",
+   "heightCm": 180,
+   "weightKg": 102,
+   "align": "heel",
+   "style": "Hardcore",
+   "music": "Shadow Ninja",
+   "look": {
+    "build": "muscle",
+    "skin": "#d29a72",
+    "hair": {
+     "style": "long",
+     "c1": "#101010",
+     "c2": "#6a1a8a"
+    },
+    "face": {
+     "style": "eyepaint",
+     "c1": "#101010"
+    },
+    "top": {
+     "style": "vest",
+     "c1": "#101010",
+     "c2": "#6a1a8a"
+    },
+    "bottom": {
+     "style": "pants",
+     "c1": "#101010",
+     "c2": "#6a1a8a",
+     "pattern": "side"
+    },
+    "boots": {
+     "style": "tall",
+     "c1": "#101010"
+    },
+    "tattoo": {
+     "style": "sleeve",
+     "c1": "#223355"
+    }
+   },
+   "stats": {
+    "power": 74,
+    "tech": 60,
+    "speed": 62,
+    "strike": 76,
+    "sub": 45,
+    "aerial": 40,
+    "tough": 82,
+    "stamina": 74,
+    "recovery": 70,
+    "charisma": 78
+   },
+   "moves": {
+    "strA": "punch",
+    "strA2": "headbuttS",
+    "strB": "toeKick",
+    "strB2": "forearm",
+    "strC": "runLariat",
+    "strC2": "bigBoot",
+    "grA": "chopChain",
+    "grA2": "gutKnees",
+    "grB": "ddt",
+    "grB2": "bodySlam",
+    "grC": "stunner",
+    "grC2": "piledriver",
+    "fin": "stunner",
+    "fin2": "piledriver",
+    "bkA": "backRake",
+    "bkB": "atomicDrop",
+    "bkC": "reverseDDT",
+    "runA": "runElbow",
+    "runB": "runBoot",
+    "runC": "runLariat",
+    "ctrRun": "flapjack",
+    "cnA": "cornerPunches",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerSpear",
+    "topGr": "superplex",
+    "gHeadA": "groundPunch",
+    "gHeadB": "liftUp",
+    "gHeadC": "rearChoke",
+    "gLegA": "stomps",
+    "gLegB": "liftUp",
+    "gLegC": "halfCrab",
+    "topDown": "diveElbow",
+    "topStand": "axeHandle",
+    "outDive": "plancha",
+    "taunt": "tCrowd"
+   },
+   "logic": {
+    "aggression": 85,
+    "strikes": 75,
+    "highfly": 10,
+    "submission": 15,
+    "weapons": 75,
+    "outside": 70,
+    "pinEager": 50,
+    "finisher": 65,
+    "taunt": 50,
+    "tag": 30
+   },
+   "bio": ""
+  }
+ ],
+ "schema": "wrestleworld.pack/1"
+}
