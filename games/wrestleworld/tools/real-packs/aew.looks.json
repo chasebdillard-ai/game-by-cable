@@ -1,7 +1,197 @@
 {
  "_photosAccessed": "2026-12-29",
  "_photos": {
-  "Chris Sabin": "https://www.allelitewrestling.com/imgproxy/Q8eE7iLxqZqcw2i2MyD3TdcVvc8BME8pXCbUE4RF4Gw/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvNTk3ZDliN2YtNjkyMy00YmM5LTg0ODYtM2MxYmU3MmJjMDJhLmpwZw.jpg"
+  "Chris Sabin": "https://www.allelitewrestling.com/imgproxy/Q8eE7iLxqZqcw2i2MyD3TdcVvc8BME8pXCbUE4RF4Gw/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvNTk3ZDliN2YtNjkyMy00YmM5LTg0ODYtM2MxYmU3MmJjMDJhLmpwZw.jpg",
+  "AR Fox": "https://www.allelitewrestling.com/imgproxy/3NWtlbIXeDsK0zL1a9yVHjjxuTXa2sWhNdEGAMILn5A/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvYTgzZjcwZjEtYTk4NC00ZTgxLWE4MTYtYjcwYWYxNzM0NjI3LmpwZw.jpg",
+  "Aaron Solo": "https://www.allelitewrestling.com/imgproxy/L5QvO78MhmGR2YJ7hY916_b17C14VV3CNHuVLVCI2IQ/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvMTgxYjUzZDktZmVmMC00NGUzLWIzNDEtNDJiY2FiYmE5MjVjLmpwZw.jpg",
+  "Ace Austin": "https://www.allelitewrestling.com/imgproxy/kzcAhUVKlZIZvnFvycwe9Xfs3aPoneK2eA4XQOp5DZg/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvYTFkM2QyMmUtYjg4ZS00YTEzLWIzMzItMWZkM2JlZTFjMDljLmpwZw.jpg",
+  "Action Andretti": "https://www.allelitewrestling.com/imgproxy/P4y2w3dWOEeQkeEwFangZ6oLzZMgD4tfGBOFE5UHZ_M/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMTIvMDUvYTVkYjM2NmMtYmE1NC00NTRmLTgzYjUtY2E4OTE3Y2U2MDIzLmpwZw.jpg",
+  "Adam Cole": "https://www.allelitewrestling.com/imgproxy/QclvzB1LfouvbQFJuWxfL_gy31cupFrWErLhlFPE8tY/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvZGJlMjdiYzUtMDNlMS00N2I0LTkzYTctY2U5Yjk0M2Y2YTI2LmpwZw.jpg",
+  "Adam Page": "https://www.allelitewrestling.com/imgproxy/EpjzTjCFunQJ6q6eKQ149H3dXml0uGrV15guVe5N3tE/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvZDRmOGNkMTgtMzQ4ZS00ZjQwLWFiOTQtMGQ3NWY2YThlYmYwLmpwZw.jpg",
+  "Adam Copeland": "https://www.allelitewrestling.com/imgproxy/0X0VncMgB__ZQdH4_Owfzyc7FWRs7tDD-4LTAW7aSRI/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDkvMzAvYzFiZWNlZTEtOTQ4ZS00NDk5LTlmNWMtZWI3MGZlMDkwYzQ1LmpwZw.jpg",
+  "Alec Price": "https://www.allelitewrestling.com/imgproxy/JatiZVS2NU4h3069uPjo3_x7r6SYBFYzMAWdgWh6dXA/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvOWY3MmMzYmEtZmRhNi00MDE1LWEyMGItOWE2OTNiYmFlNjU1LmpwZw.jpg",
+  "Alex Reynolds": "https://www.allelitewrestling.com/imgproxy/hbTWyAXJ1QLoHBr3SiDAJShIOMdOASnV0pR_IhCVosc/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvYzFkY2MyNzAtY2Y0My00MTYzLThmMGMtYmQwYmMzNWQ3YmI4LmpwZw.jpg",
+  "Alex Shelley": "https://www.allelitewrestling.com/imgproxy/55Sg6H3wUEcliGAX_eudvZBMjaN4LNAnXzaWtQeMM0g/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvMjlmZDQ5MTgtZWI0NS00ZDkxLWFmMzItOGYyMmI2ZWI3OTRlLmpwZw.jpg",
+  "Alex Windsor": "https://www.allelitewrestling.com/imgproxy/bEmX4S7sOI3GMjKNwxa5tREEUHBIThpFFvHJJIS-bsU/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMTAvMjMvNDMxYmI0NmUtYWVlNi00YzFiLWFjMGQtZmJiMmI3YzQyMTczLmpwZw.jpg",
+  "Andrade El Idolo": "https://www.allelitewrestling.com/imgproxy/iRcOcqbTeASSFjbopw16z4QFnRLdebUsu1CQF6zyu7A/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMTEvMDgvN2E4NmQ4ZjItMzE4ZS00YzU4LTg3OTQtYTViZTBhODk0NTE4LmpwZw.jpg",
+  "Angelico": "https://www.allelitewrestling.com/imgproxy/X7EXUQkPTQysczT_kdu66T5tdJ9585_V__7ObRtZvxA/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvMGE1NjA0MWQtOGRlMi00YTg5LWI4ZWUtNzY1OGY2OGVjYzdlLmpwZw.jpg",
+  "Angelo Parker": "https://www.allelitewrestling.com/imgproxy/yBzuTWEcmbRXnTxvhXs_dOXP70uOlnEbDkRQLihOMt0/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvMTM2ODMyMWEtMTk3OC00ZDQ1LWJhNTYtZDFjNTJlN2I1NTRkLmpwZw.jpg",
+  "Anna Jay": "https://www.allelitewrestling.com/imgproxy/UZqEvsS_4eBqJG-oeH4-SqB-zeUTcF5hSoqe9urgUBg/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvY2ZiN2IyMDMtNmU1Ni00ZTAyLThmYmMtNWNlYzk3NGFmYWQzLmpwZw.jpg",
+  "Anthony Bowens": "https://www.allelitewrestling.com/imgproxy/e1tjMpOq9nUiSr7Zgm1a7M1HoAtbv7lJB7Z_lhgev7g/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvM2MzY2YwNWMtZGYzOS00MDFkLTgwZTktOTcxM2VhOGQ2MzE5LmpwZw.jpg",
+  "Anthony Ogogo": "https://www.allelitewrestling.com/imgproxy/WMLrNRoc8m-1Efnac848PPcpWALDD0_5-Hdz5Fdo9xs/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDkvMTQvYTg2YjgxYmQtYTg3YS00ODE0LTg0ODktMTg0NjEyYjE4NDZkLmpwZw.jpg",
+  "Ariya Daivari": "https://www.allelitewrestling.com/imgproxy/9hBC5IlBYuh-TgxIePsOZHEKxOBrTW_BP8eUvxjuLRo/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvM2Y5ODFiMDEtM2IxZS00OTg1LWJjZDktMDI3NzY4NjdkYWM3LmpwZw.jpg",
+  "Athena": "https://www.allelitewrestling.com/imgproxy/xrS0fKm6wWvgrnFB-bUOj_31HQ23tVkVNSRtBndyszc/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvYjNhYjJmZDItMmZlNi00OTc1LTkxNTktMjQ0MTY5NzE0YjU0LmpwZw.jpg",
+  "Austin Gunn": "https://www.allelitewrestling.com/imgproxy/mu2H2EhTL0F5L_hayzD3BWbt43bmXLc6i0x75zkO6rU/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvM2E2OTI2ZjMtNjg5Ni00ZWM4LWI1ZTktNWZlNzRhYmRhOTBhLmpwZw.jpg",
+  "Austin Creed": "https://www.allelitewrestling.com/imgproxy/oXVwz-RGKfKpnZYtNxTeLEfomRL920LqbifvP0EyAV4/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDkvMzAvY2MyM2M4OTYtNTAzNS00YWJmLWIxMTMtMDIwZjNjOWZjNWI5LmpwZw.jpg",
+  "Bandido": "https://www.allelitewrestling.com/imgproxy/IYKTzPDFtTK0VboX2f0_yZoW_6CgP12lMAQmaXzaYHI/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMTIvMDUvMDUyNTM0NGYtNDU1My00Yjg0LTliZDItYTI3ZjUxZjgxZTJlLmpwZw.jpg",
+  "Big Boom AJ": "https://www.allelitewrestling.com/imgproxy/_jOb25m9TikjbAcvlddD9zJX4P6G-b5W8xJx-hHAqac/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMTEvMTkvNTM1YmRmOTYtOTQ2Yi00ZTEzLTk5M2YtZGI0ZjIzZTU4YjBjLmpwZw.jpg",
+  "Billy Gunn": "https://www.allelitewrestling.com/imgproxy/RzhSp_iUPztwn6ki8LJPatbi8a5D5iXG65DjRdDLANs/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDkvMTQvMThhNjdjNTUtYjYwZi00MDFkLTgwZTgtZmQ4MzUxN2I5Y2Q4LmpwZw.jpg",
+  "Bishop Kaun": "https://www.allelitewrestling.com/imgproxy/CBXP3tYMVbYYBdwCM3NlOpizCzLKHYVz9cAVxu-d6i0/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvNmYyMjMyZGItMTA1Yy00NWQwLWFkYjQtOGVlMGU4YmIzNjFlLmpwZw.jpg",
+  "Blake Christian": "https://www.allelitewrestling.com/imgproxy/d2DVYTq1C1430CNtgFtTtjUQvLfZT06JloM5p3JuI9M/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMTEvMTkvMmI3NmZkYTUtYjg5NS00MTFlLTlmMjItMzc3OGVlMGI0NmQ5LmpwZw.jpg",
+  "Bobby Lashley": "https://www.allelitewrestling.com/imgproxy/BmU6r9mCyBQienHOP_pCFjG7U1FzEeYUkZoC3dXcVko/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvZmQ4MTZmODQtMWQ2Zi00MTkzLWFkOTUtODA1NDlhMTY3NWNmLmpwZw.jpg",
+  "Brandon Cutler": "https://www.allelitewrestling.com/imgproxy/Gt3Vsx9Kb-3foI52XL4-vzFV7LoY34kFduflu8sxuwU/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvNzZlZTY1N2QtNWI3MC00YTkwLTgwMDItNjE3MjAyMmVlODViLmpwZw.jpg",
+  "Brian Cage": "https://www.allelitewrestling.com/imgproxy/0JotdhU8Llh2MzZbZ4nOaC1cmy6iLoFga0oireoT5I8/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvNmQ5MzJmMGUtZGRkOS00NjFhLWJhOWYtMjI4M2JmZjUwM2VmLmpwZw.jpg",
+  "Britt Baker D.M.D": "https://www.allelitewrestling.com/imgproxy/sUslrVltF9Z_E0FuiuzgYm2bfX1twU7yUcV7OMFyWaw/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvZDk0YTQ5MzQtNzc1NS00NmQxLTllOWUtN2VmMzZhMDk0ZWI5LmpwZw.jpg",
+  "Brody King": "https://www.allelitewrestling.com/imgproxy/dpK9zPdHIxwkga5_cZcxttecgtz5Xpp0WQuaBiw-sNk/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvY2QwOTEwMmEtOGE4Ny00Njg2LWI4NGItYzZjYmJiNDRjYzZiLmpwZw.jpg",
+  "Bryan Keith": "https://www.allelitewrestling.com/imgproxy/kaLjlL-hunQaJB5gvcPZIVev8lF3a702DVnp7VxIlSU/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvZTIyOWFhODAtNzg5OS00ODA3LTgwNjMtYjI4NmNhNGYzMDVhLmpwZw.jpg",
+  "Buddy Matthews": "https://www.allelitewrestling.com/imgproxy/hPp-cALdykT_WWitZEZUrjou_52I6oKyXxRkOx9gg04/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvNzMyODJkOGMtMjE4OS00OTI0LWEzOWItMzMzYWU3OWY5MjI0LmpwZw.jpg",
+  "Carlie Bravo": "https://www.allelitewrestling.com/imgproxy/JMntj33BEXg65G5ej7Po5y204i3MUuedkJ_dlz9jU9M/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvNTVkYzc5YjYtNmFjNS00MjY4LTk2ZDQtNjUyZmUxYjdjNTJmLmpwZw.jpg",
+  "Cash Wheeler": "https://www.allelitewrestling.com/imgproxy/KcADWu4DilYYIhhGklVuGrbAPo1qXkPDcdP-TzqbwAw/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvY2ZkY2NhM2ItNWEwZS00YjkyLTllOWMtMTI5NzZiNDAzNTJjLmpwZw.jpg",
+  "Chris Jericho": "https://www.allelitewrestling.com/imgproxy/RdhrB1G3y7YmbsOGxcQRR0yvVb4-v3WZcYPozOwOx04/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvNGQxYjhlMWUtODg2Yi00Y2Q1LTliMWQtYTUzOTZmMmY5MzBjLmpwZw.jpg",
+  "Christian Cage": "https://www.allelitewrestling.com/imgproxy/nLUyUbTrTJ8HE9bW8KVYv98h0JS3RbYQeJQNHszY6cI/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDkvMzAvNWUxODlmYTItY2Y5Yy00Zjg0LTg2NWUtYmFjZmM4YjQ4OGFmLmpwZw.jpg",
+  "Chuck Taylor": "https://www.allelitewrestling.com/imgproxy/sB8cOYE-t-WT-SKUPQ5I20mYvzZepwjiLIymdh72C3c/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvMTVmNjRlYzQtMmYxOC00YzQ3LWFjOGMtM2I0MDhkNDA3MWJkLmpwZw.jpg",
+  "Clark Connors": "https://www.allelitewrestling.com/imgproxy/w_fEfTooU_vtV7H8WcXHJ9UrnMss44XwIPm67tBQU8I/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvYmVhMWY3NzItZDBiMC00YWZiLWI5NjctZjcyMjUyODdhODdhLmpwZw.jpg",
+  "Claudio Castagnoli": "https://www.allelitewrestling.com/imgproxy/tQwKa2jmnVDY5FoWkweRnmOP8Bl31CqoW_JxrhJD220/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvN2ZlM2JhZWUtNWY1Ni00ZWE2LWE5M2ItMTU0ODI4NjAxYjZiLmpwZw.jpg",
+  "Colt Cabana": "https://www.allelitewrestling.com/imgproxy/QJz4l2KqLNn_jyXayQWhUdK1M_55-suj9VTC1mB1z1U/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvMGRjNzQwOGUtOTdmYi00YzRhLWJkOWYtNzRjZjVkMGQ2ZGNiLmpwZw.jpg",
+  "Colten Gunn": "https://www.allelitewrestling.com/imgproxy/Lbhq5iBgjiwf25yO9JDS6pxGaPBVyIP8K0wxYi_irWw/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvYWFmNjc0YTQtZTk0Yi00NDc0LWJiOTEtNmUwZjk0OGVlZDkxLmpwZw.jpg",
+  "Dani Luna": "https://www.allelitewrestling.com/imgproxy/LSALO687eeXMRvd-vYV6fxiJGumV_CXOFkO2kJF2FwU/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMTAvMjIvMzU4NWJjYWItZWRkYi00M2ViLWE4NDAtNjhkODZiYzliMmMyLmpwZw.jpg",
+  "Daniel Garcia": "https://www.allelitewrestling.com/imgproxy/xAhuerA2wugdBQGUQWNmWhDvvcNnzs2q_Ik5MKZOmls/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvYTA2ZmNjMzctYzNjNy00NDU2LTllZDAtM2UzYWI1NTVjMTA2LmpwZw.jpg",
+  "Dante Martin": "https://www.allelitewrestling.com/imgproxy/6lF51_7Hcs2PMgnSZAtsOvYg-SVPnxKuDddrTNBW1iI/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvOWZjN2E4MmItZWI1Mi00MTJlLTg2YWMtZDQzMjFiZTM0OWQzLmpwZw.jpg",
+  "Darby Allin": "https://www.allelitewrestling.com/imgproxy/NOHlqwixzY-siaO2glbCvs1ywfHcDISr6Lg7rYIoUeU/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMTAvMjMvNWIzM2UxZDUtNWYzNC00ZDYwLWI2ZWYtODFiYWQwYTZiNGJmLmpwZw.jpg",
+  "Darius Martin": "https://www.allelitewrestling.com/imgproxy/RP0Wfz5fa6AXcCu_GVhqnLxKGIIEDG8DGttrk8Bblv8/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvYjEzYTIyNWItOGFiZS00YTc0LThlOTMtNTQ1OTIwMjUyOWRlLmpwZw.jpg",
+  "David Finlay": "https://www.allelitewrestling.com/imgproxy/5e3WjWdPwz3jKL_nADRH2jXiiGm_pZi64s7UXjAMKh0/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvMzIwMzE1NjgtZDYxMy00OGY4LWE4ZWEtMzU1NTIzZWJhYzQzLmpwZw.jpg",
+  "Dax Harwood": "https://www.allelitewrestling.com/imgproxy/FpodHW77pHD3lcsf_9La4SS0wjekJ_QaDih1-rVyq0g/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvMjJjOWNjYTgtZmJhZC00Yjg3LWI3YTQtOTRjMGYyNTBiNDg0LmpwZw.jpg",
+  "Deonna Purrazzo": "https://www.allelitewrestling.com/imgproxy/WLS-YZyjt6coFcmwy8SPe8aMk9-BsVPAAjehio4pNNI/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvZDM1YmM4NGYtN2FjNC00MDY3LTk1MTMtYjI3NjI5MGEwYWUwLmpwZw.jpg",
+  "Dezmond Xavier": "https://www.allelitewrestling.com/imgproxy/6T2fZI5Pav3rzASS1VNG78KHLyPBNVD-H4J8y9ae2Bc/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvNjQ1OWYwOWEtODA4Zi00Y2ViLWI1ZjUtYmUyODRmMDQ1NzEwLmpwZw.jpg",
+  "Diamante": "https://www.allelitewrestling.com/imgproxy/JR85ZjZODkENFMkL2jezNcMV73w1TTqrS5Vuwm6jnbE/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvN2JmMGU0MDItNGRjNC00NWNhLTk3MGQtODI4ZTU0MWUwMjc1LmpwZw.jpg",
+  "Don Callis": "https://www.allelitewrestling.com/imgproxy/rDRswLmU8jIR_6kVN21BOno7FWEtQ47OpJ0GKpws0Og/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMTEvMTkvYmE4NzkzZGItYzI2My00YmMyLTliNWUtY2VhOTM3YWM4NGU2LmpwZw.jpg",
+  "Dralistico": "https://www.allelitewrestling.com/imgproxy/7oZz2QWup1UBHiNCeU04rqEcgnqquHv5VaPGnb_TSQ8/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvOGEyZjZlMGUtMmVhZC00OGMzLWI1OTEtZmFjYzY5MDAwNWM5LmpwZw.jpg",
+  "Drew Kasper": "https://www.allelitewrestling.com/imgproxy/mOPbqgpn0_lGE1A2HrXtUfjVBEMRCcAKoJ2K_EdxMg4/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMTEvMTUvNjVlMGI3MGItYjYyNC00Mjc4LWJjOTAtODJmNjg5OWM4NzNkLmpwZw.jpg",
+  "Dustin Rhodes": "https://www.allelitewrestling.com/imgproxy/AgjXON7UiXrLOYcdaum5w5xd3BDasxdGKJ6_RAAltYU/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvOTYzMTc2OTMtNGFkYS00NWUyLWEzZTgtYzc1NjU2YjQ1YWZiLmpwZw.jpg",
+  "Eddie Kingston": "https://www.allelitewrestling.com/imgproxy/FAzYaMVTeE9cLNGfJWilSm3kCQkyvS_gYyX34PF-JdQ/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvNzBjOWRiMTktOWJlYS00ZDZjLTgwNjQtZTkzM2IzMjQ3NjZhLmpwZw.jpg",
+  "El Clon": "https://www.allelitewrestling.com/imgproxy/wIcftKSJdVJvBsojsRi-Yr3swg9AKcD-2DQDBn-TY68/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvMDBlY2Q2MDUtZGM4YS00YzgxLTgwZDAtOTFkZDYzOTI5MWI4LmpwZw.jpg",
+  "Emi Sakura": "https://www.allelitewrestling.com/imgproxy/25RQF1MQdaH1rBtgFtPPy1aY4RGe4YWX1LicR0WgbSQ/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvOWI3NjE2NDktYmQ0Yy00ZWM5LWJmNmQtODI2ZjkwNWYzY2Y2LmpwZw.jpg",
+  "Evil Uno": "https://www.allelitewrestling.com/imgproxy/DQsxCdFAVnP_Q0UmfenyGBopNTCbwH93-x1FTWKivf4/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvOTIyNjczNjQtZmI5Zi00NGFiLWE0MzItY2I0NDQ5NjVjZjdiLmpwZw.jpg",
+  "Gabe Kidd": "https://www.allelitewrestling.com/imgproxy/Z-ni9O8qtG6GPiqHW_qYCf7s-a8LNC7aYvs3D_jLyNk/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvNDBhNzVkYmMtM2ExYi00NTM0LWE2Y2YtMTlkYTdkYTlmMmRjLmpwZw.jpg",
+  "Griff Garrison": "https://www.allelitewrestling.com/imgproxy/bXNQryXkNXyC82UYDjVMmzCxGqg7UaWNyQC48G6GHHU/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvZTlkYmRhYjctOTU4Ny00MWQ0LThiMTAtNTY5ZDY2Y2JiY2EzLmpwZw.jpg",
+  "HOOK": "https://www.allelitewrestling.com/imgproxy/AS60Ls03XzTa5VPj-KWG4nYZ8l9z3zsuQmOSVup-P9Q/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvMjNkNWJkZDgtMTNhNi00NDFlLTk5NjEtNWY2YTc5NTFjY2RmLmpwZw.jpg",
+  "Harley Cameron": "https://www.allelitewrestling.com/imgproxy/-AuZwXSwVlLGisrz5sWw71-HQMIyrxK6h5nwzAzM_R4/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvZjdjMmQ1YzQtMjhjZi00OThhLWI4YmYtNGYzZGE5MjEzYjYzLmpwZw.jpg",
+  "Hechicero": "https://www.allelitewrestling.com/imgproxy/VT0xfCammf0ZFEGFlGVGFLp7pz6w5RnK2sivbo-yyds/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvOTdlY2E0MTEtM2Y5ZC00YWFhLThjNDMtOWNlY2I4MzY4MTU5LmpwZw.jpg",
+  "Hikaru Shida": "https://www.allelitewrestling.com/imgproxy/bXIOs9ehVZByb9XGDO_6YOG8jThhHniTMXjE6h5qldA/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDkvMTQvMGE0ZDY5MDAtMDZkMS00NGJjLTlhNGEtYjg5M2JmZTY4ZDM2LmpwZw.jpg",
+  "Hologram": "https://www.allelitewrestling.com/imgproxy/V0y5LeTv46hnK1_joPV-smzTwiCsFCVHALuGtHZMCxI/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvMTY4OWNjODYtYTFmNi00ZTJlLWI0ZjgtOTc2ZjA1MjBkMDM0LmpwZw.jpg",
+  "Hyan": "https://www.allelitewrestling.com/imgproxy/dnkV5bRY5MDSPhM82kD6RCCXWvIXuDxsuuytKTH42-w/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvNWZkNDZjOWYtMDIwNi00OTFmLThjMmEtMjM4NmZiMWUzYWMzLmpwZw.jpg",
+  "Ilja Dragunov": "https://www.allelitewrestling.com/imgproxy/d1szhrzoGc9dv_4E3k498oG7oWVcVnXlVUHjvA7dslQ/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMTIvMTcvY2U1OTY5NDAtODhhMC00NzE4LTg5OGYtODYwN2RlZTczNGVmLmpwZw.jpg",
+  "Isiah Kassidy": "https://www.allelitewrestling.com/imgproxy/da17wl-Uce8bB-BsbZ1YruofJoEDGzJWM8kaJuaWPxc/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvOTMzNDNhNDQtMGIzMC00ODY2LWJlMGYtYTAzZjA2NTBkYzIxLmpwZw.jpg",
+  "Jack Perry": "https://www.allelitewrestling.com/imgproxy/nDFFFvoozhKT_b1GWwqV52Fy3TE3n5DZhDvSfdug4fM/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvMWYxNmZiNjctOGM1MS00YWZmLTgyMjktZDI1MDhlNjIxZjA4LmpwZw.jpg",
+  "Jacob Kasper": "https://www.allelitewrestling.com/imgproxy/GqIPfvUFDiU42nfQxl-OdYdCSGKAvUIJ8JlTF4z3jVg/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMTEvMTUvZWQzYjU1YjUtZTg4YS00YTNkLWFlY2EtOTZhZTBkYTE5YjlmLmpwZw.jpg",
+  "Jake Doyle": "https://www.allelitewrestling.com/imgproxy/n25bBrMWR3XwfB3qOy2pZ_xRhRfatErMpyfT81x7rNs/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvMGVlYTgzNWEtYjA4MS00MDI4LTg5MTAtYzVkODFjMGFkN2IzLmpwZw.jpg",
+  "James Drake": "https://www.allelitewrestling.com/imgproxy/s-MPviwO0HcgTLZGPiqeieGb1XGoRFrGriJOWspZ4QU/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvZjk2ZjczMjktY2E5Ny00OGNlLWFkYWMtNzdhZWExZDhhYTAzLmpwZw.jpg",
+  "Jamie Hayter": "https://www.allelitewrestling.com/imgproxy/N1ap8QzCMfDxIrqMzkuX8jCRejKa-_YUBOw86XXQiV0/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMTAvMjMvMDFiY2E2NGEtNWY4Yy00NmY0LWJkMTYtNzNiNGUyYmJmZmIzLmpwZw.jpg",
+  "Jay Lethal": "https://www.allelitewrestling.com/imgproxy/3_XOvsN6NCk6ZXxNnqwC1PSVm1eof_8ifUmuuYra3hM/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMTEvMTkvMzc3ZTVmNTctZTQyNi00YzE1LWI2NDMtY2MwMzYxZGQyOWEyLmpwZw.jpg",
+  "Jay White": "https://www.allelitewrestling.com/imgproxy/GWrH33uqXwi5Ij7jFj1EWFb_Mbl1Qw9YyjYX7Ly69t8/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvMWE3ZGEzY2YtYzc4Yi00MTg0LWIzMDMtNDgxMTFiMTc5YzA5LmpwZw.jpg",
+  "Jeff Jarrett": "https://www.allelitewrestling.com/imgproxy/CNceg22v-LGa6C0Ff6VNOF8rIxGnlOEyF_-_R9J2X6U/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvNjk4OGU2NjktYzczNy00N2RjLWFiMWQtOTc5OWU1NjQxNWE5LmpwZw.jpg",
+  "John Silver": "https://www.allelitewrestling.com/imgproxy/INhwyucZ7VIdxlH_0k5JUOz357YiLMzma9HWSCUudho/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvNTEzNzZiYWEtODEwMS00MmY5LWE2YjctMDgyZmY4Yjk5ZjkxLmpwZw.jpg",
+  "Johnny TV": "https://www.allelitewrestling.com/imgproxy/8WFLq1ou4krJoeA6bZfvW0SPwY-wjENCznBgYzCegVw/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvYTEyYWVmYWItODBhYS00ZDhhLWI1OGItYTExN2I3OTA0NTQ2LmpwZw.jpg",
+  "Jon Moxley": "https://www.allelitewrestling.com/imgproxy/7i_oIIXgrNqMIzk7MODhGZizFJ7EapJvIGY6Hy_V7K0/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMTIvMjMvZGJmMjBkYzUtNWQ1MS00NGVkLWE0ZTItZmI2MThkNTk2NGQ2LmpwZw.jpg",
+  "Jordan Oliver": "https://www.allelitewrestling.com/imgproxy/kxT5uB6H9CrSxMIFPqnRuEFJ6FvxzKNXc_NFpgQnxxs/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvOGIxNzYwNmQtNzhjNC00N2ZkLTliMjEtYWM5NTBiNTRiNjZhLmpwZw.jpg",
+  "Josh Alexander": "https://www.allelitewrestling.com/imgproxy/vuxvSW2zojTy1Lepmssb5Jocl1k_o8JNh1g6RFXyBto/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvY2Q2M2Y1NTItZDMxZS00ZjFjLWI3NGMtMmM2NWY1MzM5MDhhLmpwZw.jpg",
+  "Josh Woods": "https://www.allelitewrestling.com/imgproxy/Rsmz1gJcGsh11yQLKis-0dfap6IF7inPOcI3b-xP5O4/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvN2ZlMzc1ZWItOGI2My00N2MxLTk1YmYtMWVlYWRiY2QzMThkLmpwZw.jpg",
+  "Juice Robinson": "https://www.allelitewrestling.com/imgproxy/TLN8IpqMGYEJf7FfP3cu-dDDO-QsQQge6_ulL-D0qSE/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvODc4OWNmY2ItOGJmYy00MDRiLWFkNTgtZGY3YzZkNjBjNWEzLmpwZw.jpg",
+  "Julia Hart": "https://www.allelitewrestling.com/imgproxy/AWhBKWt3AJSdVH8h3DATtRLUWvdLw4IbyKbwyh8SWM0/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvY2U4YzRiOWYtNzVhOC00MzY0LThiZjQtMDQwMThkYmFlYWM0LmpwZw.jpg",
+  "Kamille": "https://www.allelitewrestling.com/imgproxy/MeBBbMSCvPZuOsc4_n-rHLi8EWSqudv4mDe_oVQTBWA/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvNmVmNDU5MDYtNDkwZi00MzhlLWEwZTUtNTRlZmI3ZGY0NDdlLmpwZw.jpg",
+  "Karen Jarrett": "https://www.allelitewrestling.com/imgproxy/2lYm8uV9rGJ02QlgBgJMm5_Xta4XiYeKxI67JvWLIQk/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvOGFmODBhNWItYzM4ZS00MDg5LTk2NWUtNmFkMzk5ZDg3ZjI0LmpwZw.jpg",
+  "Katsuyori Shibata": "https://www.allelitewrestling.com/imgproxy/XbEWo92c0xIl5U2li4BYhqhjQsakipJ1hYZQOTzSxu0/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvMGJiZTc3MzMtMjFmOC00OGJiLTg0NTctYTAwZmM0ZDM4MmM3LmpwZw.jpg",
+  "Kazuchika Okada": "https://www.allelitewrestling.com/imgproxy/NzaCs7I7LxPAMHmnJphzMBTSRa3vZUjedK0EFXBhUeQ/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMTEvMTgvYzk1YWMwZGEtOTZlNC00ZGViLWEzMGMtOTY2YzQ4ODNkYmRjLmpwZw.jpg",
+  "Keith Lee": "https://www.allelitewrestling.com/imgproxy/9Gtej7qPHwOI1IcBXZGpNaBiA8L4f_scXZsdLivKUu4/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvZWQxY2Y4ZTctNjZlNC00YTVmLTk4Y2ItMDQxM2U5ZWI0ZTk3LmpwZw.jpg",
+  "Kenny Omega": "https://www.allelitewrestling.com/imgproxy/2YoK_UIy0I8Vm-lK91jSzbxqfhVH5mN_C2WYlKojKbI/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDkvMTQvY2U0Y2ZiNzgtZjRmZC00OGQ4LWFiOGEtZDJjYTQwNGMyMGVjLmpwZw.jpg",
+  "Kevin Knight": "https://www.allelitewrestling.com/imgproxy/lkTjZBPxth4Vw8N0jv_h-fmXZcdqs1EcLNtslASVKZA/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDkvMTQvMGE0MDc2OTMtOWU4OC00Mjc3LTliZWQtMDIzZDQ3ZTFlYzQ1LmpwZw.jpg",
+  "Kip Sabian": "https://www.allelitewrestling.com/imgproxy/r56rGCHVVEw29eKpgeuZRqVnJmTpegSwYa4ptpfPOTc/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvNTdhNTZjZTYtZmY5Ny00NDE0LTkwN2ItOGE1YjU2ZGViNzhiLmpwZw.jpg",
+  "Kofi": "https://www.allelitewrestling.com/imgproxy/mkDR3cM5ito2k2nnqtD5K7O0NZyLvh0U8q9y6k15r7w/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDkvMzAvNjlhNzIwZTgtMzg2NS00MWQzLWI5YmEtZWNmYjdhYWMwZGUyLmpwZw.jpg",
+  "Komander": "https://www.allelitewrestling.com/imgproxy/OMveXp_VqraNM5z_74q8TVNw26LbvF8VAPCV8P7sR-c/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvYjNiOWQ5NzMtODBiZi00YWRmLThkYTMtYzgwYTNhYjAxNmUwLmpwZw.jpg",
+  "Konosuke Takeshita": "https://www.allelitewrestling.com/imgproxy/gxq7Fx3N3HxWIg6GzO3hCjW2ZKU_bxltonzyPB_bcsM/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvNzBjMjFkZWMtOGRmNC00MGIyLWFiYTYtNmJmNzQ0MTgzYzI1LmpwZw.jpg",
+  "Kota Ibushi": "https://www.allelitewrestling.com/imgproxy/2wdiEJXsU-xmE2YgJVSdmsTU-g8daukWEeYsm5ROqyA/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvZGEzYTMxZDctY2I3NS00MTEzLTg2ODMtYTJlODM5NTBmZjk3LmpwZw.jpg",
+  "Kris Statlander": "https://www.allelitewrestling.com/imgproxy/xRS3EaN2rnxbj4E93n8BB4roqx7XjucOH4W39wDSezQ/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvZTQ5ZTkzMGItNDVlMC00OTg1LWFlZjctY2JjNGQ5NTQ3YmM1LmpwZw.jpg",
+  "Kyle Fletcher": "https://www.allelitewrestling.com/imgproxy/1vlWP5dFckVFJtCRxwmDFR0j7cWtTcHK6hYVI8pHpiU/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDkvMTQvYzVjZGVkZjEtYmRiZS00YjZlLWJkZjktMjU2NDM3NGZiZjA0LmpwZw.jpg",
+  "Kyle O'Reilly": "https://www.allelitewrestling.com/imgproxy/w777MozUMiRi3AuzJINERP6l6BCsoX90aVNvyQC1lnY/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvNDBmZjk5NjEtYWI3ZC00YWRhLTk0MGMtNmRiZTFlM2Y1MTkzLmpwZw.jpg",
+  "Lance Archer": "https://www.allelitewrestling.com/imgproxy/rcvRavlpeA88hYf8DfL0UxL7HByZMxEVDk7rhbyQcIk/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvZjExYmM4OGYtYzBiYy00MjU5LTg5MDMtNDZhNzc4MmYzOTVlLmpwZw.jpg",
+  "Lee Johnson": "https://www.allelitewrestling.com/imgproxy/aHKIkjP25Ld3wv_fj1GgRB_m4WMAXsxgZpV-kz0nYhs/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMTEvMTkvZDAzZDc1MmItMzQzZS00NzNjLWI0NjctYTg0NWIwYmY5MDYwLmpwZw.jpg",
+  "Lee Moriarty": "https://www.allelitewrestling.com/imgproxy/RBeusw2Bozq51dG4ocky0IGAWYKZZtps0e9HSol7hso/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvMTI3M2NiNWEtZTllZC00NWRhLThiODktYTllNDBhNzM5ZWRjLmpwZw.jpg",
+  "Leila Grey": "https://www.allelitewrestling.com/imgproxy/cZw9exWi4YsFsf9gmrqsd3942iZ-FJzIzOPdjS5lsXg/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvOGE3M2VhNjgtNWRjMS00MGVkLTkxMTQtZTk1YzEwMDEyN2NlLmpwZw.jpg",
+  "Lena Kross": "https://www.allelitewrestling.com/imgproxy/x5UNR4aIZ_kexKIKJuI_psXdrMRB-4-FrMJmY3l9O0M/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDkvMTQvN2IzYzJmN2QtZDNiYS00YWRkLWIzMjAtMGZhNmU4ZGM1ODQzLmpwZw.jpg",
+  "Lio Rush": "https://www.allelitewrestling.com/imgproxy/kfhXA-CF28IZ5mlV5X5Zjn9NDatTVUGBLs5QqJME88s/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDkvMTQvZjk1YTIxZmEtMzM0OS00MzhkLTg0M2MtYmNjMjViYmYxNzhmLmpwZw.jpg",
+  "Luchasaurus": "https://www.allelitewrestling.com/imgproxy/eYWAE8wcOk0IUaSp_9oT-g0NKwCfuABTwRv8wp5g9f0/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvYzBjYmYwZDEtNDZmNS00ZDI0LTgxOTgtZmI0MTM1MjJiMjM2LmpwZw.jpg",
+  "Luther": "https://www.allelitewrestling.com/imgproxy/qi6jh8mqMdoh-L8FT_udzRGj4NqMMvSy0yrs6NLY1h0/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvNDIxYTk0OTYtOWUyYS00NzJiLWJmNzQtMzBjOGU0MWEzNzM5LmpwZw.jpg",
+  "MJF": "https://www.allelitewrestling.com/imgproxy/LPLetD-FLUH7nfbzHyOLd3JqMwgdSPxAX8FlcZqP9KU/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMTIvMjAvOTBjOTkyMDMtMjlhOC00MmY4LWE2ZDEtM2IwNGYyNTFjMGVjLmpwZw.jpg",
+  "MVP": "https://www.allelitewrestling.com/imgproxy/46Y1S8RbWvOgoHB1AD7OUiuYWYwuJU3csY0QtkqhDMA/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvNTczYjliZDUtYTExYi00ZjEzLTk0OWYtOWQ0ZDMxYzllNThiLmpwZw.jpg",
+  "Mansoor": "https://www.allelitewrestling.com/imgproxy/SUwf9VY2ZicICnTjCMIs_vq2tCGfZeLtfJG4JSiUXLU/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvMDNiYTRhMjgtZDgxZC00YjY0LWJkOWEtMTNlYjJjN2IwNjkxLmpwZw.jpg",
+  "Marina Shafir": "https://www.allelitewrestling.com/imgproxy/wxbDGUPP8SXHmylV_fd7kE1Ypy8rDGej2rFM5wBx4QU/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvNTllMjUyYTctNTIyNi00MjM5LThjZGItMDA5MDljNjQxZWY2LmpwZw.jpg",
+  "Mark Briscoe": "https://www.allelitewrestling.com/imgproxy/ADOUUvbSc8-hQPevw48mQp_QLxsisUQ31ZW_aIiOQU4/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvYjMyNDViODktYzlmZS00NDI5LTg5MTItNmQ5ZWZmMGIzZGExLmpwZw.jpg",
+  "Mark Davis": "https://www.allelitewrestling.com/imgproxy/n0VA-_tKQhh-ji41pSP6Yk_Dtl55xkbPePX3VYmXkC4/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMTIvMjAvMDlhNDVmMDYtYmU4My00YmI5LTkwZmQtOTMzZGRjMmIyMjllLmpwZw.jpg",
+  "Mark Sterling": "https://www.allelitewrestling.com/imgproxy/blIwN1wtUhdH1YVB9upfQR45TxKKfKBuZSaH4S6tTm8/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvOTMwYjYyMjItZGRjMC00MWM4LTg2YzEtNTBkNDM2NGFkNzdkLmpwZw.jpg",
+  "Marq Quen": "https://www.allelitewrestling.com/imgproxy/JyBJnAyPoP7L876rlevDlFJaIk80iD_2vejnBm3BbEQ/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvOWQ1ZDYwOGYtNDM2Yy00NTllLWI1NWYtNTVjMTQ3ZjFjYjcyLmpwZw.jpg",
+  "Mason Madden": "https://www.allelitewrestling.com/imgproxy/8sjGG1kr6Cu7VcZ0Ou4Nr3JHyr5xiW_R3Xr2lT7QFH8/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvYThlMWVjYWMtNGM3MC00MTIyLWE3YjQtZWY5NTM3YmM3OGIzLmpwZw.jpg",
+  "Matt Menard": "https://www.allelitewrestling.com/imgproxy/j1qlQGRA2b6NRI9OJ6Wnione7wlf1LcCwlWCDeohqFc/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvMWYzOWIxODktODAzMy00MzVhLWEzY2ItMDY4ZGEzZGM3MTE0LmpwZw.jpg",
+  "Matt Sydal": "https://www.allelitewrestling.com/imgproxy/XQO08N2K2mzsrFWZaKx6PzRhOtwVoysKEci8v7NL9Sw/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvZDIwNDU4YTctODgzNS00ZGFkLTg5OWMtM2U1N2YyMzQ4OTY2LmpwZw.jpg",
+  "Matt Jackson": "https://www.allelitewrestling.com/imgproxy/7AGnePfjUVDhr9EwFMPU6T5n-vMtJoh_gulQryWhO-8/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMTEvMDMvYTJiMzM3ODEtYTExNi00OWY2LWIyNDQtNWYzMjRjZGZiMDhjLmpwZw.jpg",
+  "Maya World": "https://www.allelitewrestling.com/imgproxy/V3MmM-hOG4toTo3LYIaYv_K7A5Py6Ks46uxlaP3pW1g/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDkvMTQvOWRmMTY0YTUtMTUwNC00NmYzLWIxZGUtNjc3ZTIxYWUzZWExLmpwZw.jpg",
+  "Megan Bayne": "https://www.allelitewrestling.com/imgproxy/JPeU2wKJHysIMrWMYCJq9klrPGdMpddy9_7XoaSfVzg/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDkvMTQvODRmNjE1NDktOGRjOS00NDQzLTlhZTMtMDE4NDNjZTgxNjQ5LmpwZw.jpg",
+  "Mercedes Moné": "https://www.allelitewrestling.com/imgproxy/aCUaszJslszakqefPRhyET9ir_MX5A-NtyqMV47Q4qQ/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMTAvMjMvMzQwZmQ3MWYtOTUzNC00ZTJjLWI3NWEtMDU1ZTYzMzQ2M2M3LmpwZw.jpg",
+  "Michael Nakazawa": "https://www.allelitewrestling.com/imgproxy/OABpRJiiqbDorpuuuBEqt0mLc-oy1DwqSqMLqARVdo4/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDkvMTQvNjFhYjA5NTQtNDQ4Yi00YzVmLWEzNTktMjYyMDAxMTA0NjQ3LmpwZw.jpg",
+  "Mike Bailey": "https://www.allelitewrestling.com/imgproxy/hdZpWRMyBnYbJiqjzan2aBBXlwu3GUkaD55ziEM0k_4/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDkvMTQvMjE2MzBiYjgtN2ZkZC00ZWU4LTljMDUtMzM3NjJjZGExMzMxLmpwZw.jpg",
+  "Mike Bennett": "https://www.allelitewrestling.com/imgproxy/6FD6AOU0d6hv6sGiFp-NfEyNH82ZD7e9stHTNpJOLeY/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvYmRjMGE5ZjctN2ExYi00ODI4LWFjYTktZTMzNDI3OWRlZjM1LmpwZw.jpg",
+  "Mina Shirakawa": "https://www.allelitewrestling.com/imgproxy/XX6tNm_GWipDmqiFJ3VRcknhBDcNwjiJvjKZ-pByTj0/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMTIvMjAvYzBjMjBkMDktOGE4Yy00N2U1LTg5ZjMtNzg3OTJhMDA0OWU2LmpwZw.jpg",
+  "Mother Wayne": "https://www.allelitewrestling.com/imgproxy/LxBGxB60IQpitxw_hDiHgu1-mYbH2piBEhxj3r0Kfi4/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvY2Q1YzQwOWEtMjZmNi00YjgxLWI5MTMtMTFlMTdlZTYwZTgzLmpwZw.jpg",
+  "Mr. Brodie Lee Jr": "https://www.allelitewrestling.com/imgproxy/Bn7DrYFuA8IIdDPDifYyeKU_jLsy1kEMkW-rcUhsjIQ/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDkvMTQvOGY4MjA4OGQtMTQ1ZC00OTVhLWIyMjQtODgzODAzNmRjMjMwLmpwZw.jpg",
+  "Mustafa Ali": "https://www.allelitewrestling.com/imgproxy/v5Mb78OO4xg3LN_sMVFTlZU_RYWVTTyDEZEhwcOMfow/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMTIvMjQvMzRhMDVjZmMtYjI2ZC00ZWYwLWIwYTgtMjYyZDI0MGIxMTQ1LmpwZw.jpg",
+  "Myron Reed": "https://www.allelitewrestling.com/imgproxy/SCtnZg3Mr-VWNYjAoNMopHOlNg0cmkoZvwarjlI70ew/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvMWNlZDA4MWEtNjcxMS00OGQzLTgzZTMtOTAxNjhiNTk1ZGFhLmpwZw.jpg",
+  "Máscara Dorada": "https://www.allelitewrestling.com/imgproxy/ml5AvneC_du97I3rDdbQXpf2KsRRY75WSJ_J5rc2_h4/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvNTBhODkwMTEtYmYzZC00NDhkLTgyMzEtNGJjZTZhODBlYTE3LmpwZw.jpg",
+  "Místico": "https://www.allelitewrestling.com/imgproxy/0Ali-5UD5Jyli4BOyfF_3LyMOgogL53VVpJE-nhhghg/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvMTU0YWE4N2YtOWFiZC00N2Q0LWIwMWMtZmMzNTI2MmI1ZTIwLmpwZw.jpg",
+  "Nick Jackson": "https://www.allelitewrestling.com/imgproxy/6YleV8NdvzQf0TkrYMDnEsQfalyEtLVpF21g-YrPH8g/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMTEvMDMvOGIwNzIyMjItODA5NS00NDZmLWIyOTYtMjdhZTYzYTIwODgxLmpwZw.jpg",
+  "Nick Wayne": "https://www.allelitewrestling.com/imgproxy/MH7xrF14eIDQcaD-gizMbsO4qZwdTh6E7n_L8SFzw_8/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvNjM4ODkyYmItYTkzNy00ODA5LThiMTktMDhlNzI4ZGUwNmIwLmpwZw.jpg",
+  "Nyla Rose": "https://www.allelitewrestling.com/imgproxy/RuK-SgwcOYuF18rX8Zovo05nx_AF0xBm_3-7L-gTjBw/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvZTBkZWQ3N2EtNmVjMC00MmIwLTk5YzctM2Y4NjdjNjU2ZTY0LmpwZw.jpg",
+  "Orange Cassidy": "https://www.allelitewrestling.com/imgproxy/oeW-eHZeeTxHV-V8KY7eL1pSIrsTbynN-prUYM8Uh6Y/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvYzZjNjVhMzMtNDkzZi00NWI4LWI0MzItODU5ZmM0NzY3NzYxLmpwZw.jpg",
+  "Ortiz": "https://www.allelitewrestling.com/imgproxy/iVkHymcZRXhtFRoOyhgLW3Vb222r1zStrI2QL8rsEHI/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvYjVhNGQ1MzMtNDMzYy00MDQ3LWI4ODAtYmQ3NGFjNmQxMzE3LmpwZw.jpg",
+  "PAC": "https://www.allelitewrestling.com/imgproxy/tTKDbKRDA9pkMBdnh5RW_J0wSEZdKRoOkZjzJyuWwOU/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvOGE0YTY1NDUtMjVlMC00ZjU3LWJjYmYtZGY4ZTg0OGNmM2UxLmpwZw.jpg",
+  "Penelope Ford": "https://www.allelitewrestling.com/imgproxy/Nkfsv1mrHVQARhDInwnJVctBjSBJybxnLN27te88CiQ/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvMzkzY2Y5ZWYtMzgzZC00MDdhLWIyNjktNDdhYWExOGM3MzQ4LmpwZw.jpg",
+  "Persephone": "https://www.allelitewrestling.com/imgproxy/dH06qT6y3o15qwx5cLVzFHB41dGi9wOYC_VV1R2JIgw/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMTAvMjkvODcyZGYzODItMTFjNC00MzFiLTk3OTEtZTJiOTVkMTBmMDU0LmpwZw.jpg",
+  "Peter Avalon": "https://www.allelitewrestling.com/imgproxy/k_HAc09tPF7jHnA5ZBhHUbjB-swWFp0ApVvIaWtbWjM/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvYWY1NWJhNTgtYTU1Zi00ODNjLTk5ZmUtYTI1ZmY2YmNiNDZjLmpwZw.jpg",
+  "Preston Vance": "https://www.allelitewrestling.com/imgproxy/NZb_50nthFMK7xEO98o3GG6BqakH__6DK2AFy7X60aQ/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvNjUxMmE5OTYtY2RkZC00NzgwLTljZjQtOGRlNmQ1ZjI5YWJhLmpwZw.jpg",
+  "Prince Nana": "https://www.allelitewrestling.com/imgproxy/OK_Fzd-baBRMAdaxoidlpIehzk0w5VXIex2D1ZDRp-Y/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvNmZkODYwYjMtMjQxOS00ZjFkLTllZmEtODQ5NjBmZTdhNzk4LmpwZw.jpg",
+  "QT Marshall": "https://www.allelitewrestling.com/imgproxy/C3wCtRQ0QQWXmv6K9xt3RKEYhzWlAuxznnlV6Lh3zzA/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMTEvMjUvZWNiMzI2NDQtMTllYS00ZDFiLTk2NDYtMWI1ZWNmODJmNWY4LmpwZw.jpg",
+  "Queen Aminata": "https://www.allelitewrestling.com/imgproxy/O-sWGNXrQDTGfzWppMeswFdLyL8sGYxHlKnZWqeb1R4/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMTEvMjUvNGY4MzE1M2ItNjgxOS00OTdhLThjZjctMzliMDNmYWU1ZjA2LmpwZw.jpg",
+  "Rebel": "https://www.allelitewrestling.com/imgproxy/7Iq7XHmFDBVJLXBETgp4OqVUp1PZjU-93bKwCZurCaI/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvMjAxZDAxYzQtZTNhNS00MTI1LWFjZDEtZDUzMGNkZTY4YjJhLmpwZw.jpg",
+  "Red Velvet": "https://www.allelitewrestling.com/imgproxy/Kd9qNqrbGk-oJirxwBbqaC5tWIXJZi4dbU1SgaQLPuE/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMTIvMTAvM2FiZjliZWEtZWFkMi00NGM2LTkzYzgtMmYwMjdmYjkwZWJhLmpwZw.jpg",
+  "Ricochet": "https://www.allelitewrestling.com/imgproxy/iEDDmaC-MOgUY449nPInw_a97xp3lspfEG-87bN57fI/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvNTE5M2MzYmEtODI3NS00NGU1LWEyZDctNTE3YTU4N2UzMmE1LmpwZw.jpg",
+  "Riho": "https://www.allelitewrestling.com/imgproxy/S92AYNNHXMXKPZ4rPR-vTN2vQhrq8J7YjRgUoHd1V_A/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvNDllNGI0NWUtMmIwOS00YzYzLWEyODMtOTc5MDkyYmNmODQwLmpwZw.jpg",
+  "Rocky Romero": "https://www.allelitewrestling.com/imgproxy/sAOq2gwRoI0OACTj7Ui21Lsi0_AidkbAlU1i38mawik/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvNWI0NjU1YzEtYjY4NC00YzcwLThmYjgtZmZhZWFhMjM1NGRjLmpwZw.jpg",
+  "Roderick Strong": "https://www.allelitewrestling.com/imgproxy/CVUYlhO-RiCgwnwZLW3-aUej7PD3MzoFlhv6LzOqpSw/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvYmZiNGI1YzYtMDU5MS00ZTkxLTg5OTgtYjNhOTFlZDgyMmUyLmpwZw.jpg",
+  "Ruby Soho": "https://www.allelitewrestling.com/imgproxy/Of_4PtTNu6B0uaxCRy4K0CXw6pZT48srUBSM7IDwWog/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvNmRjZTQzMmUtNmUzNS00Njg4LWFiNGItMjQ3MGY1YjRjZWEwLmpwZw.jpg",
+  "Rush": "https://www.allelitewrestling.com/imgproxy/ZFHnvuWAnwmKnAAwmsGr69iFMx7XIs643lzgYjb4rsw/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvZDI0YzVjZjUtOWJkOS00ZDU1LTkwNWEtZDczM2M5NmI5NTFhLmpwZw.jpg",
+  "Sammy Guevara": "https://www.allelitewrestling.com/imgproxy/45Ek3EpCiK0YKKS8tzKNW4Kffuw77xyLQmK71yJAHhg/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvY2IwMDA1YTktM2M0MS00YTM1LWJmMmItODM2NDUyYTc2YWEzLmpwZw.jpg",
+  "Samoa Joe": "https://www.allelitewrestling.com/imgproxy/Jp3qzfyng7XTyKef07k10QA-Z2bQWlk45h-71urbI-o/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvZWU5ODg2ZDgtMGE1NS00MDJhLWFlZGUtZGNmNGQ5M2FkMTcwLmpwZw.jpg",
+  "Satnam Singh": "https://www.allelitewrestling.com/imgproxy/Gzb48ricEsbhCadC_3cxrm2L9rp_c4heArKfsDv1qFg/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvZmQ0YjRjZjAtM2VlNi00MjU2LWE3OTctOTEzNzdkZGEwMWFjLmpwZw.jpg",
+  "Scorpio Sky": "https://www.allelitewrestling.com/imgproxy/ljJqAsu__UHOd-FiMfaimKqhPTAittUYhGdBb1SIKNU/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvMjdlNmVmZDEtYmQwNy00YmVmLTk5ZjMtNDdkNmY3MWM0NzdkLmpwZw.jpg",
+  "Serena Deeb": "https://www.allelitewrestling.com/imgproxy/DnNTDO7NUhcCeOzBc906_5dEHelzZueiyByu0y7UcEs/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvOGUxMWE0NDUtNzhjMC00Y2MwLTlhZmMtM2RkZTlmOGMzZDczLmpwZw.jpg",
+  "Serpentico": "https://www.allelitewrestling.com/imgproxy/uzgexb6sQDOYRh2ao38ATw8hLw7-W7OsP53IBapO6Kw/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvZmIxY2Y4ODYtZTBhNy00NmU1LWJmMmUtOTI5Yzk5YjU2ODY4LmpwZw.jpg",
+  "Shane Taylor": "https://www.allelitewrestling.com/imgproxy/CthH9obJubyF_ww-rsahZZKb9HZyTIxdMmPRC_NtMHE/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvMDZjOTc4MjctZmE5Yi00ODIzLWJlM2QtYmE3MzRlMTRmNmFhLmpwZw.jpg",
+  "Shawn Dean": "https://www.allelitewrestling.com/imgproxy/vLxjeCkfomGBTs9yKcQfQofFklQpA47-xKTIxBDdst0/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvYjVhYjkwNGEtOWI5Ni00MmRhLWExN2MtZDI3NDA1OTlmNGI0LmpwZw.jpg",
+  "Shelton Benjamin": "https://www.allelitewrestling.com/imgproxy/cbACklHGS4yJU5dh679bl_qc9eyFbfDqwJvtFPNRoWs/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvOGZiOWU5NjktMDRiMS00ZTQ3LThmNzktOGE4MWE5NDgzZjZhLmpwZw.jpg",
+  "Skye Blue": "https://www.allelitewrestling.com/imgproxy/R_2fXV9lnkTTKWf5EKOWRcXDRRuX53U3Eiz5kplr__0/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvOTkwZWE2MGEtYjRlOS00ODcxLWI1Y2UtYWI0MDVkNjI3NjgwLmpwZw.jpg",
+  "Sonjay Dutt": "https://www.allelitewrestling.com/imgproxy/LIJj8eMoRMyrDjtQ-GtrB3MLuo5qXlGPy_dO_ornFig/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvNzlkOWJjZjctN2ZiMy00MDMzLTkwNTYtMWZkNDgzNmJjZjllLmpwZw.jpg",
+  "Steven Borden": "https://www.allelitewrestling.com/imgproxy/gAvoFuBuKU6RIi3gbxzuY2oX0opnqiCbf0OWbnGFTcQ/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMTAvMjMvNmJmZWJmMjYtYjE5MC00OWJmLWI4ZTctYmE2N2RkMDMzMGJiLmpwZw.jpg",
+  "Sting": "https://www.allelitewrestling.com/imgproxy/-urhggM4Gdz5UXXNO38GpSngkDuKOSok73m0B7BcIE4/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvNGE4ZDI4MmMtNTM4MS00MDc1LWI5ZTMtOTJkMTU5YmJjYzY2LmpwZw.jpg",
+  "Stokely": "https://www.allelitewrestling.com/imgproxy/BXwxBbOaz8L8w-tID3H4-4wycTcXXzEA4wvt5sBikmk/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvYjVmYTdkMjMtODUyOC00OTBkLWIzMTEtMTgzYmQxZTdjMjRmLmpwZw.jpg",
+  "Swerve Strickland": "https://www.allelitewrestling.com/imgproxy/igwkzKfQC2eiJxgi9uKNS-uM0r1YB_Yz247oB1xZoiw/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDkvMTQvYTcyNzNlMzAtOWNkYS00NDNhLTlhY2ItNDdhODRmMDk0NWQ0LmpwZw.jpg",
+  "The Beast Mortos": "https://www.allelitewrestling.com/imgproxy/ysW4Rm_IwzX7sxFyWAMbphgbSopzpbTwG5hCrysU724/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMTAvMDEvNjY1MzUxOTgtMGUyNC00N2QxLTg4ZmMtZWYxZjc0ODA1NmIwLmpwZw.jpg",
+  "The Blade": "https://www.allelitewrestling.com/imgproxy/wu1w0EVMAnWA_1mkHxBUX77vmUYyByZN25ikhwMk7X8/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDkvMTQvYTU1ODczNWYtN2EwYS00ODZjLWEyODYtNmFlYTllMjQzY2ZhLmpwZw.jpg",
+  "The Butcher": "https://www.allelitewrestling.com/imgproxy/skUZgp7zL084tAcodM9pXXYDpS2sx0XOComkuQL91z4/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDkvMTQvNTBjNmE5ZjItNjFkMS00M2E4LTk3ZTAtMDllNDQ4NDI5YTNjLmpwZw.jpg",
+  "Thekla": "https://www.allelitewrestling.com/imgproxy/M7pe2Ks_Q_HYw-lf5yzOVzl0X9c2CZabfESpHQhy1E0/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvNjIyOTc0NDUtZDU5Ny00ZTg5LWExYjItYzFmMGNmMTA4ZGJjLmpwZw.jpg",
+  "Thunder Rosa": "https://www.allelitewrestling.com/imgproxy/PaccDZ5MxadV6-vufEYuYczu2Gzg843RAJ0jBHITSHI/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvMmM1YzdlNDktMGE2Ny00ZjljLWIzNmYtMWRlNzM2NjRiNmJmLmpwZw.jpg",
+  "Toa Liona": "https://www.allelitewrestling.com/imgproxy/hJpF5fNc8rAUt5XIP2rITpJPUK6Q9Sl6l-Ju9Yfon3Q/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvNWI3MjJhYWEtZGM5MC00ZmJhLTkyMzAtZWQxZjdmOGRkMzAwLmpwZw.jpg",
+  "Tommaso Ciampa": "https://www.allelitewrestling.com/imgproxy/jWXDrckSzBRibBxtW7GcxliRL8bux1DVcab1IEJ-sTo/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvYWI4NmUzODAtNTQ2NC00NzQ2LTgzNTAtYmY2MGJhNjI0YzExLmpwZw.jpg",
+  "Toni Storm": "https://www.allelitewrestling.com/imgproxy/yOfnzZ5e75xGUyPJ_-X8tOqA3N5n77Z0RwQGxmRfxts/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvNGI2Y2FiMGEtMWYyZC00OTBhLWI2MDUtODc1NGRiOWE0N2RlLmpwZw.jpg",
+  "Tony Nese": "https://www.allelitewrestling.com/imgproxy/suruqS6MxBRR4dADLUuMwI6hEoxohnjvHMdP8hWokgo/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvZjJlZDllOTgtY2M5NS00M2RhLWE2YzAtMjllMmZiYmI3NWZlLmpwZw.jpg",
+  "Trent Beretta": "https://www.allelitewrestling.com/imgproxy/EIlvknzb2YrubJsIqwey9brXgclFgljWYW3rd99_Vsk/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDkvMTQvMWMwMjdjNDktMWQxYS00YWQ1LTlhNGUtNzllYzEzYzAyZGM3LmpwZw.jpg",
+  "Truth Magnum": "https://www.allelitewrestling.com/imgproxy/GFBapy8WZXYnjflkJuW1WdM56Ar0oqqDk2d5kyL9WF4/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMTAvMjIvNjZjNzAzMmItOWVmOS00ZjU3LWJkOTQtM2U0MjcxN2I0MTRhLmpwZw.jpg",
+  "Turbo Floyd": "https://www.allelitewrestling.com/imgproxy/0SOi9YuBoF6BCHxnMeWDZ2L-TZfAgGnK-l8DcNr7fnY/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMTAvMjIvYmIzOWIzYjMtOGU5Mi00ZWIyLTk3ZTktZmFlMTg4MDBkZTM2LmpwZw.jpg",
+  "Wardlow": "https://www.allelitewrestling.com/imgproxy/OEwqsz-tLsSvuxvFwDx8zq0hPSq46f-7QXTK-kVkU3M/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMTAvMjMvZGZmNDE5MWEtYzMzMy00NGM4LTlkMTctYjI2OTUxMDZiMmU5LmpwZw.jpg",
+  "Wheeler Yuta": "https://www.allelitewrestling.com/imgproxy/2TL0Odyxkqr_Cv5QeP-TPukgRQMp5L26xRl4-gXZ-Yo/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvMzdkMjk0YjUtOTVmNS00NjY0LTk2ODgtY2Q2MTg0Y2U1MjFlLmpwZw.jpg",
+  "Will Ospreay": "https://www.allelitewrestling.com/imgproxy/690B-LH_va_Hsm3QTMKRKeEdKwrNJZbCjHlkFEbI9A0/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMTIvMDMvYmI1Y2NlNzYtNzhiNC00MzRjLTliMzEtNTQwZGYzZjUyZWQ2LmpwZw.jpg",
+  "Willow Nightingale": "https://www.allelitewrestling.com/imgproxy/WEalVxbAKyptJQGhGi1N6gQeW_-TrA1_5SqjYwskqi8/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDkvMTQvMTM0MGFkYmMtNjA5MS00YjE0LThjMDgtNzRlOTVkOGNlMjc0LmpwZw.jpg",
+  "Yuka Sakazaki": "https://www.allelitewrestling.com/imgproxy/a9NHEQI0Ie6t36r7Lp68NgZfwu7d19xQ3i8fkULHOlU/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvNzdmYWE5NTAtYWU0NS00OTg5LWI4ZTktM2ZlNWVjNzRjM2MzLmpwZw.jpg",
+  "Zachary Wentz": "https://www.allelitewrestling.com/imgproxy/cv9J3jdzNRe0TjMWFz0wcKouVsOntS0YVGsktGjX-Wc/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvOWZiNTkyZjgtMGIwMC00YWNmLWIxNTYtNjAxYzA5Yjg4NGQyLmpwZw.jpg",
+  "Zack Gibson": "https://www.allelitewrestling.com/imgproxy/WUZcNZcauMW-tQ74ROyx5eAp_8PhXmulyC3hy4I067Q/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvMTI1ZjEwMTItNDk0NS00MTQ4LWE0YTEtZTdhOWFhMzZiZDM2LmpwZw.jpg",
+  "Zayda Steel": "https://www.allelitewrestling.com/imgproxy/TId0uNdemTo1BDpAegKRorjDJ1wfdcSnEbi9iRR7rGE/rs:fit:1200:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2FsbGVsaXRld3Jlc3RsaW5nLWNvbS1wcm9kLzIwMjYvMDgvMjEvNGViNzliZmUtZWY5YS00NTM4LTk3OTktZTFiN2Q1Zjk0ODg0LmpwZw.jpg"
  },
  "_heightsNote": "billed heights from each wrestler's Cagematch profile (cagematch.net) where the roster page has none",
  "_photosNote": "AEW roster photos are waist-up portraits: skin tone, hair, facial hair, tattoos, upper gear, masks and entrance attire are matched by eye to each photo (and checked against the wrestler's known appearance); trunks/tights, kneepads and boots follow each wrestler's usual ring gear and are the least certain part of each look.",
@@ -45,5 +235,6521 @@
    "c2": "#2a2a2a"
   },
   "height": 177
+ },
+ "AR Fox": {
+  "skin": "#a56c48",
+  "build": "slim",
+  "hair": {
+   "style": "short",
+   "c1": "#141010",
+   "c2": "#141010"
+  },
+  "facial": {
+   "style": "goatee",
+   "c1": "#141010"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "pants",
+   "c1": "#141414",
+   "c2": "#d4af37",
+   "pattern": "side"
+  },
+  "boots": {
+   "style": "sneakers",
+   "c1": "#141414",
+   "c2": "#d4af37"
+  },
+  "hat": {
+   "style": "bandana",
+   "c1": "#5a4a3a",
+   "c2": "#a09080"
+  },
+  "height": 183
+ },
+ "Aaron Solo": {
+  "skin": "#bb825a",
+  "build": "athletic",
+  "hair": {
+   "style": "long",
+   "c1": "#141010",
+   "c2": "#141010"
+  },
+  "facial": {
+   "style": "goatee",
+   "c1": "#141010"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "trunks",
+   "c1": "#141414",
+   "c2": "#c0182a",
+   "pattern": "side"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "height": 180
+ },
+ "Ace Austin": {
+  "skin": "#e8bb98",
+  "build": "athletic",
+  "hair": {
+   "style": "shoulder",
+   "c1": "#4a2e1a",
+   "c2": "#4a2e1a"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#141414",
+   "c2": "#6a3aa0",
+   "pattern": "side"
+  },
+  "arms": {
+   "style": "sleeve",
+   "c1": "#2a2a2a"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414",
+   "c2": "#6a3aa0"
+  },
+  "tattoo": {
+   "style": "forearm",
+   "c1": "#3a3040"
+  },
+  "height": 173
+ },
+ "Action Andretti": {
+  "skin": "#bb825a",
+  "build": "athletic",
+  "hair": {
+   "style": "twists",
+   "c1": "#2a1a10",
+   "c2": "#2a1a10"
+  },
+  "facial": {
+   "style": "beard",
+   "c1": "#2a1a10"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#2a2a6a",
+   "c2": "#f0f0f0",
+   "pattern": "stars"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#2a2a6a"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#2a2a6a",
+   "c2": "#f0f0f0"
+  },
+  "robe": {
+   "style": "vest",
+   "c1": "#2a2a6a",
+   "c2": "#f0f0f0"
+  },
+  "height": 173
+ },
+ "Adam Cole": {
+  "skin": "#dba683",
+  "build": "athletic",
+  "hair": {
+   "style": "shoulder",
+   "c1": "#3a2618",
+   "c2": "#3a2618"
+  },
+  "facial": {
+   "style": "beard",
+   "c1": "#3a2618"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#141414",
+   "c2": "#f0f0f0",
+   "pattern": "side"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414",
+   "c2": "#f0f0f0"
+  },
+  "height": 180
+ },
+ "Adam Page": {
+  "skin": "#e8bb98",
+  "build": "athletic",
+  "hair": {
+   "style": "short",
+   "c1": "#6a4428",
+   "c2": "#6a4428"
+  },
+  "facial": {
+   "style": "fullbeard",
+   "c1": "#6a4428"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "trunks",
+   "c1": "#141414",
+   "c2": "#f0f0f0",
+   "pattern": "side"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "robe": {
+   "style": "jacket",
+   "c1": "#141414",
+   "c2": "#f0f0f0"
+  },
+  "height": 182
+ },
+ "Adam Copeland": {
+  "skin": "#e8bb98",
+  "build": "athletic",
+  "hair": {
+   "style": "short",
+   "c1": "#8a6a44",
+   "c2": "#8a6a44"
+  },
+  "facial": {
+   "style": "fullbeard",
+   "c1": "#9a8060"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#141414",
+   "c2": "#c0182a",
+   "pattern": "side"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "tattoo": {
+   "style": "forearm",
+   "c1": "#3a3a40"
+  },
+  "height": 193
+ },
+ "Alec Price": {
+  "skin": "#f2cdb0",
+  "build": "slim",
+  "hair": {
+   "style": "shoulder",
+   "c1": "#241810",
+   "c2": "#241810"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#141414",
+   "c2": "#d84a8a",
+   "pattern": "side"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414",
+   "c2": "#d84a8a"
+  },
+  "height": 183
+ },
+ "Alex Reynolds": {
+  "skin": "#dba683",
+  "build": "athletic",
+  "hair": {
+   "style": "long",
+   "c1": "#241810",
+   "c2": "#241810"
+  },
+  "facial": {
+   "style": "fullbeard",
+   "c1": "#241810"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#141414",
+   "c2": "#6a3aa0",
+   "pattern": "side"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "height": 178
+ },
+ "Alex Shelley": {
+  "skin": "#e8bb98",
+  "build": "athletic",
+  "hair": {
+   "style": "halfshave",
+   "c1": "#4a3020",
+   "c2": "#4a3020"
+  },
+  "facial": {
+   "style": "stubble",
+   "c1": "#4a3020"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#141414",
+   "c2": "#2a5ad0",
+   "pattern": "side"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414",
+   "c2": "#2a5ad0"
+  },
+  "robe": {
+   "style": "vest",
+   "c1": "#141414",
+   "c2": "#3a3a3a"
+  },
+  "height": 175
+ },
+ "Alex Windsor": {
+  "skin": "#e8bb98",
+  "build": "athletic",
+  "hair": {
+   "style": "bun",
+   "c1": "#3a2418",
+   "c2": "#3a2418"
+  },
+  "top": {
+   "style": "top",
+   "c1": "#c04a6a",
+   "c2": "#141414"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#c04a6a",
+   "c2": "#141414",
+   "pattern": "check"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "tattoo": {
+   "style": "forearm",
+   "c1": "#3a3040"
+  },
+  "height": 164
+ },
+ "Andrade El Idolo": {
+  "skin": "#cc946c",
+  "build": "athletic",
+  "hair": {
+   "style": "long",
+   "c1": "#141010",
+   "c2": "#141010"
+  },
+  "facial": {
+   "style": "fullbeard",
+   "c1": "#141010"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#141414",
+   "c2": "#d4af37",
+   "pattern": "side"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414",
+   "c2": "#d4af37"
+  },
+  "height": 176
+ },
+ "Angelico": {
+  "skin": "#dba683",
+  "build": "athletic",
+  "hair": {
+   "style": "short",
+   "c1": "#5a3a22",
+   "c2": "#5a3a22"
+  },
+  "facial": {
+   "style": "stubble",
+   "c1": "#5a3a22"
+  },
+  "face": {
+   "style": "sunglasses",
+   "c1": "#e08a20"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#141414",
+   "c2": "#7ad040",
+   "pattern": "side"
+  },
+  "gloves": {
+   "style": "fingerless",
+   "c1": "#3ac040"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414",
+   "c2": "#7ad040"
+  },
+  "hat": {
+   "style": "bucket",
+   "c1": "#e0d020",
+   "c2": "#141414"
+  },
+  "height": 190
+ },
+ "Angelo Parker": {
+  "skin": "#e8bb98",
+  "build": "athletic",
+  "hair": {
+   "style": "quiff",
+   "c1": "#3a2618",
+   "c2": "#3a2618"
+  },
+  "facial": {
+   "style": "beard",
+   "c1": "#5a3a22"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "trunks",
+   "c1": "#141414",
+   "c2": "#c0182a",
+   "pattern": "side"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "robe": {
+   "style": "jacket",
+   "c1": "#141414",
+   "c2": "#2a2a2a"
+  },
+  "height": 180
+ },
+ "Anna Jay": {
+  "skin": "#e8bb98",
+  "build": "slim",
+  "hair": {
+   "style": "long",
+   "c1": "#9a7448",
+   "c2": "#c09a60"
+  },
+  "top": {
+   "style": "top",
+   "c1": "#c8283a",
+   "c2": "#f0c0c8"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#c8283a",
+   "c2": "#141414",
+   "pattern": "stars"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#c8283a"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#c8283a",
+   "c2": "#f0f0f0"
+  },
+  "height": 173
+ },
+ "Anthony Bowens": {
+  "skin": "#bb825a",
+  "build": "athletic",
+  "hair": {
+   "style": "crew",
+   "c1": "#141010",
+   "c2": "#141010"
+  },
+  "facial": {
+   "style": "beard",
+   "c1": "#141010"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#141414",
+   "c2": "#d4af37",
+   "pattern": "side"
+  },
+  "gloves": {
+   "style": "wrist",
+   "c1": "#141414"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414",
+   "c2": "#d4af37"
+  },
+  "height": 178
+ },
+ "Anthony Ogogo": {
+  "skin": "#bb825a",
+  "build": "muscle",
+  "hair": {
+   "style": "crew",
+   "c1": "#141010",
+   "c2": "#141010"
+  },
+  "facial": {
+   "style": "beard",
+   "c1": "#141010"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "trunks",
+   "c1": "#141414",
+   "c2": "#c0182a",
+   "pattern": "side"
+  },
+  "gloves": {
+   "style": "tape",
+   "c1": "#f0f0f0"
+  },
+  "boots": {
+   "style": "short",
+   "c1": "#141414"
+  },
+  "height": 182
+ },
+ "Ariya Daivari": {
+  "skin": "#cc946c",
+  "build": "athletic",
+  "hair": {
+   "style": "bald",
+   "c1": "#141414",
+   "c2": "#141414"
+  },
+  "facial": {
+   "style": "fullbeard",
+   "c1": "#141010"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "trunks",
+   "c1": "#141414",
+   "c2": "#d4af37",
+   "pattern": "side"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414",
+   "c2": "#d4af37"
+  },
+  "height": 178
+ },
+ "Athena": {
+  "skin": "#72442a",
+  "build": "athletic",
+  "hair": {
+   "style": "braids",
+   "c1": "#161212",
+   "c2": "#d85a9a"
+  },
+  "face": {
+   "style": "eyepaint",
+   "c1": "#2a1418"
+  },
+  "top": {
+   "style": "top",
+   "c1": "#2a3a2a",
+   "c2": "#3ac0a0"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#1a1a1a",
+   "c2": "#d8389a",
+   "pattern": "side"
+  },
+  "gloves": {
+   "style": "wrist",
+   "c1": "#d8389a"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414",
+   "c2": "#d8389a"
+  },
+  "height": 157
+ },
+ "Austin Gunn": {
+  "skin": "#e8bb98",
+  "build": "athletic",
+  "hair": {
+   "style": "short",
+   "c1": "#5a3a22",
+   "c2": "#5a3a22"
+  },
+  "facial": {
+   "style": "beard",
+   "c1": "#5a3a22"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#141414",
+   "c2": "#f0f0f0",
+   "pattern": "side"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "tattoo": {
+   "style": "sleeve",
+   "c1": "#3a3a44"
+  },
+  "hat": {
+   "style": "backcap",
+   "c1": "#141414",
+   "c2": "#141414"
+  },
+  "height": 180
+ },
+ "Austin Creed": {
+  "skin": "#72442a",
+  "build": "athletic",
+  "hair": {
+   "style": "twists",
+   "c1": "#141010",
+   "c2": "#141010"
+  },
+  "facial": {
+   "style": "goatee",
+   "c1": "#141010"
+  },
+  "top": {
+   "style": "tank",
+   "c1": "#f0f0f0",
+   "c2": "#8a8a8a"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#2a3a8a",
+   "c2": "#d4af37",
+   "pattern": "side"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#2a3a8a"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#2a3a8a",
+   "c2": "#d4af37"
+  },
+  "height": 175
+ },
+ "Bandido": {
+  "skin": "#bb825a",
+  "build": "athletic",
+  "hair": {
+   "style": "bald",
+   "c1": "#141414",
+   "c2": "#141414"
+  },
+  "face": {
+   "style": "luchamask",
+   "c1": "#141414",
+   "c2": "#c8ccd4",
+   "c3": "#5a5a60"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#141414",
+   "c2": "#c8ccd4",
+   "pattern": "side"
+  },
+  "arms": {
+   "style": "armband",
+   "c1": "#141414"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414",
+   "c2": "#c8ccd4"
+  },
+  "height": 170
+ },
+ "Big Boom AJ": {
+  "skin": "#e8bb98",
+  "build": "heavy",
+  "hair": {
+   "style": "short",
+   "c1": "#2a1c14",
+   "c2": "#2a1c14"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#141414",
+   "c2": "#2a5ad0",
+   "pattern": "side"
+  },
+  "arms": {
+   "style": "gauntlet",
+   "c1": "#2a3ad0"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  }
+ },
+ "Billy Gunn": {
+  "skin": "#dba683",
+  "build": "athletic",
+  "hair": {
+   "style": "spiky",
+   "c1": "#d8caa8",
+   "c2": "#d8caa8"
+  },
+  "top": {
+   "style": "tank",
+   "c1": "#141414",
+   "c2": "#7a7a7a"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#141414",
+   "c2": "#f0f0f0",
+   "pattern": "side"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "height": 193
+ },
+ "Bishop Kaun": {
+  "skin": "#8a5536",
+  "build": "heavy",
+  "hair": {
+   "style": "locs",
+   "c1": "#141010",
+   "c2": "#141010"
+  },
+  "facial": {
+   "style": "beard",
+   "c1": "#141010"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "pants",
+   "c1": "#141414",
+   "c2": "#c0182a",
+   "pattern": "side"
+  },
+  "gloves": {
+   "style": "tape",
+   "c1": "#f0f0f0"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "tattoo": {
+   "style": "full",
+   "c1": "#2a1a14"
+  },
+  "height": 183
+ },
+ "Blake Christian": {
+  "skin": "#e8bb98",
+  "build": "slim",
+  "hair": {
+   "style": "quiff",
+   "c1": "#9a5a2e",
+   "c2": "#9a5a2e"
+  },
+  "facial": {
+   "style": "beard",
+   "c1": "#9a5a2e"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#141414",
+   "c2": "#e04a8a",
+   "pattern": "side"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414",
+   "c2": "#e04a8a"
+  },
+  "robe": {
+   "style": "jacket",
+   "c1": "#5a5a62",
+   "c2": "#c04a8a"
+  },
+  "height": 177
+ },
+ "Bobby Lashley": {
+  "skin": "#72442a",
+  "build": "muscle",
+  "hair": {
+   "style": "bald",
+   "c1": "#141414",
+   "c2": "#141414"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "trunks",
+   "c1": "#141414",
+   "c2": "#d4af37",
+   "pattern": "side"
+  },
+  "arms": {
+   "style": "gauntlet",
+   "c1": "#141414"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414",
+   "c2": "#d4af37"
+  },
+  "robe": {
+   "style": "vest",
+   "c1": "#141414",
+   "c2": "#d4af37"
+  },
+  "height": 190
+ },
+ "Brandon Cutler": {
+  "skin": "#e8bb98",
+  "build": "athletic",
+  "hair": {
+   "style": "bald",
+   "c1": "#141414",
+   "c2": "#141414"
+  },
+  "facial": {
+   "style": "longbeard",
+   "c1": "#2a1c14"
+  },
+  "face": {
+   "style": "eyepaint",
+   "c1": "#2a3a8a"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "trunks",
+   "c1": "#141414",
+   "c2": "#f0f0f0",
+   "pattern": "side"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "height": 188
+ },
+ "Brian Cage": {
+  "skin": "#cc946c",
+  "build": "muscle",
+  "hair": {
+   "style": "short",
+   "c1": "#1e140e",
+   "c2": "#1e140e"
+  },
+  "facial": {
+   "style": "fullbeard",
+   "c1": "#1e140e"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "trunks",
+   "c1": "#141414",
+   "c2": "#d4af37",
+   "pattern": "side"
+  },
+  "gloves": {
+   "style": "wrist",
+   "c1": "#2a7ad8"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414",
+   "c2": "#d4af37"
+  },
+  "height": 183
+ },
+ "Britt Baker D.M.D": {
+  "skin": "#dba683",
+  "build": "slim",
+  "hair": {
+   "style": "long",
+   "c1": "#4a3020",
+   "c2": "#b0905a"
+  },
+  "top": {
+   "style": "top",
+   "c1": "#141414",
+   "c2": "#8a1a2a"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#8a1a2a",
+   "c2": "#f0f0f0",
+   "pattern": "side"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414",
+   "c2": "#f0f0f0"
+  },
+  "robe": {
+   "style": "jacket",
+   "c1": "#8a1a2a",
+   "c2": "#f0f0f0"
+  }
+ },
+ "Brody King": {
+  "skin": "#dba683",
+  "build": "heavy",
+  "hair": {
+   "style": "slick",
+   "c1": "#1a1410",
+   "c2": "#1a1410"
+  },
+  "facial": {
+   "style": "longbeard",
+   "c1": "#4a4440"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "pants",
+   "c1": "#141414",
+   "c2": "#3a3a3a",
+   "pattern": "side"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "tattoo": {
+   "style": "full",
+   "c1": "#2a2a30"
+  },
+  "height": 195
+ },
+ "Bryan Keith": {
+  "skin": "#8a5536",
+  "build": "athletic",
+  "hair": {
+   "style": "crew",
+   "c1": "#141010",
+   "c2": "#141010"
+  },
+  "facial": {
+   "style": "beard",
+   "c1": "#141010"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "trunks",
+   "c1": "#141414",
+   "c2": "#c0182a",
+   "pattern": "side"
+  },
+  "gloves": {
+   "style": "tape",
+   "c1": "#f0f0f0"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "height": 175
+ },
+ "Buddy Matthews": {
+  "skin": "#e8bb98",
+  "build": "athletic",
+  "hair": {
+   "style": "short",
+   "c1": "#9a5a2e",
+   "c2": "#9a5a2e"
+  },
+  "facial": {
+   "style": "fullbeard",
+   "c1": "#9a5a2e"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#141414",
+   "c2": "#3a3a3a",
+   "pattern": "side"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "robe": {
+   "style": "robe",
+   "c1": "#141414",
+   "c2": "#6a6a6a"
+  },
+  "height": 178
+ },
+ "Carlie Bravo": {
+  "skin": "#bb825a",
+  "build": "athletic",
+  "hair": {
+   "style": "short",
+   "c1": "#141010",
+   "c2": "#141010"
+  },
+  "facial": {
+   "style": "fullbeard",
+   "c1": "#141010"
+  },
+  "face": {
+   "style": "sunglasses",
+   "c1": "#101014"
+  },
+  "top": {
+   "style": "tank",
+   "c1": "#c02a3a",
+   "c2": "#141414"
+  },
+  "bottom": {
+   "style": "trunks",
+   "c1": "#141414",
+   "c2": "#c0182a",
+   "pattern": "side"
+  },
+  "gloves": {
+   "style": "tape",
+   "c1": "#f0f0f0"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "tattoo": {
+   "style": "full",
+   "c1": "#3a2a26"
+  },
+  "hat": {
+   "style": "bandana",
+   "c1": "#141414",
+   "c2": "#f0f0f0"
+  }
+ },
+ "Cash Wheeler": {
+  "skin": "#e8bb98",
+  "build": "athletic",
+  "hair": {
+   "style": "short",
+   "c1": "#3a2618",
+   "c2": "#3a2618"
+  },
+  "facial": {
+   "style": "beard",
+   "c1": "#3a2618"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "trunks",
+   "c1": "#b01a2a",
+   "c2": "#f0f0f0",
+   "pattern": "side"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "robe": {
+   "style": "jacket",
+   "c1": "#b01a2a",
+   "c2": "#d4af37"
+  },
+  "height": 175
+ },
+ "Chris Jericho": {
+  "skin": "#dba683",
+  "build": "athletic",
+  "hair": {
+   "style": "long",
+   "c1": "#c0a070",
+   "c2": "#a08050"
+  },
+  "facial": {
+   "style": "goatee",
+   "c1": "#a08050"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#141414",
+   "c2": "#8a3ab0",
+   "pattern": "side"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "robe": {
+   "style": "jacket",
+   "c1": "#7a2aa0",
+   "c2": "#141414"
+  },
+  "height": 180
+ },
+ "Christian Cage": {
+  "skin": "#e8bb98",
+  "build": "athletic",
+  "hair": {
+   "style": "buzz",
+   "c1": "#8a8680",
+   "c2": "#8a8680"
+  },
+  "facial": {
+   "style": "fullbeard",
+   "c1": "#b0a080"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#141414",
+   "c2": "#c8ccd4",
+   "pattern": "side"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "robe": {
+   "style": "jacket",
+   "c1": "#141414",
+   "c2": "#2a2a2a"
+  },
+  "height": 185
+ },
+ "Chuck Taylor": {
+  "skin": "#e8bb98",
+  "build": "normal",
+  "hair": {
+   "style": "short",
+   "c1": "#141010",
+   "c2": "#141010"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "trunks",
+   "c1": "#141414",
+   "c2": "#f0f0f0",
+   "pattern": "side"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "robe": {
+   "style": "jacket",
+   "c1": "#141414",
+   "c2": "#f0f0f0"
+  },
+  "height": 188
+ },
+ "Clark Connors": {
+  "skin": "#dba683",
+  "build": "athletic",
+  "hair": {
+   "style": "shoulder",
+   "c1": "#5a3a22",
+   "c2": "#5a3a22"
+  },
+  "facial": {
+   "style": "beard",
+   "c1": "#6a4428"
+  },
+  "face": {
+   "style": "sunglasses",
+   "c1": "#e0a020"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "trunks",
+   "c1": "#4a5a2a",
+   "c2": "#2a3a1a",
+   "pattern": "camo",
+   "c3": "#6a5a3a"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "robe": {
+   "style": "jacket",
+   "c1": "#4a5a2a",
+   "c2": "#6a5a3a"
+  },
+  "height": 173
+ },
+ "Claudio Castagnoli": {
+  "skin": "#dba683",
+  "build": "muscle",
+  "hair": {
+   "style": "buzz",
+   "c1": "#5a4a3a",
+   "c2": "#5a4a3a"
+  },
+  "facial": {
+   "style": "beard",
+   "c1": "#5a4a3a"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "trunks",
+   "c1": "#141414",
+   "c2": "#c0182a",
+   "pattern": "side"
+  },
+  "arms": {
+   "style": "gauntlet",
+   "c1": "#141414"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "height": 195
+ },
+ "Colt Cabana": {
+  "skin": "#e8bb98",
+  "build": "athletic",
+  "hair": {
+   "style": "short",
+   "c1": "#2a1c14",
+   "c2": "#2a1c14"
+  },
+  "facial": {
+   "style": "beard",
+   "c1": "#2a1c14"
+  },
+  "top": {
+   "style": "singlet",
+   "c1": "#b0182a",
+   "c2": "#141414"
+  },
+  "bottom": {
+   "style": "trunks",
+   "c1": "#b0182a",
+   "c2": "#141414",
+   "pattern": "solid"
+  },
+  "gloves": {
+   "style": "wrist",
+   "c1": "#f0f0f0"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "height": 185
+ },
+ "Colten Gunn": {
+  "skin": "#e8bb98",
+  "build": "athletic",
+  "hair": {
+   "style": "slick",
+   "c1": "#3a2618",
+   "c2": "#3a2618"
+  },
+  "facial": {
+   "style": "beard",
+   "c1": "#3a2618"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#141414",
+   "c2": "#f0f0f0",
+   "pattern": "side"
+  },
+  "gloves": {
+   "style": "wrist",
+   "c1": "#f0f0f0"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "tattoo": {
+   "style": "sleeve",
+   "c1": "#3a3a44"
+  }
+ },
+ "Dani Luna": {
+  "skin": "#e8bb98",
+  "build": "athletic",
+  "hair": {
+   "style": "shoulder",
+   "c1": "#c0b0c8",
+   "c2": "#9a8aa8"
+  },
+  "top": {
+   "style": "top",
+   "c1": "#141414",
+   "c2": "#e0a0a0"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#141414",
+   "c2": "#e0a0a0",
+   "pattern": "side"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "height": 163
+ },
+ "Daniel Garcia": {
+  "skin": "#e8bb98",
+  "build": "athletic",
+  "hair": {
+   "style": "crew",
+   "c1": "#6a4428",
+   "c2": "#6a4428"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "trunks",
+   "c1": "#141414",
+   "c2": "#c0182a",
+   "pattern": "side"
+  },
+  "gloves": {
+   "style": "wrist",
+   "c1": "#141414"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "height": 182
+ },
+ "Dante Martin": {
+  "skin": "#bb825a",
+  "build": "slim",
+  "hair": {
+   "style": "crew",
+   "c1": "#141010",
+   "c2": "#141010"
+  },
+  "facial": {
+   "style": "goatee",
+   "c1": "#141010"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#141414",
+   "c2": "#3a8ad8",
+   "pattern": "side"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414",
+   "c2": "#3a8ad8"
+  },
+  "height": 180
+ },
+ "Darby Allin": {
+  "skin": "#f2cdb0",
+  "build": "slim",
+  "hair": {
+   "style": "short",
+   "c1": "#e0e0d8",
+   "c2": "#e0e0d8"
+  },
+  "face": {
+   "style": "skull",
+   "c1": "#f0f0ec",
+   "c2": "#141414"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "pants",
+   "c1": "#141414",
+   "c2": "#3a3a3a",
+   "pattern": "side"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "tattoo": {
+   "style": "full",
+   "c1": "#2a2a30"
+  },
+  "robe": {
+   "style": "jacket",
+   "c1": "#6a6a70",
+   "c2": "#3a3a3a"
+  },
+  "height": 173
+ },
+ "Darius Martin": {
+  "skin": "#a56c48",
+  "build": "athletic",
+  "hair": {
+   "style": "crew",
+   "c1": "#141010",
+   "c2": "#141010"
+  },
+  "facial": {
+   "style": "beard",
+   "c1": "#141010"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#141414",
+   "c2": "#3a8ad8",
+   "pattern": "side"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414",
+   "c2": "#3a8ad8"
+  },
+  "height": 178
+ },
+ "David Finlay": {
+  "skin": "#e8bb98",
+  "build": "athletic",
+  "hair": {
+   "style": "shoulder",
+   "c1": "#5a3a22",
+   "c2": "#5a3a22"
+  },
+  "facial": {
+   "style": "fullbeard",
+   "c1": "#8a5a30"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#141414",
+   "c2": "#2a7a3a",
+   "pattern": "side"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "robe": {
+   "style": "coat",
+   "c1": "#5a4a3a",
+   "c2": "#3a2e24"
+  },
+  "height": 182
+ },
+ "Dax Harwood": {
+  "skin": "#e8bb98",
+  "build": "athletic",
+  "hair": {
+   "style": "bald",
+   "c1": "#141414",
+   "c2": "#141414"
+  },
+  "facial": {
+   "style": "horseshoe",
+   "c1": "#3a2618"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "trunks",
+   "c1": "#b01a2a",
+   "c2": "#f0f0f0",
+   "pattern": "side"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "height": 178
+ },
+ "Deonna Purrazzo": {
+  "skin": "#dba683",
+  "build": "slim",
+  "hair": {
+   "style": "ponytail",
+   "c1": "#2a1a10",
+   "c2": "#2a1a10"
+  },
+  "top": {
+   "style": "top",
+   "c1": "#141414",
+   "c2": "#d4af37"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#141414",
+   "c2": "#d4af37",
+   "pattern": "lace"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414",
+   "c2": "#d4af37"
+  },
+  "height": 160
+ },
+ "Dezmond Xavier": {
+  "skin": "#a56c48",
+  "build": "athletic",
+  "hair": {
+   "style": "locs",
+   "c1": "#141010",
+   "c2": "#141010"
+  },
+  "facial": {
+   "style": "goatee",
+   "c1": "#141010"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#2a2a6a",
+   "c2": "#d4af37",
+   "pattern": "side"
+  },
+  "gloves": {
+   "style": "tape",
+   "c1": "#f0f0f0"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "tattoo": {
+   "style": "chest",
+   "c1": "#2a1a14"
+  },
+  "hat": {
+   "style": "bandana",
+   "c1": "#141414",
+   "c2": "#f0f0f0"
+  },
+  "height": 175
+ },
+ "Diamante": {
+  "skin": "#cc946c",
+  "build": "athletic",
+  "hair": {
+   "style": "long",
+   "c1": "#141010",
+   "c2": "#141010"
+  },
+  "top": {
+   "style": "top",
+   "c1": "#141414",
+   "c2": "#2a6ad8"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#141414",
+   "c2": "#2a6ad8",
+   "pattern": "side"
+  },
+  "gloves": {
+   "style": "wrist",
+   "c1": "#141414"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414",
+   "c2": "#2a6ad8"
+  },
+  "robe": {
+   "style": "hoodie",
+   "c1": "#4a4a50",
+   "c2": "#8a8a90"
+  },
+  "height": 155
+ },
+ "Don Callis": {
+  "skin": "#dba683",
+  "build": "normal",
+  "hair": {
+   "style": "bald",
+   "c1": "#141414",
+   "c2": "#141414"
+  },
+  "face": {
+   "style": "sunglasses",
+   "c1": "#e06a8a"
+  },
+  "top": {
+   "style": "jacket",
+   "c1": "#1a1a1e",
+   "c2": "#7a2a5a"
+  },
+  "bottom": {
+   "style": "pants",
+   "c1": "#1a1a1e",
+   "c2": "#2a2a30",
+   "pattern": "solid"
+  },
+  "boots": {
+   "style": "shoes",
+   "c1": "#141414"
+  },
+  "height": 188
+ },
+ "Dralistico": {
+  "skin": "#cc946c",
+  "build": "athletic",
+  "hair": {
+   "style": "bald",
+   "c1": "#141414",
+   "c2": "#141414"
+  },
+  "face": {
+   "style": "luchamask",
+   "c1": "#1a7a4a",
+   "c2": "#c0182a",
+   "c3": "#d4af37"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#1a7a4a",
+   "c2": "#d4af37",
+   "pattern": "side"
+  },
+  "arms": {
+   "style": "sleeve",
+   "c1": "#1a7a4a"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#1a7a4a"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#1a7a4a",
+   "c2": "#d4af37"
+  },
+  "height": 175
+ },
+ "Drew Kasper": {
+  "skin": "#e8bb98",
+  "build": "athletic",
+  "hair": {
+   "style": "short",
+   "c1": "#9a7a50",
+   "c2": "#9a7a50"
+  },
+  "facial": {
+   "style": "goatee",
+   "c1": "#7a5a3a"
+  },
+  "top": {
+   "style": "singlet",
+   "c1": "#e0e0e0",
+   "c2": "#c0182a"
+  },
+  "bottom": {
+   "style": "trunks",
+   "c1": "#e0e0e0",
+   "c2": "#c0182a",
+   "pattern": "camo",
+   "c3": "#8a8a8a"
+  },
+  "gloves": {
+   "style": "wrist",
+   "c1": "#f0f0f0"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "height": 190
+ },
+ "Dustin Rhodes": {
+  "skin": "#e8bb98",
+  "build": "athletic",
+  "hair": {
+   "style": "spiky",
+   "c1": "#e8dcc0",
+   "c2": "#e8dcc0"
+  },
+  "face": {
+   "style": "halfpaint",
+   "c1": "#2a4ac8"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#2a3ab0",
+   "c2": "#141414",
+   "pattern": "side"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "robe": {
+   "style": "vest",
+   "c1": "#2a3ab0",
+   "c2": "#141414"
+  },
+  "height": 193
+ },
+ "Eddie Kingston": {
+  "skin": "#cc946c",
+  "build": "heavy",
+  "hair": {
+   "style": "buzz",
+   "c1": "#2a2420",
+   "c2": "#2a2420"
+  },
+  "facial": {
+   "style": "fullbeard",
+   "c1": "#8a8680"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#141414",
+   "c2": "#f0f0f0",
+   "pattern": "side"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "robe": {
+   "style": "tee",
+   "c1": "#141414",
+   "c2": "#6a6a6a"
+  },
+  "height": 180
+ },
+ "El Clon": {
+  "skin": "#cc946c",
+  "build": "athletic",
+  "hair": {
+   "style": "bald",
+   "c1": "#141414",
+   "c2": "#141414"
+  },
+  "face": {
+   "style": "luchamask",
+   "c1": "#141414",
+   "c2": "#c0182a",
+   "c3": "#c0182a"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#141414",
+   "c2": "#c0182a",
+   "pattern": "side"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414",
+   "c2": "#c0182a"
+  },
+  "tattoo": {
+   "style": "chest",
+   "c1": "#2a2a30"
+  },
+  "height": 172
+ },
+ "Emi Sakura": {
+  "skin": "#dba683",
+  "build": "normal",
+  "hair": {
+   "style": "long",
+   "c1": "#1a1414",
+   "c2": "#5a2a7a"
+  },
+  "top": {
+   "style": "top",
+   "c1": "#b02a3a",
+   "c2": "#5a3ab0"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#5a3ab0",
+   "c2": "#b02a3a",
+   "pattern": "side"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#5a3ab0"
+  },
+  "height": 158
+ },
+ "Evil Uno": {
+  "skin": "#e8bb98",
+  "build": "heavy",
+  "hair": {
+   "style": "bald",
+   "c1": "#141414",
+   "c2": "#141414"
+  },
+  "face": {
+   "style": "luchamask",
+   "c1": "#141414",
+   "c2": "#d4af37",
+   "c3": "#d4af37"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#141414",
+   "c2": "#6a3aa0",
+   "pattern": "side"
+  },
+  "gloves": {
+   "style": "tape",
+   "c1": "#f0f0f0"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "robe": {
+   "style": "vest",
+   "c1": "#3a2040",
+   "c2": "#141414"
+  },
+  "height": 180
+ },
+ "Gabe Kidd": {
+  "skin": "#e8bb98",
+  "build": "muscle",
+  "hair": {
+   "style": "buzz",
+   "c1": "#6a5a4a",
+   "c2": "#6a5a4a"
+  },
+  "facial": {
+   "style": "beard",
+   "c1": "#6a4a30"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "trunks",
+   "c1": "#141414",
+   "c2": "#3a3a3a",
+   "pattern": "solid"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "tattoo": {
+   "style": "tribal",
+   "c1": "#2a2a30"
+  },
+  "height": 183
+ },
+ "Griff Garrison": {
+  "skin": "#f2cdb0",
+  "build": "athletic",
+  "hair": {
+   "style": "long",
+   "c1": "#d8b878",
+   "c2": "#b89050"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "trunks",
+   "c1": "#f0f0f0",
+   "c2": "#2a5ac8",
+   "pattern": "side"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#f0f0f0"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#f0f0f0",
+   "c2": "#2a5ac8"
+  },
+  "height": 190
+ },
+ "HOOK": {
+  "skin": "#e8bb98",
+  "build": "athletic",
+  "hair": {
+   "style": "shoulder",
+   "c1": "#4a2e1a",
+   "c2": "#4a2e1a"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "shorts",
+   "c1": "#141414",
+   "c2": "#3a3a3a",
+   "pattern": "solid"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "tattoo": {
+   "style": "chest",
+   "c1": "#3a3a44"
+  },
+  "height": 173
+ },
+ "Harley Cameron": {
+  "skin": "#dba683",
+  "build": "slim",
+  "hair": {
+   "style": "long",
+   "c1": "#c8a070",
+   "c2": "#e0c090"
+  },
+  "top": {
+   "style": "top",
+   "c1": "#2a2a7a",
+   "c2": "#c0182a"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#2a2a7a",
+   "c2": "#c0182a",
+   "pattern": "stars"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#2a2a7a"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#2a2a7a",
+   "c2": "#d4af37"
+  }
+ },
+ "Hechicero": {
+  "skin": "#cc946c",
+  "build": "heavy",
+  "hair": {
+   "style": "bald",
+   "c1": "#141414",
+   "c2": "#141414"
+  },
+  "face": {
+   "style": "luchamask",
+   "c1": "#6a4a9a",
+   "c2": "#141414",
+   "c3": "#d4af37"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#141414",
+   "c2": "#6a3aa0",
+   "pattern": "side"
+  },
+  "arms": {
+   "style": "gauntlet",
+   "c1": "#141414"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "height": 176
+ },
+ "Hikaru Shida": {
+  "skin": "#dba683",
+  "build": "athletic",
+  "hair": {
+   "style": "shoulder",
+   "c1": "#1a1414",
+   "c2": "#a01a2a"
+  },
+  "top": {
+   "style": "top",
+   "c1": "#9a9aa0",
+   "c2": "#141414"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#141414",
+   "c2": "#9a9aa0",
+   "pattern": "side"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414",
+   "c2": "#c0182a"
+  },
+  "height": 165
+ },
+ "Hologram": {
+  "skin": "#bb825a",
+  "build": "athletic",
+  "hair": {
+   "style": "bald",
+   "c1": "#141414",
+   "c2": "#141414"
+  },
+  "face": {
+   "style": "luchamask",
+   "c1": "#2a3ac0",
+   "c2": "#3ac040",
+   "c3": "#141414"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#141414",
+   "c2": "#3ac040",
+   "pattern": "side"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#f0f0f0",
+   "c2": "#3ac040"
+  },
+  "robe": {
+   "style": "jacket",
+   "c1": "#c0c4cc",
+   "c2": "#3ac040"
+  },
+  "height": 170
+ },
+ "Hyan": {
+  "skin": "#cc946c",
+  "build": "slim",
+  "hair": {
+   "style": "long",
+   "c1": "#2a1a12",
+   "c2": "#5a3a22"
+  },
+  "top": {
+   "style": "top",
+   "c1": "#6a2a6a",
+   "c2": "#f0f0f0"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#6a2a6a",
+   "c2": "#141414",
+   "pattern": "side"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  }
+ },
+ "Ilja Dragunov": {
+  "skin": "#e8bb98",
+  "build": "athletic",
+  "hair": {
+   "style": "slick",
+   "c1": "#a08050",
+   "c2": "#a08050"
+  },
+  "facial": {
+   "style": "stubble",
+   "c1": "#7a6040"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "trunks",
+   "c1": "#141414",
+   "c2": "#c0182a",
+   "pattern": "side"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "tattoo": {
+   "style": "chest",
+   "c1": "#3a3a44"
+  },
+  "robe": {
+   "style": "coat",
+   "c1": "#141414",
+   "c2": "#3a3a3a"
+  },
+  "height": 178
+ },
+ "Isiah Kassidy": {
+  "skin": "#8a5536",
+  "build": "slim",
+  "hair": {
+   "style": "crew",
+   "c1": "#141010",
+   "c2": "#141010"
+  },
+  "face": {
+   "style": "sunglasses",
+   "c1": "#101014"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#f0f0f0",
+   "c2": "#a07830",
+   "pattern": "check"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#f0f0f0"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#f0f0f0"
+  },
+  "robe": {
+   "style": "jacket",
+   "c1": "#f0f0f0",
+   "c2": "#a07830"
+  },
+  "height": 183
+ },
+ "Jack Perry": {
+  "skin": "#e8bb98",
+  "build": "athletic",
+  "hair": {
+   "style": "quiff",
+   "c1": "#5a3a22",
+   "c2": "#5a3a22"
+  },
+  "facial": {
+   "style": "fullbeard",
+   "c1": "#5a3a22"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#141414",
+   "c2": "#c8ccd4",
+   "pattern": "side"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "robe": {
+   "style": "jacket",
+   "c1": "#141414",
+   "c2": "#2a2a2a"
+  },
+  "height": 178
+ },
+ "Jacob Kasper": {
+  "skin": "#e8bb98",
+  "build": "muscle",
+  "hair": {
+   "style": "crew",
+   "c1": "#2a1c14",
+   "c2": "#2a1c14"
+  },
+  "facial": {
+   "style": "goatee",
+   "c1": "#2a1c14"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "trunks",
+   "c1": "#e0e0e0",
+   "c2": "#c0182a",
+   "pattern": "side"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "height": 190
+ },
+ "Jake Doyle": {
+  "skin": "#e8bb98",
+  "build": "muscle",
+  "hair": {
+   "style": "short",
+   "c1": "#1e140e",
+   "c2": "#1e140e"
+  },
+  "facial": {
+   "style": "fullbeard",
+   "c1": "#1e140e"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "trunks",
+   "c1": "#141414",
+   "c2": "#3a3a3a",
+   "pattern": "solid"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "height": 185
+ },
+ "James Drake": {
+  "skin": "#e8bb98",
+  "build": "athletic",
+  "hair": {
+   "style": "long",
+   "c1": "#5a3a22",
+   "c2": "#5a3a22"
+  },
+  "facial": {
+   "style": "beard",
+   "c1": "#5a3a22"
+  },
+  "top": {
+   "style": "tee",
+   "c1": "#e8e8e8",
+   "c2": "#c0182a"
+  },
+  "bottom": {
+   "style": "trunks",
+   "c1": "#141414",
+   "c2": "#c0182a",
+   "pattern": "side"
+  },
+  "gloves": {
+   "style": "tape",
+   "c1": "#f0f0f0"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "height": 185
+ },
+ "Jamie Hayter": {
+  "skin": "#e8bb98",
+  "build": "athletic",
+  "hair": {
+   "style": "shoulder",
+   "c1": "#8a3a1a",
+   "c2": "#a04a22"
+  },
+  "top": {
+   "style": "top",
+   "c1": "#2a4a8a",
+   "c2": "#141414"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#2a4a8a",
+   "c2": "#141414",
+   "pattern": "check"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "height": 172
+ },
+ "Jay Lethal": {
+  "skin": "#72442a",
+  "build": "athletic",
+  "hair": {
+   "style": "bald",
+   "c1": "#141414",
+   "c2": "#141414"
+  },
+  "facial": {
+   "style": "goatee",
+   "c1": "#8a8680"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#141414",
+   "c2": "#d4af37",
+   "pattern": "side"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414",
+   "c2": "#d4af37"
+  },
+  "robe": {
+   "style": "jacket",
+   "c1": "#f0f0f0",
+   "c2": "#141414"
+  },
+  "height": 178
+ },
+ "Jay White": {
+  "skin": "#e8bb98",
+  "build": "athletic",
+  "hair": {
+   "style": "shoulder",
+   "c1": "#4a2e1a",
+   "c2": "#4a2e1a"
+  },
+  "facial": {
+   "style": "fullbeard",
+   "c1": "#4a2e1a"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#141414",
+   "c2": "#c8ccd4",
+   "pattern": "side"
+  },
+  "gloves": {
+   "style": "wrist",
+   "c1": "#f0f0f0"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "robe": {
+   "style": "robe",
+   "c1": "#141414",
+   "c2": "#c8ccd4"
+  },
+  "height": 186
+ },
+ "Jeff Jarrett": {
+  "skin": "#e8bb98",
+  "build": "normal",
+  "hair": {
+   "style": "mullet",
+   "c1": "#e0d0b0",
+   "c2": "#e0d0b0"
+  },
+  "facial": {
+   "style": "goatee",
+   "c1": "#c8b898"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#141414",
+   "c2": "#e04a5a",
+   "pattern": "side"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "height": 178
+ },
+ "John Silver": {
+  "skin": "#e8bb98",
+  "build": "muscle",
+  "hair": {
+   "style": "bald",
+   "c1": "#141414",
+   "c2": "#141414"
+  },
+  "facial": {
+   "style": "fullbeard",
+   "c1": "#2a1c14"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "trunks",
+   "c1": "#141414",
+   "c2": "#6a3aa0",
+   "pattern": "side"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "robe": {
+   "style": "vest",
+   "c1": "#6a3aa0",
+   "c2": "#141414"
+  },
+  "height": 163
+ },
+ "Johnny TV": {
+  "skin": "#dba683",
+  "build": "athletic",
+  "hair": {
+   "style": "bald",
+   "c1": "#141414",
+   "c2": "#141414"
+  },
+  "facial": {
+   "style": "stubble",
+   "c1": "#6a5a4a"
+  },
+  "face": {
+   "style": "sunglasses",
+   "c1": "#101014"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#141414",
+   "c2": "#d4af37",
+   "pattern": "stars"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414",
+   "c2": "#d4af37"
+  },
+  "robe": {
+   "style": "jacket",
+   "c1": "#141414",
+   "c2": "#d4af37"
+  },
+  "height": 185
+ },
+ "Jon Moxley": {
+  "skin": "#e8bb98",
+  "build": "athletic",
+  "hair": {
+   "style": "buzz",
+   "c1": "#7a6a5a",
+   "c2": "#7a6a5a"
+  },
+  "facial": {
+   "style": "fullbeard",
+   "c1": "#5a4430"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "pants",
+   "c1": "#141414",
+   "c2": "#3a3a3a",
+   "pattern": "solid"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "tattoo": {
+   "style": "forearm",
+   "c1": "#3a3a44"
+  },
+  "robe": {
+   "style": "vest",
+   "c1": "#4a4a50",
+   "c2": "#141414"
+  },
+  "height": 188
+ },
+ "Jordan Oliver": {
+  "skin": "#bb825a",
+  "build": "athletic",
+  "hair": {
+   "style": "short",
+   "c1": "#141010",
+   "c2": "#141010"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#141414",
+   "c2": "#c0182a",
+   "pattern": "side"
+  },
+  "gloves": {
+   "style": "wrist",
+   "c1": "#f0f0f0"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "height": 182
+ },
+ "Josh Alexander": {
+  "skin": "#e8bb98",
+  "build": "muscle",
+  "hair": {
+   "style": "bald",
+   "c1": "#141414",
+   "c2": "#141414"
+  },
+  "facial": {
+   "style": "fullbeard",
+   "c1": "#4a3020"
+  },
+  "top": {
+   "style": "singlet",
+   "c1": "#141414",
+   "c2": "#c0182a"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#141414",
+   "c2": "#c0182a",
+   "pattern": "side"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "tattoo": {
+   "style": "sleeve",
+   "c1": "#3a3a44"
+  },
+  "height": 185
+ },
+ "Josh Woods": {
+  "skin": "#dba683",
+  "build": "muscle",
+  "hair": {
+   "style": "slick",
+   "c1": "#1e140e",
+   "c2": "#1e140e"
+  },
+  "facial": {
+   "style": "fullbeard",
+   "c1": "#1e140e"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "mma",
+   "c1": "#141414",
+   "c2": "#3a3a3a",
+   "pattern": "solid"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "tattoo": {
+   "style": "sleeve",
+   "c1": "#3a3a44"
+  },
+  "height": 182
+ },
+ "Juice Robinson": {
+  "skin": "#e8bb98",
+  "build": "athletic",
+  "hair": {
+   "style": "shoulder",
+   "c1": "#2a1c14",
+   "c2": "#2a1c14"
+  },
+  "facial": {
+   "style": "fullbeard",
+   "c1": "#2a1c14"
+  },
+  "top": {
+   "style": "singlet",
+   "c1": "#141414",
+   "c2": "#e0c020"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#141414",
+   "c2": "#e0c020",
+   "pattern": "side"
+  },
+  "gloves": {
+   "style": "wrist",
+   "c1": "#141414"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "height": 191
+ },
+ "Julia Hart": {
+  "skin": "#e8bb98",
+  "build": "slim",
+  "hair": {
+   "style": "long",
+   "c1": "#e8dcb8",
+   "c2": "#d0c090"
+  },
+  "face": {
+   "style": "eyepaint",
+   "c1": "#1a1a1a"
+  },
+  "top": {
+   "style": "top",
+   "c1": "#141414",
+   "c2": "#6a3aa0"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#141414",
+   "c2": "#6a3aa0",
+   "pattern": "side"
+  },
+  "gloves": {
+   "style": "fingerless",
+   "c1": "#141414"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414",
+   "c2": "#6a3aa0"
+  },
+  "height": 160
+ },
+ "Kamille": {
+  "skin": "#e8bb98",
+  "build": "muscle",
+  "hair": {
+   "style": "long",
+   "c1": "#8a2a1a",
+   "c2": "#a03a22"
+  },
+  "top": {
+   "style": "top",
+   "c1": "#e0e0e8",
+   "c2": "#2a3a8a"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#2a3a8a",
+   "c2": "#f0f0f0",
+   "pattern": "side"
+  },
+  "arms": {
+   "style": "armband",
+   "c1": "#2a3a8a"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#2a3a8a"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#2a3a8a"
+  },
+  "height": 178
+ },
+ "Karen Jarrett": {
+  "skin": "#dba683",
+  "build": "slim",
+  "hair": {
+   "style": "long",
+   "c1": "#2a1a12",
+   "c2": "#2a1a12"
+  },
+  "top": {
+   "style": "top",
+   "c1": "#141414",
+   "c2": "#2a2a2a"
+  },
+  "bottom": {
+   "style": "pants",
+   "c1": "#141414",
+   "c2": "#2a2a2a",
+   "pattern": "solid"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "height": 178
+ },
+ "Katsuyori Shibata": {
+  "skin": "#dba683",
+  "build": "athletic",
+  "hair": {
+   "style": "short",
+   "c1": "#141010",
+   "c2": "#141010"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "trunks",
+   "c1": "#ff7a1a",
+   "c2": "#ff7a1a",
+   "pattern": "solid"
+  },
+  "gloves": {
+   "style": "wrist",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "mma",
+   "c1": "#141414"
+  },
+  "height": 183
+ },
+ "Kazuchika Okada": {
+  "skin": "#dba683",
+  "build": "athletic",
+  "hair": {
+   "style": "short",
+   "c1": "#d8b860",
+   "c2": "#d8b860"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#141414",
+   "c2": "#d4af37",
+   "pattern": "side"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414",
+   "c2": "#d4af37"
+  },
+  "robe": {
+   "style": "coat",
+   "c1": "#141414",
+   "c2": "#d4af37"
+  },
+  "height": 191
+ },
+ "Keith Lee": {
+  "skin": "#72442a",
+  "build": "super",
+  "hair": {
+   "style": "crew",
+   "c1": "#141010",
+   "c2": "#141010"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "trunks",
+   "c1": "#141414",
+   "c2": "#c0182a",
+   "pattern": "side"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "height": 188
+ },
+ "Kenny Omega": {
+  "skin": "#e8bb98",
+  "build": "athletic",
+  "hair": {
+   "style": "shoulder",
+   "c1": "#7a5432",
+   "c2": "#7a5432"
+  },
+  "facial": {
+   "style": "stubble",
+   "c1": "#7a5432"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#141414",
+   "c2": "#2a8ad8",
+   "pattern": "side"
+  },
+  "gloves": {
+   "style": "wrist",
+   "c1": "#f0f0f0"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414",
+   "c2": "#2a8ad8"
+  },
+  "height": 183
+ },
+ "Kevin Knight": {
+  "skin": "#8a5536",
+  "build": "athletic",
+  "hair": {
+   "style": "locs",
+   "c1": "#141010",
+   "c2": "#141010"
+  },
+  "facial": {
+   "style": "beard",
+   "c1": "#141010"
+  },
+  "face": {
+   "style": "visor",
+   "c1": "#e02a4a"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#2a2a8a",
+   "c2": "#c0182a",
+   "pattern": "side"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "robe": {
+   "style": "jacket",
+   "c1": "#2a2a8a",
+   "c2": "#c0182a"
+  },
+  "height": 183
+ },
+ "Kip Sabian": {
+  "skin": "#e8bb98",
+  "build": "athletic",
+  "hair": {
+   "style": "mullet",
+   "c1": "#d8c088",
+   "c2": "#b8a070"
+  },
+  "facial": {
+   "style": "beard",
+   "c1": "#7a6040"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#141414",
+   "c2": "#d4af37",
+   "pattern": "side"
+  },
+  "gloves": {
+   "style": "fingerless",
+   "c1": "#141414"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "height": 180
+ },
+ "Kofi": {
+  "skin": "#5a3420",
+  "build": "athletic",
+  "hair": {
+   "style": "locs",
+   "c1": "#141010",
+   "c2": "#141010"
+  },
+  "facial": {
+   "style": "beard",
+   "c1": "#141010"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#2a2a8a",
+   "c2": "#d4af37",
+   "pattern": "side"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414",
+   "c2": "#d4af37"
+  },
+  "tattoo": {
+   "style": "chest",
+   "c1": "#1a1210"
+  },
+  "robe": {
+   "style": "jacket",
+   "c1": "#f0f0f0",
+   "c2": "#8a8a8a"
+  },
+  "height": 185
+ },
+ "Komander": {
+  "skin": "#bb825a",
+  "build": "athletic",
+  "hair": {
+   "style": "bald",
+   "c1": "#141414",
+   "c2": "#141414"
+  },
+  "facial": {
+   "style": "goatee",
+   "c1": "#141010"
+  },
+  "face": {
+   "style": "luchamask",
+   "c1": "#e4e4e8",
+   "c2": "#8a8a92",
+   "c3": "#3a3a40"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#d8d8dc",
+   "c2": "#141414",
+   "pattern": "side"
+  },
+  "gloves": {
+   "style": "wrist",
+   "c1": "#141414"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#f0f0f0"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#f0f0f0",
+   "c2": "#141414"
+  },
+  "height": 166
+ },
+ "Konosuke Takeshita": {
+  "skin": "#dba683",
+  "build": "muscle",
+  "hair": {
+   "style": "long",
+   "c1": "#141010",
+   "c2": "#141010"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "trunks",
+   "c1": "#141414",
+   "c2": "#3a3a3a",
+   "pattern": "solid"
+  },
+  "arms": {
+   "style": "armband",
+   "c1": "#141414"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "height": 187
+ },
+ "Kota Ibushi": {
+  "skin": "#dba683",
+  "build": "athletic",
+  "hair": {
+   "style": "short",
+   "c1": "#2a1c14",
+   "c2": "#2a1c14"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "trunks",
+   "c1": "#f0f0f0",
+   "c2": "#2a6ad8",
+   "pattern": "side"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#f0f0f0"
+  },
+  "boots": {
+   "style": "kick",
+   "c1": "#f0f0f0",
+   "c2": "#2a6ad8"
+  },
+  "height": 181
+ },
+ "Kris Statlander": {
+  "skin": "#e8bb98",
+  "build": "muscle",
+  "hair": {
+   "style": "ponytail",
+   "c1": "#7a2a2a",
+   "c2": "#7a2a2a"
+  },
+  "top": {
+   "style": "top",
+   "c1": "#141414",
+   "c2": "#b0b0b8"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#141414",
+   "c2": "#b0b0b8",
+   "pattern": "side"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "tattoo": {
+   "style": "sleeve",
+   "c1": "#3a3a44"
+  },
+  "robe": {
+   "style": "vest",
+   "c1": "#b0b0b8",
+   "c2": "#141414"
+  },
+  "height": 174
+ },
+ "Kyle Fletcher": {
+  "skin": "#e8bb98",
+  "build": "athletic",
+  "hair": {
+   "style": "buzz",
+   "c1": "#8a6a44",
+   "c2": "#8a6a44"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "trunks",
+   "c1": "#141414",
+   "c2": "#2a8a8a",
+   "pattern": "side"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "tattoo": {
+   "style": "sleeve",
+   "c1": "#3a3a44"
+  },
+  "height": 191
+ },
+ "Kyle O'Reilly": {
+  "skin": "#e8bb98",
+  "build": "athletic",
+  "hair": {
+   "style": "short",
+   "c1": "#8a5a30",
+   "c2": "#8a5a30"
+  },
+  "facial": {
+   "style": "beard",
+   "c1": "#9a5a2e"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "mma",
+   "c1": "#141414",
+   "c2": "#3a3a3a",
+   "pattern": "solid"
+  },
+  "boots": {
+   "style": "kick",
+   "c1": "#141414",
+   "c2": "#f0f0f0"
+  },
+  "height": 180
+ },
+ "Lance Archer": {
+  "skin": "#e8bb98",
+  "build": "super",
+  "hair": {
+   "style": "braids",
+   "c1": "#2a1c14",
+   "c2": "#2a1c14"
+  },
+  "facial": {
+   "style": "fullbeard",
+   "c1": "#3a2a1e"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "pants",
+   "c1": "#141414",
+   "c2": "#3a3a3a",
+   "pattern": "solid"
+  },
+  "gloves": {
+   "style": "wrist",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "robe": {
+   "style": "vest",
+   "c1": "#141414",
+   "c2": "#3a3a3a"
+  },
+  "height": 198
+ },
+ "Lee Johnson": {
+  "skin": "#8a5536",
+  "build": "athletic",
+  "hair": {
+   "style": "twists",
+   "c1": "#141010",
+   "c2": "#141010"
+  },
+  "facial": {
+   "style": "fullbeard",
+   "c1": "#141010"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "trunks",
+   "c1": "#f0f0f0",
+   "c2": "#d4af37",
+   "pattern": "side"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#f0f0f0"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#f0f0f0",
+   "c2": "#d4af37"
+  },
+  "tattoo": {
+   "style": "sleeve",
+   "c1": "#3a2418"
+  },
+  "robe": {
+   "style": "robe",
+   "c1": "#f0f0f0",
+   "c2": "#d4af37"
+  },
+  "height": 178
+ },
+ "Lee Moriarty": {
+  "skin": "#72442a",
+  "build": "athletic",
+  "hair": {
+   "style": "crew",
+   "c1": "#141010",
+   "c2": "#141010"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "trunks",
+   "c1": "#141414",
+   "c2": "#d4af37",
+   "pattern": "side"
+  },
+  "gloves": {
+   "style": "tape",
+   "c1": "#f0f0f0"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "tattoo": {
+   "style": "chest",
+   "c1": "#2a1810"
+  },
+  "height": 180
+ },
+ "Leila Grey": {
+  "skin": "#bb825a",
+  "build": "slim",
+  "hair": {
+   "style": "long",
+   "c1": "#141010",
+   "c2": "#141010"
+  },
+  "top": {
+   "style": "top",
+   "c1": "#c08aa0",
+   "c2": "#f0f0f0"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#c08aa0",
+   "c2": "#f0f0f0",
+   "pattern": "side"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#c08aa0"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#f0f0f0"
+  }
+ },
+ "Lena Kross": {
+  "skin": "#e8bb98",
+  "build": "athletic",
+  "hair": {
+   "style": "long",
+   "c1": "#c0a0d0",
+   "c2": "#2a1a14"
+  },
+  "top": {
+   "style": "top",
+   "c1": "#8a9ac8",
+   "c2": "#141414"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#141414",
+   "c2": "#8a9ac8",
+   "pattern": "side"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "height": 183
+ },
+ "Lio Rush": {
+  "skin": "#8a5536",
+  "build": "slim",
+  "hair": {
+   "style": "bald",
+   "c1": "#141414",
+   "c2": "#141414"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#141414",
+   "c2": "#c0182a",
+   "pattern": "side"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "tattoo": {
+   "style": "full",
+   "c1": "#2a1810"
+  },
+  "height": 168
+ },
+ "Luchasaurus": {
+  "skin": "#dba683",
+  "build": "super",
+  "hair": {
+   "style": "long",
+   "c1": "#141010",
+   "c2": "#141010"
+  },
+  "face": {
+   "style": "mask",
+   "c1": "#2a3a2a",
+   "c2": "#5a9a3a",
+   "c3": "#141414"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "pants",
+   "c1": "#141414",
+   "c2": "#3a5a2a",
+   "pattern": "side"
+  },
+  "gloves": {
+   "style": "mma",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "tattoo": {
+   "style": "full",
+   "c1": "#2a2a30"
+  },
+  "height": 196
+ },
+ "Luther": {
+  "skin": "#e8bb98",
+  "build": "heavy",
+  "hair": {
+   "style": "bald",
+   "c1": "#141414",
+   "c2": "#141414"
+  },
+  "top": {
+   "style": "jacket",
+   "c1": "#141414",
+   "c2": "#f0f0f0"
+  },
+  "bottom": {
+   "style": "pants",
+   "c1": "#141414",
+   "c2": "#2a2a2a",
+   "pattern": "solid"
+  },
+  "gloves": {
+   "style": "mma",
+   "c1": "#f0f0f0"
+  },
+  "boots": {
+   "style": "shoes",
+   "c1": "#141414"
+  },
+  "height": 185
+ },
+ "MJF": {
+  "skin": "#e8bb98",
+  "build": "athletic",
+  "hair": {
+   "style": "quiff",
+   "c1": "#3a2618",
+   "c2": "#3a2618"
+  },
+  "facial": {
+   "style": "stubble",
+   "c1": "#3a2618"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "trunks",
+   "c1": "#141414",
+   "c2": "#c0182a",
+   "pattern": "side"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "robe": {
+   "style": "robe",
+   "c1": "#8a3a1a",
+   "c2": "#d4c0a0"
+  },
+  "height": 180
+ },
+ "MVP": {
+  "skin": "#72442a",
+  "build": "heavy",
+  "hair": {
+   "style": "bald",
+   "c1": "#141414",
+   "c2": "#141414"
+  },
+  "facial": {
+   "style": "goatee",
+   "c1": "#6a6a6a"
+  },
+  "face": {
+   "style": "sunglasses",
+   "c1": "#3a2a1a"
+  },
+  "top": {
+   "style": "jacket",
+   "c1": "#6a6a6e",
+   "c2": "#2a3a8a"
+  },
+  "bottom": {
+   "style": "pants",
+   "c1": "#6a6a6e",
+   "c2": "#4a4a4e",
+   "pattern": "solid"
+  },
+  "boots": {
+   "style": "shoes",
+   "c1": "#141414"
+  },
+  "height": 180
+ },
+ "Mansoor": {
+  "skin": "#cc946c",
+  "build": "athletic",
+  "hair": {
+   "style": "quiff",
+   "c1": "#141010",
+   "c2": "#141010"
+  },
+  "facial": {
+   "style": "beard",
+   "c1": "#141010"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "trunks",
+   "c1": "#f0f0f0",
+   "c2": "#d4af37",
+   "pattern": "side"
+  },
+  "gloves": {
+   "style": "tape",
+   "c1": "#f0f0f0"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#f0f0f0"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#f0f0f0",
+   "c2": "#d4af37"
+  },
+  "height": 183
+ },
+ "Marina Shafir": {
+  "skin": "#dba683",
+  "build": "athletic",
+  "hair": {
+   "style": "long",
+   "c1": "#4a3020",
+   "c2": "#4a3020"
+  },
+  "top": {
+   "style": "tank",
+   "c1": "#141414",
+   "c2": "#f0f0f0"
+  },
+  "bottom": {
+   "style": "mma",
+   "c1": "#141414",
+   "c2": "#f0f0f0",
+   "pattern": "solid"
+  },
+  "gloves": {
+   "style": "fingerless",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "mma",
+   "c1": "#141414"
+  },
+  "height": 170
+ },
+ "Mark Briscoe": {
+  "skin": "#cc946c",
+  "build": "athletic",
+  "hair": {
+   "style": "short",
+   "c1": "#1a1410",
+   "c2": "#1a1410"
+  },
+  "facial": {
+   "style": "beard",
+   "c1": "#3a3430"
+  },
+  "top": {
+   "style": "tank",
+   "c1": "#141414",
+   "c2": "#3a3a3a"
+  },
+  "bottom": {
+   "style": "pants",
+   "c1": "#141414",
+   "c2": "#c0182a",
+   "pattern": "side"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "tattoo": {
+   "style": "forearm",
+   "c1": "#2a2020"
+  },
+  "hat": {
+   "style": "bandana",
+   "c1": "#141414",
+   "c2": "#f0f0f0"
+  },
+  "height": 183
+ },
+ "Mark Davis": {
+  "skin": "#e8bb98",
+  "build": "heavy",
+  "hair": {
+   "style": "shoulder",
+   "c1": "#4a3020",
+   "c2": "#4a3020"
+  },
+  "facial": {
+   "style": "longbeard",
+   "c1": "#4a3020"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "trunks",
+   "c1": "#141414",
+   "c2": "#d4af37",
+   "pattern": "side"
+  },
+  "gloves": {
+   "style": "tape",
+   "c1": "#f0f0f0"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414",
+   "c2": "#d4af37"
+  },
+  "height": 190
+ },
+ "Mark Sterling": {
+  "skin": "#e8bb98",
+  "build": "normal",
+  "hair": {
+   "style": "short",
+   "c1": "#6a5a4a",
+   "c2": "#6a5a4a"
+  },
+  "facial": {
+   "style": "beard",
+   "c1": "#7a5a40"
+  },
+  "top": {
+   "style": "jacket",
+   "c1": "#1a5a6a",
+   "c2": "#e0e0e0"
+  },
+  "bottom": {
+   "style": "pants",
+   "c1": "#1a5a6a",
+   "c2": "#145060",
+   "pattern": "solid"
+  },
+  "boots": {
+   "style": "shoes",
+   "c1": "#141414"
+  },
+  "height": 180
+ },
+ "Marq Quen": {
+  "skin": "#8a5536",
+  "build": "athletic",
+  "hair": {
+   "style": "locs",
+   "c1": "#141010",
+   "c2": "#141010"
+  },
+  "facial": {
+   "style": "beard",
+   "c1": "#141010"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#141414",
+   "c2": "#d4af37",
+   "pattern": "side"
+  },
+  "gloves": {
+   "style": "wrist",
+   "c1": "#f0f0f0"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "height": 178
+ },
+ "Mason Madden": {
+  "skin": "#72442a",
+  "build": "heavy",
+  "hair": {
+   "style": "locs",
+   "c1": "#141010",
+   "c2": "#141010"
+  },
+  "facial": {
+   "style": "mustache",
+   "c1": "#141010"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#f0f0f0",
+   "c2": "#d4af37",
+   "pattern": "side"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#f0f0f0",
+   "c2": "#d4af37"
+  },
+  "tattoo": {
+   "style": "chest",
+   "c1": "#2a1810"
+  },
+  "robe": {
+   "style": "jacket",
+   "c1": "#f0f0f0",
+   "c2": "#a080c0"
+  },
+  "height": 198
+ },
+ "Matt Menard": {
+  "skin": "#e8bb98",
+  "build": "athletic",
+  "hair": {
+   "style": "shoulder",
+   "c1": "#2a1c14",
+   "c2": "#2a1c14"
+  },
+  "facial": {
+   "style": "fullbeard",
+   "c1": "#2a1c14"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "trunks",
+   "c1": "#141414",
+   "c2": "#3a3a3a",
+   "pattern": "solid"
+  },
+  "gloves": {
+   "style": "wrist",
+   "c1": "#141414"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "height": 178
+ },
+ "Matt Sydal": {
+  "skin": "#e8bb98",
+  "build": "athletic",
+  "hair": {
+   "style": "crew",
+   "c1": "#8a6a44",
+   "c2": "#8a6a44"
+  },
+  "facial": {
+   "style": "stubble",
+   "c1": "#8a6a44"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "trunks",
+   "c1": "#f0f0f0",
+   "c2": "#3ab0a0",
+   "pattern": "side"
+  },
+  "arms": {
+   "style": "armband",
+   "c1": "#7ac8b8"
+  },
+  "gloves": {
+   "style": "tape",
+   "c1": "#f0f0f0"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#f0f0f0"
+  },
+  "boots": {
+   "style": "kick",
+   "c1": "#f0f0f0",
+   "c2": "#3ab0a0"
+  },
+  "height": 175
+ },
+ "Matt Jackson": {
+  "skin": "#dba683",
+  "build": "athletic",
+  "hair": {
+   "style": "long",
+   "c1": "#141010",
+   "c2": "#141010"
+  },
+  "facial": {
+   "style": "fullbeard",
+   "c1": "#141010"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#141414",
+   "c2": "#c0182a",
+   "pattern": "side"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414",
+   "c2": "#c0182a"
+  },
+  "hat": {
+   "style": "beanie",
+   "c1": "#141414",
+   "c2": "#141414"
+  },
+  "height": 178
+ },
+ "Maya World": {
+  "skin": "#8a5536",
+  "build": "athletic",
+  "hair": {
+   "style": "long",
+   "c1": "#141010",
+   "c2": "#e8e0d0"
+  },
+  "top": {
+   "style": "top",
+   "c1": "#141414",
+   "c2": "#d4af37"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#141414",
+   "c2": "#d4af37",
+   "pattern": "check"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414",
+   "c2": "#d4af37"
+  },
+  "height": 163
+ },
+ "Megan Bayne": {
+  "skin": "#bb825a",
+  "build": "muscle",
+  "hair": {
+   "style": "braids",
+   "c1": "#5a3a22",
+   "c2": "#c09a60"
+  },
+  "top": {
+   "style": "top",
+   "c1": "#e0f0f0",
+   "c2": "#3ab0b0"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#e0f0f0",
+   "c2": "#3ab0b0",
+   "pattern": "side"
+  },
+  "arms": {
+   "style": "longsleeve",
+   "c1": "#e0f0f0"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#3ab0b0"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#f0f0f0",
+   "c2": "#3ab0b0"
+  },
+  "hat": {
+   "style": "headband",
+   "c1": "#3ab0b0",
+   "c2": "#e0f0f0"
+  },
+  "height": 180
+ },
+ "Mercedes Moné": {
+  "skin": "#a56c48",
+  "build": "athletic",
+  "hair": {
+   "style": "long",
+   "c1": "#a0182a",
+   "c2": "#5a0a14"
+  },
+  "top": {
+   "style": "top",
+   "c1": "#6a1a3a",
+   "c2": "#141414"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#6a1a3a",
+   "c2": "#141414",
+   "pattern": "lace"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#6a1a3a"
+  }
+ },
+ "Michael Nakazawa": {
+  "skin": "#dba683",
+  "build": "normal",
+  "hair": {
+   "style": "buzz",
+   "c1": "#2a2420",
+   "c2": "#2a2420"
+  },
+  "facial": {
+   "style": "goatee",
+   "c1": "#2a2420"
+  },
+  "top": {
+   "style": "tee",
+   "c1": "#141414",
+   "c2": "#c8a040"
+  },
+  "bottom": {
+   "style": "pants",
+   "c1": "#141414",
+   "c2": "#2a2a2a",
+   "pattern": "solid"
+  },
+  "boots": {
+   "style": "sneakers",
+   "c1": "#141414"
+  },
+  "height": 180
+ },
+ "Mike Bailey": {
+  "skin": "#e8bb98",
+  "build": "slim",
+  "hair": {
+   "style": "shoulder",
+   "c1": "#2a1c14",
+   "c2": "#2a1c14"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "trunks",
+   "c1": "#2a3a9a",
+   "c2": "#c0182a",
+   "pattern": "side"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#f0f0f0"
+  },
+  "boots": {
+   "style": "kick",
+   "c1": "#f0f0f0",
+   "c2": "#c0182a"
+  },
+  "robe": {
+   "style": "hoodie",
+   "c1": "#2a3a9a",
+   "c2": "#f0f0f0"
+  },
+  "hat": {
+   "style": "headband",
+   "c1": "#c0182a",
+   "c2": "#f0f0f0"
+  },
+  "height": 173
+ },
+ "Mike Bennett": {
+  "skin": "#e8bb98",
+  "build": "muscle",
+  "hair": {
+   "style": "bald",
+   "c1": "#141414",
+   "c2": "#141414"
+  },
+  "facial": {
+   "style": "longbeard",
+   "c1": "#8a7a68"
+  },
+  "top": {
+   "style": "tank",
+   "c1": "#141414",
+   "c2": "#f0f0f0"
+  },
+  "bottom": {
+   "style": "trunks",
+   "c1": "#141414",
+   "c2": "#f0f0f0",
+   "pattern": "side"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "tattoo": {
+   "style": "sleeve",
+   "c1": "#3a3a40"
+  },
+  "height": 180
+ },
+ "Mina Shirakawa": {
+  "skin": "#e8bb98",
+  "build": "slim",
+  "hair": {
+   "style": "long",
+   "c1": "#e07aa0",
+   "c2": "#f0a0c0"
+  },
+  "top": {
+   "style": "top",
+   "c1": "#6a2a3a",
+   "c2": "#d4af37"
+  },
+  "bottom": {
+   "style": "skirt",
+   "c1": "#6a2a3a",
+   "c2": "#d4af37",
+   "pattern": "stars"
+  },
+  "arms": {
+   "style": "sleeve",
+   "c1": "#3a8a7a"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#f0f0f0",
+   "c2": "#d4af37"
+  },
+  "height": 157
+ },
+ "Mother Wayne": {
+  "skin": "#e8bb98",
+  "build": "slim",
+  "hair": {
+   "style": "long",
+   "c1": "#d8c090",
+   "c2": "#b8a070"
+  },
+  "top": {
+   "style": "jacket",
+   "c1": "#f0f0f0",
+   "c2": "#141414"
+  },
+  "bottom": {
+   "style": "pants",
+   "c1": "#141414",
+   "c2": "#f0f0f0",
+   "pattern": "stripe"
+  },
+  "boots": {
+   "style": "shoes",
+   "c1": "#141414"
+  }
+ },
+ "Mr. Brodie Lee Jr": {
+  "skin": "#e8bb98",
+  "build": "slim",
+  "hair": {
+   "style": "bald",
+   "c1": "#141414",
+   "c2": "#141414"
+  },
+  "face": {
+   "style": "luchamask",
+   "c1": "#f0f0f0",
+   "c2": "#5a2a8a",
+   "c3": "#5a2a8a"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "trunks",
+   "c1": "#141414",
+   "c2": "#6a3aa0",
+   "pattern": "side"
+  },
+  "boots": {
+   "style": "sneakers",
+   "c1": "#141414"
+  }
+ },
+ "Mustafa Ali": {
+  "skin": "#cc946c",
+  "build": "athletic",
+  "hair": {
+   "style": "slick",
+   "c1": "#141010",
+   "c2": "#141010"
+  },
+  "facial": {
+   "style": "beard",
+   "c1": "#141010"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#141414",
+   "c2": "#c0182a",
+   "pattern": "side"
+  },
+  "gloves": {
+   "style": "tape",
+   "c1": "#f0f0f0"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "height": 178
+ },
+ "Myron Reed": {
+  "skin": "#a56c48",
+  "build": "slim",
+  "hair": {
+   "style": "short",
+   "c1": "#e0d0a0",
+   "c2": "#e0d0a0"
+  },
+  "top": {
+   "style": "singlet",
+   "c1": "#9a9aa0",
+   "c2": "#7ad040"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#9a9aa0",
+   "c2": "#7ad040",
+   "pattern": "side"
+  },
+  "gloves": {
+   "style": "wrist",
+   "c1": "#f0f0f0"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#7ad040"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#9a9aa0",
+   "c2": "#7ad040"
+  },
+  "height": 183
+ },
+ "Máscara Dorada": {
+  "skin": "#cc946c",
+  "build": "athletic",
+  "hair": {
+   "style": "bald",
+   "c1": "#141414",
+   "c2": "#141414"
+  },
+  "face": {
+   "style": "luchamask",
+   "c1": "#d4af37",
+   "c2": "#c0182a",
+   "c3": "#101010"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#d4af37",
+   "c2": "#141414",
+   "pattern": "side"
+  },
+  "arms": {
+   "style": "armband",
+   "c1": "#141414"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#d4af37"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#d4af37",
+   "c2": "#141414"
+  }
+ },
+ "Místico": {
+  "skin": "#cc946c",
+  "build": "athletic",
+  "hair": {
+   "style": "bald",
+   "c1": "#141414",
+   "c2": "#141414"
+  },
+  "face": {
+   "style": "luchamask",
+   "c1": "#f0f0f0",
+   "c2": "#c0182a",
+   "c3": "#d4af37"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#f0f0f0",
+   "c2": "#d4af37",
+   "pattern": "side"
+  },
+  "arms": {
+   "style": "armband",
+   "c1": "#d4af37"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#f0f0f0"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#f0f0f0",
+   "c2": "#d4af37"
+  }
+ },
+ "Nick Jackson": {
+  "skin": "#dba683",
+  "build": "athletic",
+  "hair": {
+   "style": "long",
+   "c1": "#141010",
+   "c2": "#141010"
+  },
+  "facial": {
+   "style": "beard",
+   "c1": "#141010"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#141414",
+   "c2": "#c0182a",
+   "pattern": "side"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414",
+   "c2": "#c0182a"
+  },
+  "height": 178
+ },
+ "Nick Wayne": {
+  "skin": "#e8bb98",
+  "build": "slim",
+  "hair": {
+   "style": "shoulder",
+   "c1": "#2a1a10",
+   "c2": "#2a1a10"
+  },
+  "top": {
+   "style": "vest",
+   "c1": "#141414",
+   "c2": "#5aa0d8"
+  },
+  "bottom": {
+   "style": "pants",
+   "c1": "#141414",
+   "c2": "#5aa0d8",
+   "pattern": "side"
+  },
+  "gloves": {
+   "style": "tape",
+   "c1": "#f0f0f0"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "height": 185
+ },
+ "Nyla Rose": {
+  "skin": "#bb825a",
+  "build": "heavy",
+  "hair": {
+   "style": "long",
+   "c1": "#141010",
+   "c2": "#141010"
+  },
+  "top": {
+   "style": "top",
+   "c1": "#141414",
+   "c2": "#3ac0c0"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#141414",
+   "c2": "#e05a9a",
+   "pattern": "side"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "tattoo": {
+   "style": "forearm",
+   "c1": "#2a1a14"
+  },
+  "hat": {
+   "style": "headband",
+   "c1": "#e05a9a",
+   "c2": "#f0f0f0"
+  },
+  "height": 175
+ },
+ "Orange Cassidy": {
+  "skin": "#e8bb98",
+  "build": "normal",
+  "hair": {
+   "style": "short",
+   "c1": "#b07a40",
+   "c2": "#b07a40"
+  },
+  "facial": {
+   "style": "beard",
+   "c1": "#b07a40"
+  },
+  "face": {
+   "style": "sunglasses",
+   "c1": "#101014"
+  },
+  "top": {
+   "style": "tee",
+   "c1": "#e8e4dc",
+   "c2": "#8a8a8a"
+  },
+  "bottom": {
+   "style": "jeans",
+   "c1": "#3a5a8a",
+   "c2": "#4a6a9a",
+   "pattern": "solid"
+  },
+  "boots": {
+   "style": "sneakers",
+   "c1": "#f0f0f0"
+  },
+  "robe": {
+   "style": "jacket",
+   "c1": "#4a6a9a",
+   "c2": "#3a5a8a"
+  },
+  "height": 178
+ },
+ "Ortiz": {
+  "skin": "#cc946c",
+  "build": "heavy",
+  "hair": {
+   "style": "short",
+   "c1": "#141010",
+   "c2": "#141010"
+  },
+  "facial": {
+   "style": "beard",
+   "c1": "#3a3430"
+  },
+  "top": {
+   "style": "singlet",
+   "c1": "#1a6a3a",
+   "c2": "#141414"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#1a6a3a",
+   "c2": "#141414",
+   "pattern": "side"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "tattoo": {
+   "style": "sleeve",
+   "c1": "#2a2a30"
+  },
+  "height": 173
+ },
+ "PAC": {
+  "skin": "#e8bb98",
+  "build": "athletic",
+  "hair": {
+   "style": "slick",
+   "c1": "#141010",
+   "c2": "#141010"
+  },
+  "facial": {
+   "style": "beard",
+   "c1": "#141010"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "trunks",
+   "c1": "#141414",
+   "c2": "#3a3a3a",
+   "pattern": "solid"
+  },
+  "gloves": {
+   "style": "tape",
+   "c1": "#f0f0f0"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "height": 193
+ },
+ "Penelope Ford": {
+  "skin": "#e8bb98",
+  "build": "athletic",
+  "hair": {
+   "style": "long",
+   "c1": "#f0e4c8",
+   "c2": "#e0d0b0"
+  },
+  "top": {
+   "style": "top",
+   "c1": "#e8ecf4",
+   "c2": "#3a5ab0"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#e8ecf4",
+   "c2": "#3a5ab0",
+   "pattern": "lace"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#f0f0f0"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#f0f0f0"
+  }
+ },
+ "Persephone": {
+  "skin": "#cc946c",
+  "build": "athletic",
+  "hair": {
+   "style": "braids",
+   "c1": "#141010",
+   "c2": "#141010"
+  },
+  "top": {
+   "style": "top",
+   "c1": "#1a1a3a",
+   "c2": "#c8ccd4"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#1a1a3a",
+   "c2": "#c8ccd4",
+   "pattern": "side"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "height": 163
+ },
+ "Peter Avalon": {
+  "skin": "#dba683",
+  "build": "slim",
+  "hair": {
+   "style": "short",
+   "c1": "#141010",
+   "c2": "#141010"
+  },
+  "facial": {
+   "style": "goatee",
+   "c1": "#141010"
+  },
+  "top": {
+   "style": "tank",
+   "c1": "#141414",
+   "c2": "#e04a7a"
+  },
+  "bottom": {
+   "style": "trunks",
+   "c1": "#141414",
+   "c2": "#e04a7a",
+   "pattern": "side"
+  },
+  "gloves": {
+   "style": "wrist",
+   "c1": "#f0f0f0"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "height": 178
+ },
+ "Preston Vance": {
+  "skin": "#dba683",
+  "build": "muscle",
+  "hair": {
+   "style": "short",
+   "c1": "#6a4a30",
+   "c2": "#6a4a30"
+  },
+  "facial": {
+   "style": "beard",
+   "c1": "#7a5a3a"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "trunks",
+   "c1": "#141414",
+   "c2": "#3a3a3a",
+   "pattern": "solid"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "height": 187
+ },
+ "Prince Nana": {
+  "skin": "#5a3420",
+  "build": "normal",
+  "hair": {
+   "style": "bald",
+   "c1": "#141414",
+   "c2": "#141414"
+  },
+  "top": {
+   "style": "jacket",
+   "c1": "#141414",
+   "c2": "#a0a0a8"
+  },
+  "bottom": {
+   "style": "pants",
+   "c1": "#141414",
+   "c2": "#3a3a3a",
+   "pattern": "solid"
+  },
+  "boots": {
+   "style": "shoes",
+   "c1": "#141414"
+  },
+  "hat": {
+   "style": "beanie",
+   "c1": "#e0d8c0",
+   "c2": "#c0182a"
+  },
+  "height": 180
+ },
+ "QT Marshall": {
+  "skin": "#dba683",
+  "build": "athletic",
+  "hair": {
+   "style": "buzz",
+   "c1": "#3a2a1e",
+   "c2": "#3a2a1e"
+  },
+  "facial": {
+   "style": "stubble",
+   "c1": "#3a2a1e"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "trunks",
+   "c1": "#141414",
+   "c2": "#c0182a",
+   "pattern": "side"
+  },
+  "arms": {
+   "style": "gauntlet",
+   "c1": "#141414"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "height": 183
+ },
+ "Queen Aminata": {
+  "skin": "#5a3420",
+  "build": "athletic",
+  "hair": {
+   "style": "bob",
+   "c1": "#3a2014",
+   "c2": "#5a3020"
+  },
+  "top": {
+   "style": "top",
+   "c1": "#e8d040",
+   "c2": "#f0f0f0"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#e8d040",
+   "c2": "#f0f0f0",
+   "pattern": "side"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#e8d040"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#f0f0f0",
+   "c2": "#e8d040"
+  },
+  "hat": {
+   "style": "headband",
+   "c1": "#e8d040",
+   "c2": "#d4af37"
+  },
+  "height": 175
+ },
+ "Rebel": {
+  "skin": "#dba683",
+  "build": "slim",
+  "hair": {
+   "style": "shoulder",
+   "c1": "#2a1a12",
+   "c2": "#2a1a12"
+  },
+  "top": {
+   "style": "top",
+   "c1": "#141414",
+   "c2": "#f0f0f0"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#141414",
+   "c2": "#f0f0f0",
+   "pattern": "side"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "height": 182
+ },
+ "Red Velvet": {
+  "skin": "#a56c48",
+  "build": "athletic",
+  "hair": {
+   "style": "braids",
+   "c1": "#c8a060",
+   "c2": "#8a6a40"
+  },
+  "top": {
+   "style": "top",
+   "c1": "#6a1a2a",
+   "c2": "#f0f0f0"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#6a1a2a",
+   "c2": "#f0f0f0",
+   "pattern": "lace"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#6a1a2a"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#6a1a2a",
+   "c2": "#f0f0f0"
+  },
+  "tattoo": {
+   "style": "forearm",
+   "c1": "#2a1a14"
+  },
+  "height": 155
+ },
+ "Ricochet": {
+  "skin": "#bb825a",
+  "build": "athletic",
+  "hair": {
+   "style": "bald",
+   "c1": "#141414",
+   "c2": "#141414"
+  },
+  "facial": {
+   "style": "beard",
+   "c1": "#141010"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#141414",
+   "c2": "#d4af37",
+   "pattern": "side"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414",
+   "c2": "#d4af37"
+  },
+  "tattoo": {
+   "style": "full",
+   "c1": "#2a2a30"
+  },
+  "height": 175
+ },
+ "Riho": {
+  "skin": "#e8bb98",
+  "build": "slim",
+  "hair": {
+   "style": "long",
+   "c1": "#141010",
+   "c2": "#141010"
+  },
+  "top": {
+   "style": "top",
+   "c1": "#f0e4e4",
+   "c2": "#f0c0d0"
+  },
+  "bottom": {
+   "style": "skirt",
+   "c1": "#f0e4e4",
+   "c2": "#f0c0d0",
+   "pattern": "lace"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#f0f0f0"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#f0f0f0",
+   "c2": "#f0c0d0"
+  },
+  "height": 156
+ },
+ "Rocky Romero": {
+  "skin": "#bb825a",
+  "build": "athletic",
+  "hair": {
+   "style": "short",
+   "c1": "#141010",
+   "c2": "#141010"
+  },
+  "facial": {
+   "style": "beard",
+   "c1": "#141010"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "trunks",
+   "c1": "#141414",
+   "c2": "#c0182a",
+   "pattern": "side"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "robe": {
+   "style": "jacket",
+   "c1": "#e0e0e0",
+   "c2": "#141414"
+  },
+  "height": 170
+ },
+ "Roderick Strong": {
+  "skin": "#dba683",
+  "build": "athletic",
+  "hair": {
+   "style": "short",
+   "c1": "#4a3020",
+   "c2": "#4a3020"
+  },
+  "facial": {
+   "style": "stubble",
+   "c1": "#5a4030"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "trunks",
+   "c1": "#141414",
+   "c2": "#d4af37",
+   "pattern": "side"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "height": 178
+ },
+ "Ruby Soho": {
+  "skin": "#dba683",
+  "build": "athletic",
+  "hair": {
+   "style": "bob",
+   "c1": "#141010",
+   "c2": "#141010"
+  },
+  "top": {
+   "style": "top",
+   "c1": "#141414",
+   "c2": "#3a3a3a"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#141414",
+   "c2": "#3a3a3a",
+   "pattern": "check"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "tattoo": {
+   "style": "full",
+   "c1": "#2a2a30"
+  },
+  "height": 163
+ },
+ "Rush": {
+  "skin": "#cc946c",
+  "build": "muscle",
+  "hair": {
+   "style": "wild",
+   "c1": "#141010",
+   "c2": "#141010"
+  },
+  "facial": {
+   "style": "beard",
+   "c1": "#141010"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "pants",
+   "c1": "#141414",
+   "c2": "#d4af37",
+   "pattern": "side"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "robe": {
+   "style": "vest",
+   "c1": "#8a6a3a",
+   "c2": "#d4af37"
+  },
+  "height": 183
+ },
+ "Sammy Guevara": {
+  "skin": "#dba683",
+  "build": "athletic",
+  "hair": {
+   "style": "quiff",
+   "c1": "#141010",
+   "c2": "#141010"
+  },
+  "facial": {
+   "style": "mustache",
+   "c1": "#141010"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#141414",
+   "c2": "#e07a30",
+   "pattern": "side"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "robe": {
+   "style": "vest",
+   "c1": "#141414",
+   "c2": "#e07a30"
+  },
+  "height": 178
+ },
+ "Samoa Joe": {
+  "skin": "#bb825a",
+  "build": "super",
+  "hair": {
+   "style": "buzz",
+   "c1": "#141010",
+   "c2": "#141010"
+  },
+  "facial": {
+   "style": "stubble",
+   "c1": "#141010"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "trunks",
+   "c1": "#141414",
+   "c2": "#3a3a3a",
+   "pattern": "solid"
+  },
+  "gloves": {
+   "style": "tape",
+   "c1": "#f0f0f0"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "height": 183
+ },
+ "Satnam Singh": {
+  "skin": "#a56c48",
+  "build": "super",
+  "hair": {
+   "style": "short",
+   "c1": "#141010",
+   "c2": "#141010"
+  },
+  "facial": {
+   "style": "fullbeard",
+   "c1": "#141010"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "trunks",
+   "c1": "#141414",
+   "c2": "#3a3a3a",
+   "pattern": "solid"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "tattoo": {
+   "style": "forearm",
+   "c1": "#2a1a14"
+  },
+  "height": 218
+ },
+ "Scorpio Sky": {
+  "skin": "#8a5536",
+  "build": "athletic",
+  "hair": {
+   "style": "bald",
+   "c1": "#141414",
+   "c2": "#141414"
+  },
+  "facial": {
+   "style": "beard",
+   "c1": "#141010"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#141414",
+   "c2": "#f0f0f0",
+   "pattern": "side"
+  },
+  "gloves": {
+   "style": "tape",
+   "c1": "#f0f0f0"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "height": 178
+ },
+ "Serena Deeb": {
+  "skin": "#dba683",
+  "build": "athletic",
+  "hair": {
+   "style": "long",
+   "c1": "#3a2416",
+   "c2": "#3a2416"
+  },
+  "top": {
+   "style": "top",
+   "c1": "#f0f0f0",
+   "c2": "#3ab0a0"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#f0f0f0",
+   "c2": "#3ab0a0",
+   "pattern": "side"
+  },
+  "gloves": {
+   "style": "wrist",
+   "c1": "#f0f0f0"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#f0f0f0"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#f0f0f0"
+  },
+  "height": 162
+ },
+ "Serpentico": {
+  "skin": "#cc946c",
+  "build": "slim",
+  "hair": {
+   "style": "bald",
+   "c1": "#141414",
+   "c2": "#141414"
+  },
+  "face": {
+   "style": "luchamask",
+   "c1": "#2a3a8a",
+   "c2": "#c0182a",
+   "c3": "#f0f0f0"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#2a3a8a",
+   "c2": "#c0182a",
+   "pattern": "side"
+  },
+  "gloves": {
+   "style": "wrist",
+   "c1": "#2a3a8a"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#2a3a8a",
+   "c2": "#c0182a"
+  },
+  "height": 167
+ },
+ "Shane Taylor": {
+  "skin": "#5a3420",
+  "build": "super",
+  "hair": {
+   "style": "buzz",
+   "c1": "#141010",
+   "c2": "#141010"
+  },
+  "facial": {
+   "style": "fullbeard",
+   "c1": "#141010"
+  },
+  "top": {
+   "style": "vest",
+   "c1": "#141414",
+   "c2": "#3a3a3a"
+  },
+  "bottom": {
+   "style": "pants",
+   "c1": "#141414",
+   "c2": "#f0f0f0",
+   "pattern": "stripe"
+  },
+  "gloves": {
+   "style": "wrist",
+   "c1": "#e08aa8"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "hat": {
+   "style": "cap",
+   "c1": "#141414",
+   "c2": "#141414"
+  },
+  "height": 185
+ },
+ "Shawn Dean": {
+  "skin": "#8a5536",
+  "build": "athletic",
+  "hair": {
+   "style": "locs",
+   "c1": "#141010",
+   "c2": "#141010"
+  },
+  "facial": {
+   "style": "beard",
+   "c1": "#141010"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#141414",
+   "c2": "#9a9aa0",
+   "pattern": "side"
+  },
+  "gloves": {
+   "style": "wrist",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "tattoo": {
+   "style": "sleeve",
+   "c1": "#2a1a14"
+  },
+  "robe": {
+   "style": "jacket",
+   "c1": "#9a9aa0",
+   "c2": "#141414"
+  }
+ },
+ "Shelton Benjamin": {
+  "skin": "#72442a",
+  "build": "muscle",
+  "hair": {
+   "style": "bald",
+   "c1": "#141414",
+   "c2": "#141414"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "trunks",
+   "c1": "#141414",
+   "c2": "#d4af37",
+   "pattern": "side"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "height": 188
+ },
+ "Skye Blue": {
+  "skin": "#dba683",
+  "build": "slim",
+  "hair": {
+   "style": "pigtails",
+   "c1": "#141010",
+   "c2": "#141010"
+  },
+  "face": {
+   "style": "eyepaint",
+   "c1": "#1a1a1a"
+  },
+  "top": {
+   "style": "top",
+   "c1": "#2a2a6a",
+   "c2": "#141414"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#141414",
+   "c2": "#2a2a6a",
+   "pattern": "side"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "tattoo": {
+   "style": "sleeve",
+   "c1": "#3a3a44"
+  },
+  "height": 157
+ },
+ "Sonjay Dutt": {
+  "skin": "#bb825a",
+  "build": "normal",
+  "hair": {
+   "style": "bald",
+   "c1": "#141414",
+   "c2": "#141414"
+  },
+  "top": {
+   "style": "jacket",
+   "c1": "#d8ccb0",
+   "c2": "#b8a888"
+  },
+  "bottom": {
+   "style": "pants",
+   "c1": "#d8ccb0",
+   "c2": "#b8a888",
+   "pattern": "solid"
+  },
+  "boots": {
+   "style": "shoes",
+   "c1": "#3a2a1e"
+  },
+  "height": 173
+ },
+ "Steven Borden": {
+  "skin": "#dba683",
+  "build": "athletic",
+  "hair": {
+   "style": "shoulder",
+   "c1": "#141010",
+   "c2": "#141010"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#141414",
+   "c2": "#3a3a3a",
+   "pattern": "side"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "robe": {
+   "style": "jacket",
+   "c1": "#141414",
+   "c2": "#2a2a2a"
+  },
+  "height": 190
+ },
+ "Sting": {
+  "skin": "#e8bb98",
+  "build": "athletic",
+  "hair": {
+   "style": "short",
+   "c1": "#3a2a1e",
+   "c2": "#3a2a1e"
+  },
+  "face": {
+   "style": "paint",
+   "c1": "#f0f0ec",
+   "c2": "#141414"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#141414",
+   "c2": "#e05a20",
+   "pattern": "flame",
+   "c3": "#e0c020"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "robe": {
+   "style": "jacket",
+   "c1": "#141414",
+   "c2": "#e05a20"
+  },
+  "height": 191
+ },
+ "Stokely": {
+  "skin": "#72442a",
+  "build": "normal",
+  "hair": {
+   "style": "bald",
+   "c1": "#141414",
+   "c2": "#141414"
+  },
+  "facial": {
+   "style": "fullbeard",
+   "c1": "#2a2420"
+  },
+  "top": {
+   "style": "jacket",
+   "c1": "#d4af37",
+   "c2": "#141414"
+  },
+  "bottom": {
+   "style": "pants",
+   "c1": "#141414",
+   "c2": "#d4af37",
+   "pattern": "side"
+  },
+  "boots": {
+   "style": "shoes",
+   "c1": "#141414"
+  },
+  "height": 173
+ },
+ "Swerve Strickland": {
+  "skin": "#72442a",
+  "build": "athletic",
+  "hair": {
+   "style": "locs",
+   "c1": "#141010",
+   "c2": "#141010"
+  },
+  "facial": {
+   "style": "beard",
+   "c1": "#141010"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#141414",
+   "c2": "#d4af37",
+   "pattern": "side"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414",
+   "c2": "#d4af37"
+  },
+  "tattoo": {
+   "style": "sleeve",
+   "c1": "#1a1210"
+  },
+  "robe": {
+   "style": "jacket",
+   "c1": "#141414",
+   "c2": "#3a3a3a"
+  },
+  "height": 185
+ },
+ "The Beast Mortos": {
+  "skin": "#a56c48",
+  "build": "heavy",
+  "hair": {
+   "style": "bald",
+   "c1": "#141414",
+   "c2": "#141414"
+  },
+  "face": {
+   "style": "luchamask",
+   "c1": "#d8d4d0",
+   "c2": "#b01818",
+   "c3": "#3a3a3a"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "pants",
+   "c1": "#141414",
+   "c2": "#c8ccd4",
+   "pattern": "side"
+  },
+  "arms": {
+   "style": "gauntlet",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "tattoo": {
+   "style": "full",
+   "c1": "#2a2a30"
+  }
+ },
+ "The Blade": {
+  "skin": "#e8bb98",
+  "build": "athletic",
+  "hair": {
+   "style": "bald",
+   "c1": "#141414",
+   "c2": "#141414"
+  },
+  "facial": {
+   "style": "beard",
+   "c1": "#9a9088"
+  },
+  "face": {
+   "style": "sunglasses",
+   "c1": "#101014"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#141414",
+   "c2": "#3a3a3a",
+   "pattern": "solid"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "robe": {
+   "style": "jacket",
+   "c1": "#141414",
+   "c2": "#2a2a2a"
+  },
+  "hat": {
+   "style": "beanie",
+   "c1": "#141414",
+   "c2": "#141414"
+  },
+  "height": 185
+ },
+ "The Butcher": {
+  "skin": "#e8bb98",
+  "build": "heavy",
+  "hair": {
+   "style": "bald",
+   "c1": "#141414",
+   "c2": "#141414"
+  },
+  "facial": {
+   "style": "fullbeard",
+   "c1": "#8a8680"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#141414",
+   "c2": "#3a3a3a",
+   "pattern": "solid"
+  },
+  "gloves": {
+   "style": "tape",
+   "c1": "#f0f0f0"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "tattoo": {
+   "style": "full",
+   "c1": "#2a2a30"
+  },
+  "height": 186
+ },
+ "Thekla": {
+  "skin": "#dba683",
+  "build": "athletic",
+  "hair": {
+   "style": "long",
+   "c1": "#e0d0b0",
+   "c2": "#c8b088"
+  },
+  "top": {
+   "style": "top",
+   "c1": "#c0182a",
+   "c2": "#141414"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#c0182a",
+   "c2": "#141414",
+   "pattern": "side"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414",
+   "c2": "#c0182a"
+  },
+  "robe": {
+   "style": "jacket",
+   "c1": "#c0182a",
+   "c2": "#141414"
+  },
+  "height": 155
+ },
+ "Thunder Rosa": {
+  "skin": "#cc946c",
+  "build": "athletic",
+  "hair": {
+   "style": "long",
+   "c1": "#2a1a12",
+   "c2": "#2a1a12"
+  },
+  "face": {
+   "style": "halfpaint",
+   "c1": "#f0f0ec"
+  },
+  "top": {
+   "style": "top",
+   "c1": "#2a3a8a",
+   "c2": "#c0182a"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#2a3a8a",
+   "c2": "#c0182a",
+   "pattern": "side"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "robe": {
+   "style": "robe",
+   "c1": "#c8b080",
+   "c2": "#e8e0c8"
+  },
+  "height": 161
+ },
+ "Toa Liona": {
+  "skin": "#bb825a",
+  "build": "super",
+  "hair": {
+   "style": "long",
+   "c1": "#141010",
+   "c2": "#141010"
+  },
+  "facial": {
+   "style": "fullbeard",
+   "c1": "#141010"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "pants",
+   "c1": "#141414",
+   "c2": "#3a3a3a",
+   "pattern": "solid"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "tattoo": {
+   "style": "tribal",
+   "c1": "#1a1210"
+  },
+  "height": 193
+ },
+ "Tommaso Ciampa": {
+  "skin": "#dba683",
+  "build": "athletic",
+  "hair": {
+   "style": "bald",
+   "c1": "#141414",
+   "c2": "#141414"
+  },
+  "facial": {
+   "style": "fullbeard",
+   "c1": "#b0aaa0"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "trunks",
+   "c1": "#141414",
+   "c2": "#c8ccd4",
+   "pattern": "side"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "robe": {
+   "style": "jacket",
+   "c1": "#c0c4cc",
+   "c2": "#8a8e96"
+  },
+  "height": 183
+ },
+ "Toni Storm": {
+  "skin": "#f2cdb0",
+  "build": "athletic",
+  "hair": {
+   "style": "bob",
+   "c1": "#f0ecd8",
+   "c2": "#e0d8c0"
+  },
+  "top": {
+   "style": "top",
+   "c1": "#e8e8ec",
+   "c2": "#c0c0c8"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#e8e8ec",
+   "c2": "#c0c0c8",
+   "pattern": "lace"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#f0f0f0"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#f0f0f0"
+  },
+  "height": 168
+ },
+ "Tony Nese": {
+  "skin": "#cc946c",
+  "build": "muscle",
+  "hair": {
+   "style": "slick",
+   "c1": "#161210",
+   "c2": "#161210"
+  },
+  "facial": {
+   "style": "fullbeard",
+   "c1": "#161210"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "trunks",
+   "c1": "#141414",
+   "c2": "#d4af37",
+   "pattern": "side"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414",
+   "c2": "#d4af37"
+  },
+  "height": 175
+ },
+ "Trent Beretta": {
+  "skin": "#dba683",
+  "build": "athletic",
+  "hair": {
+   "style": "short",
+   "c1": "#5a3a22",
+   "c2": "#5a3a22"
+  },
+  "facial": {
+   "style": "fullbeard",
+   "c1": "#5a3a22"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "trunks",
+   "c1": "#141414",
+   "c2": "#3a3a3a",
+   "pattern": "solid"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "robe": {
+   "style": "hoodie",
+   "c1": "#141414",
+   "c2": "#2a2a2a"
+  },
+  "height": 188
+ },
+ "Truth Magnum": {
+  "skin": "#dba683",
+  "build": "athletic",
+  "hair": {
+   "style": "mullet",
+   "c1": "#4a3020",
+   "c2": "#4a3020"
+  },
+  "facial": {
+   "style": "horseshoe",
+   "c1": "#4a3020"
+  },
+  "face": {
+   "style": "sunglasses",
+   "c1": "#e04a8a"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#e04a8a",
+   "c2": "#141414",
+   "pattern": "side"
+  },
+  "gloves": {
+   "style": "tape",
+   "c1": "#f0f0f0"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "tattoo": {
+   "style": "sleeve",
+   "c1": "#3a3a44"
+  },
+  "height": 175
+ },
+ "Turbo Floyd": {
+  "skin": "#e8bb98",
+  "build": "athletic",
+  "hair": {
+   "style": "short",
+   "c1": "#5a3a22",
+   "c2": "#5a3a22"
+  },
+  "facial": {
+   "style": "horseshoe",
+   "c1": "#5a3a22"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#e8e8e8",
+   "c2": "#c0182a",
+   "pattern": "side"
+  },
+  "gloves": {
+   "style": "tape",
+   "c1": "#f0f0f0"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#f0f0f0"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#f0f0f0"
+  },
+  "hat": {
+   "style": "headband",
+   "c1": "#e8e8e8",
+   "c2": "#c0182a"
+  }
+ },
+ "Wardlow": {
+  "skin": "#e8bb98",
+  "build": "muscle",
+  "hair": {
+   "style": "slick",
+   "c1": "#1e140e",
+   "c2": "#1e140e"
+  },
+  "facial": {
+   "style": "fullbeard",
+   "c1": "#1e140e"
+  },
+  "top": {
+   "style": "singlet",
+   "c1": "#141414",
+   "c2": "#f0f0f0"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#141414",
+   "c2": "#f0f0f0",
+   "pattern": "side"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "height": 191
+ },
+ "Wheeler Yuta": {
+  "skin": "#dba683",
+  "build": "athletic",
+  "hair": {
+   "style": "short",
+   "c1": "#141010",
+   "c2": "#141010"
+  },
+  "facial": {
+   "style": "fullbeard",
+   "c1": "#141010"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "trunks",
+   "c1": "#141414",
+   "c2": "#f0f0f0",
+   "pattern": "side"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "height": 180
+ },
+ "Will Ospreay": {
+  "skin": "#e8bb98",
+  "build": "athletic",
+  "hair": {
+   "style": "quiff",
+   "c1": "#4a3020",
+   "c2": "#4a3020"
+  },
+  "facial": {
+   "style": "beard",
+   "c1": "#4a3020"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#141414",
+   "c2": "#2a8ad8",
+   "pattern": "side"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414",
+   "c2": "#2a8ad8"
+  },
+  "robe": {
+   "style": "coat",
+   "c1": "#f0f0f0",
+   "c2": "#2a6a3a"
+  },
+  "height": 185
+ },
+ "Willow Nightingale": {
+  "skin": "#a56c48",
+  "build": "athletic",
+  "hair": {
+   "style": "shoulder",
+   "c1": "#141010",
+   "c2": "#141010"
+  },
+  "top": {
+   "style": "top",
+   "c1": "#e05aa8",
+   "c2": "#d4af37"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#e05aa8",
+   "c2": "#d4af37",
+   "pattern": "side"
+  },
+  "gloves": {
+   "style": "wrist",
+   "c1": "#f0f0f0"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#e05aa8"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#e05aa8",
+   "c2": "#d4af37"
+  },
+  "tattoo": {
+   "style": "forearm",
+   "c1": "#2a1a14"
+  },
+  "height": 168
+ },
+ "Yuka Sakazaki": {
+  "skin": "#e8bb98",
+  "build": "slim",
+  "hair": {
+   "style": "shoulder",
+   "c1": "#5a3a22",
+   "c2": "#5a3a22"
+  },
+  "top": {
+   "style": "top",
+   "c1": "#f0f0ec",
+   "c2": "#c0c0c8"
+  },
+  "bottom": {
+   "style": "skirt",
+   "c1": "#f0f0ec",
+   "c2": "#c0c0c8",
+   "pattern": "stars"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#f0f0f0"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#f0f0f0"
+  },
+  "height": 158
+ },
+ "Zachary Wentz": {
+  "skin": "#dba683",
+  "build": "athletic",
+  "hair": {
+   "style": "short",
+   "c1": "#3a2618",
+   "c2": "#3a2618"
+  },
+  "facial": {
+   "style": "stubble",
+   "c1": "#3a2618"
+  },
+  "top": {
+   "style": "bare"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#141414",
+   "c2": "#e07a20",
+   "pattern": "side"
+  },
+  "gloves": {
+   "style": "tape",
+   "c1": "#f0f0f0"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "tattoo": {
+   "style": "chest",
+   "c1": "#3a3a44"
+  },
+  "height": 178
+ },
+ "Zack Gibson": {
+  "skin": "#e8bb98",
+  "build": "athletic",
+  "hair": {
+   "style": "bald",
+   "c1": "#141414",
+   "c2": "#141414"
+  },
+  "facial": {
+   "style": "fullbeard",
+   "c1": "#7a4a28"
+  },
+  "top": {
+   "style": "tee",
+   "c1": "#e0e0e0",
+   "c2": "#c0182a"
+  },
+  "bottom": {
+   "style": "trunks",
+   "c1": "#141414",
+   "c2": "#c0182a",
+   "pattern": "side"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "tattoo": {
+   "style": "sleeve",
+   "c1": "#3a3a44"
+  },
+  "height": 190
+ },
+ "Zayda Steel": {
+  "skin": "#dba683",
+  "build": "slim",
+  "hair": {
+   "style": "long",
+   "c1": "#e0c890",
+   "c2": "#c8a870"
+  },
+  "face": {
+   "style": "sunglasses",
+   "c1": "#101014"
+  },
+  "top": {
+   "style": "top",
+   "c1": "#1a1a3a",
+   "c2": "#c8ccd4"
+  },
+  "bottom": {
+   "style": "tights",
+   "c1": "#1a1a3a",
+   "c2": "#c8ccd4",
+   "pattern": "side"
+  },
+  "knees": {
+   "style": "pads",
+   "c1": "#141414"
+  },
+  "boots": {
+   "style": "tall",
+   "c1": "#141414"
+  },
+  "height": 163
  }
 }
