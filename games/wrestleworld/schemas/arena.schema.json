@@ -290,6 +290,14 @@
   "sway": {
    "type": "boolean",
    "description": "cruise venue only: gentle roll of the camera like a ship at sea (default false)"
+  },
+  "apronEnds": {
+   "type": "string",
+   "description": "colour of the end panels at both corners of every skirt side ('' = none)"
+  },
+  "matBorder": {
+   "type": "string",
+   "description": "colour of a border stripe just inside the canvas edge ('' = none)"
   }
  }
 }

@@ -50,6 +50,8 @@ export function platform(r, g, A, R, P) {
     g.fillStyle = base; g.beginPath(); g.moveTo(p1.x, p1.y); g.lineTo(p2.x, p2.y); g.lineTo(p3.x, p3.y); g.lineTo(p4.x, p4.y); g.closePath(); g.fill();
     const L = Math.hypot(c2.x - a.x, c2.y - a.y);
     g.save(); r.ST(g, (p2.x - p1.x) / 100, (p2.y - p1.y) / 100, 0, 1, p1.x, p1.y);
+    // coloured end panels at both corners of every skirt side (e.g. the red corner panels on a black skirt)
+    const endW = A.apronEnds ? 12 : 0; if (endW) { g.fillStyle = shade(A.apronEnds, e.n.x > e.n.y ? -0.15 : 0); g.fillRect(0, 0, endW, RING_Z); g.fillRect(100 - endW, 0, endW, RING_Z); g.fillStyle = rgba('#000000', 0.22); g.fillRect(endW, 0, 0.6, RING_Z); g.fillRect(100 - endW - 0.6, 0, 0.6, RING_Z); }
     // fabric folds: soft vertical pleats (light edge / shadow edge), slightly irregular
     if (A.skirtFolds !== false) { const rng = seeded(97 + i * 31); const pleat = 100 / Math.max(6, Math.round(L * 1.6)); for (let x = 0; x < 100; x += pleat) { const j = (rng() - 0.5) * pleat * 0.3; g.fillStyle = rgba(shade(base, 0.35), 0.16); g.fillRect(x + j, 2.5, pleat * 0.18, RING_Z - 3.5); g.fillStyle = rgba('#000000', 0.18); g.fillRect(x + j + pleat * 0.62, 2.5, pleat * 0.22, RING_Z - 3.5); }
       g.fillStyle = rgba('#000000', 0.25); g.fillRect(0, RING_Z - 1, 100, 1); }
@@ -62,7 +64,7 @@ export function platform(r, g, A, R, P) {
           for (const [lw, al] of [[1.8, 0.28], [0.6, 0.95]]) { g.strokeStyle = rgba(c, al); g.lineWidth = lw; g.beginPath(); g.moveTo(X(x0), y1); g.lineTo(X(xa), y1); g.lineTo(X(xb), y2); g.lineTo(X(xc), y2); g.stroke(); } });
         else cs.forEach((c, k) => { const x = 1 + k * 3.4, w = 2.6, sl = 5; g.fillStyle = rgba(c, 0.85); g.beginPath(); g.moveTo(X(x), Z - 1); g.lineTo(X(x + w), Z - 1); g.lineTo(X(x + w + sl), 2.4); g.lineTo(X(x + sl), 2.4); g.closePath(); g.fill(); }); } }
     // printed logo or text
-    const img = cachedImg((A.apronLogos && A.apronLogos[i]) || A.apronLogo); if (img) { const h = RING_Z - 6, w = Math.min(96, img.width / img.height * h * (100 / (L * 12.3))); g.globalAlpha = 0.93; g.drawImage(img, 50 - w / 2, 3.6, w, h); g.globalAlpha = 1; }
+    const img = cachedImg((A.apronLogos && A.apronLogos[i]) || A.apronLogo); if (img) { const h = RING_Z - 6, w = Math.min(96 - endW * 2, img.width / img.height * h * (100 / (L * 12.3))); g.globalAlpha = 0.93; g.drawImage(img, 50 - w / 2, 3.6, w, h); g.globalAlpha = 1; }
     else if (A.apronText) { g.fillStyle = (A.apronTextColors && A.apronTextColors[i]) || A.apronTextColor || '#ffd23c'; g.font = 'bold 9px "Arial Black", Impact, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.scale(0.55, 1); g.fillText(A.apronText, 50 / 0.55, RING_Z / 2 + 1.2, 100 / 0.55 - 8); }
     g.restore(); });
   // apron top strip + canvas
@@ -72,6 +74,9 @@ export function platform(r, g, A, R, P) {
   // canvas weave (two diagonal staircases following the iso axes) — pixel pattern, stays crisp
   if (A.matWeave !== false) { g.fillStyle = pattern(r, 4, 4, q => { q.fillStyle = 'rgba(0,0,0,0.055)'; q.fillRect(0, 0, 2, 1); q.fillRect(2, 1, 2, 1); q.fillStyle = 'rgba(255,255,255,0.07)'; q.fillRect(0, 2, 2, 1); q.fillRect(2, 3, 2, 1); }); r.poly(g, R.verts, RING_Z, P);
     g.fillStyle = pattern(r, 3, 3, q => { q.fillStyle = 'rgba(0,0,0,0.04)'; q.fillRect(1, 1, 1, 1); }); r.poly(g, ap, RING_Z, P); }
+  // coloured border band just inside the canvas edge (e.g. the red stripe framing a black canvas)
+  if (A.matBorder) { const inner = R.offset(-0.42); g.fillStyle = A.matBorder; g.beginPath(); R.verts.forEach((v, i) => { const p = P(v.x, v.y, RING_Z); i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y); }); g.closePath();
+    inner.slice().reverse().forEach((v, i) => { const p = P(v.x, v.y, RING_Z); i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y); }); g.closePath(); g.fill('evenodd'); }
   // scuffs, boot marks and wear toward the centre
   const wear = A.matWear ?? 0.5; if (wear > 0) { g.save(); g.beginPath(); R.verts.forEach((v, i) => { const p = P(v.x, v.y, RING_Z); i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y); }); g.closePath(); g.clip();
     const rng = seeded(4242 + R.sides); const cp = P(0, 0, RING_Z); const grd = g.createRadialGradient(cp.x, cp.y, 4, cp.x, cp.y, 70); grd.addColorStop(0, `rgba(60,50,40,${0.09 * wear})`); grd.addColorStop(1, 'rgba(60,50,40,0)'); g.fillStyle = grd; g.fillRect(cp.x - 80, cp.y - 50, 160, 100);

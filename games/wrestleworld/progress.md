@@ -1,6 +1,6 @@
 # WrestleWorld 2027 — progress
 
-_Updated 2026-12-29 (Phase 4 packs 2/6 MLW + 3/6 NWA + 4/6 GCW + 5/6 AEW; NWA + MLW + GCW + AEW owner logos, belt photos and the Opera Cup in)._
+_Updated 2026-12-29 (Phase 4: all 6 real packs — TNA, MLW, NWA, GCW, AEW, ROH; owner logos, belt photos, the Opera Cup and the GCW/ROH ring photos in)._
 
 ## Phase 4 — real promotion packs (in progress)
 - **Owner rule (2026-12-29 03:23): no pixel-art belts anywhere.** The belt champions wear around the waist in matches is now the photo cut-out itself (centre of the small photo pasted across the waist band, rotated with the torso, cached per belt + pixel size; one drawImage per champion per frame). Photo-less belts (e.g. TNA KO Tag) keep the plain placeholder band and the marked placeholder art until a photo arrives. Shoulder carry not done yet.
@@ -34,6 +34,20 @@ _Updated 2026-12-29 (Phase 4 packs 2/6 MLW + 3/6 NWA + 4/6 GCW + 5/6 AEW; NWA + 
 ### Known rough edges (MLW)
 - Most MLW roster entries have no billed height/weight or finisher on mlw.com, so many movesets are the generic style template (only well-documented finishers are mapped).
 - Heel/face and teams are from late-2026 Fusion reports; The Skyscrapers are a former team (Bishop and Dijak are feuding on air).
+
+### Pack 6/6 Ring of Honor (`roh`) ✅ (2026-12-29)
+- **Roster:** 44 wrestlers — 41 from ringofhonor.com/roster minus Jay Briscoe (shown on the grid as a tribute; he died in January 2023), plus the champions missing from the roster page: Místico, Máscara Dorada, Jay Lethal, Blake Christian (no billed height/weight). Original sprites from roster data; the roster photos sit on a red backdrop, so backdrop-red tops/hair samples are dropped (palette gear, listed hair colours). Masks: Místico, Máscara Dorada, Bandido, Komander, Serpentico, The Beast Mortos. 10 teams (El Sky Team, The Lethal Twist, Shane Taylor Promotions, The Infantry, MxM TV, The Von Erichs, Renegade Twins, La Facción Ingobernable, Don Callis Family, Angelico & Serpentico). Heels inferred from late-2026 TV.
+- **8 championships as aired** (all won on live broadcasts; the Dec 13 Jacksonville taping, airing into January, had no title change): World: Mark Davis (Final Battle, Dec 4) · World TV: Adam Priest (Final Battle) · Pure: Lee Moriarty · World Tag: El Sky Team (Místico & Máscara Dorada) · World Six-Man Tag Team: The Lethal Twist (Jay Lethal, Blake Christian & Lee Johnson; `teamSize: 3`, Trios) · Women's World: Athena · Women's World TV: Mina Shirakawa (vacant-title final at Final Battle) · Women's Pure: Deonna Purrazzo. Reasoning in each `aired` note + `SOURCES.md`.
+- **Owner files:** ROH logo → `logo.png` (black words turned white so it reads on the dark menus/tabs), `logo-skirt.png` and `logo-mat.png` (the mark as printed on the black ROH ring: white RING OF HONOR + red-outlined ROH; thicker outline on the skirt version so it reads at in-game size; WRESTLING line added on the canvas version). No ROH TV show logo yet: the **ROH Wrestling** show uses the company logo (TODO).
+- **ROH ring preset matched to the owner's two ring photos:** black canvas framed by a red stripe with RING OF HONOR / ROH / WRESTLING in the centre, black skirts with red corner end panels and the logo, red ropes, black pads and posts with the logo, black padded barricades with the logo, dark mats, red/white/dark crowd, cool white light. Engine: two new ring fields, editable in the ring editor — `matBorder` (Canvas border stripe, blank = none) and `apronEnds` (skirt corner end panels, blank = none); schema updated.
+- **Belts:** all 8 are photo cut-outs, 0 placeholders. World Tag and Pure come from ONE shared photo (each isolated with a hand polygon + dark-strap mask; one outer side plate of each is out of frame); World TV is a close-up re-centred on the plate (outer side plate dropped); the Women's TV photo had a ROH WRESTLING graphic over its lower-left corner — that corner was restored from the mirrored right side; Six-Man and Women's Pure needed hand-traced strap outlines (black strap on black). artFlag: World (replica, "ROY BELTS" watermark still visible on the plate), Six-Man and Women's World (look like renders).
+- `tests/packs.mjs`: ROH in the complete-owner-files list; Six-Man is a trios title with 3 holders; ROH ring has the border stripe, end panels, red ropes and logo files; Jay Briscoe not on the roster.
+
+### Known rough edges (ROH)
+- World belt keeps the maker watermark across the plate (replica photo); Women's World source is small (588 px) and looks like a render; Women's TV left corner is a mirrored reconstruction.
+- No ROH TV show logo yet (company logo stands in). The WRESTLING line on the canvas logo uses an approximated font.
+- Roster gear colours are mostly the ROH palette (the red backdrop made photo sampling useless); few billed heights/weights on the roster page.
+- The announce desk still reads WRESTLEWORLD (generic, as in every ring).
 
 ## 2026-12-29 — Chamber, Tables, new venues, mobile navigation ✅
 - **Chamber of Elimination** (`engine/chamber.js`, art `render/chamber-draw.js`): original pod-cage structure (chamfered chain-link wall, beamed roof, 4 steel-and-glass pods), 2 start + 4 timed pod entries (`rules.entryEvery` minutes, arena dims + the next pod's light flashes for the countdown), eliminations by pinfall/submission, last side left wins, titles on the line, tag variant (6 teams of 2). The **results screen lists the elimination order** (who, how, by whom, when; winner last) from `result.elims`.

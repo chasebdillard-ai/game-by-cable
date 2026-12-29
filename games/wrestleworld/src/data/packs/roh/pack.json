@@ -1,0 +1,6435 @@
+{
+ "schema": "wrestleworld.pack/1",
+ "id": "roh",
+ "name": "Ring of Honor",
+ "short": "ROH",
+ "original": false,
+ "real": true,
+ "colors": {
+  "primary": "#c8202a",
+  "secondary": "#141416"
+ },
+ "logo": "logo.png",
+ "sources": "SOURCES.md",
+ "asOf": "2026-12-28",
+ "shows": [
+  {
+   "name": "ROH Wrestling",
+   "logo": "data/packs/roh/logo.png",
+   "logoNote": "company logo stands in — ROH TV show logo pending from owner"
+  }
+ ],
+ "events": [
+  "ROH Wrestling",
+  "Final Battle",
+  "Supercard of Honor",
+  "Death Before Dishonor",
+  "Global Wars"
+ ],
+ "arena": {
+  "id": "roh-ring",
+  "name": "Ring of Honor ring",
+  "sides": 4,
+  "mat": "#1e1e22",
+  "matLogo": "data/packs/roh/logo-mat.png",
+  "matLogoSize": 1.12,
+  "matText": "",
+  "matBorder": "#c8202a",
+  "matWear": 0.25,
+  "ropes": [
+   "#c8202a",
+   "#c8202a",
+   "#c8202a"
+  ],
+  "tapes": [
+   "#1a1a1c",
+   "#1a1a1c",
+   "#1a1a1c"
+  ],
+  "ropeType": "padded",
+  "posts": "#1a1a1c",
+  "postAccent": "",
+  "postLogo": "data/packs/roh/logo-skirt.png",
+  "pads": [
+   "#141416",
+   "#141416",
+   "#141416"
+  ],
+  "padLogo": "data/packs/roh/logo-skirt.png",
+  "apron": "#141416",
+  "apronEnds": "#c8202a",
+  "apronText": "",
+  "apronLogo": "data/packs/roh/logo-skirt.png",
+  "apronSides": null,
+  "floor": "#16161a",
+  "mats": "#1a1a1e",
+  "barricade": "#141416",
+  "barricadeTop": "#202024",
+  "barricadeStyle": "padded",
+  "barricadeLogo": "data/packs/roh/logo-skirt.png",
+  "barricadeText": "",
+  "crowd": 0.85,
+  "crowdColors": [
+   "#202024",
+   "#c8202a",
+   "#3a3a44",
+   "#e8e8e8",
+   "#6a4a8a",
+   "#2a4a8a"
+  ],
+  "signs": 0.05,
+  "stage": "#0e0e12",
+  "stageAccent": "#c8202a",
+  "stageLogo": "data/packs/roh/logo-skirt.png",
+  "stageText": "ROH",
+  "light": 0.82,
+  "lightColor": "#e6eeff",
+  "venue": "arena",
+  "timeOfDay": "night",
+  "houseLights": 0.12
+ },
+ "arenas": [],
+ "belts": [
+  {
+   "id": "roh-world",
+   "name": "ROH World Championship",
+   "short": "World",
+   "division": "Singles",
+   "teamSize": 1,
+   "women": false,
+   "holders": [
+    "roh-mark-davis"
+   ],
+   "pixel": {
+    "strap": "#262224",
+    "stitch": "#8a8a90",
+    "metal": "silver",
+    "swell": false,
+    "plate": {
+     "shape": "oval",
+     "w": 40,
+     "h": 30,
+     "top": {
+      "text": "WORLS",
+      "bg": "#3a3a40",
+      "fg": "#e8e8e8"
+     },
+     "mid": {
+      "kind": "text",
+      "text": "TITLE",
+      "fg": "#4a4a52",
+      "outline": null
+     },
+     "bot": {
+      "text": "BELT",
+      "bg": "#3a3a40",
+      "fg": "#e8e8e8"
+     }
+    },
+    "sides": [
+     {
+      "shape": "tab",
+      "w": 11,
+      "h": 13,
+      "metal": "silver"
+     }
+    ]
+   },
+   "photo": "data/packs/roh/belts/roh-world.webp",
+   "photoSmall": "data/packs/roh/belts/roh-world-s.webp",
+   "photoAspect": 2.522,
+   "artFlag": "photo of a replica (maker watermark \"ROY BELTS\" across the plate)",
+   "aired": "Mark Davis: won Survival of the Fittest at Final Battle (live PPV, Dec 4, 2026), last eliminating Bandido; retained vs AR Fox at the Dec 13 taping (not aired yet; no change).",
+   "strap": "#262224",
+   "strapTex": "leather",
+   "stitch": "#8a8a90",
+   "plate": {
+    "shape": "oval",
+    "w": 1.1,
+    "h": 1,
+    "color": "#c9ccd2",
+    "edge": "#5a4a2a",
+    "inner": "#c8ced6"
+   },
+   "layers": [
+    {
+     "kind": "text",
+     "text": "WORLD",
+     "color": "#2a2a2a",
+     "y": 0,
+     "size": 0.13
+    }
+   ],
+   "sides": {
+    "count": 2,
+    "shape": "rect",
+    "color": "#c8ced6",
+    "edge": "#5a4a2a",
+    "inner": "#c8ced6"
+   },
+   "gems": {
+    "count": 0
+   }
+  },
+  {
+   "id": "roh-world-tv",
+   "name": "ROH World Television Championship",
+   "short": "TV",
+   "division": "Singles",
+   "teamSize": 1,
+   "women": false,
+   "holders": [
+    "roh-adam-priest"
+   ],
+   "pixel": {
+    "strap": "#24243a",
+    "stitch": "#8a8a90",
+    "metal": "silver",
+    "swell": false,
+    "plate": {
+     "shape": "oval",
+     "w": 40,
+     "h": 30,
+     "top": {
+      "text": "TV",
+      "bg": "#3a3a40",
+      "fg": "#e8e8e8"
+     },
+     "mid": {
+      "kind": "text",
+      "text": "TITLE",
+      "fg": "#4a4a52",
+      "outline": null
+     },
+     "bot": {
+      "text": "BELT",
+      "bg": "#3a3a40",
+      "fg": "#e8e8e8"
+     }
+    },
+    "sides": [
+     {
+      "shape": "tab",
+      "w": 11,
+      "h": 13,
+      "metal": "silver"
+     }
+    ]
+   },
+   "photo": "data/packs/roh/belts/roh-world-tv.webp",
+   "photoSmall": "data/packs/roh/belts/roh-world-tv-s.webp",
+   "photoAspect": 0.975,
+   "photoNote": "close-up photo: centre plate with one side plate each way (strap ends out of frame)",
+   "aired": "Adam Priest: beat Action Andretti (c) and ELP at Final Battle (live PPV, Dec 4, 2026); retained vs Bryan Keith at the Dec 13 taping (not aired yet; no change).",
+   "strap": "#24243a",
+   "strapTex": "leather",
+   "stitch": "#8a8a90",
+   "plate": {
+    "shape": "oval",
+    "w": 1.1,
+    "h": 1,
+    "color": "#c9ccd2",
+    "edge": "#5a4a2a",
+    "inner": "#c8ced6"
+   },
+   "layers": [
+    {
+     "kind": "text",
+     "text": "TV",
+     "color": "#2a2a2a",
+     "y": 0,
+     "size": 0.13
+    }
+   ],
+   "sides": {
+    "count": 2,
+    "shape": "rect",
+    "color": "#c8ced6",
+    "edge": "#5a4a2a",
+    "inner": "#c8ced6"
+   },
+   "gems": {
+    "count": 0
+   }
+  },
+  {
+   "id": "roh-pure",
+   "name": "ROH Pure Championship",
+   "short": "Pure",
+   "division": "Singles",
+   "teamSize": 1,
+   "women": false,
+   "holders": [
+    "roh-lee-moriarty"
+   ],
+   "pixel": {
+    "strap": "#12161e",
+    "stitch": "#8a8a90",
+    "metal": "silver",
+    "swell": false,
+    "plate": {
+     "shape": "oval",
+     "w": 40,
+     "h": 30,
+     "top": {
+      "text": "PURE",
+      "bg": "#3a3a40",
+      "fg": "#e8e8e8"
+     },
+     "mid": {
+      "kind": "text",
+      "text": "TITLE",
+      "fg": "#4a4a52",
+      "outline": null
+     },
+     "bot": {
+      "text": "BELT",
+      "bg": "#3a3a40",
+      "fg": "#e8e8e8"
+     }
+    },
+    "sides": [
+     {
+      "shape": "tab",
+      "w": 11,
+      "h": 13,
+      "metal": "silver"
+     }
+    ]
+   },
+   "photo": "data/packs/roh/belts/roh-pure.webp",
+   "photoSmall": "data/packs/roh/belts/roh-pure-s.webp",
+   "photoAspect": 2.265,
+   "photoNote": "cut out of a photo showing both the Pure and World Tag belts; one outer side plate out of frame",
+   "aired": "Lee Moriarty: beat Wheeler Yuta at Death Before Dishonor (live, Jul 26, 2024); retained vs Yuta at Final Battle (live, Dec 4, 2026).",
+   "strap": "#12161e",
+   "strapTex": "leather",
+   "stitch": "#8a8a90",
+   "plate": {
+    "shape": "oval",
+    "w": 1.1,
+    "h": 1,
+    "color": "#c9ccd2",
+    "edge": "#5a4a2a",
+    "inner": "#c8ced6"
+   },
+   "layers": [
+    {
+     "kind": "text",
+     "text": "PURE",
+     "color": "#2a2a2a",
+     "y": 0,
+     "size": 0.13
+    }
+   ],
+   "sides": {
+    "count": 2,
+    "shape": "rect",
+    "color": "#c8ced6",
+    "edge": "#5a4a2a",
+    "inner": "#c8ced6"
+   },
+   "gems": {
+    "count": 0
+   }
+  },
+  {
+   "id": "roh-world-tag",
+   "name": "ROH World Tag Team Championship",
+   "short": "World Tag",
+   "division": "Tag",
+   "teamSize": 2,
+   "women": false,
+   "holders": [
+    "roh-mistico",
+    "roh-mascara-dorada"
+   ],
+   "pixel": {
+    "strap": "#12161e",
+    "stitch": "#8a8a90",
+    "metal": "silver",
+    "swell": false,
+    "plate": {
+     "shape": "oval",
+     "w": 40,
+     "h": 30,
+     "top": {
+      "text": "WORLS TAG",
+      "bg": "#3a3a40",
+      "fg": "#e8e8e8"
+     },
+     "mid": {
+      "kind": "text",
+      "text": "TITLE",
+      "fg": "#4a4a52",
+      "outline": null
+     },
+     "bot": {
+      "text": "TEAM",
+      "bg": "#3a3a40",
+      "fg": "#e8e8e8"
+     }
+    },
+    "sides": [
+     {
+      "shape": "tab",
+      "w": 11,
+      "h": 13,
+      "metal": "silver"
+     }
+    ]
+   },
+   "photo": "data/packs/roh/belts/roh-world-tag.webp",
+   "photoSmall": "data/packs/roh/belts/roh-world-tag-s.webp",
+   "photoAspect": 1.848,
+   "photoNote": "cut out of a photo showing both the Pure and World Tag belts; one outer side plate out of frame",
+   "aired": "El Sky Team (Místico & Máscara Dorada): beat Sammy Guevara & The Beast Mortos on CMLL Super Viernes (live, Jun 26, 2026); retained vs Brian Cage & El Clon at Final Battle (live, Dec 4, 2026).",
+   "strap": "#12161e",
+   "strapTex": "leather",
+   "stitch": "#8a8a90",
+   "plate": {
+    "shape": "oval",
+    "w": 1.1,
+    "h": 1,
+    "color": "#c9ccd2",
+    "edge": "#5a4a2a",
+    "inner": "#c8ced6"
+   },
+   "layers": [
+    {
+     "kind": "text",
+     "text": "WORLD TAG",
+     "color": "#2a2a2a",
+     "y": 0,
+     "size": 0.13
+    }
+   ],
+   "sides": {
+    "count": 2,
+    "shape": "rect",
+    "color": "#c8ced6",
+    "edge": "#5a4a2a",
+    "inner": "#c8ced6"
+   },
+   "gems": {
+    "count": 0
+   }
+  },
+  {
+   "id": "roh-six-man",
+   "name": "ROH World Six-Man Tag Team Championship",
+   "short": "Six-Man",
+   "division": "Trios",
+   "teamSize": 3,
+   "women": false,
+   "holders": [
+    "roh-jay-lethal",
+    "roh-blake-christian",
+    "roh-lee-johnson"
+   ],
+   "pixel": {
+    "strap": "#1c1c1e",
+    "stitch": "#8a8a90",
+    "metal": "silver",
+    "swell": false,
+    "plate": {
+     "shape": "oval",
+     "w": 40,
+     "h": 30,
+     "top": {
+      "text": "SIX-MAN",
+      "bg": "#3a3a40",
+      "fg": "#e8e8e8"
+     },
+     "mid": {
+      "kind": "text",
+      "text": "TITLE",
+      "fg": "#4a4a52",
+      "outline": null
+     },
+     "bot": {
+      "text": "TEAM",
+      "bg": "#3a3a40",
+      "fg": "#e8e8e8"
+     }
+    },
+    "sides": [
+     {
+      "shape": "tab",
+      "w": 11,
+      "h": 13,
+      "metal": "silver"
+     }
+    ]
+   },
+   "photo": "data/packs/roh/belts/roh-six-man.webp",
+   "photoSmall": "data/packs/roh/belts/roh-six-man-s.webp",
+   "photoAspect": 1.939,
+   "artFlag": "photo looks like a render / promo image",
+   "aired": "The Lethal Twist (Jay Lethal, Blake Christian & Lee Johnson): beat Dalton Castle & The Outrunners at Death Before Dishonor (live, Aug 21, 2026); retained vs The Rascalz at Final Battle (Dec 4) and vs MxM TV on ROH TV (aired Dec 24, 2026).",
+   "strap": "#1c1c1e",
+   "strapTex": "leather",
+   "stitch": "#8a8a90",
+   "plate": {
+    "shape": "oval",
+    "w": 1.1,
+    "h": 1,
+    "color": "#c9ccd2",
+    "edge": "#5a4a2a",
+    "inner": "#c8ced6"
+   },
+   "layers": [
+    {
+     "kind": "text",
+     "text": "SIX-MAN",
+     "color": "#2a2a2a",
+     "y": 0,
+     "size": 0.13
+    }
+   ],
+   "sides": {
+    "count": 2,
+    "shape": "rect",
+    "color": "#c8ced6",
+    "edge": "#5a4a2a",
+    "inner": "#c8ced6"
+   },
+   "gems": {
+    "count": 0
+   }
+  },
+  {
+   "id": "roh-womens-world",
+   "name": "ROH Women's World Championship",
+   "short": "Women's World",
+   "division": "Singles",
+   "teamSize": 1,
+   "women": true,
+   "holders": [
+    "roh-athena"
+   ],
+   "pixel": {
+    "strap": "#121212",
+    "stitch": "#8a8a90",
+    "metal": "silver",
+    "swell": false,
+    "plate": {
+     "shape": "oval",
+     "w": 40,
+     "h": 30,
+     "top": {
+      "text": "WOMEN'S",
+      "bg": "#3a3a40",
+      "fg": "#e8e8e8"
+     },
+     "mid": {
+      "kind": "text",
+      "text": "TITLE",
+      "fg": "#4a4a52",
+      "outline": null
+     },
+     "bot": {
+      "text": "BELT",
+      "bg": "#3a3a40",
+      "fg": "#e8e8e8"
+     }
+    },
+    "sides": [
+     {
+      "shape": "tab",
+      "w": 11,
+      "h": 13,
+      "metal": "silver"
+     }
+    ]
+   },
+   "photo": "data/packs/roh/belts/roh-womens-world.webp",
+   "photoSmall": "data/packs/roh/belts/roh-womens-world-s.webp",
+   "photoAspect": 2.768,
+   "artFlag": "small source image that looks like a digital render",
+   "aired": "Athena: beat Mercedes Martinez at Final Battle (Dec 10, 2022); retained vs Hyan at Final Battle (live PPV, Dec 4, 2026).",
+   "strap": "#121212",
+   "strapTex": "leather",
+   "stitch": "#8a8a90",
+   "plate": {
+    "shape": "oval",
+    "w": 1.1,
+    "h": 1,
+    "color": "#c9ccd2",
+    "edge": "#5a4a2a",
+    "inner": "#c8ced6"
+   },
+   "layers": [
+    {
+     "kind": "text",
+     "text": "WOMEN'S WORLD",
+     "color": "#2a2a2a",
+     "y": 0,
+     "size": 0.13
+    }
+   ],
+   "sides": {
+    "count": 2,
+    "shape": "rect",
+    "color": "#c8ced6",
+    "edge": "#5a4a2a",
+    "inner": "#c8ced6"
+   },
+   "gems": {
+    "count": 0
+   }
+  },
+  {
+   "id": "roh-womens-tv",
+   "name": "ROH Women's World Television Championship",
+   "short": "Women's TV",
+   "division": "Singles",
+   "teamSize": 1,
+   "women": true,
+   "holders": [
+    "roh-mina-shirakawa"
+   ],
+   "pixel": {
+    "strap": "#1c1a1a",
+    "stitch": "#8a8a90",
+    "metal": "silver",
+    "swell": false,
+    "plate": {
+     "shape": "oval",
+     "w": 40,
+     "h": 30,
+     "top": {
+      "text": "W. TV",
+      "bg": "#3a3a40",
+      "fg": "#e8e8e8"
+     },
+     "mid": {
+      "kind": "text",
+      "text": "TITLE",
+      "fg": "#4a4a52",
+      "outline": null
+     },
+     "bot": {
+      "text": "BELT",
+      "bg": "#3a3a40",
+      "fg": "#e8e8e8"
+     }
+    },
+    "sides": [
+     {
+      "shape": "tab",
+      "w": 11,
+      "h": 13,
+      "metal": "silver"
+     }
+    ]
+   },
+   "photo": "data/packs/roh/belts/roh-womens-tv.webp",
+   "photoSmall": "data/packs/roh/belts/roh-womens-tv-s.webp",
+   "photoAspect": 2.16,
+   "photoNote": "a \"RING OF HONOR ROH WRESTLING\" graphic covered the lower-left corner of the photo; that corner (outer side plate bottom + strap) was restored from the mirrored right side",
+   "aired": "Mina Shirakawa: beat Zayda Steel in the tournament final for the vacant title at Final Battle (live PPV, Dec 4, 2026) after Red Velvet relinquished it; retained vs Steph De Lander at the Dec 13 taping (not aired yet; no change).",
+   "strap": "#1c1a1a",
+   "strapTex": "leather",
+   "stitch": "#8a8a90",
+   "plate": {
+    "shape": "oval",
+    "w": 1.1,
+    "h": 1,
+    "color": "#c9ccd2",
+    "edge": "#5a4a2a",
+    "inner": "#c8ced6"
+   },
+   "layers": [
+    {
+     "kind": "text",
+     "text": "WOMEN'S TV",
+     "color": "#2a2a2a",
+     "y": 0,
+     "size": 0.13
+    }
+   ],
+   "sides": {
+    "count": 2,
+    "shape": "rect",
+    "color": "#c8ced6",
+    "edge": "#5a4a2a",
+    "inner": "#c8ced6"
+   },
+   "gems": {
+    "count": 0
+   }
+  },
+  {
+   "id": "roh-womens-pure",
+   "name": "ROH Women's Pure Championship",
+   "short": "Women's Pure",
+   "division": "Singles",
+   "teamSize": 1,
+   "women": true,
+   "holders": [
+    "roh-deonna-purrazzo"
+   ],
+   "pixel": {
+    "strap": "#26282c",
+    "stitch": "#8a8a90",
+    "metal": "silver",
+    "swell": false,
+    "plate": {
+     "shape": "oval",
+     "w": 40,
+     "h": 30,
+     "top": {
+      "text": "W. PURE",
+      "bg": "#3a3a40",
+      "fg": "#e8e8e8"
+     },
+     "mid": {
+      "kind": "text",
+      "text": "TITLE",
+      "fg": "#4a4a52",
+      "outline": null
+     },
+     "bot": {
+      "text": "BELT",
+      "bg": "#3a3a40",
+      "fg": "#e8e8e8"
+     }
+    },
+    "sides": [
+     {
+      "shape": "tab",
+      "w": 11,
+      "h": 13,
+      "metal": "silver"
+     }
+    ]
+   },
+   "photo": "data/packs/roh/belts/roh-womens-pure.webp",
+   "photoSmall": "data/packs/roh/belts/roh-womens-pure-s.webp",
+   "photoAspect": 1.585,
+   "aired": "Deonna Purrazzo: inaugural champion, beat Billie Starkz in the tournament final at Final Battle (live, Dec 5, 2025); retained vs Emi Sakura at Final Battle (live PPV, Dec 4, 2026).",
+   "strap": "#26282c",
+   "strapTex": "leather",
+   "stitch": "#8a8a90",
+   "plate": {
+    "shape": "oval",
+    "w": 1.1,
+    "h": 1,
+    "color": "#c9ccd2",
+    "edge": "#5a4a2a",
+    "inner": "#c8ced6"
+   },
+   "layers": [
+    {
+     "kind": "text",
+     "text": "WOMEN'S PURE",
+     "color": "#2a2a2a",
+     "y": 0,
+     "size": 0.13
+    }
+   ],
+   "sides": {
+    "count": 2,
+    "shape": "rect",
+    "color": "#c8ced6",
+    "edge": "#5a4a2a",
+    "inner": "#c8ced6"
+   },
+   "gems": {
+    "count": 0
+   }
+  }
+ ],
+ "teams": [
+  {
+   "id": "roh-team-el-sky-team",
+   "name": "El Sky Team",
+   "kind": "tag",
+   "members": [
+    "roh-mistico",
+    "roh-mascara-dorada"
+   ]
+  },
+  {
+   "id": "roh-team-the-lethal-twist",
+   "name": "The Lethal Twist",
+   "kind": "trios",
+   "members": [
+    "roh-jay-lethal",
+    "roh-blake-christian",
+    "roh-lee-johnson"
+   ]
+  },
+  {
+   "id": "roh-team-shane-taylor-promotions",
+   "name": "Shane Taylor Promotions",
+   "kind": "trios",
+   "members": [
+    "roh-shane-taylor",
+    "roh-shawn-dean",
+    "roh-carlie-bravo"
+   ]
+  },
+  {
+   "id": "roh-team-the-infantry",
+   "name": "The Infantry",
+   "kind": "tag",
+   "members": [
+    "roh-shawn-dean",
+    "roh-carlie-bravo"
+   ]
+  },
+  {
+   "id": "roh-team-mxm-tv",
+   "name": "MxM TV",
+   "kind": "tag",
+   "members": [
+    "roh-mansoor",
+    "roh-mason-madden"
+   ]
+  },
+  {
+   "id": "roh-team-the-von-erichs",
+   "name": "The Von Erichs",
+   "kind": "tag",
+   "members": [
+    "roh-marshall-von-erich",
+    "roh-ross-von-erich"
+   ]
+  },
+  {
+   "id": "roh-team-renegade-twins",
+   "name": "Renegade Twins",
+   "kind": "tag",
+   "members": [
+    "roh-robyn-renegade",
+    "roh-charlette-renegade"
+   ]
+  },
+  {
+   "id": "roh-team-la-faccion-ingobernable",
+   "name": "La Facción Ingobernable",
+   "kind": "tag",
+   "members": [
+    "roh-sammy-guevara",
+    "roh-the-beast-mortos"
+   ]
+  },
+  {
+   "id": "roh-team-don-callis-family",
+   "name": "Don Callis Family",
+   "kind": "stable",
+   "members": [
+    "roh-mark-davis",
+    "roh-brian-cage"
+   ]
+  },
+  {
+   "id": "roh-team-angelico-serpentico",
+   "name": "Angelico & Serpentico",
+   "kind": "tag",
+   "members": [
+    "roh-angelico",
+    "roh-serpentico"
+   ]
+  }
+ ],
+ "trophies": [],
+ "roster": [
+  {
+   "id": "roh-adam-priest",
+   "name": "Adam Priest",
+   "nick": "",
+   "promo": "roh",
+   "gender": "m",
+   "align": "face",
+   "style": "All-Rounder",
+   "music": "Strong Style",
+   "look": {
+    "build": "athletic",
+    "skin": "#cd7f6c",
+    "head": "square",
+    "hair": {
+     "style": "sidecut",
+     "c1": "#3a2a20",
+     "c2": "#3a2a20"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#3a2a20"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#f2f2f2",
+     "c2": "#1f48c8"
+    },
+    "bottom": {
+     "style": "tights",
+     "c1": "#f2f2f2",
+     "c2": "#1f48c8",
+     "c3": "#3a3a40",
+     "pattern": "stripe"
+    },
+    "arms": {
+     "style": "bare",
+     "c1": "#202020"
+    },
+    "gloves": {
+     "style": "tape",
+     "c1": "#f2f2f2"
+    },
+    "knees": {
+     "style": "pads",
+     "c1": "#202020",
+     "c2": "#1f48c8"
+    },
+    "boots": {
+     "style": "kick",
+     "c1": "#1a1a1a",
+     "c2": "#1f48c8"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 64,
+    "tech": 69,
+    "speed": 70,
+    "strike": 72,
+    "sub": 66,
+    "aerial": 55,
+    "tough": 73,
+    "stamina": 76,
+    "recovery": 70,
+    "charisma": 67
+   },
+   "moves": {
+    "strA": "chop",
+    "strA2": "palm",
+    "strB": "dropkickS",
+    "strB2": "spinKick",
+    "strC": "enzuigiri",
+    "strC2": "superkick",
+    "grA": "armDrag",
+    "grA2": "snapmare",
+    "grB": "snapSuplex",
+    "grB2": "jumpNeck",
+    "grC": "frontRana",
+    "grC2": "fishermanBuster",
+    "fin": "brainbuster",
+    "fin2": "jumpingDDT",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "dragonSuplex",
+    "runA": "runDropkick",
+    "runB": "runCrossbody",
+    "runC": "runRana",
+    "ctrRun": "catchArmDrag",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerDropkick",
+    "topGr": "topRana",
+    "gHeadA": "stomp",
+    "gHeadB": "liftUp",
+    "gHeadC": "triangle",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "heelHook",
+    "topDown": "fourFifty",
+    "topStand": "diveCrossbody",
+    "outDive": "outMoonsault",
+    "taunt": "tRaise"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 10,
+    "outside": 25,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": "Finisher: brainbuster."
+  },
+  {
+   "id": "roh-athena",
+   "name": "Athena",
+   "nick": "",
+   "promo": "roh",
+   "gender": "f",
+   "align": "heel",
+   "style": "Striker",
+   "music": "Thunder Road",
+   "look": {
+    "build": "slim",
+    "skin": "#8f563c",
+    "head": "long",
+    "hair": {
+     "style": "ponytail",
+     "c1": "#3a3737",
+     "c2": "#1a1410"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#3a3737"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "singlet",
+     "c1": "#c8202a",
+     "c2": "#d4af37"
+    },
+    "bottom": {
+     "style": "shorts",
+     "c1": "#c8202a",
+     "c2": "#d4af37",
+     "pattern": "solid"
+    },
+    "arms": {
+     "style": "bare",
+     "c1": "#202020"
+    },
+    "gloves": {
+     "style": "wrist",
+     "c1": "#202020"
+    },
+    "knees": {
+     "style": "brace",
+     "c1": "#c8202a",
+     "c2": "#d4af37"
+    },
+    "boots": {
+     "style": "kick",
+     "c1": "#c8202a",
+     "c2": "#d4af37"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 75,
+    "tech": 74,
+    "speed": 78,
+    "strike": 86,
+    "sub": 66,
+    "aerial": 58,
+    "tough": 74,
+    "stamina": 77,
+    "recovery": 73,
+    "charisma": 76
+   },
+   "moves": {
+    "strA": "forearm",
+    "strA2": "chop",
+    "strB": "midKick",
+    "strB2": "elbowStrike",
+    "strC": "rollingElbow",
+    "strC2": "highKick",
+    "grA": "headlock",
+    "grA2": "gutKnees",
+    "grB": "suplex",
+    "grB2": "backbreaker",
+    "grC": "brainbuster",
+    "grC2": "germanHold",
+    "fin": "stunner",
+    "fin2": "superkick",
+    "bkA": "backRake",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "runKnee",
+    "runC": "runLariat",
+    "ctrRun": "catchSlam",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerKnee",
+    "topGr": "superplex",
+    "gHeadA": "soccerKick",
+    "gHeadB": "liftUp",
+    "gHeadC": "crossface",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "kneebar",
+    "topDown": "diveHeadbutt",
+    "topStand": "missileDK",
+    "outDive": "tope",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 10,
+    "outside": 25,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": "Finisher: O-Face (top-rope stunner)."
+  },
+  {
+   "id": "roh-brian-cage",
+   "name": "Brian Cage",
+   "nick": "",
+   "promo": "roh",
+   "gender": "m",
+   "align": "heel",
+   "style": "Powerhouse",
+   "music": "Strong Style",
+   "look": {
+    "build": "athletic",
+    "skin": "#db8b78",
+    "head": "square",
+    "hair": {
+     "style": "sidecut",
+     "c1": "#1a1412",
+     "c2": "#1a1412"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#1a1412"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#c65753",
+     "c2": "#f0f0f0"
+    },
+    "bottom": {
+     "style": "tights",
+     "c1": "#c65753",
+     "c2": "#f0f0f0",
+     "c3": "#3a3a40",
+     "pattern": "stars"
+    },
+    "arms": {
+     "style": "armband",
+     "c1": "#f0f0f0"
+    },
+    "gloves": {
+     "style": "tape",
+     "c1": "#f0f0f0"
+    },
+    "knees": {
+     "style": "brace",
+     "c1": "#202020",
+     "c2": "#f0f0f0"
+    },
+    "boots": {
+     "style": "mma",
+     "c1": "#c65753",
+     "c2": "#f0f0f0"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 75,
+    "tech": 66,
+    "speed": 67,
+    "strike": 62,
+    "sub": 59,
+    "aerial": 41,
+    "tough": 73,
+    "stamina": 64,
+    "recovery": 60,
+    "charisma": 69
+   },
+   "moves": {
+    "strA": "punch",
+    "strA2": "forearm",
+    "strB": "kneeStrike",
+    "strB2": "headbuttS",
+    "strC": "bigBoot",
+    "strC2": "discus",
+    "grA": "bearhug",
+    "grA2": "gutKnees",
+    "grB": "bodySlam",
+    "grB2": "powerslam",
+    "grC": "chokeslam",
+    "grC2": "spinebuster",
+    "fin": "powerbomb",
+    "fin2": "chokeslam",
+    "bkA": "backRake",
+    "bkB": "atomicDrop",
+    "bkC": "olympicSlam",
+    "runA": "shoulderTackle",
+    "runB": "runBoot",
+    "runC": "runLariat",
+    "ctrRun": "catchSpine",
+    "cnA": "cornerShoulders",
+    "cnC": "cornerBomb",
+    "cnRun": "cornerSplash",
+    "topGr": "avalancheBomb",
+    "gHeadA": "stomps",
+    "gHeadB": "liftUp",
+    "gHeadC": "camelClutch",
+    "gLegA": "stomp",
+    "gLegB": "liftUp",
+    "gLegC": "bostonCrab",
+    "topDown": "diveSplash",
+    "topStand": "axeHandle",
+    "outDive": "plancha",
+    "taunt": "tFlex"
+   },
+   "logic": {
+    "aggression": 75,
+    "strikes": 45,
+    "highfly": 5,
+    "submission": 25,
+    "weapons": 30,
+    "outside": 35,
+    "pinEager": 60,
+    "finisher": 70,
+    "taunt": 45,
+    "tag": 30
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": "Finisher: Drill Claw (piledriver)."
+  },
+  {
+   "id": "roh-dalton-castle",
+   "name": "Dalton Castle",
+   "nick": "",
+   "promo": "roh",
+   "gender": "m",
+   "align": "face",
+   "style": "All-Rounder",
+   "music": "Strong Style",
+   "look": {
+    "build": "athletic",
+    "skin": "#e7ad9a",
+    "head": "square",
+    "hair": {
+     "style": "slick",
+     "c1": "#cdbf8a",
+     "c2": "#cdbf8a"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#cdbf8a"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "singlet",
+     "c1": "#c9a64a",
+     "c2": "#d4af37"
+    },
+    "bottom": {
+     "style": "tights",
+     "c1": "#c9a64a",
+     "c2": "#d4af37",
+     "c3": "#f2f2f2",
+     "pattern": "side"
+    },
+    "arms": {
+     "style": "tape",
+     "c1": "#f0f0f0"
+    },
+    "gloves": {
+     "style": "tape",
+     "c1": "#c9a64a"
+    },
+    "knees": {
+     "style": "brace",
+     "c1": "#202020",
+     "c2": "#d4af37"
+    },
+    "boots": {
+     "style": "short",
+     "c1": "#1a1a1a",
+     "c2": "#d4af37"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 60,
+    "tech": 65,
+    "speed": 61,
+    "strike": 64,
+    "sub": 56,
+    "aerial": 52,
+    "tough": 62,
+    "stamina": 67,
+    "recovery": 67,
+    "charisma": 64
+   },
+   "moves": {
+    "strA": "chop",
+    "strA2": "palm",
+    "strB": "dropkickS",
+    "strB2": "spinKick",
+    "strC": "enzuigiri",
+    "strC2": "superkick",
+    "grA": "armDrag",
+    "grA2": "snapmare",
+    "grB": "snapSuplex",
+    "grB2": "jumpNeck",
+    "grC": "frontRana",
+    "grC2": "fishermanBuster",
+    "fin": "germanHold",
+    "fin2": "jumpingDDT",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "dragonSuplex",
+    "runA": "runDropkick",
+    "runB": "runCrossbody",
+    "runC": "runRana",
+    "ctrRun": "catchArmDrag",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerDropkick",
+    "topGr": "topRana",
+    "gHeadA": "stomp",
+    "gHeadB": "liftUp",
+    "gHeadC": "triangle",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "heelHook",
+    "topDown": "fourFifty",
+    "topStand": "diveCrossbody",
+    "outDive": "outMoonsault",
+    "taunt": "tRaise"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 10,
+    "outside": 25,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": "Finisher: Bang-a-Rang (fireman's carry slam)."
+  },
+  {
+   "id": "roh-jd-drake",
+   "name": "JD Drake",
+   "nick": "",
+   "promo": "roh",
+   "gender": "m",
+   "align": "face",
+   "style": "Brawler",
+   "music": "Thunder Road",
+   "look": {
+    "build": "athletic",
+    "skin": "#eda889",
+    "head": "long",
+    "hair": {
+     "style": "spiky",
+     "c1": "#3a2a22",
+     "c2": "#1a1410"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#3a2a22"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "rashguard",
+     "c1": "#141416",
+     "c2": "#c8102e"
+    },
+    "bottom": {
+     "style": "pants",
+     "c1": "#141416",
+     "c2": "#c8102e",
+     "c3": "#3a3a40",
+     "pattern": "flame"
+    },
+    "arms": {
+     "style": "elbowpad",
+     "c1": "#f0f0f0"
+    },
+    "gloves": {
+     "style": "wrist",
+     "c1": "#202020"
+    },
+    "knees": {
+     "style": "none",
+     "c1": "#141416",
+     "c2": "#c8102e"
+    },
+    "boots": {
+     "style": "tall",
+     "c1": "#141416",
+     "c2": "#c8102e"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 67,
+    "tech": 61,
+    "speed": 66,
+    "strike": 77,
+    "sub": 59,
+    "aerial": 53,
+    "tough": 77,
+    "stamina": 70,
+    "recovery": 65,
+    "charisma": 67
+   },
+   "moves": {
+    "strA": "punch",
+    "strA2": "headbuttS",
+    "strB": "toeKick",
+    "strB2": "forearm",
+    "strC": "runLariat",
+    "strC2": "bigBoot",
+    "grA": "chopChain",
+    "grA2": "gutKnees",
+    "grB": "ddt",
+    "grB2": "bodySlam",
+    "grC": "stunner",
+    "grC2": "piledriver",
+    "fin": "stunner",
+    "fin2": "piledriver",
+    "bkA": "backRake",
+    "bkB": "atomicDrop",
+    "bkC": "reverseDDT",
+    "runA": "runElbow",
+    "runB": "runBoot",
+    "runC": "runLariat",
+    "ctrRun": "flapjack",
+    "cnA": "cornerPunches",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerSpear",
+    "topGr": "superplex",
+    "gHeadA": "groundPunch",
+    "gHeadB": "liftUp",
+    "gHeadC": "rearChoke",
+    "gLegA": "stomps",
+    "gLegB": "liftUp",
+    "gLegC": "halfCrab",
+    "topDown": "diveElbow",
+    "topStand": "axeHandle",
+    "outDive": "plancha",
+    "taunt": "tCrowd"
+   },
+   "logic": {
+    "aggression": 85,
+    "strikes": 75,
+    "highfly": 10,
+    "submission": 15,
+    "weapons": 75,
+    "outside": 70,
+    "pinEager": 50,
+    "finisher": 65,
+    "taunt": 50,
+    "tag": 30
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": ""
+  },
+  {
+   "id": "roh-lee-johnson",
+   "name": "Lee Johnson",
+   "nick": "",
+   "promo": "roh",
+   "gender": "m",
+   "align": "face",
+   "style": "High-Flyer",
+   "music": "Thunder Road",
+   "look": {
+    "build": "athletic",
+    "skin": "#c47b5a",
+    "head": "long",
+    "hair": {
+     "style": "spiky",
+     "c1": "#1a1412",
+     "c2": "#1a1410"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#1a1412"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#3a3a40",
+     "c2": "#f0f0f0"
+    },
+    "bottom": {
+     "style": "briefs",
+     "c1": "#3a3a40",
+     "c2": "#f0f0f0",
+     "c3": "#3a3a40",
+     "pattern": "solid"
+    },
+    "arms": {
+     "style": "bare",
+     "c1": "#f0f0f0"
+    },
+    "gloves": {
+     "style": "wrist",
+     "c1": "#202020"
+    },
+    "knees": {
+     "style": "brace",
+     "c1": "#3a3a40",
+     "c2": "#f0f0f0"
+    },
+    "boots": {
+     "style": "tall",
+     "c1": "#1a1a1a",
+     "c2": "#f0f0f0"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 60,
+    "tech": 66,
+    "speed": 83,
+    "strike": 63,
+    "sub": 59,
+    "aerial": 81,
+    "tough": 65,
+    "stamina": 69,
+    "recovery": 65,
+    "charisma": 69
+   },
+   "moves": {
+    "strA": "chop",
+    "strA2": "palm",
+    "strB": "dropkickS",
+    "strB2": "spinKick",
+    "strC": "enzuigiri",
+    "strC2": "superkick",
+    "grA": "armDrag",
+    "grA2": "snapmare",
+    "grB": "snapSuplex",
+    "grB2": "jumpNeck",
+    "grC": "frontRana",
+    "grC2": "fishermanBuster",
+    "fin": "ddt",
+    "fin2": "jumpingDDT",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "dragonSuplex",
+    "runA": "runDropkick",
+    "runB": "runCrossbody",
+    "runC": "runRana",
+    "ctrRun": "catchArmDrag",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerDropkick",
+    "topGr": "topRana",
+    "gHeadA": "stomp",
+    "gHeadB": "liftUp",
+    "gHeadC": "triangle",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "heelHook",
+    "topDown": "frogSplash",
+    "topStand": "diveCrossbody",
+    "outDive": "outMoonsault",
+    "taunt": "tRaise"
+   },
+   "logic": {
+    "aggression": 60,
+    "strikes": 45,
+    "highfly": 85,
+    "submission": 30,
+    "weapons": 10,
+    "outside": 45,
+    "pinEager": 55,
+    "finisher": 65,
+    "taunt": 40,
+    "tag": 50
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": ""
+  },
+  {
+   "id": "roh-mark-briscoe",
+   "name": "Mark Briscoe",
+   "nick": "",
+   "promo": "roh",
+   "gender": "m",
+   "align": "face",
+   "style": "High-Flyer",
+   "music": "Street Brawl",
+   "look": {
+    "build": "athletic",
+    "skin": "#915048",
+    "head": "square",
+    "hair": {
+     "style": "crew",
+     "c1": "#281e19",
+     "c2": "#281e19"
+    },
+    "facial": {
+     "style": "stubble",
+     "c1": "#281e19"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#f2f2f2",
+     "c2": "#1f48c8"
+    },
+    "bottom": {
+     "style": "tights",
+     "c1": "#f2f2f2",
+     "c2": "#1f48c8",
+     "c3": "#3a3a40",
+     "pattern": "flame"
+    },
+    "arms": {
+     "style": "bare",
+     "c1": "#202020"
+    },
+    "gloves": {
+     "style": "tape",
+     "c1": "#f2f2f2"
+    },
+    "knees": {
+     "style": "pads",
+     "c1": "#202020",
+     "c2": "#1f48c8"
+    },
+    "boots": {
+     "style": "short",
+     "c1": "#1a1a1a",
+     "c2": "#1f48c8"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 62,
+    "tech": 66,
+    "speed": 77,
+    "strike": 62,
+    "sub": 59,
+    "aerial": 78,
+    "tough": 64,
+    "stamina": 67,
+    "recovery": 66,
+    "charisma": 63
+   },
+   "moves": {
+    "strA": "chop",
+    "strA2": "palm",
+    "strB": "dropkickS",
+    "strB2": "spinKick",
+    "strC": "enzuigiri",
+    "strC2": "superkick",
+    "grA": "armDrag",
+    "grA2": "snapmare",
+    "grB": "snapSuplex",
+    "grB2": "jumpNeck",
+    "grC": "frontRana",
+    "grC2": "fishermanBuster",
+    "fin": "piledriver",
+    "fin2": "jumpingDDT",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "dragonSuplex",
+    "runA": "runDropkick",
+    "runB": "runCrossbody",
+    "runC": "runRana",
+    "ctrRun": "catchArmDrag",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerDropkick",
+    "topGr": "topRana",
+    "gHeadA": "stomp",
+    "gHeadB": "liftUp",
+    "gHeadC": "triangle",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "heelHook",
+    "topDown": "swanton",
+    "topStand": "diveCrossbody",
+    "outDive": "outMoonsault",
+    "taunt": "tRaise"
+   },
+   "logic": {
+    "aggression": 60,
+    "strikes": 45,
+    "highfly": 85,
+    "submission": 30,
+    "weapons": 10,
+    "outside": 45,
+    "pinEager": 55,
+    "finisher": 65,
+    "taunt": 40,
+    "tag": 50
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": "Finisher: Jay Driller (piledriver)."
+  },
+  {
+   "id": "roh-mike-bennett",
+   "name": "Mike Bennett",
+   "nick": "",
+   "promo": "roh",
+   "gender": "m",
+   "align": "heel",
+   "style": "All-Rounder",
+   "music": "Neon Rush",
+   "look": {
+    "build": "athletic",
+    "skin": "#dda08b",
+    "head": "wide",
+    "hair": {
+     "style": "sidecut",
+     "c1": "#4a3424",
+     "c2": "#4a3424"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#4a3424"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "tank",
+     "c1": "#3a3a40",
+     "c2": "#c8102e"
+    },
+    "bottom": {
+     "style": "tights",
+     "c1": "#3a3a40",
+     "c2": "#c8102e",
+     "c3": "#c9a64a",
+     "pattern": "split"
+    },
+    "arms": {
+     "style": "bare",
+     "c1": "#202020"
+    },
+    "gloves": {
+     "style": "none",
+     "c1": "#f0f0f0"
+    },
+    "knees": {
+     "style": "pads",
+     "c1": "#202020",
+     "c2": "#c8102e"
+    },
+    "boots": {
+     "style": "kick",
+     "c1": "#1a1a1a",
+     "c2": "#c8102e"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 65,
+    "tech": 70,
+    "speed": 68,
+    "strike": 63,
+    "sub": 61,
+    "aerial": 51,
+    "tough": 63,
+    "stamina": 71,
+    "recovery": 61,
+    "charisma": 65
+   },
+   "moves": {
+    "strA": "jab",
+    "strA2": "uppercut",
+    "strB": "frontKick",
+    "strB2": "elbowStrike",
+    "strC": "highKick",
+    "strC2": "dropkickS",
+    "grA": "headlock",
+    "grA2": "armDrag",
+    "grB": "northernLights",
+    "grB2": "snapSuplex",
+    "grC": "exploder",
+    "grC2": "germanHold",
+    "fin": "piledriver",
+    "fin2": "germanHold",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "shoulderTackle",
+    "runC": "runNeck",
+    "ctrRun": "dropToehold",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerLariat",
+    "topGr": "superplex",
+    "gHeadA": "kneeDropG",
+    "gHeadB": "rollUp",
+    "gHeadC": "stf",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "figureFour",
+    "topDown": "diveElbow",
+    "topStand": "diveCrossbody",
+    "outDive": "plancha",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 10,
+    "outside": 25,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": "Finisher: piledriver."
+  },
+  {
+   "id": "roh-red-velvet",
+   "name": "Red Velvet",
+   "nick": "",
+   "promo": "roh",
+   "gender": "f",
+   "align": "face",
+   "style": "Striker",
+   "music": "Thunder Road",
+   "look": {
+    "build": "slim",
+    "skin": "#a46245",
+    "head": "long",
+    "hair": {
+     "style": "ponytail",
+     "c1": "#1e1612",
+     "c2": "#1a1410"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#1e1612"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "top",
+     "c1": "#141416",
+     "c2": "#c8102e"
+    },
+    "bottom": {
+     "style": "shorts",
+     "c1": "#141416",
+     "c2": "#c8102e",
+     "pattern": "stripe"
+    },
+    "arms": {
+     "style": "elbowpad",
+     "c1": "#141416"
+    },
+    "gloves": {
+     "style": "wrist",
+     "c1": "#141416"
+    },
+    "knees": {
+     "style": "none",
+     "c1": "#141416",
+     "c2": "#c8102e"
+    },
+    "boots": {
+     "style": "tall",
+     "c1": "#1a1a1a",
+     "c2": "#c8102e"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 59,
+    "tech": 62,
+    "speed": 72,
+    "strike": 79,
+    "sub": 57,
+    "aerial": 50,
+    "tough": 67,
+    "stamina": 72,
+    "recovery": 65,
+    "charisma": 63
+   },
+   "moves": {
+    "strA": "forearm",
+    "strA2": "chop",
+    "strB": "midKick",
+    "strB2": "elbowStrike",
+    "strC": "rollingElbow",
+    "strC2": "highKick",
+    "grA": "headlock",
+    "grA2": "gutKnees",
+    "grB": "suplex",
+    "grB2": "backbreaker",
+    "grC": "brainbuster",
+    "grC2": "germanHold",
+    "fin": "kneelDriver",
+    "fin2": "superkick",
+    "bkA": "backRake",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "runKnee",
+    "runC": "runLariat",
+    "ctrRun": "catchSlam",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerKnee",
+    "topGr": "superplex",
+    "gHeadA": "soccerKick",
+    "gHeadB": "liftUp",
+    "gHeadC": "crossface",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "kneebar",
+    "topDown": "diveHeadbutt",
+    "topStand": "missileDK",
+    "outDive": "tope",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 10,
+    "outside": 25,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": "Finisher: spinning kick."
+  },
+  {
+   "id": "roh-serpentico",
+   "name": "Serpentico",
+   "nick": "",
+   "promo": "roh",
+   "gender": "m",
+   "align": "face",
+   "style": "High-Flyer",
+   "music": "Neon Rush",
+   "look": {
+    "build": "athletic",
+    "skin": "#a97751",
+    "head": "square",
+    "hair": {
+     "style": "bald",
+     "c1": "#abc75e",
+     "c2": "#abc75e"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#abc75e"
+    },
+    "face": {
+     "style": "mask",
+     "c1": "#3a8a3a",
+     "c2": "#141414",
+     "c3": "#c4e07c"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#c9a64a",
+     "c2": "#d4af37"
+    },
+    "bottom": {
+     "style": "tights",
+     "c1": "#c9a64a",
+     "c2": "#d4af37",
+     "c3": "#3a3a40",
+     "pattern": "split"
+    },
+    "arms": {
+     "style": "elbowpad",
+     "c1": "#f0f0f0"
+    },
+    "gloves": {
+     "style": "tape",
+     "c1": "#c9a64a"
+    },
+    "knees": {
+     "style": "none",
+     "c1": "#202020",
+     "c2": "#d4af37"
+    },
+    "boots": {
+     "style": "tall",
+     "c1": "#1a1a1a",
+     "c2": "#d4af37"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 62,
+    "tech": 64,
+    "speed": 77,
+    "strike": 64,
+    "sub": 57,
+    "aerial": 70,
+    "tough": 68,
+    "stamina": 71,
+    "recovery": 65,
+    "charisma": 65
+   },
+   "moves": {
+    "strA": "chop",
+    "strA2": "palm",
+    "strB": "dropkickS",
+    "strB2": "spinKick",
+    "strC": "enzuigiri",
+    "strC2": "superkick",
+    "grA": "armDrag",
+    "grA2": "snapmare",
+    "grB": "snapSuplex",
+    "grB2": "jumpNeck",
+    "grC": "frontRana",
+    "grC2": "fishermanBuster",
+    "fin": "dragonSuplex",
+    "fin2": "jumpingDDT",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "dragonSuplex",
+    "runA": "runDropkick",
+    "runB": "runCrossbody",
+    "runC": "runRana",
+    "ctrRun": "catchArmDrag",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerDropkick",
+    "topGr": "topRana",
+    "gHeadA": "stomp",
+    "gHeadB": "liftUp",
+    "gHeadC": "triangle",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "heelHook",
+    "topDown": "fourFifty",
+    "topStand": "diveCrossbody",
+    "outDive": "outMoonsault",
+    "taunt": "tRaise"
+   },
+   "logic": {
+    "aggression": 60,
+    "strikes": 45,
+    "highfly": 85,
+    "submission": 30,
+    "weapons": 10,
+    "outside": 45,
+    "pinEager": 55,
+    "finisher": 65,
+    "taunt": 40,
+    "tag": 50
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": ""
+  },
+  {
+   "id": "roh-tony-nese",
+   "name": "Tony Nese",
+   "nick": "",
+   "promo": "roh",
+   "gender": "m",
+   "align": "heel",
+   "style": "High-Flyer",
+   "music": "Graveyard Shift",
+   "look": {
+    "build": "athletic",
+    "skin": "#da9275",
+    "head": "long",
+    "hair": {
+     "style": "short",
+     "c1": "#3b3234",
+     "c2": "#1a1410"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#3b3234"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#c9a64a",
+     "c2": "#1f48c8"
+    },
+    "bottom": {
+     "style": "pants",
+     "c1": "#c9a64a",
+     "c2": "#1f48c8",
+     "c3": "#141416",
+     "pattern": "stars"
+    },
+    "arms": {
+     "style": "armband",
+     "c1": "#202020"
+    },
+    "gloves": {
+     "style": "wrist",
+     "c1": "#f0f0f0"
+    },
+    "knees": {
+     "style": "bigpads",
+     "c1": "#c9a64a",
+     "c2": "#1f48c8"
+    },
+    "boots": {
+     "style": "tall",
+     "c1": "#1a1a1a",
+     "c2": "#1f48c8"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 60,
+    "tech": 65,
+    "speed": 75,
+    "strike": 65,
+    "sub": 55,
+    "aerial": 74,
+    "tough": 69,
+    "stamina": 65,
+    "recovery": 67,
+    "charisma": 68
+   },
+   "moves": {
+    "strA": "chop",
+    "strA2": "palm",
+    "strB": "dropkickS",
+    "strB2": "spinKick",
+    "strC": "kneeStrike",
+    "strC2": "superkick",
+    "grA": "armDrag",
+    "grA2": "snapmare",
+    "grB": "snapSuplex",
+    "grB2": "jumpNeck",
+    "grC": "frontRana",
+    "grC2": "fishermanBuster",
+    "fin": "dragonSuplex",
+    "fin2": "jumpingDDT",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "dragonSuplex",
+    "runA": "runDropkick",
+    "runB": "runKnee",
+    "runC": "runRana",
+    "ctrRun": "catchArmDrag",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerDropkick",
+    "topGr": "topRana",
+    "gHeadA": "stomp",
+    "gHeadB": "liftUp",
+    "gHeadC": "triangle",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "heelHook",
+    "topDown": "fourFifty",
+    "topStand": "diveCrossbody",
+    "outDive": "outMoonsault",
+    "taunt": "tRaise"
+   },
+   "logic": {
+    "aggression": 60,
+    "strikes": 45,
+    "highfly": 85,
+    "submission": 30,
+    "weapons": 10,
+    "outside": 45,
+    "pinEager": 55,
+    "finisher": 65,
+    "taunt": 40,
+    "tag": 50
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": "Finisher: running knee."
+  },
+  {
+   "id": "roh-angelico",
+   "name": "Angelico",
+   "nick": "",
+   "promo": "roh",
+   "gender": "m",
+   "align": "face",
+   "style": "Luchador",
+   "music": "Neon Rush",
+   "look": {
+    "build": "athletic",
+    "skin": "#b46b50",
+    "head": "wide",
+    "hair": {
+     "style": "slick",
+     "c1": "#241a16",
+     "c2": "#241a16"
+    },
+    "facial": {
+     "style": "stubble",
+     "c1": "#241a16"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "tank",
+     "c1": "#3a3a40",
+     "c2": "#c8102e"
+    },
+    "bottom": {
+     "style": "tights",
+     "c1": "#3a3a40",
+     "c2": "#c8102e",
+     "c3": "#c8202a",
+     "pattern": "flame"
+    },
+    "arms": {
+     "style": "elbowpad",
+     "c1": "#3a3a40"
+    },
+    "gloves": {
+     "style": "none",
+     "c1": "#f0f0f0"
+    },
+    "knees": {
+     "style": "pads",
+     "c1": "#202020",
+     "c2": "#c8102e"
+    },
+    "boots": {
+     "style": "short",
+     "c1": "#3a3a40",
+     "c2": "#c8102e"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 60,
+    "tech": 65,
+    "speed": 72,
+    "strike": 63,
+    "sub": 60,
+    "aerial": 71,
+    "tough": 64,
+    "stamina": 71,
+    "recovery": 67,
+    "charisma": 69
+   },
+   "moves": {
+    "strA": "chop",
+    "strA2": "slapS",
+    "strB": "dropkickS",
+    "strB2": "spinKick",
+    "strC": "enzuigiri",
+    "strC2": "highKick",
+    "grA": "armDrag",
+    "grA2": "hiptoss",
+    "grB": "frontRana",
+    "grB2": "jumpNeck",
+    "grC": "jumpingDDT",
+    "grC2": "fishermanBuster",
+    "fin": "frontRana",
+    "fin2": "jumpingDDT",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "reverseDDT",
+    "runA": "runDropkick",
+    "runB": "runCrossbody",
+    "runC": "runRana",
+    "ctrRun": "catchArmDrag",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerDropkick",
+    "topGr": "topRana",
+    "gHeadA": "stomp",
+    "gHeadB": "liftUp",
+    "gHeadC": "dragonSleeper",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "indianDeath",
+    "topDown": "corkscrew",
+    "topStand": "diveCrossbody",
+    "outDive": "topeCon",
+    "taunt": "tRaise"
+   },
+   "logic": {
+    "aggression": 60,
+    "strikes": 40,
+    "highfly": 95,
+    "submission": 35,
+    "weapons": 10,
+    "outside": 55,
+    "pinEager": 50,
+    "finisher": 60,
+    "taunt": 55,
+    "tag": 55
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": ""
+  },
+  {
+   "id": "roh-bandido",
+   "name": "Bandido",
+   "nick": "",
+   "promo": "roh",
+   "gender": "m",
+   "align": "face",
+   "style": "Luchador",
+   "music": "Technician",
+   "look": {
+    "build": "athletic",
+    "skin": "#895959",
+    "head": "round",
+    "hair": {
+     "style": "bald",
+     "c1": "#241a16",
+     "c2": "#1a1410"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#241a16"
+    },
+    "face": {
+     "style": "mask",
+     "c1": "#1a1a1e",
+     "c2": "#c8ced6",
+     "c3": "#c8202a"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#ce6956",
+     "c2": "#da7764"
+    },
+    "bottom": {
+     "style": "pants",
+     "c1": "#ce6956",
+     "c2": "#da7764",
+     "c3": "#141416",
+     "pattern": "stripe"
+    },
+    "arms": {
+     "style": "elbowpad",
+     "c1": "#f0f0f0"
+    },
+    "gloves": {
+     "style": "fingerless",
+     "c1": "#202020"
+    },
+    "knees": {
+     "style": "bigpads",
+     "c1": "#ce6956",
+     "c2": "#da7764"
+    },
+    "boots": {
+     "style": "tall",
+     "c1": "#ce6956",
+     "c2": "#da7764"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 61,
+    "tech": 66,
+    "speed": 78,
+    "strike": 63,
+    "sub": 59,
+    "aerial": 70,
+    "tough": 62,
+    "stamina": 65,
+    "recovery": 66,
+    "charisma": 65
+   },
+   "moves": {
+    "strA": "chop",
+    "strA2": "slapS",
+    "strB": "dropkickS",
+    "strB2": "spinKick",
+    "strC": "enzuigiri",
+    "strC2": "highKick",
+    "grA": "armDrag",
+    "grA2": "hiptoss",
+    "grB": "frontRana",
+    "grB2": "jumpNeck",
+    "grC": "jumpingDDT",
+    "grC2": "fishermanBuster",
+    "fin": "germanHold",
+    "fin2": "jumpingDDT",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "reverseDDT",
+    "runA": "runDropkick",
+    "runB": "runCrossbody",
+    "runC": "runRana",
+    "ctrRun": "catchArmDrag",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerDropkick",
+    "topGr": "topRana",
+    "gHeadA": "stomp",
+    "gHeadB": "liftUp",
+    "gHeadC": "dragonSleeper",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "indianDeath",
+    "topDown": "moonsault",
+    "topStand": "diveCrossbody",
+    "outDive": "topeCon",
+    "taunt": "tRaise"
+   },
+   "logic": {
+    "aggression": 60,
+    "strikes": 40,
+    "highfly": 95,
+    "submission": 35,
+    "weapons": 10,
+    "outside": 55,
+    "pinEager": 50,
+    "finisher": 60,
+    "taunt": 55,
+    "tag": 55
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": "Finisher: 21 Plex (German suplex)."
+  },
+  {
+   "id": "roh-carlie-bravo",
+   "name": "Carlie Bravo",
+   "nick": "",
+   "promo": "roh",
+   "gender": "m",
+   "align": "face",
+   "style": "All-Rounder",
+   "music": "Monster Truck",
+   "look": {
+    "build": "athletic",
+    "skin": "#db9885",
+    "head": "square",
+    "hair": {
+     "style": "slick",
+     "c1": "#241a16",
+     "c2": "#241a16"
+    },
+    "facial": {
+     "style": "stubble",
+     "c1": "#241a16"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#c8202a",
+     "c2": "#2d2937"
+    },
+    "bottom": {
+     "style": "tights",
+     "c1": "#c8202a",
+     "c2": "#2d2937",
+     "c3": "#c9a64a",
+     "pattern": "stars"
+    },
+    "arms": {
+     "style": "elbowpad",
+     "c1": "#f0f0f0"
+    },
+    "gloves": {
+     "style": "tape",
+     "c1": "#f0f0f0"
+    },
+    "knees": {
+     "style": "bigpads",
+     "c1": "#202020",
+     "c2": "#2d2937"
+    },
+    "boots": {
+     "style": "short",
+     "c1": "#c8202a",
+     "c2": "#2d2937"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 63,
+    "tech": 66,
+    "speed": 68,
+    "strike": 65,
+    "sub": 59,
+    "aerial": 55,
+    "tough": 61,
+    "stamina": 71,
+    "recovery": 63,
+    "charisma": 69
+   },
+   "moves": {
+    "strA": "chop",
+    "strA2": "palm",
+    "strB": "dropkickS",
+    "strB2": "spinKick",
+    "strC": "enzuigiri",
+    "strC2": "superkick",
+    "grA": "armDrag",
+    "grA2": "snapmare",
+    "grB": "snapSuplex",
+    "grB2": "jumpNeck",
+    "grC": "frontRana",
+    "grC2": "fishermanBuster",
+    "fin": "dragonSuplex",
+    "fin2": "jumpingDDT",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "dragonSuplex",
+    "runA": "runDropkick",
+    "runB": "runCrossbody",
+    "runC": "runRana",
+    "ctrRun": "catchArmDrag",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerDropkick",
+    "topGr": "topRana",
+    "gHeadA": "stomp",
+    "gHeadB": "liftUp",
+    "gHeadC": "triangle",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "heelHook",
+    "topDown": "fourFifty",
+    "topStand": "diveCrossbody",
+    "outDive": "outMoonsault",
+    "taunt": "tRaise"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 10,
+    "outside": 25,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": ""
+  },
+  {
+   "id": "roh-deonna-purrazzo",
+   "name": "Deonna Purrazzo",
+   "nick": "",
+   "promo": "roh",
+   "gender": "f",
+   "align": "heel",
+   "style": "Technician",
+   "music": "Monster Truck",
+   "look": {
+    "build": "slim",
+    "skin": "#d98a66",
+    "head": "square",
+    "hair": {
+     "style": "long",
+     "c1": "#e2c48a",
+     "c2": "#e2c48a"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#e2c48a"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "top",
+     "c1": "#141416",
+     "c2": "#f0f0f0"
+    },
+    "bottom": {
+     "style": "tights",
+     "c1": "#141416",
+     "c2": "#f0f0f0",
+     "pattern": "flame"
+    },
+    "arms": {
+     "style": "armband",
+     "c1": "#f0f0f0"
+    },
+    "gloves": {
+     "style": "tape",
+     "c1": "#f0f0f0"
+    },
+    "knees": {
+     "style": "pads",
+     "c1": "#202020",
+     "c2": "#f0f0f0"
+    },
+    "boots": {
+     "style": "tall",
+     "c1": "#141416",
+     "c2": "#f0f0f0"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 70,
+    "tech": 83,
+    "speed": 66,
+    "strike": 68,
+    "sub": 76,
+    "aerial": 57,
+    "tough": 67,
+    "stamina": 74,
+    "recovery": 67,
+    "charisma": 74
+   },
+   "moves": {
+    "strA": "jab",
+    "strA2": "uppercut",
+    "strB": "frontKick",
+    "strB2": "elbowStrike",
+    "strC": "highKick",
+    "strC2": "dropkickS",
+    "grA": "headlock",
+    "grA2": "armDrag",
+    "grB": "northernLights",
+    "grB2": "snapSuplex",
+    "grC": "exploder",
+    "grC2": "germanHold",
+    "fin": "piledriver",
+    "fin2": "germanHold",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "shoulderTackle",
+    "runC": "runNeck",
+    "ctrRun": "dropToehold",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerLariat",
+    "topGr": "superplex",
+    "gHeadA": "kneeDropG",
+    "gHeadB": "rollUp",
+    "gHeadC": "armbar",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "figureFour",
+    "topDown": "diveElbow",
+    "topStand": "diveCrossbody",
+    "outDive": "plancha",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 45,
+    "strikes": 30,
+    "highfly": 15,
+    "submission": 80,
+    "weapons": 5,
+    "outside": 15,
+    "pinEager": 50,
+    "finisher": 60,
+    "taunt": 20,
+    "tag": 45
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": "Finisher: Venus de Milo (armbar)."
+  },
+  {
+   "id": "roh-jacked-jameson",
+   "name": "Jacked Jameson",
+   "nick": "",
+   "promo": "roh",
+   "gender": "m",
+   "align": "face",
+   "style": "All-Rounder",
+   "music": "Thunder Road",
+   "look": {
+    "build": "athletic",
+    "skin": "#e29e85",
+    "head": "long",
+    "hair": {
+     "style": "spiky",
+     "c1": "#281e19",
+     "c2": "#1a1410"
+    },
+    "facial": {
+     "style": "fullbeard",
+     "c1": "#281e19"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "rashguard",
+     "c1": "#d76d55",
+     "c2": "#1f48c8"
+    },
+    "bottom": {
+     "style": "pants",
+     "c1": "#d76d55",
+     "c2": "#1f48c8",
+     "c3": "#3a3a40",
+     "pattern": "solid"
+    },
+    "arms": {
+     "style": "elbowpad",
+     "c1": "#202020"
+    },
+    "gloves": {
+     "style": "wrist",
+     "c1": "#d76d55"
+    },
+    "knees": {
+     "style": "none",
+     "c1": "#d76d55",
+     "c2": "#1f48c8"
+    },
+    "boots": {
+     "style": "mma",
+     "c1": "#d76d55",
+     "c2": "#1f48c8"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 64,
+    "tech": 64,
+    "speed": 62,
+    "strike": 71,
+    "sub": 61,
+    "aerial": 56,
+    "tough": 68,
+    "stamina": 71,
+    "recovery": 63,
+    "charisma": 63
+   },
+   "moves": {
+    "strA": "forearm",
+    "strA2": "chop",
+    "strB": "midKick",
+    "strB2": "elbowStrike",
+    "strC": "rollingElbow",
+    "strC2": "highKick",
+    "grA": "headlock",
+    "grA2": "gutKnees",
+    "grB": "suplex",
+    "grB2": "backbreaker",
+    "grC": "brainbuster",
+    "grC2": "germanHold",
+    "fin": "kneelDriver",
+    "fin2": "superkick",
+    "bkA": "backRake",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "runKnee",
+    "runC": "runLariat",
+    "ctrRun": "catchSlam",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerKnee",
+    "topGr": "superplex",
+    "gHeadA": "soccerKick",
+    "gHeadB": "liftUp",
+    "gHeadC": "crossface",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "kneebar",
+    "topDown": "diveHeadbutt",
+    "topStand": "missileDK",
+    "outDive": "tope",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 10,
+    "outside": 25,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": ""
+  },
+  {
+   "id": "roh-lee-moriarty",
+   "name": "Lee Moriarty",
+   "nick": "",
+   "promo": "roh",
+   "gender": "m",
+   "align": "face",
+   "style": "Technician",
+   "music": "Graveyard Shift",
+   "look": {
+    "build": "athletic",
+    "skin": "#b4735c",
+    "head": "long",
+    "hair": {
+     "style": "spiky",
+     "c1": "#241a16",
+     "c2": "#1a1410"
+    },
+    "facial": {
+     "style": "goatee",
+     "c1": "#241a16"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#f2f2f2",
+     "c2": "#202020"
+    },
+    "bottom": {
+     "style": "briefs",
+     "c1": "#f2f2f2",
+     "c2": "#202020",
+     "c3": "#f2f2f2",
+     "pattern": "solid"
+    },
+    "arms": {
+     "style": "bare",
+     "c1": "#f0f0f0"
+    },
+    "gloves": {
+     "style": "wrist",
+     "c1": "#f2f2f2"
+    },
+    "knees": {
+     "style": "pads",
+     "c1": "#f2f2f2",
+     "c2": "#202020"
+    },
+    "boots": {
+     "style": "kick",
+     "c1": "#f2f2f2",
+     "c2": "#202020"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 71,
+    "tech": 82,
+    "speed": 70,
+    "strike": 70,
+    "sub": 76,
+    "aerial": 54,
+    "tough": 70,
+    "stamina": 71,
+    "recovery": 67,
+    "charisma": 66
+   },
+   "moves": {
+    "strA": "jab",
+    "strA2": "uppercut",
+    "strB": "frontKick",
+    "strB2": "elbowStrike",
+    "strC": "highKick",
+    "strC2": "dropkickS",
+    "grA": "headlock",
+    "grA2": "armDrag",
+    "grB": "northernLights",
+    "grB2": "snapSuplex",
+    "grC": "exploder",
+    "grC2": "germanHold",
+    "fin": "tigerBomb",
+    "fin2": "germanHold",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "shoulderTackle",
+    "runC": "runNeck",
+    "ctrRun": "dropToehold",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerLariat",
+    "topGr": "superplex",
+    "gHeadA": "kneeDropG",
+    "gHeadB": "rollUp",
+    "gHeadC": "stf",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "figureFour",
+    "topDown": "diveElbow",
+    "topStand": "diveCrossbody",
+    "outDive": "plancha",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 45,
+    "strikes": 30,
+    "highfly": 15,
+    "submission": 80,
+    "weapons": 5,
+    "outside": 15,
+    "pinEager": 50,
+    "finisher": 60,
+    "taunt": 20,
+    "tag": 45
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": "Finisher: Border City Stretch (submission). Style: technical."
+  },
+  {
+   "id": "roh-mark-davis",
+   "name": "Mark Davis",
+   "nick": "",
+   "promo": "roh",
+   "gender": "m",
+   "align": "heel",
+   "style": "Powerhouse",
+   "music": "Monster Truck",
+   "look": {
+    "build": "athletic",
+    "skin": "#edbcb0",
+    "head": "wide",
+    "hair": {
+     "style": "sidecut",
+     "c1": "#2a1e18",
+     "c2": "#2a1e18"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#2a1e18"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#141416",
+     "c2": "#d4af37"
+    },
+    "bottom": {
+     "style": "shorts",
+     "c1": "#141416",
+     "c2": "#d4af37",
+     "c3": "#c9a64a",
+     "pattern": "flame"
+    },
+    "arms": {
+     "style": "bare",
+     "c1": "#202020"
+    },
+    "gloves": {
+     "style": "none",
+     "c1": "#f0f0f0"
+    },
+    "knees": {
+     "style": "brace",
+     "c1": "#202020",
+     "c2": "#d4af37"
+    },
+    "boots": {
+     "style": "mma",
+     "c1": "#1a1a1a",
+     "c2": "#d4af37"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 88,
+    "tech": 69,
+    "speed": 73,
+    "strike": 69,
+    "sub": 69,
+    "aerial": 52,
+    "tough": 79,
+    "stamina": 74,
+    "recovery": 69,
+    "charisma": 75
+   },
+   "moves": {
+    "strA": "punch",
+    "strA2": "forearm",
+    "strB": "kneeStrike",
+    "strB2": "headbuttS",
+    "strC": "bigBoot",
+    "strC2": "discus",
+    "grA": "bearhug",
+    "grA2": "gutKnees",
+    "grB": "bodySlam",
+    "grB2": "powerslam",
+    "grC": "chokeslam",
+    "grC2": "spinebuster",
+    "fin": "piledriver",
+    "fin2": "chokeslam",
+    "bkA": "backRake",
+    "bkB": "atomicDrop",
+    "bkC": "olympicSlam",
+    "runA": "shoulderTackle",
+    "runB": "runBoot",
+    "runC": "runLariat",
+    "ctrRun": "catchSpine",
+    "cnA": "cornerShoulders",
+    "cnC": "cornerBomb",
+    "cnRun": "cornerSplash",
+    "topGr": "avalancheBomb",
+    "gHeadA": "stomps",
+    "gHeadB": "liftUp",
+    "gHeadC": "camelClutch",
+    "gLegA": "stomp",
+    "gLegB": "liftUp",
+    "gLegC": "bostonCrab",
+    "topDown": "diveSplash",
+    "topStand": "axeHandle",
+    "outDive": "plancha",
+    "taunt": "tFlex"
+   },
+   "logic": {
+    "aggression": 75,
+    "strikes": 45,
+    "highfly": 5,
+    "submission": 25,
+    "weapons": 30,
+    "outside": 35,
+    "pinEager": 60,
+    "finisher": 70,
+    "taunt": 45,
+    "tag": 30
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": "Finisher: top-rope splash (Tsunami, Final Battle 2026)."
+  },
+  {
+   "id": "roh-mina-shirakawa",
+   "name": "Mina Shirakawa",
+   "nick": "",
+   "promo": "roh",
+   "gender": "f",
+   "align": "face",
+   "style": "Technician",
+   "music": "Neon Rush",
+   "look": {
+    "build": "slim",
+    "skin": "#e6b4a6",
+    "head": "square",
+    "hair": {
+     "style": "long",
+     "c1": "#cfbb82",
+     "c2": "#cfbb82"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#cfbb82"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "singlet",
+     "c1": "#3a3a40",
+     "c2": "#522f4a"
+    },
+    "bottom": {
+     "style": "tights",
+     "c1": "#3a3a40",
+     "c2": "#522f4a",
+     "pattern": "stripe"
+    },
+    "arms": {
+     "style": "armband",
+     "c1": "#f0f0f0"
+    },
+    "gloves": {
+     "style": "tape",
+     "c1": "#202020"
+    },
+    "knees": {
+     "style": "brace",
+     "c1": "#202020",
+     "c2": "#522f4a"
+    },
+    "boots": {
+     "style": "kick",
+     "c1": "#3a3a40",
+     "c2": "#522f4a"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 70,
+    "tech": 86,
+    "speed": 71,
+    "strike": 68,
+    "sub": 82,
+    "aerial": 58,
+    "tough": 69,
+    "stamina": 75,
+    "recovery": 66,
+    "charisma": 70
+   },
+   "moves": {
+    "strA": "jab",
+    "strA2": "uppercut",
+    "strB": "frontKick",
+    "strB2": "elbowStrike",
+    "strC": "highKick",
+    "strC2": "dropkickS",
+    "grA": "headlock",
+    "grA2": "armDrag",
+    "grB": "northernLights",
+    "grB2": "snapSuplex",
+    "grC": "exploder",
+    "grC2": "germanHold",
+    "fin": "ddt",
+    "fin2": "germanHold",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "shoulderTackle",
+    "runC": "runNeck",
+    "ctrRun": "dropToehold",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerLariat",
+    "topGr": "superplex",
+    "gHeadA": "kneeDropG",
+    "gHeadB": "rollUp",
+    "gHeadC": "stf",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "figureFour",
+    "topDown": "diveElbow",
+    "topStand": "diveCrossbody",
+    "outDive": "plancha",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 45,
+    "strikes": 30,
+    "highfly": 15,
+    "submission": 80,
+    "weapons": 5,
+    "outside": 15,
+    "pinEager": 50,
+    "finisher": 60,
+    "taunt": 20,
+    "tag": 45
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": "Finisher: diving DDT."
+  },
+  {
+   "id": "roh-robyn-renegade",
+   "name": "Robyn Renegade",
+   "nick": "",
+   "promo": "roh",
+   "gender": "f",
+   "align": "face",
+   "style": "All-Rounder",
+   "music": "Cold Steel",
+   "look": {
+    "build": "slim",
+    "skin": "#eebea3",
+    "head": "long",
+    "hair": {
+     "style": "ponytail",
+     "c1": "#1e1612",
+     "c2": "#1a1410"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#1e1612"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "top",
+     "c1": "#c9a64a",
+     "c2": "#1f48c8"
+    },
+    "bottom": {
+     "style": "shorts",
+     "c1": "#c9a64a",
+     "c2": "#1f48c8",
+     "pattern": "flame"
+    },
+    "arms": {
+     "style": "armband",
+     "c1": "#202020"
+    },
+    "gloves": {
+     "style": "wrist",
+     "c1": "#c9a64a"
+    },
+    "knees": {
+     "style": "bigpads",
+     "c1": "#c9a64a",
+     "c2": "#1f48c8"
+    },
+    "boots": {
+     "style": "tall",
+     "c1": "#c9a64a",
+     "c2": "#1f48c8"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 62,
+    "tech": 66,
+    "speed": 63,
+    "strike": 66,
+    "sub": 58,
+    "aerial": 52,
+    "tough": 66,
+    "stamina": 70,
+    "recovery": 67,
+    "charisma": 67
+   },
+   "moves": {
+    "strA": "forearm",
+    "strA2": "chop",
+    "strB": "midKick",
+    "strB2": "elbowStrike",
+    "strC": "rollingElbow",
+    "strC2": "highKick",
+    "grA": "headlock",
+    "grA2": "gutKnees",
+    "grB": "suplex",
+    "grB2": "backbreaker",
+    "grC": "brainbuster",
+    "grC2": "germanHold",
+    "fin": "kneelDriver",
+    "fin2": "superkick",
+    "bkA": "backRake",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "runKnee",
+    "runC": "runLariat",
+    "ctrRun": "catchSlam",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerKnee",
+    "topGr": "superplex",
+    "gHeadA": "soccerKick",
+    "gHeadB": "liftUp",
+    "gHeadC": "crossface",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "kneebar",
+    "topDown": "diveHeadbutt",
+    "topStand": "missileDK",
+    "outDive": "tope",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 10,
+    "outside": 25,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": ""
+  },
+  {
+   "id": "roh-shane-taylor",
+   "name": "Shane Taylor",
+   "nick": "",
+   "promo": "roh",
+   "gender": "m",
+   "align": "face",
+   "style": "Brawler",
+   "music": "Street Brawl",
+   "look": {
+    "build": "athletic",
+    "skin": "#914b42",
+    "head": "wide",
+    "hair": {
+     "style": "buzz",
+     "c1": "#373f34",
+     "c2": "#373f34"
+    },
+    "facial": {
+     "style": "stubble",
+     "c1": "#373f34"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#f0e9ef",
+     "c2": "#f0f0f0"
+    },
+    "bottom": {
+     "style": "shorts",
+     "c1": "#f0e9ef",
+     "c2": "#f0f0f0",
+     "c3": "#f2f2f2",
+     "pattern": "stripe"
+    },
+    "arms": {
+     "style": "bare",
+     "c1": "#f0e9ef"
+    },
+    "gloves": {
+     "style": "none",
+     "c1": "#f0e9ef"
+    },
+    "knees": {
+     "style": "pads",
+     "c1": "#202020",
+     "c2": "#f0f0f0"
+    },
+    "boots": {
+     "style": "tall",
+     "c1": "#1a1a1a",
+     "c2": "#f0f0f0"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 66,
+    "tech": 59,
+    "speed": 67,
+    "strike": 70,
+    "sub": 58,
+    "aerial": 50,
+    "tough": 78,
+    "stamina": 65,
+    "recovery": 66,
+    "charisma": 69
+   },
+   "moves": {
+    "strA": "punch",
+    "strA2": "headbuttS",
+    "strB": "toeKick",
+    "strB2": "forearm",
+    "strC": "runLariat",
+    "strC2": "bigBoot",
+    "grA": "chopChain",
+    "grA2": "gutKnees",
+    "grB": "ddt",
+    "grB2": "bodySlam",
+    "grC": "stunner",
+    "grC2": "piledriver",
+    "fin": "piledriver",
+    "fin2": "piledriver",
+    "bkA": "backRake",
+    "bkB": "atomicDrop",
+    "bkC": "reverseDDT",
+    "runA": "runElbow",
+    "runB": "runBoot",
+    "runC": "runLariat",
+    "ctrRun": "flapjack",
+    "cnA": "cornerPunches",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerSpear",
+    "topGr": "superplex",
+    "gHeadA": "groundPunch",
+    "gHeadB": "liftUp",
+    "gHeadC": "rearChoke",
+    "gLegA": "stomps",
+    "gLegB": "liftUp",
+    "gLegC": "halfCrab",
+    "topDown": "diveElbow",
+    "topStand": "axeHandle",
+    "outDive": "plancha",
+    "taunt": "tCrowd"
+   },
+   "logic": {
+    "aggression": 85,
+    "strikes": 75,
+    "highfly": 10,
+    "submission": 15,
+    "weapons": 75,
+    "outside": 70,
+    "pinEager": 50,
+    "finisher": 65,
+    "taunt": 50,
+    "tag": 30
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": "Finisher: package piledriver."
+  },
+  {
+   "id": "roh-trish-adora",
+   "name": "Trish Adora",
+   "nick": "",
+   "promo": "roh",
+   "gender": "f",
+   "align": "face",
+   "style": "All-Rounder",
+   "music": "Technician",
+   "look": {
+    "build": "slim",
+    "skin": "#bb6d4c",
+    "head": "long",
+    "hair": {
+     "style": "ponytail",
+     "c1": "#241a16",
+     "c2": "#1a1410"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#241a16"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "singlet",
+     "c1": "#332f2e",
+     "c2": "#f7f6f8"
+    },
+    "bottom": {
+     "style": "shorts",
+     "c1": "#332f2e",
+     "c2": "#f7f6f8",
+     "pattern": "solid"
+    },
+    "arms": {
+     "style": "bare",
+     "c1": "#332f2e"
+    },
+    "gloves": {
+     "style": "wrist",
+     "c1": "#332f2e"
+    },
+    "knees": {
+     "style": "pads",
+     "c1": "#332f2e",
+     "c2": "#f7f6f8"
+    },
+    "boots": {
+     "style": "kick",
+     "c1": "#1a1a1a",
+     "c2": "#f7f6f8"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 60,
+    "tech": 66,
+    "speed": 69,
+    "strike": 63,
+    "sub": 62,
+    "aerial": 56,
+    "tough": 68,
+    "stamina": 71,
+    "recovery": 68,
+    "charisma": 69
+   },
+   "moves": {
+    "strA": "forearm",
+    "strA2": "chop",
+    "strB": "midKick",
+    "strB2": "elbowStrike",
+    "strC": "rollingElbow",
+    "strC2": "highKick",
+    "grA": "headlock",
+    "grA2": "gutKnees",
+    "grB": "suplex",
+    "grB2": "backbreaker",
+    "grC": "brainbuster",
+    "grC2": "germanHold",
+    "fin": "kneelDriver",
+    "fin2": "superkick",
+    "bkA": "backRake",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "runKnee",
+    "runC": "runLariat",
+    "ctrRun": "catchSlam",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerKnee",
+    "topGr": "superplex",
+    "gHeadA": "soccerKick",
+    "gHeadB": "liftUp",
+    "gHeadC": "crossface",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "kneebar",
+    "topDown": "diveHeadbutt",
+    "topStand": "missileDK",
+    "outDive": "tope",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 10,
+    "outside": 25,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": ""
+  },
+  {
+   "id": "roh-anthony-henry",
+   "name": "Anthony Henry",
+   "nick": "",
+   "promo": "roh",
+   "gender": "m",
+   "align": "face",
+   "style": "All-Rounder",
+   "music": "Highflyer",
+   "look": {
+    "build": "athletic",
+    "skin": "#d99e93",
+    "head": "round",
+    "hair": {
+     "style": "spiky",
+     "c1": "#68494e",
+     "c2": "#1a1410"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#68494e"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#3a3a40",
+     "c2": "#d4af37"
+    },
+    "bottom": {
+     "style": "pants",
+     "c1": "#3a3a40",
+     "c2": "#d4af37",
+     "c3": "#141416",
+     "pattern": "stars"
+    },
+    "arms": {
+     "style": "elbowpad",
+     "c1": "#202020"
+    },
+    "gloves": {
+     "style": "fingerless",
+     "c1": "#f0f0f0"
+    },
+    "knees": {
+     "style": "none",
+     "c1": "#3a3a40",
+     "c2": "#d4af37"
+    },
+    "boots": {
+     "style": "mma",
+     "c1": "#3a3a40",
+     "c2": "#d4af37"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 62,
+    "tech": 66,
+    "speed": 67,
+    "strike": 69,
+    "sub": 56,
+    "aerial": 51,
+    "tough": 63,
+    "stamina": 70,
+    "recovery": 67,
+    "charisma": 64
+   },
+   "moves": {
+    "strA": "forearm",
+    "strA2": "chop",
+    "strB": "midKick",
+    "strB2": "elbowStrike",
+    "strC": "rollingElbow",
+    "strC2": "highKick",
+    "grA": "headlock",
+    "grA2": "gutKnees",
+    "grB": "suplex",
+    "grB2": "backbreaker",
+    "grC": "brainbuster",
+    "grC2": "germanHold",
+    "fin": "kneelDriver",
+    "fin2": "superkick",
+    "bkA": "backRake",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "runKnee",
+    "runC": "runLariat",
+    "ctrRun": "catchSlam",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerKnee",
+    "topGr": "superplex",
+    "gHeadA": "soccerKick",
+    "gHeadB": "liftUp",
+    "gHeadC": "crossface",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "kneebar",
+    "topDown": "diveHeadbutt",
+    "topStand": "missileDK",
+    "outDive": "tope",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 10,
+    "outside": 25,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": ""
+  },
+  {
+   "id": "roh-billie-starkz",
+   "name": "Billie Starkz",
+   "nick": "",
+   "promo": "roh",
+   "gender": "f",
+   "align": "heel",
+   "style": "All-Rounder",
+   "music": "Neon Rush",
+   "look": {
+    "build": "slim",
+    "skin": "#b87b6c",
+    "head": "wide",
+    "hair": {
+     "style": "bob",
+     "c1": "#653f55",
+     "c2": "#653f55"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#653f55"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "singlet",
+     "c1": "#4e2a4d",
+     "c2": "#d4af37"
+    },
+    "bottom": {
+     "style": "skirt",
+     "c1": "#4e2a4d",
+     "c2": "#d4af37",
+     "pattern": "solid"
+    },
+    "arms": {
+     "style": "elbowpad",
+     "c1": "#4e2a4d"
+    },
+    "gloves": {
+     "style": "none",
+     "c1": "#202020"
+    },
+    "knees": {
+     "style": "pads",
+     "c1": "#202020",
+     "c2": "#d4af37"
+    },
+    "boots": {
+     "style": "mma",
+     "c1": "#4e2a4d",
+     "c2": "#d4af37"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 63,
+    "tech": 68,
+    "speed": 68,
+    "strike": 64,
+    "sub": 56,
+    "aerial": 52,
+    "tough": 60,
+    "stamina": 64,
+    "recovery": 68,
+    "charisma": 63
+   },
+   "moves": {
+    "strA": "jab",
+    "strA2": "uppercut",
+    "strB": "frontKick",
+    "strB2": "elbowStrike",
+    "strC": "highKick",
+    "strC2": "dropkickS",
+    "grA": "headlock",
+    "grA2": "armDrag",
+    "grB": "northernLights",
+    "grB2": "snapSuplex",
+    "grC": "exploder",
+    "grC2": "germanHold",
+    "fin": "tigerBomb",
+    "fin2": "germanHold",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "shoulderTackle",
+    "runC": "runNeck",
+    "ctrRun": "dropToehold",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerLariat",
+    "topGr": "superplex",
+    "gHeadA": "kneeDropG",
+    "gHeadB": "rollUp",
+    "gHeadC": "stf",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "figureFour",
+    "topDown": "diveElbow",
+    "topStand": "diveCrossbody",
+    "outDive": "plancha",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 10,
+    "outside": 25,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": ""
+  },
+  {
+   "id": "roh-charlette-renegade",
+   "name": "Charlette Renegade",
+   "nick": "",
+   "promo": "roh",
+   "gender": "f",
+   "align": "face",
+   "style": "All-Rounder",
+   "music": "Highflyer",
+   "look": {
+    "build": "slim",
+    "skin": "#efc099",
+    "head": "round",
+    "hair": {
+     "style": "shoulder",
+     "c1": "#1e1612",
+     "c2": "#1a1410"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#1e1612"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "singlet",
+     "c1": "#c8202a",
+     "c2": "#202020"
+    },
+    "bottom": {
+     "style": "tights",
+     "c1": "#c8202a",
+     "c2": "#202020",
+     "pattern": "lace"
+    },
+    "arms": {
+     "style": "bare",
+     "c1": "#f0f0f0"
+    },
+    "gloves": {
+     "style": "fingerless",
+     "c1": "#202020"
+    },
+    "knees": {
+     "style": "pads",
+     "c1": "#c8202a",
+     "c2": "#202020"
+    },
+    "boots": {
+     "style": "tall",
+     "c1": "#1a1a1a",
+     "c2": "#202020"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 65,
+    "tech": 71,
+    "speed": 61,
+    "strike": 69,
+    "sub": 56,
+    "aerial": 56,
+    "tough": 65,
+    "stamina": 64,
+    "recovery": 63,
+    "charisma": 63
+   },
+   "moves": {
+    "strA": "forearm",
+    "strA2": "chop",
+    "strB": "midKick",
+    "strB2": "elbowStrike",
+    "strC": "rollingElbow",
+    "strC2": "highKick",
+    "grA": "headlock",
+    "grA2": "gutKnees",
+    "grB": "suplex",
+    "grB2": "backbreaker",
+    "grC": "brainbuster",
+    "grC2": "germanHold",
+    "fin": "kneelDriver",
+    "fin2": "superkick",
+    "bkA": "backRake",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "runKnee",
+    "runC": "runLariat",
+    "ctrRun": "catchSlam",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerKnee",
+    "topGr": "superplex",
+    "gHeadA": "soccerKick",
+    "gHeadB": "liftUp",
+    "gHeadC": "crossface",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "kneebar",
+    "topDown": "diveHeadbutt",
+    "topStand": "missileDK",
+    "outDive": "tope",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 10,
+    "outside": 25,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": ""
+  },
+  {
+   "id": "roh-diamante",
+   "name": "Diamante",
+   "nick": "",
+   "promo": "roh",
+   "gender": "f",
+   "align": "face",
+   "style": "All-Rounder",
+   "music": "Highflyer",
+   "look": {
+    "build": "slim",
+    "skin": "#efb18a",
+    "head": "round",
+    "hair": {
+     "style": "shoulder",
+     "c1": "#241a16",
+     "c2": "#1a1410"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#241a16"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "top",
+     "c1": "#2b6baf",
+     "c2": "#2c87d1"
+    },
+    "bottom": {
+     "style": "tights",
+     "c1": "#2b6baf",
+     "c2": "#2c87d1",
+     "pattern": "solid"
+    },
+    "arms": {
+     "style": "elbowpad",
+     "c1": "#f0f0f0"
+    },
+    "gloves": {
+     "style": "fingerless",
+     "c1": "#2b6baf"
+    },
+    "knees": {
+     "style": "none",
+     "c1": "#2b6baf",
+     "c2": "#2c87d1"
+    },
+    "boots": {
+     "style": "tall",
+     "c1": "#1a1a1a",
+     "c2": "#2c87d1"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 60,
+    "tech": 66,
+    "speed": 68,
+    "strike": 63,
+    "sub": 58,
+    "aerial": 59,
+    "tough": 64,
+    "stamina": 68,
+    "recovery": 65,
+    "charisma": 64
+   },
+   "moves": {
+    "strA": "forearm",
+    "strA2": "chop",
+    "strB": "midKick",
+    "strB2": "elbowStrike",
+    "strC": "rollingElbow",
+    "strC2": "highKick",
+    "grA": "headlock",
+    "grA2": "gutKnees",
+    "grB": "suplex",
+    "grB2": "backbreaker",
+    "grC": "brainbuster",
+    "grC2": "germanHold",
+    "fin": "kneelDriver",
+    "fin2": "superkick",
+    "bkA": "backRake",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "runKnee",
+    "runC": "runLariat",
+    "ctrRun": "catchSlam",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerKnee",
+    "topGr": "superplex",
+    "gHeadA": "soccerKick",
+    "gHeadB": "liftUp",
+    "gHeadC": "crossface",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "kneebar",
+    "topDown": "diveHeadbutt",
+    "topStand": "missileDK",
+    "outDive": "tope",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 10,
+    "outside": 25,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": ""
+  },
+  {
+   "id": "roh-mansoor",
+   "name": "Mansoor",
+   "nick": "",
+   "promo": "roh",
+   "gender": "m",
+   "align": "heel",
+   "style": "All-Rounder",
+   "music": "Highflyer",
+   "look": {
+    "build": "athletic",
+    "skin": "#df976b",
+    "head": "round",
+    "hair": {
+     "style": "short",
+     "c1": "#241a16",
+     "c2": "#1a1410"
+    },
+    "facial": {
+     "style": "goatee",
+     "c1": "#241a16"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#3a3a40",
+     "c2": "#d4af37"
+    },
+    "bottom": {
+     "style": "briefs",
+     "c1": "#3a3a40",
+     "c2": "#d4af37",
+     "c3": "#3a3a40",
+     "pattern": "stars"
+    },
+    "arms": {
+     "style": "armband",
+     "c1": "#3a3a40"
+    },
+    "gloves": {
+     "style": "fingerless",
+     "c1": "#3a3a40"
+    },
+    "knees": {
+     "style": "pads",
+     "c1": "#3a3a40",
+     "c2": "#d4af37"
+    },
+    "boots": {
+     "style": "mma",
+     "c1": "#1a1a1a",
+     "c2": "#d4af37"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 65,
+    "tech": 71,
+    "speed": 65,
+    "strike": 64,
+    "sub": 54,
+    "aerial": 50,
+    "tough": 69,
+    "stamina": 68,
+    "recovery": 65,
+    "charisma": 62
+   },
+   "moves": {
+    "strA": "forearm",
+    "strA2": "chop",
+    "strB": "midKick",
+    "strB2": "elbowStrike",
+    "strC": "rollingElbow",
+    "strC2": "highKick",
+    "grA": "headlock",
+    "grA2": "gutKnees",
+    "grB": "suplex",
+    "grB2": "backbreaker",
+    "grC": "brainbuster",
+    "grC2": "germanHold",
+    "fin": "kneelDriver",
+    "fin2": "superkick",
+    "bkA": "backRake",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "runKnee",
+    "runC": "runLariat",
+    "ctrRun": "catchSlam",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerKnee",
+    "topGr": "superplex",
+    "gHeadA": "soccerKick",
+    "gHeadB": "liftUp",
+    "gHeadC": "crossface",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "kneebar",
+    "topDown": "diveHeadbutt",
+    "topStand": "missileDK",
+    "outDive": "tope",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 10,
+    "outside": 25,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": ""
+  },
+  {
+   "id": "roh-marshall-von-erich",
+   "name": "Marshall Von Erich",
+   "nick": "",
+   "promo": "roh",
+   "gender": "m",
+   "align": "face",
+   "style": "All-Rounder",
+   "music": "Neon Rush",
+   "look": {
+    "build": "athletic",
+    "skin": "#bd7d5a",
+    "head": "square",
+    "hair": {
+     "style": "crew",
+     "c1": "#d8c08a",
+     "c2": "#d8c08a"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#d8c08a"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#c9a64a",
+     "c2": "#d4af37"
+    },
+    "bottom": {
+     "style": "tights",
+     "c1": "#c9a64a",
+     "c2": "#d4af37",
+     "c3": "#c8202a",
+     "pattern": "side"
+    },
+    "arms": {
+     "style": "elbowpad",
+     "c1": "#202020"
+    },
+    "gloves": {
+     "style": "tape",
+     "c1": "#c9a64a"
+    },
+    "knees": {
+     "style": "none",
+     "c1": "#202020",
+     "c2": "#d4af37"
+    },
+    "boots": {
+     "style": "short",
+     "c1": "#c9a64a",
+     "c2": "#d4af37"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 63,
+    "tech": 69,
+    "speed": 60,
+    "strike": 64,
+    "sub": 55,
+    "aerial": 52,
+    "tough": 63,
+    "stamina": 67,
+    "recovery": 66,
+    "charisma": 65
+   },
+   "moves": {
+    "strA": "chop",
+    "strA2": "palm",
+    "strB": "dropkickS",
+    "strB2": "spinKick",
+    "strC": "enzuigiri",
+    "strC2": "superkick",
+    "grA": "armDrag",
+    "grA2": "snapmare",
+    "grB": "snapSuplex",
+    "grB2": "jumpNeck",
+    "grC": "frontRana",
+    "grC2": "fishermanBuster",
+    "fin": "dragonSuplex",
+    "fin2": "jumpingDDT",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "dragonSuplex",
+    "runA": "runDropkick",
+    "runB": "runCrossbody",
+    "runC": "runRana",
+    "ctrRun": "catchArmDrag",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerDropkick",
+    "topGr": "topRana",
+    "gHeadA": "stomp",
+    "gHeadB": "liftUp",
+    "gHeadC": "triangle",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "heelHook",
+    "topDown": "fourFifty",
+    "topStand": "diveCrossbody",
+    "outDive": "outMoonsault",
+    "taunt": "tRaise"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 10,
+    "outside": 25,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": ""
+  },
+  {
+   "id": "roh-nick-wayne",
+   "name": "Nick Wayne",
+   "nick": "",
+   "promo": "roh",
+   "gender": "m",
+   "align": "face",
+   "style": "All-Rounder",
+   "music": "Graveyard Shift",
+   "look": {
+    "build": "athletic",
+    "skin": "#bb6f68",
+    "head": "round",
+    "hair": {
+     "style": "spiky",
+     "c1": "#453c44",
+     "c2": "#1a1410"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#453c44"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#f5eef0",
+     "c2": "#f0f0f0"
+    },
+    "bottom": {
+     "style": "trunks",
+     "c1": "#f5eef0",
+     "c2": "#f0f0f0",
+     "c3": "#3a3a40",
+     "pattern": "flame"
+    },
+    "arms": {
+     "style": "tape",
+     "c1": "#f5eef0"
+    },
+    "gloves": {
+     "style": "fingerless",
+     "c1": "#f0f0f0"
+    },
+    "knees": {
+     "style": "brace",
+     "c1": "#f5eef0",
+     "c2": "#f0f0f0"
+    },
+    "boots": {
+     "style": "tall",
+     "c1": "#1a1a1a",
+     "c2": "#f0f0f0"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 60,
+    "tech": 66,
+    "speed": 62,
+    "strike": 70,
+    "sub": 61,
+    "aerial": 53,
+    "tough": 61,
+    "stamina": 72,
+    "recovery": 65,
+    "charisma": 64
+   },
+   "moves": {
+    "strA": "forearm",
+    "strA2": "chop",
+    "strB": "midKick",
+    "strB2": "elbowStrike",
+    "strC": "rollingElbow",
+    "strC2": "highKick",
+    "grA": "headlock",
+    "grA2": "gutKnees",
+    "grB": "suplex",
+    "grB2": "backbreaker",
+    "grC": "brainbuster",
+    "grC2": "germanHold",
+    "fin": "stunner",
+    "fin2": "superkick",
+    "bkA": "backRake",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "runKnee",
+    "runC": "runCutter",
+    "ctrRun": "catchSlam",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerKnee",
+    "topGr": "superplex",
+    "gHeadA": "soccerKick",
+    "gHeadB": "liftUp",
+    "gHeadC": "crossface",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "kneebar",
+    "topDown": "diveHeadbutt",
+    "topStand": "missileDK",
+    "outDive": "tope",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 10,
+    "outside": 25,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": "Finisher: Wayne's World (cutter)."
+  },
+  {
+   "id": "roh-ross-von-erich",
+   "name": "Ross Von Erich",
+   "nick": "",
+   "promo": "roh",
+   "gender": "m",
+   "align": "face",
+   "style": "All-Rounder",
+   "music": "Thunder Road",
+   "look": {
+    "build": "athletic",
+    "skin": "#cd7c56",
+    "head": "long",
+    "hair": {
+     "style": "short",
+     "c1": "#c8a870",
+     "c2": "#1a1410"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#c8a870"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#141416",
+     "c2": "#c8102e"
+    },
+    "bottom": {
+     "style": "briefs",
+     "c1": "#141416",
+     "c2": "#c8102e",
+     "c3": "#c9a64a",
+     "pattern": "stripe"
+    },
+    "arms": {
+     "style": "armband",
+     "c1": "#141416"
+    },
+    "gloves": {
+     "style": "wrist",
+     "c1": "#f0f0f0"
+    },
+    "knees": {
+     "style": "brace",
+     "c1": "#141416",
+     "c2": "#c8102e"
+    },
+    "boots": {
+     "style": "tall",
+     "c1": "#1a1a1a",
+     "c2": "#c8102e"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 61,
+    "tech": 69,
+    "speed": 66,
+    "strike": 65,
+    "sub": 55,
+    "aerial": 58,
+    "tough": 66,
+    "stamina": 70,
+    "recovery": 61,
+    "charisma": 66
+   },
+   "moves": {
+    "strA": "forearm",
+    "strA2": "chop",
+    "strB": "midKick",
+    "strB2": "elbowStrike",
+    "strC": "rollingElbow",
+    "strC2": "highKick",
+    "grA": "headlock",
+    "grA2": "gutKnees",
+    "grB": "suplex",
+    "grB2": "backbreaker",
+    "grC": "brainbuster",
+    "grC2": "germanHold",
+    "fin": "kneelDriver",
+    "fin2": "superkick",
+    "bkA": "backRake",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "runKnee",
+    "runC": "runLariat",
+    "ctrRun": "catchSlam",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerKnee",
+    "topGr": "superplex",
+    "gHeadA": "soccerKick",
+    "gHeadB": "liftUp",
+    "gHeadC": "crossface",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "kneebar",
+    "topDown": "diveHeadbutt",
+    "topStand": "missileDK",
+    "outDive": "tope",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 10,
+    "outside": 25,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": ""
+  },
+  {
+   "id": "roh-shawn-dean",
+   "name": "Shawn Dean",
+   "nick": "",
+   "promo": "roh",
+   "gender": "m",
+   "align": "face",
+   "style": "All-Rounder",
+   "music": "Highflyer",
+   "look": {
+    "build": "athletic",
+    "skin": "#b87262",
+    "head": "round",
+    "hair": {
+     "style": "short",
+     "c1": "#362f36",
+     "c2": "#1a1410"
+    },
+    "facial": {
+     "style": "goatee",
+     "c1": "#362f36"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "tee",
+     "c1": "#3a3a40",
+     "c2": "#2e2a34"
+    },
+    "bottom": {
+     "style": "trunks",
+     "c1": "#3a3a40",
+     "c2": "#2e2a34",
+     "c3": "#c9a64a",
+     "pattern": "split"
+    },
+    "arms": {
+     "style": "bare",
+     "c1": "#3a3a40"
+    },
+    "gloves": {
+     "style": "fingerless",
+     "c1": "#3a3a40"
+    },
+    "knees": {
+     "style": "pads",
+     "c1": "#3a3a40",
+     "c2": "#2e2a34"
+    },
+    "boots": {
+     "style": "tall",
+     "c1": "#1a1a1a",
+     "c2": "#2e2a34"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 65,
+    "tech": 65,
+    "speed": 68,
+    "strike": 63,
+    "sub": 60,
+    "aerial": 57,
+    "tough": 69,
+    "stamina": 71,
+    "recovery": 68,
+    "charisma": 64
+   },
+   "moves": {
+    "strA": "forearm",
+    "strA2": "chop",
+    "strB": "midKick",
+    "strB2": "elbowStrike",
+    "strC": "rollingElbow",
+    "strC2": "highKick",
+    "grA": "headlock",
+    "grA2": "gutKnees",
+    "grB": "suplex",
+    "grB2": "backbreaker",
+    "grC": "brainbuster",
+    "grC2": "germanHold",
+    "fin": "kneelDriver",
+    "fin2": "superkick",
+    "bkA": "backRake",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "runKnee",
+    "runC": "runLariat",
+    "ctrRun": "catchSlam",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerKnee",
+    "topGr": "superplex",
+    "gHeadA": "soccerKick",
+    "gHeadB": "liftUp",
+    "gHeadC": "crossface",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "kneebar",
+    "topDown": "diveHeadbutt",
+    "topStand": "missileDK",
+    "outDive": "tope",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 10,
+    "outside": 25,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": ""
+  },
+  {
+   "id": "roh-ar-fox",
+   "name": "AR Fox",
+   "nick": "",
+   "promo": "roh",
+   "gender": "m",
+   "align": "face",
+   "style": "High-Flyer",
+   "music": "Strong Style",
+   "look": {
+    "build": "athletic",
+    "skin": "#a05b4d",
+    "head": "wide",
+    "hair": {
+     "style": "slick",
+     "c1": "#4e484e",
+     "c2": "#4e484e"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#4e484e"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#f2f2f2",
+     "c2": "#f0f0f0"
+    },
+    "bottom": {
+     "style": "tights",
+     "c1": "#f2f2f2",
+     "c2": "#f0f0f0",
+     "c3": "#f2f2f2",
+     "pattern": "flame"
+    },
+    "arms": {
+     "style": "bare",
+     "c1": "#f2f2f2"
+    },
+    "gloves": {
+     "style": "none",
+     "c1": "#f2f2f2"
+    },
+    "knees": {
+     "style": "pads",
+     "c1": "#202020",
+     "c2": "#f0f0f0"
+    },
+    "boots": {
+     "style": "short",
+     "c1": "#1a1a1a",
+     "c2": "#f0f0f0"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 61,
+    "tech": 62,
+    "speed": 82,
+    "strike": 61,
+    "sub": 54,
+    "aerial": 70,
+    "tough": 63,
+    "stamina": 70,
+    "recovery": 60,
+    "charisma": 69
+   },
+   "moves": {
+    "strA": "chop",
+    "strA2": "palm",
+    "strB": "dropkickS",
+    "strB2": "spinKick",
+    "strC": "enzuigiri",
+    "strC2": "superkick",
+    "grA": "armDrag",
+    "grA2": "snapmare",
+    "grB": "snapSuplex",
+    "grB2": "jumpNeck",
+    "grC": "frontRana",
+    "grC2": "fishermanBuster",
+    "fin": "stunner",
+    "fin2": "jumpingDDT",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "dragonSuplex",
+    "runA": "runDropkick",
+    "runB": "runCrossbody",
+    "runC": "runCutter",
+    "ctrRun": "catchArmDrag",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerDropkick",
+    "topGr": "topRana",
+    "gHeadA": "stomp",
+    "gHeadB": "liftUp",
+    "gHeadC": "triangle",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "heelHook",
+    "topDown": "fourFifty",
+    "topStand": "diveCrossbody",
+    "outDive": "outMoonsault",
+    "taunt": "tRaise"
+   },
+   "logic": {
+    "aggression": 60,
+    "strikes": 45,
+    "highfly": 85,
+    "submission": 30,
+    "weapons": 10,
+    "outside": 45,
+    "pinEager": 55,
+    "finisher": 65,
+    "taunt": 40,
+    "tag": 50
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": "Finisher: 450 splash."
+  },
+  {
+   "id": "roh-christyan-xo",
+   "name": "Christyan XO",
+   "nick": "",
+   "promo": "roh",
+   "gender": "f",
+   "align": "face",
+   "style": "All-Rounder",
+   "music": "Monster Truck",
+   "look": {
+    "build": "slim",
+    "skin": "#e1a27d",
+    "head": "square",
+    "hair": {
+     "style": "long",
+     "c1": "#281e19",
+     "c2": "#281e19"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#281e19"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "singlet",
+     "c1": "#3684d2",
+     "c2": "#2a7bcb"
+    },
+    "bottom": {
+     "style": "tights",
+     "c1": "#3684d2",
+     "c2": "#2a7bcb",
+     "pattern": "flame"
+    },
+    "arms": {
+     "style": "armband",
+     "c1": "#f0f0f0"
+    },
+    "gloves": {
+     "style": "tape",
+     "c1": "#202020"
+    },
+    "knees": {
+     "style": "pads",
+     "c1": "#202020",
+     "c2": "#2a7bcb"
+    },
+    "boots": {
+     "style": "tall",
+     "c1": "#1a1a1a",
+     "c2": "#2a7bcb"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 63,
+    "tech": 68,
+    "speed": 61,
+    "strike": 71,
+    "sub": 57,
+    "aerial": 55,
+    "tough": 67,
+    "stamina": 67,
+    "recovery": 65,
+    "charisma": 62
+   },
+   "moves": {
+    "strA": "chop",
+    "strA2": "palm",
+    "strB": "dropkickS",
+    "strB2": "spinKick",
+    "strC": "enzuigiri",
+    "strC2": "superkick",
+    "grA": "armDrag",
+    "grA2": "snapmare",
+    "grB": "snapSuplex",
+    "grB2": "jumpNeck",
+    "grC": "frontRana",
+    "grC2": "fishermanBuster",
+    "fin": "dragonSuplex",
+    "fin2": "jumpingDDT",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "dragonSuplex",
+    "runA": "runDropkick",
+    "runB": "runCrossbody",
+    "runC": "runRana",
+    "ctrRun": "catchArmDrag",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerDropkick",
+    "topGr": "topRana",
+    "gHeadA": "stomp",
+    "gHeadB": "liftUp",
+    "gHeadC": "triangle",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "heelHook",
+    "topDown": "fourFifty",
+    "topStand": "diveCrossbody",
+    "outDive": "outMoonsault",
+    "taunt": "tRaise"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 10,
+    "outside": 25,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": ""
+  },
+  {
+   "id": "roh-griff-garrison",
+   "name": "Griff Garrison",
+   "nick": "",
+   "promo": "roh",
+   "gender": "m",
+   "align": "face",
+   "style": "All-Rounder",
+   "music": "Highflyer",
+   "look": {
+    "build": "athletic",
+    "skin": "#d2927f",
+    "head": "round",
+    "hair": {
+     "style": "short",
+     "c1": "#3b3838",
+     "c2": "#1a1410"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#3b3838"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#141416",
+     "c2": "#c74f54"
+    },
+    "bottom": {
+     "style": "trunks",
+     "c1": "#141416",
+     "c2": "#c74f54",
+     "c3": "#c8202a",
+     "pattern": "stripe"
+    },
+    "arms": {
+     "style": "bare",
+     "c1": "#f0f0f0"
+    },
+    "gloves": {
+     "style": "fingerless",
+     "c1": "#141416"
+    },
+    "knees": {
+     "style": "pads",
+     "c1": "#141416",
+     "c2": "#c74f54"
+    },
+    "boots": {
+     "style": "tall",
+     "c1": "#141416",
+     "c2": "#c74f54"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 62,
+    "tech": 65,
+    "speed": 66,
+    "strike": 66,
+    "sub": 60,
+    "aerial": 53,
+    "tough": 64,
+    "stamina": 65,
+    "recovery": 67,
+    "charisma": 63
+   },
+   "moves": {
+    "strA": "forearm",
+    "strA2": "chop",
+    "strB": "midKick",
+    "strB2": "elbowStrike",
+    "strC": "rollingElbow",
+    "strC2": "highKick",
+    "grA": "headlock",
+    "grA2": "gutKnees",
+    "grB": "suplex",
+    "grB2": "backbreaker",
+    "grC": "brainbuster",
+    "grC2": "germanHold",
+    "fin": "kneelDriver",
+    "fin2": "superkick",
+    "bkA": "backRake",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "runKnee",
+    "runC": "runLariat",
+    "ctrRun": "catchSlam",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerKnee",
+    "topGr": "superplex",
+    "gHeadA": "soccerKick",
+    "gHeadB": "liftUp",
+    "gHeadC": "crossface",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "kneebar",
+    "topDown": "diveHeadbutt",
+    "topStand": "missileDK",
+    "outDive": "tope",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 10,
+    "outside": 25,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": ""
+  },
+  {
+   "id": "roh-komander",
+   "name": "Komander",
+   "nick": "",
+   "promo": "roh",
+   "gender": "m",
+   "align": "face",
+   "style": "Luchador",
+   "music": "Cold Steel",
+   "look": {
+    "build": "athletic",
+    "skin": "#7b5a45",
+    "head": "round",
+    "hair": {
+     "style": "bald",
+     "c1": "#241a16",
+     "c2": "#1a1410"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#241a16"
+    },
+    "face": {
+     "style": "mask",
+     "c1": "#e8e8ee",
+     "c2": "#c8202a",
+     "c3": "#1f48c8"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#c8202a",
+     "c2": "#202020"
+    },
+    "bottom": {
+     "style": "briefs",
+     "c1": "#c8202a",
+     "c2": "#202020",
+     "c3": "#c9a64a",
+     "pattern": "flame"
+    },
+    "arms": {
+     "style": "armband",
+     "c1": "#f0f0f0"
+    },
+    "gloves": {
+     "style": "fingerless",
+     "c1": "#f0f0f0"
+    },
+    "knees": {
+     "style": "brace",
+     "c1": "#c8202a",
+     "c2": "#202020"
+    },
+    "boots": {
+     "style": "tall",
+     "c1": "#1a1a1a",
+     "c2": "#202020"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 68,
+    "tech": 71,
+    "speed": 77,
+    "strike": 61,
+    "sub": 57,
+    "aerial": 69,
+    "tough": 67,
+    "stamina": 66,
+    "recovery": 68,
+    "charisma": 63
+   },
+   "moves": {
+    "strA": "chop",
+    "strA2": "slapS",
+    "strB": "dropkickS",
+    "strB2": "spinKick",
+    "strC": "enzuigiri",
+    "strC2": "highKick",
+    "grA": "armDrag",
+    "grA2": "hiptoss",
+    "grB": "frontRana",
+    "grB2": "jumpNeck",
+    "grC": "frontRana",
+    "grC2": "fishermanBuster",
+    "fin": "frontRana",
+    "fin2": "jumpingDDT",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "reverseDDT",
+    "runA": "runDropkick",
+    "runB": "runCrossbody",
+    "runC": "runRana",
+    "ctrRun": "catchArmDrag",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerDropkick",
+    "topGr": "topRana",
+    "gHeadA": "stomp",
+    "gHeadB": "liftUp",
+    "gHeadC": "dragonSleeper",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "indianDeath",
+    "topDown": "corkscrew",
+    "topStand": "diveCrossbody",
+    "outDive": "topeCon",
+    "taunt": "tRaise"
+   },
+   "logic": {
+    "aggression": 60,
+    "strikes": 40,
+    "highfly": 95,
+    "submission": 35,
+    "weapons": 10,
+    "outside": 55,
+    "pinEager": 50,
+    "finisher": 60,
+    "taunt": 55,
+    "tag": 55
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": ""
+  },
+  {
+   "id": "roh-marina-shafir",
+   "name": "Marina Shafir",
+   "nick": "",
+   "promo": "roh",
+   "gender": "f",
+   "align": "heel",
+   "style": "Shooter",
+   "music": "Thunder Road",
+   "look": {
+    "build": "slim",
+    "skin": "#d2977b",
+    "head": "long",
+    "hair": {
+     "style": "ponytail",
+     "c1": "#281e19",
+     "c2": "#1a1410"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#281e19"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "top",
+     "c1": "#c9a64a",
+     "c2": "#1f48c8"
+    },
+    "bottom": {
+     "style": "shorts",
+     "c1": "#c9a64a",
+     "c2": "#1f48c8",
+     "pattern": "lace"
+    },
+    "arms": {
+     "style": "tape",
+     "c1": "#f0f0f0"
+    },
+    "gloves": {
+     "style": "wrist",
+     "c1": "#f0f0f0"
+    },
+    "knees": {
+     "style": "none",
+     "c1": "#c9a64a",
+     "c2": "#1f48c8"
+    },
+    "boots": {
+     "style": "short",
+     "c1": "#c9a64a",
+     "c2": "#1f48c8"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 60,
+    "tech": 74,
+    "speed": 63,
+    "strike": 74,
+    "sub": 77,
+    "aerial": 48,
+    "tough": 63,
+    "stamina": 65,
+    "recovery": 60,
+    "charisma": 63
+   },
+   "moves": {
+    "strA": "jab",
+    "strA2": "uppercut",
+    "strB": "frontKick",
+    "strB2": "elbowStrike",
+    "strC": "highKick",
+    "strC2": "dropkickS",
+    "grA": "headlock",
+    "grA2": "armDrag",
+    "grB": "northernLights",
+    "grB2": "snapSuplex",
+    "grC": "exploder",
+    "grC2": "germanHold",
+    "fin": "tigerBomb",
+    "fin2": "germanHold",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "shoulderTackle",
+    "runC": "runNeck",
+    "ctrRun": "dropToehold",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerLariat",
+    "topGr": "superplex",
+    "gHeadA": "kneeDropG",
+    "gHeadB": "rollUp",
+    "gHeadC": "armbar",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "figureFour",
+    "topDown": "diveElbow",
+    "topStand": "diveCrossbody",
+    "outDive": "plancha",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 45,
+    "strikes": 30,
+    "highfly": 15,
+    "submission": 80,
+    "weapons": 5,
+    "outside": 15,
+    "pinEager": 50,
+    "finisher": 60,
+    "taunt": 20,
+    "tag": 45
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": "Finisher: armbar. Style: MMA."
+  },
+  {
+   "id": "roh-mason-madden",
+   "name": "Mason Madden",
+   "nick": "",
+   "promo": "roh",
+   "gender": "m",
+   "align": "heel",
+   "style": "All-Rounder",
+   "music": "Technician",
+   "look": {
+    "build": "athletic",
+    "skin": "#b6664a",
+    "head": "long",
+    "hair": {
+     "style": "spiky",
+     "c1": "#241a16",
+     "c2": "#1a1410"
+    },
+    "facial": {
+     "style": "fullbeard",
+     "c1": "#241a16"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#3a3a40",
+     "c2": "#f0f0f0"
+    },
+    "bottom": {
+     "style": "briefs",
+     "c1": "#3a3a40",
+     "c2": "#f0f0f0",
+     "c3": "#c9a64a",
+     "pattern": "side"
+    },
+    "arms": {
+     "style": "tape",
+     "c1": "#3a3a40"
+    },
+    "gloves": {
+     "style": "wrist",
+     "c1": "#3a3a40"
+    },
+    "knees": {
+     "style": "none",
+     "c1": "#3a3a40",
+     "c2": "#f0f0f0"
+    },
+    "boots": {
+     "style": "mma",
+     "c1": "#1a1a1a",
+     "c2": "#f0f0f0"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 67,
+    "tech": 65,
+    "speed": 66,
+    "strike": 71,
+    "sub": 56,
+    "aerial": 55,
+    "tough": 66,
+    "stamina": 68,
+    "recovery": 68,
+    "charisma": 63
+   },
+   "moves": {
+    "strA": "forearm",
+    "strA2": "chop",
+    "strB": "midKick",
+    "strB2": "elbowStrike",
+    "strC": "rollingElbow",
+    "strC2": "highKick",
+    "grA": "headlock",
+    "grA2": "gutKnees",
+    "grB": "suplex",
+    "grB2": "backbreaker",
+    "grC": "brainbuster",
+    "grC2": "germanHold",
+    "fin": "kneelDriver",
+    "fin2": "superkick",
+    "bkA": "backRake",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "runKnee",
+    "runC": "runLariat",
+    "ctrRun": "catchSlam",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerKnee",
+    "topGr": "superplex",
+    "gHeadA": "soccerKick",
+    "gHeadB": "liftUp",
+    "gHeadC": "crossface",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "kneebar",
+    "topDown": "diveHeadbutt",
+    "topStand": "missileDK",
+    "outDive": "tope",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 10,
+    "outside": 25,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": ""
+  },
+  {
+   "id": "roh-rachael-ellering",
+   "name": "Rachael Ellering",
+   "nick": "",
+   "promo": "roh",
+   "gender": "f",
+   "align": "face",
+   "style": "All-Rounder",
+   "music": "Strong Style",
+   "look": {
+    "build": "slim",
+    "skin": "#efb393",
+    "head": "square",
+    "hair": {
+     "style": "long",
+     "c1": "#d8bc88",
+     "c2": "#d8bc88"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#d8bc88"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "top",
+     "c1": "#f4f2f5",
+     "c2": "#1f48c8"
+    },
+    "bottom": {
+     "style": "tights",
+     "c1": "#f4f2f5",
+     "c2": "#1f48c8",
+     "pattern": "lace"
+    },
+    "arms": {
+     "style": "bare",
+     "c1": "#202020"
+    },
+    "gloves": {
+     "style": "tape",
+     "c1": "#f0f0f0"
+    },
+    "knees": {
+     "style": "pads",
+     "c1": "#202020",
+     "c2": "#1f48c8"
+    },
+    "boots": {
+     "style": "mma",
+     "c1": "#1a1a1a",
+     "c2": "#1f48c8"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 64,
+    "tech": 64,
+    "speed": 65,
+    "strike": 68,
+    "sub": 55,
+    "aerial": 57,
+    "tough": 60,
+    "stamina": 65,
+    "recovery": 60,
+    "charisma": 65
+   },
+   "moves": {
+    "strA": "chop",
+    "strA2": "palm",
+    "strB": "dropkickS",
+    "strB2": "spinKick",
+    "strC": "enzuigiri",
+    "strC2": "superkick",
+    "grA": "armDrag",
+    "grA2": "snapmare",
+    "grB": "snapSuplex",
+    "grB2": "jumpNeck",
+    "grC": "frontRana",
+    "grC2": "fishermanBuster",
+    "fin": "dragonSuplex",
+    "fin2": "jumpingDDT",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "dragonSuplex",
+    "runA": "runDropkick",
+    "runB": "runCrossbody",
+    "runC": "runRana",
+    "ctrRun": "catchArmDrag",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerDropkick",
+    "topGr": "topRana",
+    "gHeadA": "stomp",
+    "gHeadB": "liftUp",
+    "gHeadC": "triangle",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "heelHook",
+    "topDown": "fourFifty",
+    "topStand": "diveCrossbody",
+    "outDive": "outMoonsault",
+    "taunt": "tRaise"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 10,
+    "outside": 25,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": ""
+  },
+  {
+   "id": "roh-sammy-guevara",
+   "name": "Sammy Guevara",
+   "nick": "",
+   "promo": "roh",
+   "gender": "m",
+   "align": "heel",
+   "style": "High-Flyer",
+   "music": "Street Brawl",
+   "look": {
+    "build": "athletic",
+    "skin": "#d18d65",
+    "head": "square",
+    "hair": {
+     "style": "sidecut",
+     "c1": "#241a16",
+     "c2": "#241a16"
+    },
+    "facial": {
+     "style": "stubble",
+     "c1": "#241a16"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#3a3a40",
+     "c2": "#202020"
+    },
+    "bottom": {
+     "style": "tights",
+     "c1": "#3a3a40",
+     "c2": "#202020",
+     "c3": "#141416",
+     "pattern": "solid"
+    },
+    "arms": {
+     "style": "bare",
+     "c1": "#f0f0f0"
+    },
+    "gloves": {
+     "style": "tape",
+     "c1": "#3a3a40"
+    },
+    "knees": {
+     "style": "pads",
+     "c1": "#202020",
+     "c2": "#202020"
+    },
+    "boots": {
+     "style": "short",
+     "c1": "#1a1a1a",
+     "c2": "#202020"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 57,
+    "tech": 65,
+    "speed": 79,
+    "strike": 66,
+    "sub": 56,
+    "aerial": 73,
+    "tough": 63,
+    "stamina": 71,
+    "recovery": 65,
+    "charisma": 63
+   },
+   "moves": {
+    "strA": "chop",
+    "strA2": "palm",
+    "strB": "dropkickS",
+    "strB2": "spinKick",
+    "strC": "kneeStrike",
+    "strC2": "superkick",
+    "grA": "armDrag",
+    "grA2": "snapmare",
+    "grB": "snapSuplex",
+    "grB2": "jumpNeck",
+    "grC": "frontRana",
+    "grC2": "fishermanBuster",
+    "fin": "dragonSuplex",
+    "fin2": "jumpingDDT",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "dragonSuplex",
+    "runA": "runDropkick",
+    "runB": "runKnee",
+    "runC": "runRana",
+    "ctrRun": "catchArmDrag",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerDropkick",
+    "topGr": "topRana",
+    "gHeadA": "stomp",
+    "gHeadB": "liftUp",
+    "gHeadC": "triangle",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "heelHook",
+    "topDown": "starPress",
+    "topStand": "diveCrossbody",
+    "outDive": "outMoonsault",
+    "taunt": "tRaise"
+   },
+   "logic": {
+    "aggression": 60,
+    "strikes": 45,
+    "highfly": 85,
+    "submission": 30,
+    "weapons": 10,
+    "outside": 45,
+    "pinEager": 55,
+    "finisher": 65,
+    "taunt": 40,
+    "tag": 50
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": "Finisher: GTH (knee)."
+  },
+  {
+   "id": "roh-the-beast-mortos",
+   "name": "The Beast Mortos",
+   "nick": "",
+   "promo": "roh",
+   "gender": "m",
+   "align": "heel",
+   "style": "Luchador",
+   "music": "Big Man Walk",
+   "look": {
+    "build": "athletic",
+    "skin": "#a0807e",
+    "head": "square",
+    "hair": {
+     "style": "bald",
+     "c1": "#833134",
+     "c2": "#833134"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#833134"
+    },
+    "face": {
+     "style": "mask",
+     "c1": "#141414",
+     "c2": "#c9a64a",
+     "c3": "#c8202a"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#3a3a40",
+     "c2": "#202020"
+    },
+    "bottom": {
+     "style": "tights",
+     "c1": "#3a3a40",
+     "c2": "#202020",
+     "c3": "#f2f2f2",
+     "pattern": "flame"
+    },
+    "arms": {
+     "style": "bare",
+     "c1": "#f0f0f0"
+    },
+    "gloves": {
+     "style": "tape",
+     "c1": "#3a3a40"
+    },
+    "knees": {
+     "style": "pads",
+     "c1": "#202020",
+     "c2": "#202020"
+    },
+    "boots": {
+     "style": "tall",
+     "c1": "#3a3a40",
+     "c2": "#202020"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 61,
+    "tech": 64,
+    "speed": 72,
+    "strike": 63,
+    "sub": 61,
+    "aerial": 70,
+    "tough": 69,
+    "stamina": 71,
+    "recovery": 68,
+    "charisma": 68
+   },
+   "moves": {
+    "strA": "chop",
+    "strA2": "slapS",
+    "strB": "dropkickS",
+    "strB2": "spinKick",
+    "strC": "enzuigiri",
+    "strC2": "highKick",
+    "grA": "armDrag",
+    "grA2": "hiptoss",
+    "grB": "frontRana",
+    "grB2": "jumpNeck",
+    "grC": "jumpingDDT",
+    "grC2": "fishermanBuster",
+    "fin": "powerbomb",
+    "fin2": "jumpingDDT",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "reverseDDT",
+    "runA": "runDropkick",
+    "runB": "runCrossbody",
+    "runC": "spear",
+    "ctrRun": "catchArmDrag",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerDropkick",
+    "topGr": "topRana",
+    "gHeadA": "stomp",
+    "gHeadB": "liftUp",
+    "gHeadC": "dragonSleeper",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "indianDeath",
+    "topDown": "corkscrew",
+    "topStand": "diveCrossbody",
+    "outDive": "topeCon",
+    "taunt": "tRaise"
+   },
+   "logic": {
+    "aggression": 60,
+    "strikes": 40,
+    "highfly": 95,
+    "submission": 35,
+    "weapons": 10,
+    "outside": 55,
+    "pinEager": 50,
+    "finisher": 60,
+    "taunt": 55,
+    "tag": 55
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": "Style: lucha."
+  },
+  {
+   "id": "roh-mistico",
+   "name": "Místico",
+   "nick": "",
+   "promo": "roh",
+   "gender": "m",
+   "align": "face",
+   "style": "Luchador",
+   "music": "Big Man Walk",
+   "look": {
+    "build": "athletic",
+    "skin": "#7a4a2c",
+    "head": "square",
+    "hair": {
+     "style": "bald",
+     "c1": "#2a1a10",
+     "c2": "#2a1a10"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#2a1a10"
+    },
+    "face": {
+     "style": "mask",
+     "c1": "#eef0f4",
+     "c2": "#c9a64a",
+     "c3": "#1f48c8"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#3a3a40",
+     "c2": "#202020"
+    },
+    "bottom": {
+     "style": "tights",
+     "c1": "#3a3a40",
+     "c2": "#202020",
+     "c3": "#141416",
+     "pattern": "split"
+    },
+    "arms": {
+     "style": "elbowpad",
+     "c1": "#3a3a40"
+    },
+    "gloves": {
+     "style": "tape",
+     "c1": "#3a3a40"
+    },
+    "knees": {
+     "style": "none",
+     "c1": "#202020",
+     "c2": "#202020"
+    },
+    "boots": {
+     "style": "short",
+     "c1": "#1a1a1a",
+     "c2": "#202020"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "no roster photo — promotion palette"
+   },
+   "stats": {
+    "power": 65,
+    "tech": 68,
+    "speed": 84,
+    "strike": 69,
+    "sub": 64,
+    "aerial": 76,
+    "tough": 65,
+    "stamina": 75,
+    "recovery": 69,
+    "charisma": 67
+   },
+   "moves": {
+    "strA": "chop",
+    "strA2": "slapS",
+    "strB": "dropkickS",
+    "strB2": "spinKick",
+    "strC": "enzuigiri",
+    "strC2": "highKick",
+    "grA": "armDrag",
+    "grA2": "hiptoss",
+    "grB": "frontRana",
+    "grB2": "jumpNeck",
+    "grC": "frontRana",
+    "grC2": "fishermanBuster",
+    "fin": "frontRana",
+    "fin2": "jumpingDDT",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "reverseDDT",
+    "runA": "runDropkick",
+    "runB": "runCrossbody",
+    "runC": "runRana",
+    "ctrRun": "catchArmDrag",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerDropkick",
+    "topGr": "topRana",
+    "gHeadA": "stomp",
+    "gHeadB": "liftUp",
+    "gHeadC": "armbar",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "indianDeath",
+    "topDown": "moonsault",
+    "topStand": "diveCrossbody",
+    "outDive": "topeCon",
+    "taunt": "tRaise"
+   },
+   "logic": {
+    "aggression": 60,
+    "strikes": 40,
+    "highfly": 95,
+    "submission": 35,
+    "weapons": 10,
+    "outside": 55,
+    "pinEager": 50,
+    "finisher": 60,
+    "taunt": 55,
+    "tag": 55
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": "Finisher: La Mística (armbar). Style: lucha. Team/faction: El Sky Team."
+  },
+  {
+   "id": "roh-mascara-dorada",
+   "name": "Máscara Dorada",
+   "nick": "",
+   "promo": "roh",
+   "gender": "m",
+   "align": "face",
+   "style": "Luchador",
+   "music": "Highflyer",
+   "look": {
+    "build": "athletic",
+    "skin": "#5a3420",
+    "head": "round",
+    "hair": {
+     "style": "bald",
+     "c1": "#2a1a10",
+     "c2": "#1a1410"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#2a1a10"
+    },
+    "face": {
+     "style": "mask",
+     "c1": "#d4a830",
+     "c2": "#f2f2f2",
+     "c3": "#1a1a1a"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#f2f2f2",
+     "c2": "#c8102e"
+    },
+    "bottom": {
+     "style": "briefs",
+     "c1": "#f2f2f2",
+     "c2": "#c8102e",
+     "c3": "#c8202a",
+     "pattern": "solid"
+    },
+    "arms": {
+     "style": "elbowpad",
+     "c1": "#202020"
+    },
+    "gloves": {
+     "style": "fingerless",
+     "c1": "#f2f2f2"
+    },
+    "knees": {
+     "style": "none",
+     "c1": "#f2f2f2",
+     "c2": "#c8102e"
+    },
+    "boots": {
+     "style": "tall",
+     "c1": "#f2f2f2",
+     "c2": "#c8102e"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "no roster photo — promotion palette"
+   },
+   "stats": {
+    "power": 69,
+    "tech": 69,
+    "speed": 80,
+    "strike": 70,
+    "sub": 58,
+    "aerial": 74,
+    "tough": 67,
+    "stamina": 76,
+    "recovery": 68,
+    "charisma": 74
+   },
+   "moves": {
+    "strA": "chop",
+    "strA2": "slapS",
+    "strB": "dropkickS",
+    "strB2": "spinKick",
+    "strC": "enzuigiri",
+    "strC2": "highKick",
+    "grA": "armDrag",
+    "grA2": "hiptoss",
+    "grB": "frontRana",
+    "grB2": "jumpNeck",
+    "grC": "frontRana",
+    "grC2": "fishermanBuster",
+    "fin": "frontRana",
+    "fin2": "jumpingDDT",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "reverseDDT",
+    "runA": "runDropkick",
+    "runB": "runCrossbody",
+    "runC": "runRana",
+    "ctrRun": "catchArmDrag",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerDropkick",
+    "topGr": "topRana",
+    "gHeadA": "stomp",
+    "gHeadB": "liftUp",
+    "gHeadC": "dragonSleeper",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "indianDeath",
+    "topDown": "starPress",
+    "topStand": "diveCrossbody",
+    "outDive": "topeCon",
+    "taunt": "tRaise"
+   },
+   "logic": {
+    "aggression": 60,
+    "strikes": 40,
+    "highfly": 95,
+    "submission": 35,
+    "weapons": 10,
+    "outside": 55,
+    "pinEager": 50,
+    "finisher": 60,
+    "taunt": 55,
+    "tag": 55
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": "Finisher: shooting star press. Style: lucha. Team/faction: El Sky Team."
+  },
+  {
+   "id": "roh-jay-lethal",
+   "name": "Jay Lethal",
+   "nick": "",
+   "promo": "roh",
+   "gender": "m",
+   "align": "face",
+   "style": "Technician",
+   "music": "Strong Style",
+   "look": {
+    "build": "athletic",
+    "skin": "#c99068",
+    "head": "wide",
+    "hair": {
+     "style": "crew",
+     "c1": "#2a1a10",
+     "c2": "#2a1a10"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#2a1a10"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#c8202a",
+     "c2": "#1f48c8"
+    },
+    "bottom": {
+     "style": "tights",
+     "c1": "#c8202a",
+     "c2": "#1f48c8",
+     "c3": "#c9a64a",
+     "pattern": "solid"
+    },
+    "arms": {
+     "style": "tape",
+     "c1": "#c8202a"
+    },
+    "gloves": {
+     "style": "none",
+     "c1": "#c8202a"
+    },
+    "knees": {
+     "style": "bigpads",
+     "c1": "#202020",
+     "c2": "#1f48c8"
+    },
+    "boots": {
+     "style": "kick",
+     "c1": "#1a1a1a",
+     "c2": "#1f48c8"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "no roster photo — promotion palette"
+   },
+   "stats": {
+    "power": 72,
+    "tech": 78,
+    "speed": 66,
+    "strike": 63,
+    "sub": 77,
+    "aerial": 56,
+    "tough": 70,
+    "stamina": 72,
+    "recovery": 72,
+    "charisma": 67
+   },
+   "moves": {
+    "strA": "jab",
+    "strA2": "uppercut",
+    "strB": "frontKick",
+    "strB2": "elbowStrike",
+    "strC": "highKick",
+    "strC2": "dropkickS",
+    "grA": "headlock",
+    "grA2": "armDrag",
+    "grB": "northernLights",
+    "grB2": "snapSuplex",
+    "grC": "exploder",
+    "grC2": "germanHold",
+    "fin": "stunner",
+    "fin2": "germanHold",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "shoulderTackle",
+    "runC": "runCutter",
+    "ctrRun": "dropToehold",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerLariat",
+    "topGr": "superplex",
+    "gHeadA": "kneeDropG",
+    "gHeadB": "rollUp",
+    "gHeadC": "stf",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "figureFour",
+    "topDown": "diveElbow",
+    "topStand": "diveCrossbody",
+    "outDive": "plancha",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 45,
+    "strikes": 30,
+    "highfly": 15,
+    "submission": 80,
+    "weapons": 5,
+    "outside": 15,
+    "pinEager": 50,
+    "finisher": 60,
+    "taunt": 20,
+    "tag": 45
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": "Finisher: Lethal Injection (cutter). Team/faction: The Lethal Twist."
+  },
+  {
+   "id": "roh-blake-christian",
+   "name": "Blake Christian",
+   "nick": "",
+   "promo": "roh",
+   "gender": "m",
+   "align": "face",
+   "style": "High-Flyer",
+   "music": "Neon Rush",
+   "look": {
+    "build": "athletic",
+    "skin": "#f0c8a4",
+    "head": "square",
+    "hair": {
+     "style": "crew",
+     "c1": "#2a1a10",
+     "c2": "#2a1a10"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#2a1a10"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#c9a64a",
+     "c2": "#d4af37"
+    },
+    "bottom": {
+     "style": "tights",
+     "c1": "#c9a64a",
+     "c2": "#d4af37",
+     "c3": "#3a3a40",
+     "pattern": "stripe"
+    },
+    "arms": {
+     "style": "armband",
+     "c1": "#c9a64a"
+    },
+    "gloves": {
+     "style": "tape",
+     "c1": "#f0f0f0"
+    },
+    "knees": {
+     "style": "bigpads",
+     "c1": "#202020",
+     "c2": "#d4af37"
+    },
+    "boots": {
+     "style": "kick",
+     "c1": "#1a1a1a",
+     "c2": "#d4af37"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "no roster photo — promotion palette"
+   },
+   "stats": {
+    "power": 66,
+    "tech": 67,
+    "speed": 82,
+    "strike": 63,
+    "sub": 58,
+    "aerial": 81,
+    "tough": 72,
+    "stamina": 69,
+    "recovery": 64,
+    "charisma": 71
+   },
+   "moves": {
+    "strA": "chop",
+    "strA2": "palm",
+    "strB": "dropkickS",
+    "strB2": "spinKick",
+    "strC": "enzuigiri",
+    "strC2": "superkick",
+    "grA": "armDrag",
+    "grA2": "snapmare",
+    "grB": "snapSuplex",
+    "grB2": "jumpNeck",
+    "grC": "frontRana",
+    "grC2": "fishermanBuster",
+    "fin": "dragonSuplex",
+    "fin2": "jumpingDDT",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "dragonSuplex",
+    "runA": "runDropkick",
+    "runB": "runCrossbody",
+    "runC": "runRana",
+    "ctrRun": "catchArmDrag",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerDropkick",
+    "topGr": "topRana",
+    "gHeadA": "stomp",
+    "gHeadB": "liftUp",
+    "gHeadC": "triangle",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "heelHook",
+    "topDown": "fourFifty",
+    "topStand": "diveCrossbody",
+    "outDive": "outMoonsault",
+    "taunt": "tRaise"
+   },
+   "logic": {
+    "aggression": 60,
+    "strikes": 45,
+    "highfly": 85,
+    "submission": 30,
+    "weapons": 10,
+    "outside": 45,
+    "pinEager": 55,
+    "finisher": 65,
+    "taunt": 40,
+    "tag": 50
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": "Finisher: 450 splash. Team/faction: The Lethal Twist."
+  }
+ ]
+}
