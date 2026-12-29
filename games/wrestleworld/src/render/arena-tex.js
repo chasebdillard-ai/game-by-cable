@@ -88,7 +88,7 @@ const HAIRS = ['short', 'short', 'short', 'long', 'bald', 'cap', 'cap', 'afro', 
 export function seats(r, A, R) {
   const rng = seeded(1234); const cols = A.crowdColors || ['#c44', '#36c', '#dc4', '#4a6', '#ddd']; const dens = A.crowd ?? 0.8; const signs = A.signs ?? 0.07; const out = [];
   const r2 = r.ring2;
-  for (let row = 0; row < 9; row++) { const poly = R.offset(R.apronW + R.floorW + 1.0 + row * 0.85); for (let i = 0; i < poly.length; i++) { const a = poly[i], c2 = poly[(i + 1) % poly.length]; const L = Math.hypot(c2.x - a.x, c2.y - a.y);
+  for (let row = 0; row < Math.max(0, Math.min(16, A.crowdRows ?? 9)); row++) { const poly = R.offset(R.apronW + R.floorW + 1.0 + row * 0.85); for (let i = 0; i < poly.length; i++) { const a = poly[i], c2 = poly[(i + 1) % poly.length]; const L = Math.hypot(c2.x - a.x, c2.y - a.y);
     for (let s = 0; s < L; s += 0.62) { if (rng() > dens) { rng(); continue; } const k = s / L; const x = a.x + (c2.x - a.x) * k + rng() * 0.2, y = a.y + (c2.y - a.y) * k + rng() * 0.2;
       const front = (x + y) > 0 && R.edges[i] && R.edges[i].front; if (r.nearStage(x, y)) continue; if (r.stageRect && A.ramp !== false) { const sp = r.P(x, y, row * 3.5); const sr = r.stageRect; if (sp.x > sr.x0 && sp.x < sr.x1 && sp.y - 16 < sr.y1 && sp.y > sr.y0) continue; }
       if (r2 && r2.R.sd(x - r2.dx, y - r2.dy) < r2.R.apronW + r2.R.floorW + 0.6) continue;
@@ -211,3 +211,42 @@ export function ringRopes(r, g, A, R, X, which, ropeFx) {
   if (which !== 'back') { R.verts.forEach((v, i) => { if (isFrontPost(i)) drawPost(i, false); }); R.edges.forEach(e => { if (e.front) drawEdge(e); }); }
 }
 export function staticRopes(r, g, A, R, P) { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); const Z = r.ZM; ringRopes(r, g, A, R, (x, y, z) => { const p = P(x, y, z); return { x: p.x * Z, y: p.y * Z }; }, 'all', null); g.restore(); }
+
+// ---------------- venues (Phase 3 Build-An-Arena) ----------------
+const SKY = { day: ['#5aa8ec', '#bfe4ff'], dusk: ['#2a2058', '#f08a4a'], night: ['#05060f', '#141a34'] };
+/** Backdrop + floor texture for the arena's venue, painted into the static background layer (b) behind everything. */
+export function venueBackdrop(r, b, A, G, LW, LH) { const v = A.venue || 'arena', P = r.P.bind(r); const tod = A.timeOfDay || 'night'; const rng = seeded(777);
+  const open = ['stadium', 'backyard', 'beach', 'outdoor'].includes(v);
+  if (open) { const sk = SKY[tod] || SKY.night; const gr = b.createLinearGradient(0, 0, 0, LH * 0.55); gr.addColorStop(0, sk[0]); gr.addColorStop(1, sk[1]); b.fillStyle = gr; b.fillRect(0, 0, LW, LH);
+    if (tod === 'night') { b.fillStyle = '#e8ecff'; for (let i = 0; i < 90; i++) b.fillRect(Math.round(rng() * LW), Math.round(rng() * LH * 0.45), 1, 1); b.fillStyle = '#f4f0d8'; b.beginPath(); b.arc(LW * 0.82, 50, 10, 0, 7); b.fill(); }
+    else { b.fillStyle = tod === 'dusk' ? '#ffb060' : '#fff6c0'; b.beginPath(); b.arc(LW * 0.8, tod === 'dusk' ? 150 : 60, tod === 'dusk' ? 22 : 16, 0, 7); b.fill(); b.fillStyle = 'rgba(255,255,255,0.85)'; for (let i = 0; i < 6; i++) { const x = rng() * LW, y = 30 + rng() * 120; b.fillRect(Math.round(x), Math.round(y), 30 + rng() * 40, 4); b.fillRect(Math.round(x + 8), Math.round(y - 3), 20, 3); } } }
+  const floorAll = G.offset(G.apronW + G.floorW + 30);
+  if (v === 'beach') { b.fillStyle = '#2a7ac8'; b.fillRect(0, LH * 0.3, LW, LH * 0.12); b.fillStyle = '#5ab0e8'; for (let i = 0; i < 40; i++) b.fillRect(Math.round(rng() * LW), Math.round(LH * 0.3 + rng() * LH * 0.12), 6, 1); b.fillStyle = '#e6cf98'; b.fillRect(0, LH * 0.42, LW, LH); b.fillStyle = '#f4f4f4'; b.fillRect(0, Math.round(LH * 0.418), LW, 2);
+    b.fillStyle = 'rgba(160,130,80,0.25)'; for (let i = 0; i < 400; i++) b.fillRect(Math.round(rng() * LW), Math.round(LH * 0.42 + rng() * LH * 0.58), 1, 1);
+    for (let i = 0; i < 3; i++) { const x = 60 + i * 140 + rng() * 40, y = LH * 0.46; b.fillStyle = '#7a5530'; b.fillRect(x, y - 40, 3, 40); b.fillStyle = '#3a9a40'; for (let k = 0; k < 5; k++) { b.beginPath(); b.ellipse(x + 1 + Math.cos(k * 1.25) * 12, y - 42 + Math.sin(k * 1.25) * 4, 13, 3, k * 1.25, 0, 7); b.fill(); } } return; }
+  if (v === 'backyard') { b.fillStyle = '#4a8a34'; r.poly(b, floorAll, 0); b.fillStyle = 'rgba(30,80,20,0.35)'; for (let i = 0; i < 700; i++) b.fillRect(Math.round(rng() * LW), Math.round(LH * 0.25 + rng() * LH * 0.75), 1, 2);
+    // wooden privacy fence across the back + a kiddie pool and a lawn chair
+    const y0 = LH * 0.3; b.fillStyle = '#a07a4a'; b.fillRect(0, y0 - 60, LW, 60); b.fillStyle = '#7a5a34'; for (let x = 0; x < LW; x += 9) b.fillRect(x, y0 - 62, 2, 62); b.fillStyle = '#c89a60'; b.fillRect(0, y0 - 44, LW, 3); b.fillRect(0, y0 - 16, LW, 3);
+    const kp = P(-8, 9, 0); b.fillStyle = '#3ab0e8'; b.beginPath(); b.ellipse(kp.x, kp.y, 26, 11, 0, 0, 7); b.fill(); b.strokeStyle = '#ff6aa0'; b.lineWidth = 3; b.stroke(); b.fillStyle = 'rgba(255,255,255,0.6)'; b.fillRect(kp.x - 10, kp.y - 3, 8, 1); b.fillRect(kp.x + 4, kp.y + 2, 6, 1);
+    const ch = P(9, -9, 0); b.fillStyle = '#e8e8e8'; b.fillRect(ch.x - 6, ch.y - 10, 12, 2); b.fillRect(ch.x - 6, ch.y - 10, 2, 10); b.fillRect(ch.x + 4, ch.y - 6, 2, 6); b.fillStyle = '#3a7ad0'; b.fillRect(ch.x - 5, ch.y - 9, 10, 2); return; }
+  if (v === 'stadium') { b.fillStyle = '#3e7a34'; r.poly(b, floorAll, 0); b.fillStyle = 'rgba(255,255,255,0.12)'; for (let k = -40; k < 40; k += 4) { const p = P(k, -40, 0), q = P(k + 2, 40, 0); b.fillRect(0, 0, 0, 0); b.save(); b.beginPath(); b.moveTo(P(k, -40, 0).x, P(k, -40, 0).y); b.lineTo(P(k + 2, -40, 0).x, P(k + 2, -40, 0).y); b.lineTo(P(k + 2, 40, 0).x, P(k + 2, 40, 0).y); b.lineTo(P(k, 40, 0).x, P(k, 40, 0).y); b.closePath(); b.fill(); b.restore(); }
+    // light towers
+    for (const x of [60, LW - 60]) { b.fillStyle = '#3a3e48'; b.fillRect(x - 2, 20, 4, 120); b.fillStyle = '#20232a'; b.fillRect(x - 16, 14, 32, 14); b.fillStyle = tod === 'day' ? '#c8ccd4' : '#fff8d0'; for (let k = 0; k < 4; k++) b.fillRect(x - 14 + k * 8, 17, 6, 8); } return; }
+  if (v === 'outdoor') { b.fillStyle = '#3a6a2c'; r.poly(b, floorAll, 0); b.fillStyle = 'rgba(20,50,15,0.35)'; for (let i = 0; i < 500; i++) b.fillRect(Math.round(rng() * LW), Math.round(LH * 0.3 + rng() * LH * 0.7), 1, 2);
+    // band-shell stage canopy at the back
+    const c = { x: LW * 0.5, y: LH * 0.2 }; b.fillStyle = '#d8d4cc'; b.beginPath(); b.ellipse(c.x, c.y + 40, 150, 90, 0, Math.PI, 0); b.fill(); b.fillStyle = '#2a2630'; b.beginPath(); b.ellipse(c.x, c.y + 40, 128, 74, 0, Math.PI, 0); b.fill(); b.strokeStyle = '#b8b2a8'; b.lineWidth = 2; for (let k = 1; k < 5; k++) { b.beginPath(); b.ellipse(c.x, c.y + 40, 128 - k * 22, 74 - k * 13, 0, Math.PI, 0); b.stroke(); } b.fillStyle = '#ff8a3c'; for (let k = 0; k < 9; k++) b.fillRect(c.x - 110 + k * 27, c.y + 34, 4, 3); return; }
+  if (v === 'bar') { b.fillStyle = '#5a2a1e'; b.fillRect(0, 0, LW, LH * 0.42); b.fillStyle = '#3a1a12'; for (let y = 0; y < LH * 0.42; y += 6) for (let x = (y / 6) % 2 ? 0 : 7; x < LW; x += 14) b.fillRect(x, y, 13, 1); for (let x = 0; x < LW; x += 14) for (let y = 0; y < LH * 0.42; y += 6) b.fillRect(x + ((y / 6) % 2 ? 0 : 7), y, 1, 6);
+    b.fillStyle = '#2a1a10'; b.fillRect(0, LH * 0.36, LW, 22); b.fillStyle = '#8a5a30'; b.fillRect(0, LH * 0.36, LW, 4); b.fillStyle = '#d8c070'; for (let x = 30; x < LW; x += 26) { b.fillRect(x, LH * 0.36 - 10, 3, 10); b.fillRect(x + 8, LH * 0.36 - 8, 3, 8); }
+    for (const [x, c, t] of [[120, '#ff3c8c', 'OPEN'], [LW - 160, '#3cf0ff', 'BEER'], [LW * 0.5, '#ffd23c', 'LIVE WRESTLING']]) { b.font = 'bold 14px "Arial Black", sans-serif'; b.textAlign = 'center'; b.fillStyle = c; b.shadowColor = c; b.shadowBlur = 8; b.fillText(t, x, 60); b.shadowBlur = 0; }
+    b.fillStyle = '#5a3a22'; r.poly(b, floorAll, 0); b.fillStyle = 'rgba(0,0,0,0.18)'; for (let k = -40; k < 40; k += 1.1) { const p = P(k, -40, 0), q = P(k, 40, 0); b.fillRect(0, 0, 0, 0); b.beginPath(); b.moveTo(p.x, p.y); b.lineTo(q.x, q.y); b.lineWidth = 0.5; b.strokeStyle = 'rgba(0,0,0,0.25)'; b.stroke(); } return; }
+  if (v === 'soundstage') { b.fillStyle = '#0a0a0e'; b.fillRect(0, 0, LW, LH); b.fillStyle = '#16141c'; for (let x = 0; x < LW; x += 12) b.fillRect(x, 0, 5, LH * 0.45); // black drapes
+    b.fillStyle = '#2a2c34'; b.fillRect(0, 26, LW, 3); for (let x = 20; x < LW; x += 46) { b.fillStyle = '#1a1c22'; b.fillRect(x - 4, 28, 8, 7); b.fillStyle = A.wash || '#ffe9b0'; b.fillRect(x - 2, 34, 4, 1); }
+    // camera on a dolly + floor tape marks
+    const cam = P(-10, 10, 0); b.fillStyle = '#2a2c34'; b.fillRect(cam.x - 8, cam.y - 22, 16, 10); b.fillRect(cam.x - 1, cam.y - 12, 2, 12); b.fillStyle = '#c03030'; b.fillRect(cam.x + 5, cam.y - 21, 2, 2); }
+}
+/** Per-frame lighting for the venue: house-light level, colour wash on the ring, strobes on big moments, haze/fog drift. */
+export function venueLight(r, g, A, m, cheer, W, H) { const tod = A.timeOfDay || 'night'; const day = tod === 'day' ? 1 : tod === 'dusk' ? 0.5 : 0; g.setTransform(1, 0, 0, 1, 0, 0);
+  const dark = Math.max(0, 0.32 * (1 - Math.max(A.houseLights ?? 0.15, day)) - 0.05); if (dark > 0) { g.fillStyle = `rgba(0,0,8,${dark.toFixed(3)})`; g.fillRect(0, 0, W, H); }
+  if (A.wash) { const c = r.PX(0, 0, 16); const gr = g.createRadialGradient(c.x, c.y, 10, c.x, c.y, W * 0.45); gr.addColorStop(0, A.wash + '30'); gr.addColorStop(1, A.wash + '00'); g.fillStyle = gr; g.fillRect(0, 0, W, H); }
+  if (A.strobe && cheer && Math.floor(m.time * 14) % 3 === 0) { g.fillStyle = 'rgba(255,255,255,0.16)'; g.fillRect(0, 0, W, H); }
+  const hz = A.haze || 0; if (hz > 0) { g.globalAlpha = Math.min(0.5, hz * 0.45); const t = m.time * 6; for (let i = 0; i < 7; i++) { const x = ((i * 173 + t * (6 + i)) % (W + 400)) - 200, y = H * (0.25 + (i % 4) * 0.17); const gr = g.createRadialGradient(x, y, 4, x, y, W * 0.22); gr.addColorStop(0, 'rgba(210,214,224,0.55)'); gr.addColorStop(1, 'rgba(210,214,224,0)'); g.fillStyle = gr; g.fillRect(x - W * 0.25, y - W * 0.25, W * 0.5, W * 0.5); } g.globalAlpha = 1; } }

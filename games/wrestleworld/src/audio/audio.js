@@ -13,18 +13,19 @@ export function initAudio() {
 }
 export function applyVolumes() { if (!ctx) return; master.gain.value = settings.muted ? 0 : 1; sfxBus.gain.value = settings.sfx; musBus.gain.value = settings.music * 0.5; crowdBus.gain.value = settings.crowd; }
 const now = () => ctx.currentTime;
+let PV = 1; // per-sound random pitch variation (±6%) so repeated impacts never sound identical
 function noise(t, dur, f, q = 1, type = 'bandpass', vol = 1, bus = sfxBus, f2) {
-  const s = ctx.createBufferSource(); s.buffer = noiseBuf; s.loop = true; const fl = ctx.createBiquadFilter(); fl.type = type; fl.frequency.setValueAtTime(f, t); if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t + dur); fl.Q.value = q;
+  const s = ctx.createBufferSource(); s.buffer = noiseBuf; s.loop = true; const fl = ctx.createBiquadFilter(); fl.type = type; fl.frequency.setValueAtTime(f * PV, t); if (f2) fl.frequency.exponentialRampToValueAtTime(f2 * PV, t + dur); fl.Q.value = q;
   const g = ctx.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
   s.connect(fl); fl.connect(g); g.connect(bus); s.start(t, Math.random()); s.stop(t + dur + 0.05);
 }
 function tone(t, dur, f, type = 'sine', vol = 0.5, f2, bus = sfxBus, attack = 0.002) {
-  const o = ctx.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+  const o = ctx.createOscillator(); o.type = type; o.frequency.setValueAtTime(f * PV, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2 * PV, t + dur);
   const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + attack); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
   o.connect(g); g.connect(bus); o.start(t); o.stop(t + dur + 0.05);
 }
 export function sfx(name, v = 1) {
-  if (!ctx || settings.muted) return; const t = now();
+  if (!ctx || settings.muted) return; const t = now(); PV = /^(menu|select|back|bell|bells|special)$/.test(name) ? 1 : 0.94 + Math.random() * 0.12;
   switch (name) {
     case 'hit': noise(t, 0.09, 1800, 1.2, 'bandpass', 0.9 * v); tone(t, 0.12, 140, 'sine', 0.7 * v, 60); break;
     case 'chop': noise(t, 0.07, 3500, 2, 'highpass', 1.1 * v); tone(t, 0.05, 900, 'triangle', 0.25 * v, 500); break;
@@ -40,11 +41,23 @@ export function sfx(name, v = 1) {
     case 'kickout': noise(t, 0.18, 1200, 0.8, 'bandpass', 0.6 * v); break;
     case 'chair': for (const f of [420, 663, 1011, 1520, 2400]) tone(t, 0.6, f, 'square', 0.07 * v, f * 0.98); noise(t, 0.12, 3000, 1, 'highpass', 0.7 * v); break;
     case 'glass': for (let i = 0; i < 14; i++) tone(t + Math.random() * 0.25, 0.12 + Math.random() * 0.2, 2500 + Math.random() * 5000, 'sine', 0.12 * v); noise(t, 0.4, 5000, 0.7, 'highpass', 0.9 * v, sfxBus, 9000); break;
-    case 'table': tone(t, 0.6, 70, 'sine', 1.1 * v, 30); for (let i = 0; i < 6; i++) noise(t + i * 0.03, 0.15, 500 + i * 300, 3, 'bandpass', 0.7 * v); noise(t, 0.5, 900, 0.5, 'lowpass', 1.0 * v); break;
+    case 'table': sfx('woodcrack', v); PV = 0.94 + Math.random() * 0.12; tone(t, 0.6, 70, 'sine', 1.1 * v, 30); for (let i = 0; i < 6; i++) noise(t + i * 0.03, 0.15, 500 + i * 300, 3, 'bandpass', 0.7 * v); noise(t, 0.5, 900, 0.5, 'lowpass', 1.0 * v); break;
     case 'ladder': for (const f of [180, 271, 440, 701]) tone(t, 0.5, f, 'square', 0.08 * v, f * 0.97); noise(t, 0.15, 1500, 1, 'bandpass', 0.6 * v); break;
     case 'cage': for (let i = 0; i < 8; i++) tone(t + i * 0.02, 0.4, 600 + Math.random() * 2400, 'square', 0.04 * v); noise(t, 0.4, 2000, 1, 'bandpass', 0.6 * v); break;
     case 'tacks': for (let i = 0; i < 30; i++) tone(t + Math.random() * 0.4, 0.05, 3000 + Math.random() * 4000, 'square', 0.05 * v); break;
     case 'wire': noise(t, 0.3, 2500, 4, 'bandpass', 0.6 * v); tone(t, 0.3, 300, 'sawtooth', 0.15 * v, 200); break;
+    // ---- ring surfaces (Phase 3): v scales with move impact and body weight ----
+    case 'canvas': { const w = Math.min(1.6, v); tone(t, 0.5 + w * 0.25, 75 - w * 12, 'sine', 1.0 * w, 30); noise(t, 0.4, 500, 0.7, 'lowpass', 1.0 * w, sfxBus, 110); // boomy board thud
+      for (let i = 0; i < 5; i++) tone(t + 0.03 + i * 0.035, 0.09, 900 + Math.random() * 1400, 'square', 0.035 * w); noise(t + 0.02, 0.3, 2600, 5, 'bandpass', 0.28 * w); break; } // spring / board rattle
+    case 'floor': tone(t, 0.25, 95, 'sine', 0.9 * v, 50); noise(t, 0.18, 700, 0.8, 'lowpass', 0.9 * v, sfxBus, 200); noise(t, 0.08, 1800, 1, 'bandpass', 0.3 * v); break; // padded mat on concrete — dead, short
+    case 'rope_padded': tone(t, 0.3, 62, 'triangle', 0.55 * v, 44); noise(t, 0.25, 260, 2, 'bandpass', 0.35 * v); noise(t + 0.05, 0.2, 900, 4, 'bandpass', 0.12 * v); break; // soft creak, thick rubber
+    case 'rope_cable': tone(t, 0.25, 85, 'triangle', 0.4 * v, 60); for (const f of [1180, 1760, 2650]) tone(t, 0.55, f, 'sine', 0.06 * v, f * 0.985); noise(t, 0.12, 3000, 6, 'bandpass', 0.2 * v); break; // metallic ring of the steel cable
+    case 'rope_twisted': tone(t, 0.25, 70, 'triangle', 0.5 * v, 50); noise(t, 0.28, 420, 3, 'bandpass', 0.35 * v, sfxBus, 260); break; // fibrous twang
+    case 'buckle': tone(t, 0.3, 110, 'sine', 0.8 * v, 60); noise(t, 0.2, 500, 1, 'lowpass', 0.8 * v); tone(t + 0.02, 0.4, 70, 'triangle', 0.3 * v, 50); break; // padded turnbuckle thump + rope shake
+    case 'steel': for (const f of [520, 1310, 2210, 3400]) tone(t, 0.9, f, 'sine', 0.12 * v, f * 0.99); noise(t, 0.08, 4000, 1, 'highpass', 0.7 * v); break; // exposed steel / ring post clang
+    case 'barricade': for (const f of [260, 410, 690]) tone(t, 0.5, f, 'square', 0.07 * v, f * 0.95); tone(t, 0.3, 90, 'sine', 0.8 * v, 45); noise(t, 0.3, 1500, 0.8, 'bandpass', 0.9 * v); break;
+    case 'woodcrack': for (let i = 0; i < 7; i++) noise(t + i * 0.022 + Math.random() * 0.01, 0.06, 1500 + Math.random() * 2500, 6, 'bandpass', 0.6 * v); tone(t, 0.08, 300, 'square', 0.15 * v, 120); break; // splinters
+    case 'tube': tone(t, 0.05, 180, 'sine', 0.9 * v, 60); noise(t, 0.06, 1200, 1, 'lowpass', 1.0 * v); sfx('glass', v); return; // the pop, then the shatter
     case 'menu': tone(t, 0.06, 880, 'square', 0.12 * v, 1320, sfxBus); break;
     case 'select': tone(t, 0.08, 660, 'square', 0.14 * v); tone(t + 0.07, 0.12, 990, 'square', 0.14 * v); break;
     case 'back': tone(t, 0.1, 500, 'square', 0.12 * v, 300); break;
