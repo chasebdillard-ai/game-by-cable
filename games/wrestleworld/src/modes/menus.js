@@ -13,6 +13,7 @@ import { crispPortrait, lazyPortrait } from '../render/crisp.js';
 import * as input from '../input/input.js';
 import { sfx, playTheme, stopMusic, settings as aset, applyVolumes, initAudio, THEMES } from '../audio/audio.js';
 import { showTouch, isTouch } from '../input/touch.js';
+import { lockedCards, dlcPanel } from './dlc-ui.js';
 export const VERSION = 'v0.3.5 · Phase 3.5';
 let G = null; export function bind(game) { G = game; }
 
@@ -23,7 +24,7 @@ function brandLogo(cls, size) { const f = size === 'big' ? 'wrestleworld-logo' :
   el('source', { srcset: `./assets/${f}.webp`, type: 'image/webp' }), el('img', { src: `./assets/${f}.png`, alt: 'WrestleWorld 2027 — a GAME by Cable original', draggable: 'false', decoding: 'async' })); }
 // ---------------- Title ----------------
 export const Title = { render() { return el('div', { class: 'screen title', onclick: () => Title.onStart() },
-  brandLogo('logo', 'big'), el('div', { class: 'kana' }, 'レッスルワールド'),
+  brandLogo('logo', 'big'), el('div', { class: 'kana' }, 'レッスルワールド'), el('div', { class: 'f2p' }, 'FREE TO PLAY'),
   el('div', { class: 'press' }, isTouch() ? 'TAP TO START' : 'PRESS START'), el('div', { class: 'ver' }, VERSION + ' · © 2026 Game by Cable · original code & pixel art · NTPW, CWF and LLG are fictional; TNA, MLW, NWA, ROH, GCW and AEW packs are fan-made recreations')); },
   onStart() { initAudio(); sfx('select'); playTheme('Arcade Hero'); show(ModeSelect); }, onBack() {}, noBack: true };
 // ---------------- Mode select ----------------
@@ -97,7 +98,8 @@ function openPicker(t, i) {
     const teams = (DB.teams || []).filter(tm => (tab === 'all' || tm.promo === tab) && S.size > 1 && tm.members.length >= Math.min(S.size, 2) && tm.members.every(id => wrestler(id)));
     const teamRow = teams.length ? el('div', { class: 'teamrow' }, el('h4', {}, 'TEAMS & FACTIONS — fills this corner'), ...teams.map(tm => el('button', { class: 'card nav tcard', 'data-key': 'team-' + tm.id, onclick: () => { const ids = tm.members.slice(0, S.size); for (let k = 0; k < S.size; k++) if (ids[k]) S.teams[t][k] = ids[k]; if (tm.manager && wrestler(tm.manager)) { S.managers = S.managers || []; S.managers[t] = tm.manager; } box.remove(); sfx('select'); refresh(); } }, el('div', { class: 'tpor' }, ...tm.members.slice(0, 3).map(id => portrait(wrestler(id), 40, 50))), tm.name, el('small', {}, (promo(tm.promo)?.short || '') + ' · ' + tm.kind + ' · ' + tm.members.length)))) : null;
     const list = DB.wrestlers.filter(w => tab === 'all' || (tab === 'custom' ? w.custom : w.promo === tab));
-    const grid = el('div', { class: 'grid' }, teamRow, ...list.map(w => el('button', { class: 'card nav', onclick: () => { S.teams[t][i] = w.id; box.remove(); sfx('select'); refresh(); } }, portrait(w, 72, 88), w.name, el('small', {}, (promo(w.promo)?.short || 'CUSTOM') + ' · ' + w.style))));
+    const grid = el('div', { class: 'grid' }, teamRow, ...list.map(w => el('button', { class: 'card nav', onclick: () => { S.teams[t][i] = w.id; box.remove(); sfx('select'); refresh(); } }, portrait(w, 72, 88), w.name, el('small', {}, (promo(w.promo)?.short || 'CUSTOM') + ' · ' + w.style))),
+      ...lockedCards(tab, () => draw())); // One More Run (DLC) legends: lock tiles + buy button until the code is entered
     box.append(el('div', { class: 'hdr' }, 'SELECT WRESTLER', el('small', {}, `${CORNER_NAMES[t]} · SLOT ${i + 1}`)), tabs, grid, foot(['A', 'Pick'], ['LB/RB', 'Promotion'], ['B', 'Cancel'])); setTimeout(() => (grid.querySelector('.nav') || tabs.querySelector('.nav')).focus(), 0); };
   draw(); root().append(box);
 }
@@ -118,6 +120,7 @@ export const Options = { render() { const st = settings();
       opt('Default CPU difficulty', [['easy', 'Easy'], ['normal', 'Normal'], ['hard', 'Hard'], ['expert', 'Expert']], () => st.difficulty, v => { st.difficulty = v; save(); }),
       el('h3', { style: { marginTop: '12px' } }, 'PROMOTION PACKS'), el('div', { class: 'keys' }, 'Switch whole promotions on or off (roster, titles, rings, shows). At least one stays on.'),
       ...DB.allPacks.map(p => opt((p.dlc ? p.name + ' (DLC · ' + (p.label || 'Legends / Free Agents') + ')' : (p.short || p.name) + (p.real ? '' : ' (original)')) + ' · ' + (p.roster || []).length, [[true, 'On'], [false, 'Off']], () => !(st.packsOff || []).includes(p.id), v => { const off = new Set(st.packsOff || []); if (v) off.delete(p.id); else off.add(p.id); if (DB.allPacks.every(k => off.has(k.id))) { toast('At least one promotion stays on'); return; } st.packsOff = [...off]; save(); rebuildDB(); }, 'pack-' + p.id)),
+      dlcPanel(),
       el('h3', { style: { marginTop: '12px' } }, 'GAMEPADS'), el('div', { class: 'keys' }, pads.length ? pads.map(p => el('div', {}, p)) : 'No gamepad detected — press any button on a connected pad.', el('div', {}, `P1 pad: ${input.pads.assign[0] ?? 'none'} · P2 pad: ${input.pads.assign[1] ?? 'none'}`))),
       el('div', { class: 'panel', style: { flex: '2 1 420px' } }, el('h3', {}, 'CONTROLS — select an entry, then press the new key / button'), el('table', { class: 'st' }, el('tr', {}, el('th', {}, 'Action'), el('th', {}, 'P1 keyboard'), el('th', {}, 'P2 keyboard'), el('th', {}, 'Gamepad')), ...ctrlRows),
         btn('RESET CONTROLS TO DEFAULT', () => { input.resetCfg(); refresh(); }))), foot(['A', 'Change'], ['B', 'Back'])); }, onBack() { back(); } };

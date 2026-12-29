@@ -8,6 +8,8 @@ let n = 0; const t = async (name, f) => { await f(); n++; console.log('  ✓ ' +
 // browser fetch → local files (store.loadAll reads data/packs/index.json + each pack.json)
 globalThis.fetch = async (u, o = {}) => { const f = String(u).replace(/^\.\//, ''); const ok = fs.existsSync(f); if (o.method === 'HEAD') return { ok, headers: { get: () => ok ? 'image/png' : '' } }; return { ok, json: async () => JSON.parse(fs.readFileSync(f, 'utf8')) }; };
 const store = await import('../src/data/store.js'); const { DB, SAVE } = store; await store.loadAll('src/data/packs/');
+// One More Run is paid DLC (2026-12-29): these tests play an owned save (the lock itself is tests/dlc.mjs)
+SAVE.update('dlc', d => { d.omr = { code: 'WWOMR-TEST-2345-6789', hash: 'd3b9dd1734e903ccc289dd90', at: 'test', owner: true }; return d; }); store.rebuild();
 const packFile = 'src/data/packs/omr/pack.json'; const before = fs.readFileSync(packFile, 'utf8');
 console.log('One More Run / signings tests');
 await t('legends load as "Legends / Free Agents" (no company): own roster tab, not a signing promotion', () => { const L = DB.wrestlers.filter(w => w.promo === 'omr'); assert.equal(L.length, 17); const P = store.promo('omr'); assert.equal(P.name, 'Legends / Free Agents'); assert.equal(P.short, 'LEGENDS'); assert.ok(P.freeAgents && P.dlc);

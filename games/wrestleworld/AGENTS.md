@@ -1,6 +1,6 @@
 # AGENTS.md — WrestleWorld 2027 (for AI collaborators: Antigravity, Claude Code, Copilot, Hark…)
 
-Owner: Chase ("Cable"). Brand line: **WrestleWorld 2027 — a GAME by Cable original**. Repo root rules in `/AGENTS.md` also apply (noindex, never say "free", no secrets).
+Owner: Chase ("Cable"). Brand line: **WrestleWorld 2027 — a GAME by Cable original**. Repo root rules in `/AGENTS.md` also apply (noindex, no secrets). **Pricing (owner 2026-12-29 5:27 AM ET): the base game is free to play (saying "free to play" is fine for WrestleWorld); One More Run is paid DLC, $2.25** — see "Paid DLC" below and docs/STORE.md.
 
 ## Ground rules
 - Source of truth is `games/wrestleworld/src/`. `site/wrestleworld/` is **generated** by `npm run build` — never edit it by hand, always rebuild and commit both.
@@ -146,3 +146,10 @@ npm run dev | npm run build | npm test | npm run test:engine | node tests/human.
 - DO keep the fixed-step engine deterministic-ish and allocation-light (60 Hz on iPhone Safari).
 - DO add a test case in `tests/sim.mjs` when you add a stipulation.
 - DON'T put copyrighted images, real logos or photos into the repo — exceptions on the owner's decision: real-pack logos (`logo.png`, `shows/*.png`) and belt photo cut-outs (`belts/*.webp`); never the source photos. DON'T rename files without updating these docs.
+
+## Paid DLC — One More Run $2.25 (owner, 2026-12-29 5:27 AM ET)
+- "Let's make the game free, but the One More Run DLC pack will be $2.25." A pack with `dlc: true` (omr) is **locked until the save owns it**: `store.rebuild()` leaves its wrestlers out of `DB.wrestlers` and keeps them in `DB.locked` (+ `DB.lockedPacks`, `promo.locked`, `lockedWrestler(id)`). Everything that draws from `DB.wrestlers` (pickers, RANDOM MATCH, RANDOMIZE, FILL RANDOM, default/fix setup, managers, teams, signings, attract) therefore never sees a locked legend. Safety nets: `Game.startMatch` refuses a setup with a locked id; tournaments with a locked entrant won't start/launch. New code that picks wrestlers must use `DB.wrestlers` — never the raw pack roster.
+- Ownership: `src/data/dlc.js` (`owned`, `redeem`, `recheck`, `forget`, `storeState`). Code `WWOMR-XXXX-XXXX-XXXX`; accepted if `sha256('ww-omr-code-v1|' + code)[:24]` is an owner hash (`PACKS.omr.ownerHashes`, offline) or in the paid-only list `CODES_URL` (cable `store/wrestleworld-codes.json`, written every 15 min by cable `scripts/wrestleworld_square.py`). Stored in the save section `dlc` (SAVE_VERSION 3), carried into new slots, kept on import (`carryDlc`). Online codes are re-checked at boot; a refund (hash gone) re-locks. Honor-system (browser game).
+- UI: `src/modes/dlc-ui.js` — lock tiles + "One More Run DLC – $2.25" button + ENTER CODE / GET MY CODE in the Exhibition/CPU vs CPU and tournament pickers, the code box, Options → DLC. Buyer page `src/purchase/index.html` (`/wrestleworld/purchase/`: email + Square receipt # → code).
+- Store switch `src/store.json` `mode`: `off` (no buy button) | `auto` (button shows the launch date until Mon Jan 4, 2027 5:00 PM ET = 22:00Z, then opens the Square link) | `live`. Changing it needs a rebuild (the service worker caches it).
+- The owner's private test code is NOT in the repo (only its hash). Tests: `tests/dlc.mjs`, `tests/dlc-browser.mjs` (they unlock with a test hash pushed at runtime; `tests/omr.mjs` plays an owned save).

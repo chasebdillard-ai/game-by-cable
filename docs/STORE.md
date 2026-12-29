@@ -67,3 +67,51 @@ keeps the URLs off the site. Real protection needs one of:
 2. **R2 bucket** behind the same Worker (needs Cloudflare token + R2 enabled; 600 MB builds fit R2's free egress).
 3. Make game-by-cable private (also hides the source; Cloudflare Workers Builds works with private repos).
 Until one of these is done, old public prereleases should be deleted before launch.
+
+---
+
+# WrestleWorld 2027 — One More Run (DLC) store (2026-12-29, Chase)
+
+Owner, 5:27 AM ET: "Let's make the game free, but the One More Run DLC pack will be $2.25." The base game is free to play
+(nothing asks for payment for it); the **One More Run** legends pack (17 entries: 16 legends + Ric Flair as a manager) is
+**$2.25 USD one-time**, card only (card, Apple Pay, Google Pay; no Cash App, Afterpay, bank or crypto). Silent Oath's link,
+prices and files above are unchanged.
+
+## Square
+- Payment link `NJA3FKAU7IN5PTHJ` **https://square.link/u/fiTqzYpH** — line item `GAME by Cable | WRESTLEWORLD – One More Run (DLC)`,
+  $2.25, reference `GBC-WW-OMR`, payment note `GbC WRESTLEWORLD OMR`; redirect after paying:
+  https://game.cable-tv.workers.dev/wrestleworld/purchase/?paid=1. Created + verified (order total 225 USD, location
+  L4EA384DBRWAY) by cable workflow run 52502007628 on 2026-12-29.
+- Location: the same "Game by Cable" location `L4EA384DBRWAY` as Silent Oath. Square payment links can't set a per-link
+  statement descriptor, so **card statements read `SQ *GBC SILENT OATH`** (the location's business name). For
+  `SQ *GBC WRESTLEWORLD` a separate location with business name `GbC WRESTLEWORLD` is needed (owner decision; then
+  re-create the link there with `create-link` + confirm=yes and update `checkout_url` in `games/wrestleworld/src/store.json`).
+- Lives in chasebdillard-ai/cable: `scripts/wrestleworld_square.py` (reuses `silent_oath_square.py` helpers, which are not
+  modified), tests `scripts/test_wrestleworld_square.py`, workflow `.github/workflows/wrestleworld-square.yml`
+  (modes diagnose / create-link / sync; **sync every 15 min**), config `store/wrestleworld.json`. Same `SQUARE_ACCESS_TOKEN`
+  secret; no extra secret needed.
+- **Paid-only**: a payment counts only when COMPLETED + card CAPTURED + not fully refunded + $2.25 USD + matched by note,
+  order reference or line-item name. A full refund drops the buyer's entry and code hash on the next sync.
+
+## Unlock flow
+1. Buyer pays through the link (in-game button "One More Run DLC – $2.25", in every roster picker's LEGENDS tab and Options → DLC).
+2. Within ~15 min the sync writes `store/wrestleworld-purchases.json` (buyer id = PBKDF2(email|receipt, salt
+   `wrestleworld-store-v1`, 150k) → AES-GCM sealed `{code: WWOMR-XXXX-XXXX-XXXX}`) and `store/wrestleworld-codes.json`
+   (truncated salted SHA-256 hashes of paid codes). No emails or plain codes are public.
+3. Buyer opens `/wrestleworld/purchase/` (button GET MY CODE), enters checkout email + Square receipt number → sees the code.
+4. In the game: ENTER CODE → the game hashes it and checks the paid list (or an owner hash) → stored in the save's `dlc`
+   section (kept in exports/imports and new slots). All 17 legends unlock everywhere. Online codes are re-checked at boot
+   (refund → locked again).
+- Codes stay the same across syncs (the sync re-opens the buyer's old entry); a new buyer's code is an HMAC of the payment id.
+- Honest limit: it's a browser game, so a determined player can edit their save; the code is honor-system like Silent Oath's.
+
+## Switch (`games/wrestleworld/src/store.json`, rebuild after changing)
+`mode`: `off` = no buy button (legends stay locked; codes still work) · `auto` (set) = the button shows
+"Mon Jan 4, 5 PM ET" and isn't clickable until **Mon Jan 4, 2027 5:00 PM ET (2027-01-04T22:00:00Z)**, then opens the
+payment link · `live` = buy now. The payment link itself always takes payments; the switch only hides the button.
+
+## Owner testing
+A private owner code unlocks the pack offline on any device (Options → DLC → ENTER CODE). The code is **not** in this public
+repo (only its hash, `PACKS.omr.ownerHashes` in `games/wrestleworld/src/data/dlc.js`); Chase has it from Hark.
+Options → DLC → REMOVE CODE FROM THIS DEVICE locks the pack again to see the locked roster. To rotate it, put a new hash in
+`ownerHashes` (sha256('ww-omr-code-v1|' + code without dashes, upper)[:24]) and rebuild.

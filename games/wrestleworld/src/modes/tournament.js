@@ -2,7 +2,7 @@
 // and the bracket / blocks screen (play, watch CPU vs CPU or sim each match; winners advance). Logic: data/tournament.js.
 import { el, pick } from '../engine/util.js';
 import { show, back, btn, opt, foot, toast, refresh, root } from './ui.js';
-import { DB, wrestler, promo, recordOf, tournaments, tournament as getT, saveTournament, deleteTournament, vacateForTournament, completeTournament, trophy as getTrophy } from '../data/store.js';
+import { DB, wrestler, lockedWrestler, promo, recordOf, tournaments, tournament as getT, saveTournament, deleteTournament, vacateForTournament, completeTournament, trophy as getTrophy } from '../data/store.js';
 import * as TZ from '../data/tournament.js';
 import { RULE_TYPES, defaultRules } from '../data/data.js';
 import { holderCount, localDate } from '../data/titles.js';
@@ -11,6 +11,7 @@ import { drawTrophy } from '../render/trophy.js';
 import { crispPortrait } from '../render/crisp.js';
 import { getPose } from '../render/sprite.js';
 import { sfx } from '../audio/audio.js';
+import { lockedCards } from './dlc-ui.js';
 let G = null; export function bindTournament(game) { G = game; }
 const nameOf = id => (wrestler(id) || {}).name || id;
 const tName = (t, i) => TZ.entrantName(t, i, nameOf);
@@ -77,17 +78,20 @@ function fillRandom(T, max) { const u = used(T); const pool = DB.wrestlers.filte
 function addEntrant(T, save) { const members = []; let tab = 'all'; const box = el('div', { class: 'picker' });
   const draw = () => { box.innerHTML = ''; const u = used(T); const tabs = el('div', { class: 'tabs' }, ...[['all', 'ALL'], ...DB.promos.map(p => [p.id, p.short || p.name]), ['custom', 'CUSTOM']].map(([id, n]) => el('button', { class: 'tab nav' + (tab === id ? ' on' : ''), onclick: () => { tab = id; draw(); } }, n)));
     const list = DB.wrestlers.filter(w => !u.has(w.id) && !members.includes(w.id) && (tab === 'all' || (tab === 'custom' ? w.custom : w.promo === tab)));
-    const grid = el('div', { class: 'grid' }, ...list.map(w => el('button', { class: 'card nav', onclick: () => { members.push(w.id); sfx('select'); if (members.length >= T.teamSize) { T.entrants.push({ key: 'e' + Date.now().toString(36) + T.entrants.length, members: members.slice(), name: '' }); save(); box.remove(); refresh(); } else draw(); } }, portrait(w, 72, 88), w.name, el('small', {}, (promo(w.promo)?.short || 'CUSTOM') + ' · ' + w.style))));
+    const grid = el('div', { class: 'grid' }, ...list.map(w => el('button', { class: 'card nav', onclick: () => { members.push(w.id); sfx('select'); if (members.length >= T.teamSize) { T.entrants.push({ key: 'e' + Date.now().toString(36) + T.entrants.length, members: members.slice(), name: '' }); save(); box.remove(); refresh(); } else draw(); } }, portrait(w, 72, 88), w.name, el('small', {}, (promo(w.promo)?.short || 'CUSTOM') + ' · ' + w.style))),
+      ...lockedCards(tab, () => draw()));
     box.append(el('div', { class: 'hdr' }, 'ADD ENTRANT', el('small', {}, T.teamSize > 1 ? `PICK MEMBER ${members.length + 1} OF ${T.teamSize}` + (members.length ? ' · ' + members.map(nameOf).join(' & ') : '') : 'PICK A WRESTLER')), tabs, grid, foot(['A', 'Pick'], ['B', 'Cancel']));
     setTimeout(() => { const f = grid.querySelector('.nav'); f && f.focus(); }, 0); };
   draw(); root().append(box); }
-function start(T) { if (T.entrants.length < 2) return toast('Add at least 2 entrants'); if (T.format === 'royal' && T.entrants.length < 3) return toast('A battle royal needs at least 3 entrants');
+/** a tournament saved before the One More Run DLC lock (or after its code was removed) may hold locked legends: never run them */
+function lockedIn(T, ents) { const ids = (ents || T.entrants).flatMap(e => (e && e.members) || []); const L = ids.map(lockedWrestler).filter(Boolean); if (L.length) toast('🔒 ' + L.map(w => w.name).join(', ') + (L.length > 1 ? ' are' : ' is') + ' One More Run DLC. Enter your code (Options → DLC) or replace ' + (L.length > 1 ? 'them' : 'them') + '.', 4200); return L.length > 0; }
+function start(T) { if (lockedIn(T)) return; if (T.entrants.length < 2) return toast('Add at least 2 entrants'); if (T.format === 'royal' && T.entrants.length < 3) return toast('A battle royal needs at least 3 entrants');
   if ((T.purpose === 'vacant' || T.purpose === 'contender') && !T.titleId) return toast('Pick a championship first'); if (T.purpose === 'trophy' && !T.trophyId) return toast('Create a trophy first (Edit → Trophies)');
   TZ.startTournament(T, { rating, date: localDate() }); if (T.purpose === 'vacant') vacateForTournament(T, localDate()); saveTournament(T); sfx('select'); show(Bracket(T.id)); }
 
 // ---------------- bracket / blocks ----------------
 /** start one tournament match: play (P1 controls the entrant set to P1), watch (all CPU) or sim (instant) */
-export function launch(T, m, mode) { if (m.ents) return launchRoyal(T, m, mode); const A = T.entrants[m.a], B = T.entrants[m.b]; const type = TZ.matchType(T, m); const label = TZ.matchLabel(T, m);
+export function launch(T, m, mode) { if (lockedIn(T, m.ents ? m.ents.map(i => T.entrants[i]) : [T.entrants[m.a], T.entrants[m.b]])) return; if (m.ents) return launchRoyal(T, m, mode); const A = T.entrants[m.a], B = T.entrants[m.b]; const type = TZ.matchType(T, m); const label = TZ.matchLabel(T, m);
   if (mode === 'sim') { const r = TZ.quickSim(T, m, rating); TZ.reportResult(T, m.id, r.side, { method: r.method, mode: 'sim', date: localDate(), type }); saveTournament(T); return T.status === 'done' ? finish(T) : null; }
   const ctl = e => e.members.map(() => mode === 'play' && T.control[e.key] ? 0 : 'cpu'); const rules = Object.assign(defaultRules(), { type, tornado: false });
   const prize = T.purpose === 'vacant' && T.titleId ? { kind: 'belt', id: T.titleId } : T.purpose === 'trophy' && T.trophyId ? { kind: 'trophy', id: T.trophyId } : null;

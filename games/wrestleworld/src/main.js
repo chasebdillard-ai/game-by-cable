@@ -1,5 +1,5 @@
 // WrestleWorld 2027 — a GAME by Cable original. Entry point: boot, main loop, routing between menus and matches.
-import { loadAll, DB, settings, setTitleState, recordMatch, contenderFor, setContender } from './data/store.js';
+import { loadAll, DB, DLC, rebuild as rebuildDB, lockedWrestler, settings, setTitleState, recordMatch, contenderFor, setContender } from './data/store.js';
 import { applyTitleResult, localDate, holderCount, newHolders, titleRules } from './data/titles.js';
 import { RULE_TYPES } from './data/data.js';
 const RULE_NAME = t => (RULE_TYPES.find(x => x[0] === t) || [, 'Match'])[1];
@@ -18,7 +18,7 @@ import { pick } from './engine/util.js';
 const game = {
   r: null, play: null, mode: 'menu',
   async boot() {
-    input.loadCfg(); await loadAll('./data/packs/'); import('./render/belt.js').then(B => setTimeout(() => B.preloadBelts(DB.titles), 1500)); import('./render/trophy.js').then(T => setTimeout(() => T.preloadTrophies(DB.trophies), 1600)); // belt photo cut-outs, after first paint
+    input.loadCfg(); await Promise.all([loadAll('./data/packs/'), DLC.loadStoreConfig('./store.json')]); DLC.recheck().then(ch => { if (ch) rebuildDB(); }); // paid DLC: store switch + re-check online codes (refund = locked again) import('./render/belt.js').then(B => setTimeout(() => B.preloadBelts(DB.titles), 1500)); import('./render/trophy.js').then(T => setTimeout(() => T.preloadTrophies(DB.trophies), 1600)); // belt photo cut-outs, after first paint
     const canvas = document.getElementById('game'), hud = document.getElementById('hud');
     this.r = new Renderer(canvas, hud); this.play = new Play(this.r); menus.bind(this); bindTournament(this); bindUniverse(this); mountTouch(); this.applySettings(settings());
     const view = document.getElementById('view');
@@ -44,6 +44,8 @@ const game = {
     if (this.mode === 'attract') this.play.frame(dt); else if (this.play.m) this.r.draw(dt);
   },
   startMatch(setup) {
+    // safety net for paid DLC: a locked One More Run legend never enters a match (pickers / random / tournaments already leave them out)
+    { const L = [...(setup.teams || []).flat(), ...(setup.managers || [])].filter(Boolean).map(lockedWrestler).filter(Boolean); if (L.length) { ui.toast('🔒 ' + L.map(w => w.name).join(', ') + ': One More Run DLC'); return false; } }
     initAudio(); stopMusic(); this.play.onEnd = m => this.onMatchEnd(m); this.play.start(setup); this.mode = 'match'; ui.root().innerHTML = '';
     const humans = setup.ctrl.flat().some(c => c !== 'cpu'); const st = this.settings; showTouch(humans && (st.touch === 'on' || (st.touch === 'auto' && isTouch())));
     if (!humans) ui.toast(isTouch() ? 'CPU vs CPU — tap ❚❚ (top left) or the ring for speed, pause & quit' : 'CPU vs CPU — press Start / Esc / tap for speed & pause', 2600);

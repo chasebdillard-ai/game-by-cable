@@ -1,0 +1,14 @@
+{
+  "note": "WrestleWorld store switch (Chase 2026-12-29 5:27 AM ET: base game free to play; One More Run (DLC) $2.25 one-time, card only via Square). mode: off = no buy button (legends stay locked; codes still work), auto = button shows the launch date until launch then opens checkout_url, live = buy now. Square side: chasebdillard-ai/cable store/wrestleworld.json + scripts/wrestleworld_square.py (paid-only sync every 15 min). See docs/STORE.md 'WrestleWorld'.",
+  "mode": "auto",
+  "launch": "2027-01-04T22:00:00Z",
+  "launch_label": "Mon Jan 4, 5 PM ET",
+  "price": "$2.25",
+  "item": "GAME by Cable | WRESTLEWORLD – One More Run (DLC)",
+  "checkout_url": "https://square.link/u/fiTqzYpH",
+  "square_link_id": "NJA3FKAU7IN5PTHJ",
+  "purchase_url": "./purchase/",
+  "purchases_url": "https://raw.githubusercontent.com/chasebdillard-ai/cable/main/store/wrestleworld-purchases.json",
+  "codes_url": "https://raw.githubusercontent.com/chasebdillard-ai/cable/main/store/wrestleworld-codes.json",
+  "support_email": "officialcable@protonmail.com"
+}
