@@ -79,8 +79,8 @@ export const BUILD_NAMES = Object.keys(BUILDS);
 export const HAIR_STYLES = ['bald', 'buzz', 'short', 'crew', 'spiky', 'mohawk', 'faux', 'slick', 'curly', 'afro', 'mullet', 'shoulder', 'long', 'ponytail', 'bun', 'topknot', 'dreads', 'braids', 'sidecut', 'bob', 'pigtails', 'wild', 'twists', 'quiff', 'halfshave', 'locs'];
 export const FACIAL = ['none', 'stubble', 'mustache', 'horseshoe', 'goatee', 'beard', 'fullbeard', 'longbeard', 'chinstrap'];
 export const FACE = ['none', 'paint', 'halfpaint', 'eyepaint', 'mask', 'halfmask', 'openmask', 'sunglasses', 'visor', 'eyepatch', 'skull', 'luchamask'];
-/** headwear worn in the ring/entrance: caps (brim front/back), beanie, headband, bandana, bucket hat, cowboy hat */
-export const HATS = ['none', 'cap', 'backcap', 'beanie', 'headband', 'bandana', 'bucket', 'cowboy'];
+/** headwear worn in the ring/entrance: caps (brim front/back), beanie, headband, bandana, bucket hat, cowboy hat, beret */
+export const HATS = ['none', 'cap', 'backcap', 'beanie', 'headband', 'bandana', 'bucket', 'cowboy', 'beret'];
 export const TOPS = ['bare', 'tank', 'tee', 'singlet', 'jacket', 'vest', 'rashguard', 'top', 'hoodie', 'gi', 'jersey', 'suit', 'robe'];
 // top.pattern (printed gear art on covered tops) and lower-leg wear (hosiery); added for the One More Run legends looks
 export const TOP_PATTERNS = ['solid', 'tiedye', 'usa', 'scales', 'skull', 'hem'];
@@ -339,6 +339,8 @@ function hatShape(ctx, h, rx, ry, e) { const st = h && h.style; if (!st || st ==
     case 'cowboy': ctx.beginPath(); ctx.ellipse(-0.2, 3.0, 3.2 + e, 2.9 + e, 0, 0, Math.PI); ctx.fill(); ctx.fillRect(-3.6 - e, 2.6 - e, 6.8 + e * 2, 1.4 + e); // crown
       ctx.fillStyle = c1; ctx.fillRect(-rx - 2.8 - e, 2.4 - e, rx * 2 + 5.6 + e * 2, 1.0 + e * 2); ctx.fillRect(-rx - 2.8 - e, 2.4 - e, 1.0 + e * 2, 2.0 + e * 2); ctx.fillRect(rx + 1.8 - e, 2.4 - e, 1.0 + e * 2, 2.0 + e * 2); // brim, curled tips
       if (!e && h.c2 && h.c2 !== h.c1) { ctx.fillStyle = h.c2; ctx.fillRect(-3.4, 3.4, 6.4, 0.6); } break; // hat band
+    case 'beret': ctx.beginPath(); ctx.ellipse(-0.9, 3.3, rx + 1.3 + e, 1.5 + e, -0.14, 0, Math.PI * 2); ctx.fill(); crown(2.6, -0.3); // soft flat crown slouched to the back
+      ctx.fillStyle = c2; ctx.fillRect(-rx - 0.2 - e, 2.3 - e, rx * 2 + 0.4 + e * 2, 0.7 + e * 2); ctx.fillStyle = c1; ctx.fillRect(-0.8 - e, 4.6 - e, 0.9 + e * 2, 0.9 + e * 2); break; // band, top tab
   }
 }
 function hairShape(ctx, st, rx, ry, outline, c1, c2, masked) {

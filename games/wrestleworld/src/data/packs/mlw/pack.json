@@ -2278,7 +2278,7 @@
      "c1": "#1a1410"
     },
     "face": {
-     "style": "mask",
+     "style": "luchamask",
      "c1": "#e8e8f0",
      "c2": "#d4af37",
      "c3": "#2a5ad0"
@@ -2547,10 +2547,10 @@
      "c1": "#1a1410"
     },
     "face": {
-     "style": "mask",
+     "style": "luchamask",
      "c1": "#c81e2a",
      "c2": "#f0f0f0",
-     "c3": "#141414"
+     "c3": "#f0f0f0"
     },
     "top": {
      "style": "bare",
@@ -3874,10 +3874,10 @@
      "c1": "#1a1410"
     },
     "face": {
-     "style": "mask",
-     "c1": "#d8c8a0",
-     "c2": "#3a2a20",
-     "c3": "#141414"
+     "style": "luchamask",
+     "c1": "#d0d0d8",
+     "c2": "#b8902a",
+     "c3": "#3a2a20"
     },
     "top": {
      "style": "bare",
@@ -3887,7 +3887,7 @@
     },
     "bottom": {
      "style": "tights",
-     "c1": "#d8c8a0",
+     "c1": "#d0d0d8",
      "c2": "#c81e2a",
      "c3": "#c81e2a",
      "pattern": "side"
@@ -3907,7 +3907,7 @@
     },
     "boots": {
      "style": "tall",
-     "c1": "#d8c8a0",
+     "c1": "#d0d0d8",
      "c2": ""
     },
     "tattoo": {
@@ -4011,7 +4011,7 @@
      "c1": "#1a1410"
     },
     "face": {
-     "style": "mask",
+     "style": "luchamask",
      "c1": "#5ab0e8",
      "c2": "#f0f0f0",
      "c3": "#c81e2a"
@@ -4685,7 +4685,7 @@
      "c1": "#1a1410"
     },
     "face": {
-     "style": "mask",
+     "style": "luchamask",
      "c1": "#141414",
      "c2": "#d4af37",
      "c3": "#c81e2a"

@@ -313,11 +313,11 @@
     },
     "hat": {
      "type": "object",
-     "description": "headwear (cap brim front/back, beanie, headband, bandana, bucket hat, cowboy hat)",
+     "description": "headwear (cap brim front/back, beanie, headband, bandana, bucket hat, cowboy hat, beret)",
      "properties": {
       "style": {
        "type": "string",
-       "description": "one of: none, cap, backcap, beanie, headband, bandana, bucket, cowboy"
+       "description": "one of: none, cap, backcap, beanie, headband, bandana, bucket, cowboy, beret"
       },
       "c1": {
        "type": "string",

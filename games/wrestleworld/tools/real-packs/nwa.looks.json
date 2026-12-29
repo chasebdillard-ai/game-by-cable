@@ -285,9 +285,9 @@
   "skin": "#eab894",
   "build": "super",
   "hair": {
-   "style": "short",
-   "c1": "#2a4ab0",
-   "c2": "#c81e2a"
+   "style": "bald",
+   "c1": "#1a1410",
+   "c2": "#1a1410"
   },
   "facial": {
    "style": "fullbeard",
@@ -336,8 +336,13 @@
    "c1": "#111111",
    "c2": "#111111"
   },
+  "hat": {
+   "style": "bandana",
+   "c1": "#2a4ab0",
+   "c2": "#c81e2a"
+  },
   "height": 188,
-  "_note": "US-flag bandana drawn as a blue/red head wrap"
+  "_note": "US-flag bandana"
  },
  "Hayden Backlund": {
   "skin": "#f0c4a0",
@@ -576,7 +581,7 @@
   "hair": {
    "style": "short",
    "c1": "#2a1a12",
-   "c2": "#5ae83a"
+   "c2": "#2a1a12"
   },
   "facial": {
    "style": "none",
@@ -624,6 +629,11 @@
    "style": "none",
    "c1": "#111111",
    "c2": "#111111"
+  },
+  "hat": {
+   "style": "headband",
+   "c1": "#5ae83a",
+   "c2": "#141414"
   },
   "height": 178
  },
@@ -799,6 +809,11 @@
    "c1": "#111111",
    "c2": "#111111"
   },
+  "hat": {
+   "style": "cowboy",
+   "c1": "#e8e4dc",
+   "c2": "#3a3a3a"
+  },
   "height": 188
  },
  "Sir Michael Duke of Knox": {
@@ -855,6 +870,11 @@
    "style": "robe",
    "c1": "#b8141e",
    "c2": "#141414"
+  },
+  "hat": {
+   "style": "cowboy",
+   "c1": "#2a2420",
+   "c2": "#2a2420"
   },
   "height": 208
  },
@@ -1086,6 +1106,11 @@
    "style": "jacket",
    "c1": "#141414",
    "c2": "#c0c0c8"
+  },
+  "hat": {
+   "style": "cap",
+   "c1": "#141414",
+   "c2": "#141414"
   },
   "height": 188
  },
@@ -1546,6 +1571,11 @@
    "c1": "#2a3240",
    "c2": "#b8141e"
   },
+  "hat": {
+   "style": "beret",
+   "c1": "#2a2e38",
+   "c2": "#2a2e38"
+  },
   "height": 180
  },
  "Tommy Rant": {
@@ -1554,7 +1584,7 @@
   "hair": {
    "style": "shoulder",
    "c1": "#141010",
-   "c2": "#5ae83a"
+   "c2": "#141010"
   },
   "facial": {
    "style": "none",
@@ -1602,6 +1632,11 @@
    "style": "none",
    "c1": "#111111",
    "c2": "#111111"
+  },
+  "hat": {
+   "style": "headband",
+   "c1": "#5ae83a",
+   "c2": "#141414"
   },
   "height": 183
  },
@@ -1887,6 +1922,11 @@
    "style": "vest",
    "c1": "#f0f0f0",
    "c2": "#d4af37"
+  },
+  "hat": {
+   "style": "cowboy",
+   "c1": "#e8e4dc",
+   "c2": "#3a3a3a"
   },
   "height": 188
  },
@@ -2874,6 +2914,10 @@
    "style": "none",
    "c1": "#111111",
    "c2": "#111111"
+  },
+  "legs": {
+   "style": "fishnet",
+   "c1": "#141414"
   },
   "height": 165
  },
