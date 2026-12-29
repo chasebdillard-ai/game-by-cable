@@ -53,10 +53,12 @@ export class Play {
     if (m.phase === 'end') { this.endT += dt; if (this.endT > (this.opts.attract ? 2.5 : this.r.present ? 6.5 : 3.2) && !this.ended) { this.ended = true; this.onEnd && this.onEnd(m); } } else this.ended = false;
   }
   events() { const m = this.m; const quiet = this.opts.attract;
-    for (const e of m.events) { if (quiet) continue; if (e.type === 'sfx') sfx(e.name, e.v ?? 1); else if (e.type === 'crowd') sfx(e.kind); }
+    for (const e of m.events) { if (quiet) continue; if (e.type === 'sfx') { sfx(e.name, e.v ?? 1); if (e.name === 'kickout') this.kickPop(); } else if (e.type === 'crowd') sfx(e.kind); else if (e.type === 'count') { this.cnt = e.n; if (e.n === 2) sfx('nearfall'); } }
     if (!quiet) crowd(true, m.heat);
     // renderer consumes events too; keep them for this frame then clear in renderer.draw
     this.r.handleEvents(0); m.events.length = 0; }
+  /** crowd reaction to a kick-out, sized by how close it was: a big pop at two (near-fall), a smaller one at one, a murmur off no count */
+  kickPop() { const c = this.cnt || 0; this.cnt = 0; if (c >= 2) sfx('pop', 1.1); else if (c === 1) sfx('pop', 0.5); }
   /** after the bell the winner collects the prize from the podium and holds it aloft — tournament finals (belt / trophy) and every
    *  title match (whoever holds the title after the result: new champions, or champions who retained, even by DQ/count-out) */
   presentPrize() { this.presented = true; const tz = this.setup && this.setup.tournament, m = this.m; if (!m.result || m.result.winTeam < 0) return;
