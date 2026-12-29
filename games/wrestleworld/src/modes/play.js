@@ -30,6 +30,7 @@ export class Play {
     // title on the line (any match type, venue or structure): the belt stands on the podium — except ladder matches, where it hangs above the ring
     if (title && !this.r.podium) this.r.podium = { kind: 'belt', belt: title };
     if (this.m.item) this.r.podium = null; // ladder: the prize hangs from the hook instead
+    if (this.r.podium) { const pb = this.r.podium.belt; const pr = DB.promos.find(p => p.id === (pb ? pb.promo : (tz && tz.promo))); if (pr) { this.r.podium.logo = pr.logoUrl || ''; this.r.podium.color = pr.colors && pr.colors.podium || '#16181f'; } } // podium front: the promotion's logo
     if (!opts.attract) { stopMusic(); crowd(true, 0.3);
       if (show && !title) this.m.events.push({ type: 'banner', text: show.name.toUpperCase(), color: '#ffd23c' });
       if (title) this.m.events.push({ type: 'banner', text: title.name.toUpperCase(), color: '#ffd23c' });

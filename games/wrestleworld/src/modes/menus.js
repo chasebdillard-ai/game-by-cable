@@ -6,7 +6,7 @@ import { defaultRules, RULE_TYPES, CAGE_ESCAPES, LADDER_ITEMS, cageEscapeMode, V
 import { holderCount, titleRules, eligibleTitles } from '../data/titles.js';
 import { Champions, Roster } from './universe.js';
 import { TournamentHub } from './tournament.js';
-import { drawBelt, paintBelt } from '../render/belt.js';
+import { drawBelt, paintBelt, paintBeltLit } from '../render/belt.js';
 import { EditMenu } from './edit/edit-menu.js';
 import { drawWrestler, getPose } from '../render/sprite.js';
 import { crispPortrait, lazyPortrait } from '../render/crisp.js';
@@ -139,10 +139,10 @@ export const CONTROL_HELP = 'Move: WASD / stick · Weak J/□/X · Medium K/✕/
 function tourneyBlock(play) { const { T, done } = play.tourney; if (!T) return null; const tz = play.setup.tournament;
   if (!done) return el('div', { class: 'titleres' }, el('div', { class: 'tr-h' }, (T.name || 'TOURNAMENT').toUpperCase() + ' · ' + (tz.label || '').toUpperCase()), el('div', { class: 'tr-s' }, T.status === 'done' ? 'Tournament complete' : 'Advances in the bracket'));
   const c = el('canvas', { width: 420, height: 160, class: 'beltc' }); const g = c.getContext('2d');
-  if (done.trophyId) { import('../render/trophy.js').then(M => { const tr = DB.trophies.find(x => x.id === done.trophyId); if (tr) M.drawTrophy(g, tr, 210, 158, 150); }); } else if (done.titleId) { const b = DB.titles.find(x => x.id === done.titleId); if (b) paintBelt(c, b, 210, 80, 400); }
+  if (done.trophyId) { import('../render/trophy.js').then(M => { const tr = DB.trophies.find(x => x.id === done.trophyId); if (tr) M.drawTrophy(g, tr, 210, 158, 150); }); } else if (done.titleId) { const b = DB.titles.find(x => x.id === done.titleId); if (b) paintBeltLit(c, b, 210, 80, 400, { sweep: true }); }
   const head = done.kind === 'vacant' ? 'AND NEW ' + (done.titleName || '').toUpperCase() : done.kind === 'contender' ? 'NEW #1 CONTENDER — ' + (done.titleName || '').toUpperCase() : done.kind === 'trophy' ? (done.trophyName || 'CUP').toUpperCase() + ' WINNER' : (T.name || '').toUpperCase() + ' WINNER';
   return el('div', { class: 'titleres' }, c, el('div', { class: 'tr-h' }, head), el('div', { class: 'tr-s' }, done.name + ' wins the ' + T.name + (done.entry ? ' · ' + done.entry.year : '') + (done.reign ? ' · reign #' + done.reign.reign : ''))); }
-function titleBlock(o) { const c = el('canvas', { width: 520, height: 170, class: 'beltc' }); paintBelt(c, o.belt, 260, 85, 500);
+function titleBlock(o) { const c = el('canvas', { width: 520, height: 170, class: 'beltc' }); paintBeltLit(c, o.belt, 260, 85, 500, { sweep: true });
   const head = o.outcome === 'new' ? 'AND NEW ' + (o.belt.name || 'CHAMPION').toUpperCase() : o.outcome === 'vacant-filled' ? 'NEW ' + (o.belt.name || 'CHAMPION').toUpperCase() : 'AND STILL ' + (o.belt.name || 'CHAMPION').toUpperCase();
   const sub = o.outcome === 'retain' ? (o.note || `Successful defense #${o.reign ? o.reign.defenses : 1}`) : `Reign #${o.reign.reign} · ${o.reign.names.join(' & ')}${o.reign.from && o.reign.from.length ? ' · defeated ' + o.reign.from.join(' & ') : ''}`;
   return el('div', { class: 'titleres' }, c, el('div', { class: 'tr-h' }, head), el('div', { class: 'tr-s' }, sub), o.rules ? el('div', { class: 'tr-s', style: { opacity: 0.7, fontSize: '.8em' } }, o.rules.text) : null); }
