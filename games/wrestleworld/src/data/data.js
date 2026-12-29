@@ -1,6 +1,6 @@
 // Defaults + data model for wrestlers, rules, arenas, titles.
 import { defaultLook, normLook } from '../render/sprite.js';
-import { DEFAULT_SET, MOVES } from './moves.js';
+import { DEFAULT_SET, MOVES, STYLE_AIR } from './moves.js';
 export const STAT_KEYS = ['power', 'tech', 'speed', 'strike', 'sub', 'aerial', 'tough', 'stamina', 'recovery', 'charisma'];
 export const STAT_NAMES = { power: 'Power', tech: 'Technique', speed: 'Speed', strike: 'Striking', sub: 'Submission', aerial: 'Aerial', tough: 'Toughness', stamina: 'Stamina', recovery: 'Recovery', charisma: 'Charisma' };
 export const LOGIC_KEYS = ['aggression', 'strikes', 'highfly', 'submission', 'weapons', 'outside', 'pinEager', 'finisher', 'taunt', 'tag'];
@@ -25,6 +25,7 @@ export function normWrestler(w) {
   o.look = normLook(Object.assign({}, w && w.look, { height: o.heightCm, body: o.gender === 'f' ? 'f' : 'm' }));
   o.stats = Object.assign({}, d.stats, w && w.stats); o.logic = Object.assign({}, d.logic, w && w.logic);
   o.moves = Object.assign({}, d.moves, w && w.moves); for (const k in o.moves) if (!MOVES[o.moves[k]]) o.moves[k] = d.moves[k];
+  { const air = STYLE_AIR[o.style] || {}; for (const k in air) if (!(w && w.moves && w.moves[k] && MOVES[w.moves[k]]) && (k !== 'outDive' || !(w && w.moves && w.moves.outDive))) o.moves[k] = air[k]; } // Phase 5: style-fitting springboard / dive slots
   o.entrance = Object.assign(entranceFor(o), w && w.entrance);
   return o;
 }

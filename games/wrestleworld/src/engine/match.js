@@ -44,7 +44,7 @@ export class Wrestler {
   fv() { return v2(this.dir); }
   isDown() { return this.state === 'down' || this.state === 'getup'; }
   isStanding() { return ['stand', 'run', 'stun', 'atk', 'taunt', 'whipped', 'cornered', 'tacks'].includes(this.state); }
-  busy() { return ['lockup', 'pairA', 'pairD', 'pin', 'pinned', 'subA', 'subD', 'dive', 'trans', 'climbTop', 'climbCage', 'climbLadder', 'onLadder', 'grab', 'reach', 'entering', 'ladderBrawl', 'cageTop', 'doorExit', 'waiting', 'tossA', 'tossed', 'hang', 'skin', 'leaving', 'drive'].includes(this.state); }
+  busy() { return ['lockup', 'pairA', 'pairD', 'pin', 'pinned', 'subA', 'subD', 'dive', 'trans', 'climbTop', 'climbCage', 'climbLadder', 'onLadder', 'grab', 'reach', 'entering', 'ladderBrawl', 'cageTop', 'doorExit', 'waiting', 'tossA', 'tossed', 'hang', 'skin', 'leaving', 'drive', 'runClimb', 'spring'].includes(this.state); }
   setState(s, extra) { this.state = s; this.t = 0; if (extra) Object.assign(this, extra); }
 }
 
@@ -185,6 +185,8 @@ export class Match {
       case 'climbTop': { const k = clamp(w.t / 0.7, 0, 1); w.x = lerp(w.tx0, w.tx1, k); w.y = lerp(w.ty0, w.ty1, k); w.z = RING_Z + TOP_Z * k; w.pose = getPose('climb'); if (k >= 1) w.setState('top'); break; }
       case 'top': this.ctrlTop(w, wv); break;
       case 'dive': this.updDive(w); break;
+      case 'runClimb': this.updRunClimb(w); break;
+      case 'spring': this.updSpring(w); break;
       case 'climbCage': this.updCage(w); break;
       case 'climbLadder': case 'onLadder': case 'grab': case 'ladderBrawl': this.updLadder(w); break;
       case 'cageTop': this.ctrlCageTop(w); break;
@@ -197,7 +199,7 @@ export class Match {
       case 'sideline': w.pose = getPose('dazed'); break;
       case 'tossA': case 'tossed': case 'hang': case 'skin': case 'leaving': case 'drive': updRoyalW(this, w); break;
     }
-    if (!['climbTop', 'top', 'dive', 'climbCage', 'climbLadder', 'onLadder', 'grab', 'ladderBrawl', 'cageTop', 'doorExit', 'waiting', 'trans', 'pairA', 'pairD', 'atk', ...ROYAL_STATES].includes(w.state)) w.z = lerp(w.z, w.surf, 0.35);
+    if (!['climbTop', 'top', 'dive', 'runClimb', 'spring', 'climbCage', 'climbLadder', 'onLadder', 'grab', 'ladderBrawl', 'cageTop', 'doorExit', 'waiting', 'trans', 'pairA', 'pairD', 'atk', ...ROYAL_STATES].includes(w.state)) w.z = lerp(w.z, w.surf, 0.35);
     if (w.bumpA) { w.bumpT += DT; const k = w.bumpT; w.bz = w.bumpA * Math.abs(Math.sin(k * 11)) * Math.exp(-k * 7); if (k > 0.7) { w.bumpA = 0; w.bz = 0; } }
     const s = Math.cos(w.dir) - Math.sin(w.dir); if (Math.abs(s) > 0.2) w.face = s > 0 ? 1 : -1;
     // tacks on floor
@@ -299,7 +301,28 @@ export class Match {
     if (wv) { const d = wv.x * e.n.x + wv.y * e.n.y; w.exitT += DT;
       if (w.exitT > 0.25) { w.exitT = 0; if (d > 0.4) { const p = { x: w.x + e.n.x * 1.25, y: w.y + e.n.y * 1.25 }; return this.startTrans(w, p, 0.45, 'drop', 'stand'); } if (d < -0.4) { const p = { x: w.x - e.n.x * 1.4, y: w.y - e.n.y * 1.4 }; return this.startTrans(w, p, 0.6, 'enter', 'stand'); } } }
     if (w.inp.pressed.use) { const p = { x: w.x - e.n.x * 1.4, y: w.y - e.n.y * 1.4 }; return this.startTrans(w, p, 0.6, 'enter', 'stand'); }
+    // Phase 5: off the apron — dive onto a man on the floor (STRONG/MED), or springboard / slingshot back in at a man in the ring (STRONG)
+    const b = this.btn(w); if (b >= 2 && !this.ry && !this.rules.cage && !this.rules.warcage) { let fo = null, fd = 5.5, ri = null, rd = 6; for (const o of this.oppsOf(w)) { const d = dist(w.x, w.y, o.x, o.y); if (o.area === 'floor' && d < fd && !o.busy()) { fd = d; fo = o; } else if (o.area === 'ring' && d < rd && !o.busy()) { rd = d; ri = o; } }
+      if (fo) { const id = MOVES[w.set.outDive] && !MOVES[w.set.outDive].spring ? w.set.outDive : 'plancha'; w.stats.moves.add('apronDive'); return this.startDive(w, fo, id, true, { from: 'apron' }); }
+      if (ri && b === 3 && !this.rope.none) return this.startSpring(w, e, ri, true); }
   }
+  /** Sabu-style run up the ropes: second rope, top rope, perched and ready to fly (two strides, ~0.36 s) */
+  startRunClimb(w, ci) { const R = this.ring; const p1 = R.cornerInside(ci, 0.95), p2 = R.cornerInside(ci, 0.42); w.setState('runClimb', { rc: { ci, x0: w.x, y0: w.y, p1, p2 } }); w.cornerI = ci; w.dir = Math.atan2(p2.y - w.y, p2.x - w.x); this.sfx('rope', 0.5); w.stats.moves.add('runClimb'); this.heat = clamp(this.heat + 0.04, 0, 1); }
+  updRunClimb(w) { const C = w.rc, R = this.ring; const t = w.t; const A = 0.17, B = 0.36;
+    if (t < A) { const k = t / A; w.x = lerp(C.x0, C.p1.x, k); w.y = lerp(C.y0, C.p1.y, k); w.z = RING_Z + Math.sin(k * Math.PI * 0.5) * 12; w.pose = getPose('ropeStep'); }
+    else { const k = clamp((t - A) / (B - A), 0, 1); if (!C.s2) { C.s2 = true; for (const e of [R.edges[C.ci], R.edges[(C.ci - 1 + R.edges.length) % R.edges.length]]) if (e) this.emit({ type: 'rope', edge: e.i, t: this.time, u: e.a === R.verts[C.ci] ? 0.1 : 0.9, amp: 0.6 }); this.sfx('rope', 0.6); }
+      w.x = lerp(C.p1.x, C.p2.x, k); w.y = lerp(C.p1.y, C.p2.y, k); w.z = RING_Z + 12 + (TOP_Z - 12) * k + Math.sin(k * Math.PI) * 4; w.pose = mixPose(getPose('ropeStep'), getPose('perch'), k); }
+    if (t >= B) { w.z = RING_Z + TOP_Z; const o = this.nearestOpp(w); if (o) w.dir = Math.atan2(o.y - w.y, o.x - w.x); w.setState('top', { quick: true }); } }
+  /** springboard: step onto the ropes (they sag under him), then launch — over the top to a man on the floor (outside dive) or back
+   *  into the ring at the nearest opponent (Springboard slot). From the apron (fromApron) it is a slingshot into the ring. */
+  startSpring(w, e, tgt, fromApron) { const sd = this.ring.sd(w.x, w.y); w.setState('spring', { sp: { e, tgt, fromApron, x0: w.x, y0: w.y, z0: w.z, x1: w.x + e.n.x * (-0.12 - sd), y1: w.y + e.n.y * (-0.12 - sd) } }); w.dir = Math.atan2(e.n.y, e.n.x); w.stats.moves.add('springboard');
+    this.emit({ type: 'rope', edge: e.i, t: this.time, u: this.edgeU(e, w.x, w.y), amp: 1.3 }); this.sfx('rope_' + ((this.arena && this.arena.ropeType) || 'padded'), 0.7); this.heat = clamp(this.heat + 0.05, 0, 1); }
+  updSpring(w) { const S = w.sp, k = clamp(w.t / 0.24, 0, 1); w.x = lerp(S.x0, S.x1, k); w.y = lerp(S.y0, S.y1, k); w.z = lerp(S.z0, RING_Z + 17, Math.sin(k * Math.PI * 0.5)) - Math.sin(k * Math.PI) * 3; w.pose = mixPose(getPose('squat'), getPose('ropeStep'), k);
+    if (k < 1) return; const e = S.e, R = this.ring; let tgt = S.tgt; let id;
+    const out = !S.fromApron && (tgt && tgt.area === 'floor' || (!tgt && this.oppsOf(w).some(o => o.area === 'floor' && ((o.x - w.x) * e.n.x + (o.y - w.y) * e.n.y) > 0.4 && dist(o.x, o.y, w.x, w.y) < 6.5)));
+    if (out) { tgt = tgt || this.oppsOf(w).filter(o => o.area === 'floor').sort((a, b) => dist(a.x, a.y, w.x, w.y) - dist(b.x, b.y, w.x, w.y))[0]; id = MOVES[w.set.outDive] && MOVES[w.set.outDive].cat === 'outsideDive' ? w.set.outDive : 'springTope'; if (!MOVES[id].spring && !['outMoon', 'corkPlancha'].includes(MOVES[id].dive)) id = 'springTope'; }
+    else { if (!tgt || tgt.area === 'floor') { let bd = 7; tgt = null; for (const o of this.oppsOf(w)) { const d = dist(w.x, w.y, o.x, o.y); if (o.area === 'ring' && d < bd && !o.busy()) { bd = d; tgt = o; } } } id = MOVES[w.set.spring] ? w.set.spring : 'springCrossbody'; }
+    this.startDive(w, tgt, id, true, { from: 'spring' }); }
   /** WarCage: climb over the ropes between the two rings */
   crossOver(w, e) { const R = this.ring, sd = R.sd(w.x, w.y); const d = 2 * R.apronW - sd + 0.75; const p = { x: w.x + e.n.x * d, y: w.y + e.n.y * d }; this.startTrans(w, p, 0.85, 'climb', 'stand'); w.tr.cross = true; this.sfx('rope', 0.4); }
   useAction(w, wv) {
@@ -348,12 +371,16 @@ export class Match {
     if (w.area === 'ring') { const e = R.nearestEdge(w.x, w.y), sd = R.sd(w.x, w.y);
       if (sd > -0.42 && f.x * e.n.x + f.y * e.n.y > 0) { // at ropes
         const outT = this.oppsOf(w).find(o => o.area === 'floor' && R.sd(o.x, o.y) < R.apronW + 4.5 && dist(w.x, w.y, o.x, o.y) < 5.6 && ((o.x - w.x) * e.n.x + (o.y - w.y) * e.n.y) > 0.5);
-        if (outT && !this.ry && (w.inp.pressed.strong || w.inp.pressed.med || (this.time - (w.pressT.strong || -9) < 0.3))) return this.startDive(w, outT, w.set.outDive, true);
+        if (outT && !this.ry && (w.inp.pressed.strong || w.inp.pressed.med || (this.time - (w.pressT.strong || -9) < 0.3))) return MOVES[w.set.outDive] && MOVES[w.set.outDive].spring ? this.startSpring(w, e, outT) : this.startDive(w, outT, w.set.outDive, true);
+        if (w.springQ && !this.rope.noRebound) { w.springQ = false; return this.startSpring(w, e, outT || null); }
         this.rebound(w, e); if (w.state !== 'run') return; }
       this.keepIn(w);
     } else this.keepIn(w);
     if (w.stam < 4 || w.rebounds > 4) return w.setState('stand');
-    if (w.inp.pressed.pin || w.inp.pressed.use) return w.setState('stand');
+    if (w.inp.pressed.use && w.area === 'ring' && !this.ry && !this.rules.cage && !this.rules.warcage && !(this.tagMode && !w.legal)) { // Phase 5 aerial: USE while running
+      const c = R.nearestCorner(w.x, w.y); const cd = R.cornerDir(c.i); const toC = (c.v.x - w.x) * f.x + (c.v.y - w.y) * f.y; if (c.d < 2.6 && toC > 0.5 * c.d && !this.objects.some(o => o.state === 'setup' && dist(o.x, o.y, c.v.x, c.v.y) < 1.2)) return this.startRunClimb(w, c.i); // Sabu-style: up the ropes in two strides
+      const e = R.nearestEdge(w.x, w.y); if (R.sd(w.x, w.y) > -2.6 && f.x * e.n.x + f.y * e.n.y > 0.5 && !this.rope.none) { w.springQ = true; } else return w.setState('stand'); }
+    if (w.inp.pressed.pin) return w.setState('stand');
     this.checkRunContact(w, false);
   }
   /** running / whipped into a side with nothing to bounce off: barbed wire snags and cuts you; no ropes = you pull up at
@@ -612,23 +639,29 @@ export class Match {
     if (w.inp.pressed.use || (wv && w.t > 0.4 && (() => { const c = R.cornerDir(w.cornerI); return wv.x * c.x + wv.y * c.y > 0.6; })())) { w.z = RING_Z; const p = R.cornerInside(w.cornerI, 1.1); w.x = p.x; w.y = p.y; return w.setState('stand'); }
     if (w.inp.pressed.taunt) { w.spirit = Math.min(100, w.spirit + 8); this.heat = clamp(this.heat + 0.05, 0, 1); this.sfx('cheer', 0.5); }
     const b = this.btn(w); if (!b) return;
-    let tgt = null, bd = 7.5; for (const op of this.oppsOf(w)) { const d = dist(w.x, w.y, op.x, op.y); if (d < bd && (op.area === 'ring' || d < 5.5)) { bd = d; tgt = op; } }
-    const id = tgt && tgt.state !== 'down' ? w.set.topStand : w.set.topDown; this.startDive(w, tgt, id, false);
+    let tgt = null, bd = 8.5; for (const op of this.oppsOf(w)) { const d = dist(w.x, w.y, op.x, op.y); if (d < bd && (op.area === 'ring' || d < 7.2)) { bd = d; tgt = op; } } // Phase 5: off the top to the floor (Sabu leg drop, moonsault, plancha…)
+    const id = tgt && tgt.state !== 'down' ? w.set.topStand : w.set.topDown; this.startDive(w, tgt, id, false, { from: 'top' });
   }
-  startDive(w, tgt, id, fromRun) {
+  startDive(w, tgt, id, fromRun, opt = {}) {
     const m = MOVES[id] || MOVES.diveElbow; const dv = DIVES[m.dive] || DIVES.elbowDrop; let tx, ty;
     if (tgt) { tx = tgt.x; ty = tgt.y; } else { const f = w.fv(); tx = w.x + f.x * 3; ty = w.y + f.y * 3; }
     const d = dist(w.x, w.y, tx, ty); const off = Math.min(0.5, d * 0.5); const ang = Math.atan2(ty - w.y, tx - w.x);
     if (!dv.standing && tgt && tgt.state !== 'down') { /* will probably miss */ }
-    w.dir = ang; w.setState('dive', { dv: { m, dv, x0: w.x, y0: w.y, z0: w.z, x1: tx - Math.cos(ang) * off * 0.2, y1: ty - Math.sin(ang) * off * 0.2, z1: tgt && tgt.onTable ? tgt.surf : this.ring.area(tx, ty) === 'floor' ? 0 : RING_Z, dur: 0.55 + d * 0.05, tgt, fromRun, done: false } });
-    this.sfx('whoosh', 0.8); this.heat = clamp(this.heat + 0.06, 0, 1); w.stats.dives++; w.stats.moves.add(m.id); w.stam -= 4; if (tgt) this.sigFinisher(w, m.id);
+    // Phase 5 arcs: a takeoff crouch off the top / apron, apex height and hang time grow with the distance covered (a dive to the floor
+    // from the top rope hangs ~0.9 s), low topes skim the ropes; the landing spot tracks the target until the last third of the flight
+    const z1 = tgt && tgt.onTable ? tgt.surf : this.ring.area(tx, ty) === 'floor' ? 0 : RING_Z; const drop = Math.max(0, w.z - z1);
+    const pre = opt.from === 'top' ? 0.14 : opt.from === 'apron' ? 0.1 : 0; const peak = dv.low ? 6 : clamp(8 + d * 2.6, 12, 26) * (opt.from === 'spring' ? 1.15 : 1);
+    w.dir = ang; w.setState('dive', { dv: { m, dv, x0: w.x, y0: w.y, z0: w.z, x1: tx - Math.cos(ang) * off * 0.2, y1: ty - Math.sin(ang) * off * 0.2, z1, dur: 0.42 + d * 0.055 + Math.sqrt(drop) * 0.022, pre, peak, tgt, fromRun, from: opt.from, done: false } });
+    this.sfx('whoosh', 0.8); this.heat = clamp(this.heat + 0.06, 0, 1); w.stats.dives++; w.stats.moves.add(m.id); w.stam -= 4; w.quick = false; if (tgt) this.sigFinisher(w, m.id);
     if (tgt && tgt.brain) tgt.brain.onDive(w);
   }
   updDive(w) {
-    const D = w.dv, k = clamp(w.t / D.dur, 0, 1); w.x = lerp(D.x0, D.x1, k); w.y = lerp(D.y0, D.y1, k); const peak = D.dv.low ? 6 : 22;
-    w.z = lerp(D.z0, D.z1 + 4, k) + Math.sin(k * Math.PI) * peak; const p = mixPose(getPose(D.dv.pose[0]), getPose(D.dv.pose[1]), clamp(k * 1.3 - 0.2, 0, 1)); p.r += (D.dv.spin || 0) * k; w.pose = p;
+    const D = w.dv; if (w.t < (D.pre || 0)) { w.pose = mixPose(getPose(D.from === 'top' ? 'perch' : 'stance'), getPose('squat'), w.t / D.pre); return; }
+    const k = clamp((w.t - (D.pre || 0)) / D.dur, 0, 1); const t = D.tgt; if (t && k < 0.66 && !['pairA', 'pairD', 'dive', 'trans'].includes(t.state)) { D.x1 = lerp(D.x1, t.x, 0.08); D.y1 = lerp(D.y1, t.y, 0.08); }
+    w.x = lerp(D.x0, D.x1, k); w.y = lerp(D.y0, D.y1, k); const peak = D.peak || (D.dv.low ? 6 : 22);
+    w.z = lerp(D.z0, D.z1 + 4, k * k * 0.55 + k * 0.45) + 4 * peak * k * (1 - k); const p = mixPose(getPose(D.dv.pose[0]), getPose(D.dv.pose[1]), clamp(k * 1.3 - 0.2, 0, 1)); p.r += (D.dv.spin || 0) * (k * k * (3 - 2 * k)); w.pose = p; // ballistic: rises off the launch, falls faster
     if (k >= 1 && !D.done) { D.done = true; const t = D.tgt; const m = D.m;
-      const hit = t && dist(w.x, w.y, t.x, t.y) < 1.25 && !['pairA', 'pairD', 'dive', 'trans'].includes(t.state) && (D.dv.standing ? t.state !== 'down' || D.fromRun : true);
+      const hit = t && dist(w.x, w.y, t.x, t.y) < 1.25 && !['pairA', 'pairD', 'dive', 'trans'].includes(t.state) && (D.dv.standing && !D.dv.any ? t.state !== 'down' || D.fromRun : true);
       if (hit) { this.hurt(t, w, m.part, m.dmg * (0.75 + w.S.aerial / 200) * (this.ring.area(t.x, t.y) === 'floor' ? 1.1 : 1)); this.thud(t, 1.4); this.emit({ type: 'shake', amt: 2.5 }); this.heat = clamp(this.heat + 0.15, 0, 1); this.emit({ type: 'crowd', kind: 'cheer' }); this.highSpots += 1; this.momentumTo(w.team, m.dmg);
         if (t.state !== 'down') { t.setState('down', { downT: this.downTime(t, 3), downFace: 'up', fall: 0.3 }); } else t.downT += 1.2; this.checkLand(t, w);
         if (D.dv.selfDmg) this.hurt(w, null, 'head', D.dv.selfDmg); }
