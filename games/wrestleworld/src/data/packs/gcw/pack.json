@@ -1,0 +1,4897 @@
+{
+ "schema": "wrestleworld.pack/1",
+ "id": "gcw",
+ "name": "Game Changer Wrestling",
+ "short": "GCW",
+ "original": false,
+ "real": true,
+ "colors": {
+  "primary": "#111111",
+  "secondary": "#f2f2f2"
+ },
+ "logo": "logo.png",
+ "sources": "SOURCES.md",
+ "asOf": "2026-12-28",
+ "shows": [],
+ "events": [
+  "GCW Spring Break",
+  "Tournament of Survival",
+  "Nick Gage Invitational",
+  "Homecoming",
+  "The Wrld on GCW",
+  "Bloodsport",
+  "Backyard Wrestling"
+ ],
+ "arena": {
+  "id": "gcw-ring",
+  "name": "GCW ring",
+  "sides": 4,
+  "mat": "#a9c6dc",
+  "matLogo": "data/packs/gcw/logo-black.png",
+  "matLogoSize": 0.95,
+  "matText": "",
+  "matWear": 0.8,
+  "ropes": [
+   "#1c1c20",
+   "#1c1c20",
+   "#1c1c20"
+  ],
+  "tapes": [
+   "#1c1c20",
+   "#1c1c20",
+   "#1c1c20"
+  ],
+  "ropeType": "twisted",
+  "posts": "#18181a",
+  "postAccent": "#2a2a2e",
+  "postLogo": "data/packs/gcw/logo.png",
+  "pads": [
+   "#111114",
+   "#111114",
+   "#111114"
+  ],
+  "padLogo": "data/packs/gcw/logo.png",
+  "apron": "#141416",
+  "apronText": "",
+  "apronLogo": "data/packs/gcw/logo.png",
+  "apronSides": null,
+  "floor": "#5e574d",
+  "mats": "#5e574d",
+  "barricade": "#18181a",
+  "barricadeTop": "#2a2a2e",
+  "barricadeStyle": "padded",
+  "barricadeLogo": "data/packs/gcw/logo.png",
+  "barricadeText": "",
+  "crowd": 0.95,
+  "crowdRows": 6,
+  "crowdColors": [
+   "#1a1a1a",
+   "#2a2a30",
+   "#3a3a44",
+   "#e8e8e8",
+   "#d0202a",
+   "#6a4a8a"
+  ],
+  "stage": "#0e0e14",
+  "stageAccent": "#ff3cc8",
+  "stageLogo": "data/packs/gcw/logo.png",
+  "stageText": "GCW",
+  "light": 0.8,
+  "lightColor": "#f4ecff",
+  "venue": "arena",
+  "timeOfDay": "night",
+  "houseLights": 0.2,
+  "wash": "#6a3cff",
+  "haze": 0.15
+ },
+ "arenas": [],
+ "belts": [
+  {
+   "id": "gcw-world",
+   "name": "GCW World Championship",
+   "short": "World",
+   "division": "Singles",
+   "teamSize": 1,
+   "women": false,
+   "holders": [
+    "gcw-atticus-cogar"
+   ],
+   "pixel": {
+    "strap": "#1e2022",
+    "stitch": "#8a8a90",
+    "metal": "silver",
+    "swell": false,
+    "plate": {
+     "shape": "oval",
+     "w": 40,
+     "h": 30,
+     "top": {
+      "text": "WORLD",
+      "bg": "#3a3a40",
+      "fg": "#e8e8e8"
+     },
+     "mid": {
+      "kind": "text",
+      "text": "TITLE",
+      "fg": "#4a4a52",
+      "outline": null
+     },
+     "bot": {
+      "text": "BELT",
+      "bg": "#3a3a40",
+      "fg": "#e8e8e8"
+     }
+    },
+    "sides": [
+     {
+      "shape": "tab",
+      "w": 11,
+      "h": 13,
+      "metal": "silver"
+     }
+    ]
+   },
+   "photo": "data/packs/gcw/belts/gcw-world.webp",
+   "photoSmall": "data/packs/gcw/belts/gcw-world-s.webp",
+   "photoAspect": 1.707,
+   "photoPlate": 0.42,
+   "aired": "Atticus Cogar (2nd reign): beat Joseph Sawyer at GCW The Crossroads, Indianapolis (streamed live); Wikipedia lists the win as Nov 7, 2026 (one passage says Aug 15). Dec 12 defence vs Nick Gage streamed live (no contest, title stays).",
+   "strap": "#1e2022",
+   "strapTex": "leather",
+   "stitch": "#8a8a90",
+   "plate": {
+    "shape": "oval",
+    "w": 1.1,
+    "h": 1,
+    "color": "#9ea1a4",
+    "edge": "#5a4a2a",
+    "inner": "#c8ced6"
+   },
+   "layers": [
+    {
+     "kind": "text",
+     "text": "WORLD",
+     "color": "#2a2a2a",
+     "y": 0,
+     "size": 0.13
+    }
+   ],
+   "sides": {
+    "count": 2,
+    "shape": "rect",
+    "color": "#c8ced6",
+    "edge": "#5a4a2a",
+    "inner": "#c8ced6"
+   },
+   "gems": {
+    "count": 0
+   }
+  },
+  {
+   "id": "gcw-ultraviolent",
+   "name": "GCW Ultraviolent Championship",
+   "short": "Ultraviolent",
+   "division": "Singles",
+   "teamSize": 1,
+   "women": false,
+   "holders": [
+    "gcw-vipress"
+   ],
+   "pixel": {
+    "strap": "#141416",
+    "stitch": "#8a8a90",
+    "metal": "gold",
+    "swell": false,
+    "plate": {
+     "shape": "oval",
+     "w": 40,
+     "h": 30,
+     "top": {
+      "text": "ULTRAVIO",
+      "bg": "#3a3a40",
+      "fg": "#e8e8e8"
+     },
+     "mid": {
+      "kind": "text",
+      "text": "TITLE",
+      "fg": "#4a4a52",
+      "outline": null
+     },
+     "bot": {
+      "text": "BELT",
+      "bg": "#3a3a40",
+      "fg": "#e8e8e8"
+     }
+    },
+    "sides": [
+     {
+      "shape": "tab",
+      "w": 11,
+      "h": 13,
+      "metal": "gold"
+     }
+    ]
+   },
+   "photo": "data/packs/gcw/belts/gcw-ultraviolent.webp",
+   "photoSmall": "data/packs/gcw/belts/gcw-ultraviolent-s.webp",
+   "photoAspect": 2.073,
+   "photoPlate": 0.42,
+   "artFlag": "photo is a promotional graphic (blood-splatter backdrop)",
+   "aired": "Vipress: beat Otis Cogar at No Signal in the Hills Pt. 5, Los Angeles (Sep 12, 2026; streamed live); retained vs Dr. Redacted (Dec 12, streamed live).",
+   "strap": "#141416",
+   "strapTex": "leather",
+   "stitch": "#8a8a90",
+   "plate": {
+    "shape": "oval",
+    "w": 1.1,
+    "h": 1,
+    "color": "#b9a07e",
+    "edge": "#5a4a2a",
+    "inner": "#e2b84a"
+   },
+   "layers": [
+    {
+     "kind": "text",
+     "text": "ULTRAVIOLENT",
+     "color": "#2a2a2a",
+     "y": 0,
+     "size": 0.13
+    }
+   ],
+   "sides": {
+    "count": 2,
+    "shape": "rect",
+    "color": "#e2b84a",
+    "edge": "#5a4a2a",
+    "inner": "#e2b84a"
+   },
+   "gems": {
+    "count": 0
+   }
+  },
+  {
+   "id": "gcw-world-tag",
+   "name": "GCW World Tag Team Championship",
+   "short": "World Tag",
+   "division": "Tag",
+   "teamSize": 2,
+   "women": false,
+   "holders": [
+    "gcw-kj-orso",
+    "gcw-sam-stackhouse"
+   ],
+   "pixel": {
+    "strap": "#1c1f3e",
+    "stitch": "#8a8a90",
+    "metal": "silver",
+    "swell": false,
+    "plate": {
+     "shape": "oval",
+     "w": 40,
+     "h": 30,
+     "top": {
+      "text": "WORLD TAG",
+      "bg": "#3a3a40",
+      "fg": "#e8e8e8"
+     },
+     "mid": {
+      "kind": "text",
+      "text": "TITLE",
+      "fg": "#4a4a52",
+      "outline": null
+     },
+     "bot": {
+      "text": "TEAM",
+      "bg": "#3a3a40",
+      "fg": "#e8e8e8"
+     }
+    },
+    "sides": [
+     {
+      "shape": "tab",
+      "w": 11,
+      "h": 13,
+      "metal": "silver"
+     }
+    ]
+   },
+   "photo": "data/packs/gcw/belts/gcw-world-tag.webp",
+   "photoSmall": "data/packs/gcw/belts/gcw-world-tag-s.webp",
+   "photoAspect": 1.835,
+   "photoPlate": 0.55,
+   "aired": "KJ Orso & Sam Stackhouse: beat Bustah and the Brain at Homecoming Weekend Night 1, Atlantic City (Aug 15, 2026; streamed live); retained vs Nino Extremo & Vipress (Dec 19, streamed live).",
+   "note": "Wikipedia calls it the GCW Tag Team Championship; the belt reads \"World Tag Team Champions\" and results sites use both.",
+   "strap": "#1c1f3e",
+   "strapTex": "leather",
+   "stitch": "#8a8a90",
+   "plate": {
+    "shape": "oval",
+    "w": 1.1,
+    "h": 1,
+    "color": "#727d9d",
+    "edge": "#5a4a2a",
+    "inner": "#c8ced6"
+   },
+   "layers": [
+    {
+     "kind": "text",
+     "text": "WORLD TAG",
+     "color": "#2a2a2a",
+     "y": 0,
+     "size": 0.13
+    }
+   ],
+   "sides": {
+    "count": 2,
+    "shape": "rect",
+    "color": "#c8ced6",
+    "edge": "#5a4a2a",
+    "inner": "#c8ced6"
+   },
+   "gems": {
+    "count": 0
+   }
+  }
+ ],
+ "teams": [
+  {
+   "id": "gcw-team-bustah-the-brain",
+   "name": "Bustah & The Brain",
+   "kind": "tag",
+   "members": [
+    "gcw-alec-price",
+    "gcw-jordan-oliver"
+   ]
+  },
+  {
+   "id": "gcw-team-the-savage-gnomes",
+   "name": "The Savage Gnomes",
+   "kind": "tag",
+   "members": [
+    "gcw-bear-bronson",
+    "gcw-gabby-forza"
+   ]
+  },
+  {
+   "id": "gcw-team-the-singh-brothers-the-bollywood-boyz",
+   "name": "The Singh Brothers / The Bollywood Boyz",
+   "kind": "tag",
+   "members": [
+    "gcw-gurv-sihra",
+    "gcw-harv-sihra"
+   ]
+  },
+  {
+   "id": "gcw-team-kj-orso-sam-stackhouse",
+   "name": "KJ Orso & Sam Stackhouse",
+   "kind": "tag",
+   "members": [
+    "gcw-kj-orso",
+    "gcw-sam-stackhouse"
+   ]
+  },
+  {
+   "id": "gcw-team-janelasus",
+   "name": "Janelasus",
+   "kind": "tag",
+   "members": [
+    "gcw-joey-janela",
+    "gcw-megan-bayne"
+   ]
+  }
+ ],
+ "trophies": [],
+ "roster": [
+  {
+   "id": "gcw-2-cold-scorpio",
+   "name": "2 Cold Scorpio",
+   "nick": "",
+   "promo": "gcw",
+   "gender": "m",
+   "align": "face",
+   "style": "High-Flyer",
+   "music": "Graveyard Shift",
+   "look": {
+    "build": "heavy",
+    "skin": "#a57668",
+    "head": "round",
+    "hair": {
+     "style": "short",
+     "c1": "#6e493b",
+     "c2": "#1a1410"
+    },
+    "facial": {
+     "style": "beard",
+     "c1": "#6e493b"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "vest",
+     "c1": "#b01317",
+     "c2": "#d02832"
+    },
+    "bottom": {
+     "style": "trunks",
+     "c1": "#b01317",
+     "c2": "#d02832",
+     "c3": "#d0202a",
+     "pattern": "side"
+    },
+    "arms": {
+     "style": "bare",
+     "c1": "#b01317"
+    },
+    "gloves": {
+     "style": "fingerless",
+     "c1": "#b01317"
+    },
+    "knees": {
+     "style": "pads",
+     "c1": "#b01317",
+     "c2": "#d02832"
+    },
+    "boots": {
+     "style": "mma",
+     "c1": "#1a1a1a",
+     "c2": "#d02832"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 63,
+    "tech": 61,
+    "speed": 77,
+    "strike": 67,
+    "sub": 58,
+    "aerial": 71,
+    "tough": 68,
+    "stamina": 68,
+    "recovery": 66,
+    "charisma": 62
+   },
+   "moves": {
+    "strA": "chop",
+    "strA2": "palm",
+    "strB": "dropkickS",
+    "strB2": "spinKick",
+    "strC": "enzuigiri",
+    "strC2": "superkick",
+    "grA": "armDrag",
+    "grA2": "snapmare",
+    "grB": "snapSuplex",
+    "grB2": "jumpNeck",
+    "grC": "frontRana",
+    "grC2": "fishermanBuster",
+    "fin": "dragonSuplex",
+    "fin2": "jumpingDDT",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "dragonSuplex",
+    "runA": "runDropkick",
+    "runB": "runCrossbody",
+    "runC": "runRana",
+    "ctrRun": "catchArmDrag",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerDropkick",
+    "topGr": "topRana",
+    "gHeadA": "stomp",
+    "gHeadB": "liftUp",
+    "gHeadC": "triangle",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "heelHook",
+    "topDown": "fourFifty",
+    "topStand": "diveCrossbody",
+    "outDive": "outMoonsault",
+    "taunt": "tRaise"
+   },
+   "logic": {
+    "aggression": 60,
+    "strikes": 45,
+    "highfly": 85,
+    "submission": 30,
+    "weapons": 70,
+    "outside": 65,
+    "pinEager": 55,
+    "finisher": 65,
+    "taunt": 40,
+    "tag": 50
+   },
+   "heightCm": 180,
+   "weightKg": 110,
+   "bio": "From Denver, Colorado. Finisher: Scorpio Splash / Funky Flash Splash - 450° Splash; Tumbleweed - Corkscrew Somersault Leg Drop."
+  },
+  {
+   "id": "gcw-alec-price",
+   "name": "Alec Price",
+   "nick": "The Prize (City OG); The Northeast Beast; The Backbone of Beyond",
+   "promo": "gcw",
+   "gender": "m",
+   "align": "face",
+   "style": "High-Flyer",
+   "music": "Strong Style",
+   "look": {
+    "build": "normal",
+    "skin": "#ca926d",
+    "head": "square",
+    "hair": {
+     "style": "mullet",
+     "c1": "#070806",
+     "c2": "#070806"
+    },
+    "facial": {
+     "style": "beard",
+     "c1": "#070806"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#0b0b09",
+     "c2": "#202020"
+    },
+    "bottom": {
+     "style": "shorts",
+     "c1": "#0b0b09",
+     "c2": "#202020",
+     "c3": "#f2f2f2",
+     "pattern": "flame"
+    },
+    "arms": {
+     "style": "tape",
+     "c1": "#f0f0f0"
+    },
+    "gloves": {
+     "style": "tape",
+     "c1": "#0b0b09"
+    },
+    "knees": {
+     "style": "brace",
+     "c1": "#202020",
+     "c2": "#202020"
+    },
+    "boots": {
+     "style": "kick",
+     "c1": "#0b0b09",
+     "c2": "#202020"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 46,
+    "tech": 62,
+    "speed": 90,
+    "strike": 60,
+    "sub": 62,
+    "aerial": 81,
+    "tough": 59,
+    "stamina": 71,
+    "recovery": 66,
+    "charisma": 68
+   },
+   "moves": {
+    "strA": "chop",
+    "strA2": "palm",
+    "strB": "dropkickS",
+    "strB2": "spinKick",
+    "strC": "enzuigiri",
+    "strC2": "superkick",
+    "grA": "armDrag",
+    "grA2": "snapmare",
+    "grB": "snapSuplex",
+    "grB2": "jumpNeck",
+    "grC": "frontRana",
+    "grC2": "fishermanBuster",
+    "fin": "neckbreaker",
+    "fin2": "jumpingDDT",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "dragonSuplex",
+    "runA": "runDropkick",
+    "runB": "runCrossbody",
+    "runC": "runRana",
+    "ctrRun": "catchArmDrag",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerDropkick",
+    "topGr": "topRana",
+    "gHeadA": "stomp",
+    "gHeadB": "liftUp",
+    "gHeadC": "triangle",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "heelHook",
+    "topDown": "fourFifty",
+    "topStand": "diveCrossbody",
+    "outDive": "outMoonsault",
+    "taunt": "tRaise"
+   },
+   "logic": {
+    "aggression": 60,
+    "strikes": 45,
+    "highfly": 85,
+    "submission": 30,
+    "weapons": 70,
+    "outside": 65,
+    "pinEager": 55,
+    "finisher": 65,
+    "taunt": 40,
+    "tag": 50
+   },
+   "heightCm": 183,
+   "weightKg": 75,
+   "bio": "From Boston, Massachusetts. Finisher: On Tha Block Bustah - Springboard Flipping Neckbreaker; SurPrize Kick - Leapfrog Back Kick; Guillotine Leg Drop. Team/faction: Bustah & The Brain."
+  },
+  {
+   "id": "gcw-avery-styles",
+   "name": "Avery Styles",
+   "nick": "The Phenominal Son",
+   "promo": "gcw",
+   "gender": "m",
+   "align": "face",
+   "style": "High-Flyer",
+   "music": "Cold Steel",
+   "look": {
+    "build": "muscle",
+    "skin": "#de8e63",
+    "head": "long",
+    "hair": {
+     "style": "short",
+     "c1": "#684930",
+     "c2": "#1a1410"
+    },
+    "facial": {
+     "style": "goatee",
+     "c1": "#684930"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "rashguard",
+     "c1": "#171716",
+     "c2": "#2d2d2a"
+    },
+    "bottom": {
+     "style": "pants",
+     "c1": "#171716",
+     "c2": "#2d2d2a",
+     "c3": "#111111",
+     "pattern": "stars"
+    },
+    "arms": {
+     "style": "elbowpad",
+     "c1": "#f0f0f0"
+    },
+    "gloves": {
+     "style": "wrist",
+     "c1": "#f0f0f0"
+    },
+    "knees": {
+     "style": "pads",
+     "c1": "#171716",
+     "c2": "#2d2d2a"
+    },
+    "boots": {
+     "style": "mma",
+     "c1": "#171716",
+     "c2": "#2d2d2a"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 60,
+    "tech": 66,
+    "speed": 81,
+    "strike": 66,
+    "sub": 56,
+    "aerial": 77,
+    "tough": 62,
+    "stamina": 71,
+    "recovery": 61,
+    "charisma": 62
+   },
+   "moves": {
+    "strA": "chop",
+    "strA2": "palm",
+    "strB": "dropkickS",
+    "strB2": "spinKick",
+    "strC": "enzuigiri",
+    "strC2": "superkick",
+    "grA": "armDrag",
+    "grA2": "snapmare",
+    "grB": "snapSuplex",
+    "grB2": "jumpNeck",
+    "grC": "frontRana",
+    "grC2": "fishermanBuster",
+    "fin": "dragonSuplex",
+    "fin2": "jumpingDDT",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "dragonSuplex",
+    "runA": "runDropkick",
+    "runB": "runCrossbody",
+    "runC": "runRana",
+    "ctrRun": "catchArmDrag",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerDropkick",
+    "topGr": "topRana",
+    "gHeadA": "stomp",
+    "gHeadB": "liftUp",
+    "gHeadC": "triangle",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "heelHook",
+    "topDown": "swanton",
+    "topStand": "diveCrossbody",
+    "outDive": "outMoonsault",
+    "taunt": "tRaise"
+   },
+   "logic": {
+    "aggression": 60,
+    "strikes": 45,
+    "highfly": 85,
+    "submission": 30,
+    "weapons": 70,
+    "outside": 65,
+    "pinEager": 55,
+    "finisher": 65,
+    "taunt": 40,
+    "tag": 50
+   },
+   "heightCm": 180,
+   "weightKg": 99,
+   "bio": "From Royston, Georgia. Finisher: Styles Clash - Belly-to-back Inverted Mat Slam; Spiral Tap - Corkscrew Senton Bomb."
+  },
+  {
+   "id": "gcw-bear-bronson",
+   "name": "Bear Bronson",
+   "nick": "Dirty Bulk; The Feared Free Agent",
+   "promo": "gcw",
+   "gender": "m",
+   "align": "heel",
+   "style": "Striker",
+   "music": "Highflyer",
+   "look": {
+    "build": "heavy",
+    "skin": "#d7a695",
+    "head": "round",
+    "hair": {
+     "style": "short",
+     "c1": "#1e1d20",
+     "c2": "#1a1410"
+    },
+    "facial": {
+     "style": "goatee",
+     "c1": "#1e1d20"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "vest",
+     "c1": "#101114",
+     "c2": "#2a6ed4"
+    },
+    "bottom": {
+     "style": "briefs",
+     "c1": "#101114",
+     "c2": "#2a6ed4",
+     "c3": "#d0202a",
+     "pattern": "flame"
+    },
+    "arms": {
+     "style": "bare",
+     "c1": "#202020"
+    },
+    "gloves": {
+     "style": "fingerless",
+     "c1": "#202020"
+    },
+    "knees": {
+     "style": "pads",
+     "c1": "#101114",
+     "c2": "#2a6ed4"
+    },
+    "boots": {
+     "style": "mma",
+     "c1": "#1a1a1a",
+     "c2": "#2a6ed4"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 74,
+    "tech": 61,
+    "speed": 60,
+    "strike": 83,
+    "sub": 59,
+    "aerial": 43,
+    "tough": 70,
+    "stamina": 66,
+    "recovery": 62,
+    "charisma": 65
+   },
+   "moves": {
+    "strA": "forearm",
+    "strA2": "chop",
+    "strB": "midKick",
+    "strB2": "elbowStrike",
+    "strC": "rollingElbow",
+    "strC2": "discus",
+    "grA": "headlock",
+    "grA2": "gutKnees",
+    "grB": "suplex",
+    "grB2": "backbreaker",
+    "grC": "brainbuster",
+    "grC2": "germanHold",
+    "fin": "piledriver",
+    "fin2": "superkick",
+    "bkA": "backRake",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "runKnee",
+    "runC": "runLariat",
+    "ctrRun": "catchSlam",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerKnee",
+    "topGr": "superplex",
+    "gHeadA": "soccerKick",
+    "gHeadB": "liftUp",
+    "gHeadC": "rearChoke",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "kneebar",
+    "topDown": "diveHeadbutt",
+    "topStand": "missileDK",
+    "outDive": "tope",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 70,
+    "outside": 65,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "heightCm": 188,
+   "weightKg": 118,
+   "bio": "From Bear Mountain. Finisher: Chokebomb; Fire Thunder Driver - Reverse Piledriver; Discus Lariat. Team/faction: The Savage Gnomes."
+  },
+  {
+   "id": "gcw-blake-christian",
+   "name": "Blake Christian",
+   "nick": "Vanilla Baby; Air Blake; All Heart; All Heat",
+   "promo": "gcw",
+   "gender": "m",
+   "align": "face",
+   "style": "All-Rounder",
+   "music": "Neon Rush",
+   "look": {
+    "build": "normal",
+    "skin": "#d49476",
+    "head": "square",
+    "hair": {
+     "style": "crew",
+     "c1": "#6c4739",
+     "c2": "#6c4739"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#6c4739"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#12112c",
+     "c2": "#100c15"
+    },
+    "bottom": {
+     "style": "tights",
+     "c1": "#12112c",
+     "c2": "#100c15",
+     "c3": "#c9a64a",
+     "pattern": "stripe"
+    },
+    "arms": {
+     "style": "armband",
+     "c1": "#12112c"
+    },
+    "gloves": {
+     "style": "tape",
+     "c1": "#f0f0f0"
+    },
+    "knees": {
+     "style": "bigpads",
+     "c1": "#202020",
+     "c2": "#100c15"
+    },
+    "boots": {
+     "style": "kick",
+     "c1": "#1a1a1a",
+     "c2": "#100c15"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 59,
+    "tech": 69,
+    "speed": 72,
+    "strike": 63,
+    "sub": 54,
+    "aerial": 65,
+    "tough": 64,
+    "stamina": 65,
+    "recovery": 60,
+    "charisma": 67
+   },
+   "moves": {
+    "strA": "chop",
+    "strA2": "palm",
+    "strB": "dropkickS",
+    "strB2": "spinKick",
+    "strC": "enzuigiri",
+    "strC2": "superkick",
+    "grA": "armDrag",
+    "grA2": "snapmare",
+    "grB": "snapSuplex",
+    "grB2": "jumpNeck",
+    "grC": "frontRana",
+    "grC2": "fishermanBuster",
+    "fin": "piledriver",
+    "fin2": "jumpingDDT",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "dragonSuplex",
+    "runA": "runDropkick",
+    "runB": "runCrossbody",
+    "runC": "runRana",
+    "ctrRun": "catchArmDrag",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerDropkick",
+    "topGr": "topRana",
+    "gHeadA": "stomp",
+    "gHeadB": "liftUp",
+    "gHeadC": "triangle",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "heelHook",
+    "topDown": "fourFifty",
+    "topStand": "diveCrossbody",
+    "outDive": "outMoonsault",
+    "taunt": "tRaise"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 70,
+    "outside": 65,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "heightCm": 177,
+   "weightKg": 79,
+   "bio": "From Missouri. Finisher: Elia - Diving Reverse Twisting Splash; 2K1 Driver - Cross-Legged Falcon Arrow."
+  },
+  {
+   "id": "gcw-colin-delaney",
+   "name": "Colin Delaney",
+   "nick": "",
+   "promo": "gcw",
+   "gender": "m",
+   "align": "face",
+   "style": "Striker",
+   "music": "Cold Steel",
+   "look": {
+    "build": "normal",
+    "skin": "#d08e69",
+    "head": "long",
+    "hair": {
+     "style": "short",
+     "c1": "#0a0503",
+     "c2": "#1a1410"
+    },
+    "facial": {
+     "style": "fullbeard",
+     "c1": "#0a0503"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#f8f0e8",
+     "c2": "#f1ead9"
+    },
+    "bottom": {
+     "style": "pants",
+     "c1": "#f8f0e8",
+     "c2": "#f1ead9",
+     "c3": "#d0202a",
+     "pattern": "solid"
+    },
+    "arms": {
+     "style": "armband",
+     "c1": "#202020"
+    },
+    "gloves": {
+     "style": "wrist",
+     "c1": "#f8f0e8"
+    },
+    "knees": {
+     "style": "bigpads",
+     "c1": "#f8f0e8",
+     "c2": "#f1ead9"
+    },
+    "boots": {
+     "style": "tall",
+     "c1": "#f8f0e8",
+     "c2": "#f1ead9"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 57,
+    "tech": 61,
+    "speed": 75,
+    "strike": 80,
+    "sub": 61,
+    "aerial": 60,
+    "tough": 61,
+    "stamina": 68,
+    "recovery": 64,
+    "charisma": 67
+   },
+   "moves": {
+    "strA": "forearm",
+    "strA2": "chop",
+    "strB": "midKick",
+    "strB2": "elbowStrike",
+    "strC": "kneeStrike",
+    "strC2": "highKick",
+    "grA": "headlock",
+    "grA2": "gutKnees",
+    "grB": "suplex",
+    "grB2": "backbreaker",
+    "grC": "brainbuster",
+    "grC2": "germanHold",
+    "fin": "kneelDriver",
+    "fin2": "superkick",
+    "bkA": "backRake",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "runKnee",
+    "runC": "runLariat",
+    "ctrRun": "catchSlam",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerKnee",
+    "topGr": "superplex",
+    "gHeadA": "soccerKick",
+    "gHeadB": "liftUp",
+    "gHeadC": "crossface",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "kneebar",
+    "topDown": "diveHeadbutt",
+    "topStand": "missileDK",
+    "outDive": "tope",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 70,
+    "outside": 65,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "heightCm": 175,
+   "weightKg": 78,
+   "bio": "From Rochester, New York. Finisher: Lung Blower - Double Knee Backbreaker."
+  },
+  {
+   "id": "gcw-gabby-forza",
+   "name": "Gabby Forza",
+   "nick": "Your Homie, The Gnomie; The Gridiron Savage",
+   "promo": "gcw",
+   "gender": "f",
+   "align": "heel",
+   "style": "All-Rounder",
+   "music": "Thunder Road",
+   "look": {
+    "build": "muscle",
+    "skin": "#e7a391",
+    "head": "long",
+    "hair": {
+     "style": "ponytail",
+     "c1": "#1d1c16",
+     "c2": "#1a1410"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#1d1c16"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "top",
+     "c1": "#92060d",
+     "c2": "#06376e"
+    },
+    "bottom": {
+     "style": "shorts",
+     "c1": "#92060d",
+     "c2": "#06376e",
+     "pattern": "side"
+    },
+    "arms": {
+     "style": "armband",
+     "c1": "#202020"
+    },
+    "gloves": {
+     "style": "wrist",
+     "c1": "#92060d"
+    },
+    "knees": {
+     "style": "brace",
+     "c1": "#92060d",
+     "c2": "#06376e"
+    },
+    "boots": {
+     "style": "tall",
+     "c1": "#92060d",
+     "c2": "#06376e"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 72,
+    "tech": 65,
+    "speed": 59,
+    "strike": 69,
+    "sub": 61,
+    "aerial": 50,
+    "tough": 66,
+    "stamina": 71,
+    "recovery": 67,
+    "charisma": 68
+   },
+   "moves": {
+    "strA": "forearm",
+    "strA2": "chop",
+    "strB": "midKick",
+    "strB2": "elbowStrike",
+    "strC": "rollingElbow",
+    "strC2": "highKick",
+    "grA": "headlock",
+    "grA2": "gutKnees",
+    "grB": "suplex",
+    "grB2": "backbreaker",
+    "grC": "brainbuster",
+    "grC2": "germanHold",
+    "fin": "kneelDriver",
+    "fin2": "superkick",
+    "bkA": "backRake",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "runKnee",
+    "runC": "spear",
+    "ctrRun": "catchSlam",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerKnee",
+    "topGr": "superplex",
+    "gHeadA": "soccerKick",
+    "gHeadB": "liftUp",
+    "gHeadC": "crossface",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "kneebar",
+    "topDown": "diveHeadbutt",
+    "topStand": "missileDK",
+    "outDive": "tope",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 70,
+    "outside": 65,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "heightCm": 162,
+   "weightKg": 84,
+   "bio": "From Long Island, New York. Finisher: Gnomie Bomb - Corner Slingshot Splash; Powerslam; Jackhammer; Spear; Gorilla Press. Team/faction: The Savage Gnomes."
+  },
+  {
+   "id": "gcw-gringo-loco",
+   "name": "Gringo Loco",
+   "nick": "The Base God",
+   "promo": "gcw",
+   "gender": "m",
+   "align": "face",
+   "style": "High-Flyer",
+   "music": "Cold Steel",
+   "look": {
+    "build": "muscle",
+    "skin": "#ecaba5",
+    "head": "round",
+    "hair": {
+     "style": "bald",
+     "c1": "#5d4e50",
+     "c2": "#1a1410"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#5d4e50"
+    },
+    "face": {
+     "style": "mask",
+     "c1": "#1a1a1e",
+     "c2": "#d0202a",
+     "c3": "#f2f2f2"
+    },
+    "top": {
+     "style": "tee",
+     "c1": "#0d0b10",
+     "c2": "#2d2932"
+    },
+    "bottom": {
+     "style": "trunks",
+     "c1": "#0d0b10",
+     "c2": "#2d2932",
+     "c3": "#f2f2f2",
+     "pattern": "stripe"
+    },
+    "arms": {
+     "style": "bare",
+     "c1": "#202020"
+    },
+    "gloves": {
+     "style": "fingerless",
+     "c1": "#0d0b10"
+    },
+    "knees": {
+     "style": "none",
+     "c1": "#0d0b10",
+     "c2": "#2d2932"
+    },
+    "boots": {
+     "style": "tall",
+     "c1": "#1a1a1a",
+     "c2": "#2d2932"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 51,
+    "tech": 64,
+    "speed": 85,
+    "strike": 62,
+    "sub": 56,
+    "aerial": 74,
+    "tough": 64,
+    "stamina": 67,
+    "recovery": 67,
+    "charisma": 64
+   },
+   "moves": {
+    "strA": "chop",
+    "strA2": "palm",
+    "strB": "dropkickS",
+    "strB2": "spinKick",
+    "strC": "enzuigiri",
+    "strC2": "superkick",
+    "grA": "armDrag",
+    "grA2": "snapmare",
+    "grB": "snapSuplex",
+    "grB2": "jumpNeck",
+    "grC": "frontRana",
+    "grC2": "fishermanBuster",
+    "fin": "powerbomb",
+    "fin2": "jumpingDDT",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "dragonSuplex",
+    "runA": "runDropkick",
+    "runB": "runCrossbody",
+    "runC": "runRana",
+    "ctrRun": "catchArmDrag",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerDropkick",
+    "topGr": "topRana",
+    "gHeadA": "stomp",
+    "gHeadB": "liftUp",
+    "gHeadC": "triangle",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "heelHook",
+    "topDown": "fourFifty",
+    "topStand": "diveCrossbody",
+    "outDive": "outMoonsault",
+    "taunt": "tRaise"
+   },
+   "logic": {
+    "aggression": 60,
+    "strikes": 45,
+    "highfly": 85,
+    "submission": 30,
+    "weapons": 70,
+    "outside": 65,
+    "pinEager": 55,
+    "finisher": 65,
+    "taunt": 40,
+    "tag": 50
+   },
+   "heightCm": 178,
+   "weightKg": 93,
+   "bio": "From Chicago, Illinois. Finisher: 450° Splash; Frog Splash; Base Drop - Spinning Sitdown Powerbomb."
+  },
+  {
+   "id": "gcw-gurv-sihra",
+   "name": "Gurv Sihra",
+   "nick": "The Golden Lion",
+   "promo": "gcw",
+   "gender": "m",
+   "align": "face",
+   "style": "Striker",
+   "music": "Cold Steel",
+   "look": {
+    "build": "slim",
+    "skin": "#d2956c",
+    "head": "round",
+    "hair": {
+     "style": "spiky",
+     "c1": "#302c2a",
+     "c2": "#1a1410"
+    },
+    "facial": {
+     "style": "beard",
+     "c1": "#302c2a"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "vest",
+     "c1": "#1a2a6f",
+     "c2": "#293571"
+    },
+    "bottom": {
+     "style": "pants",
+     "c1": "#1a2a6f",
+     "c2": "#293571",
+     "c3": "#f2f2f2",
+     "pattern": "stripe"
+    },
+    "arms": {
+     "style": "armband",
+     "c1": "#202020"
+    },
+    "gloves": {
+     "style": "fingerless",
+     "c1": "#202020"
+    },
+    "knees": {
+     "style": "brace",
+     "c1": "#1a2a6f",
+     "c2": "#293571"
+    },
+    "boots": {
+     "style": "mma",
+     "c1": "#1a2a6f",
+     "c2": "#293571"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 44,
+    "tech": 62,
+    "speed": 81,
+    "strike": 83,
+    "sub": 57,
+    "aerial": 66,
+    "tough": 55,
+    "stamina": 67,
+    "recovery": 63,
+    "charisma": 63
+   },
+   "moves": {
+    "strA": "forearm",
+    "strA2": "chop",
+    "strB": "midKick",
+    "strB2": "elbowStrike",
+    "strC": "rollingElbow",
+    "strC2": "highKick",
+    "grA": "headlock",
+    "grA2": "gutKnees",
+    "grB": "suplex",
+    "grB2": "backbreaker",
+    "grC": "brainbuster",
+    "grC2": "germanHold",
+    "fin": "kneelDriver",
+    "fin2": "superkick",
+    "bkA": "backRake",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "runKnee",
+    "runC": "runLariat",
+    "ctrRun": "catchSlam",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerKnee",
+    "topGr": "superplex",
+    "gHeadA": "soccerKick",
+    "gHeadB": "liftUp",
+    "gHeadC": "crossface",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "kneebar",
+    "topDown": "diveHeadbutt",
+    "topStand": "missileDK",
+    "outDive": "tope",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 70,
+    "outside": 65,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "heightCm": 178,
+   "weightKg": 62,
+   "bio": "From Coquitlam, British Columbia, Canada. Finisher: Bollywood Drop; Double Superkick (with Harv Sihra). Team/faction: The Singh Brothers / The Bollywood Boyz."
+  },
+  {
+   "id": "gcw-harv-sihra",
+   "name": "Harv Sihra",
+   "nick": "Bollywood Don",
+   "promo": "gcw",
+   "gender": "m",
+   "align": "face",
+   "style": "Striker",
+   "music": "Strong Style",
+   "look": {
+    "build": "slim",
+    "skin": "#c18662",
+    "head": "wide",
+    "hair": {
+     "style": "crew",
+     "c1": "#2b2926",
+     "c2": "#2b2926"
+    },
+    "facial": {
+     "style": "beard",
+     "c1": "#2b2926"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "jacket",
+     "c1": "#302a26",
+     "c2": "#191715"
+    },
+    "bottom": {
+     "style": "tights",
+     "c1": "#302a26",
+     "c2": "#191715",
+     "c3": "#d0202a",
+     "pattern": "stripe"
+    },
+    "arms": {
+     "style": "bare",
+     "c1": "#302a26"
+    },
+    "gloves": {
+     "style": "none",
+     "c1": "#302a26"
+    },
+    "knees": {
+     "style": "pads",
+     "c1": "#202020",
+     "c2": "#191715"
+    },
+    "boots": {
+     "style": "mma",
+     "c1": "#1a1a1a",
+     "c2": "#191715"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 50,
+    "tech": 61,
+    "speed": 82,
+    "strike": 83,
+    "sub": 60,
+    "aerial": 64,
+    "tough": 61,
+    "stamina": 64,
+    "recovery": 62,
+    "charisma": 67
+   },
+   "moves": {
+    "strA": "forearm",
+    "strA2": "chop",
+    "strB": "midKick",
+    "strB2": "elbowStrike",
+    "strC": "rollingElbow",
+    "strC2": "highKick",
+    "grA": "headlock",
+    "grA2": "gutKnees",
+    "grB": "suplex",
+    "grB2": "backbreaker",
+    "grC": "brainbuster",
+    "grC2": "germanHold",
+    "fin": "kneelDriver",
+    "fin2": "superkick",
+    "bkA": "backRake",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "runKnee",
+    "runC": "runLariat",
+    "ctrRun": "catchSlam",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerKnee",
+    "topGr": "superplex",
+    "gHeadA": "soccerKick",
+    "gHeadB": "liftUp",
+    "gHeadC": "crossface",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "kneebar",
+    "topDown": "diveHeadbutt",
+    "topStand": "missileDK",
+    "outDive": "tope",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 70,
+    "outside": 65,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "heightCm": 175,
+   "weightKg": 62,
+   "bio": "From Burnaby, British Columbia, Canada. Finisher: Top Rope Elbow Drop; Double Superkick (with Gurv Sihra). Team/faction: The Singh Brothers / The Bollywood Boyz."
+  },
+  {
+   "id": "gcw-jack-cartwheel",
+   "name": "Jack Cartwheel",
+   "nick": "The Rocketwheel",
+   "promo": "gcw",
+   "gender": "m",
+   "align": "face",
+   "style": "Shooter",
+   "music": "Street Brawl",
+   "look": {
+    "build": "muscle",
+    "skin": "#b57c6c",
+    "head": "wide",
+    "hair": {
+     "style": "slick",
+     "c1": "#2e1f14",
+     "c2": "#2e1f14"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#2e1f14"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#c9a64a",
+     "c2": "#c8102e"
+    },
+    "bottom": {
+     "style": "tights",
+     "c1": "#c9a64a",
+     "c2": "#c8102e",
+     "c3": "#c9a64a",
+     "pattern": "solid"
+    },
+    "arms": {
+     "style": "bare",
+     "c1": "#c9a64a"
+    },
+    "gloves": {
+     "style": "none",
+     "c1": "#c9a64a"
+    },
+    "knees": {
+     "style": "pads",
+     "c1": "#202020",
+     "c2": "#c8102e"
+    },
+    "boots": {
+     "style": "tall",
+     "c1": "#c9a64a",
+     "c2": "#c8102e"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 56,
+    "tech": 67,
+    "speed": 65,
+    "strike": 73,
+    "sub": 79,
+    "aerial": 54,
+    "tough": 60,
+    "stamina": 66,
+    "recovery": 61,
+    "charisma": 65
+   },
+   "moves": {
+    "strA": "jab",
+    "strA2": "uppercut",
+    "strB": "frontKick",
+    "strB2": "elbowStrike",
+    "strC": "highKick",
+    "strC2": "dropkickS",
+    "grA": "headlock",
+    "grA2": "armDrag",
+    "grB": "northernLights",
+    "grB2": "snapSuplex",
+    "grC": "exploder",
+    "grC2": "germanHold",
+    "fin": "tigerBomb",
+    "fin2": "germanHold",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "shoulderTackle",
+    "runC": "runNeck",
+    "ctrRun": "dropToehold",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerLariat",
+    "topGr": "superplex",
+    "gHeadA": "kneeDropG",
+    "gHeadB": "rollUp",
+    "gHeadC": "stf",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "figureFour",
+    "topDown": "fourFifty",
+    "topStand": "diveCrossbody",
+    "outDive": "plancha",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 45,
+    "strikes": 30,
+    "highfly": 15,
+    "submission": 80,
+    "weapons": 70,
+    "outside": 65,
+    "pinEager": 50,
+    "finisher": 60,
+    "taunt": 20,
+    "tag": 45
+   },
+   "heightCm": 170,
+   "weightKg": 86,
+   "bio": "From Sacramento, California. Finisher: Jack Arrow - Corkscrew Shooting Star Press; Jack Attack - Corkscrew 450° Splash."
+  },
+  {
+   "id": "gcw-joey-janela",
+   "name": "Joey Janela",
+   "nick": "Bad Boy",
+   "promo": "gcw",
+   "gender": "m",
+   "align": "heel",
+   "style": "Striker",
+   "music": "Big Man Walk",
+   "look": {
+    "build": "athletic",
+    "skin": "#9c5e42",
+    "head": "wide",
+    "hair": {
+     "style": "buzz",
+     "c1": "#b92229",
+     "c2": "#b92229"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#b92229"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#2d180f",
+     "c2": "#202020"
+    },
+    "bottom": {
+     "style": "tights",
+     "c1": "#2d180f",
+     "c2": "#202020",
+     "c3": "#d0202a",
+     "pattern": "split"
+    },
+    "arms": {
+     "style": "armband",
+     "c1": "#f0f0f0"
+    },
+    "gloves": {
+     "style": "none",
+     "c1": "#f0f0f0"
+    },
+    "knees": {
+     "style": "brace",
+     "c1": "#202020",
+     "c2": "#202020"
+    },
+    "boots": {
+     "style": "tall",
+     "c1": "#2d180f",
+     "c2": "#202020"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 54,
+    "tech": 63,
+    "speed": 76,
+    "strike": 76,
+    "sub": 56,
+    "aerial": 57,
+    "tough": 62,
+    "stamina": 68,
+    "recovery": 66,
+    "charisma": 68
+   },
+   "moves": {
+    "strA": "forearm",
+    "strA2": "chop",
+    "strB": "midKick",
+    "strB2": "elbowStrike",
+    "strC": "rollingElbow",
+    "strC2": "highKick",
+    "grA": "headlock",
+    "grA2": "gutKnees",
+    "grB": "suplex",
+    "grB2": "backbreaker",
+    "grC": "brainbuster",
+    "grC2": "germanHold",
+    "fin": "piledriver",
+    "fin2": "superkick",
+    "bkA": "backRake",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "runKnee",
+    "runC": "runLariat",
+    "ctrRun": "catchSlam",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerKnee",
+    "topGr": "superplex",
+    "gHeadA": "soccerKick",
+    "gHeadB": "liftUp",
+    "gHeadC": "crossface",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "kneebar",
+    "topDown": "diveHeadbutt",
+    "topStand": "missileDK",
+    "outDive": "tope",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 70,
+    "outside": 65,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "heightCm": 173,
+   "weightKg": 83,
+   "bio": "From Asbury Park, New Jersey. Finisher: Package Piledriver; Superkick; Diving Elbow Drop.",
+   "sourceNote": "Dec 20, 2026 results bill Janela & Megan Bayne as 'Janelasus' again (fightful.com); SDH lists Janelasus as ended Jan 31, 2025"
+  },
+  {
+   "id": "gcw-jordan-oliver",
+   "name": "Jordan Oliver",
+   "nick": "The East Coast Ace; The Clout Cutter; Big Breakfast",
+   "promo": "gcw",
+   "gender": "m",
+   "align": "face",
+   "style": "High-Flyer",
+   "music": "Graveyard Shift",
+   "look": {
+    "build": "muscle",
+    "skin": "#e7a28f",
+    "head": "long",
+    "hair": {
+     "style": "short",
+     "c1": "#321914",
+     "c2": "#1a1410"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#321914"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#0a060a",
+     "c2": "#c8102e"
+    },
+    "bottom": {
+     "style": "pants",
+     "c1": "#0a060a",
+     "c2": "#c8102e",
+     "c3": "#d0202a",
+     "pattern": "split"
+    },
+    "arms": {
+     "style": "armband",
+     "c1": "#0a060a"
+    },
+    "gloves": {
+     "style": "wrist",
+     "c1": "#202020"
+    },
+    "knees": {
+     "style": "bigpads",
+     "c1": "#0a060a",
+     "c2": "#c8102e"
+    },
+    "boots": {
+     "style": "tall",
+     "c1": "#0a060a",
+     "c2": "#c8102e"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 61,
+    "tech": 64,
+    "speed": 80,
+    "strike": 66,
+    "sub": 62,
+    "aerial": 75,
+    "tough": 65,
+    "stamina": 66,
+    "recovery": 64,
+    "charisma": 65
+   },
+   "moves": {
+    "strA": "chop",
+    "strA2": "palm",
+    "strB": "dropkickS",
+    "strB2": "spinKick",
+    "strC": "enzuigiri",
+    "strC2": "superkick",
+    "grA": "armDrag",
+    "grA2": "snapmare",
+    "grB": "snapSuplex",
+    "grB2": "jumpNeck",
+    "grC": "frontRana",
+    "grC2": "fishermanBuster",
+    "fin": "piledriver",
+    "fin2": "jumpingDDT",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "dragonSuplex",
+    "runA": "runDropkick",
+    "runB": "runCrossbody",
+    "runC": "runCutter",
+    "ctrRun": "catchArmDrag",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerDropkick",
+    "topGr": "topRana",
+    "gHeadA": "stomp",
+    "gHeadB": "liftUp",
+    "gHeadC": "triangle",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "heelHook",
+    "topDown": "frogSplash",
+    "topStand": "diveCrossbody",
+    "outDive": "outMoonsault",
+    "taunt": "tRaise"
+   },
+   "logic": {
+    "aggression": 60,
+    "strikes": 45,
+    "highfly": 85,
+    "submission": 30,
+    "weapons": 70,
+    "outside": 65,
+    "pinEager": 55,
+    "finisher": 65,
+    "taunt": 40,
+    "tag": 50
+   },
+   "heightCm": 183,
+   "weightKg": 100,
+   "bio": "From The 845. Finisher: Cleopatra - Slingshot Corkscrew Stunner; Lost in the Sauce - Frog Splash into Cutter; Clout Cutter - Springboard Cutter; WALE Driver - Side Michinoku Driver. Team/faction: Bustah & The Brain."
+  },
+  {
+   "id": "gcw-joseph-sawyer",
+   "name": "Joseph Sawyer",
+   "nick": "Chainsaw",
+   "promo": "gcw",
+   "gender": "m",
+   "align": "heel",
+   "style": "Striker",
+   "music": "Big Man Walk",
+   "look": {
+    "build": "heavy",
+    "skin": "#c78f74",
+    "head": "square",
+    "hair": {
+     "style": "wild",
+     "c1": "#231a10",
+     "c2": "#231a10"
+    },
+    "facial": {
+     "style": "fullbeard",
+     "c1": "#231a10"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "singlet",
+     "c1": "#2d2f2d",
+     "c2": "#4c514c"
+    },
+    "bottom": {
+     "style": "tights",
+     "c1": "#2d2f2d",
+     "c2": "#4c514c",
+     "c3": "#111111",
+     "pattern": "solid"
+    },
+    "arms": {
+     "style": "armband",
+     "c1": "#f0f0f0"
+    },
+    "gloves": {
+     "style": "tape",
+     "c1": "#f0f0f0"
+    },
+    "knees": {
+     "style": "pads",
+     "c1": "#202020",
+     "c2": "#4c514c"
+    },
+    "boots": {
+     "style": "mma",
+     "c1": "#1a1a1a",
+     "c2": "#4c514c"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 72,
+    "tech": 60,
+    "speed": 60,
+    "strike": 76,
+    "sub": 55,
+    "aerial": 44,
+    "tough": 67,
+    "stamina": 64,
+    "recovery": 64,
+    "charisma": 67
+   },
+   "moves": {
+    "strA": "forearm",
+    "strA2": "chop",
+    "strB": "midKick",
+    "strB2": "elbowStrike",
+    "strC": "rollingElbow",
+    "strC2": "highKick",
+    "grA": "headlock",
+    "grA2": "gutKnees",
+    "grB": "suplex",
+    "grB2": "backbreaker",
+    "grC": "brainbuster",
+    "grC2": "germanHold",
+    "fin": "ddt",
+    "fin2": "superkick",
+    "bkA": "backRake",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "runKnee",
+    "runC": "runLariat",
+    "ctrRun": "catchSlam",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerKnee",
+    "topGr": "superplex",
+    "gHeadA": "soccerKick",
+    "gHeadB": "liftUp",
+    "gHeadC": "crossface",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "kneebar",
+    "topDown": "diveHeadbutt",
+    "topStand": "missileDK",
+    "outDive": "tope",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 70,
+    "outside": 65,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "heightCm": 183,
+   "weightKg": 113,
+   "bio": "From Planet Terror. Finisher: Buzzard Home - Reverse STO into DDT; Upside Down - Handspring Lariat.",
+   "sourceNote": "SDH still shows him as reigning GCW World Champion (stale) — he lost the title to Atticus Cogar at GCW The Crossroads, Nov 7, 2026 (aired live on TrillerTV+)"
+  },
+  {
+   "id": "gcw-josh-barnett",
+   "name": "Josh Barnett",
+   "nick": "The Warmaster",
+   "promo": "gcw",
+   "gender": "m",
+   "align": "face",
+   "style": "All-Rounder",
+   "music": "Big Man Walk",
+   "look": {
+    "build": "muscle",
+    "skin": "#caa194",
+    "head": "square",
+    "hair": {
+     "style": "slick",
+     "c1": "#40362e",
+     "c2": "#40362e"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#40362e"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#eceef0",
+     "c2": "#d2cfcf"
+    },
+    "bottom": {
+     "style": "tights",
+     "c1": "#eceef0",
+     "c2": "#d2cfcf",
+     "c3": "#3a3a40",
+     "pattern": "stripe"
+    },
+    "arms": {
+     "style": "bare",
+     "c1": "#f0f0f0"
+    },
+    "gloves": {
+     "style": "tape",
+     "c1": "#202020"
+    },
+    "knees": {
+     "style": "none",
+     "c1": "#202020",
+     "c2": "#d2cfcf"
+    },
+    "boots": {
+     "style": "tall",
+     "c1": "#eceef0",
+     "c2": "#d2cfcf"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 66,
+    "tech": 64,
+    "speed": 64,
+    "strike": 65,
+    "sub": 60,
+    "aerial": 50,
+    "tough": 71,
+    "stamina": 70,
+    "recovery": 67,
+    "charisma": 66
+   },
+   "moves": {
+    "strA": "punch",
+    "strA2": "forearm",
+    "strB": "kneeStrike",
+    "strB2": "headbuttS",
+    "strC": "bigBoot",
+    "strC2": "discus",
+    "grA": "bearhug",
+    "grA2": "gutKnees",
+    "grB": "bodySlam",
+    "grB2": "powerslam",
+    "grC": "chokeslam",
+    "grC2": "spinebuster",
+    "fin": "brainbuster",
+    "fin2": "chokeslam",
+    "bkA": "backRake",
+    "bkB": "atomicDrop",
+    "bkC": "olympicSlam",
+    "runA": "shoulderTackle",
+    "runB": "runBoot",
+    "runC": "runPowerslam",
+    "ctrRun": "catchSpine",
+    "cnA": "cornerShoulders",
+    "cnC": "cornerBomb",
+    "cnRun": "cornerSplash",
+    "topGr": "avalancheBomb",
+    "gHeadA": "stomps",
+    "gHeadB": "liftUp",
+    "gHeadC": "camelClutch",
+    "gLegA": "stomp",
+    "gLegB": "liftUp",
+    "gLegC": "bostonCrab",
+    "topDown": "diveSplash",
+    "topStand": "axeHandle",
+    "outDive": "plancha",
+    "taunt": "tFlex"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 70,
+    "outside": 65,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "heightCm": 191,
+   "weightKg": 113,
+   "bio": "From Fullerton, California. Finisher: Captured Buster - Capture Suplex into a Vertical Drop Brainbuster; Cross Heel Hook."
+  },
+  {
+   "id": "gcw-kerry-morton",
+   "name": "Kerry Morton",
+   "nick": "Future Legend",
+   "promo": "gcw",
+   "gender": "m",
+   "align": "face",
+   "style": "High-Flyer",
+   "music": "Monster Truck",
+   "look": {
+    "build": "athletic",
+    "skin": "#df9f79",
+    "head": "wide",
+    "hair": {
+     "style": "slick",
+     "c1": "#3f281b",
+     "c2": "#3f281b"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#3f281b"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#121010",
+     "c2": "#c8102e"
+    },
+    "bottom": {
+     "style": "tights",
+     "c1": "#121010",
+     "c2": "#c8102e",
+     "c3": "#111111",
+     "pattern": "solid"
+    },
+    "arms": {
+     "style": "tape",
+     "c1": "#121010"
+    },
+    "gloves": {
+     "style": "none",
+     "c1": "#121010"
+    },
+    "knees": {
+     "style": "none",
+     "c1": "#202020",
+     "c2": "#c8102e"
+    },
+    "boots": {
+     "style": "short",
+     "c1": "#121010",
+     "c2": "#c8102e"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 50,
+    "tech": 62,
+    "speed": 87,
+    "strike": 64,
+    "sub": 57,
+    "aerial": 82,
+    "tough": 66,
+    "stamina": 69,
+    "recovery": 66,
+    "charisma": 68
+   },
+   "moves": {
+    "strA": "chop",
+    "strA2": "palm",
+    "strB": "dropkickS",
+    "strB2": "spinKick",
+    "strC": "kneeStrike",
+    "strC2": "superkick",
+    "grA": "armDrag",
+    "grA2": "snapmare",
+    "grB": "snapSuplex",
+    "grB2": "jumpNeck",
+    "grC": "frontRana",
+    "grC2": "fishermanBuster",
+    "fin": "dragonSuplex",
+    "fin2": "jumpingDDT",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "dragonSuplex",
+    "runA": "runDropkick",
+    "runB": "runKnee",
+    "runC": "runRana",
+    "ctrRun": "catchArmDrag",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerDropkick",
+    "topGr": "topRana",
+    "gHeadA": "stomp",
+    "gHeadB": "liftUp",
+    "gHeadC": "triangle",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "heelHook",
+    "topDown": "frogSplash",
+    "topStand": "diveCrossbody",
+    "outDive": "outMoonsault",
+    "taunt": "tRaise"
+   },
+   "logic": {
+    "aggression": 60,
+    "strikes": 45,
+    "highfly": 85,
+    "submission": 30,
+    "weapons": 70,
+    "outside": 65,
+    "pinEager": 55,
+    "finisher": 65,
+    "taunt": 40,
+    "tag": 50
+   },
+   "heightCm": 181,
+   "weightKg": 87,
+   "bio": "From Bristol, Tennessee. Finisher: Kiss It Goodbye - Busaiku Knee Kick; Frog Splash."
+  },
+  {
+   "id": "gcw-kj-orso",
+   "name": "KJ Orso",
+   "nick": "",
+   "promo": "gcw",
+   "gender": "m",
+   "align": "heel",
+   "style": "High-Flyer",
+   "music": "Strong Style",
+   "look": {
+    "build": "normal",
+    "skin": "#896453",
+    "head": "wide",
+    "hair": {
+     "style": "buzz",
+     "c1": "#8b2b32",
+     "c2": "#8b2b32"
+    },
+    "facial": {
+     "style": "fullbeard",
+     "c1": "#8b2b32"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#391512",
+     "c2": "#d4af37"
+    },
+    "bottom": {
+     "style": "tights",
+     "c1": "#391512",
+     "c2": "#d4af37",
+     "c3": "#111111",
+     "pattern": "stars"
+    },
+    "arms": {
+     "style": "bare",
+     "c1": "#f0f0f0"
+    },
+    "gloves": {
+     "style": "none",
+     "c1": "#f0f0f0"
+    },
+    "knees": {
+     "style": "pads",
+     "c1": "#202020",
+     "c2": "#d4af37"
+    },
+    "boots": {
+     "style": "short",
+     "c1": "#1a1a1a",
+     "c2": "#d4af37"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 54,
+    "tech": 67,
+    "speed": 90,
+    "strike": 66,
+    "sub": 60,
+    "aerial": 84,
+    "tough": 63,
+    "stamina": 72,
+    "recovery": 65,
+    "charisma": 71
+   },
+   "moves": {
+    "strA": "chop",
+    "strA2": "palm",
+    "strB": "dropkickS",
+    "strB2": "spinKick",
+    "strC": "enzuigiri",
+    "strC2": "superkick",
+    "grA": "armDrag",
+    "grA2": "snapmare",
+    "grB": "snapSuplex",
+    "grB2": "jumpNeck",
+    "grC": "frontRana",
+    "grC2": "fishermanBuster",
+    "fin": "dragonSuplex",
+    "fin2": "jumpingDDT",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "dragonSuplex",
+    "runA": "runDropkick",
+    "runB": "runCrossbody",
+    "runC": "runRana",
+    "ctrRun": "catchArmDrag",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerDropkick",
+    "topGr": "topRana",
+    "gHeadA": "stomp",
+    "gHeadB": "liftUp",
+    "gHeadC": "triangle",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "heelHook",
+    "topDown": "fourFifty",
+    "topStand": "diveCrossbody",
+    "outDive": "outMoonsault",
+    "taunt": "tRaise"
+   },
+   "logic": {
+    "aggression": 60,
+    "strikes": 45,
+    "highfly": 85,
+    "submission": 30,
+    "weapons": 70,
+    "outside": 65,
+    "pinEager": 55,
+    "finisher": 65,
+    "taunt": 40,
+    "tag": 50
+   },
+   "heightCm": 178,
+   "weightKg": 77,
+   "bio": "From Mexico City, Mexico. Finisher: 450° Splash. Team/faction: KJ Orso & Sam Stackhouse."
+  },
+  {
+   "id": "gcw-lio-rush",
+   "name": "Lio Rush",
+   "nick": "Blackheart; M.O.T.H. (Man of the Hour)",
+   "promo": "gcw",
+   "gender": "m",
+   "align": "face",
+   "style": "High-Flyer",
+   "music": "Street Brawl",
+   "look": {
+    "build": "athletic",
+    "skin": "#a66047",
+    "head": "wide",
+    "hair": {
+     "style": "bald",
+     "c1": "#935b44",
+     "c2": "#935b44"
+    },
+    "facial": {
+     "style": "stubble",
+     "c1": "#935b44"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#0a080d",
+     "c2": "#32150d"
+    },
+    "bottom": {
+     "style": "tights",
+     "c1": "#0a080d",
+     "c2": "#32150d",
+     "c3": "#111111",
+     "pattern": "stripe"
+    },
+    "arms": {
+     "style": "tape",
+     "c1": "#202020"
+    },
+    "gloves": {
+     "style": "none",
+     "c1": "#0a080d"
+    },
+    "knees": {
+     "style": "none",
+     "c1": "#202020",
+     "c2": "#32150d"
+    },
+    "boots": {
+     "style": "kick",
+     "c1": "#1a1a1a",
+     "c2": "#32150d"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 43,
+    "tech": 64,
+    "speed": 92,
+    "strike": 60,
+    "sub": 59,
+    "aerial": 88,
+    "tough": 63,
+    "stamina": 64,
+    "recovery": 68,
+    "charisma": 69
+   },
+   "moves": {
+    "strA": "chop",
+    "strA2": "palm",
+    "strB": "dropkickS",
+    "strB2": "spinKick",
+    "strC": "enzuigiri",
+    "strC2": "superkick",
+    "grA": "armDrag",
+    "grA2": "snapmare",
+    "grB": "snapSuplex",
+    "grB2": "jumpNeck",
+    "grC": "frontRana",
+    "grC2": "fishermanBuster",
+    "fin": "dragonSuplex",
+    "fin2": "jumpingDDT",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "dragonSuplex",
+    "runA": "runDropkick",
+    "runB": "runCrossbody",
+    "runC": "runRana",
+    "ctrRun": "catchArmDrag",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerDropkick",
+    "topGr": "topRana",
+    "gHeadA": "stomp",
+    "gHeadB": "liftUp",
+    "gHeadC": "triangle",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "heelHook",
+    "topDown": "moonsault",
+    "topStand": "diveCrossbody",
+    "outDive": "outMoonsault",
+    "taunt": "tRaise"
+   },
+   "logic": {
+    "aggression": 60,
+    "strikes": 45,
+    "highfly": 85,
+    "submission": 30,
+    "weapons": 70,
+    "outside": 65,
+    "pinEager": 55,
+    "finisher": 65,
+    "taunt": 40,
+    "tag": 50
+   },
+   "heightCm": 168,
+   "weightKg": 73,
+   "bio": "From Washington, D.C.. Finisher: Blue Thunder Bomb; Dragon's Call / The Final Hour - Split-legged Frog Splash; Rush Hour - Standing Moonsault Side Slam."
+  },
+  {
+   "id": "gcw-main-man-oro",
+   "name": "\"Main Man\" Oro",
+   "nick": "Main Man; Freshest Flavor; The Predator Slayer",
+   "promo": "gcw",
+   "gender": "m",
+   "align": "face",
+   "style": "Striker",
+   "music": "Cold Steel",
+   "look": {
+    "build": "athletic",
+    "skin": "#b88164",
+    "head": "round",
+    "hair": {
+     "style": "spiky",
+     "c1": "#c2c0bc",
+     "c2": "#1a1410"
+    },
+    "facial": {
+     "style": "beard",
+     "c1": "#c2c0bc"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "vest",
+     "c1": "#292a31",
+     "c2": "#131114"
+    },
+    "bottom": {
+     "style": "pants",
+     "c1": "#292a31",
+     "c2": "#131114",
+     "c3": "#f2f2f2",
+     "pattern": "stars"
+    },
+    "arms": {
+     "style": "armband",
+     "c1": "#292a31"
+    },
+    "gloves": {
+     "style": "fingerless",
+     "c1": "#202020"
+    },
+    "knees": {
+     "style": "bigpads",
+     "c1": "#292a31",
+     "c2": "#131114"
+    },
+    "boots": {
+     "style": "kick",
+     "c1": "#1a1a1a",
+     "c2": "#131114"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 60,
+    "tech": 60,
+    "speed": 71,
+    "strike": 81,
+    "sub": 60,
+    "aerial": 51,
+    "tough": 65,
+    "stamina": 70,
+    "recovery": 63,
+    "charisma": 69
+   },
+   "moves": {
+    "strA": "forearm",
+    "strA2": "chop",
+    "strB": "midKick",
+    "strB2": "elbowStrike",
+    "strC": "rollingElbow",
+    "strC2": "highKick",
+    "grA": "headlock",
+    "grA2": "gutKnees",
+    "grB": "suplex",
+    "grB2": "backbreaker",
+    "grC": "brainbuster",
+    "grC2": "germanHold",
+    "fin": "kneelDriver",
+    "fin2": "superkick",
+    "bkA": "backRake",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "runKnee",
+    "runC": "runLariat",
+    "ctrRun": "catchSlam",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerKnee",
+    "topGr": "superplex",
+    "gHeadA": "soccerKick",
+    "gHeadB": "liftUp",
+    "gHeadC": "crossface",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "kneebar",
+    "topDown": "diveHeadbutt",
+    "topStand": "missileDK",
+    "outDive": "tope",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 70,
+    "outside": 65,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "heightCm": 180,
+   "weightKg": 90,
+   "bio": "From Ghana, West Africa. Finisher: Spinning Heel Kick."
+  },
+  {
+   "id": "gcw-maki-itoh",
+   "name": "Maki Itoh",
+   "nick": "Tatakau Kubidol (Fighting Kubidol); Joshi puroresu shin jidai no karisuma (New Age Charisma of Joshi Puroresu)",
+   "promo": "gcw",
+   "gender": "f",
+   "align": "face",
+   "style": "Technician",
+   "music": "Big Man Walk",
+   "look": {
+    "build": "slim",
+    "skin": "#ce9589",
+    "head": "wide",
+    "hair": {
+     "style": "bob",
+     "c1": "#5b2f3b",
+     "c2": "#5b2f3b"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#5b2f3b"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "top",
+     "c1": "#150f13",
+     "c2": "#f64eac"
+    },
+    "bottom": {
+     "style": "skirt",
+     "c1": "#150f13",
+     "c2": "#f64eac",
+     "pattern": "flame"
+    },
+    "arms": {
+     "style": "armband",
+     "c1": "#202020"
+    },
+    "gloves": {
+     "style": "none",
+     "c1": "#150f13"
+    },
+    "knees": {
+     "style": "brace",
+     "c1": "#202020",
+     "c2": "#f64eac"
+    },
+    "boots": {
+     "style": "mma",
+     "c1": "#1a1a1a",
+     "c2": "#f64eac"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 55,
+    "tech": 75,
+    "speed": 69,
+    "strike": 61,
+    "sub": 75,
+    "aerial": 58,
+    "tough": 59,
+    "stamina": 68,
+    "recovery": 67,
+    "charisma": 65
+   },
+   "moves": {
+    "strA": "jab",
+    "strA2": "uppercut",
+    "strB": "frontKick",
+    "strB2": "elbowStrike",
+    "strC": "highKick",
+    "strC2": "dropkickS",
+    "grA": "headlock",
+    "grA2": "armDrag",
+    "grB": "northernLights",
+    "grB2": "snapSuplex",
+    "grC": "exploder",
+    "grC2": "germanHold",
+    "fin": "tigerBomb",
+    "fin2": "germanHold",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "shoulderTackle",
+    "runC": "runNeck",
+    "ctrRun": "dropToehold",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerLariat",
+    "topGr": "superplex",
+    "gHeadA": "kneeDropG",
+    "gHeadB": "rollUp",
+    "gHeadC": "stf",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "figureFour",
+    "topDown": "diveElbow",
+    "topStand": "diveCrossbody",
+    "outDive": "plancha",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 45,
+    "strikes": 30,
+    "highfly": 15,
+    "submission": 80,
+    "weapons": 70,
+    "outside": 65,
+    "pinEager": 50,
+    "finisher": 60,
+    "taunt": 20,
+    "tag": 45
+   },
+   "heightCm": 160,
+   "weightKg": 48,
+   "bio": "From Fukuoka, Japan. Finisher: Itoh Punish - Boston Crab; Itoh Deluxe - Arm Trap Cloverleaf; Ito Special - Texas Cloverleaf; Itoh Royale - Figure-four Jackknife Pin."
+  },
+  {
+   "id": "gcw-mance-warner",
+   "name": "Mance Warner",
+   "nick": "Southern Psychopath; Eye Poke God",
+   "promo": "gcw",
+   "gender": "m",
+   "align": "heel",
+   "style": "Hardcore",
+   "music": "Highflyer",
+   "look": {
+    "build": "athletic",
+    "skin": "#c87f55",
+    "head": "long",
+    "hair": {
+     "style": "mullet",
+     "c1": "#392b24",
+     "c2": "#1a1410"
+    },
+    "facial": {
+     "style": "beard",
+     "c1": "#392b24"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "rashguard",
+     "c1": "#101112",
+     "c2": "#282b2f"
+    },
+    "bottom": {
+     "style": "briefs",
+     "c1": "#101112",
+     "c2": "#282b2f",
+     "c3": "#c9a64a",
+     "pattern": "side"
+    },
+    "arms": {
+     "style": "elbowpad",
+     "c1": "#202020"
+    },
+    "gloves": {
+     "style": "wrist",
+     "c1": "#f0f0f0"
+    },
+    "knees": {
+     "style": "pads",
+     "c1": "#101112",
+     "c2": "#282b2f"
+    },
+    "boots": {
+     "style": "tall",
+     "c1": "#1a1a1a",
+     "c2": "#282b2f"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 59,
+    "tech": 64,
+    "speed": 67,
+    "strike": 67,
+    "sub": 54,
+    "aerial": 55,
+    "tough": 80,
+    "stamina": 69,
+    "recovery": 61,
+    "charisma": 70
+   },
+   "moves": {
+    "strA": "punch",
+    "strA2": "headbuttS",
+    "strB": "toeKick",
+    "strB2": "forearm",
+    "strC": "kneeStrike",
+    "strC2": "bigBoot",
+    "grA": "chopChain",
+    "grA2": "gutKnees",
+    "grB": "ddt",
+    "grB2": "bodySlam",
+    "grC": "stunner",
+    "grC2": "piledriver",
+    "fin": "stunner",
+    "fin2": "piledriver",
+    "bkA": "backRake",
+    "bkB": "atomicDrop",
+    "bkC": "reverseDDT",
+    "runA": "runElbow",
+    "runB": "runKnee",
+    "runC": "runLariat",
+    "ctrRun": "flapjack",
+    "cnA": "cornerPunches",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerSpear",
+    "topGr": "superplex",
+    "gHeadA": "groundPunch",
+    "gHeadB": "liftUp",
+    "gHeadC": "crossface",
+    "gLegA": "stomps",
+    "gLegB": "liftUp",
+    "gLegC": "halfCrab",
+    "topDown": "diveElbow",
+    "topStand": "axeHandle",
+    "outDive": "plancha",
+    "taunt": "tCrowd"
+   },
+   "logic": {
+    "aggression": 85,
+    "strikes": 75,
+    "highfly": 10,
+    "submission": 15,
+    "weapons": 70,
+    "outside": 65,
+    "pinEager": 50,
+    "finisher": 65,
+    "taunt": 50,
+    "tag": 30
+   },
+   "heightCm": 185,
+   "weightKg": 98,
+   "bio": "From Bucksnort, Tennessee. Finisher: Knee Pad Up, Knee Pad Down - Running Knee Strike; Southern Crossface - Omoplata Crossface; Lariat. Team/faction: Deathmatch Royalty."
+  },
+  {
+   "id": "gcw-marcus-mathers",
+   "name": "Marcus Mathers",
+   "nick": "",
+   "promo": "gcw",
+   "gender": "m",
+   "align": "face",
+   "style": "High-Flyer",
+   "music": "Graveyard Shift",
+   "look": {
+    "build": "athletic",
+    "skin": "#cc7a5b",
+    "head": "long",
+    "hair": {
+     "style": "short",
+     "c1": "#3f281d",
+     "c2": "#1a1410"
+    },
+    "facial": {
+     "style": "goatee",
+     "c1": "#3f281d"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#111111",
+     "c2": "#d4af37"
+    },
+    "bottom": {
+     "style": "pants",
+     "c1": "#111111",
+     "c2": "#d4af37",
+     "c3": "#111111",
+     "pattern": "stars"
+    },
+    "arms": {
+     "style": "armband",
+     "c1": "#111111"
+    },
+    "gloves": {
+     "style": "wrist",
+     "c1": "#f0f0f0"
+    },
+    "knees": {
+     "style": "bigpads",
+     "c1": "#111111",
+     "c2": "#d4af37"
+    },
+    "boots": {
+     "style": "kick",
+     "c1": "#111111",
+     "c2": "#d4af37"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 54,
+    "tech": 63,
+    "speed": 75,
+    "strike": 63,
+    "sub": 55,
+    "aerial": 77,
+    "tough": 67,
+    "stamina": 71,
+    "recovery": 62,
+    "charisma": 62
+   },
+   "moves": {
+    "strA": "chop",
+    "strA2": "palm",
+    "strB": "dropkickS",
+    "strB2": "spinKick",
+    "strC": "enzuigiri",
+    "strC2": "superkick",
+    "grA": "armDrag",
+    "grA2": "snapmare",
+    "grB": "snapSuplex",
+    "grB2": "jumpNeck",
+    "grC": "frontRana",
+    "grC2": "fishermanBuster",
+    "fin": "stunner",
+    "fin2": "jumpingDDT",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "dragonSuplex",
+    "runA": "runDropkick",
+    "runB": "runCrossbody",
+    "runC": "runCutter",
+    "ctrRun": "catchArmDrag",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerDropkick",
+    "topGr": "topRana",
+    "gHeadA": "stomp",
+    "gHeadB": "liftUp",
+    "gHeadC": "triangle",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "heelHook",
+    "topDown": "fourFifty",
+    "topStand": "diveCrossbody",
+    "outDive": "outMoonsault",
+    "taunt": "tRaise"
+   },
+   "logic": {
+    "aggression": 60,
+    "strikes": 45,
+    "highfly": 85,
+    "submission": 30,
+    "weapons": 70,
+    "outside": 65,
+    "pinEager": 55,
+    "finisher": 65,
+    "taunt": 40,
+    "tag": 50
+   },
+   "unknown": [
+    "height",
+    "weight"
+   ],
+   "bio": "From Philadelphia, Pennsylvania. Finisher: 999 - Diamond Dust; 450° Splash.",
+   "sourceNote": "SDH profile has no height/weight"
+  },
+  {
+   "id": "gcw-masha-slamovich",
+   "name": "Masha Slamovich",
+   "nick": "Russian Dynamite",
+   "promo": "gcw",
+   "gender": "f",
+   "align": "face",
+   "style": "All-Rounder",
+   "music": "Street Brawl",
+   "look": {
+    "build": "slim",
+    "skin": "#9c634c",
+    "head": "wide",
+    "hair": {
+     "style": "bob",
+     "c1": "#612416",
+     "c2": "#612416"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#612416"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "singlet",
+     "c1": "#161515",
+     "c2": "#2d2c29"
+    },
+    "bottom": {
+     "style": "skirt",
+     "c1": "#161515",
+     "c2": "#2d2c29",
+     "pattern": "flame"
+    },
+    "arms": {
+     "style": "bare",
+     "c1": "#f0f0f0"
+    },
+    "gloves": {
+     "style": "none",
+     "c1": "#f0f0f0"
+    },
+    "knees": {
+     "style": "pads",
+     "c1": "#202020",
+     "c2": "#2d2c29"
+    },
+    "boots": {
+     "style": "short",
+     "c1": "#161515",
+     "c2": "#2d2c29"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 63,
+    "tech": 66,
+    "speed": 68,
+    "strike": 65,
+    "sub": 56,
+    "aerial": 53,
+    "tough": 60,
+    "stamina": 64,
+    "recovery": 64,
+    "charisma": 68
+   },
+   "moves": {
+    "strA": "jab",
+    "strA2": "uppercut",
+    "strB": "frontKick",
+    "strB2": "elbowStrike",
+    "strC": "highKick",
+    "strC2": "dropkickS",
+    "grA": "headlock",
+    "grA2": "armDrag",
+    "grB": "northernLights",
+    "grB2": "snapSuplex",
+    "grC": "exploder",
+    "grC2": "germanHold",
+    "fin": "brainbuster",
+    "fin2": "germanHold",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "shoulderTackle",
+    "runC": "runNeck",
+    "ctrRun": "dropToehold",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerLariat",
+    "topGr": "superplex",
+    "gHeadA": "kneeDropG",
+    "gHeadB": "rollUp",
+    "gHeadC": "stf",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "figureFour",
+    "topDown": "diveElbow",
+    "topStand": "diveCrossbody",
+    "outDive": "plancha",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 70,
+    "outside": 65,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "heightCm": 160,
+   "weightKg": 62,
+   "bio": "From Moscow, Russia. Finisher: Snow Plow / Russian Death Device - Scoop Brainbuster; Diving Headbutt."
+  },
+  {
+   "id": "gcw-megan-bayne",
+   "name": "Megan Bayne",
+   "nick": "The Greek Goddess; Megasus",
+   "promo": "gcw",
+   "gender": "f",
+   "align": "heel",
+   "style": "All-Rounder",
+   "music": "Technician",
+   "look": {
+    "build": "athletic",
+    "skin": "#d7845a",
+    "head": "long",
+    "hair": {
+     "style": "ponytail",
+     "c1": "#573d2d",
+     "c2": "#1a1410"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#573d2d"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "top",
+     "c1": "#160d0a",
+     "c2": "#261a14"
+    },
+    "bottom": {
+     "style": "shorts",
+     "c1": "#160d0a",
+     "c2": "#261a14",
+     "pattern": "side"
+    },
+    "arms": {
+     "style": "bare",
+     "c1": "#f0f0f0"
+    },
+    "gloves": {
+     "style": "wrist",
+     "c1": "#202020"
+    },
+    "knees": {
+     "style": "pads",
+     "c1": "#160d0a",
+     "c2": "#261a14"
+    },
+    "boots": {
+     "style": "kick",
+     "c1": "#1a1a1a",
+     "c2": "#261a14"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 70,
+    "tech": 71,
+    "speed": 55,
+    "strike": 70,
+    "sub": 54,
+    "aerial": 47,
+    "tough": 68,
+    "stamina": 68,
+    "recovery": 68,
+    "charisma": 62
+   },
+   "moves": {
+    "strA": "forearm",
+    "strA2": "chop",
+    "strB": "midKick",
+    "strB2": "elbowStrike",
+    "strC": "rollingElbow",
+    "strC2": "highKick",
+    "grA": "headlock",
+    "grA2": "gutKnees",
+    "grB": "suplex",
+    "grB2": "backbreaker",
+    "grC": "brainbuster",
+    "grC2": "germanHold",
+    "fin": "powerbomb",
+    "fin2": "superkick",
+    "bkA": "backRake",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "runKnee",
+    "runC": "runLariat",
+    "ctrRun": "catchSlam",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerKnee",
+    "topGr": "superplex",
+    "gHeadA": "soccerKick",
+    "gHeadB": "liftUp",
+    "gHeadC": "crossface",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "kneebar",
+    "topDown": "diveHeadbutt",
+    "topStand": "missileDK",
+    "outDive": "tope",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 70,
+    "outside": 65,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "heightCm": 180,
+   "weightKg": 85,
+   "bio": "From East Haven, Connecticut. Finisher: Fate's Descent - Fireman's Carry Facebuster; MegaBomb - Powerbomb.",
+   "sourceNote": "GCW Dec 20, 2026 billed Janelasus (Joey Janela & Megan Bayne) as a team (fightful.com); SDH lists Janelasus as ended Jan 31, 2025"
+  },
+  {
+   "id": "gcw-nick-gage",
+   "name": "Nick Gage",
+   "nick": "Fuckin'; The King of Ultraviolence; The Future of Hardcore",
+   "promo": "gcw",
+   "gender": "m",
+   "align": "face",
+   "style": "Hardcore",
+   "music": "Highflyer",
+   "look": {
+    "build": "athletic",
+    "skin": "#a77468",
+    "head": "long",
+    "hair": {
+     "style": "bald",
+     "c1": "#9a6c60",
+     "c2": "#1a1410"
+    },
+    "facial": {
+     "style": "goatee",
+     "c1": "#9a6c60"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#28120a",
+     "c2": "#c8102e"
+    },
+    "bottom": {
+     "style": "pants",
+     "c1": "#28120a",
+     "c2": "#c8102e",
+     "c3": "#c9a64a",
+     "pattern": "side"
+    },
+    "arms": {
+     "style": "bare",
+     "c1": "#202020"
+    },
+    "gloves": {
+     "style": "wrist",
+     "c1": "#202020"
+    },
+    "knees": {
+     "style": "pads",
+     "c1": "#28120a",
+     "c2": "#c8102e"
+    },
+    "boots": {
+     "style": "tall",
+     "c1": "#28120a",
+     "c2": "#c8102e"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 61,
+    "tech": 60,
+    "speed": 63,
+    "strike": 65,
+    "sub": 60,
+    "aerial": 51,
+    "tough": 83,
+    "stamina": 70,
+    "recovery": 62,
+    "charisma": 65
+   },
+   "moves": {
+    "strA": "punch",
+    "strA2": "headbuttS",
+    "strB": "toeKick",
+    "strB2": "forearm",
+    "strC": "runLariat",
+    "strC2": "bigBoot",
+    "grA": "chopChain",
+    "grA2": "gutKnees",
+    "grB": "ddt",
+    "grB2": "bodySlam",
+    "grC": "stunner",
+    "grC2": "piledriver",
+    "fin": "brainbuster",
+    "fin2": "piledriver",
+    "bkA": "backRake",
+    "bkB": "atomicDrop",
+    "bkC": "reverseDDT",
+    "runA": "runElbow",
+    "runB": "runBoot",
+    "runC": "runLariat",
+    "ctrRun": "flapjack",
+    "cnA": "cornerPunches",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerSpear",
+    "topGr": "superplex",
+    "gHeadA": "groundPunch",
+    "gHeadB": "liftUp",
+    "gHeadC": "rearChoke",
+    "gLegA": "stomps",
+    "gLegB": "liftUp",
+    "gLegC": "halfCrab",
+    "topDown": "diveElbow",
+    "topStand": "axeHandle",
+    "outDive": "plancha",
+    "taunt": "tCrowd"
+   },
+   "logic": {
+    "aggression": 85,
+    "strikes": 75,
+    "highfly": 10,
+    "submission": 15,
+    "weapons": 70,
+    "outside": 65,
+    "pinEager": 50,
+    "finisher": 65,
+    "taunt": 50,
+    "tag": 30
+   },
+   "heightCm": 178,
+   "weightKg": 91,
+   "bio": "From National Park, New Jersey. Finisher: Chokebreaker - Chokeslam Backbreaker; Hardcore Drop - Scoop Brainbuster."
+  },
+  {
+   "id": "gcw-priscilla-kelly",
+   "name": "Priscilla Kelly",
+   "nick": "Hell's Favorite Harlot; The Gypsy Queen/Princess",
+   "promo": "gcw",
+   "gender": "f",
+   "align": "face",
+   "style": "Technician",
+   "music": "Monster Truck",
+   "look": {
+    "build": "slim",
+    "skin": "#d3a48e",
+    "head": "square",
+    "hair": {
+     "style": "long",
+     "c1": "#eb7b36",
+     "c2": "#eb7b36"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#eb7b36"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "top",
+     "c1": "#0a0e12",
+     "c2": "#1f48c8"
+    },
+    "bottom": {
+     "style": "tights",
+     "c1": "#0a0e12",
+     "c2": "#1f48c8",
+     "pattern": "stripe"
+    },
+    "arms": {
+     "style": "elbowpad",
+     "c1": "#0a0e12"
+    },
+    "gloves": {
+     "style": "tape",
+     "c1": "#0a0e12"
+    },
+    "knees": {
+     "style": "bigpads",
+     "c1": "#202020",
+     "c2": "#1f48c8"
+    },
+    "boots": {
+     "style": "kick",
+     "c1": "#1a1a1a",
+     "c2": "#1f48c8"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 60,
+    "tech": 77,
+    "speed": 65,
+    "strike": 64,
+    "sub": 77,
+    "aerial": 58,
+    "tough": 61,
+    "stamina": 72,
+    "recovery": 62,
+    "charisma": 69
+   },
+   "moves": {
+    "strA": "jab",
+    "strA2": "uppercut",
+    "strB": "frontKick",
+    "strB2": "elbowStrike",
+    "strC": "highKick",
+    "strC2": "dropkickS",
+    "grA": "headlock",
+    "grA2": "armDrag",
+    "grB": "northernLights",
+    "grB2": "snapSuplex",
+    "grC": "exploder",
+    "grC2": "germanHold",
+    "fin": "facebuster",
+    "fin2": "germanHold",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "shoulderTackle",
+    "runC": "runNeck",
+    "ctrRun": "dropToehold",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerLariat",
+    "topGr": "superplex",
+    "gHeadA": "kneeDropG",
+    "gHeadB": "rollUp",
+    "gHeadC": "rearChoke",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "figureFour",
+    "topDown": "diveElbow",
+    "topStand": "diveCrossbody",
+    "outDive": "plancha",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 45,
+    "strikes": 30,
+    "highfly": 15,
+    "submission": 80,
+    "weapons": 70,
+    "outside": 65,
+    "pinEager": 50,
+    "finisher": 60,
+    "taunt": 20,
+    "tag": 45
+   },
+   "heightCm": 165,
+   "weightKg": 52,
+   "bio": "From Moon Creek, Georgia. Finisher: Roma Clutch - Tilt-a-whirl Dragon Sleeper; Mark of the Beast - Double-arm Lifting Facebuster; Trapped in Sin - Russian Legsweep to Ground Octopus Hold."
+  },
+  {
+   "id": "gcw-raj-dhesi",
+   "name": "Raj Dhesi",
+   "nick": "The (Modern Day) Maharajah; The Man of Peace",
+   "promo": "gcw",
+   "gender": "m",
+   "align": "face",
+   "style": "Technician",
+   "music": "Street Brawl",
+   "look": {
+    "build": "athletic",
+    "skin": "#c9875c",
+    "head": "square",
+    "hair": {
+     "style": "slick",
+     "c1": "#d79d7b",
+     "c2": "#d79d7b"
+    },
+    "facial": {
+     "style": "fullbeard",
+     "c1": "#d79d7b"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#3a3a40",
+     "c2": "#b36e12"
+    },
+    "bottom": {
+     "style": "tights",
+     "c1": "#3a3a40",
+     "c2": "#b36e12",
+     "c3": "#111111",
+     "pattern": "solid"
+    },
+    "arms": {
+     "style": "bare",
+     "c1": "#202020"
+    },
+    "gloves": {
+     "style": "tape",
+     "c1": "#3a3a40"
+    },
+    "knees": {
+     "style": "pads",
+     "c1": "#202020",
+     "c2": "#b36e12"
+    },
+    "boots": {
+     "style": "kick",
+     "c1": "#1a1a1a",
+     "c2": "#b36e12"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 71,
+    "tech": 79,
+    "speed": 58,
+    "strike": 60,
+    "sub": 79,
+    "aerial": 49,
+    "tough": 68,
+    "stamina": 69,
+    "recovery": 61,
+    "charisma": 62
+   },
+   "moves": {
+    "strA": "jab",
+    "strA2": "uppercut",
+    "strB": "frontKick",
+    "strB2": "elbowStrike",
+    "strC": "highKick",
+    "strC2": "dropkickS",
+    "grA": "headlock",
+    "grA2": "armDrag",
+    "grB": "northernLights",
+    "grB2": "snapSuplex",
+    "grC": "exploder",
+    "grC2": "germanHold",
+    "fin": "tigerBomb",
+    "fin2": "germanHold",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "shoulderTackle",
+    "runC": "runNeck",
+    "ctrRun": "dropToehold",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerLariat",
+    "topGr": "superplex",
+    "gHeadA": "kneeDropG",
+    "gHeadB": "rollUp",
+    "gHeadC": "rearChoke",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "figureFour",
+    "topDown": "diveElbow",
+    "topStand": "diveCrossbody",
+    "outDive": "plancha",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 45,
+    "strikes": 30,
+    "highfly": 15,
+    "submission": 80,
+    "weapons": 70,
+    "outside": 65,
+    "pinEager": 50,
+    "finisher": 60,
+    "taunt": 20,
+    "tag": 45
+   },
+   "heightCm": 196,
+   "weightKg": 108,
+   "bio": "From Punjab, India. Finisher: Khallas - Cobra Clutch Slam."
+  },
+  {
+   "id": "gcw-rey-horus",
+   "name": "Rey Horus",
+   "nick": "El Caballero del Aire",
+   "promo": "gcw",
+   "gender": "m",
+   "align": "face",
+   "style": "High-Flyer",
+   "music": "Highflyer",
+   "look": {
+    "build": "athletic",
+    "skin": "#8b5f50",
+    "head": "long",
+    "hair": {
+     "style": "bald",
+     "c1": "#798e98",
+     "c2": "#1a1410"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#798e98"
+    },
+    "face": {
+     "style": "mask",
+     "c1": "#f2f2f2",
+     "c2": "#c9a64a",
+     "c3": "#1f48c8"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#d8795a",
+     "c2": "#1f48c8"
+    },
+    "bottom": {
+     "style": "briefs",
+     "c1": "#d8795a",
+     "c2": "#1f48c8",
+     "c3": "#c9a64a",
+     "pattern": "split"
+    },
+    "arms": {
+     "style": "armband",
+     "c1": "#f0f0f0"
+    },
+    "gloves": {
+     "style": "wrist",
+     "c1": "#d8795a"
+    },
+    "knees": {
+     "style": "brace",
+     "c1": "#d8795a",
+     "c2": "#1f48c8"
+    },
+    "boots": {
+     "style": "kick",
+     "c1": "#d8795a",
+     "c2": "#1f48c8"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 47,
+    "tech": 66,
+    "speed": 90,
+    "strike": 67,
+    "sub": 60,
+    "aerial": 83,
+    "tough": 60,
+    "stamina": 70,
+    "recovery": 60,
+    "charisma": 63
+   },
+   "moves": {
+    "strA": "chop",
+    "strA2": "palm",
+    "strB": "dropkickS",
+    "strB2": "spinKick",
+    "strC": "enzuigiri",
+    "strC2": "superkick",
+    "grA": "armDrag",
+    "grA2": "snapmare",
+    "grB": "snapSuplex",
+    "grB2": "jumpNeck",
+    "grC": "frontRana",
+    "grC2": "fishermanBuster",
+    "fin": "dragonSuplex",
+    "fin2": "jumpingDDT",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "dragonSuplex",
+    "runA": "runDropkick",
+    "runB": "runCrossbody",
+    "runC": "runRana",
+    "ctrRun": "catchArmDrag",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerDropkick",
+    "topGr": "topRana",
+    "gHeadA": "stomp",
+    "gHeadB": "liftUp",
+    "gHeadC": "triangle",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "heelHook",
+    "topDown": "fourFifty",
+    "topStand": "diveCrossbody",
+    "outDive": "outMoonsault",
+    "taunt": "tRaise"
+   },
+   "logic": {
+    "aggression": 60,
+    "strikes": 45,
+    "highfly": 85,
+    "submission": 30,
+    "weapons": 70,
+    "outside": 65,
+    "pinEager": 55,
+    "finisher": 65,
+    "taunt": 40,
+    "tag": 50
+   },
+   "heightCm": 170,
+   "weightKg": 75,
+   "bio": "From Tijuana, Mexico. Finisher: 450° Splash; Super Victory Roll."
+  },
+  {
+   "id": "gcw-ricky-morton",
+   "name": "Ricky Morton",
+   "nick": "",
+   "promo": "gcw",
+   "gender": "m",
+   "align": "face",
+   "style": "Striker",
+   "music": "Thunder Road",
+   "look": {
+    "build": "muscle",
+    "skin": "#bb7964",
+    "head": "round",
+    "hair": {
+     "style": "spiky",
+     "c1": "#bdaa93",
+     "c2": "#1a1410"
+    },
+    "facial": {
+     "style": "goatee",
+     "c1": "#bdaa93"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#2d140d",
+     "c2": "#d9b2c9"
+    },
+    "bottom": {
+     "style": "trunks",
+     "c1": "#2d140d",
+     "c2": "#d9b2c9",
+     "c3": "#f2f2f2",
+     "pattern": "solid"
+    },
+    "arms": {
+     "style": "armband",
+     "c1": "#202020"
+    },
+    "gloves": {
+     "style": "fingerless",
+     "c1": "#202020"
+    },
+    "knees": {
+     "style": "pads",
+     "c1": "#2d140d",
+     "c2": "#d9b2c9"
+    },
+    "boots": {
+     "style": "tall",
+     "c1": "#1a1a1a",
+     "c2": "#d9b2c9"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 68,
+    "tech": 59,
+    "speed": 69,
+    "strike": 76,
+    "sub": 60,
+    "aerial": 53,
+    "tough": 64,
+    "stamina": 72,
+    "recovery": 68,
+    "charisma": 63
+   },
+   "moves": {
+    "strA": "forearm",
+    "strA2": "chop",
+    "strB": "midKick",
+    "strB2": "elbowStrike",
+    "strC": "kneeStrike",
+    "strC2": "highKick",
+    "grA": "headlock",
+    "grA2": "gutKnees",
+    "grB": "suplex",
+    "grB2": "backbreaker",
+    "grC": "brainbuster",
+    "grC2": "germanHold",
+    "fin": "kneelDriver",
+    "fin2": "superkick",
+    "bkA": "backRake",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "runKnee",
+    "runC": "runLariat",
+    "ctrRun": "catchSlam",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerKnee",
+    "topGr": "superplex",
+    "gHeadA": "soccerKick",
+    "gHeadB": "liftUp",
+    "gHeadC": "crossface",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "kneebar",
+    "topDown": "diveHeadbutt",
+    "topStand": "missileDK",
+    "outDive": "tope",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 70,
+    "outside": 65,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "heightCm": 180,
+   "weightKg": 103,
+   "bio": "From Nashville, Tennessee. Finisher: Calf Branding - Diving Knee Drop Bulldog; Diving Crossbody; Double Dropkick (with Robert Gibson)."
+  },
+  {
+   "id": "gcw-soleil",
+   "name": "Soleil",
+   "nick": "Burning Heart",
+   "promo": "gcw",
+   "gender": "m",
+   "align": "face",
+   "style": "All-Rounder",
+   "music": "Monster Truck",
+   "look": {
+    "build": "athletic",
+    "skin": "#784e35",
+    "head": "square",
+    "hair": {
+     "style": "curly",
+     "c1": "#484345",
+     "c2": "#484345"
+    },
+    "facial": {
+     "style": "beard",
+     "c1": "#484345"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "jacket",
+     "c1": "#f56e2c",
+     "c2": "#e95723"
+    },
+    "bottom": {
+     "style": "tights",
+     "c1": "#f56e2c",
+     "c2": "#e95723",
+     "c3": "#111111",
+     "pattern": "solid"
+    },
+    "arms": {
+     "style": "elbowpad",
+     "c1": "#202020"
+    },
+    "gloves": {
+     "style": "tape",
+     "c1": "#f0f0f0"
+    },
+    "knees": {
+     "style": "bigpads",
+     "c1": "#202020",
+     "c2": "#e95723"
+    },
+    "boots": {
+     "style": "tall",
+     "c1": "#1a1a1a",
+     "c2": "#e95723"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 52,
+    "tech": 66,
+    "speed": 71,
+    "strike": 66,
+    "sub": 60,
+    "aerial": 60,
+    "tough": 57,
+    "stamina": 72,
+    "recovery": 60,
+    "charisma": 62
+   },
+   "moves": {
+    "strA": "chop",
+    "strA2": "palm",
+    "strB": "dropkickS",
+    "strB2": "spinKick",
+    "strC": "enzuigiri",
+    "strC2": "superkick",
+    "grA": "armDrag",
+    "grA2": "snapmare",
+    "grB": "snapSuplex",
+    "grB2": "jumpNeck",
+    "grC": "frontRana",
+    "grC2": "fishermanBuster",
+    "fin": "stunner",
+    "fin2": "jumpingDDT",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "dragonSuplex",
+    "runA": "runDropkick",
+    "runB": "runCrossbody",
+    "runC": "runCutter",
+    "ctrRun": "catchArmDrag",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerDropkick",
+    "topGr": "topRana",
+    "gHeadA": "stomp",
+    "gHeadB": "liftUp",
+    "gHeadC": "triangle",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "heelHook",
+    "topDown": "fourFifty",
+    "topStand": "diveCrossbody",
+    "outDive": "outMoonsault",
+    "taunt": "tRaise"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 70,
+    "outside": 65,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "heightCm": 170,
+   "weightKg": 82,
+   "bio": "From St. Louis, Missouri. Finisher: Acrobatic Cutter - Handspring Cutter.",
+   "sourceNote": "Also uses ring name Sidney Akeem (SDH; Wikipedia's GCW roster lists him as Sidney Akeem)"
+  },
+  {
+   "id": "gcw-steph-de-lander",
+   "name": "Steph De Lander",
+   "nick": "Social Media Darling; Python Powerhouse",
+   "promo": "gcw",
+   "gender": "f",
+   "align": "heel",
+   "style": "Hardcore",
+   "music": "Technician",
+   "look": {
+    "build": "athletic",
+    "skin": "#f6c7a5",
+    "head": "long",
+    "hair": {
+     "style": "ponytail",
+     "c1": "#49514f",
+     "c2": "#1a1410"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#49514f"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "top",
+     "c1": "#2e2d2e",
+     "c2": "#141313"
+    },
+    "bottom": {
+     "style": "shorts",
+     "c1": "#2e2d2e",
+     "c2": "#141313",
+     "pattern": "solid"
+    },
+    "arms": {
+     "style": "bare",
+     "c1": "#f0f0f0"
+    },
+    "gloves": {
+     "style": "wrist",
+     "c1": "#202020"
+    },
+    "knees": {
+     "style": "pads",
+     "c1": "#2e2d2e",
+     "c2": "#141313"
+    },
+    "boots": {
+     "style": "short",
+     "c1": "#2e2d2e",
+     "c2": "#141313"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 73,
+    "tech": 65,
+    "speed": 60,
+    "strike": 65,
+    "sub": 62,
+    "aerial": 46,
+    "tough": 88,
+    "stamina": 68,
+    "recovery": 63,
+    "charisma": 65
+   },
+   "moves": {
+    "strA": "punch",
+    "strA2": "headbuttS",
+    "strB": "toeKick",
+    "strB2": "forearm",
+    "strC": "runLariat",
+    "strC2": "bigBoot",
+    "grA": "chopChain",
+    "grA2": "gutKnees",
+    "grB": "ddt",
+    "grB2": "bodySlam",
+    "grC": "stunner",
+    "grC2": "piledriver",
+    "fin": "facebuster",
+    "fin2": "piledriver",
+    "bkA": "backRake",
+    "bkB": "atomicDrop",
+    "bkC": "reverseDDT",
+    "runA": "runElbow",
+    "runB": "runBoot",
+    "runC": "runLariat",
+    "ctrRun": "flapjack",
+    "cnA": "cornerPunches",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerSpear",
+    "topGr": "superplex",
+    "gHeadA": "groundPunch",
+    "gHeadB": "liftUp",
+    "gHeadC": "rearChoke",
+    "gLegA": "stomps",
+    "gLegB": "liftUp",
+    "gLegC": "halfCrab",
+    "topDown": "diveElbow",
+    "topStand": "axeHandle",
+    "outDive": "plancha",
+    "taunt": "tCrowd"
+   },
+   "logic": {
+    "aggression": 85,
+    "strikes": 75,
+    "highfly": 10,
+    "submission": 15,
+    "weapons": 70,
+    "outside": 65,
+    "pinEager": 50,
+    "finisher": 65,
+    "taunt": 50,
+    "tag": 30
+   },
+   "heightCm": 180,
+   "weightKg": 85,
+   "bio": "From Sydney, Australia. Finisher: Fireman's Carry into Facebuster. Team/faction: Deathmatch Royalty."
+  },
+  {
+   "id": "gcw-tony-deppen",
+   "name": "Tony Deppen",
+   "nick": "",
+   "promo": "gcw",
+   "gender": "m",
+   "align": "face",
+   "style": "Striker",
+   "music": "Monster Truck",
+   "look": {
+    "build": "athletic",
+    "skin": "#d4958a",
+    "head": "wide",
+    "hair": {
+     "style": "sidecut",
+     "c1": "#1a343f",
+     "c2": "#1a343f"
+    },
+    "facial": {
+     "style": "beard",
+     "c1": "#1a343f"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#061923",
+     "c2": "#2f2d31"
+    },
+    "bottom": {
+     "style": "tights",
+     "c1": "#061923",
+     "c2": "#2f2d31",
+     "c3": "#c9a64a",
+     "pattern": "solid"
+    },
+    "arms": {
+     "style": "armband",
+     "c1": "#202020"
+    },
+    "gloves": {
+     "style": "none",
+     "c1": "#f0f0f0"
+    },
+    "knees": {
+     "style": "brace",
+     "c1": "#202020",
+     "c2": "#2f2d31"
+    },
+    "boots": {
+     "style": "tall",
+     "c1": "#061923",
+     "c2": "#2f2d31"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 50,
+    "tech": 60,
+    "speed": 80,
+    "strike": 78,
+    "sub": 57,
+    "aerial": 63,
+    "tough": 61,
+    "stamina": 69,
+    "recovery": 62,
+    "charisma": 64
+   },
+   "moves": {
+    "strA": "forearm",
+    "strA2": "chop",
+    "strB": "midKick",
+    "strB2": "elbowStrike",
+    "strC": "kneeStrike",
+    "strC2": "highKick",
+    "grA": "headlock",
+    "grA2": "gutKnees",
+    "grB": "suplex",
+    "grB2": "backbreaker",
+    "grC": "brainbuster",
+    "grC2": "germanHold",
+    "fin": "kneelDriver",
+    "fin2": "superkick",
+    "bkA": "backRake",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "runKnee",
+    "runC": "runLariat",
+    "ctrRun": "catchSlam",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerKnee",
+    "topGr": "superplex",
+    "gHeadA": "soccerKick",
+    "gHeadB": "liftUp",
+    "gHeadC": "crossface",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "kneebar",
+    "topDown": "diveHeadbutt",
+    "topStand": "missileDK",
+    "outDive": "tope",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 70,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 35,
+    "weapons": 70,
+    "outside": 65,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 25,
+    "tag": 35
+   },
+   "heightCm": 170,
+   "weightKg": 75,
+   "bio": "From Shamokin, Pennsylvania. Finisher: Knee Trembler."
+  },
+  {
+   "id": "gcw-tracy-williams",
+   "name": "Tracy Williams",
+   "nick": "Hot Sauce; The Resilient Rookie; The Resilient Submission Specialist",
+   "promo": "gcw",
+   "gender": "m",
+   "align": "face",
+   "style": "Technician",
+   "music": "Technician",
+   "look": {
+    "build": "normal",
+    "skin": "#fad0c0",
+    "head": "round",
+    "hair": {
+     "style": "curly",
+     "c1": "#1f1d1c",
+     "c2": "#1a1410"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#1f1d1c"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#121010",
+     "c2": "#202020"
+    },
+    "bottom": {
+     "style": "briefs",
+     "c1": "#121010",
+     "c2": "#202020",
+     "c3": "#3a3a40",
+     "pattern": "solid"
+    },
+    "arms": {
+     "style": "bare",
+     "c1": "#202020"
+    },
+    "gloves": {
+     "style": "fingerless",
+     "c1": "#f0f0f0"
+    },
+    "knees": {
+     "style": "pads",
+     "c1": "#121010",
+     "c2": "#202020"
+    },
+    "boots": {
+     "style": "mma",
+     "c1": "#1a1a1a",
+     "c2": "#202020"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "colours sampled from the official roster photo"
+   },
+   "stats": {
+    "power": 55,
+    "tech": 78,
+    "speed": 66,
+    "strike": 66,
+    "sub": 79,
+    "aerial": 57,
+    "tough": 58,
+    "stamina": 67,
+    "recovery": 67,
+    "charisma": 66
+   },
+   "moves": {
+    "strA": "jab",
+    "strA2": "uppercut",
+    "strB": "frontKick",
+    "strB2": "elbowStrike",
+    "strC": "highKick",
+    "strC2": "dropkickS",
+    "grA": "headlock",
+    "grA2": "armDrag",
+    "grB": "northernLights",
+    "grB2": "snapSuplex",
+    "grC": "exploder",
+    "grC2": "germanHold",
+    "fin": "piledriver",
+    "fin2": "germanHold",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "germanHold",
+    "runA": "runElbow",
+    "runB": "shoulderTackle",
+    "runC": "runNeck",
+    "ctrRun": "dropToehold",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerLariat",
+    "topGr": "superplex",
+    "gHeadA": "kneeDropG",
+    "gHeadB": "rollUp",
+    "gHeadC": "crossface",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "figureFour",
+    "topDown": "diveElbow",
+    "topStand": "diveCrossbody",
+    "outDive": "plancha",
+    "taunt": "tPoint"
+   },
+   "logic": {
+    "aggression": 45,
+    "strikes": 30,
+    "highfly": 15,
+    "submission": 80,
+    "weapons": 70,
+    "outside": 65,
+    "pinEager": 50,
+    "finisher": 60,
+    "taunt": 20,
+    "tag": 45
+   },
+   "heightCm": 188,
+   "weightKg": 84,
+   "bio": "From Brooklyn, New York. Finisher: Crossface; Piledriver; Death Valley Driver."
+  },
+  {
+   "id": "gcw-atticus-cogar",
+   "name": "Atticus Cogar",
+   "nick": "",
+   "promo": "gcw",
+   "gender": "m",
+   "align": "heel",
+   "style": "Hardcore",
+   "music": "Technician",
+   "look": {
+    "build": "normal",
+    "skin": "#e0ac84",
+    "head": "round",
+    "hair": {
+     "style": "spiky",
+     "c1": "#2a1a10",
+     "c2": "#1a1410"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#2a1a10"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#d0202a",
+     "c2": "#1f48c8"
+    },
+    "bottom": {
+     "style": "pants",
+     "c1": "#d0202a",
+     "c2": "#1f48c8",
+     "c3": "#c9a64a",
+     "pattern": "solid"
+    },
+    "arms": {
+     "style": "bare",
+     "c1": "#d0202a"
+    },
+    "gloves": {
+     "style": "fingerless",
+     "c1": "#f0f0f0"
+    },
+    "knees": {
+     "style": "pads",
+     "c1": "#d0202a",
+     "c2": "#1f48c8"
+    },
+    "boots": {
+     "style": "mma",
+     "c1": "#1a1a1a",
+     "c2": "#1f48c8"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "no roster photo — promotion palette"
+   },
+   "stats": {
+    "power": 62,
+    "tech": 68,
+    "speed": 84,
+    "strike": 74,
+    "sub": 63,
+    "aerial": 67,
+    "tough": 80,
+    "stamina": 80,
+    "recovery": 69,
+    "charisma": 76
+   },
+   "moves": {
+    "strA": "punch",
+    "strA2": "headbuttS",
+    "strB": "toeKick",
+    "strB2": "forearm",
+    "strC": "runLariat",
+    "strC2": "bigBoot",
+    "grA": "chopChain",
+    "grA2": "gutKnees",
+    "grB": "ddt",
+    "grB2": "bodySlam",
+    "grC": "stunner",
+    "grC2": "piledriver",
+    "fin": "piledriver",
+    "fin2": "piledriver",
+    "bkA": "backRake",
+    "bkB": "atomicDrop",
+    "bkC": "reverseDDT",
+    "runA": "runElbow",
+    "runB": "runBoot",
+    "runC": "runLariat",
+    "ctrRun": "flapjack",
+    "cnA": "cornerPunches",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerSpear",
+    "topGr": "superplex",
+    "gHeadA": "groundPunch",
+    "gHeadB": "liftUp",
+    "gHeadC": "rearChoke",
+    "gLegA": "stomps",
+    "gLegB": "liftUp",
+    "gLegC": "halfCrab",
+    "topDown": "diveElbow",
+    "topStand": "axeHandle",
+    "outDive": "plancha",
+    "taunt": "tCrowd"
+   },
+   "logic": {
+    "aggression": 85,
+    "strikes": 75,
+    "highfly": 10,
+    "submission": 15,
+    "weapons": 70,
+    "outside": 65,
+    "pinEager": 50,
+    "finisher": 65,
+    "taunt": 50,
+    "tag": 30
+   },
+   "heightCm": 178,
+   "weightKg": 73,
+   "bio": "From Cleveland, Ohio. Finisher: Headlock Driver.",
+   "sourceNote": "GCW World Champion; not on the SDH roster page. Billed height/weight: cagematch.net + Wikipedia (5 ft 10 in / 161 lb)."
+  },
+  {
+   "id": "gcw-sam-stackhouse",
+   "name": "Sam Stackhouse",
+   "nick": "",
+   "promo": "gcw",
+   "gender": "m",
+   "align": "heel",
+   "style": "Powerhouse",
+   "music": "Graveyard Shift",
+   "look": {
+    "build": "super",
+    "skin": "#e0ac84",
+    "head": "round",
+    "hair": {
+     "style": "short",
+     "c1": "#2a1a10",
+     "c2": "#1a1410"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#2a1a10"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#111111",
+     "c2": "#202020"
+    },
+    "bottom": {
+     "style": "shorts",
+     "c1": "#111111",
+     "c2": "#202020",
+     "c3": "#d0202a",
+     "pattern": "solid"
+    },
+    "arms": {
+     "style": "armband",
+     "c1": "#202020"
+    },
+    "gloves": {
+     "style": "fingerless",
+     "c1": "#111111"
+    },
+    "knees": {
+     "style": "brace",
+     "c1": "#111111",
+     "c2": "#202020"
+    },
+    "boots": {
+     "style": "mma",
+     "c1": "#111111",
+     "c2": "#202020"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "no roster photo — promotion palette"
+   },
+   "stats": {
+    "power": 96,
+    "tech": 63,
+    "speed": 47,
+    "strike": 69,
+    "sub": 66,
+    "aerial": 30,
+    "tough": 83,
+    "stamina": 76,
+    "recovery": 71,
+    "charisma": 73
+   },
+   "moves": {
+    "strA": "punch",
+    "strA2": "forearm",
+    "strB": "kneeStrike",
+    "strB2": "headbuttS",
+    "strC": "bigBoot",
+    "strC2": "discus",
+    "grA": "bearhug",
+    "grA2": "gutKnees",
+    "grB": "bodySlam",
+    "grB2": "powerslam",
+    "grC": "chokeslam",
+    "grC2": "spinebuster",
+    "fin": "highBomb",
+    "fin2": "chokeslam",
+    "bkA": "backRake",
+    "bkB": "atomicDrop",
+    "bkC": "olympicSlam",
+    "runA": "shoulderTackle",
+    "runB": "runBoot",
+    "runC": "runPowerslam",
+    "ctrRun": "catchSpine",
+    "cnA": "cornerShoulders",
+    "cnC": "cornerBomb",
+    "cnRun": "cornerSplash",
+    "topGr": "avalancheBomb",
+    "gHeadA": "stomps",
+    "gHeadB": "liftUp",
+    "gHeadC": "camelClutch",
+    "gLegA": "stomp",
+    "gLegB": "liftUp",
+    "gLegC": "bostonCrab",
+    "topDown": "diveSplash",
+    "topStand": "axeHandle",
+    "outDive": "plancha",
+    "taunt": "tFlex"
+   },
+   "logic": {
+    "aggression": 75,
+    "strikes": 45,
+    "highfly": 5,
+    "submission": 25,
+    "weapons": 70,
+    "outside": 65,
+    "pinEager": 60,
+    "finisher": 70,
+    "taunt": 45,
+    "tag": 30
+   },
+   "heightCm": 190,
+   "weightKg": 154,
+   "bio": "From Tulsa, Oklahoma. Style: powerhouse.",
+   "sourceNote": "GCW Tag Team Champion (with KJ Orso); not on the SDH roster page. Billed 6 ft 3 in / 340 lb: cagematch.net + Wikipedia."
+  },
+  {
+   "id": "gcw-vipress",
+   "name": "Vipress",
+   "nick": "",
+   "promo": "gcw",
+   "gender": "f",
+   "align": "face",
+   "style": "Hardcore",
+   "music": "Big Man Walk",
+   "look": {
+    "build": "slim",
+    "skin": "#c99068",
+    "head": "wide",
+    "hair": {
+     "style": "bob",
+     "c1": "#2a1a10",
+     "c2": "#2a1a10"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#2a1a10"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "top",
+     "c1": "#c9a64a",
+     "c2": "#c8102e"
+    },
+    "bottom": {
+     "style": "skirt",
+     "c1": "#c9a64a",
+     "c2": "#c8102e",
+     "pattern": "stripe"
+    },
+    "arms": {
+     "style": "elbowpad",
+     "c1": "#c9a64a"
+    },
+    "gloves": {
+     "style": "none",
+     "c1": "#c9a64a"
+    },
+    "knees": {
+     "style": "pads",
+     "c1": "#202020",
+     "c2": "#c8102e"
+    },
+    "boots": {
+     "style": "tall",
+     "c1": "#1a1a1a",
+     "c2": "#c8102e"
+    },
+    "tattoo": {
+     "style": "none"
+    },
+    "auto": "no roster photo — promotion palette"
+   },
+   "stats": {
+    "power": 64,
+    "tech": 69,
+    "speed": 70,
+    "strike": 77,
+    "sub": 58,
+    "aerial": 54,
+    "tough": 87,
+    "stamina": 70,
+    "recovery": 71,
+    "charisma": 66
+   },
+   "moves": {
+    "strA": "punch",
+    "strA2": "headbuttS",
+    "strB": "toeKick",
+    "strB2": "forearm",
+    "strC": "runLariat",
+    "strC2": "bigBoot",
+    "grA": "chopChain",
+    "grA2": "gutKnees",
+    "grB": "ddt",
+    "grB2": "bodySlam",
+    "grC": "stunner",
+    "grC2": "piledriver",
+    "fin": "brainbuster",
+    "fin2": "piledriver",
+    "bkA": "backRake",
+    "bkB": "atomicDrop",
+    "bkC": "reverseDDT",
+    "runA": "runElbow",
+    "runB": "runBoot",
+    "runC": "runLariat",
+    "ctrRun": "flapjack",
+    "cnA": "cornerPunches",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerSpear",
+    "topGr": "superplex",
+    "gHeadA": "groundPunch",
+    "gHeadB": "liftUp",
+    "gHeadC": "rearChoke",
+    "gLegA": "stomps",
+    "gLegB": "liftUp",
+    "gLegC": "halfCrab",
+    "topDown": "moonsault",
+    "topStand": "axeHandle",
+    "outDive": "plancha",
+    "taunt": "tCrowd"
+   },
+   "logic": {
+    "aggression": 85,
+    "strikes": 75,
+    "highfly": 10,
+    "submission": 15,
+    "weapons": 70,
+    "outside": 65,
+    "pinEager": 50,
+    "finisher": 65,
+    "taunt": 50,
+    "tag": 30
+   },
+   "heightCm": 157,
+   "unknown": [
+    "weight"
+   ],
+   "bio": "",
+   "sourceNote": "GCW Ultraviolent Champion; not on the SDH roster page. Height 5 ft 2 in (TrillerTV); no published weight — left blank."
+  }
+ ]
+}
