@@ -6,7 +6,7 @@ import { DB, saveWrestler, deleteWrestler, promo as promoOf } from '../../data/s
 import { defaultWrestler, normWrestler, STAT_KEYS, STAT_NAMES, LOGIC_KEYS, LOGIC_NAMES, STYLES } from '../../data/data.js';
 import { SLOTS, MOVES, movesFor, anim, CATEGORY_NAMES, PXU, DIVES } from '../../data/moves.js';
 import { sample } from '../../engine/frames.js';
-import { getPose, walkPose, breathe, normLook, BUILD_NAMES, HAIR_STYLES, FACIAL, FACE, TOPS, BOTTOMS, PATTERNS, ARMS, GLOVES, KNEES, BOOTS, TATTOOS, HEADS, ROBES } from '../../render/sprite.js';
+import { getPose, walkPose, breathe, normLook, BUILD_NAMES, HAIR_STYLES, FACIAL, FACE, TOPS, BOTTOMS, PATTERNS, ARMS, GLOVES, KNEES, BOOTS, TATTOOS, HEADS, HATS, ROBES } from '../../render/sprite.js';
 import { drawCrisp } from '../../render/crisp.js';
 import { THEMES, playTheme, stopMusic } from '../../audio/audio.js';
 import { ENTRANCE_STYLES, ENTRANCE_POSES, PYRO, defaultEntrance } from '../entrance.js';
@@ -38,7 +38,7 @@ export function WrestlerEditor(startId) {
     if (tab === 'body') P.push(choice('Build', BUILD_NAMES.map(b => [b, cap(b)]), () => L().build, v => { L().build = v; ch(); }, 'build'), color('Skin tone', () => L().skin, v => { L().skin = v; ch(); }, 'skin'),
       row('Skin presets', ...['#f4d3b5', '#e8bc9a', '#d29a72', '#b87a50', '#8a5a3a', '#5a3a22', '#3a2416'].map(c => el('button', { class: 'nav sw', style: { background: c }, onclick: () => { L().skin = c; ch(); refresh(); } }))),
       choice('Head shape', HEADS.map(h => [h, cap(h)]), () => L().head, v => { L().head = v; ch(); }, 'head'), slider('Height (look)', 150, 225, () => W.heightCm, v => { W.heightCm = v; L().height = v; ch(); }, 1, 'h2', v => v + ' cm'));
-    if (tab === 'head') P.push(el('h4', {}, 'HAIR'), ...part('hair', HAIR_STYLES, ['c1', 'c2']), el('h4', {}, 'FACIAL HAIR'), ...part('facial', FACIAL, ['c1']), el('h4', {}, 'FACE PAINT · MASK · GLASSES'), ...part('face', FACE, ['c1', 'c2', 'c3']));
+    if (tab === 'head') P.push(el('h4', {}, 'HAIR'), ...part('hair', HAIR_STYLES, ['c1', 'c2']), el('h4', {}, 'FACIAL HAIR'), ...part('facial', FACIAL, ['c1']), el('h4', {}, 'FACE PAINT · MASK · GLASSES'), ...part('face', FACE, ['c1', 'c2', 'c3']), el('h4', {}, 'HEADWEAR'), ...part('hat', HATS, ['c1', 'c2']));
     if (tab === 'attire') P.push(el('h4', {}, 'TOP'), ...part('top', TOPS, ['c1', 'c2', 'c3']), el('h4', {}, 'TRUNKS / PANTS'), choice('Pattern', PATTERNS.map(s => [s, cap(s)]), () => L().bottom.pattern, v => { L().bottom.pattern = v; ch(); }, 'pat'), ...part('bottom', BOTTOMS, ['c1', 'c2', 'c3']), el('h4', {}, 'ENTRANCE ATTIRE (robe / jacket, worn only during the entrance)'), ...part('robe', ROBES, ['c1', 'c2']), row('', btn(showRobe ? 'HIDE ENTRANCE ATTIRE' : 'PREVIEW ENTRANCE ATTIRE', () => { showRobe = !showRobe; refresh(); }, { 'data-key': 'robeprev' })));
     if (tab === 'gear') P.push(el('h4', {}, 'ARMS'), ...part('arms', ARMS, ['c1']), el('h4', {}, 'GLOVES / WRISTS'), ...part('gloves', GLOVES, ['c1']), el('h4', {}, 'KNEES'), ...part('knees', KNEES, ['c1', 'c2']), el('h4', {}, 'BOOTS'), ...part('boots', BOOTS, ['c1', 'c2']));
     if (tab === 'images') { P.push(el('h4', {}, 'DRAWN TATTOO'), ...part('tattoo', TATTOOS, ['c1']), el('h4', {}, 'IMAGE & TATTOO UPLOADS (up to 6)'), el('p', { class: 'hint' }, 'Upload a logo, print or tattoo (PNG with transparency works best). It is shrunk to a small pixel image and saved with the wrestler.'));
