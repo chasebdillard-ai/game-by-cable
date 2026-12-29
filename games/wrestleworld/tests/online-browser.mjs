@@ -10,13 +10,14 @@
 import { spawn } from 'child_process'; import fs from 'fs';
 let pw; try { pw = await import('playwright'); } catch (e) { console.log('online browser: playwright not installed — skipped'); process.exit(0); }
 const PORT = +(process.env.WW_PORT || 8412); const LAT = +(process.env.WW_LAT || 0); const P2P = process.env.WW_P2P !== '0'; const REAL = process.env.WW_NET || '';
+const GAME = process.env.WW_GAME_URL || ''; // a deployed game build to test instead of local src (pass at run time; never commit a private URL)
 const PART = process.env.WW_ONLINE_PART || 'all'; // all | play | wait  (the sandbox caps one command at 2 min)
 const T0 = Date.now(); const el = () => ((Date.now() - T0) / 1000).toFixed(0) + 's';
 const OUT = process.env.ONLINE_OUT || '/workspace/work/ww-online/online-test.json';
 const srv = spawn(process.execPath, ['tools/serve.mjs', String(PORT), 'src'], { stdio: 'ignore' }); await new Promise(r => setTimeout(r, 700));
 let n = 0; const ok = (c, m) => { if (!c) throw new Error('FAIL: ' + m); n++; console.log('  ✓ ' + m + '  [' + el() + ']'); };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const summary = { lat: LAT, p2p: P2P, server: REAL ? 'wrangler dev ' + REAL : 'in-process Durable Object (worker.js)' };
+const summary = { lat: LAT, p2p: P2P, server: REAL ? (REAL === 'same' ? 'deployed game site (same origin)' : 'server ' + REAL) : 'in-process Durable Object (worker.js)' };
 
 // ---------- in-process server: worker.js WWOnline with a fake Durable Object context ----------
 const { WWOnline } = await import('../online/worker.js');
@@ -32,16 +33,17 @@ async function mockRoute(route) { const u = new URL(route.url()); const name = u
   route.onMessage(m => later(() => o.webSocketMessage(ws, typeof m === 'string' ? m : String(m))));
   route.onClose(() => { if (ws._closed) return; ws._closed = true; o.webSocketClose(ws, 1000, ''); }); }
 async function newPlayer(b, opts = {}) { const ctx = await b.newContext(Object.assign({ viewport: { width: 1280, height: 720 } }, opts));
-  await ctx.addInitScript(([net, p2p]) => { window.WW_NET = net; if (!p2p) window.WW_P2P = false; window.WW_SEARCH_OFFER = 3; window.WW_ONLINE_TYPE = 'normal'; /* the pin check needs pinfalls; every type is covered by online-mirror-browser.mjs */ }, [REAL || NET, P2P]);
+  await ctx.addInitScript(([net, p2p]) => { if (net !== 'same') window.WW_NET = net; if (!p2p) window.WW_P2P = false; window.WW_SEARCH_OFFER = 3; window.WW_ONLINE_TYPE = 'normal'; /* the pin check needs pinfalls; every type is covered by online-mirror-browser.mjs */ }, [REAL || NET, P2P]);
   if (!REAL) { await ctx.routeWebSocket(/ww-online\.test\/ww-online\//, mockRoute); await ctx.route('http://ww-online.test/ww-online/stats', r => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ ok: true, searching: objs.has('lobby') ? objs.get('lobby').ctx.getWebSockets('q').filter(s => (s._a || {}).st === 'q').length : 0 }) })); }
   const pg = await ctx.newPage(); pg.errs = []; pg.on('pageerror', e => pg.errs.push(String(e.stack || e))); pg.on('console', m => { if (m.type() === 'error' && !/favicon|404/.test(m.text())) pg.errs.push(m.text()); });
-  await pg.goto(`http://localhost:${PORT}/`); await pg.evaluate(() => localStorage.clear()); await pg.reload(); await pg.waitForFunction(() => window.WW && window.WW.play && document.querySelector('.title'));
+  await pg.goto(GAME || `http://localhost:${PORT}/`); await pg.evaluate(() => localStorage.clear()); await pg.reload(); await pg.waitForFunction(() => window.WW && window.WW.play && document.querySelector('.title'));
   pg.ctx = ctx; return pg; }
 const toOnline = async pg => { await pg.evaluate(async () => { const ui = await import('./modes/ui.js'); const mm = await import('./modes/menus.js'); ui.show(mm.ModeSelect); }); await pg.waitForTimeout(150); await pg.click('[data-key="online"]'); await pg.waitForSelector('[data-key="quick"]'); };
 const pickW = (pg, id) => pg.evaluate(async id => { const o = await import('./modes/online.js'); o.__online().wid = id; }, id);
 const st = pg => pg.evaluate(() => { const m = WW.play.m; const N = WW.net; return { mode: WW.mode, host: N ? N.host : null, phase: m && m.phase, ws: m ? m.all.map(w => ({ x: w.x, y: w.y, st: w.state, dmg: Object.values(w.dmg).reduce((a, b) => a + b, 0) })) : null }; });
 
-const b = await pw.chromium.launch({ args: ['--use-fake-ui-for-media-stream'] });
+let proxy; if ((GAME || /^wss:/.test(REAL)) && process.env.HTTPS_PROXY) { const u = new URL(process.env.HTTPS_PROXY); proxy = { server: u.protocol + '//' + u.host, username: decodeURIComponent(u.username), password: decodeURIComponent(u.password), bypass: 'localhost,127.0.0.1' }; } // sandboxes that only reach the internet through a proxy
+const b = await pw.chromium.launch({ args: ['--use-fake-ui-for-media-stream'], proxy });
 try {
   console.log(`online browser tests (${summary.server}${LAT ? ', +' + LAT + ' ms each way' : ''}, ${P2P ? 'WebRTC allowed' : 'relay only'})`);
   if (PART !== 'wait') {
