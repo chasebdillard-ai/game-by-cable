@@ -24,7 +24,7 @@ let promoTab = null, open = null; let G = null; export function bindUniverse(g) 
 function trophyCanvas(t, w = 90, h = 100) { const c = el('canvas', { width: w, height: h, class: 'trc' }); try { drawTrophy(c.getContext('2d'), t, w / 2, h - 1, h - 2); } catch (e) { } return c; }
 export const Champions = { render() {
   const promos = [...new Set(DB.titles.map(t => t.promo)), 'trophies', 'tourneys']; if (!promoTab || !promos.includes(promoTab)) promoTab = promos[0];
-  const tabs = el('div', { class: 'tabs' }, ...promos.map(p => el('button', { class: 'tab nav' + (p === promoTab ? ' on' : ''), 'data-key': 'tab-' + p, onclick: () => { promoTab = p; open = null; refresh(); } }, p === 'trophies' ? '🏆 TROPHIES' : p === 'tourneys' ? 'TOURNAMENTS' : (promo(p) || {}).short || (promo(p) || {}).name || (p === 'custom' ? 'CUSTOM' : p))));
+  const tabs = el('div', { class: 'tabs' }, ...promos.map(p => el('button', { class: 'tab nav' + (p === promoTab ? ' on' : ''), 'data-key': 'tab-' + p, onclick: () => { promoTab = p; open = null; refresh(); } }, (promo(p) || {}).logoUrl ? el('img', { class: 'tablogo', src: promo(p).logoUrl, alt: '' }) : null, p === 'trophies' ? '🏆 TROPHIES' : p === 'tourneys' ? 'TOURNAMENTS' : (promo(p) || {}).short || (promo(p) || {}).name || (p === 'custom' ? 'CUSTOM' : p))));
   const list = DB.titles.filter(t => t.promo === promoTab);
   const card = t => { const st = reignStats(t); const hold = (t.holders || []);
     const who = hold.length ? hold.map(nameOf).join(' & ') : 'VACANT';

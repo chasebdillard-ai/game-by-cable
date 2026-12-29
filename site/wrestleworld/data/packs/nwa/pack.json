@@ -9,13 +9,13 @@
   "primary": "#c8102e",
   "secondary": "#f2f2f2"
  },
- "logo": null,
- "logoPending": true,
+ "logo": "logo.png",
  "sources": "SOURCES.md",
  "asOf": "2026-12-28",
  "shows": [
   {
-   "name": "NWA Powerrr"
+   "name": "NWA Powerrr",
+   "logo": "data/packs/nwa/shows/nwa-powerrr.png"
   }
  ],
  "events": [
@@ -30,9 +30,9 @@
   "name": "NWA Powerrr studio ring",
   "sides": 4,
   "mat": "#ecebe6",
-  "matLogo": "",
-  "matText": "NWA",
-  "matTextColor": "#cfcac0",
+  "matLogo": "data/packs/nwa/logo.png",
+  "matLogoSize": 1,
+  "matText": "",
   "ropes": [
    "#c8102e",
    "#f2f2f2",
@@ -46,24 +46,24 @@
   "ropeType": "twisted",
   "posts": "#1a1a1c",
   "postAccent": "#c8102e",
+  "postLogo": "data/packs/nwa/logo.png",
   "pads": [
    "#c8102e",
    "#f2f2f2",
    "#1f3c9a"
   ],
-  "padLogo": "",
+  "padLogo": "data/packs/nwa/logo.png",
   "apron": "#111114",
-  "apronText": "NWA POWERRR",
-  "apronTextColor": "#f2f2f2",
-  "apronLogo": "",
+  "apronText": "",
+  "apronLogo": "data/packs/nwa/shows/nwa-powerrr.png",
   "apronSides": null,
   "floor": "#141418",
   "mats": "#121216",
   "barricade": "#121214",
   "barricadeTop": "#c8102e",
   "barricadeStyle": "padded",
-  "barricadeLogo": "",
-  "barricadeText": "NWA",
+  "barricadeLogo": "data/packs/nwa/logo.png",
+  "barricadeText": "",
   "crowd": 0.55,
   "crowdRows": 3,
   "crowdColors": [
@@ -75,8 +75,8 @@
   ],
   "stage": "#0e0e12",
   "stageAccent": "#c8102e",
-  "stageLogo": "",
-  "stageText": "POWERRR",
+  "stageLogo": "data/packs/nwa/shows/nwa-powerrr.png",
+  "stageText": "NWA",
   "light": 0.8,
   "lightColor": "#fff0d8",
   "venue": "soundstage",
@@ -128,19 +128,20 @@
       "h": 13,
       "metal": "gold"
      }
-    ],
-    "placeholder": true
+    ]
    },
-   "placeholder": true,
+   "photo": "data/packs/nwa/belts/nwa-worlds-heavyweight.webp",
+   "photoSmall": "data/packs/nwa/belts/nwa-worlds-heavyweight-s.webp",
+   "photoAspect": 3.413,
    "aired": "Silas Mason: beat Thom Latimer at NWA 77 (Aug 16, 2025); aired Nov 18, 2025 (Powerrr special).",
-   "strap": "#1a1a1e",
+   "strap": "#1a1c2e",
    "strapTex": "leather",
    "stitch": "#8a8a90",
    "plate": {
     "shape": "oval",
     "w": 1.1,
     "h": 1,
-    "color": "#e2b84a",
+    "color": "#a79e90",
     "edge": "#5a4a2a",
     "inner": "#e2b84a"
    },
@@ -207,19 +208,21 @@
       "h": 13,
       "metal": "gold"
      }
-    ],
-    "placeholder": true
+    ]
    },
-   "placeholder": true,
+   "photo": "data/packs/nwa/belts/nwa-national.webp",
+   "photoSmall": "data/packs/nwa/belts/nwa-national-s.webp",
+   "photoAspect": 3.16,
+   "artFlag": "photo of a replica belt (maker watermark in the photo)",
    "aired": "Bryan Idol: beat Mike Mondo at Hard Times 6 (Jun 6, 2026); aired Aug 15, 2026.",
-   "strap": "#2a2a30",
+   "strap": "#a01830",
    "strapTex": "leather",
    "stitch": "#8a8a90",
    "plate": {
     "shape": "oval",
     "w": 1.1,
     "h": 1,
-    "color": "#e2b84a",
+    "color": "#dcb881",
     "edge": "#5a4a2a",
     "inner": "#e2b84a"
    },
@@ -286,19 +289,20 @@
       "h": 13,
       "metal": "silver"
      }
-    ],
-    "placeholder": true
+    ]
    },
-   "placeholder": true,
+   "photo": "data/packs/nwa/belts/nwa-world-tv.webp",
+   "photoSmall": "data/packs/nwa/belts/nwa-world-tv-s.webp",
+   "photoAspect": 2.753,
    "aired": "Heath: beat Mzry at Samhain: Part IV (Sep 28, 2026); aired Dec 5, 2026.",
-   "strap": "#1e2430",
+   "strap": "#d8241e",
    "strapTex": "leather",
    "stitch": "#8a8a90",
    "plate": {
     "shape": "oval",
     "w": 1.1,
     "h": 1,
-    "color": "#c8ced6",
+    "color": "#ae9a96",
     "edge": "#5a4a2a",
     "inner": "#c8ced6"
    },
@@ -365,19 +369,21 @@
       "h": 13,
       "metal": "gold"
      }
-    ],
-    "placeholder": true
+    ]
    },
-   "placeholder": true,
+   "photo": "data/packs/nwa/belts/nwa-mid-america.webp",
+   "photoSmall": "data/packs/nwa/belts/nwa-mid-america-s.webp",
+   "photoAspect": 2.56,
+   "artFlag": "photo looks like a replica / render",
    "aired": "Kerry Morton: beat Jeremiah Plunkett in Bristol, TN (Sep 18, 2026); highlights aired on Powerrr Dec 4, 2026.",
-   "strap": "#2a1e14",
+   "strap": "#1a1a1a",
    "strapTex": "leather",
    "stitch": "#8a8a90",
    "plate": {
     "shape": "oval",
     "w": 1.1,
     "h": 1,
-    "color": "#e2b84a",
+    "color": "#68564e",
     "edge": "#5a4a2a",
     "inner": "#e2b84a"
    },
@@ -444,19 +450,20 @@
       "h": 13,
       "metal": "silver"
      }
-    ],
-    "placeholder": true
+    ]
    },
-   "placeholder": true,
+   "photo": "data/packs/nwa/belts/nwa-world-junior.webp",
+   "photoSmall": "data/packs/nwa/belts/nwa-world-junior-s.webp",
+   "photoAspect": 1.984,
    "aired": "Hayden Backlund: won the vacant title in a four-way at NWA 78 (Jul 25, 2026); aired Aug 29, 2026.",
-   "strap": "#1a1a1e",
+   "strap": "#3a2a20",
    "strapTex": "leather",
    "stitch": "#8a8a90",
    "plate": {
     "shape": "oval",
     "w": 1.1,
     "h": 1,
-    "color": "#c8ced6",
+    "color": "#5e3619",
     "edge": "#5a4a2a",
     "inner": "#c8ced6"
    },
@@ -524,19 +531,21 @@
       "h": 13,
       "metal": "gold"
      }
-    ],
-    "placeholder": true
+    ]
    },
-   "placeholder": true,
+   "photo": "data/packs/nwa/belts/nwa-world-tag.webp",
+   "photoSmall": "data/packs/nwa/belts/nwa-world-tag-s.webp",
+   "photoAspect": 3.084,
+   "artFlag": "photo of a replica belt (maker watermark in the photo)",
    "aired": "The Country Gentlemen: beat The Immortals on Powerrr (Apr 25, 2026); aired May 30, 2026.",
-   "strap": "#1a1a1e",
+   "strap": "#1c2030",
    "strapTex": "leather",
    "stitch": "#8a8a90",
    "plate": {
     "shape": "oval",
     "w": 1.1,
     "h": 1,
-    "color": "#e2b84a",
+    "color": "#a28c71",
     "edge": "#5a4a2a",
     "inner": "#e2b84a"
    },
@@ -604,19 +613,21 @@
       "h": 13,
       "metal": "silver"
      }
-    ],
-    "placeholder": true
+    ]
    },
-   "placeholder": true,
+   "photo": "data/packs/nwa/belts/nwa-us-tag.webp",
+   "photoSmall": "data/packs/nwa/belts/nwa-us-tag-s.webp",
+   "photoAspect": 3.459,
+   "artFlag": "photo of a replica belt (maker watermark in the photo)",
    "aired": "The Hardway: beat The Slimeballz at Hard Times 6 (Jun 6, 2026); aired Aug 1, 2026.",
-   "strap": "#1a2a5a",
+   "strap": "#b81c30",
    "strapTex": "leather",
    "stitch": "#8a8a90",
    "plate": {
     "shape": "oval",
     "w": 1.1,
     "h": 1,
-    "color": "#c8ced6",
+    "color": "#a3a7a0",
     "edge": "#5a4a2a",
     "inner": "#c8ced6"
    },
@@ -683,19 +694,21 @@
       "h": 13,
       "metal": "gold"
      }
-    ],
-    "placeholder": true
+    ]
    },
-   "placeholder": true,
+   "photo": "data/packs/nwa/belts/nwa-womens-world.webp",
+   "photoSmall": "data/packs/nwa/belts/nwa-womens-world-s.webp",
+   "photoAspect": 2.473,
+   "artFlag": "photo of a replica belt (maker watermark in the photo)",
    "aired": "Tiffany Nieves: cashed in to beat Natalia Markova at the Crockett Cup (Apr 4, 2026); aired May 16, 2026.",
-   "strap": "#2a1a24",
+   "strap": "#d8d8d6",
    "strapTex": "leather",
    "stitch": "#8a8a90",
    "plate": {
     "shape": "oval",
     "w": 1.1,
     "h": 1,
-    "color": "#e2b84a",
+    "color": "#9d9597",
     "edge": "#5a4a2a",
     "inner": "#e2b84a"
    },
@@ -762,19 +775,20 @@
       "h": 13,
       "metal": "silver"
      }
-    ],
-    "placeholder": true
+    ]
    },
-   "placeholder": true,
+   "photo": "data/packs/nwa/belts/nwa-womens-tv.webp",
+   "photoSmall": "data/packs/nwa/belts/nwa-womens-tv-s.webp",
+   "photoAspect": 2.327,
    "aired": "Sirena Veil: beat Gisele Shaw at NWA 78 (Jul 25, 2026); aired Sep 12, 2026.",
-   "strap": "#2a1a2a",
+   "strap": "#1e2020",
    "strapTex": "leather",
    "stitch": "#8a8a90",
    "plate": {
     "shape": "oval",
     "w": 1.1,
     "h": 1,
-    "color": "#c8ced6",
+    "color": "#5f5d57",
     "edge": "#5a4a2a",
     "inner": "#c8ced6"
    },
@@ -842,19 +856,23 @@
       "h": 13,
       "metal": "silver"
      }
-    ],
-    "placeholder": true
+    ]
    },
-   "placeholder": true,
+   "photo": "data/packs/nwa/belts/nwa-womens-tag.webp",
+   "photoSmall": "data/packs/nwa/belts/nwa-womens-tag-s.webp",
+   "photoAspect": 1.351,
+   "photoPlate": 0.75,
+   "photoNote": "close-up photo: centre plate with the inner strap (strap ends out of frame)",
+   "artFlag": "photo of a replica belt (maker watermark in the photo)",
    "aired": "Liviyah & Mackenzie Morgan: beat Pretty Empowered 2–0 on Powerrr (Aug 22, 2026); aired Nov 5, 2026.",
-   "strap": "#2a1a24",
+   "strap": "#09a0be",
    "strapTex": "leather",
    "stitch": "#8a8a90",
    "plate": {
     "shape": "oval",
     "w": 1.1,
     "h": 1,
-    "color": "#c8ced6",
+    "color": "#847a6d",
     "edge": "#5a4a2a",
     "inner": "#c8ced6"
    },

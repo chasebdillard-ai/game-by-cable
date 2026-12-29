@@ -1,6 +1,6 @@
 # WrestleWorld 2027 — progress
 
-_Updated 2026-12-29 (Phase 4 packs 2/6 MLW + 3/6 NWA)._
+_Updated 2026-12-29 (Phase 4 packs 2/6 MLW + 3/6 NWA; NWA owner logos + belt photos in)._
 
 ## Phase 4 — real promotion packs (in progress)
 - **Pack 1/6 TNA Wrestling** ✅ (commit bdba8a4; belts as photo cut-outs since f62b044).
@@ -9,8 +9,11 @@ _Updated 2026-12-29 (Phase 4 packs 2/6 MLW + 3/6 NWA)._
 
 - **Pack 3/6 National Wrestling Alliance (`nwa`)** ✅ — 50 wrestlers from the NWA roster page (original sprites from roster data + photo-sampled colours), 5 teams (The Country Gentlemen, Hardway, The Slimeballz, Liviyah & Mackenzie Morgan, Pretty Empowered), 10 championships **as aired** (World's Heavyweight: Silas Mason · National: Bryan Idol · World TV: Heath · Mid-America: Kerry Morton · World Junior: Hayden Backlund · World Tag: The Country Gentlemen · US Tag: The Hardway · World Women's: Tiffany Nieves · Women's TV: Sirena Veil · Women's Tag: Liviyah & Mackenzie Morgan) — every reign has aired on Powerrr (air dates in each `aired` note); no taped-unaired change found. "NWA Powerrr studio ring" preset (soundstage venue, red/white/blue classic ropes, text, no logos), NWA Powerrr show.
 
-### Pending owner files (NWA)
-- Same as MLW: no NWA belt photos (all 10 belts are generic placeholders), no NWA logo / Powerrr show logo (`logoPending`, ring uses text "NWA", "NWA POWERRR", "POWERRR"), no ring photo (preset is an approximation). The roster page gives few heights/weights and no finishers, so most NWA movesets are style templates.
+### NWA owner files ✅ (2026-12-29)
+- **Logos:** NWA logo (black background cut out) → `data/packs/nwa/logo.png`; NWA Powerrr show logo (white background cut out) → `shows/nwa-powerrr.png`. `logoPending` removed. The **NWA Powerrr studio ring** now carries them: NWA logo on the canvas, turnbuckle pads, posts and barricades; Powerrr logo on the skirts and the big screen (the Powerrr show brands entrances/intros like TNA's shows). Both are in the ring editor's LOGOS list and the promotion editor; the Champions screen tabs now show each pack's logo.
+- **Belts:** all 10 NWA titles are photo cut-outs (`belts/<title id>.webp` 512 px + `-s.webp` 160 px + `.json`), 0 placeholders. Cut with a rembg (u2net / isnet) + background-colour tool in the Hark sandbox (not committed): two-belt photos cropped to one belt, maker watermarks cropped/erased, display-stand legs removed. Women's Tag uses the close-up photo (cleaner than the two-belt one); its strap ends are out of frame (`photoPlate` 0.75). artFlag (photo of a replica — maker watermark) on National, World Tag, US Tag, Women's, Women's Tag; Mid-America flagged as replica/render.
+- **Weak cut-outs:** Women's Tag teal strap edge is a little ragged; strap ends of most belts are cut straight where the photo frame cut them. No ring photo yet (the preset ring is still an approximation).
+- `tests/packs.mjs`: packs with all owner files in (NWA) must have a logo, show logos, ring logos and no placeholder belts.
 
 ### Pending owner files (MLW)
 - **No MLW belt photos** in the workspace → all 6 MLW belts are the generic pixel placeholder (`placeholder: true`, shown as "Placeholder belt art" on Champions). Drop photos in and cut them out with `phase4/tools/beltcut.py` → `data/packs/mlw/belts/<title id>.webp` (+ `-s.webp`, `.json`), remove `placeholder: true` in `tools/real-packs/mlw.mjs`, rebuild.
