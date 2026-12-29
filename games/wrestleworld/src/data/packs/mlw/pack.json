@@ -9,13 +9,13 @@
   "primary": "#d71920",
   "secondary": "#f2f2f2"
  },
- "logo": null,
- "logoPending": true,
+ "logo": "logo.png",
  "sources": "SOURCES.md",
  "asOf": "2026-12-28",
  "shows": [
   {
-   "name": "MLW Fusion"
+   "name": "MLW Fusion",
+   "logo": "data/packs/mlw/shows/mlw-fusion.png"
   }
  ],
  "events": [
@@ -30,9 +30,9 @@
   "name": "MLW Fusion ring",
   "sides": 4,
   "mat": "#ecebe6",
-  "matLogo": "",
-  "matText": "MLW",
-  "matTextColor": "#cfcac0",
+  "matLogo": "data/packs/mlw/logo.png",
+  "matLogoSize": 1,
+  "matText": "",
   "ropes": [
    "#d71920",
    "#f2f2f2",
@@ -46,24 +46,24 @@
   "ropeType": "padded",
   "posts": "#1a1a1c",
   "postAccent": "#d71920",
+  "postLogo": "data/packs/mlw/shows/mlw-fusion.png",
   "pads": [
    "#121214",
    "#121214",
    "#121214"
   ],
-  "padLogo": "",
+  "padLogo": "data/packs/mlw/shows/mlw-fusion.png",
   "apron": "#121214",
-  "apronText": "MAJOR LEAGUE WRESTLING",
-  "apronTextColor": "#f2f2f2",
-  "apronLogo": "",
+  "apronText": "",
+  "apronLogo": "data/packs/mlw/shows/mlw-fusion.png",
   "apronSides": null,
   "floor": "#18181e",
   "mats": "#121216",
   "barricade": "#121214",
   "barricadeTop": "#d71920",
   "barricadeStyle": "padded",
-  "barricadeLogo": "",
-  "barricadeText": "MLW",
+  "barricadeLogo": "data/packs/mlw/shows/mlw-fusion.png",
+  "barricadeText": "",
   "crowd": 0.8,
   "crowdColors": [
    "#d71920",
@@ -74,8 +74,8 @@
   ],
   "stage": "#0e0e12",
   "stageAccent": "#d71920",
-  "stageLogo": "",
-  "stageText": "MLW FUSION",
+  "stageLogo": "data/packs/mlw/shows/mlw-fusion.png",
+  "stageText": "MLW",
   "light": 0.8,
   "lightColor": "#fff0d8",
   "venue": "arena",
@@ -127,19 +127,21 @@
       "h": 13,
       "metal": "gold"
      }
-    ],
-    "placeholder": true
+    ]
    },
-   "placeholder": true,
+   "photo": "data/packs/mlw/belts/mlw-world-heavyweight.webp",
+   "photoSmall": "data/packs/mlw/belts/mlw-world-heavyweight-s.webp",
+   "photoAspect": 2.427,
+   "artFlag": "photo likely of a replica (maker-style velvet backdrop / display stands)",
    "aired": "Josh Bishop (on air): beat Killer Kross at Saturday Night SuperFight (live, Nov 7, 2026); retained vs Donovan Dijak by DQ on Fusion (streamed Dec 10).",
-   "strap": "#1a1a1e",
+   "strap": "#1a1a1c",
    "strapTex": "leather",
    "stitch": "#8a8a90",
    "plate": {
     "shape": "oval",
     "w": 1.1,
     "h": 1,
-    "color": "#e2b84a",
+    "color": "#786a50",
     "edge": "#5a4a2a",
     "inner": "#e2b84a"
    },
@@ -206,19 +208,20 @@
       "h": 13,
       "metal": "silver"
      }
-    ],
-    "placeholder": true
+    ]
    },
-   "placeholder": true,
+   "photo": "data/packs/mlw/belts/mlw-national-openweight.webp",
+   "photoSmall": "data/packs/mlw/belts/mlw-national-openweight-s.webp",
+   "photoAspect": 1.646,
    "aired": "Austin Aries (on air; mlw.com champions bar; billed as champion in the Opera Cup final that streamed Dec 3). Matt Riddle beat him at the Nov 8 Cicero taping — not aired yet; not applied.",
-   "strap": "#2a2a30",
+   "strap": "#151517",
    "strapTex": "leather",
    "stitch": "#8a8a90",
    "plate": {
     "shape": "oval",
     "w": 1.1,
     "h": 1,
-    "color": "#c8ced6",
+    "color": "#625347",
     "edge": "#5a4a2a",
     "inner": "#c8ced6"
    },
@@ -285,19 +288,20 @@
       "h": 13,
       "metal": "silver"
      }
-    ],
-    "placeholder": true
+    ]
    },
-   "placeholder": true,
+   "photo": "data/packs/mlw/belts/mlw-world-middleweight.webp",
+   "photoSmall": "data/packs/mlw/belts/mlw-world-middleweight-s.webp",
+   "photoAspect": 1.977,
    "aired": "Templario (2nd reign): beat Kushida on CMLL Viernes Espectacular, May 1, 2026 (aired live); mlw.com champions bar agrees.",
-   "strap": "#1e2430",
+   "strap": "#141416",
    "strapTex": "leather",
    "stitch": "#8a8a90",
    "plate": {
     "shape": "oval",
     "w": 1.1,
     "h": 1,
-    "color": "#c8ced6",
+    "color": "#ad9260",
     "edge": "#5a4a2a",
     "inner": "#c8ced6"
    },
@@ -364,19 +368,20 @@
       "h": 13,
       "metal": "gold"
      }
-    ],
-    "placeholder": true
+    ]
    },
-   "placeholder": true,
+   "photo": "data/packs/mlw/belts/mlw-southern-crown.webp",
+   "photoSmall": "data/packs/mlw/belts/mlw-southern-crown-s.webp",
+   "photoAspect": 2.438,
    "aired": "Joe Coffey (on air): beat Trevor Lee on Fusion (aired Nov 26); retained vs CJ Gallows (streamed Dec 10). LaBron Kozone beat him at the Oct 3 Atlanta taping — not aired yet; not applied.",
-   "strap": "#2a1e14",
+   "strap": "#18181a",
    "strapTex": "leather",
    "stitch": "#8a8a90",
    "plate": {
     "shape": "oval",
     "w": 1.1,
     "h": 1,
-    "color": "#e2b84a",
+    "color": "#91837a",
     "edge": "#5a4a2a",
     "inner": "#e2b84a"
    },
@@ -444,19 +449,21 @@
       "h": 13,
       "metal": "gold"
      }
-    ],
-    "placeholder": true
+    ]
    },
-   "placeholder": true,
+   "photo": "data/packs/mlw/belts/mlw-world-tag.webp",
+   "photoSmall": "data/packs/mlw/belts/mlw-world-tag-s.webp",
+   "photoAspect": 2.943,
+   "artFlag": "photo likely of a replica (maker-style velvet backdrop / display stands)",
    "aired": "The Good Brothers (on air): won in a Tennessee Tornado match (aired Aug 15); retained vs Glasgow Boys on Top (streamed Dec 17).",
-   "strap": "#1a1a1e",
+   "strap": "#16161a",
    "strapTex": "leather",
    "stitch": "#8a8a90",
    "plate": {
     "shape": "oval",
     "w": 1.1,
     "h": 1,
-    "color": "#e2b84a",
+    "color": "#6e6763",
     "edge": "#5a4a2a",
     "inner": "#e2b84a"
    },
@@ -482,8 +489,8 @@
   },
   {
    "id": "mlw-womens-featherweight",
-   "name": "MLW World Women's Featherweight Championship",
-   "short": "Featherweight",
+   "name": "MLW Women's World Championship",
+   "short": "Women's World",
    "division": "Singles",
    "teamSize": 1,
    "women": true,
@@ -523,26 +530,28 @@
       "h": 13,
       "metal": "silver"
      }
-    ],
-    "placeholder": true
+    ]
    },
-   "placeholder": true,
+   "photo": "data/packs/mlw/belts/mlw-womens-featherweight.webp",
+   "photoSmall": "data/packs/mlw/belts/mlw-womens-featherweight-s.webp",
+   "photoAspect": 1.882,
    "aired": "Masha (on air): beat Shotzi Blackheart on Fusion (streamed Dec 17, 2026; taped Sept 12).",
-   "strap": "#2a1a24",
+   "note": "Renamed from the MLW World Women's Featherweight Championship on Fusion, Jun 6, 2026 (MLW: 'new MLW Women's World Champion'; Fightful). The id stays mlw-womens-featherweight so saves keep their lineage.",
+   "strap": "#1c1a18",
    "strapTex": "leather",
    "stitch": "#8a8a90",
    "plate": {
     "shape": "oval",
     "w": 1.1,
     "h": 1,
-    "color": "#c8ced6",
+    "color": "#b8b8ae",
     "edge": "#5a4a2a",
     "inner": "#c8ced6"
    },
    "layers": [
     {
      "kind": "text",
-     "text": "FEATHERWEIGHT",
+     "text": "WOMEN'S WORLD",
      "color": "#2a2a2a",
      "y": 0,
      "size": 0.13
@@ -606,7 +615,9 @@
    "id": "mlw-opera-cup",
    "name": "Opera Cup",
    "style": "loving",
-   "metal": "gold",
+   "metal": "silver",
+   "image": "data/packs/mlw/trophies/mlw-opera-cup.webp",
+   "artFlag": "photo looks like a render",
    "ribbon": "#d71920",
    "desc": "MLW's annual tournament cup. 2026 winner (aired Dec 3, 2026): Austin Aries.",
    "history": [

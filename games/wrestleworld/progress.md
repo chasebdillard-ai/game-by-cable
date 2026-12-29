@@ -1,6 +1,6 @@
 # WrestleWorld 2027 — progress
 
-_Updated 2026-12-29 (Phase 4 packs 2/6 MLW + 3/6 NWA; NWA owner logos + belt photos in)._
+_Updated 2026-12-29 (Phase 4 packs 2/6 MLW + 3/6 NWA; NWA + MLW owner logos, belt photos and the Opera Cup in)._
 
 ## Phase 4 — real promotion packs (in progress)
 - **Pack 1/6 TNA Wrestling** ✅ (commit bdba8a4; belts as photo cut-outs since f62b044).
@@ -15,10 +15,12 @@ _Updated 2026-12-29 (Phase 4 packs 2/6 MLW + 3/6 NWA; NWA owner logos + belt pho
 - **Weak cut-outs:** Women's Tag teal strap edge is a little ragged; strap ends of most belts are cut straight where the photo frame cut them. No ring photo yet (the preset ring is still an approximation).
 - `tests/packs.mjs`: packs with all owner files in (NWA) must have a logo, show logos, ring logos and no placeholder belts.
 
-### Pending owner files (MLW)
-- **No MLW belt photos** in the workspace → all 6 MLW belts are the generic pixel placeholder (`placeholder: true`, shown as "Placeholder belt art" on Champions). Drop photos in and cut them out with `phase4/tools/beltcut.py` → `data/packs/mlw/belts/<title id>.webp` (+ `-s.webp`, `.json`), remove `placeholder: true` in `tools/real-packs/mlw.mjs`, rebuild.
-- **No MLW logo / MLW Fusion show logo** → no `logo.png` ships; the preset ring uses text ("MLW", "MAJOR LEAGUE WRESTLING", "MLW FUSION"). When the files arrive: add `data/packs/mlw/logo.png` (+ `shows/mlw-fusion.png`), drop `logo: null, logoPending: true`, put the logo paths on the ring, rebuild.
-- **No MLW ring photo** → the preset ring is an original approximation in MLW colours.
+### MLW owner files ✅ (2026-12-29)
+- **Logos:** MLW logo (grey background cut out) → `data/packs/mlw/logo.png`; MLW Fusion show logo → `shows/mlw-fusion.png`; `logoPending` removed. **MLW Fusion ring:** MLW logo on the white canvas; Fusion logo on the black skirts, pads, posts, barricades and big screen (the black MLW letters would vanish on black). Fusion brands show intros like TNA's shows; both logos are in the ring editor LOGOS list, promotion editor and Champions tab.
+- **Belts:** all 6 MLW titles are photo cut-outs, 0 placeholders. Southern Crown uses photo b (clean white background; photo a was a crowd shot). World Heavyweight needed a blue-velvet colour key (display stands split the strap). artFlag (likely replica: velvet backdrop / display stands) on World Heavyweight and World Tag.
+- **Women's title renamed:** shown as **MLW Women's World Championship** (renamed from World Women's Featherweight on Fusion, Jun 6, 2026 — MLW's own post + Fightful); id stays `mlw-womens-featherweight` so saves keep their lineage. The photo's plate still carries a faint "Featherweight" script.
+- **Opera Cup:** the cup photo is cut out (`trophies/mlw-opera-cup.webp`, 400 px tall) and set as the trophy's `image`, so it draws everywhere the trophy does (Champions → Trophies, tournament podium/bracket, ladder hook, results); photo cut-outs are drawn smoothed and redraw when they load (`preloadTrophies`). Flagged "looks like a render".
+- **Weak cut-outs:** World Heavyweight comes from a small (471 px) photo and keeps faint acrylic-stand bits under the strap; strap ends are cut straight where the photos end.
 
 ### Known rough edges (MLW)
 - Most MLW roster entries have no billed height/weight or finisher on mlw.com, so many movesets are the generic style template (only well-documented finishers are mapped).

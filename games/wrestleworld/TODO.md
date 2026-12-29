@@ -54,7 +54,7 @@ creations (wrestlers, belts, promotions), Build-An-Arena rings, the championship
 - **OWNER RULE (Chase, 2026-12-29 03:23): no pixel-art belts anywhere.** Every belt comes from a real belt photo cut-out — including the belt worn on a wrestler's waist/shoulder in matches. Belts without a photo keep a clearly marked placeholder until a photo arrives.
 - [ ] Worn belt in matches drawn from the photo cut-out (waist + shoulder), cached per belt/pose so iPhone stays at 60 Hz.
 - [x] **NWA owner files:** 10 belt photo cut-outs, NWA logo + Powerrr show logo on the Powerrr ring (2026-12-29). [ ] NWA ring photo (preset is still an approximation).
-- [ ] **MLW owner files pending:** belt photos for all 6 MLW titles (all placeholders now), MLW logo + MLW Fusion show logo (no `logo.png`; `logoPending`), MLW ring photo (preset ring is an approximation).
+- [x] **MLW owner files:** 6 belt photo cut-outs, MLW logo + Fusion show logo on the Fusion ring, Opera Cup photo (2026-12-29). [ ] MLW ring photo (preset is still an approximation). [ ] Owner check: World Heavyweight / World Tag replica flags, Opera Cup render flag.
 - [ ] TNA Wrestling, Major League Wrestling, National Wrestling Alliance, Ring of Honor, Game Changer Wrestling (GCW — replaced CZW, Chase 2026-12-29), All Elite Wrestling (AEW — added by Chase 2026-12-28). Pack ids: `tna, mlw, nwa, roh, gcw, aew`.
 - [ ] Use the owner's official roster links + belt reference photos (kept in the Hark workspace `sources/`, not committed) as the starting source list; record every URL + access date in each pack's `SOURCES.md`.
 - [ ] Rosters current as of Dec 2026 (official roster pages, Wikipedia personnel lists, Cagematch), pixel recreations by ring name (gear colours, hair, build), movesets.

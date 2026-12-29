@@ -2,6 +2,8 @@
 // short stem and flared pedestal foot — drawn procedurally per pixel row so it stays crisp at any integer size.
 // A trophy with `image` set draws that picture instead (swappable art; real named trophies arrive with Phase 4 packs).
 import { cachedImg } from '../engine/util.js';
+/** start loading trophy photo cut-outs early (pack trophies with `image`) */
+export function preloadTrophies(list) { for (const t of list || []) if (t && t.image && !/^data:/.test(t.image)) cachedImg(t.image); }
 const PAL = { silver: ['#2c3038', '#545b66', '#8a929e', '#bcc4ce', '#e6ebf0', '#ffffff'], gold: ['#3a2606', '#7a5212', '#b8862a', '#e2b84a', '#f8e08a', '#fffbe0'], bronze: ['#2a160a', '#5e3416', '#94582a', '#c07a42', '#e4a874', '#fff0e0'] };
 // profile: [y (0 top .. 1 bottom), radius as a fraction of the height]; linearly interpolated per row
 const PROFILES = {
@@ -16,7 +18,7 @@ const cache = new Map();
 export function trophyCanvas(t, h) { h = Math.max(12, Math.round(h)); const key = [t && t.id, t && t.style, t && t.metal, t && t.engraving, t && t.ribbon, t && (t.image || '').length, h].join(':'); if (cache.has(key)) return cache.get(key);
   const W = Math.round(h * 0.9) | 1, c = typeof document !== 'undefined' ? document.createElement('canvas') : null; if (!c) return null; c.width = W; c.height = h; const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
   const img = t && t.image ? cachedImg(t.image) : null;
-  if (img) { const s = Math.min(W / img.width, h / img.height); g.drawImage(img, (W - img.width * s) / 2, h - img.height * s, img.width * s, img.height * s); if (img.complete) cache.set(key, c); return c; }
+  if (img) { const s = Math.min(W / img.width, h / img.height); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; /* photo cut-out (e.g. a pack's real cup): smooth downscale */ g.drawImage(img, (W - img.width * s) / 2, h - img.height * s, img.width * s, img.height * s); if (img.complete) cache.set(key, c); return c; }
   const style = PROFILES[t && t.style] ? t.style : 'loving'; const prof = PROFILES[style], P = PAL[(t && t.metal) || 'silver'] || PAL.silver; const cx = (W - 1) / 2;
   const px = (x, y, col) => { g.fillStyle = col; g.fillRect(x, y, 1, 1); };
   const inside = (fy, fx) => Math.abs(fx) <= radiusAt(prof, fy) * h;

@@ -1,6 +1,6 @@
 // The save-file universe: Champions (every title by promotion, holders, belt, reign stats, lineage) and
 // Roster & Records (W/L/D, recent matches, title history per wrestler). Data comes from the save via store.js.
-import { el } from '../engine/util.js';
+import { el, whenImg } from '../engine/util.js';
 import { show, back, btn, foot, refresh } from './ui.js';
 import { DB, wrestler, promo, recordOf, contenderFor, tournaments, trophiesOf } from '../data/store.js';
 import { drawTrophy } from '../render/trophy.js';
@@ -21,7 +21,7 @@ function beltCanvas(t, w = 300, h = 100) { const c = el('canvas', { width: w, he
 export function reignStats(t) { const h = (t.history || []); const cur = h[h.length - 1]; const today = localDate(); if (!(t.holders || []).length) return { vacant: true, cur };
   const won = cur && cur.won; return { cur, days: won ? daysBetween(won, today) : null, defenses: cur ? cur.defenses || 0 : 0, reignNo: cur ? cur.reign : 1, times: cur ? cur.timesHeld || 1 : 1, won }; }
 let promoTab = null, open = null; let G = null; export function bindUniverse(g) { G = g; }
-function trophyCanvas(t, w = 90, h = 100) { const c = el('canvas', { width: w, height: h, class: 'trc' }); try { drawTrophy(c.getContext('2d'), t, w / 2, h - 1, h - 2); } catch (e) { } return c; }
+function trophyCanvas(t, w = 90, h = 100) { const c = el('canvas', { width: w, height: h, class: 'trc' }); const draw = () => { try { const g = c.getContext('2d'); g.clearRect(0, 0, w, h); drawTrophy(g, t, w / 2, h - 1, h - 2); } catch (e) { } }; draw(); if (t && t.image) whenImg(t.image, draw); /* photo cup: redraw once it arrives */ return c; }
 export const Champions = { render() {
   const promos = [...new Set(DB.titles.map(t => t.promo)), 'trophies', 'tourneys']; if (!promoTab || !promos.includes(promoTab)) promoTab = promos[0];
   const tabs = el('div', { class: 'tabs' }, ...promos.map(p => el('button', { class: 'tab nav' + (p === promoTab ? ' on' : ''), 'data-key': 'tab-' + p, onclick: () => { promoTab = p; open = null; refresh(); } }, (promo(p) || {}).logoUrl ? el('img', { class: 'tablogo', src: promo(p).logoUrl, alt: '' }) : null, p === 'trophies' ? '🏆 TROPHIES' : p === 'tourneys' ? 'TOURNAMENTS' : (promo(p) || {}).short || (promo(p) || {}).name || (p === 'custom' ? 'CUSTOM' : p))));
@@ -68,7 +68,7 @@ function trophyCards() { if (!DB.trophies.length) return [el('div', { class: 'ke
     return el('div', { class: 'champ nav', tabindex: 0, 'data-key': 'tr-' + tr.id, onclick: () => { openTrophy = openTrophy === tr.id ? null : tr.id; refresh(); } },
       el('div', { class: 'ch-row' }, trophyCanvas(tr), el('div', { class: 'ch-info' }, el('div', { class: 'ch-t' }, tr.name), el('div', { class: 'ch-d' }, ((promo(tr.promo) || {}).short || 'CUSTOM') + (tr.desc ? ' · ' + tr.desc : '')),
         el('div', { class: 'ch-h' }, ...(last ? last.holders.map(id => portrait(wrestler(id))) : []), el('span', {}, last ? 'Holder: ' + last.names.join(' & ') + ' (' + last.year + ')' : 'Never won — awaiting its first winner')),
-        el('div', { class: 'ch-s dim' }, H.length + ' winner' + (H.length === 1 ? '' : 's') + ' — tap for the roll of honour'))),
+        tr.artFlag ? el('div', { class: 'ch-s flag' }, 'Trophy art ' + tr.artFlag + ' — pending owner check') : null, el('div', { class: 'ch-s dim' }, H.length + ' winner' + (H.length === 1 ? '' : 's') + ' — tap for the roll of honour'))),
       openTrophy === tr.id ? el('table', { class: 'st lineage' }, el('tr', {}, el('th', {}, 'Year'), el('th', {}, 'Winner'), el('th', {}, 'Tournament'), el('th', {}, 'Final'), el('th', {}, 'Date')), ...H.map(h => el('tr', {}, el('td', {}, String(h.year || '')), el('td', {}, h.names.join(' & ')), el('td', {}, h.tournament || ''), el('td', {}, h.method || ''), el('td', {}, h.date || '')))) : null); }); }
 function tourneyRows() { const L = tournaments().slice().reverse(); if (!L.length) return [el('div', { class: 'keys' }, 'No tournaments yet — Mode Select → Tournaments.')];
   return L.map(t => { const r = t.appliedResult; const what = t.purpose === 'vacant' ? 'Crowned ' + ((r && r.titleName) || 'champion') : t.purpose === 'contender' ? '#1 contender for ' + ((r && r.titleName) || 'a title') : t.purpose === 'trophy' ? ((r && r.trophyName) || 'Trophy') : 'Tournament';

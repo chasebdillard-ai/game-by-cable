@@ -18,7 +18,7 @@ import { pick } from './engine/util.js';
 const game = {
   r: null, play: null, mode: 'menu',
   async boot() {
-    input.loadCfg(); await loadAll('./data/packs/'); import('./render/belt.js').then(B => setTimeout(() => B.preloadBelts(DB.titles), 1500)); // belt photo cut-outs, after first paint
+    input.loadCfg(); await loadAll('./data/packs/'); import('./render/belt.js').then(B => setTimeout(() => B.preloadBelts(DB.titles), 1500)); import('./render/trophy.js').then(T => setTimeout(() => T.preloadTrophies(DB.trophies), 1600)); // belt photo cut-outs, after first paint
     const canvas = document.getElementById('game'), hud = document.getElementById('hud');
     this.r = new Renderer(canvas, hud); this.play = new Play(this.r); menus.bind(this); bindTournament(this); bindUniverse(this); mountTouch(); this.applySettings(settings());
     const view = document.getElementById('view');
