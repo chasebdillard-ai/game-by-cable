@@ -17,7 +17,7 @@ const tName = (t, i) => TZ.entrantName(t, i, nameOf);
 const TEAM = [[1, 'Singles'], [2, 'Tag teams'], [3, 'Trios']];
 const ruleName = type => (RULE_TYPES.find(r => r[0] === type) || [, 'Normal'])[1];
 // match types a tournament round can use (WarCage needs teams; Chamber of Elimination / tables are separate matches)
-const ROUND_TYPES = RULE_TYPES.filter(([id]) => id !== 'warcage');
+const ROUND_TYPES = RULE_TYPES.filter(([id]) => id !== 'warcage' && id !== 'chamber'); // both need their own side counts
 const portrait = (w, cw = 30, ch = 36) => { const c = el('canvas', { width: cw, height: ch }); if (w) crispPortrait(c, w.look, getPose('stance'), 1, 0.92); return c; };
 /** entrant rating for seeding by record and for sims: stats average + win % */
 export function rating(e) { const ws = e.members.map(wrestler).filter(Boolean); if (!ws.length) return 50; const st = ws.reduce((s, w) => s + Object.values(w.stats || {}).reduce((a, b) => a + b, 0) / Math.max(1, Object.keys(w.stats || {}).length), 0) / ws.length;

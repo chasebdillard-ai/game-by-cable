@@ -1,0 +1,24 @@
+// Chamber of Elimination + Tables Match rules (headless). node tests/chamber.mjs
+import assert from 'assert/strict';
+import { Match } from '../src/engine/match.js';
+import { POD_HALF, podSpots, CHAMBER_CD } from '../src/engine/chamber.js';
+import { normWrestler, defaultRules, defaultArena, effectiveRules, RULE_TYPES } from '../src/data/data.js';
+import { titleRules } from '../src/data/titles.js';
+let n = 0; const t = (name, f) => { f(); n++; console.log('  ✓', name); };
+const mk = id => normWrestler({ id, name: id });
+const match = (rules, size = 1, sides = 6) => new Match({ teams: Array.from({ length: sides }, (_, ti) => Array.from({ length: size }, (_, i) => mk('W' + ti + i))), rules: Object.assign(defaultRules(), rules), arena: defaultArena() });
+const run = (m, sec) => { for (let i = 0; i < sec * 60 && m.phase === 'fight'; i++) { m.step([]); m.events.length = 0; } };
+console.log('chamber tests');
+t('Chamber of Elimination is a match type with that exact name; no DQ / count-out', () => { assert.ok(RULE_TYPES.some(([id, l]) => id === 'chamber' && l === 'Chamber of Elimination')); const r = effectiveRules({ type: 'chamber' }, 6); assert.equal(r.dq, false); assert.equal(r.countout, false); assert.ok(r.pins && r.subs && r.chamber); });
+t('two start in the ring, four wait in four pods', () => { const m = match({ type: 'chamber' }); assert.equal(m.ch.pods.length, 4); assert.equal(m.all.filter(w => w.state === 'waiting').length, 4); assert.equal(m.all.filter(w => w.state !== 'waiting' && w.area === 'ring').length, 2);
+  for (const p of m.ch.pods) { const occ = m.all.filter(w => w.inPod === p); assert.equal(occ.length, 1); for (const w of occ) assert.ok(Math.abs(w.x - p.x) < POD_HALF && Math.abs(w.y - p.y) < POD_HALF); } });
+t('timed entries: countdown (lights) then the pod opens and its wrestler walks into the ring', () => { const m = match({ type: 'chamber', entryEvery: 0.5 }); m.all.forEach(w => { w.brain = null; w.ctrl = 'idle'; }); const first = m.ch.pods[m.ch.queue[0]];
+  let sawCd = false; for (let i = 0; i < 60 * 12 && !first.released; i++) { m.step([]); m.events.length = 0; if (m.ch.cd && m.ch.flash === first.id) sawCd = true; } assert.ok(sawCd, 'countdown flashes the pod about to open'); assert.ok(first.released);
+  const w = m.teams[first.team][0]; run(m, 5); assert.equal(w.area, 'ring'); assert.notEqual(w.state, 'waiting'); });
+t('a pinfall eliminates the pinned side; the match goes on until one side is left', () => { const m = match({ type: 'chamber' }); const [a, b] = m.all.filter(w => w.state !== 'waiting'); m.endMatch(a.team, 'Pinfall', [b], a); assert.equal(m.phase, 'fight'); assert.ok(b.out); assert.equal(m.ch.elims.length, 1); assert.equal(m.ch.elims[0].method, 'Pinfall');
+  assert.ok(!m.oppsOf(a).includes(b)); });
+t('last one left wins; result lists every eliminated side and all losers', () => { const m = match({ type: 'chamber' }); const win = m.teams[0][0]; for (let ti = 1; ti < 6; ti++) m.endMatch(0, ti % 2 ? 'Pinfall' : 'Submission', [m.teams[ti][0]], win); assert.equal(m.phase, 'end'); assert.equal(m.result.winTeam, 0); assert.equal(m.result.elims.length, 5); assert.equal(m.result.losers.length, 5); });
+t('tag variant: a fall on either partner eliminates the team; pods hold both partners', () => { const m = match({ type: 'chamber' }, 2); const p = m.ch.pods[0]; assert.equal(m.all.filter(w => w.inPod === p).length, 2); const act = m.all.filter(w => w.state !== 'waiting'); const a = act[0], b = act.find(x => x.team !== a.team); m.endMatch(a.team, 'Pinfall', [b], a); assert.ok(m.teams[b.team].every(w => w.out)); });
+t('CPU chamber matches always end with one winner (singles + tag)', () => { for (const size of [1, 2]) for (let i = 0; i < 3; i++) { const m = match({ type: 'chamber', entryEvery: 1 }, size); run(m, 60 * 30); assert.equal(m.phase, 'end'); assert.ok(m.result.winTeam >= 0 && !m.capped); assert.equal(m.result.elims.length, 5); } });
+t('titles can be on the line (explanation)', () => { assert.match(titleRules('chamber', { sides: 6 }).text, /last one left/); });
+console.log('chamber tests: ' + n + ' passed');

@@ -8,6 +8,7 @@
 // crowd, ring platform) are pre-rendered once per match/arena with the textures in render/arena-tex.js.
 import { KX, KY, RING_Z, ROPE_Z, POST_Z, RingGeo } from '../engine/ring.js';
 import { LADDER_SIZES } from '../engine/match.js';
+import { drawChamber, drawPod, chamberLights } from './chamber-draw.js';
 import { getPose, normLook } from './sprite.js';
 import { drawCrisp } from './crisp.js';
 import { shade, cachedImg, seeded, clamp, lerp } from '../engine/util.js';
@@ -25,7 +26,7 @@ const LW = 960, LH = 620, OX = 480, OY = 300; // static layer size / origin of i
 export const SPRITE_SCALE = 1.22;
 const REF_LOOK = normLook({ build: 'slim', skin: '#d8a27a', hair: { style: 'short', c1: '#333' }, top: { style: 'tee', c1: '#f4f4f4', c2: '#111' }, bottom: { style: 'pants', c1: '#18181c', pattern: 'solid' }, boots: { style: 'shoes', c1: '#111', c2: '' }, knees: { style: 'none' }, arms: { style: 'bare' } });
 const CAGE_H = 74;
-export const TEAM_COLORS = ['#ff4b4b', '#3d9bff', '#3fd06a', '#ffcc33'];
+export const TEAM_COLORS = ['#ff4b4b', '#3d9bff', '#3fd06a', '#ffcc33', '#c27bff', '#ff8a3d'];
 import { GRIPS as GRIPS_N } from '../engine/match.js';
 /** Choose the canvas size for a CSS box: an integer number of device pixels per canvas pixel, ~640 canvas px wide. */
 export function fitCanvas(cssW, cssH, dpr) {
@@ -122,8 +123,10 @@ export class Renderer {
     for (const rf of (m.refs || [m.ref])) if (!rf.hidden) ents.push({ k: 'ref', r: rf, x: rf.x, y: rf.y });
     for (const o of m.objects) if (o.state !== 'held') ents.push({ k: 'o', o, x: o.x, y: o.y });
     for (const pr of this.props || []) if (pr.k === 'desk' || (pr.k === 'podium' && this.podium)) ents.push(pr);
+    if (m.ch) for (const p of m.ch.pods) { ents.push({ k: 'pod', half: 'back', p, x: p.x - 1.2, y: p.y - 1.2 }); ents.push({ k: 'pod', half: 'front', p, x: p.x + 1.2, y: p.y + 1.2 }); }
     const reg = e => { const sd = R.sd(e.x, e.y); if (sd <= 0.05) return 2; const ed = R.nearestEdge(e.x, e.y); const ap = sd <= R.apronW + 0.05; return ed.front ? (ap ? 3 : 4) : (ap ? 1 : 0); };
     const buckets = [[], [], [], [], []]; for (const e of ents) buckets[reg(e)].push(e); for (const bk of buckets) bk.sort((a, b) => (a.x + a.y) - (b.x + b.y) || a.y - b.y);
+    this.world(); if (m.ch) { drawChamber(this, false); this.world(); }
     this.world(); for (const e of buckets[0]) this.drawEnt(e);
     g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(this.ringL, ox, oy); this.world();
     this.drawTacks();
@@ -136,10 +139,12 @@ export class Renderer {
     if (m.cage || m.rules.warcage) this.drawCage(true);
     if (m.item) this.drawItem();
     for (const e of buckets[4]) this.drawEnt(e);
+    if (m.ch) { this.world(); drawChamber(this, true); this.world(); }
     if (this.present) this.drawPresent();
     g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(this.fg[0], ox, oy);
     this.world(); g.fillStyle = this.vignette; g.fillRect(-ox / Z, -oy / Z, this.c.width / Z, this.c.height / Z);
     if (A0.venue && A0.venue !== 'arena' || A0.wash || A0.haze || A0.strobe || (A0.houseLights ?? 0.15) !== 0.15) T.venueLight(this, g, A0, m, cheer, this.c.width, this.c.height);
+    if (m.ch) chamberLights(this, g, this.c.width, this.c.height);
     if (this.tint) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = this.tint.a; g.fillStyle = this.tint.c; g.fillRect(0, 0, this.c.width, this.c.height); g.globalAlpha = 1; }
     this.drawSparks(dt);
     if (this.h) { if (this.hideHud) this.h.clearRect(0, 0, this.hud.width, this.hud.height); else this.drawHud(dt); }
@@ -157,6 +162,7 @@ export class Renderer {
     if (e.k === 'ref') { const r = e.r || m.ref; const p = this.P(r.x, r.y, r.z); g.fillStyle = 'rgba(0,0,0,0.25)'; g.beginPath(); g.ellipse(p.x, p.y, 8, 3, 0, 0, 7); g.fill(); drawCrisp(g, REF_LOOK, r.pose, p.x * Z + this.ox, p.y * Z + this.oy, r.face, 1.0 * Z, {}); this.world(); return; }
     if (e.k === 'desk') return this.drawDesk(e);
     if (e.k === 'podium') return this.drawPodium(e);
+    if (e.k === 'pod') { drawPod(this, e.p, e.half); return this.world(); }
     if (e.k === 'o') { const o = e.o; const p = this.P(o.x, o.y, o.z); this.drawObj(o, p.x, p.y, false, 1); }
   }
   /** commentary desk: two announcers behind a skirted table with monitors + headsets (original art) */
@@ -349,8 +355,9 @@ export class Renderer {
     h.globalAlpha = 1; this.banners = this.banners.filter(b => b.t < 2.1 + (b.hold || 0));
     // names (FPWW-style minimal HUD) + optional bars
     const teams = this.plate ? [] : m.teams; const pad = fs * 0.8;
-    teams.forEach((tm, ti) => { const ws = tm.filter(w => (w.legal || m.tornado) && w.state !== 'waiting'); ws.slice(0, 3).forEach((w, j) => { const left = ti === 0; const x = left ? pad : Wd - pad; const y = Hd - pad - j * fs * (this.opts.bars ? 2.6 : 1.6);
-      h.textAlign = left ? 'left' : 'right'; h.font = `900 italic ${fs}px "Arial Black", Impact, sans-serif`; h.lineWidth = 4; h.strokeStyle = '#000'; const nm = w.name.toUpperCase(); h.strokeText(nm, x, y); h.fillStyle = w.special > 0 && Math.floor(m.time * 6) % 2 ? '#ffd23c' : ti === 0 ? '#ff6b6b' : '#6bb5ff'; h.fillText(nm, x, y);
+    const multi = teams.length > 2; const cols = [[], []]; if (multi) m.all.filter(w => !w.out && !w.hidden && w.state !== 'waiting').forEach((w, i) => cols[i % 2].push(w)); // 3+ sides: everyone still in, split left/right in side colours
+    (multi ? cols : teams).forEach((tm, ti) => { const ws = multi ? tm : tm.filter(w => (w.legal || m.tornado) && w.state !== 'waiting'); ws.slice(0, 3).forEach((w, j) => { const left = ti === 0; const x = left ? pad : Wd - pad; const y = Hd - pad - j * fs * (this.opts.bars ? 2.6 : 1.6);
+      h.textAlign = left ? 'left' : 'right'; h.font = `900 italic ${fs}px "Arial Black", Impact, sans-serif`; h.lineWidth = 4; h.strokeStyle = '#000'; const nm = w.name.toUpperCase(); h.strokeText(nm, x, y); h.fillStyle = w.special > 0 && Math.floor(m.time * 6) % 2 ? '#ffd23c' : multi ? TEAM_COLORS[w.team % TEAM_COLORS.length] : ti === 0 ? '#ff6b6b' : '#6bb5ff'; h.fillText(nm, x, y);
       if (w.special > 0) { h.font = `900 ${Math.round(fs * 0.7)}px "Arial Black", sans-serif`; h.fillStyle = '#ffd23c'; const tw = h.measureText(nm).width; h.textAlign = left ? 'left' : 'right'; h.strokeText('SPECIAL', left ? x : x, y - fs * 0.95); h.fillText('SPECIAL', x, y - fs * 0.95); }
       if (this.opts.bars) { const bw = Wd * 0.22, bx = left ? x : x - bw, by = y + fs * 0.55; const bar = (v, c, o) => { h.fillStyle = 'rgba(0,0,0,0.6)'; h.fillRect(bx, by + o, bw, fs * 0.28); h.fillStyle = c; h.fillRect(left ? bx : bx + bw * (1 - v), by + o, bw * v, fs * 0.28); };
         bar(1 - w.dmgRatio(), '#e04848', 0); bar(w.stam / 100, '#48a0e0', fs * 0.34); bar(Math.min(1, w.spirit / 100), '#ffd23c', fs * 0.68); } }); });
@@ -359,6 +366,7 @@ export class Renderer {
     if (m.cfg.rules.timeLimit || true) { const c = Math.floor(m.clock); const s = `${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')}`; h.font = `900 ${Math.round(fs * 0.9)}px "Arial Black", Impact, sans-serif`; h.fillStyle = '#fff'; h.strokeStyle = '#000'; h.lineWidth = 3; h.strokeText(s, Wd / 2, pad * 1.1); h.fillText(s, Wd / 2, pad * 1.1); }
     this.drawGrab(h, Wd, Hd, fs, toS);
     // WarCage: next-entrant countdown
+    if (m.ch && m.ch.queue.length) { const C = m.ch, p = C.pods[C.queue[0]]; const t = Math.max(0, Math.ceil(C.next)); const cd = C.cd; const s2 = cd ? `POD ${p.id + 1} OPENS IN ${t}` : `NEXT POD IN ${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; h.font = `900 ${Math.round(fs * (cd ? 1.15 : 0.8))}px "Arial Black", Impact, sans-serif`; h.lineWidth = 3; h.strokeStyle = '#000'; h.strokeText(s2, Wd / 2, pad * (cd ? 3 : 2.4)); h.fillStyle = cd ? (Math.floor(m.time * 7) % 2 ? '#ffd23c' : '#fff') : '#c9ccd4'; h.fillText(s2, Wd / 2, pad * (cd ? 3 : 2.4)); }
     if (m.wg && m.wg.stag && m.wg.queue.length) { const t = Math.max(0, Math.ceil(m.wg.next)); const nx = m.wg.queue[0]; const s2 = `NEXT IN ${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')} · ${nx.name.toUpperCase()}`; h.font = `900 ${Math.round(fs * 0.8)}px "Arial Black", Impact, sans-serif`; h.lineWidth = 3; h.strokeStyle = '#000'; h.strokeText(s2, Wd / 2, pad * 2.4); h.fillStyle = TEAM_COLORS[nx.team] || '#fff'; h.fillText(s2, Wd / 2, pad * 2.4); }
     else if (m.wg && !m.beyond && m.beyondT > 0) { }
     // pin / submission meters

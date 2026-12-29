@@ -80,7 +80,7 @@ export function reportResult(t, matchId, side, info = {}) { const m = t.matches.
 
 /** instant simulation: a weighted coin from each side's rating (stats + record); always a winner */
 export function quickSim(t, m, rating, rng = Math.random) { const ra = rating(t.entrants[m.a]), rb = rating(t.entrants[m.b]); const pa = 1 / (1 + Math.exp(-(ra - rb) / 9)); const type = matchType(t, m);
-  const meth = { ladder: ['Ladder Retrieval'], cage: ['Pinfall', 'Escaped through the Door', 'Escaped over the Cage'], submission: ['Submission'], warcage: ['Pinfall', 'Submission'] }[type] || ['Pinfall', 'Pinfall', 'Submission'];
+  const meth = { ladder: ['Ladder Retrieval'], cage: ['Pinfall', 'Escaped through the Door', 'Escaped over the Cage'], submission: ['Submission'], warcage: ['Pinfall', 'Submission'], chamber: ['Pinfall', 'Submission'], tables: ['Tables'] }[type] || ['Pinfall', 'Pinfall', 'Submission'];
   return { side: rng() < pa ? 'a' : 'b', method: meth[Math.floor(rng() * meth.length)] + ' (sim)' }; }
 
 /** what the tournament win means, for the store to apply (pure: returns a description) */

@@ -34,11 +34,12 @@ function quickWatch() { const ws = DB.wrestlers; const a = pick(ws), b = pick(ws
 // ---------------- Exhibition ----------------
 function defaultSetup() { const ws = DB.wrestlers; return { size: 1, sides: 2, teams: [[ws[0].id], [ws[1].id]], ctrl: [[0], ['cpu']], rules: defaultRules(), arenaId: DB.arenas[0].id }; }
 let S = null; export function __resetExh() { S = null; } // tests: reload the setup from the save
-export const CORNER_NAMES = ['RED CORNER', 'BLUE CORNER', 'GREEN CORNER', 'GOLD CORNER'];
+export const CORNER_NAMES = ['RED CORNER', 'BLUE CORNER', 'GREEN CORNER', 'GOLD CORNER', 'PURPLE CORNER', 'ORANGE CORNER'];
 export const SIDES = [[2, 'Two sides'], [3, 'Triple Threat (3 sides)'], [4, 'Fatal 4-Way (4 sides)']];
 /** titles that can be on the line for this setup: singles titles for 1-per-side, tag/trios titles when the teams are big enough */
 export function titleChoices(size) { return eligibleTitles(DB.titles, size, S && S.rules && S.rules.type); }
-function fixSetup() { const ws = DB.wrestlers; S.sides = S.sides || 2; while (S.teams.length < S.sides) { S.teams.push([]); S.ctrl.push([]); } S.teams.length = S.sides; S.ctrl.length = S.sides; if (S.rules.type === 'warcage' && S.sides > 2) S.sides = 2, S.teams.length = 2, S.ctrl.length = 2;
+function fixSetup() { const ws = DB.wrestlers; S.sides = S.sides || 2; if (S.rules.type === 'chamber') { S.sides = 6; if (S.size > 2) S.size = 2; } else if (S.sides > 4) S.sides = 2; // Chamber of Elimination: always six sides (singles, or teams of two)
+  while (S.teams.length < S.sides) { S.teams.push([]); S.ctrl.push([]); } S.teams.length = S.sides; S.ctrl.length = S.sides; if (S.rules.type === 'warcage' && S.sides > 2) S.sides = 2, S.teams.length = 2, S.ctrl.length = 2;
   S.rules.cageEscape = cageEscapeMode(S.rules.cageEscape); if (S.rules.title && !titleChoices(S.size).some(t => t.id === S.rules.title)) S.rules.title = null;
   for (let t = 0; t < S.teams.length; t++) { while (S.teams[t].length < S.size) S.teams[t].push(pick(ws).id); S.teams[t].length = S.size; while (S.ctrl[t].length < S.size) S.ctrl[t].push('cpu'); S.ctrl[t].length = S.size; S.teams[t] = S.teams[t].map(id => wrestler(id) ? id : pick(ws).id); } if (!DB.arenas.find(a => a.id === S.arenaId)) S.arenaId = DB.arenas[0].id; }
 const CTRL = [[0, 'P1'], [1, 'P2'], ['cpu', 'CPU']];
@@ -50,11 +51,12 @@ export const Exhibition = { render() {
     s.addEventListener('keydown', e => { if (e.code === 'KeyC' || e.code === 'Tab') { e.preventDefault(); const k = CTRL.findIndex(c => c[0] === S.ctrl[t][i]); S.ctrl[t][i] = CTRL[(k + 1) % 3][0]; refresh(); } }); return s; }));
   const R = S.rules;
   const rulesP = el('div', { class: 'panel', style: { flex: '1 1 300px' } }, el('h3', {}, 'MATCH RULES'),
-    opt('Team size', [1, 2, 3, 4, 5, 6].map(n => [n, n + ' vs ' + n]), () => S.size, v => { S.size = v; fixSetup(); refresh(); }, 'size'),
+    opt('Team size', (R.type === 'chamber' ? [1, 2] : [1, 2, 3, 4, 5, 6]).map(n => [n, n + ' vs ' + n]), () => S.size, v => { S.size = v; fixSetup(); refresh(); }, 'size'),
     S.size > 1 ? opt('Tag format', [[false, 'Tag (legal man + apron)'], [true, 'Tornado (all in)']], () => R.tornado, v => R.tornado = v) : null,
-    opt('Sides', SIDES, () => S.sides || 2, v => { S.sides = v; if (v > 2 && R.type === 'warcage') R.type = 'normal'; fixSetup(); refresh(); }, 'sides'),
+    R.type === 'chamber' ? null : opt('Sides', SIDES, () => S.sides || 2, v => { S.sides = v; if (v > 2 && R.type === 'warcage') R.type = 'normal'; fixSetup(); refresh(); }, 'sides'),
     opt('Match type', RULE_TYPES, () => R.type, v => { R.type = v; fixSetup(); refresh(); }, 'type'),
     R.type === 'warcage' && S.size > 1 ? opt('WarCage entries', [[true, 'Staggered (coin toss, timed)'], [false, 'Everyone starts']], () => R.staggered !== false, v => { R.staggered = v; refresh(); }, 'stag') : null,
+    R.type === 'chamber' ? opt('Pod interval', [[0.5, '0:30'], [1, '1:00'], [2, '2:00'], [3, '3:00'], [5, '5:00']], () => R.entryEvery || 1, v => R.entryEvery = v, 'every') : null,
     R.type === 'warcage' && S.size > 1 && R.staggered !== false ? opt('Entry interval', [[0.5, '0:30'], [1, '1:00'], [2, '2:00'], [3, '3:00']], () => R.entryEvery || 1, v => R.entryEvery = v, 'every') : null,
     R.type === 'ladder' && !R.title ? opt('Hanging item', LADDER_ITEMS, () => R.item || 'briefcase', v => R.item = v, 'item') : null,
     opt('Barbed wire ropes', [[false, 'Off'], [true, 'On']], () => R.barbed, v => R.barbed = v),

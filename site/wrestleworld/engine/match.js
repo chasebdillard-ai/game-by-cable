@@ -6,10 +6,11 @@ import { getPose, mixPose, walkPose, breathe } from '../render/sprite.js';
 import { sample } from './frames.js';
 import { effectiveRules, weightClassOf, ropeStyle } from '../data/data.js';
 import { Brain } from '../ai/ai.js';
+import { setupChamber, updChamber, chamberElim } from './chamber.js';
 
 export const DT = 1 / 60;
 const ROPE_BREAKS_SUB = 5;
-const TEAM_COL = ['#ff6b6b', '#6bb5ff', '#6be08a', '#ffd23c'];
+const TEAM_COL = ['#ff6b6b', '#6bb5ff', '#6be08a', '#ffd23c', '#c27bff', '#ff8a3d'];
 export const SAFETY_CAP = 75; // game-minutes; internal bug guard only
 const WALK = 2.5, RUN = 5.6, WIN0 = 0.1, WIN1 = 0.42, LOCK_MAX = 0.85, CLOCK = 3, DMG = 0.22;
 const TOP_Z = 27, LADDER_Z = 44, CAGE_TOP = 62, TABLE_Z = 11;
@@ -80,6 +81,7 @@ export class Match {
     if (this.rules.cage) this.cage = true;
     if (this.rules.cage || this.rules.warcage) this.setupDoor();
     if (this.rules.warcage) this.setupWarCage();
+    if (this.rules.chamber) setupChamber(this);
     this.emit({ type: 'sfx', name: 'bell' }); this.banner('FIGHT!');
   }
   emit(e) { this.events.push(e); }
@@ -105,7 +107,7 @@ export class Match {
     for (const P of this.pairs.slice()) this.updPair(P);
     if (this.pins) this.updPin(); if (this.subs) this.updSub();
     for (const w of this.all) this.updW(w);
-    this.separate(); for (const rf of this.refs) this.updRef(rf); this.updObjects(); this.updDoor(); this.updWarCage(); this.updRules(); this.updFx();
+    this.separate(); for (const rf of this.refs) this.updRef(rf); this.updObjects(); this.updDoor(); this.updWarCage(); updChamber(this); this.updRules(); this.updFx();
     this.heat = clamp(this.heat - DT * 0.012, 0.12, 1);
     for (const w of this.all) { if (w.special > 0) { w.special -= DT; if (w.special <= 0) w.spirit = 70; } else if (w.spirit >= 100) { w.special = 14; this.sfx('special'); this.pop(w, 'SPECIAL!', '#ffd23c'); this.heat = clamp(this.heat + 0.15, 0, 1); } }
     for (const k of this.all) if (k.inp) k.inp.pressed = {};
@@ -782,8 +784,9 @@ export class Match {
     this.banner('THE REF ORDERS IT RESTARTED — NO DQ, NO COUNT-OUT!', '#ffd23c'); this.emit({ type: 'crowd', kind: 'pop' }); this.ref.say = 'RESTART!'; this.ref.sayT = 1.5; this.restartNote = why; }
   endMatch(winTeam, method, losers, winner) {
     if (this.phase !== 'fight') return;
+    if (this.ch && winTeam >= 0) { if (chamberElim(this, winTeam, method, losers, winner)) return; losers = this.all.filter(w => w.team !== winTeam); }
     if (!(winTeam >= 0)) return this.restartMatch(method); this.phase = 'end'; this.pins = null; this.subs = null; this.sfx('bells'); this.emit({ type: 'crowd', kind: 'cheer' });
-    this.result = { winTeam, method, losers: losers.map(l => l.id), winner: winner ? winner.id : null, scorer: winner ? winner.d.id : null, loserIds: losers.map(l => l.d.id), clock: this.clock, time: this.time, type: this.cfg.rules.type };
+    this.result = { winTeam, method, losers: losers.map(l => l.id), winner: winner ? winner.id : null, scorer: winner ? winner.d.id : null, loserIds: losers.map(l => l.d.id), clock: this.clock, time: this.time, type: this.cfg.rules.type, elims: this.ch ? this.ch.elims : undefined };
     for (const w of this.all) { if (winTeam >= 0 && w.team === winTeam && !['down', 'pinned', 'subD'].includes(w.state)) w.setState('celebrate'); }
     this.result.rating = this.rate(); this.banner(winTeam < 0 ? 'DRAW' : method.toUpperCase() + '!', '#ffd23c');
   }
