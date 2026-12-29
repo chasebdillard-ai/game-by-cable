@@ -2,13 +2,13 @@
 // survives a reload (save file), WarCage on the double ring, cage door, roster records. Skips without Playwright.
 import { spawn } from 'child_process';
 let pw; try { pw = await import('playwright'); } catch (e) { console.log('phase3 browser: playwright not installed — skipped'); process.exit(0); }
-const srv = spawn(process.execPath, ['tools/serve.mjs', '8097', 'src'], { stdio: 'ignore' }); await new Promise(r => setTimeout(r, 600));
+const srv = spawn(process.execPath, ['tools/serve.mjs', String(process.env.WW_PORT || 8097), 'src'], { stdio: 'ignore' }); await new Promise(r => setTimeout(r, 600));
 const b = await pw.chromium.launch(); const pg = await b.newPage({ viewport: { width: 1280, height: 720 } }); const errs = []; pg.on('pageerror', e => errs.push(String(e)));
 let n = 0; const ok = (c, m) => { if (!c) throw new Error('FAILED: ' + m); n++; console.log('  ✓', m); };
 const RULES = { type: 'normal', barbed: false, blood: true, weapons: true, dq: true, countout: true, ropeBreaks: true, timeLimit: 30, tornado: false, cageEscape: 'both', difficulty: 'normal', weaponSet: {} };
 const ff = js => pg.evaluate(js => { const f = new Function('m', 'return (' + js + ')'); const m = WW.play.m; const t0 = performance.now(); while (m.phase === 'fight' && !f(m) && performance.now() - t0 < 60000) { m.step([]); m.events.length = 0; } return f(m); }, js);
 try {
-  await pg.goto('http://localhost:8097/'); await pg.waitForFunction(() => window.WW && WW.play); await pg.evaluate(() => localStorage.clear()); await pg.reload(); await pg.waitForFunction(() => window.WW && WW.play && WW.play.m);
+  await pg.goto(`http://localhost:${process.env.WW_PORT || 8097}/`); await pg.waitForFunction(() => window.WW && WW.play); await pg.evaluate(() => localStorage.clear()); await pg.reload(); await pg.waitForFunction(() => window.WW && WW.play && WW.play.m);
   // ladder title match: Vane takes the CWF World title from Halloway by retrieving it
   await pg.evaluate(R => WW.startMatch({ size: 1, sides: 2, teams: [['cwf-halloway'], ['cwf-vane']], ctrl: [['cpu'], ['cpu']], rules: Object.assign({}, R, { type: 'ladder', title: 'cwf-world' }), arenaId: 'cwf-arena', noEntrance: true }), RULES); await pg.waitForTimeout(400);
   ok(await pg.evaluate(() => WW.play.m.item.kind === 'belt' && WW.r.belt && WW.r.belt.id === 'cwf-world'), 'ladder title match hangs the CWF World belt');

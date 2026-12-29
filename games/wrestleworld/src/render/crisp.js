@@ -54,7 +54,8 @@ export function drawCrisp(g, look, pose, px, py, face, pxScale, o = {}) {
   if (E) { crispStats.hit++; } else { crispStats.miss++; E = renderCrisp(look, pose, face, pxScale, Object.assign({}, o, { sway })); if (!E) return; M.set(key, E); fring.push([M, key]); fcount++;
     while (fcount > CACHE_MAX) { const [m0, k0] = fring.shift(); if (m0.delete(k0)) fcount--; else fcount--; } }
   g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; if (o.alpha !== undefined) g.globalAlpha = o.alpha;
-  g.drawImage(E.c, Math.round(px) + E.dx, Math.round(py) + E.dy); g.restore();
+  if (o.sqx !== undefined && o.sqx < 0.98) { const k = o.sqx; g.drawImage(E.c, 0, 0, E.c.width, E.c.height, Math.round(px + E.dx * k), Math.round(py) + E.dy, Math.max(1, Math.round(E.c.width * k)), E.c.height); } // mid-turn squash
+  else g.drawImage(E.c, Math.round(px) + E.dx, Math.round(py) + E.dy); g.restore();
 }
 function renderCrisp(look, pose, face, pxScale, o) {
   const hs = (look.height || 185) / 185; const S = pxScale * hs;

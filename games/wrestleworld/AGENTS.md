@@ -142,6 +142,15 @@ npm run dev | npm run build | npm test | npm run test:engine | node tests/human.
 - Tests: `npm test` = engine sims + `tests/editors.mjs` + `tests/phase3.mjs` (titles, rope physics, models, schemas) + browser smoke + `tests/editors-browser.mjs` (every editor, persistence, entrance skip, title change). Add a case when you add an editor field.
 - Phase 4 real packs: ids `tna, mlw, nwa, roh, gcw, aew` (never WWE). Owner-supplied roster links and belt reference photos live in the Hark workspace (`/workspace/work/wrestleworld/sources/`), not in the repo.
 
+## Phase 5 notes (Fire Pro feel)
+- **Pose key `sp`** (sprite.js `BASE`): turn about the vertical axis in degrees. The renderer draws it as a facing flip past 90° plus a horizontal squash (`cos sp`, min 0.3) — `drawCrisp(..., { sqx })`. Use it for spins in strike templates (see `jumpSpinKick`); `smoothPose` snaps instead of easing when `sp` jumps > 100°.
+- **Travel strikes:** a strike template with `travel: <distance>` (+ `tko` takeoff time) squares up to the nearest opponent at takeoff and covers ground so the hit lands at that distance (`Match.updAtk`). A move with `snap: 1` gives the snap-back reaction: head whip → slide off the strike → back bump, with the thud on the bump (`updDown`, `snapT/thudAt`). `setState` clears `snapT/thudAt/kbx/kby`.
+- **Dives:** `startDive` duration `clamp(0.34 + d·0.042 + √drop·0.02, 0.4, 0.78)` s — keep floor dives ~0.6 s; don't reintroduce long hang time.
+- **Roll-outs:** `Match.rollOut(att, def)` (trans kind `rollOut`). CPU `Brain.flyer()` (High-Flyer / Luchador / Hardcore or highfly > 62) rolls a downed opponent near the ropes out, or a knock-down strike near the ropes sends him through them, then `divePlan` runs the ropes for a tope / springboard tope or the run-up-the-corner plan. The dive-plan check runs before the "opponent down" branch in `decide()` (otherwise the CPU just follows to the floor).
+- **Entrance belt:** carried over the shoulder = `Renderer.drawBeltCarry` in the world pass (layer 0 before the sprite, layer 1 after), positioned from `joints()` of the drawn pose; raised overhead stays on the HUD overlay.
+- **Browser tests honour `WW_PORT`** (each test's fixed port is the default) so they can run beside other agents' servers.
+- `tests/phase5.mjs` covers lock-up timing, gating, aerials, near-falls, comebacks, ring give, movesets, the spin kick (turn, contact distance, snap + bump), roll-outs + dive length, and the CPU going to the floor.
+
 ## Do / don't
 - DO keep the fixed-step engine deterministic-ish and allocation-light (60 Hz on iPhone Safari).
 - DO add a test case in `tests/sim.mjs` when you add a stipulation.

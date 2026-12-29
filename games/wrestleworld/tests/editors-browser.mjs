@@ -3,11 +3,11 @@
 // runs a title match with an entrance (skipped by a key press) and checks the title change is recorded.
 import { spawn } from 'child_process';
 let pw; try { pw = await import('playwright'); } catch (e) { console.log('editors browser test: playwright not installed — skipped'); process.exit(0); }
-const srv = spawn(process.execPath, ['tools/serve.mjs', '8098', 'src'], { stdio: 'ignore' }); await new Promise(r => setTimeout(r, 600));
+const srv = spawn(process.execPath, ['tools/serve.mjs', String(process.env.WW_PORT || 8098), 'src'], { stdio: 'ignore' }); await new Promise(r => setTimeout(r, 600));
 const b = await pw.chromium.launch(); const pg = await b.newPage({ viewport: { width: 1280, height: 720 } }); const errs = []; pg.on('pageerror', e => errs.push(String(e)));
 const ok = (c, m) => { if (!c) throw new Error(m); console.log('  ✓', m); };
 try {
-  await pg.goto('http://localhost:8098/'); await pg.waitForFunction(() => window.WW && WW.play); await pg.evaluate(() => localStorage.clear()); await pg.reload(); await pg.waitForFunction(() => window.WW && WW.play);
+  await pg.goto(`http://localhost:${process.env.WW_PORT || 8098}/`); await pg.waitForFunction(() => window.WW && WW.play); await pg.evaluate(() => localStorage.clear()); await pg.reload(); await pg.waitForFunction(() => window.WW && WW.play);
   ok(await pg.evaluate(() => { const c = document.getElementById('game'); return Number.isInteger(c.width) && c.width >= 320 && Math.abs(parseFloat(c.style.width) * devicePixelRatio / c.width - Math.round(parseFloat(c.style.width) * devicePixelRatio / c.width)) < 0.02; }), 'game canvas uses whole-number pixel scaling');
   // wrestler editor: new wrestler, change look, upload-free decal, move slot, save, reload, still there
   await pg.evaluate(async () => { const ui = await import('./modes/ui.js'); const m = await import('./modes/edit/wrestler-editor.js'); window.__we = m.WrestlerEditor(); ui.show(window.__we, true); });

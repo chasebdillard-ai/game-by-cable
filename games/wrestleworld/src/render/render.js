@@ -9,7 +9,7 @@
 import { KX, KY, RING_Z, ROPE_Z, POST_Z, RingGeo } from '../engine/ring.js';
 import { LADDER_SIZES } from '../engine/match.js';
 import { drawChamber, drawPod, chamberLights, paintChamberFloor } from './chamber-draw.js';
-import { getPose, normLook } from './sprite.js';
+import { getPose, normLook, joints } from './sprite.js';
 import { drawCrisp } from './crisp.js';
 import { shade, cachedImg, whenImg, seeded, clamp, lerp } from '../engine/util.js';
 import { ropeStyle, normArena } from '../data/data.js';
@@ -177,7 +177,7 @@ export class Renderer {
   /** Phase 5 in-betweens: the drawn pose eases toward the engine pose (half the gap per 60 Hz frame), so state changes
    *  (strike → stance, getup → walk, lock-up → throw) blend over 2–3 frames instead of snapping. Spins and flips snap (r jumps). */
   smoothPose(w) { const tp = w.pose; let dp = w._dp; const k = 1 - Math.pow(0.5, (this.fdt || 1 / 60) * 60);
-    if (!dp || w.face !== w._dpf || Math.abs((tp.r || 0) - (dp.r || 0)) > 100 || this.fdt === 0) { w._dp = Object.assign({}, tp); w._dpf = w.face; return w._dp; }
+    if (!dp || w.face !== w._dpf || Math.abs((tp.r || 0) - (dp.r || 0)) > 100 || Math.abs((tp.sp || 0) - (dp.sp || 0)) > 100 || this.fdt === 0) { w._dp = Object.assign({}, tp); w._dpf = w.face; return w._dp; }
     for (const key in tp) { const a = dp[key] ?? tp[key]; dp[key] = a + (tp[key] - a) * k; } return dp; }
   drawEnt(e) {
     const g = this.g, m = this.m, Z = this.ZM;
@@ -185,7 +185,10 @@ export class Renderer {
       g.fillStyle = 'rgba(0,0,0,0.28)'; g.beginPath(); g.ellipse(gp.x, gp.y, 9, 3.4, 0, 0, 7); g.fill();
       if (w.fired > 0) { const a = 0.25 + 0.2 * Math.sin(m.time * 14); g.fillStyle = `rgba(255,120,40,${a})`; g.beginPath(); g.ellipse(gp.x, gp.y, 13, 5, 0, 0, 7); g.fill(); } // fired up
       if (w.special > 0 && Math.floor(m.time * 8) % 2) { g.fillStyle = 'rgba(255,210,60,0.35)'; g.beginPath(); g.ellipse(gp.x, gp.y, 12, 4.6, 0, 0, 7); g.fill(); }
-      drawCrisp(g, w.look, this.smoothPose(w), p.x * Z + this.ox, p.y * Z + this.oy, w.face, SPRITE_SCALE * Z, { blood: m.rules.blood ? w.blood : 0, tacks: w.tacks, flash: w.flashT > 0, robe: w.state === 'entering' });
+      const dp = this.smoothPose(w); const spc = dp.sp ? Math.cos(dp.sp * Math.PI / 180) : 1; // airborne turns: mirror past 90°, squash toward edge-on
+      const bc = w.beltCarry && !w.hidden ? (w.entBelt || (this.plate && this.plate.belt)) : null; if (bc) this.drawBeltCarry(g, w, dp, bc, p.x * Z + this.ox, p.y * Z + this.oy, 0); // strap + plate behind the body
+      drawCrisp(g, w.look, dp, p.x * Z + this.ox, p.y * Z + this.oy, spc < 0 ? -w.face : w.face, SPRITE_SCALE * Z, { blood: m.rules.blood ? w.blood : 0, tacks: w.tacks, flash: w.flashT > 0, robe: w.state === 'entering', sqx: Math.max(0.3, Math.abs(spc)) });
+      if (bc) this.drawBeltCarry(g, w, dp, bc, p.x * Z + this.ox, p.y * Z + this.oy, 1); // the end of the strap over the shoulder, across the chest
       this.world(); if (w.held) this.drawObj(w.held, p.x + w.face * 6, p.y - 26, true, w.face);
       return; }
     if (e.k === 'ref') { const r = e.r || m.ref; const p = this.P(r.x, r.y, r.z - (r.z > 0 ? (this.entBob || 0) : 0)); g.fillStyle = 'rgba(0,0,0,0.25)'; g.beginPath(); g.ellipse(p.x, p.y, 8, 3, 0, 0, 7); g.fill(); drawCrisp(g, REF_LOOK, r.pose, p.x * Z + this.ox, p.y * Z + this.oy, r.face, 1.0 * Z, {}); this.world(); return; }
@@ -195,6 +198,21 @@ export class Renderer {
     if (e.k === 'pod') { drawPod(this, e.p, e.half); return this.world(); }
     if (e.k === 'o') { const o = e.o; const p = this.P(o.x, o.y, o.z); this.drawObj(o, p.x, p.y, false, 1); }
   }
+  /** Phase 5: the champion's belt slung over the shoulder on the entrance walk, drawn in the world pass from the pose's own joints so it
+   *  moves with the body: layer 0 (before the sprite) = the belt hanging down the back from the near shoulder, plate on the shoulder
+   *  blade; layer 1 (after the sprite) = the strap end coming over the shoulder onto the chest. Mirrors with the facing. */
+  drawBeltCarry(g, w, pose, belt, px, py, layer) { const Z = this.ZM, hs = (w.look.height || 185) / 185, S = SPRITE_SCALE * Z * hs, f = w.face || 1;
+    const J = joints(Object.assign({}, getPose(null), pose), { torso: 14, neck: 6.2, ua: 7.6, fa: 7.4, th: 10, sh: 10 }); const sc = (x, y) => ({ x: px + f * S * x, y: py - S * y });
+    const ta = (pose.t || 0) * Math.PI / 180; const T = sc(J.sh.x - 0.6 - Math.sin(ta) * 0.6, J.sh.y + 1.1); // top of the near shoulder
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = true;
+    if (layer === 0) { const bt = beltThumb(belt, 128); const bw = 0.8 * DU_PER_M * Z, bh = bw * bt.height / bt.width;
+      const back = sc(J.sh.x - 6.5 - Math.sin(ta) * 4, J.sh.y - 8.5); const ang = Math.atan2(back.y - T.y, back.x - T.x); // shoulder → down the back
+      g.translate(T.x, T.y); g.rotate(ang); g.drawImage(bt, bw * 0.06, -bh * 0.6, bw, bh); }
+    else { const C = sc(J.sh.x + 2.4 + Math.sin(ta) * 3, J.sh.y - 5.2), wd = Math.max(1.5, 2.3 * S); // strap end across the chest
+      g.lineCap = 'round'; g.strokeStyle = '#140c12'; g.lineWidth = wd + 2; g.beginPath(); g.moveTo(T.x, T.y); g.lineTo(C.x, C.y); g.stroke();
+      g.strokeStyle = '#2b1c14'; g.lineWidth = wd; g.beginPath(); g.moveTo(T.x, T.y); g.lineTo(C.x, C.y); g.stroke();
+      g.strokeStyle = '#d9b44a'; g.lineWidth = Math.max(1, wd * 0.22); g.beginPath(); g.moveTo(T.x + f * wd * 0.1, T.y - wd * 0.25); g.lineTo(C.x + f * wd * 0.1, C.y - wd * 0.25); g.stroke(); }
+    g.restore(); this.world(); }
   /** commentary desk: two announcers behind a skirted table with monitors + headsets (original art) */
   drawDesk(e) { const g = this.g, Z = this.ZM, A = this.arena; const H = 24, L = e.len / 2, D = 0.5; const t = e.t, n = e.n;
     const c = (u, v, z) => this.P(e.x + t.x * u + n.x * v, e.y + t.y * u + n.y * v, z);
@@ -378,10 +396,9 @@ export class Renderer {
     this.drawTags(h, toS, fs);
     // entrance only: champions raise their belt (stage + corner) or carry it at shoulder height on the walk — never worn in the match
     // Phase 5 (owner 05:16): carried = slung over the shoulder (photo cut-out, tilted, resting behind the neck, bobbing with the stride); raised = held high above the head
-    for (const w of m.all) if ((w.beltRaise || w.beltCarry) && (w.entBelt || (this.plate && this.plate.belt)) && !w.hidden) { const bt = beltThumb(w.entBelt || this.plate.belt, 96); const hs = (w.look.height || 185) / 185; const fc = w.face || 1;
+    for (const w of m.all) if (w.beltRaise && (w.entBelt || (this.plate && this.plate.belt)) && !w.hidden) { const bt = beltThumb(w.entBelt || this.plate.belt, 96); const hs = (w.look.height || 185) / 185; const fc = w.face || 1;
       if (w.beltRaise) { const p = toS(w.x, w.y, (w.z || 0) + 68 * hs); const bw = 0.78 * DU_PER_M * Z * k, bh = bw * bt.height / bt.width; h.imageSmoothingEnabled = true; h.drawImage(bt, p.x - bw / 2, p.y - bh / 2, bw, bh); continue; }
-      const bob = Math.abs(Math.sin(w.walkPh || 0)) * 0.8; const p = toS(w.x, w.y, (w.z || 0) + (39 - bob) * hs); p.x -= fc * 0.21 * DU_PER_M * Z * k; const bw = 0.56 * DU_PER_M * Z * k, bh = bw * bt.height / bt.width;
-      h.save(); h.translate(p.x, p.y); h.rotate(-fc * 0.55); h.imageSmoothingEnabled = true; h.drawImage(bt, -bw / 2, -bh / 2, bw, bh); h.restore(); }
+      /* carried over the shoulder: drawn in the world pass (drawBeltCarry), layered behind/over the body */ }
     if (this.plate) this.drawPlate(h, Wd, Hd, fs);
     // popups
     h.textAlign = 'center'; h.textBaseline = 'middle';

@@ -3,14 +3,14 @@
 // (7 entrants → 2 heats + final) plays a heat and sims to a champion; no page errors. Skips without Playwright.
 import { spawn } from 'child_process';
 let pw; try { pw = await import('playwright'); } catch (e) { console.log('royal browser: playwright not installed — skipped'); process.exit(0); }
-const srv = spawn(process.execPath, ['tools/serve.mjs', '8097', 'src'], { stdio: 'ignore' }); await new Promise(r => setTimeout(r, 600));
+const srv = spawn(process.execPath, ['tools/serve.mjs', String(process.env.WW_PORT || 8097), 'src'], { stdio: 'ignore' }); await new Promise(r => setTimeout(r, 600));
 const b = await pw.chromium.launch(); const pg = await b.newPage({ viewport: { width: 1280, height: 720 } }); const errs = []; pg.on('pageerror', e => errs.push(String(e)));
 let n = 0; const ok = (c, m) => { if (!c) throw new Error('FAILED: ' + m); n++; console.log('  ✓', m); };
 const mods = "const M=await import('./modes/menus.js'); const U=await import('./modes/ui.js'); const TU=await import('./modes/tournament.js'); const S=await import('./data/store.js'); const TZ=await import('./data/tournament.js');";
 const ev = js => pg.evaluate(new Function('return (async()=>{' + mods + js + '})()'));
 const ff = js => pg.evaluate(js => { const f = new Function('m', 'return (' + js + ')'); const m = WW.play.m; const t0 = performance.now(); while (m.phase === 'fight' && !f(m) && performance.now() - t0 < 60000) { m.step([]); m.events.length = 0; } return f(m); }, js);
 try {
-  await pg.goto('http://localhost:8097/'); await pg.waitForFunction(() => window.WW && WW.play); await pg.evaluate(() => localStorage.clear()); await pg.reload(); await pg.waitForFunction(() => window.WW && WW.play && WW.play.m);
+  await pg.goto(`http://localhost:${process.env.WW_PORT || 8097}/`); await pg.waitForFunction(() => window.WW && WW.play); await pg.evaluate(() => localStorage.clear()); await pg.reload(); await pg.waitForFunction(() => window.WW && WW.play && WW.play.m);
   await ev("const st=S.settings(); st.entrances=false; S.saveSettings(st); WW.applySettings(st); const ws=S.DB.wrestlers; S.saveLastSetup({ size: 1, sides: 6, royalSides: 6, teams: ws.slice(0,6).map(w=>[w.id]), ctrl: ws.slice(0,6).map(()=>['cpu']), rules: { type: 'royal', title: 'cwf-world' }, arenaId: S.DB.arenas[0].id, entrances: false }); M.__resetExh(); U.show(M.ModeSelect); U.show(M.Exhibition, true);");
   await pg.waitForFunction(() => document.querySelectorAll('.slot').length === 6 && document.querySelector('[data-key=royalhelp]'), null, { timeout: 8000 }).catch(() => {});
   ok(await pg.evaluate(() => !!document.querySelector('[data-key=royalhelp]') && document.querySelectorAll('.slot').length === 6 && !document.querySelector('[data-key=size]')), 'Exhibition: Battle Royal with 6 wrestlers, rules help shown, no team-size row');

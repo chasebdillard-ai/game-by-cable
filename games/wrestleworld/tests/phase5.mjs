@@ -92,4 +92,23 @@ t('aerial movesets: Sabu and RVD carry the new moves; High-Flyers get a springbo
   const hf = normWrestler({ style: 'High-Flyer' }); assert.equal(MOVES[hf.moves.spring].cat, 'springboard'); assert.ok(SLOTS.some(x => x[0] === 'spring'));
   for (const id of ['jumpSpinKick', 'spinHeelKick', 'cartwheelElbow', 'handspringKick', 'springMoonsault', 'springCrossbody', 'springDropkick', 'spring450', 'springLegDrop', 'corkPlancha', 'springTope', 'shootingStar', 'rollingThunder']) assert.ok(anim(id), id); });
 
+t('jumping spin kick: a full turn in the air (0→360°), leaps to the right distance (≈1.7 apart at contact) from strike range; the target snaps back, slides, then bumps (thud lands with the back)', () => {
+  const a0 = anim('jumpSpinKick'); const sps = a0.frames.map(f => (typeof f.a === 'object' && f.a.sp) || 0); assert.ok(Math.max(...sps) >= 360 && sps.some(v => v > 120 && v < 240), 'turns through the back (sp ' + sps + ')'); assert.ok(a0.frames.some(f => (f.ay || 0) >= 26), 'real jump height');
+  const m = mk(get('omr-rob-van-dam'), get('omr-sabu')); const [a, b] = m.all; a.x = -0.65; a.y = 0.65; b.x = 0.27; b.y = -0.27; a.dir = Math.atan2(b.y - a.y, b.x - a.x); b.dir = a.dir + Math.PI; m.ref.x = 3; m.ref.y = 3;
+  a.setState('atk', { atk: { id: 'jumpSpinKick', a: a0, hit: false } }); let dHit = 0, thudT = -1, snapSeen = false;
+  run(m, 70, i => { if (a.atk && a.atk.hit && !dHit) dHit = Math.hypot(a.x - b.x, a.y - b.y); if (b.state === 'down' && b.snapT) snapSeen = true; if (b.state === 'down' && b.thudAt === 0 && thudT < 0 && snapSeen) thudT = b.t; });
+  assert.ok(dHit > 1.5 && dHit < 2.0, 'contact distance ' + dHit.toFixed(2)); assert.equal(b.state === 'down' || b.state === 'getup', true, 'knocked down'); assert.ok(snapSeen, 'snap-back phase'); assert.ok(thudT > 0.3, 'the bump lands after the snap (' + thudT + ')'); });
+
+t('roll-out + dives: a downed opponent near the ropes can be rolled out to the floor; dives to the floor are snappy (≈0.6 s)', () => {
+  const m = mk(get('omr-sabu'), get('omr-rob-van-dam')); const [a, b] = m.all; const e = m.ring.edges[0]; b.x = -e.n.x * 0.1 + e.n.x * (-0.9) + (m.ring.verts[0].x + m.ring.verts[1].x) / 2 * 0; b.y = 0;
+  const mid = { x: (m.ring.verts[0].x + m.ring.verts[1].x) / 2, y: (m.ring.verts[0].y + m.ring.verts[1].y) / 2 }; b.x = mid.x - e.n.x * 0.8; b.y = mid.y - e.n.y * 0.8; b.setState('down', { downT: 9, downFace: 'up' }); a.x = b.x - e.n.x * 1.0; a.y = b.y - e.n.y * 1.0;
+  assert.equal(m.rollOut(a, b), true); run(m, 60); assert.equal(b.area, 'floor', 'rolled out to the floor'); assert.equal(b.state, 'down');
+  a.x = mid.x - e.n.x * 0.5; a.y = mid.y - e.n.y * 0.5; a.z = a.surf; m.startDive(a, b, 'plancha' in MOVES ? 'plancha' : a.set.outDive, true, { from: 'apron' }); const dur = a.dv.dur + (a.dv.pre || 0); assert.ok(dur > 0.4 && dur < 0.72, 'dive to the floor ' + dur.toFixed(2) + ' s'); });
+
+t('CPU high-flyers go to the floor: Sabu rolls RVD out (or knocks him through the ropes) and follows with a dive', () => {
+  let dived = false; for (let k = 0; k < 6 && !dived; k++) { const m = new Match({ teams: [[get('omr-sabu')], [get('omr-rob-van-dam')]], rules: defaultRules(), arena: defaultArena() }); const [a, b] = m.all; m.clock = 200;
+    const e = m.ring.edges[1]; const mid = { x: (m.ring.verts[1].x + m.ring.verts[2].x) / 2, y: (m.ring.verts[1].y + m.ring.verts[2].y) / 2 }; b.brain = null; b.ctrl = 'none'; b.x = mid.x - e.n.x * 1.0; b.y = mid.y - e.n.y * 1.0; b.setState('down', { downT: 12, downFace: 'up' }); b.dmg.body = 30; a.x = 0; a.y = 0;
+    for (let i = 0; i < 60 * 14 && !dived && m.phase === 'fight'; i++) { m.step([]); m.events.length = 0; if (b.state === 'stand' && b.area === 'floor') b.setState('down', { downT: 3, downFace: 'up' }); if (a.state === 'dive' && a.dv && a.dv.z1 === 0) dived = true; } }
+  assert.ok(dived, 'a dive to the floor followed the roll-out'); });
+
 console.log(`phase5 tests: ${n} checks PASS`);

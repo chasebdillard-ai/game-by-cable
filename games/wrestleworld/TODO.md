@@ -95,7 +95,22 @@ creations (wrestlers, belts, promotions), Build-An-Arena rings, the championship
 - [ ] Entrance camera: let the camera follow up the ramp so stage beats are fully framed.
 
 ## Phase 5 — FPWW feel & polish
-- [ ] Taller sprites with more animation frames / 8-direction facing; smoother multi-frame anims.
-- [ ] Critical-hit flash, finisher cut-in, camera nudge; crowd chants; minimal HUD by default (done) with optional bars (done).
-- [ ] Menu polish (layered panels, transitions), sound polish, iPhone Safari 60 fps profiling, portrait layout.
+### Done (2026-12-29)
+- [x] Ring give + sound (board boom, rope stretch/twang, canvas dip, ring bounce ∝ impact × weight, footsteps, camera nudge).
+- [x] Livelier animation: weight shift, limp, breathing, selling, slow get-ups, stagger steps, pose in-betweens, crisp frame cache.
+- [x] Aerial + athletic moves (run up the corner, springboards, apron/top-rope dives to the floor, ballistic arcs, new move set); Sabu/RVD movesets.
+- [x] Fire Pro grapple flow (lock-up sweet spot + meter, TOO EARLY gating, gassed lifts, crowd heat, comebacks, 2.9 near-falls, heel cheating, CPU styles).
+- [x] Entrance walks (stride-matched, strut, ramp pause, apron step, through the ropes) + champions carry/raise the real belt.
+- [x] RVD Jumping Spin Kick: real jump, full visible turn (sp axis: mirror + squash), extended leg, auto-spacing to the contact distance, snap-back + slide + back bump.
+- [x] Collar-and-elbow lock-up spacing; ref kneels upstage of a cover; kick-out throws the attacker off; 2.9 text no longer garbled.
+- [x] Snappier dives (~0.6 s to the floor; flips start off the launch).
+- [x] CPU high-flyers/hardcore roll or knock opponents to the floor and follow with dives (Sabu vs RVD ~9/10 matches), finish times unchanged.
+- [x] Entrance belt over the shoulder drawn in the world pass with per-facing layering (behind the back + strap across the chest).
+### Left
+- [ ] Taller sprites with more animation frames / true 8-direction facing (the spin uses mirror + squash of the side view).
+- [ ] Lock-ups still overlap a little at the same depth (Fire Pro-style interlock is fine, but a dedicated tie-up pose pair would read better).
+- [ ] Springboard moonsault onto a standing opponent lands as a hit with no catch/counter; dive-catch reversals and a defender bump bounce on impact.
+- [ ] Camera framing for dives behind the ring (back edge) — the ring/barricade occludes part of the dive.
+- [ ] Critical-hit flash, finisher cut-in; crowd chants.
+- [ ] Menu polish (layered panels, transitions), iPhone Safari 60 fps profiling with the new world-pass belt + squash blits, portrait layout.
 - [ ] More moves (target 250+), more taunts, more hair/attire parts.

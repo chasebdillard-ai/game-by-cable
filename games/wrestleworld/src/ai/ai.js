@@ -10,6 +10,8 @@ export class Brain {
   L(k) { const v = (this.w.L[k] ?? 50) / 100; return k === 'highfly' ? Math.min(1, v * this.risk()) : v; }
   /** Phase 5 CPU styles: high-flyers take more risks, powerhouses grind (fewer strikes, more lock-ups and slams), heels cheat */
   risk() { const st = this.w.d.style; return st === 'High-Flyer' || st === 'Luchador' ? 1.35 : st === 'Powerhouse' || st === 'Giant' ? 0.6 : 1; }
+  /** high-flyers and hardcore brawlers go to the floor (roll the opponent out, dive after him) */
+  flyer() { const st = this.w.d.style; return st === 'High-Flyer' || st === 'Luchador' || st === 'Hardcore' || this.L('highfly') > 0.62; }
   grind() { const st = this.w.d.style; return st === 'Powerhouse' || st === 'Giant' || st === 'Brawler'; }
   out() { return { wx: 0, wy: 0, pressed: {}, held: {}, dirFlag: false }; }
   /** walk to a floor spot around the ring instead of into the apron: when the straight line passes the ring, follow the ringside
@@ -115,6 +117,8 @@ export class Brain {
       if (this.climbQ !== undefined) { const v = R0.verts[this.climbQ]; if (!v || dist(w.x, w.y, v.x, v.y) < 2.2) { o.pressed.use = true; this.climbQ = undefined; } else { o.wx = (v.x - w.x); o.wy = (v.y - w.y); const L = Math.hypot(o.wx, o.wy) || 1; o.wx /= L; o.wy /= L; } return o; }
       if (R0.sd(w.x, w.y) > -2.2) { o.pressed.use = true; this.springPlan = false; } return o; }
     if (w.state !== 'run') { if (w.state !== 'stand' || (this.planT0 && m.time - this.planT0 > 3)) { this.climbQ = undefined; this.springPlan = false; } }
+    if (w.state === 'run' && this.plannedDive) { const tg = m.nearestOpp(w); if (!tg || tg.area !== 'floor' || m.time - (this.planT0 || 0) > 3) { this.plannedDive = false; } else { if (m.ring.sd(w.x, w.y) > -1.2) { o.pressed.strong = true; } return o; } }
+    if (w.state !== 'run' && w.state !== 'stand') this.plannedDive = false;
     if (w.state === 'run') { const tg = m.nearestOpp(w); if (tg) { const d = dist(w.x, w.y, tg.x, tg.y); if (d < 1.4 && tg.state !== 'down') { o.pressed[pick(['weak', 'med', 'strong'])] = true; } else if (tg.state === 'down' || d > 7) o.pressed.pin = true; } return o; }
     // save partner (illegal man run-in)
     if (this.saveTarget) { const t = this.saveTarget; if (!m.pins || m.pins.att !== t) { this.saveTarget = null; this.returnHome = true; } else { const d = this.toward(o, t.x, t.y, 0.6); if (d < 0.9) { m.breakPin(false); m.pop(w, 'SAVE!', '#7cf'); m.hurt(t, w, 'body', 4); m.sfx('hit'); this.saveTarget = null; this.returnHome = true; } return o; } }
@@ -176,6 +180,10 @@ export class Brain {
       return this.weaponPlan(o, opp, d); }
     // countout awareness
     if (m.rules.countout && myArea !== 'ring' && m.countout > 11 - this.L('outside') * 4) return this.goInside(o);
+    if (this.divePlan && m.time < this.divePlan.until && myArea === 'ring' && oArea === 'floor' && !w.held && !m.ry && !m.rules.cage && R.sd(opp.x, opp.y) < R.apronW + 3.2) { const e = R.nearestEdge(opp.x, opp.y); const so = R.sd(opp.x, opp.y); // Phase 5: dive plan — run the ropes at him (tope / Air Sabu)
+          const c = R.nearestCorner(opp.x, opp.y); if (!this.divePlan.kind) this.divePlan.kind = c.d < 4.2 && this.risk() > 1 && chance(0.3) && !m.objects.some(x => x.state === 'setup' && dist(x.x, x.y, c.v.x, c.v.y) < 1.2) ? 'corner' : 'tope';
+          if (this.divePlan.kind === 'corner') { const st = R.cornerInside(c.i, 3.6); this.divePlan = null; this.goal = { x: st.x, y: st.y, until: m.time + 3, plan: 'out', ci: c.i }; this.toward(o, st.x, st.y, 0.2); return o; }
+          const sx = opp.x - e.n.x * (so + 2.6), sy = opp.y - e.n.y * (so + 2.6); const dd = dist(w.x, w.y, sx, sy); if (dd < 1.2) { o.pressed.run = true; o.wx = e.n.x; o.wy = e.n.y; this.plannedDive = true; this.planT0 = m.time; this.divePlan = null; return o; } this.toward(o, sx, sy, 0.2); return o; }
     // opponent down
     if (opp.state === 'down' || opp.state === 'getup') {
       if (opp.state === 'getup') { this.toward(o, opp.x, opp.y, 1.2); return o; }
@@ -183,6 +191,10 @@ export class Brain {
       const U = m.urgency ? m.urgency() : 0; if (canPin && (dr > 0.42 - U * 0.3 || (opp.lastBig && chance(0.3 + U * 0.5))) && chance(0.35 + this.L('pinEager') * 0.5 + U * 0.6)) { if (d < 1.6) { o.pressed.pin = true; return o; } this.toward(o, opp.x, opp.y, 1.0); return o; }
       // a match that needs a pin in the ring: roll the opponent back inside instead of brawling on the floor forever
       if (U > 0.35 && m.rules.pins && m.falls && !m.rules.fca && oArea === 'floor' && opp.state === 'down' && !w.held) { if (d < 1.4 && m.rollIn(w, opp)) return o; this.toward(o, opp.x, opp.y, 0.9); return o; }
+      // Phase 5: high-flyers / hardcore roll a downed opponent near the ropes out to the floor, then dive after him (once in a while)
+      if (myArea === 'ring' && oArea === 'ring' && opp.downT > 1.0 && this.flyer() && !m.ry && !m.rules.cage && !m.rules.warcage && !m.rules.ladder && !m.rules.tables && !R.multi && !(m.rope && m.rope.none) && U < 0.35 && m.clock > 45 && m.time - (this.outT || -99) > 40 && R.sd(opp.x, opp.y) > -2.0 && (this.rollGo || chance(0.45 + this.L('highfly') * 0.35))) {
+        this.rollGo = true; if (d < 1.4) { this.rollGo = false; if (m.rollOut(w, opp)) { this.outT = m.time; this.divePlan = { until: m.time + 7 }; } return o; } this.toward(o, opp.x, opp.y, 1.0); return o; }
+      this.rollGo = false;
       // climb for a dive
       if (myArea === 'ring' && oArea === 'ring' && opp.downT > 2.2 && this.L('highfly') > 0.6 && !m.rules.cage && !m.rules.warcage && !m.ry && chance(this.L('highfly') * 0.12)) { const c = R.nearestCorner(opp.x, opp.y); const st = R.cornerInside(c.i, 3.4); if (!m.objects.some(x => x.state === 'setup' && dist(x.x, x.y, c.v.x, c.v.y) < 1.2)) { this.goal = { x: st.x, y: st.y, until: m.time + 2.2, plan: 'run', ci: c.i }; this.toward(o, st.x, st.y, 0.2); return o; } }
       if (myArea === 'ring' && oArea === 'ring' && opp.downT > 1.6 && chance(this.L('highfly') * 0.35)) { const c = R.nearestCorner(w.x, w.y); if (c.d < 1.4) { o.pressed.use = true; return o; } if (c.d < 4.5) { const ci = R.cornerInside(c.i, 1.0); this.goal = { x: ci.x, y: ci.y, until: m.time + 2.2, plan: 'climb' }; return this.idleMove(o); } }

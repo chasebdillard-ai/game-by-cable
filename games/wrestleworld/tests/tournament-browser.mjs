@@ -2,14 +2,14 @@
 // final presentation, Champions shows the new champion after a reload, no page errors. Skips without Playwright.
 import { spawn } from 'child_process';
 let pw; try { pw = await import('playwright'); } catch (e) { console.log('tournament browser: playwright not installed — skipped'); process.exit(0); }
-const srv = spawn(process.execPath, ['tools/serve.mjs', '8098', 'src'], { stdio: 'ignore' }); await new Promise(r => setTimeout(r, 600));
+const srv = spawn(process.execPath, ['tools/serve.mjs', String(process.env.WW_PORT || 8098), 'src'], { stdio: 'ignore' }); await new Promise(r => setTimeout(r, 600));
 const b = await pw.chromium.launch(); const pg = await b.newPage({ viewport: { width: 1280, height: 720 } }); const errs = []; pg.on('pageerror', e => errs.push(String(e)));
 let n = 0; const ok = (c, m) => { if (!c) throw new Error('FAILED: ' + m); n++; console.log('  ✓', m); };
 const mods = "const M=await import('./modes/menus.js'); const U=await import('./modes/ui.js'); const TU=await import('./modes/tournament.js'); const S=await import('./data/store.js'); const TZ=await import('./data/tournament.js'); const V=await import('./modes/universe.js');";
 const ev = js => pg.evaluate(new Function('return (async()=>{' + mods + js + '})()'));
 const ff = js => pg.evaluate(js => { const f = new Function('m', 'return (' + js + ')'); const m = WW.play.m; const t0 = performance.now(); while (m.phase === 'fight' && !f(m) && performance.now() - t0 < 60000) { m.step([]); m.events.length = 0; } return f(m); }, js);
 try {
-  await pg.goto('http://localhost:8098/'); await pg.waitForFunction(() => window.WW && WW.play); await pg.evaluate(() => localStorage.clear()); await pg.reload(); await pg.waitForFunction(() => window.WW && WW.play && WW.play.m);
+  await pg.goto(`http://localhost:${process.env.WW_PORT || 8098}/`); await pg.waitForFunction(() => window.WW && WW.play); await pg.evaluate(() => localStorage.clear()); await pg.reload(); await pg.waitForFunction(() => window.WW && WW.play && WW.play.m);
   await ev("const st=S.settings(); st.entrances=false; S.saveSettings(st); WW.applySettings(st); U.show(M.ModeSelect); document.querySelector('[data-key=tourney]').click(); await new Promise(r=>setTimeout(r,150)); document.querySelector('[data-key=new]').click();");
   await pg.waitForTimeout(200); ok(await pg.evaluate(() => !!document.querySelector('[data-key=purpose]')), 'creator opens from Mode Select → Tournaments');
   await ev("const t=S.tournaments()[0]; t.purpose='vacant'; t.titleId='cwf-world'; t.bracketSize=4; S.saveTournament(t); U.refresh(); document.querySelector('[data-key=fill]').click();"); await pg.waitForTimeout(150);

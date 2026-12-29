@@ -3,14 +3,14 @@
 // instead of leaving the page; in a match a touch Pause button opens Pause → Quit to menu. Skips without Playwright.
 import { spawn } from 'child_process';
 let pw; try { pw = await import('playwright'); } catch (e) { console.log('back browser: playwright not installed — skipped'); process.exit(0); }
-const srv = spawn(process.execPath, ['tools/serve.mjs', '8096', 'src'], { stdio: 'ignore' }); await new Promise(r => setTimeout(r, 600));
+const srv = spawn(process.execPath, ['tools/serve.mjs', String(process.env.WW_PORT || 8096), 'src'], { stdio: 'ignore' }); await new Promise(r => setTimeout(r, 600));
 const b = await pw.chromium.launch(); let n = 0; const ok = (c, m) => { if (!c) throw new Error('FAILED: ' + m); n++; console.log('  ✓', m); };
 const VIEWS = { 'iphone-portrait': { width: 390, height: 844 }, 'iphone-landscape': { width: 844, height: 390 } };
 const SHOTS = process.env.WW_SHOTS || ''; // optional folder for screenshots
 try {
   for (const [name, viewport] of Object.entries(VIEWS)) {
     const ctx = await b.newContext({ viewport, deviceScaleFactor: 3, isMobile: true, hasTouch: true }); const pg = await ctx.newPage(); const errs = []; pg.on('pageerror', e => errs.push(String(e)));
-    await pg.goto('http://localhost:8096/'); await pg.waitForFunction(() => window.WW && WW.play && WW.play.m);
+    await pg.goto(`http://localhost:${process.env.WW_PORT || 8096}/`); await pg.waitForFunction(() => window.WW && WW.play && WW.play.m);
     const scr = () => pg.evaluate(async () => { const ui = await import('./modes/ui.js'); const h = document.querySelector('#ui .hdr'); return h ? h.firstChild.textContent.trim() : (document.querySelector('#ui .pause') ? 'PAUSE' : 'TITLE'); });
     const back = async () => { const r = await pg.evaluate(() => { const e = document.querySelector('.backbtn'); if (!e) return null; const q = e.getBoundingClientRect(); return { x: q.left, y: q.top, w: q.width, h: q.height, vis: getComputedStyle(e).display !== 'none' }; }); return r; };
     ok(!(await back()), `${name}: no Back button on the title screen`);

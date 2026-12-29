@@ -3,11 +3,11 @@
 // checks the results screen and exercises the Gamepad API path with a simulated pad. Skips cleanly without Playwright.
 import { spawn } from 'child_process';
 let pw; try { pw = await import('playwright'); } catch (e) { console.log('browser smoke: playwright not installed — skipped'); process.exit(0); }
-const srv = spawn(process.execPath, ['tools/serve.mjs', '8099', 'src'], { stdio: 'ignore' }); await new Promise(r => setTimeout(r, 600));
+const srv = spawn(process.execPath, ['tools/serve.mjs', String(process.env.WW_PORT || 8099), 'src'], { stdio: 'ignore' }); await new Promise(r => setTimeout(r, 600));
 const b = await pw.chromium.launch(); const pg = await b.newPage({ viewport: { width: 1280, height: 720 } }); const errs = [];
 pg.on('pageerror', e => errs.push(String(e)));
 try {
-  console.log('smoke: loading'); await pg.goto('http://localhost:8099/'); await pg.waitForFunction(() => window.WW && window.WW.play); console.log('smoke: booted');
+  console.log('smoke: loading'); await pg.goto(`http://localhost:${process.env.WW_PORT || 8099}/`); await pg.waitForFunction(() => window.WW && window.WW.play); console.log('smoke: booted');
   await pg.keyboard.press('Enter'); await pg.waitForTimeout(300); await pg.keyboard.press('Enter'); await pg.waitForTimeout(300);
   // simulated Xbox pad: press A on the "Start match" button path via the Gamepad API hook
   await pg.evaluate(async () => { const { setSimulatedPads, pads } = await import('./input/input.js'); const mk = (b0) => ({ index: 0, id: 'Xbox Wireless Controller (STANDARD GAMEPAD)', connected: true, axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, (_, i) => ({ pressed: i === 0 && b0, value: i === 0 && b0 ? 1 : 0 })) }); setSimulatedPads([mk(false)]); window.__padOK = pads.assign[0] === 0; });

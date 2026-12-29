@@ -3,13 +3,13 @@
 // switched to a player; RANDOM MATCH is an explicit button. Also renders the owner's "nothing locked" examples.
 import { spawn } from 'child_process';
 let pw; try { pw = await import('playwright'); } catch (e) { console.log('watch browser: playwright not installed — skipped'); process.exit(0); }
-const srv = spawn(process.execPath, ['tools/serve.mjs', '8097', 'src'], { stdio: 'ignore' }); await new Promise(r => setTimeout(r, 600));
+const srv = spawn(process.execPath, ['tools/serve.mjs', String(process.env.WW_PORT || 8097), 'src'], { stdio: 'ignore' }); await new Promise(r => setTimeout(r, 600));
 const b = await pw.chromium.launch(); const pg = await b.newPage({ viewport: { width: 1280, height: 720 } }); const errs = []; pg.on('pageerror', e => errs.push(String(e)));
 let n = 0; const ok = (c, m) => { if (!c) throw new Error('FAIL: ' + m); n++; console.log('  ✓ ' + m); };
 const toMenu = async () => { await pg.evaluate(async () => { const ui = await import('./modes/ui.js'); const mm = await import('./modes/menus.js'); WW.play.m = null; WW.mode = 'menu'; ui.show(mm.ModeSelect); }); await pg.waitForTimeout(250); };
 const openWatch = async () => { await toMenu(); await pg.click('[data-key="watch"]'); await pg.waitForTimeout(300); };
 try {
-  await pg.goto('http://localhost:8097/'); await pg.waitForFunction(() => window.WW && window.WW.play); console.log('watch browser tests');
+  await pg.goto(`http://localhost:${process.env.WW_PORT || 8097}/`); await pg.waitForFunction(() => window.WW && window.WW.play); console.log('watch browser tests');
   await openWatch();
   ok(await pg.evaluate(() => /CPU vs CPU/.test(document.querySelector('.hdr').textContent) && !!document.querySelector('[data-key="go"]') && !!document.querySelector('[data-key="random"]') && !!document.querySelector('[data-key="type"]') && !!document.querySelector('[data-key="title"]') && !!document.querySelector('[data-key="venue"]')), 'CPU vs CPU opens the full setup (match type, title, venue, ring, show) with an explicit RANDOM MATCH button — no random jump');
   ok(await pg.evaluate(async () => (await import('./modes/menus.js')).__exh().ctrl.flat().every(c => c === 'cpu')), 'every slot starts on CPU');
