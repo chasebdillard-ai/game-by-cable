@@ -118,7 +118,7 @@
      "properties": {
       "style": {
        "type": "string",
-       "description": "one of: none, paint, halfpaint, eyepaint, mask, halfmask, openmask, sunglasses, visor, eyepatch"
+       "description": "one of: none, paint, halfpaint, eyepaint, mask, halfmask, openmask, sunglasses, visor, eyepatch, skull"
       },
       "c1": {
        "type": "string",

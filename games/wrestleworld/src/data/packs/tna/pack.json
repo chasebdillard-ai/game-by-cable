@@ -859,55 +859,65 @@
    "style": "All-Rounder",
    "music": "Graveyard Shift",
    "look": {
-    "build": "athletic",
-    "skin": "#b66d4c",
+    "build": "heavy",
+    "skin": "#a06a48",
     "head": "long",
     "hair": {
-     "style": "short",
-     "c1": "#d4936c",
+     "style": "bald",
+     "c1": "#1a1410",
      "c2": "#1a1410"
     },
     "facial": {
      "style": "fullbeard",
-     "c1": "#d4936c"
+     "c1": "#141010"
     },
     "face": {
-     "style": "none"
+     "style": "sunglasses",
+     "c1": "#1e6a3a",
+     "c2": "#1e6a3a",
+     "c3": "#101010"
     },
     "top": {
-     "style": "rashguard",
-     "c1": "#0c1311",
-     "c2": "#292b2c"
+     "style": "singlet",
+     "c1": "#141414",
+     "c2": "#d4af37",
+     "c3": "#d4af37"
     },
     "bottom": {
-     "style": "briefs",
-     "c1": "#0c1311",
-     "c2": "#292b2c",
-     "c3": "#f2f2f2",
-     "pattern": "stripe"
+     "style": "tights",
+     "c1": "#141414",
+     "c2": "#d4af37",
+     "c3": "#141414",
+     "pattern": "side"
     },
     "arms": {
-     "style": "tape",
-     "c1": "#202020"
+     "style": "bare",
+     "c1": "#111111"
     },
     "gloves": {
-     "style": "wrist",
-     "c1": "#202020"
+     "style": "none",
+     "c1": "#f0f0f0"
     },
     "knees": {
-     "style": "bigpads",
-     "c1": "#0c1311",
-     "c2": "#292b2c"
+     "style": "pads",
+     "c1": "#141414",
+     "c2": ""
     },
     "boots": {
-     "style": "kick",
-     "c1": "#0c1311",
-     "c2": "#292b2c"
+     "style": "tall",
+     "c1": "#141414",
+     "c2": "#d4af37"
     },
     "tattoo": {
-     "style": "none"
+     "style": "none",
+     "c1": "#2a3040"
     },
-    "auto": "colours sampled from the official roster photo"
+    "auto": "hand-matched to the official roster photo",
+    "robe": {
+     "style": "jacket",
+     "c1": "#1f4a32",
+     "c2": "#141414"
+    }
    },
    "stats": {
     "power": 65,
@@ -971,9 +981,9 @@
     "tag": 35
    },
    "unknown": [
-    "height",
     "weight"
    ],
+   "heightCm": 196,
    "bio": "From Washington, DC, USA. Team/faction: FIR$T CLA$$."
   },
   {
@@ -987,53 +997,61 @@
    "music": "Big Man Walk",
    "look": {
     "build": "slim",
-    "skin": "#eaa97e",
+    "skin": "#f0c8a8",
     "head": "wide",
     "hair": {
-     "style": "bob",
-     "c1": "#997040",
-     "c2": "#997040"
+     "style": "long",
+     "c1": "#c8a070",
+     "c2": "#6a4a30"
     },
     "facial": {
      "style": "none",
-     "c1": "#997040"
+     "c1": "#c8a070"
     },
     "face": {
      "style": "none"
     },
     "top": {
      "style": "top",
-     "c1": "#0f1112",
-     "c2": "#292b2c"
+     "c1": "#141414",
+     "c2": "#f0f0f0",
+     "c3": "#f0f0f0"
     },
     "bottom": {
-     "style": "skirt",
-     "c1": "#0f1112",
-     "c2": "#292b2c",
-     "pattern": "flame"
+     "style": "tights",
+     "c1": "#141414",
+     "c2": "#f0f0f0",
+     "pattern": "side",
+     "c3": "#141414"
     },
     "arms": {
-     "style": "armband",
-     "c1": "#202020"
+     "style": "bare",
+     "c1": "#111111"
     },
     "gloves": {
      "style": "none",
      "c1": "#f0f0f0"
     },
     "knees": {
-     "style": "brace",
-     "c1": "#202020",
-     "c2": "#292b2c"
+     "style": "pads",
+     "c1": "#141414",
+     "c2": ""
     },
     "boots": {
-     "style": "short",
-     "c1": "#1a1a1a",
-     "c2": "#292b2c"
+     "style": "tall",
+     "c1": "#141414",
+     "c2": ""
     },
     "tattoo": {
-     "style": "none"
+     "style": "none",
+     "c1": "#2a3040"
     },
-    "auto": "colours sampled from the official roster photo"
+    "auto": "hand-matched to the official roster photo",
+    "robe": {
+     "style": "jacket",
+     "c1": "#141414",
+     "c2": "#f0f0f0"
+    }
    },
    "stats": {
     "power": 60,
@@ -1097,9 +1115,9 @@
     "tag": 35
    },
    "unknown": [
-    "height",
     "weight"
    ],
+   "heightCm": 153,
    "bio": "From Boston, MA, USA. Team/faction: The System."
   },
   {
@@ -1113,53 +1131,61 @@
    "music": "Graveyard Shift",
    "look": {
     "build": "slim",
-    "skin": "#d6a076",
+    "skin": "#f2cfb2",
     "head": "long",
     "hair": {
-     "style": "ponytail",
-     "c1": "#816345",
-     "c2": "#1a1410"
+     "style": "long",
+     "c1": "#d8b47a",
+     "c2": "#b89058"
     },
     "facial": {
      "style": "none",
-     "c1": "#816345"
+     "c1": "#d8b47a"
     },
     "face": {
      "style": "none"
     },
     "top": {
      "style": "top",
-     "c1": "#0f0e0d",
-     "c2": "#f4f4f0"
+     "c1": "#e8509a",
+     "c2": "#141414",
+     "c3": "#141414"
     },
     "bottom": {
      "style": "shorts",
-     "c1": "#0f0e0d",
-     "c2": "#f4f4f0",
-     "pattern": "lace"
+     "c1": "#e8509a",
+     "c2": "#141414",
+     "pattern": "solid",
+     "c3": "#141414"
     },
     "arms": {
      "style": "bare",
-     "c1": "#202020"
+     "c1": "#111111"
     },
     "gloves": {
-     "style": "wrist",
-     "c1": "#202020"
+     "style": "none",
+     "c1": "#f0f0f0"
     },
     "knees": {
      "style": "pads",
-     "c1": "#0f0e0d",
-     "c2": "#f4f4f0"
+     "c1": "#141414",
+     "c2": ""
     },
     "boots": {
-     "style": "short",
-     "c1": "#1a1a1a",
-     "c2": "#f4f4f0"
+     "style": "tall",
+     "c1": "#141414",
+     "c2": "#e8509a"
     },
     "tattoo": {
-     "style": "none"
+     "style": "none",
+     "c1": "#2a3040"
     },
-    "auto": "colours sampled from the official roster photo"
+    "auto": "hand-matched to the official roster photo",
+    "robe": {
+     "style": "none",
+     "c1": "#111111",
+     "c2": "#111111"
+    }
    },
    "stats": {
     "power": 65,
@@ -1223,9 +1249,9 @@
     "tag": 35
    },
    "unknown": [
-    "height",
     "weight"
    ],
+   "heightCm": 168,
    "bio": "From The Undead Realm. Team/faction: DemonXBunny."
   },
   {
@@ -1239,54 +1265,64 @@
    "music": "Strong Style",
    "look": {
     "build": "athletic",
-    "skin": "#d49775",
+    "skin": "#d8a07e",
     "head": "wide",
     "hair": {
-     "style": "mullet",
-     "c1": "#52392f",
-     "c2": "#52392f"
+     "style": "mohawk",
+     "c1": "#3a2418",
+     "c2": "#3a2418"
     },
     "facial": {
-     "style": "beard",
-     "c1": "#52392f"
+     "style": "goatee",
+     "c1": "#5a3a28"
     },
     "face": {
-     "style": "none"
+     "style": "eyepaint",
+     "c1": "#c8141e",
+     "c2": "#c8141e",
+     "c3": "#101010"
     },
     "top": {
-     "style": "jacket",
-     "c1": "#2e2e2c",
-     "c2": "#72706a"
+     "style": "singlet",
+     "c1": "#8a1a1e",
+     "c2": "#d4af37",
+     "c3": "#d4af37"
     },
     "bottom": {
      "style": "tights",
-     "c1": "#2e2e2c",
-     "c2": "#72706a",
-     "c3": "#d0202a",
-     "pattern": "split"
+     "c1": "#8a1a1e",
+     "c2": "#d4af37",
+     "c3": "#d4af37",
+     "pattern": "side"
     },
     "arms": {
-     "style": "tape",
-     "c1": "#f0f0f0"
+     "style": "bare",
+     "c1": "#111111"
     },
     "gloves": {
-     "style": "none",
-     "c1": "#f0f0f0"
+     "style": "wrist",
+     "c1": "#d0141e"
     },
     "knees": {
-     "style": "bigpads",
-     "c1": "#202020",
-     "c2": "#72706a"
+     "style": "pads",
+     "c1": "#8a1a1e",
+     "c2": ""
     },
     "boots": {
-     "style": "mma",
-     "c1": "#2e2e2c",
-     "c2": "#72706a"
+     "style": "tall",
+     "c1": "#8a1a1e",
+     "c2": "#d4af37"
     },
     "tattoo": {
-     "style": "none"
+     "style": "none",
+     "c1": "#2a3040"
     },
-    "auto": "colours sampled from the official roster photo"
+    "auto": "hand-matched to the official roster photo",
+    "robe": {
+     "style": "none",
+     "c1": "#111111",
+     "c2": "#111111"
+    }
    },
    "stats": {
     "power": 69,
@@ -1350,9 +1386,9 @@
     "tag": 35
    },
    "unknown": [
-    "height",
     "weight"
    ],
+   "heightCm": 168,
    "bio": "From Brooklyn, NY, USA."
   },
   {
@@ -1366,53 +1402,61 @@
    "music": "Strong Style",
    "look": {
     "build": "slim",
-    "skin": "#c88a56",
+    "skin": "#e8b48e",
     "head": "wide",
     "hair": {
-     "style": "bob",
-     "c1": "#ab8d5b",
-     "c2": "#ab8d5b"
+     "style": "long",
+     "c1": "#ecd8a0",
+     "c2": "#d8bc80"
     },
     "facial": {
      "style": "none",
-     "c1": "#ab8d5b"
+     "c1": "#ecd8a0"
     },
     "face": {
      "style": "none"
     },
     "top": {
-     "style": "singlet",
-     "c1": "#c7040b",
-     "c2": "#b0070e"
+     "style": "top",
+     "c1": "#c8141e",
+     "c2": "#141414",
+     "c3": "#141414"
     },
     "bottom": {
-     "style": "skirt",
-     "c1": "#c7040b",
-     "c2": "#b0070e",
-     "pattern": "solid"
+     "style": "shorts",
+     "c1": "#c8141e",
+     "c2": "#e01e28",
+     "pattern": "solid",
+     "c3": "#e01e28"
     },
     "arms": {
      "style": "bare",
-     "c1": "#202020"
+     "c1": "#111111"
     },
     "gloves": {
      "style": "none",
-     "c1": "#c7040b"
+     "c1": "#f0f0f0"
     },
     "knees": {
-     "style": "pads",
-     "c1": "#202020",
-     "c2": "#b0070e"
+     "style": "none",
+     "c1": "#111111",
+     "c2": ""
     },
     "boots": {
      "style": "tall",
-     "c1": "#c7040b",
-     "c2": "#b0070e"
+     "c1": "#c8141e",
+     "c2": ""
     },
     "tattoo": {
-     "style": "none"
+     "style": "none",
+     "c1": "#2a3040"
     },
-    "auto": "colours sampled from the official roster photo"
+    "auto": "hand-matched to the official roster photo",
+    "robe": {
+     "style": "none",
+     "c1": "#111111",
+     "c2": "#111111"
+    }
    },
    "stats": {
     "power": 66,
@@ -1476,9 +1520,9 @@
     "tag": 35
    },
    "unknown": [
-    "height",
     "weight"
    ],
+   "heightCm": 185,
    "bio": "From Cleveland, OH, USA.",
    "sourceNote": "Wikipedia lists on PUP/injured list"
   },
@@ -1493,54 +1537,61 @@
    "music": "Cold Steel",
    "look": {
     "build": "athletic",
-    "skin": "#e09068",
+    "skin": "#f0c4a0",
     "head": "long",
     "hair": {
-     "style": "short",
-     "c1": "#6b4c33",
-     "c2": "#1a1410"
+     "style": "shoulder",
+     "c1": "#a8824e",
+     "c2": "#c8a068"
     },
     "facial": {
-     "style": "beard",
-     "c1": "#6b4c33"
+     "style": "none",
+     "c1": "#a8824e"
     },
     "face": {
      "style": "none"
     },
     "top": {
-     "style": "rashguard",
-     "c1": "#171716",
-     "c2": "#2c2d2a"
+     "style": "bare",
+     "c1": "#111111",
+     "c2": "#111111",
+     "c3": "#111111"
     },
     "bottom": {
-     "style": "pants",
-     "c1": "#171716",
-     "c2": "#2c2d2a",
-     "c3": "#d0202a",
-     "pattern": "stars"
+     "style": "trunks",
+     "c1": "#141414",
+     "c2": "#3ac83a",
+     "c3": "#3ac83a",
+     "pattern": "solid"
     },
     "arms": {
-     "style": "elbowpad",
-     "c1": "#f0f0f0"
+     "style": "bare",
+     "c1": "#111111"
     },
     "gloves": {
-     "style": "wrist",
+     "style": "none",
      "c1": "#f0f0f0"
     },
     "knees": {
      "style": "pads",
-     "c1": "#171716",
-     "c2": "#2c2d2a"
+     "c1": "#141414",
+     "c2": ""
     },
     "boots": {
-     "style": "mma",
-     "c1": "#171716",
-     "c2": "#2c2d2a"
+     "style": "tall",
+     "c1": "#141414",
+     "c2": "#3ac83a"
     },
     "tattoo": {
-     "style": "none"
+     "style": "none",
+     "c1": "#2a3040"
     },
-    "auto": "colours sampled from the official roster photo"
+    "auto": "hand-matched to the official roster photo",
+    "robe": {
+     "style": "vest",
+     "c1": "#141414",
+     "c2": "#2a2a2a"
+    }
    },
    "stats": {
     "power": 66,
@@ -1619,55 +1670,62 @@
    "style": "All-Rounder",
    "music": "Technician",
    "look": {
-    "build": "athletic",
-    "skin": "#ddb4ab",
+    "build": "slim",
+    "skin": "#5a3a26",
     "head": "long",
     "hair": {
-     "style": "short",
-     "c1": "#956e6d",
-     "c2": "#1a1410"
+     "style": "crew",
+     "c1": "#121010",
+     "c2": "#121010"
     },
     "facial": {
-     "style": "fullbeard",
-     "c1": "#956e6d"
+     "style": "none",
+     "c1": "#121010"
     },
     "face": {
      "style": "none"
     },
     "top": {
      "style": "bare",
-     "c1": "#f2f2f2",
-     "c2": "#1f48c8"
+     "c1": "#111111",
+     "c2": "#111111",
+     "c3": "#111111"
     },
     "bottom": {
-     "style": "trunks",
-     "c1": "#f2f2f2",
-     "c2": "#1f48c8",
-     "c3": "#f2f2f2",
-     "pattern": "stars"
+     "style": "tights",
+     "c1": "#121212",
+     "c2": "#e8d040",
+     "c3": "#f0f0f0",
+     "pattern": "side"
     },
     "arms": {
      "style": "bare",
-     "c1": "#f2f2f2"
+     "c1": "#111111"
     },
     "gloves": {
      "style": "wrist",
-     "c1": "#f2f2f2"
+     "c1": "#141414"
     },
     "knees": {
-     "style": "pads",
-     "c1": "#f2f2f2",
-     "c2": "#1f48c8"
+     "style": "none",
+     "c1": "#111111",
+     "c2": ""
     },
     "boots": {
      "style": "tall",
-     "c1": "#f2f2f2",
-     "c2": "#1f48c8"
+     "c1": "#121212",
+     "c2": "#f0f0f0"
     },
     "tattoo": {
-     "style": "none"
+     "style": "none",
+     "c1": "#2a3040"
     },
-    "auto": "colours sampled from the official roster photo"
+    "auto": "hand-matched to the official roster photo",
+    "robe": {
+     "style": "none",
+     "c1": "#111111",
+     "c2": "#111111"
+    }
    },
    "stats": {
     "power": 66,
@@ -1746,55 +1804,62 @@
    "style": "All-Rounder",
    "music": "Highflyer",
    "look": {
-    "build": "athletic",
-    "skin": "#d9a695",
+    "build": "heavy",
+    "skin": "#e8b896",
     "head": "round",
     "hair": {
      "style": "short",
-     "c1": "#1d1b1d",
-     "c2": "#1a1410"
+     "c1": "#2a1a10",
+     "c2": "#2a1a10"
     },
     "facial": {
-     "style": "goatee",
-     "c1": "#1d1b1d"
+     "style": "fullbeard",
+     "c1": "#4a2e1a"
     },
     "face": {
      "style": "none"
     },
     "top": {
-     "style": "vest",
-     "c1": "#101014",
-     "c2": "#2a6ed4"
+     "style": "singlet",
+     "c1": "#2a5ad0",
+     "c2": "#141414",
+     "c3": "#141414"
     },
     "bottom": {
-     "style": "briefs",
-     "c1": "#101014",
-     "c2": "#2a6ed4",
-     "c3": "#111111",
-     "pattern": "flame"
+     "style": "shorts",
+     "c1": "#141414",
+     "c2": "#2a5ad0",
+     "c3": "#2a5ad0",
+     "pattern": "solid"
     },
     "arms": {
-     "style": "bare",
-     "c1": "#202020"
+     "style": "elbowpad",
+     "c1": "#141414"
     },
     "gloves": {
-     "style": "fingerless",
-     "c1": "#202020"
+     "style": "tape",
+     "c1": "#f0f0f0"
     },
     "knees": {
      "style": "pads",
-     "c1": "#101014",
-     "c2": "#2a6ed4"
+     "c1": "#141414",
+     "c2": ""
     },
     "boots": {
-     "style": "mma",
-     "c1": "#1a1a1a",
-     "c2": "#2a6ed4"
+     "style": "tall",
+     "c1": "#141414",
+     "c2": ""
     },
     "tattoo": {
-     "style": "none"
+     "style": "sleeve",
+     "c1": "#4a4a52"
     },
-    "auto": "colours sampled from the official roster photo"
+    "auto": "hand-matched to the official roster photo",
+    "robe": {
+     "style": "none",
+     "c1": "#111111",
+     "c2": "#111111"
+    }
    },
    "stats": {
     "power": 66,
@@ -1858,9 +1923,9 @@
     "tag": 35
    },
    "unknown": [
-    "height",
     "weight"
    ],
+   "heightCm": 188,
    "bio": "From Long Island, NY, USA. Team/faction: The System."
   },
   {
@@ -1873,55 +1938,62 @@
    "style": "All-Rounder",
    "music": "Strong Style",
    "look": {
-    "build": "athletic",
-    "skin": "#ca825f",
+    "build": "muscle",
+    "skin": "#f0bc98",
     "head": "square",
     "hair": {
-     "style": "curly",
-     "c1": "#241d1c",
-     "c2": "#241d1c"
+     "style": "shoulder",
+     "c1": "#5a3a20",
+     "c2": "#7a5030"
     },
     "facial": {
-     "style": "beard",
-     "c1": "#241d1c"
+     "style": "fullbeard",
+     "c1": "#9a5a30"
     },
     "face": {
      "style": "none"
     },
     "top": {
      "style": "singlet",
-     "c1": "#0371cf",
-     "c2": "#0c87da"
+     "c1": "#141414",
+     "c2": "#3ab0e0",
+     "c3": "#3ab0e0"
     },
     "bottom": {
      "style": "tights",
-     "c1": "#0371cf",
-     "c2": "#0c87da",
-     "c3": "#16204a",
-     "pattern": "stripe"
+     "c1": "#141414",
+     "c2": "#2a7ad8",
+     "c3": "#141414",
+     "pattern": "side"
     },
     "arms": {
      "style": "bare",
-     "c1": "#202020"
+     "c1": "#111111"
     },
     "gloves": {
      "style": "tape",
-     "c1": "#0371cf"
+     "c1": "#f0f0f0"
     },
     "knees": {
      "style": "pads",
-     "c1": "#202020",
-     "c2": "#0c87da"
+     "c1": "#141414",
+     "c2": ""
     },
     "boots": {
-     "style": "kick",
-     "c1": "#0371cf",
-     "c2": "#0c87da"
+     "style": "tall",
+     "c1": "#141414",
+     "c2": "#2a7ad8"
     },
     "tattoo": {
-     "style": "none"
+     "style": "none",
+     "c1": "#2a3040"
     },
-    "auto": "colours sampled from the official roster photo"
+    "auto": "hand-matched to the official roster photo",
+    "robe": {
+     "style": "vest",
+     "c1": "#2a6ad0",
+     "c2": "#141414"
+    }
    },
    "stats": {
     "power": 68,
@@ -1985,9 +2057,9 @@
     "tag": 35
    },
    "unknown": [
-    "height",
     "weight"
    ],
+   "heightCm": 185,
    "bio": "From Queens, NY, USA. Team/faction: The System."
   },
   {
@@ -2001,54 +2073,61 @@
    "music": "Monster Truck",
    "look": {
     "build": "athletic",
-    "skin": "#8a533a",
+    "skin": "#5c3a24",
     "head": "square",
     "hair": {
-     "style": "curly",
-     "c1": "#20201b",
-     "c2": "#20201b"
+     "style": "dreads",
+     "c1": "#141010",
+     "c2": "#141010"
     },
     "facial": {
      "style": "fullbeard",
-     "c1": "#20201b"
+     "c1": "#141010"
     },
     "face": {
      "style": "none"
     },
     "top": {
-     "style": "jacket",
-     "c1": "#131411",
-     "c2": "#2b2d27"
+     "style": "bare",
+     "c1": "#111111",
+     "c2": "#111111",
+     "c3": "#111111"
     },
     "bottom": {
-     "style": "tights",
-     "c1": "#131411",
-     "c2": "#2b2d27",
-     "c3": "#111111",
+     "style": "trunks",
+     "c1": "#141414",
+     "c2": "#3ac0e0",
+     "c3": "#3ac0e0",
      "pattern": "solid"
     },
     "arms": {
-     "style": "tape",
-     "c1": "#202020"
+     "style": "sleeve",
+     "c1": "#141414"
     },
     "gloves": {
-     "style": "tape",
-     "c1": "#f0f0f0"
+     "style": "wrist",
+     "c1": "#141414"
     },
     "knees": {
-     "style": "bigpads",
-     "c1": "#202020",
-     "c2": "#2b2d27"
+     "style": "pads",
+     "c1": "#141414",
+     "c2": ""
     },
     "boots": {
      "style": "tall",
-     "c1": "#1a1a1a",
-     "c2": "#2b2d27"
+     "c1": "#141414",
+     "c2": "#3ac0e0"
     },
     "tattoo": {
-     "style": "none"
+     "style": "sleeve",
+     "c1": "#2a1a14"
     },
-    "auto": "colours sampled from the official roster photo"
+    "auto": "hand-matched to the official roster photo",
+    "robe": {
+     "style": "vest",
+     "c1": "#141414",
+     "c2": "#f0f0f0"
+    }
    },
    "stats": {
     "power": 65,
@@ -2112,9 +2191,9 @@
     "tag": 35
    },
    "unknown": [
-    "height",
     "weight"
    ],
+   "heightCm": 178,
    "bio": "From Charlotte, NC, USA. Team/faction: The System."
   },
   {
@@ -2128,54 +2207,61 @@
    "music": "Highflyer",
    "look": {
     "build": "athletic",
-    "skin": "#885239",
+    "skin": "#8a5638",
     "head": "round",
     "hair": {
-     "style": "shoulder",
-     "c1": "#332a26",
-     "c2": "#1a1410"
+     "style": "locs",
+     "c1": "#141010",
+     "c2": "#141010"
     },
     "facial": {
      "style": "fullbeard",
-     "c1": "#332a26"
+     "c1": "#141010"
     },
     "face": {
      "style": "none"
     },
     "top": {
-     "style": "vest",
+     "style": "bare",
      "c1": "#111111",
-     "c2": "#2e2d2c"
+     "c2": "#111111",
+     "c3": "#111111"
     },
     "bottom": {
-     "style": "pants",
-     "c1": "#111111",
-     "c2": "#2e2d2c",
-     "c3": "#16204a",
+     "style": "trunks",
+     "c1": "#c8202a",
+     "c2": "#f0f0f0",
+     "c3": "#141414",
      "pattern": "solid"
     },
     "arms": {
-     "style": "elbowpad",
-     "c1": "#f0f0f0"
+     "style": "bare",
+     "c1": "#111111"
     },
     "gloves": {
-     "style": "fingerless",
-     "c1": "#202020"
+     "style": "wrist",
+     "c1": "#141414"
     },
     "knees": {
-     "style": "none",
-     "c1": "#111111",
-     "c2": "#2e2d2c"
+     "style": "pads",
+     "c1": "#141414",
+     "c2": ""
     },
     "boots": {
      "style": "tall",
-     "c1": "#1a1a1a",
-     "c2": "#2e2d2c"
+     "c1": "#141414",
+     "c2": "#c8202a"
     },
     "tattoo": {
-     "style": "none"
+     "style": "chest",
+     "c1": "#3a2418"
     },
-    "auto": "colours sampled from the official roster photo"
+    "auto": "hand-matched to the official roster photo",
+    "robe": {
+     "style": "vest",
+     "c1": "#141414",
+     "c2": "#a0a0a8"
+    }
    },
    "stats": {
     "power": 62,
@@ -2239,9 +2325,9 @@
     "tag": 35
    },
    "unknown": [
-    "height",
     "weight"
    ],
+   "heightCm": 175,
    "bio": "From Las Vegas, NV, USA.",
    "sourceNote": "Wikipedia lists on PUP/injured list"
   },
@@ -2256,53 +2342,61 @@
    "music": "Cold Steel",
    "look": {
     "build": "slim",
-    "skin": "#d68c63",
+    "skin": "#e0b090",
     "head": "long",
     "hair": {
-     "style": "ponytail",
-     "c1": "#252523",
-     "c2": "#1a1410"
+     "style": "shoulder",
+     "c1": "#121010",
+     "c2": "#121010"
     },
     "facial": {
      "style": "none",
-     "c1": "#252523"
+     "c1": "#121010"
     },
     "face": {
      "style": "none"
     },
     "top": {
-     "style": "singlet",
-     "c1": "#f4f3f2",
-     "c2": "#1f48c8"
+     "style": "top",
+     "c1": "#f4f4f4",
+     "c2": "#141414",
+     "c3": "#141414"
     },
     "bottom": {
-     "style": "shorts",
-     "c1": "#f4f3f2",
-     "c2": "#1f48c8",
-     "pattern": "solid"
+     "style": "tights",
+     "c1": "#f4f4f4",
+     "c2": "#141414",
+     "pattern": "side",
+     "c3": "#141414"
     },
     "arms": {
-     "style": "tape",
-     "c1": "#f4f3f2"
+     "style": "bare",
+     "c1": "#111111"
     },
     "gloves": {
-     "style": "wrist",
-     "c1": "#202020"
+     "style": "none",
+     "c1": "#f0f0f0"
     },
     "knees": {
-     "style": "bigpads",
-     "c1": "#f4f3f2",
-     "c2": "#1f48c8"
+     "style": "none",
+     "c1": "#111111",
+     "c2": ""
     },
     "boots": {
-     "style": "short",
-     "c1": "#1a1a1a",
-     "c2": "#1f48c8"
+     "style": "tall",
+     "c1": "#141414",
+     "c2": ""
     },
     "tattoo": {
-     "style": "none"
+     "style": "none",
+     "c1": "#2a3040"
     },
-    "auto": "colours sampled from the official roster photo"
+    "auto": "hand-matched to the official roster photo",
+    "robe": {
+     "style": "jacket",
+     "c1": "#f4f4f4",
+     "c2": "#141414"
+    }
    },
    "stats": {
     "power": 60,
@@ -2366,9 +2460,9 @@
     "tag": 35
    },
    "unknown": [
-    "height",
     "weight"
    ],
+   "heightCm": 170,
    "bio": "From Shamong, NJ, USA."
   },
   {
@@ -2381,55 +2475,65 @@
    "style": "All-Rounder",
    "music": "Strong Style",
    "look": {
-    "build": "athletic",
-    "skin": "#f2c6a8",
+    "build": "heavy",
+    "skin": "#eab894",
     "head": "square",
     "hair": {
-     "style": "shoulder",
-     "c1": "#090907",
-     "c2": "#090907"
+     "style": "slick",
+     "c1": "#2a1a12",
+     "c2": "#2a1a12"
     },
     "facial": {
      "style": "fullbeard",
-     "c1": "#090907"
+     "c1": "#2a1a12"
     },
     "face": {
-     "style": "none"
+     "style": "sunglasses",
+     "c1": "#d0701e",
+     "c2": "#d0701e",
+     "c3": "#101010"
     },
     "top": {
-     "style": "singlet",
-     "c1": "#eff4f7",
-     "c2": "#c8102e"
+     "style": "bare",
+     "c1": "#111111",
+     "c2": "#111111",
+     "c3": "#111111"
     },
     "bottom": {
-     "style": "shorts",
-     "c1": "#eff4f7",
-     "c2": "#c8102e",
-     "c3": "#f0c81e",
-     "pattern": "stripe"
+     "style": "tights",
+     "c1": "#f0f0f0",
+     "c2": "#202020",
+     "c3": "#202020",
+     "pattern": "side"
     },
     "arms": {
-     "style": "armband",
-     "c1": "#f0f0f0"
+     "style": "bare",
+     "c1": "#111111"
     },
     "gloves": {
-     "style": "tape",
-     "c1": "#202020"
+     "style": "none",
+     "c1": "#f0f0f0"
     },
     "knees": {
-     "style": "brace",
-     "c1": "#202020",
-     "c2": "#c8102e"
+     "style": "pads",
+     "c1": "#f0f0f0",
+     "c2": ""
     },
     "boots": {
      "style": "tall",
-     "c1": "#eff4f7",
-     "c2": "#c8102e"
+     "c1": "#f0f0f0",
+     "c2": ""
     },
     "tattoo": {
-     "style": "none"
+     "style": "none",
+     "c1": "#2a3040"
     },
-    "auto": "colours sampled from the official roster photo"
+    "auto": "hand-matched to the official roster photo",
+    "robe": {
+     "style": "coat",
+     "c1": "#f0f0f0",
+     "c2": "#d8d8d8"
+    }
    },
    "stats": {
     "power": 68,
@@ -2493,9 +2597,9 @@
     "tag": 35
    },
    "unknown": [
-    "height",
     "weight"
    ],
+   "heightCm": 194,
    "bio": "From Brooklyn, NY, USA. Team/faction: The Righteous."
   },
   {
@@ -2508,55 +2612,62 @@
    "style": "All-Rounder",
    "music": "Graveyard Shift",
    "look": {
-    "build": "athletic",
-    "skin": "#d08f6f",
+    "build": "muscle",
+    "skin": "#eab894",
     "head": "long",
     "hair": {
-     "style": "mullet",
-     "c1": "#748095",
-     "c2": "#1a1410"
+     "style": "buzz",
+     "c1": "#2a1a12",
+     "c2": "#2a1a12"
     },
     "facial": {
      "style": "fullbeard",
-     "c1": "#748095"
+     "c1": "#3a2418"
     },
     "face": {
      "style": "none"
     },
     "top": {
-     "style": "rashguard",
-     "c1": "#0373d0",
-     "c2": "#0a85db"
+     "style": "bare",
+     "c1": "#111111",
+     "c2": "#111111",
+     "c3": "#111111"
     },
     "bottom": {
-     "style": "briefs",
-     "c1": "#0373d0",
-     "c2": "#0a85db",
-     "c3": "#f0c81e",
+     "style": "trunks",
+     "c1": "#141414",
+     "c2": "#2a78d8",
+     "c3": "#2a78d8",
      "pattern": "solid"
     },
     "arms": {
-     "style": "armband",
-     "c1": "#202020"
+     "style": "bare",
+     "c1": "#111111"
     },
     "gloves": {
-     "style": "wrist",
-     "c1": "#0373d0"
+     "style": "tape",
+     "c1": "#f0f0f0"
     },
     "knees": {
-     "style": "bigpads",
-     "c1": "#0373d0",
-     "c2": "#0a85db"
+     "style": "pads",
+     "c1": "#141414",
+     "c2": ""
     },
     "boots": {
      "style": "tall",
-     "c1": "#0373d0",
-     "c2": "#0a85db"
+     "c1": "#141414",
+     "c2": "#2a78d8"
     },
     "tattoo": {
-     "style": "none"
+     "style": "none",
+     "c1": "#2a3040"
     },
-    "auto": "colours sampled from the official roster photo"
+    "auto": "hand-matched to the official roster photo",
+    "robe": {
+     "style": "jacket",
+     "c1": "#2a78d8",
+     "c2": "#8a90a0"
+    }
    },
    "stats": {
     "power": 67,
@@ -2620,9 +2731,9 @@
     "tag": 35
    },
    "unknown": [
-    "height",
     "weight"
    ],
+   "heightCm": 180,
    "bio": "From Boston, MA, USA. Team/faction: The System."
   },
   {
@@ -2636,53 +2747,61 @@
    "music": "Highflyer",
    "look": {
     "build": "slim",
-    "skin": "#e49664",
+    "skin": "#c89068",
     "head": "round",
     "hair": {
      "style": "long",
-     "c1": "#24221f",
-     "c2": "#1a1410"
+     "c1": "#2a1a14",
+     "c2": "#9a6a40"
     },
     "facial": {
      "style": "none",
-     "c1": "#24221f"
+     "c1": "#2a1a14"
     },
     "face": {
      "style": "none"
     },
     "top": {
-     "style": "singlet",
-     "c1": "#2d2d2b",
-     "c2": "#141414"
+     "style": "top",
+     "c1": "#141414",
+     "c2": "#b0b0b8",
+     "c3": "#b0b0b8"
     },
     "bottom": {
-     "style": "tights",
-     "c1": "#2d2d2b",
-     "c2": "#141414",
-     "pattern": "side"
+     "style": "shorts",
+     "c1": "#141414",
+     "c2": "#b0b0b8",
+     "pattern": "solid",
+     "c3": "#b0b0b8"
     },
     "arms": {
      "style": "bare",
-     "c1": "#f0f0f0"
+     "c1": "#111111"
     },
     "gloves": {
-     "style": "fingerless",
+     "style": "none",
      "c1": "#f0f0f0"
     },
     "knees": {
      "style": "none",
-     "c1": "#2d2d2b",
-     "c2": "#141414"
+     "c1": "#111111",
+     "c2": ""
     },
     "boots": {
      "style": "tall",
-     "c1": "#1a1a1a",
-     "c2": "#141414"
+     "c1": "#141414",
+     "c2": ""
     },
     "tattoo": {
-     "style": "none"
+     "style": "forearm",
+     "c1": "#3a3a44"
     },
-    "auto": "colours sampled from the official roster photo"
+    "auto": "hand-matched to the official roster photo",
+    "robe": {
+     "style": "none",
+     "c1": "#111111",
+     "c2": "#111111"
+    }
    },
    "stats": {
     "power": 63,
@@ -2761,55 +2880,62 @@
    "style": "All-Rounder",
    "music": "Highflyer",
    "look": {
-    "build": "athletic",
-    "skin": "#5e3b27",
+    "build": "normal",
+    "skin": "#eab894",
     "head": "long",
     "hair": {
-     "style": "bald",
-     "c1": "#4f321a",
-     "c2": "#1a1410"
+     "style": "long",
+     "c1": "#3a2418",
+     "c2": "#3a2418"
     },
     "facial": {
-     "style": "none",
-     "c1": "#4f321a"
+     "style": "longbeard",
+     "c1": "#3a2418"
     },
     "face": {
      "style": "none"
     },
     "top": {
-     "style": "rashguard",
-     "c1": "#27282a",
-     "c2": "#e3dcc7"
+     "style": "tank",
+     "c1": "#141414",
+     "c2": "#e8e0c8",
+     "c3": "#e8e0c8"
     },
     "bottom": {
-     "style": "trunks",
-     "c1": "#27282a",
-     "c2": "#e3dcc7",
-     "c3": "#d0202a",
-     "pattern": "stripe"
+     "style": "jeans",
+     "c1": "#1a1a22",
+     "c2": "#1a1a22",
+     "c3": "#1a1a22",
+     "pattern": "solid"
     },
     "arms": {
      "style": "bare",
-     "c1": "#27282a"
+     "c1": "#111111"
     },
     "gloves": {
-     "style": "wrist",
+     "style": "none",
      "c1": "#f0f0f0"
     },
     "knees": {
-     "style": "pads",
-     "c1": "#27282a",
-     "c2": "#e3dcc7"
+     "style": "none",
+     "c1": "#111111",
+     "c2": ""
     },
     "boots": {
-     "style": "kick",
-     "c1": "#27282a",
-     "c2": "#e3dcc7"
+     "style": "tall",
+     "c1": "#141414",
+     "c2": ""
     },
     "tattoo": {
-     "style": "none"
+     "style": "none",
+     "c1": "#2a3040"
     },
-    "auto": "colours sampled from the official roster photo"
+    "auto": "hand-matched to the official roster photo",
+    "robe": {
+     "style": "coat",
+     "c1": "#1a1a1a",
+     "c2": "#e8e0c8"
+    }
    },
    "stats": {
     "power": 64,
@@ -2873,9 +2999,9 @@
     "tag": 35
    },
    "unknown": [
-    "height",
     "weight"
    ],
+   "heightCm": 183,
    "bio": "From Pittsburgh, PA, USA."
   },
   {
@@ -2888,55 +3014,62 @@
    "style": "All-Rounder",
    "music": "Graveyard Shift",
    "look": {
-    "build": "athletic",
-    "skin": "#de9a76",
+    "build": "muscle",
+    "skin": "#f0c4a0",
     "head": "round",
     "hair": {
      "style": "bald",
-     "c1": "#d58a61",
+     "c1": "#1a1410",
      "c2": "#1a1410"
     },
     "facial": {
-     "style": "none",
-     "c1": "#d58a61"
+     "style": "stubble",
+     "c1": "#9a6a40"
     },
     "face": {
      "style": "none"
     },
     "top": {
      "style": "bare",
-     "c1": "#d0202a",
-     "c2": "#202020"
+     "c1": "#111111",
+     "c2": "#111111",
+     "c3": "#111111"
     },
     "bottom": {
      "style": "trunks",
-     "c1": "#d0202a",
-     "c2": "#202020",
-     "c3": "#d0202a",
-     "pattern": "stripe"
+     "c1": "#141414",
+     "c2": "#2a2a2a",
+     "c3": "#2a2a2a",
+     "pattern": "solid"
     },
     "arms": {
      "style": "bare",
-     "c1": "#f0f0f0"
+     "c1": "#111111"
     },
     "gloves": {
-     "style": "fingerless",
-     "c1": "#f0f0f0"
+     "style": "wrist",
+     "c1": "#141414"
     },
     "knees": {
      "style": "pads",
-     "c1": "#d0202a",
-     "c2": "#202020"
+     "c1": "#141414",
+     "c2": ""
     },
     "boots": {
-     "style": "kick",
-     "c1": "#d0202a",
-     "c2": "#202020"
+     "style": "tall",
+     "c1": "#141414",
+     "c2": ""
     },
     "tattoo": {
-     "style": "none"
+     "style": "none",
+     "c1": "#2a3040"
     },
-    "auto": "colours sampled from the official roster photo"
+    "auto": "hand-matched to the official roster photo",
+    "robe": {
+     "style": "none",
+     "c1": "#111111",
+     "c2": "#111111"
+    }
    },
    "stats": {
     "power": 66,
@@ -3000,9 +3133,9 @@
     "tag": 35
    },
    "unknown": [
-    "height",
     "weight"
    ],
+   "heightCm": 184,
    "bio": "From Las Vegas, NV, USA."
   },
   {
@@ -3016,54 +3149,61 @@
    "music": "Thunder Road",
    "look": {
     "build": "athletic",
-    "skin": "#d99072",
+    "skin": "#e8b490",
     "head": "round",
     "hair": {
-     "style": "spiky",
-     "c1": "#44392d",
-     "c2": "#1a1410"
+     "style": "crew",
+     "c1": "#2a1a14",
+     "c2": "#2a1a14"
     },
     "facial": {
      "style": "none",
-     "c1": "#44392d"
+     "c1": "#2a1a14"
     },
     "face": {
      "style": "none"
     },
     "top": {
      "style": "bare",
-     "c1": "#2e2818",
-     "c2": "#8e0e11"
+     "c1": "#111111",
+     "c2": "#111111",
+     "c3": "#111111"
     },
     "bottom": {
      "style": "trunks",
-     "c1": "#2e2818",
-     "c2": "#8e0e11",
-     "c3": "#d0202a",
-     "pattern": "side"
+     "c1": "#f0f0f0",
+     "c2": "#e8902a",
+     "c3": "#141414",
+     "pattern": "solid"
     },
     "arms": {
-     "style": "armband",
-     "c1": "#f0f0f0"
+     "style": "bare",
+     "c1": "#111111"
     },
     "gloves": {
-     "style": "fingerless",
-     "c1": "#202020"
+     "style": "wrist",
+     "c1": "#141414"
     },
     "knees": {
      "style": "pads",
-     "c1": "#2e2818",
-     "c2": "#8e0e11"
+     "c1": "#141414",
+     "c2": ""
     },
     "boots": {
-     "style": "mma",
-     "c1": "#1a1a1a",
-     "c2": "#8e0e11"
+     "style": "tall",
+     "c1": "#f0f0f0",
+     "c2": "#141414"
     },
     "tattoo": {
-     "style": "none"
+     "style": "none",
+     "c1": "#2a3040"
     },
-    "auto": "colours sampled from the official roster photo"
+    "auto": "hand-matched to the official roster photo",
+    "robe": {
+     "style": "none",
+     "c1": "#111111",
+     "c2": "#111111"
+    }
    },
    "stats": {
     "power": 60,
@@ -3127,9 +3267,9 @@
     "tag": 35
    },
    "unknown": [
-    "height",
     "weight"
    ],
+   "heightCm": 185,
    "bio": "From Anaheim, CA, USA."
   },
   {
@@ -3142,54 +3282,62 @@
    "style": "All-Rounder",
    "music": "Thunder Road",
    "look": {
-    "build": "slim",
-    "skin": "#e69566",
+    "build": "normal",
+    "skin": "#e2ad88",
     "head": "long",
     "hair": {
-     "style": "ponytail",
-     "c1": "#343633",
-     "c2": "#1a1410"
+     "style": "long",
+     "c1": "#141010",
+     "c2": "#2aa0a0"
     },
     "facial": {
      "style": "none",
-     "c1": "#343633"
+     "c1": "#141010"
     },
     "face": {
      "style": "none"
     },
     "top": {
      "style": "top",
-     "c1": "#f0c81e",
-     "c2": "#eb5350"
+     "c1": "#d8304a",
+     "c2": "#3ab0d8",
+     "c3": "#3ab0d8"
     },
     "bottom": {
-     "style": "shorts",
-     "c1": "#f0c81e",
-     "c2": "#eb5350",
-     "pattern": "side"
+     "style": "briefs",
+     "c1": "#d8304a",
+     "c2": "#3ab0d8",
+     "pattern": "solid",
+     "c3": "#3ab0d8"
     },
     "arms": {
-     "style": "armband",
-     "c1": "#202020"
+     "style": "elbowpad",
+     "c1": "#141414"
     },
     "gloves": {
      "style": "wrist",
-     "c1": "#f0c81e"
+     "c1": "#f0f0f0"
     },
     "knees": {
-     "style": "brace",
-     "c1": "#f0c81e",
-     "c2": "#eb5350"
+     "style": "pads",
+     "c1": "#141414",
+     "c2": ""
     },
     "boots": {
      "style": "tall",
-     "c1": "#f0c81e",
-     "c2": "#eb5350"
+     "c1": "#141414",
+     "c2": ""
     },
     "tattoo": {
-     "style": "none"
+     "style": "sleeve",
+     "c1": "#3a4a5a"
     },
-    "auto": "colours sampled from the official roster photo"
+    "auto": "hand-matched to the official roster photo",
+    "robe": {
+     "style": "none",
+     "c1": "#111111",
+     "c2": "#111111"
+    }
    },
    "stats": {
     "power": 62,
@@ -3253,9 +3401,9 @@
     "tag": 35
    },
    "unknown": [
-    "height",
     "weight"
    ],
+   "heightCm": 162,
    "bio": "From Long Island, New York, USA."
   },
   {
@@ -3269,53 +3417,61 @@
    "music": "Neon Rush",
    "look": {
     "build": "slim",
-    "skin": "#f09c75",
+    "skin": "#f2cbb0",
     "head": "square",
     "hair": {
-     "style": "long",
-     "c1": "#b0025c",
-     "c2": "#b0025c"
+     "style": "short",
+     "c1": "#e8308a",
+     "c2": "#f0d890"
     },
     "facial": {
      "style": "none",
-     "c1": "#b0025c"
+     "c1": "#e8308a"
     },
     "face": {
      "style": "none"
     },
     "top": {
-     "style": "top",
-     "c1": "#f2f2f2",
-     "c2": "#d47536"
+     "style": "singlet",
+     "c1": "#b8864a",
+     "c2": "#3a2818",
+     "c3": "#3a2818"
     },
     "bottom": {
      "style": "tights",
-     "c1": "#f2f2f2",
-     "c2": "#d47536",
-     "pattern": "flame"
+     "c1": "#b8864a",
+     "c2": "#3a2818",
+     "pattern": "camo",
+     "c3": "#3a2818"
     },
     "arms": {
-     "style": "armband",
-     "c1": "#f2f2f2"
+     "style": "bare",
+     "c1": "#111111"
     },
     "gloves": {
-     "style": "tape",
+     "style": "none",
      "c1": "#f0f0f0"
     },
     "knees": {
-     "style": "brace",
-     "c1": "#202020",
-     "c2": "#d47536"
+     "style": "none",
+     "c1": "#111111",
+     "c2": ""
     },
     "boots": {
-     "style": "kick",
-     "c1": "#1a1a1a",
-     "c2": "#d47536"
+     "style": "tall",
+     "c1": "#141414",
+     "c2": ""
     },
     "tattoo": {
-     "style": "none"
+     "style": "none",
+     "c1": "#2a3040"
     },
-    "auto": "colours sampled from the official roster photo"
+    "auto": "hand-matched to the official roster photo",
+    "robe": {
+     "style": "coat",
+     "c1": "#f4d0d8",
+     "c2": "#f8e4e8"
+    }
    },
    "stats": {
     "power": 65,
@@ -3379,9 +3535,9 @@
     "tag": 35
    },
    "unknown": [
-    "height",
     "weight"
    ],
+   "heightCm": 160,
    "bio": "From Liverpool, England."
   },
   {
@@ -3395,53 +3551,61 @@
    "music": "Technician",
    "look": {
     "build": "slim",
-    "skin": "#de9977",
+    "skin": "#f4d0b4",
     "head": "round",
     "hair": {
-     "style": "shoulder",
-     "c1": "#956641",
-     "c2": "#1a1410"
+     "style": "ponytail",
+     "c1": "#f0d8a0",
+     "c2": "#e86a8a"
     },
     "facial": {
      "style": "none",
-     "c1": "#956641"
+     "c1": "#f0d8a0"
     },
     "face": {
      "style": "none"
     },
     "top": {
      "style": "top",
-     "c1": "#edebe9",
-     "c2": "#cf6b38"
+     "c1": "#f0f0f0",
+     "c2": "#141414",
+     "c3": "#141414"
     },
     "bottom": {
-     "style": "tights",
-     "c1": "#edebe9",
-     "c2": "#cf6b38",
-     "pattern": "solid"
+     "style": "shorts",
+     "c1": "#141414",
+     "c2": "#f0f0f0",
+     "pattern": "solid",
+     "c3": "#f0f0f0"
     },
     "arms": {
-     "style": "tape",
-     "c1": "#edebe9"
+     "style": "bare",
+     "c1": "#111111"
     },
     "gloves": {
-     "style": "fingerless",
+     "style": "none",
      "c1": "#f0f0f0"
     },
     "knees": {
-     "style": "bigpads",
-     "c1": "#edebe9",
-     "c2": "#cf6b38"
+     "style": "pads",
+     "c1": "#141414",
+     "c2": ""
     },
     "boots": {
-     "style": "kick",
-     "c1": "#edebe9",
-     "c2": "#cf6b38"
+     "style": "tall",
+     "c1": "#141414",
+     "c2": ""
     },
     "tattoo": {
-     "style": "none"
+     "style": "none",
+     "c1": "#2a3040"
     },
-    "auto": "colours sampled from the official roster photo"
+    "auto": "hand-matched to the official roster photo",
+    "robe": {
+     "style": "none",
+     "c1": "#111111",
+     "c2": "#111111"
+    }
    },
    "stats": {
     "power": 62,
@@ -3521,53 +3685,61 @@
    "music": "Graveyard Shift",
    "look": {
     "build": "slim",
-    "skin": "#cb7f57",
+    "skin": "#c08a62",
     "head": "long",
     "hair": {
-     "style": "ponytail",
-     "c1": "#131313",
-     "c2": "#1a1410"
+     "style": "long",
+     "c1": "#141010",
+     "c2": "#141010"
     },
     "facial": {
      "style": "none",
-     "c1": "#131313"
+     "c1": "#141010"
     },
     "face": {
      "style": "none"
     },
     "top": {
-     "style": "singlet",
-     "c1": "#14100e",
-     "c2": "#c8102e"
+     "style": "top",
+     "c1": "#3a2020",
+     "c2": "#e86aa0",
+     "c3": "#e86aa0"
     },
     "bottom": {
-     "style": "shorts",
-     "c1": "#14100e",
-     "c2": "#c8102e",
-     "pattern": "solid"
+     "style": "tights",
+     "c1": "#3a2020",
+     "c2": "#e86aa0",
+     "pattern": "side",
+     "c3": "#e86aa0"
     },
     "arms": {
-     "style": "bare",
-     "c1": "#f0f0f0"
+     "style": "gauntlet",
+     "c1": "#4a2a2a"
     },
     "gloves": {
-     "style": "wrist",
+     "style": "none",
      "c1": "#f0f0f0"
     },
     "knees": {
-     "style": "pads",
-     "c1": "#14100e",
-     "c2": "#c8102e"
+     "style": "none",
+     "c1": "#111111",
+     "c2": ""
     },
     "boots": {
-     "style": "short",
-     "c1": "#14100e",
-     "c2": "#c8102e"
+     "style": "tall",
+     "c1": "#141414",
+     "c2": ""
     },
     "tattoo": {
-     "style": "none"
+     "style": "none",
+     "c1": "#2a3040"
     },
-    "auto": "colours sampled from the official roster photo"
+    "auto": "hand-matched to the official roster photo",
+    "robe": {
+     "style": "none",
+     "c1": "#111111",
+     "c2": "#111111"
+    }
    },
    "stats": {
     "power": 71,
@@ -3631,9 +3803,9 @@
     "tag": 35
    },
    "unknown": [
-    "height",
     "weight"
    ],
+   "heightCm": 180,
    "bio": "From Melbourne, Australia."
   },
   {
@@ -3647,53 +3819,61 @@
    "music": "Graveyard Shift",
    "look": {
     "build": "slim",
-    "skin": "#6f4d42",
+    "skin": "#5a3622",
     "head": "long",
     "hair": {
-     "style": "ponytail",
-     "c1": "#67483d",
-     "c2": "#1a1410"
+     "style": "braids",
+     "c1": "#141010",
+     "c2": "#8a3ad0"
     },
     "facial": {
      "style": "none",
-     "c1": "#67483d"
+     "c1": "#141010"
     },
     "face": {
      "style": "none"
     },
     "top": {
      "style": "top",
-     "c1": "#2a282f",
-     "c2": "#101017"
+     "c1": "#5a2a8a",
+     "c2": "#141414",
+     "c3": "#141414"
     },
     "bottom": {
      "style": "shorts",
-     "c1": "#2a282f",
-     "c2": "#101017",
-     "pattern": "lace"
+     "c1": "#141414",
+     "c2": "#5a2a8a",
+     "pattern": "solid",
+     "c3": "#5a2a8a"
     },
     "arms": {
      "style": "bare",
-     "c1": "#202020"
+     "c1": "#111111"
     },
     "gloves": {
-     "style": "wrist",
-     "c1": "#2a282f"
+     "style": "none",
+     "c1": "#f0f0f0"
     },
     "knees": {
      "style": "pads",
-     "c1": "#2a282f",
-     "c2": "#101017"
+     "c1": "#141414",
+     "c2": ""
     },
     "boots": {
      "style": "tall",
-     "c1": "#2a282f",
-     "c2": "#101017"
+     "c1": "#141414",
+     "c2": ""
     },
     "tattoo": {
-     "style": "none"
+     "style": "none",
+     "c1": "#2a3040"
     },
-    "auto": "colours sampled from the official roster photo"
+    "auto": "hand-matched to the official roster photo",
+    "robe": {
+     "style": "none",
+     "c1": "#111111",
+     "c2": "#111111"
+    }
    },
    "stats": {
     "power": 59,
@@ -3773,54 +3953,61 @@
    "music": "Graveyard Shift",
    "look": {
     "build": "athletic",
-    "skin": "#e4a283",
+    "skin": "#eab894",
     "head": "round",
     "hair": {
-     "style": "wild",
-     "c1": "#382c25",
-     "c2": "#1a1410"
+     "style": "slick",
+     "c1": "#3a2418",
+     "c2": "#3a2418"
     },
     "facial": {
      "style": "fullbeard",
-     "c1": "#382c25"
+     "c1": "#4a2e1a"
     },
     "face": {
      "style": "none"
     },
     "top": {
-     "style": "tee",
-     "c1": "#2a2a29",
-     "c2": "#c8102e"
+     "style": "bare",
+     "c1": "#111111",
+     "c2": "#111111",
+     "c3": "#111111"
     },
     "bottom": {
      "style": "pants",
-     "c1": "#2a2a29",
-     "c2": "#c8102e",
-     "c3": "#111111",
-     "pattern": "stars"
+     "c1": "#141414",
+     "c2": "#c8141e",
+     "c3": "#c8141e",
+     "pattern": "side"
     },
     "arms": {
-     "style": "tape",
-     "c1": "#2a2a29"
+     "style": "bare",
+     "c1": "#111111"
     },
     "gloves": {
-     "style": "fingerless",
-     "c1": "#f0f0f0"
+     "style": "wrist",
+     "c1": "#141414"
     },
     "knees": {
-     "style": "brace",
-     "c1": "#2a2a29",
-     "c2": "#c8102e"
+     "style": "none",
+     "c1": "#111111",
+     "c2": ""
     },
     "boots": {
      "style": "tall",
-     "c1": "#2a2a29",
-     "c2": "#c8102e"
+     "c1": "#141414",
+     "c2": ""
     },
     "tattoo": {
-     "style": "none"
+     "style": "sleeve",
+     "c1": "#3a6a7a"
     },
-    "auto": "colours sampled from the official roster photo"
+    "auto": "hand-matched to the official roster photo",
+    "robe": {
+     "style": "vest",
+     "c1": "#141414",
+     "c2": "#c8141e"
+    }
    },
    "stats": {
     "power": 60,
@@ -3900,54 +4087,64 @@
    "music": "Technician",
    "look": {
     "build": "athletic",
-    "skin": "#97766b",
+    "skin": "#f0c4a0",
     "head": "round",
     "hair": {
      "style": "long",
-     "c1": "#4e302f",
-     "c2": "#1a1410"
+     "c1": "#141010",
+     "c2": "#b8142a"
     },
     "facial": {
-     "style": "goatee",
-     "c1": "#4e302f"
+     "style": "none",
+     "c1": "#141010"
     },
     "face": {
-     "style": "none"
+     "style": "skull",
+     "c1": "#f0f0f0",
+     "c2": "#141414",
+     "c3": "#d8304a"
     },
     "top": {
-     "style": "vest",
-     "c1": "#15100e",
-     "c2": "#291814"
+     "style": "rashguard",
+     "c1": "#1a1a1a",
+     "c2": "#d83a8a",
+     "c3": "#d83a8a"
     },
     "bottom": {
-     "style": "briefs",
-     "c1": "#15100e",
-     "c2": "#291814",
-     "c3": "#111111",
+     "style": "pants",
+     "c1": "#141414",
+     "c2": "#e0503a",
+     "c3": "#e0503a",
      "pattern": "solid"
     },
     "arms": {
      "style": "bare",
-     "c1": "#202020"
+     "c1": "#111111"
     },
     "gloves": {
-     "style": "fingerless",
-     "c1": "#15100e"
+     "style": "none",
+     "c1": "#f0f0f0"
     },
     "knees": {
-     "style": "pads",
-     "c1": "#15100e",
-     "c2": "#291814"
+     "style": "none",
+     "c1": "#111111",
+     "c2": ""
     },
     "boots": {
-     "style": "kick",
-     "c1": "#1a1a1a",
-     "c2": "#291814"
+     "style": "tall",
+     "c1": "#141414",
+     "c2": ""
     },
     "tattoo": {
-     "style": "none"
+     "style": "sleeve",
+     "c1": "#3a3a48"
     },
-    "auto": "colours sampled from the official roster photo"
+    "auto": "hand-matched to the official roster photo",
+    "robe": {
+     "style": "none",
+     "c1": "#111111",
+     "c2": "#111111"
+    }
    },
    "stats": {
     "power": 67,
@@ -4011,9 +4208,9 @@
     "tag": 35
    },
    "unknown": [
-    "height",
     "weight"
    ],
+   "heightCm": 185,
    "bio": "From Cameron, NC, USA. Team/faction: The Hardys."
   },
   {
@@ -4027,54 +4224,61 @@
    "music": "Thunder Road",
    "look": {
     "build": "athletic",
-    "skin": "#c17e52",
+    "skin": "#d8a07a",
     "head": "round",
     "hair": {
-     "style": "spiky",
-     "c1": "#110f0c",
-     "c2": "#1a1410"
+     "style": "shoulder",
+     "c1": "#1a1210",
+     "c2": "#1a1210"
     },
     "facial": {
-     "style": "beard",
-     "c1": "#110f0c"
+     "style": "stubble",
+     "c1": "#1a1210"
     },
     "face": {
      "style": "none"
     },
     "top": {
      "style": "bare",
-     "c1": "#f1f0e9",
-     "c2": "#eae5d9"
+     "c1": "#111111",
+     "c2": "#111111",
+     "c3": "#111111"
     },
     "bottom": {
-     "style": "pants",
-     "c1": "#f1f0e9",
-     "c2": "#eae5d9",
-     "c3": "#d0202a",
+     "style": "trunks",
+     "c1": "#141414",
+     "c2": "#3ac8d8",
+     "c3": "#3ac8d8",
      "pattern": "solid"
     },
     "arms": {
+     "style": "bare",
+     "c1": "#111111"
+    },
+    "gloves": {
      "style": "tape",
      "c1": "#f0f0f0"
     },
-    "gloves": {
-     "style": "fingerless",
-     "c1": "#f1f0e9"
-    },
     "knees": {
-     "style": "bigpads",
-     "c1": "#f1f0e9",
-     "c2": "#eae5d9"
+     "style": "pads",
+     "c1": "#141414",
+     "c2": ""
     },
     "boots": {
      "style": "tall",
-     "c1": "#1a1a1a",
-     "c2": "#eae5d9"
+     "c1": "#141414",
+     "c2": "#3ac8d8"
     },
     "tattoo": {
-     "style": "none"
+     "style": "none",
+     "c1": "#2a3040"
     },
-    "auto": "colours sampled from the official roster photo"
+    "auto": "hand-matched to the official roster photo",
+    "robe": {
+     "style": "none",
+     "c1": "#111111",
+     "c2": "#111111"
+    }
    },
    "stats": {
     "power": 67,
@@ -4154,54 +4358,61 @@
    "music": "Cold Steel",
    "look": {
     "build": "athletic",
-    "skin": "#c97a53",
+    "skin": "#eab894",
     "head": "round",
     "hair": {
-     "style": "mullet",
-     "c1": "#423c37",
-     "c2": "#1a1410"
+     "style": "topknot",
+     "c1": "#3a2418",
+     "c2": "#3a2418"
     },
     "facial": {
-     "style": "goatee",
-     "c1": "#423c37"
+     "style": "fullbeard",
+     "c1": "#4a2e1a"
     },
     "face": {
      "style": "none"
     },
     "top": {
-     "style": "tee",
-     "c1": "#f90f0d",
-     "c2": "#1f48c8"
+     "style": "bare",
+     "c1": "#111111",
+     "c2": "#111111",
+     "c3": "#111111"
     },
     "bottom": {
-     "style": "pants",
-     "c1": "#f90f0d",
-     "c2": "#1f48c8",
-     "c3": "#d0202a",
-     "pattern": "split"
+     "style": "trunks",
+     "c1": "#141414",
+     "c2": "#e0201e",
+     "c3": "#e0201e",
+     "pattern": "solid"
     },
     "arms": {
-     "style": "armband",
-     "c1": "#202020"
+     "style": "bare",
+     "c1": "#111111"
     },
     "gloves": {
-     "style": "fingerless",
-     "c1": "#202020"
+     "style": "wrist",
+     "c1": "#141414"
     },
     "knees": {
-     "style": "brace",
-     "c1": "#f90f0d",
-     "c2": "#1f48c8"
+     "style": "pads",
+     "c1": "#141414",
+     "c2": ""
     },
     "boots": {
-     "style": "mma",
-     "c1": "#f90f0d",
-     "c2": "#1f48c8"
+     "style": "tall",
+     "c1": "#141414",
+     "c2": "#e0201e"
     },
     "tattoo": {
-     "style": "none"
+     "style": "none",
+     "c1": "#2a3040"
     },
-    "auto": "colours sampled from the official roster photo"
+    "auto": "hand-matched to the official roster photo",
+    "robe": {
+     "style": "jacket",
+     "c1": "#e0201e",
+     "c2": "#a01010"
+    }
    },
    "stats": {
     "power": 63,
@@ -4265,9 +4476,9 @@
     "tag": 35
    },
    "unknown": [
-    "height",
     "weight"
    ],
+   "heightCm": 172,
    "bio": "From Columbia, SC, USA."
   },
   {
@@ -4280,55 +4491,62 @@
    "style": "All-Rounder",
    "music": "Big Man Walk",
    "look": {
-    "build": "athletic",
-    "skin": "#c58e71",
+    "build": "heavy",
+    "skin": "#eab894",
     "head": "square",
     "hair": {
-     "style": "wild",
-     "c1": "#22190f",
-     "c2": "#22190f"
+     "style": "shoulder",
+     "c1": "#8a6a40",
+     "c2": "#a8885a"
     },
     "facial": {
      "style": "fullbeard",
-     "c1": "#22190f"
+     "c1": "#7a5a34"
     },
     "face": {
      "style": "none"
     },
     "top": {
-     "style": "singlet",
-     "c1": "#2d2f2d",
-     "c2": "#4c504b"
+     "style": "tee",
+     "c1": "#141414",
+     "c2": "#3a8ad8",
+     "c3": "#3a8ad8"
     },
     "bottom": {
-     "style": "tights",
-     "c1": "#2d2f2d",
-     "c2": "#4c504b",
-     "c3": "#d0202a",
+     "style": "pants",
+     "c1": "#141414",
+     "c2": "#141414",
+     "c3": "#141414",
      "pattern": "solid"
     },
     "arms": {
-     "style": "armband",
-     "c1": "#f0f0f0"
+     "style": "bare",
+     "c1": "#111111"
     },
     "gloves": {
-     "style": "tape",
+     "style": "none",
      "c1": "#f0f0f0"
     },
     "knees": {
-     "style": "pads",
-     "c1": "#202020",
-     "c2": "#4c504b"
+     "style": "none",
+     "c1": "#111111",
+     "c2": ""
     },
     "boots": {
-     "style": "mma",
-     "c1": "#1a1a1a",
-     "c2": "#4c504b"
+     "style": "tall",
+     "c1": "#141414",
+     "c2": ""
     },
     "tattoo": {
-     "style": "none"
+     "style": "sleeve",
+     "c1": "#3a4a3a"
     },
-    "auto": "colours sampled from the official roster photo"
+    "auto": "hand-matched to the official roster photo",
+    "robe": {
+     "style": "vest",
+     "c1": "#3a4038",
+     "c2": "#5a6a5a"
+    }
    },
    "stats": {
     "power": 66,
@@ -4392,9 +4610,9 @@
     "tag": 35
    },
    "unknown": [
-    "height",
     "weight"
    ],
+   "heightCm": 183,
    "bio": "From Parts Unknown."
   },
   {
@@ -4408,54 +4626,61 @@
    "music": "Graveyard Shift",
    "look": {
     "build": "athletic",
-    "skin": "#ca8765",
+    "skin": "#c08860",
     "head": "long",
     "hair": {
-     "style": "mullet",
-     "c1": "#7b6a52",
-     "c2": "#1a1410"
+     "style": "faux",
+     "c1": "#141010",
+     "c2": "#141010"
     },
     "facial": {
-     "style": "none",
-     "c1": "#7b6a52"
+     "style": "chinstrap",
+     "c1": "#141010"
     },
     "face": {
      "style": "none"
     },
     "top": {
-     "style": "vest",
-     "c1": "#acb8d8",
-     "c2": "#c5cde5"
+     "style": "bare",
+     "c1": "#111111",
+     "c2": "#111111",
+     "c3": "#111111"
     },
     "bottom": {
-     "style": "pants",
-     "c1": "#acb8d8",
-     "c2": "#c5cde5",
-     "c3": "#f0c81e",
-     "pattern": "stripe"
+     "style": "tights",
+     "c1": "#b8a0d8",
+     "c2": "#e85a9a",
+     "c3": "#f0f0f0",
+     "pattern": "side"
     },
     "arms": {
      "style": "bare",
-     "c1": "#acb8d8"
+     "c1": "#111111"
     },
     "gloves": {
-     "style": "wrist",
-     "c1": "#202020"
+     "style": "tape",
+     "c1": "#f0f0f0"
     },
     "knees": {
      "style": "pads",
-     "c1": "#acb8d8",
-     "c2": "#c5cde5"
+     "c1": "#b8a0d8",
+     "c2": ""
     },
     "boots": {
-     "style": "mma",
-     "c1": "#acb8d8",
-     "c2": "#c5cde5"
+     "style": "tall",
+     "c1": "#f0f0f0",
+     "c2": "#b8a0d8"
     },
     "tattoo": {
-     "style": "none"
+     "style": "sleeve",
+     "c1": "#3a2a24"
     },
-    "auto": "colours sampled from the official roster photo"
+    "auto": "hand-matched to the official roster photo",
+    "robe": {
+     "style": "vest",
+     "c1": "#a8c0e0",
+     "c2": "#e86aa0"
+    }
    },
    "stats": {
     "power": 63,
@@ -4519,9 +4744,9 @@
     "tag": 35
    },
    "unknown": [
-    "height",
     "weight"
    ],
+   "heightCm": 165,
    "bio": "From Miami, FL, USA."
   },
   {
@@ -4535,53 +4760,61 @@
    "music": "Thunder Road",
    "look": {
     "build": "slim",
-    "skin": "#d49673",
+    "skin": "#8a5a3a",
     "head": "round",
     "hair": {
-     "style": "shoulder",
-     "c1": "#caac8a",
-     "c2": "#1a1410"
+     "style": "long",
+     "c1": "#f0e0b0",
+     "c2": "#e0cc98"
     },
     "facial": {
      "style": "none",
-     "c1": "#caac8a"
+     "c1": "#f0e0b0"
     },
     "face": {
      "style": "none"
     },
     "top": {
      "style": "top",
-     "c1": "#131518",
-     "c2": "#191c21"
+     "c1": "#141414",
+     "c2": "#d4af37",
+     "c3": "#d4af37"
     },
     "bottom": {
-     "style": "tights",
-     "c1": "#131518",
-     "c2": "#191c21",
-     "pattern": "side"
+     "style": "shorts",
+     "c1": "#141414",
+     "c2": "#d4af37",
+     "pattern": "solid",
+     "c3": "#d4af37"
     },
     "arms": {
-     "style": "armband",
-     "c1": "#131518"
+     "style": "bare",
+     "c1": "#111111"
     },
     "gloves": {
-     "style": "fingerless",
-     "c1": "#131518"
+     "style": "wrist",
+     "c1": "#141414"
     },
     "knees": {
-     "style": "pads",
-     "c1": "#131518",
-     "c2": "#191c21"
+     "style": "none",
+     "c1": "#111111",
+     "c2": ""
     },
     "boots": {
-     "style": "kick",
-     "c1": "#131518",
-     "c2": "#191c21"
+     "style": "tall",
+     "c1": "#141414",
+     "c2": "#d4af37"
     },
     "tattoo": {
-     "style": "none"
+     "style": "none",
+     "c1": "#2a3040"
     },
-    "auto": "colours sampled from the official roster photo"
+    "auto": "hand-matched to the official roster photo",
+    "robe": {
+     "style": "none",
+     "c1": "#111111",
+     "c2": "#111111"
+    }
    },
    "stats": {
     "power": 65,
@@ -4645,9 +4878,9 @@
     "tag": 35
    },
    "unknown": [
-    "height",
     "weight"
    ],
+   "heightCm": 150,
    "bio": "From Atlanta, GA, USA. Team/faction: Fire 'n Flava."
   },
   {
@@ -4661,54 +4894,61 @@
    "music": "Cold Steel",
    "look": {
     "build": "athletic",
-    "skin": "#c07e5e",
+    "skin": "#94603e",
     "head": "round",
     "hair": {
-     "style": "shoulder",
-     "c1": "#262726",
-     "c2": "#1a1410"
+     "style": "twists",
+     "c1": "#121010",
+     "c2": "#121010"
     },
     "facial": {
-     "style": "none",
-     "c1": "#262726"
+     "style": "goatee",
+     "c1": "#121010"
     },
     "face": {
      "style": "none"
     },
     "top": {
-     "style": "tee",
-     "c1": "#2a2e31",
-     "c2": "#28324e"
+     "style": "bare",
+     "c1": "#111111",
+     "c2": "#111111",
+     "c3": "#111111"
     },
     "bottom": {
-     "style": "trunks",
-     "c1": "#2a2e31",
-     "c2": "#28324e",
-     "c3": "#f2f2f2",
-     "pattern": "stars"
+     "style": "tights",
+     "c1": "#141418",
+     "c2": "#5a4ab0",
+     "c3": "#5a4ab0",
+     "pattern": "side"
     },
     "arms": {
-     "style": "elbowpad",
-     "c1": "#f0f0f0"
+     "style": "bare",
+     "c1": "#111111"
     },
     "gloves": {
-     "style": "fingerless",
+     "style": "tape",
      "c1": "#f0f0f0"
     },
     "knees": {
      "style": "none",
-     "c1": "#2a2e31",
-     "c2": "#28324e"
+     "c1": "#111111",
+     "c2": ""
     },
     "boots": {
      "style": "tall",
-     "c1": "#2a2e31",
-     "c2": "#28324e"
+     "c1": "#141418",
+     "c2": ""
     },
     "tattoo": {
-     "style": "none"
+     "style": "forearm",
+     "c1": "#3a2418"
     },
-    "auto": "colours sampled from the official roster photo"
+    "auto": "hand-matched to the official roster photo",
+    "robe": {
+     "style": "robe",
+     "c1": "#141418",
+     "c2": "#2a3a9a"
+    }
    },
    "stats": {
     "power": 68,
@@ -4772,9 +5012,9 @@
     "tag": 35
    },
    "unknown": [
-    "height",
     "weight"
    ],
+   "heightCm": 185,
    "bio": "From The 0121."
   },
   {
@@ -4788,53 +5028,61 @@
    "music": "Cold Steel",
    "look": {
     "build": "slim",
-    "skin": "#c47450",
+    "skin": "#f0c8a4",
     "head": "round",
     "hair": {
      "style": "long",
-     "c1": "#7d5535",
-     "c2": "#1a1410"
+     "c1": "#b8683a",
+     "c2": "#d89060"
     },
     "facial": {
      "style": "none",
-     "c1": "#7d5535"
+     "c1": "#b8683a"
     },
     "face": {
      "style": "none"
     },
     "top": {
-     "style": "singlet",
-     "c1": "#d1e4e5",
-     "c2": "#d3d2d2"
+     "style": "top",
+     "c1": "#e8f0f8",
+     "c2": "#a0d0e8",
+     "c3": "#a0d0e8"
     },
     "bottom": {
-     "style": "tights",
-     "c1": "#d1e4e5",
-     "c2": "#d3d2d2",
-     "pattern": "lace"
+     "style": "shorts",
+     "c1": "#f4f4f4",
+     "c2": "#a0d0e8",
+     "pattern": "solid",
+     "c3": "#a0d0e8"
     },
     "arms": {
      "style": "bare",
-     "c1": "#d1e4e5"
+     "c1": "#111111"
     },
     "gloves": {
-     "style": "fingerless",
-     "c1": "#d1e4e5"
+     "style": "none",
+     "c1": "#f0f0f0"
     },
     "knees": {
      "style": "none",
-     "c1": "#d1e4e5",
-     "c2": "#d3d2d2"
+     "c1": "#111111",
+     "c2": ""
     },
     "boots": {
-     "style": "kick",
-     "c1": "#d1e4e5",
-     "c2": "#d3d2d2"
+     "style": "tall",
+     "c1": "#f4f4f4",
+     "c2": ""
     },
     "tattoo": {
-     "style": "none"
+     "style": "none",
+     "c1": "#2a3040"
     },
-    "auto": "colours sampled from the official roster photo"
+    "auto": "hand-matched to the official roster photo",
+    "robe": {
+     "style": "none",
+     "c1": "#111111",
+     "c2": "#111111"
+    }
    },
    "stats": {
     "power": 66,
@@ -4898,9 +5146,9 @@
     "tag": 35
    },
    "unknown": [
-    "height",
     "weight"
    ],
+   "heightCm": 185,
    "bio": "From Cedar Rapids, IA, USA."
   },
   {
@@ -4913,36 +5161,37 @@
    "style": "All-Rounder",
    "music": "Monster Truck",
    "look": {
-    "build": "athletic",
-    "skin": "#d8936e",
+    "build": "heavy",
+    "skin": "#d8a07c",
     "head": "wide",
     "hair": {
-     "style": "slick",
-     "c1": "#4e3b32",
-     "c2": "#4e3b32"
+     "style": "shoulder",
+     "c1": "#1a1410",
+     "c2": "#3a3430"
     },
     "facial": {
-     "style": "stubble",
-     "c1": "#4e3b32"
+     "style": "goatee",
+     "c1": "#4a4440"
     },
     "face": {
      "style": "none"
     },
     "top": {
      "style": "tank",
-     "c1": "#161314",
-     "c2": "#1f48c8"
+     "c1": "#141414",
+     "c2": "#6ac0e0",
+     "c3": "#6ac0e0"
     },
     "bottom": {
-     "style": "shorts",
-     "c1": "#161314",
-     "c2": "#1f48c8",
-     "c3": "#111111",
-     "pattern": "stripe"
+     "style": "pants",
+     "c1": "#141414",
+     "c2": "#141414",
+     "c3": "#141414",
+     "pattern": "solid"
     },
     "arms": {
-     "style": "elbowpad",
-     "c1": "#202020"
+     "style": "gauntlet",
+     "c1": "#141414"
     },
     "gloves": {
      "style": "none",
@@ -4950,18 +5199,24 @@
     },
     "knees": {
      "style": "none",
-     "c1": "#202020",
-     "c2": "#1f48c8"
+     "c1": "#111111",
+     "c2": ""
     },
     "boots": {
-     "style": "short",
-     "c1": "#161314",
-     "c2": "#1f48c8"
+     "style": "tall",
+     "c1": "#141414",
+     "c2": ""
     },
     "tattoo": {
-     "style": "none"
+     "style": "none",
+     "c1": "#2a3040"
     },
-    "auto": "colours sampled from the official roster photo"
+    "auto": "hand-matched to the official roster photo",
+    "robe": {
+     "style": "none",
+     "c1": "#111111",
+     "c2": "#111111"
+    }
    },
    "stats": {
     "power": 63,
@@ -5025,9 +5280,9 @@
     "tag": 35
    },
    "unknown": [
-    "height",
     "weight"
    ],
+   "heightCm": 185,
    "bio": "From Cameron, NC, USA. Team/faction: The Hardys."
   },
   {
@@ -5041,53 +5296,61 @@
    "music": "Graveyard Shift",
    "look": {
     "build": "slim",
-    "skin": "#d28257",
+    "skin": "#d8a07a",
     "head": "round",
     "hair": {
      "style": "long",
-     "c1": "#1b1916",
-     "c2": "#1a1410"
+     "c1": "#141010",
+     "c2": "#141010"
     },
     "facial": {
      "style": "none",
-     "c1": "#1b1916"
+     "c1": "#141010"
     },
     "face": {
      "style": "none"
     },
     "top": {
      "style": "top",
-     "c1": "#141313",
-     "c2": "#2e2b29"
+     "c1": "#141414",
+     "c2": "#2a2a2a",
+     "c3": "#2a2a2a"
     },
     "bottom": {
-     "style": "tights",
-     "c1": "#141313",
-     "c2": "#2e2b29",
-     "pattern": "lace"
+     "style": "shorts",
+     "c1": "#141414",
+     "c2": "#141414",
+     "pattern": "solid",
+     "c3": "#141414"
     },
     "arms": {
      "style": "bare",
-     "c1": "#202020"
+     "c1": "#111111"
     },
     "gloves": {
-     "style": "fingerless",
-     "c1": "#141313"
+     "style": "none",
+     "c1": "#f0f0f0"
     },
     "knees": {
-     "style": "pads",
-     "c1": "#141313",
-     "c2": "#2e2b29"
+     "style": "none",
+     "c1": "#111111",
+     "c2": ""
     },
     "boots": {
      "style": "tall",
-     "c1": "#141313",
-     "c2": "#2e2b29"
+     "c1": "#141414",
+     "c2": ""
     },
     "tattoo": {
-     "style": "none"
+     "style": "none",
+     "c1": "#2a3040"
     },
-    "auto": "colours sampled from the official roster photo"
+    "auto": "hand-matched to the official roster photo",
+    "robe": {
+     "style": "none",
+     "c1": "#111111",
+     "c2": "#111111"
+    }
    },
    "stats": {
     "power": 60,
@@ -5166,55 +5429,62 @@
    "style": "All-Rounder",
    "music": "Graveyard Shift",
    "look": {
-    "build": "athletic",
-    "skin": "#794b34",
+    "build": "super",
+    "skin": "#4a2e1e",
     "head": "long",
     "hair": {
      "style": "bald",
-     "c1": "#6a4734",
+     "c1": "#1a1410",
      "c2": "#1a1410"
     },
     "facial": {
-     "style": "goatee",
-     "c1": "#6a4734"
+     "style": "beard",
+     "c1": "#141010"
     },
     "face": {
      "style": "none"
     },
     "top": {
      "style": "bare",
-     "c1": "#342c26",
-     "c2": "#c8102e"
+     "c1": "#111111",
+     "c2": "#111111",
+     "c3": "#111111"
     },
     "bottom": {
-     "style": "pants",
-     "c1": "#342c26",
-     "c2": "#c8102e",
-     "c3": "#111111",
-     "pattern": "split"
+     "style": "trunks",
+     "c1": "#f0f0f0",
+     "c2": "#1e5a3a",
+     "c3": "#1e5a3a",
+     "pattern": "solid"
     },
     "arms": {
      "style": "bare",
-     "c1": "#342c26"
+     "c1": "#111111"
     },
     "gloves": {
      "style": "wrist",
-     "c1": "#f0f0f0"
+     "c1": "#1e5a3a"
     },
     "knees": {
      "style": "pads",
-     "c1": "#342c26",
-     "c2": "#c8102e"
+     "c1": "#141414",
+     "c2": ""
     },
     "boots": {
-     "style": "mma",
-     "c1": "#1a1a1a",
-     "c2": "#c8102e"
+     "style": "tall",
+     "c1": "#141414",
+     "c2": "#1e5a3a"
     },
     "tattoo": {
-     "style": "none"
+     "style": "full",
+     "c1": "#22140e"
     },
-    "auto": "colours sampled from the official roster photo"
+    "auto": "hand-matched to the official roster photo",
+    "robe": {
+     "style": "none",
+     "c1": "#111111",
+     "c2": "#111111"
+    }
    },
    "stats": {
     "power": 66,
@@ -5278,9 +5548,9 @@
     "tag": 35
    },
    "unknown": [
-    "height",
     "weight"
    ],
+   "heightCm": 196,
    "bio": "From Atlanta, GA, USA."
   },
   {
@@ -5293,55 +5563,62 @@
    "style": "All-Rounder",
    "music": "Highflyer",
    "look": {
-    "build": "athletic",
-    "skin": "#996867",
+    "build": "muscle",
+    "skin": "#f0c4a0",
     "head": "long",
     "hair": {
-     "style": "buzz",
-     "c1": "#785e60",
-     "c2": "#1a1410"
+     "style": "long",
+     "c1": "#3a2418",
+     "c2": "#3a2418"
     },
     "facial": {
-     "style": "fullbeard",
-     "c1": "#785e60"
+     "style": "none",
+     "c1": "#3a2418"
     },
     "face": {
      "style": "none"
     },
     "top": {
      "style": "bare",
-     "c1": "#271a15",
-     "c2": "#19110e"
+     "c1": "#111111",
+     "c2": "#111111",
+     "c3": "#111111"
     },
     "bottom": {
-     "style": "trunks",
-     "c1": "#271a15",
-     "c2": "#19110e",
-     "c3": "#f2f2f2",
+     "style": "briefs",
+     "c1": "#1a1a1e",
+     "c2": "#b0b0b8",
+     "c3": "#b0b0b8",
      "pattern": "solid"
     },
     "arms": {
      "style": "bare",
-     "c1": "#202020"
+     "c1": "#111111"
     },
     "gloves": {
      "style": "wrist",
-     "c1": "#f0f0f0"
+     "c1": "#2a2a30"
     },
     "knees": {
-     "style": "brace",
-     "c1": "#271a15",
-     "c2": "#19110e"
+     "style": "none",
+     "c1": "#111111",
+     "c2": ""
     },
     "boots": {
      "style": "tall",
-     "c1": "#1a1a1a",
-     "c2": "#19110e"
+     "c1": "#141414",
+     "c2": ""
     },
     "tattoo": {
-     "style": "none"
+     "style": "none",
+     "c1": "#2a3040"
     },
-    "auto": "colours sampled from the official roster photo"
+    "auto": "hand-matched to the official roster photo",
+    "robe": {
+     "style": "none",
+     "c1": "#111111",
+     "c2": "#111111"
+    }
    },
    "stats": {
     "power": 61,
@@ -5405,9 +5682,9 @@
     "tag": 35
    },
    "unknown": [
-    "height",
     "weight"
    ],
+   "heightCm": 183,
    "bio": "From Laguna Beach, CA, USA."
   },
   {
@@ -5421,54 +5698,61 @@
    "music": "Highflyer",
    "look": {
     "build": "athletic",
-    "skin": "#d38b6b",
+    "skin": "#c89070",
     "head": "long",
     "hair": {
-     "style": "short",
-     "c1": "#12131c",
-     "c2": "#1a1410"
+     "style": "slick",
+     "c1": "#141010",
+     "c2": "#141010"
     },
     "facial": {
      "style": "beard",
-     "c1": "#12131c"
+     "c1": "#141010"
     },
     "face": {
      "style": "none"
     },
     "top": {
      "style": "bare",
-     "c1": "#323139",
-     "c2": "#46454c"
+     "c1": "#111111",
+     "c2": "#111111",
+     "c3": "#111111"
     },
     "bottom": {
-     "style": "pants",
-     "c1": "#323139",
-     "c2": "#46454c",
-     "c3": "#111111",
+     "style": "trunks",
+     "c1": "#141414",
+     "c2": "#c81e28",
+     "c3": "#c81e28",
      "pattern": "solid"
     },
     "arms": {
-     "style": "elbowpad",
-     "c1": "#323139"
+     "style": "gauntlet",
+     "c1": "#141414"
     },
     "gloves": {
-     "style": "wrist",
+     "style": "none",
      "c1": "#f0f0f0"
     },
     "knees": {
      "style": "pads",
-     "c1": "#323139",
-     "c2": "#46454c"
+     "c1": "#141414",
+     "c2": ""
     },
     "boots": {
-     "style": "short",
-     "c1": "#1a1a1a",
-     "c2": "#46454c"
+     "style": "tall",
+     "c1": "#141414",
+     "c2": "#c81e28"
     },
     "tattoo": {
-     "style": "none"
+     "style": "none",
+     "c1": "#2a3040"
     },
-    "auto": "colours sampled from the official roster photo"
+    "auto": "hand-matched to the official roster photo",
+    "robe": {
+     "style": "none",
+     "c1": "#111111",
+     "c2": "#111111"
+    }
    },
    "stats": {
     "power": 67,
@@ -5532,9 +5816,9 @@
     "tag": 35
    },
    "unknown": [
-    "height",
     "weight"
    ],
+   "heightCm": 178,
    "bio": "From Chicago, IL, USA. Team/faction: Order 4."
   },
   {
@@ -5547,55 +5831,62 @@
    "style": "All-Rounder",
    "music": "Graveyard Shift",
    "look": {
-    "build": "athletic",
-    "skin": "#d6917b",
+    "build": "muscle",
+    "skin": "#e8b088",
     "head": "round",
     "hair": {
-     "style": "spiky",
-     "c1": "#4a3f33",
-     "c2": "#1a1410"
+     "style": "slick",
+     "c1": "#e0c890",
+     "c2": "#c8a870"
     },
     "facial": {
-     "style": "beard",
-     "c1": "#4a3f33"
+     "style": "none",
+     "c1": "#e0c890"
     },
     "face": {
      "style": "none"
     },
     "top": {
      "style": "bare",
-     "c1": "#b75333",
-     "c2": "#cb6946"
+     "c1": "#111111",
+     "c2": "#111111",
+     "c3": "#111111"
     },
     "bottom": {
-     "style": "pants",
-     "c1": "#b75333",
-     "c2": "#cb6946",
-     "c3": "#f0c81e",
-     "pattern": "flame"
+     "style": "trunks",
+     "c1": "#a8e070",
+     "c2": "#e86aa0",
+     "c3": "#2a2a2a",
+     "pattern": "solid"
     },
     "arms": {
-     "style": "armband",
-     "c1": "#b75333"
+     "style": "bare",
+     "c1": "#111111"
     },
     "gloves": {
-     "style": "fingerless",
-     "c1": "#202020"
+     "style": "tape",
+     "c1": "#f0f0f0"
     },
     "knees": {
-     "style": "brace",
-     "c1": "#b75333",
-     "c2": "#cb6946"
+     "style": "pads",
+     "c1": "#141414",
+     "c2": ""
     },
     "boots": {
-     "style": "short",
-     "c1": "#b75333",
-     "c2": "#cb6946"
+     "style": "tall",
+     "c1": "#141414",
+     "c2": ""
     },
     "tattoo": {
-     "style": "none"
+     "style": "none",
+     "c1": "#2a3040"
     },
-    "auto": "colours sampled from the official roster photo"
+    "auto": "hand-matched to the official roster photo",
+    "robe": {
+     "style": "none",
+     "c1": "#111111",
+     "c2": "#111111"
+    }
    },
    "stats": {
     "power": 68,
@@ -5659,9 +5950,9 @@
     "tag": 35
    },
    "unknown": [
-    "height",
     "weight"
    ],
+   "heightCm": 183,
    "bio": "From Hollywood, FL, USA. Team/faction: The Nemeths."
   },
   {
@@ -5675,54 +5966,61 @@
    "music": "Cold Steel",
    "look": {
     "build": "athletic",
-    "skin": "#9e7955",
+    "skin": "#6a4228",
     "head": "long",
     "hair": {
-     "style": "buzz",
-     "c1": "#c1845a",
+     "style": "bald",
+     "c1": "#1a1410",
      "c2": "#1a1410"
     },
     "facial": {
-     "style": "fullbeard",
-     "c1": "#c1845a"
+     "style": "goatee",
+     "c1": "#141010"
     },
     "face": {
      "style": "none"
     },
     "top": {
      "style": "bare",
-     "c1": "#2f3030",
-     "c2": "#131719"
+     "c1": "#111111",
+     "c2": "#111111",
+     "c3": "#111111"
     },
     "bottom": {
      "style": "trunks",
-     "c1": "#2f3030",
-     "c2": "#131719",
-     "c3": "#f2f2f2",
-     "pattern": "flame"
+     "c1": "#f0f0f0",
+     "c2": "#1ea0a0",
+     "c3": "#141414",
+     "pattern": "solid"
     },
     "arms": {
-     "style": "armband",
-     "c1": "#2f3030"
+     "style": "bare",
+     "c1": "#111111"
     },
     "gloves": {
-     "style": "wrist",
+     "style": "none",
      "c1": "#f0f0f0"
     },
     "knees": {
-     "style": "bigpads",
-     "c1": "#2f3030",
-     "c2": "#131719"
+     "style": "pads",
+     "c1": "#f0f0f0",
+     "c2": ""
     },
     "boots": {
      "style": "tall",
-     "c1": "#1a1a1a",
-     "c2": "#131719"
+     "c1": "#f0f0f0",
+     "c2": "#1ea0a0"
     },
     "tattoo": {
-     "style": "none"
+     "style": "none",
+     "c1": "#2a3040"
     },
-    "auto": "colours sampled from the official roster photo"
+    "auto": "hand-matched to the official roster photo",
+    "robe": {
+     "style": "jacket",
+     "c1": "#141414",
+     "c2": "#2a2a2a"
+    }
    },
    "stats": {
     "power": 64,
@@ -5786,9 +6084,9 @@
     "tag": 35
    },
    "unknown": [
-    "height",
     "weight"
    ],
+   "heightCm": 168,
    "bio": "From Baltimore, MD, USA."
   },
   {
@@ -5802,54 +6100,61 @@
    "music": "Street Brawl",
    "look": {
     "build": "athletic",
-    "skin": "#b26d4d",
+    "skin": "#8a5636",
     "head": "square",
     "hair": {
-     "style": "long",
-     "c1": "#17191f",
-     "c2": "#17191f"
+     "style": "braids",
+     "c1": "#121010",
+     "c2": "#121010"
     },
     "facial": {
-     "style": "fullbeard",
-     "c1": "#17191f"
+     "style": "none",
+     "c1": "#121010"
     },
     "face": {
      "style": "none"
     },
     "top": {
-     "style": "singlet",
-     "c1": "#090d15",
-     "c2": "#121923"
+     "style": "bare",
+     "c1": "#111111",
+     "c2": "#111111",
+     "c3": "#111111"
     },
     "bottom": {
-     "style": "tights",
-     "c1": "#090d15",
-     "c2": "#121923",
-     "c3": "#d0202a",
+     "style": "trunks",
+     "c1": "#f0f0f0",
+     "c2": "#141414",
+     "c3": "#141414",
      "pattern": "solid"
     },
     "arms": {
      "style": "bare",
-     "c1": "#202020"
+     "c1": "#111111"
     },
     "gloves": {
-     "style": "tape",
+     "style": "none",
      "c1": "#f0f0f0"
     },
     "knees": {
      "style": "pads",
-     "c1": "#202020",
-     "c2": "#121923"
+     "c1": "#141414",
+     "c2": ""
     },
     "boots": {
-     "style": "kick",
-     "c1": "#1a1a1a",
-     "c2": "#121923"
+     "style": "tall",
+     "c1": "#f0f0f0",
+     "c2": "#141414"
     },
     "tattoo": {
-     "style": "none"
+     "style": "none",
+     "c1": "#2a3040"
     },
-    "auto": "colours sampled from the official roster photo"
+    "auto": "hand-matched to the official roster photo",
+    "robe": {
+     "style": "jacket",
+     "c1": "#141418",
+     "c2": "#b0b0b8"
+    }
    },
    "stats": {
     "power": 64,
@@ -5913,9 +6218,9 @@
     "tag": 35
    },
    "unknown": [
-    "height",
     "weight"
    ],
+   "heightCm": 194,
    "bio": "From Brussels, Belgium."
   },
   {
@@ -5929,53 +6234,64 @@
    "music": "Big Man Walk",
    "look": {
     "build": "slim",
-    "skin": "#b88771",
+    "skin": "#f4d6c0",
     "head": "square",
     "hair": {
-     "style": "shoulder",
-     "c1": "#1d160f",
-     "c2": "#1d160f"
+     "style": "halfshave",
+     "c1": "#141010",
+     "c2": "#e0601e"
     },
     "facial": {
      "style": "none",
-     "c1": "#1d160f"
+     "c1": "#141010"
     },
     "face": {
-     "style": "none"
+     "style": "skull",
+     "c1": "#f4f4f4",
+     "c2": "#c81e1e",
+     "c3": "#141414"
     },
     "top": {
-     "style": "top",
-     "c1": "#101111",
-     "c2": "#2b2d2b"
+     "style": "singlet",
+     "c1": "#141414",
+     "c2": "#e85a9a",
+     "c3": "#e85a9a"
     },
     "bottom": {
-     "style": "tights",
-     "c1": "#101111",
-     "c2": "#2b2d2b",
-     "pattern": "flame"
+     "style": "shorts",
+     "c1": "#141414",
+     "c2": "#e85a9a",
+     "pattern": "solid",
+     "c3": "#e85a9a"
     },
     "arms": {
-     "style": "bare",
-     "c1": "#101111"
+     "style": "longsleeve",
+     "c1": "#1a1a1a"
     },
     "gloves": {
-     "style": "tape",
-     "c1": "#202020"
+     "style": "none",
+     "c1": "#f0f0f0"
     },
     "knees": {
      "style": "none",
-     "c1": "#202020",
-     "c2": "#2b2d2b"
+     "c1": "#111111",
+     "c2": ""
     },
     "boots": {
-     "style": "kick",
-     "c1": "#101111",
-     "c2": "#2b2d2b"
+     "style": "tall",
+     "c1": "#141414",
+     "c2": ""
     },
     "tattoo": {
-     "style": "none"
+     "style": "none",
+     "c1": "#2a3040"
     },
-    "auto": "colours sampled from the official roster photo"
+    "auto": "hand-matched to the official roster photo",
+    "robe": {
+     "style": "none",
+     "c1": "#111111",
+     "c2": "#111111"
+    }
    },
    "stats": {
     "power": 63,
@@ -6039,9 +6355,9 @@
     "tag": 35
    },
    "unknown": [
-    "height",
     "weight"
    ],
+   "heightCm": 170,
    "bio": "From The Undead Realm. Team/faction: DemonXBunny.",
    "sourceNote": "Wikipedia lists on PUP/injured list"
   },
@@ -6056,54 +6372,61 @@
    "music": "Thunder Road",
    "look": {
     "build": "athletic",
-    "skin": "#c87854",
+    "skin": "#e0a070",
     "head": "long",
     "hair": {
-     "style": "spiky",
-     "c1": "#30221b",
-     "c2": "#1a1410"
+     "style": "short",
+     "c1": "#5a3a22",
+     "c2": "#5a3a22"
     },
     "facial": {
      "style": "none",
-     "c1": "#30221b"
+     "c1": "#5a3a22"
     },
     "face": {
      "style": "none"
     },
     "top": {
-     "style": "rashguard",
-     "c1": "#b34c2b",
-     "c2": "#c45834"
+     "style": "bare",
+     "c1": "#111111",
+     "c2": "#111111",
+     "c3": "#111111"
     },
     "bottom": {
-     "style": "pants",
-     "c1": "#b34c2b",
-     "c2": "#c45834",
-     "c3": "#d0202a",
-     "pattern": "flame"
+     "style": "trunks",
+     "c1": "#f0f0f0",
+     "c2": "#e04a8a",
+     "c3": "#141414",
+     "pattern": "solid"
     },
     "arms": {
-     "style": "elbowpad",
-     "c1": "#202020"
+     "style": "bare",
+     "c1": "#111111"
     },
     "gloves": {
-     "style": "wrist",
+     "style": "tape",
      "c1": "#f0f0f0"
     },
     "knees": {
-     "style": "none",
-     "c1": "#b34c2b",
-     "c2": "#c45834"
+     "style": "pads",
+     "c1": "#141414",
+     "c2": ""
     },
     "boots": {
-     "style": "mma",
-     "c1": "#1a1a1a",
-     "c2": "#c45834"
+     "style": "tall",
+     "c1": "#141414",
+     "c2": ""
     },
     "tattoo": {
-     "style": "none"
+     "style": "none",
+     "c1": "#2a3040"
     },
-    "auto": "colours sampled from the official roster photo"
+    "auto": "hand-matched to the official roster photo",
+    "robe": {
+     "style": "none",
+     "c1": "#111111",
+     "c2": "#111111"
+    }
    },
    "stats": {
     "power": 66,
@@ -6167,9 +6490,9 @@
     "tag": 35
    },
    "unknown": [
-    "height",
     "weight"
    ],
+   "heightCm": 185,
    "bio": "From Hollywood, CA, USA. Team/faction: The Nemeths."
   },
   {
@@ -6182,55 +6505,62 @@
    "style": "All-Rounder",
    "music": "Street Brawl",
    "look": {
-    "build": "athletic",
-    "skin": "#db9f88",
+    "build": "heavy",
+    "skin": "#f0c0a0",
     "head": "square",
     "hair": {
      "style": "crew",
-     "c1": "#5f4b36",
-     "c2": "#5f4b36"
+     "c1": "#c8a060",
+     "c2": "#c8a060"
     },
     "facial": {
-     "style": "none",
-     "c1": "#5f4b36"
+     "style": "mustache",
+     "c1": "#b88a50"
     },
     "face": {
      "style": "none"
     },
     "top": {
      "style": "bare",
-     "c1": "#4b504d",
-     "c2": "#f0f0f0"
+     "c1": "#111111",
+     "c2": "#111111",
+     "c3": "#111111"
     },
     "bottom": {
-     "style": "tights",
-     "c1": "#4b504d",
-     "c2": "#f0f0f0",
-     "c3": "#111111",
-     "pattern": "side"
+     "style": "pants",
+     "c1": "#141414",
+     "c2": "#141414",
+     "c3": "#141414",
+     "pattern": "solid"
     },
     "arms": {
      "style": "bare",
-     "c1": "#4b504d"
+     "c1": "#111111"
     },
     "gloves": {
-     "style": "tape",
-     "c1": "#4b504d"
+     "style": "fingerless",
+     "c1": "#6a3a1e"
     },
     "knees": {
-     "style": "pads",
-     "c1": "#202020",
-     "c2": "#f0f0f0"
+     "style": "none",
+     "c1": "#111111",
+     "c2": ""
     },
     "boots": {
-     "style": "kick",
-     "c1": "#1a1a1a",
-     "c2": "#f0f0f0"
+     "style": "tall",
+     "c1": "#141414",
+     "c2": ""
     },
     "tattoo": {
-     "style": "none"
+     "style": "sleeve",
+     "c1": "#3a5a5a"
     },
-    "auto": "colours sampled from the official roster photo"
+    "auto": "hand-matched to the official roster photo",
+    "robe": {
+     "style": "none",
+     "c1": "#111111",
+     "c2": "#111111"
+    }
    },
    "stats": {
     "power": 66,
@@ -6294,9 +6624,9 @@
     "tag": 35
    },
    "unknown": [
-    "height",
     "weight"
    ],
+   "heightCm": 189,
    "bio": "From Parts Unknown."
   },
   {
@@ -6309,54 +6639,65 @@
    "style": "All-Rounder",
    "music": "Graveyard Shift",
    "look": {
-    "build": "slim",
-    "skin": "#db9771",
+    "build": "athletic",
+    "skin": "#f2c8a8",
     "head": "long",
     "hair": {
-     "style": "ponytail",
-     "c1": "#2f2c29",
-     "c2": "#1a1410"
+     "style": "slick",
+     "c1": "#1a1414",
+     "c2": "#1a1414"
     },
     "facial": {
      "style": "none",
-     "c1": "#2f2c29"
+     "c1": "#1a1414"
     },
     "face": {
-     "style": "none"
+     "style": "eyepaint",
+     "c1": "#2a2a30",
+     "c2": "#2a2a30",
+     "c3": "#101010"
     },
     "top": {
      "style": "top",
-     "c1": "#2e2f30",
-     "c2": "#4f4e4c"
+     "c1": "#141414",
+     "c2": "#2a2a2a",
+     "c3": "#2a2a2a"
     },
     "bottom": {
      "style": "shorts",
-     "c1": "#2e2f30",
-     "c2": "#4f4e4c",
-     "pattern": "side"
+     "c1": "#141414",
+     "c2": "#2a2a2a",
+     "pattern": "solid",
+     "c3": "#2a2a2a"
     },
     "arms": {
      "style": "bare",
-     "c1": "#f0f0f0"
+     "c1": "#111111"
     },
     "gloves": {
-     "style": "wrist",
-     "c1": "#2e2f30"
+     "style": "none",
+     "c1": "#f0f0f0"
     },
     "knees": {
      "style": "pads",
-     "c1": "#2e2f30",
-     "c2": "#4f4e4c"
+     "c1": "#141414",
+     "c2": ""
     },
     "boots": {
-     "style": "mma",
-     "c1": "#1a1a1a",
-     "c2": "#4f4e4c"
+     "style": "kick",
+     "c1": "#141414",
+     "c2": ""
     },
     "tattoo": {
-     "style": "none"
+     "style": "none",
+     "c1": "#2a3040"
     },
-    "auto": "colours sampled from the official roster photo"
+    "auto": "hand-matched to the official roster photo",
+    "robe": {
+     "style": "none",
+     "c1": "#111111",
+     "c2": "#111111"
+    }
    },
    "stats": {
     "power": 69,
@@ -6420,9 +6761,9 @@
     "tag": 35
    },
    "unknown": [
-    "height",
     "weight"
    ],
+   "heightCm": 170,
    "bio": "From Sioux Falls, SD, USA."
   },
   {
@@ -6436,53 +6777,61 @@
    "music": "Strong Style",
    "look": {
     "build": "slim",
-    "skin": "#f0c2a4",
+    "skin": "#e8b894",
     "head": "square",
     "hair": {
      "style": "long",
-     "c1": "#35872f",
-     "c2": "#35872f"
+     "c1": "#3ac83a",
+     "c2": "#2aa02a"
     },
     "facial": {
      "style": "none",
-     "c1": "#35872f"
+     "c1": "#3ac83a"
     },
     "face": {
      "style": "none"
     },
     "top": {
-     "style": "singlet",
-     "c1": "#090f0d",
-     "c2": "#2b302e"
+     "style": "top",
+     "c1": "#141414",
+     "c2": "#9ae89a",
+     "c3": "#9ae89a"
     },
     "bottom": {
-     "style": "tights",
-     "c1": "#090f0d",
-     "c2": "#2b302e",
-     "pattern": "solid"
+     "style": "shorts",
+     "c1": "#141414",
+     "c2": "#9ae89a",
+     "pattern": "solid",
+     "c3": "#9ae89a"
     },
     "arms": {
-     "style": "bare",
-     "c1": "#f0f0f0"
+     "style": "gauntlet",
+     "c1": "#141414"
     },
     "gloves": {
-     "style": "tape",
-     "c1": "#202020"
+     "style": "none",
+     "c1": "#f0f0f0"
     },
     "knees": {
-     "style": "pads",
-     "c1": "#202020",
-     "c2": "#2b302e"
+     "style": "none",
+     "c1": "#111111",
+     "c2": ""
     },
     "boots": {
-     "style": "short",
-     "c1": "#1a1a1a",
-     "c2": "#2b302e"
+     "style": "tall",
+     "c1": "#141414",
+     "c2": "#9ae89a"
     },
     "tattoo": {
-     "style": "none"
+     "style": "full",
+     "c1": "#3a3a48"
     },
-    "auto": "colours sampled from the official roster photo"
+    "auto": "hand-matched to the official roster photo",
+    "robe": {
+     "style": "none",
+     "c1": "#111111",
+     "c2": "#111111"
+    }
    },
    "stats": {
     "power": 67,
@@ -6546,9 +6895,9 @@
     "tag": 35
    },
    "unknown": [
-    "height",
     "weight"
    ],
+   "heightCm": 167,
    "bio": "From Oakland, CA, USA."
   },
   {
@@ -6562,53 +6911,61 @@
    "music": "Big Man Walk",
    "look": {
     "build": "slim",
-    "skin": "#d4916b",
+    "skin": "#ecc0a0",
     "head": "square",
     "hair": {
      "style": "long",
-     "c1": "#8c7258",
-     "c2": "#8c7258"
+     "c1": "#d8b070",
+     "c2": "#c09858"
     },
     "facial": {
      "style": "none",
-     "c1": "#8c7258"
+     "c1": "#d8b070"
     },
     "face": {
      "style": "none"
     },
     "top": {
      "style": "top",
-     "c1": "#fa092f",
-     "c2": "#fa0017"
+     "c1": "#20b0c8",
+     "c2": "#e81e2a",
+     "c3": "#e81e2a"
     },
     "bottom": {
-     "style": "tights",
-     "c1": "#fa092f",
-     "c2": "#fa0017",
-     "pattern": "flame"
+     "style": "shorts",
+     "c1": "#e81e2a",
+     "c2": "#e81e2a",
+     "pattern": "solid",
+     "c3": "#e81e2a"
     },
     "arms": {
      "style": "bare",
-     "c1": "#fa092f"
+     "c1": "#111111"
     },
     "gloves": {
-     "style": "tape",
+     "style": "none",
      "c1": "#f0f0f0"
     },
     "knees": {
      "style": "none",
-     "c1": "#202020",
-     "c2": "#fa0017"
+     "c1": "#111111",
+     "c2": ""
     },
     "boots": {
      "style": "tall",
-     "c1": "#fa092f",
-     "c2": "#fa0017"
+     "c1": "#f0f0f0",
+     "c2": ""
     },
     "tattoo": {
-     "style": "none"
+     "style": "none",
+     "c1": "#2a3040"
     },
-    "auto": "colours sampled from the official roster photo"
+    "auto": "hand-matched to the official roster photo",
+    "robe": {
+     "style": "jacket",
+     "c1": "#e81e2a",
+     "c2": "#ff4a4a"
+    }
    },
    "stats": {
     "power": 66,
@@ -6672,9 +7029,9 @@
     "tag": 35
    },
    "unknown": [
-    "height",
     "weight"
    ],
+   "heightCm": 167,
    "bio": "Team/faction: The Dollhouse."
   },
   {
@@ -6688,53 +7045,61 @@
    "music": "Street Brawl",
    "look": {
     "build": "slim",
-    "skin": "#e9ad8b",
+    "skin": "#b07850",
     "head": "wide",
     "hair": {
      "style": "long",
-     "c1": "#232325",
-     "c2": "#232325"
+     "c1": "#141010",
+     "c2": "#c8a050"
     },
     "facial": {
      "style": "none",
-     "c1": "#232325"
+     "c1": "#141010"
     },
     "face": {
      "style": "none"
     },
     "top": {
      "style": "top",
-     "c1": "#111115",
-     "c2": "#2a2b32"
+     "c1": "#141414",
+     "c2": "#d4af37",
+     "c3": "#d4af37"
     },
     "bottom": {
-     "style": "skirt",
-     "c1": "#111115",
-     "c2": "#2a2b32",
-     "pattern": "flame"
+     "style": "shorts",
+     "c1": "#141414",
+     "c2": "#d4af37",
+     "pattern": "solid",
+     "c3": "#d4af37"
     },
     "arms": {
      "style": "bare",
-     "c1": "#111115"
+     "c1": "#111111"
     },
     "gloves": {
-     "style": "none",
-     "c1": "#f0f0f0"
+     "style": "wrist",
+     "c1": "#141414"
     },
     "knees": {
-     "style": "pads",
-     "c1": "#202020",
-     "c2": "#2a2b32"
+     "style": "none",
+     "c1": "#111111",
+     "c2": ""
     },
     "boots": {
-     "style": "mma",
-     "c1": "#1a1a1a",
-     "c2": "#2a2b32"
+     "style": "tall",
+     "c1": "#141414",
+     "c2": "#d4af37"
     },
     "tattoo": {
-     "style": "none"
+     "style": "none",
+     "c1": "#2a3040"
     },
-    "auto": "colours sampled from the official roster photo"
+    "auto": "hand-matched to the official roster photo",
+    "robe": {
+     "style": "none",
+     "c1": "#111111",
+     "c2": "#111111"
+    }
    },
    "stats": {
     "power": 66,
@@ -6798,9 +7163,9 @@
     "tag": 35
    },
    "unknown": [
-    "height",
     "weight"
    ],
+   "heightCm": 164,
    "bio": "From Brooklyn, NY, USA. Team/faction: Fire 'n Flava."
   },
   {
@@ -6813,55 +7178,65 @@
    "style": "All-Rounder",
    "music": "Big Man Walk",
    "look": {
-    "build": "athletic",
-    "skin": "#b48e5f",
+    "build": "heavy",
+    "skin": "#eab894",
     "head": "square",
     "hair": {
-     "style": "sidecut",
-     "c1": "#93182a",
-     "c2": "#93182a"
+     "style": "bald",
+     "c1": "#1a1410",
+     "c2": "#1a1410"
     },
     "facial": {
-     "style": "fullbeard",
-     "c1": "#93182a"
+     "style": "longbeard",
+     "c1": "#a8683a"
     },
     "face": {
-     "style": "none"
+     "style": "openmask",
+     "c1": "#c8141e",
+     "c2": "#f0d040",
+     "c3": "#f0f0f0"
     },
     "top": {
-     "style": "bare",
-     "c1": "#242522",
-     "c2": "#1a1b18"
+     "style": "singlet",
+     "c1": "#141414",
+     "c2": "#f0d040",
+     "c3": "#f0d040"
     },
     "bottom": {
      "style": "tights",
-     "c1": "#242522",
-     "c2": "#1a1b18",
-     "c3": "#f0c81e",
-     "pattern": "stripe"
+     "c1": "#c8141e",
+     "c2": "#f0d040",
+     "c3": "#f0d040",
+     "pattern": "side"
     },
     "arms": {
-     "style": "elbowpad",
-     "c1": "#202020"
+     "style": "bare",
+     "c1": "#111111"
     },
     "gloves": {
      "style": "tape",
-     "c1": "#242522"
+     "c1": "#f0f0f0"
     },
     "knees": {
      "style": "none",
-     "c1": "#202020",
-     "c2": "#1a1b18"
+     "c1": "#111111",
+     "c2": ""
     },
     "boots": {
      "style": "tall",
-     "c1": "#242522",
-     "c2": "#1a1b18"
+     "c1": "#c8141e",
+     "c2": "#f0d040"
     },
     "tattoo": {
-     "style": "none"
+     "style": "sleeve",
+     "c1": "#3a3a48"
     },
-    "auto": "colours sampled from the official roster photo"
+    "auto": "hand-matched to the official roster photo",
+    "robe": {
+     "style": "none",
+     "c1": "#111111",
+     "c2": "#111111"
+    }
    },
    "stats": {
     "power": 67,
@@ -6941,54 +7316,61 @@
    "music": "Highflyer",
    "look": {
     "build": "athletic",
-    "skin": "#d9895b",
+    "skin": "#c89070",
     "head": "round",
     "hair": {
-     "style": "short",
-     "c1": "#291f1b",
-     "c2": "#1a1410"
+     "style": "crew",
+     "c1": "#1a1210",
+     "c2": "#1a1210"
     },
     "facial": {
-     "style": "none",
-     "c1": "#291f1b"
+     "style": "beard",
+     "c1": "#1a1210"
     },
     "face": {
      "style": "none"
     },
     "top": {
-     "style": "tee",
-     "c1": "#065394",
-     "c2": "#0765ae"
+     "style": "vest",
+     "c1": "#d0141e",
+     "c2": "#2a5ad0",
+     "c3": "#2a5ad0"
     },
     "bottom": {
-     "style": "briefs",
-     "c1": "#065394",
-     "c2": "#0765ae",
-     "c3": "#f2f2f2",
-     "pattern": "stars"
+     "style": "trunks",
+     "c1": "#d0141e",
+     "c2": "#2a5ad0",
+     "c3": "#2a5ad0",
+     "pattern": "solid"
     },
     "arms": {
      "style": "bare",
-     "c1": "#f0f0f0"
+     "c1": "#111111"
     },
     "gloves": {
-     "style": "fingerless",
-     "c1": "#202020"
+     "style": "none",
+     "c1": "#f0f0f0"
     },
     "knees": {
-     "style": "none",
-     "c1": "#065394",
-     "c2": "#0765ae"
+     "style": "pads",
+     "c1": "#d0141e",
+     "c2": ""
     },
     "boots": {
-     "style": "kick",
-     "c1": "#1a1a1a",
-     "c2": "#0765ae"
+     "style": "tall",
+     "c1": "#d0141e",
+     "c2": "#2a5ad0"
     },
     "tattoo": {
-     "style": "none"
+     "style": "sleeve",
+     "c1": "#3a2a24"
     },
-    "auto": "colours sampled from the official roster photo"
+    "auto": "hand-matched to the official roster photo",
+    "robe": {
+     "style": "none",
+     "c1": "#111111",
+     "c2": "#111111"
+    }
    },
    "stats": {
     "power": 65,
@@ -7052,9 +7434,9 @@
     "tag": 35
    },
    "unknown": [
-    "height",
     "weight"
    ],
+   "heightCm": 175,
    "bio": "From Dayton, OH."
   },
   {
@@ -7068,54 +7450,61 @@
    "music": "Technician",
    "look": {
     "build": "athletic",
-    "skin": "#8e6e5e",
+    "skin": "#eab894",
     "head": "round",
     "hair": {
-     "style": "bald",
-     "c1": "#6f6a66",
-     "c2": "#1a1410"
+     "style": "dreads",
+     "c1": "#5a4a3a",
+     "c2": "#5a4a3a"
     },
     "facial": {
      "style": "fullbeard",
-     "c1": "#6f6a66"
+     "c1": "#2a2420"
     },
     "face": {
      "style": "none"
     },
     "top": {
-     "style": "tee",
-     "c1": "#ebecec",
-     "c2": "#d2d2d2"
+     "style": "bare",
+     "c1": "#111111",
+     "c2": "#111111",
+     "c3": "#111111"
     },
     "bottom": {
-     "style": "briefs",
-     "c1": "#ebecec",
-     "c2": "#d2d2d2",
-     "c3": "#f0c81e",
+     "style": "pants",
+     "c1": "#f0f0f0",
+     "c2": "#d4a020",
+     "c3": "#d4a020",
      "pattern": "solid"
     },
     "arms": {
      "style": "bare",
-     "c1": "#202020"
+     "c1": "#111111"
     },
     "gloves": {
-     "style": "fingerless",
-     "c1": "#ebecec"
+     "style": "none",
+     "c1": "#f0f0f0"
     },
     "knees": {
-     "style": "pads",
-     "c1": "#ebecec",
-     "c2": "#d2d2d2"
+     "style": "none",
+     "c1": "#111111",
+     "c2": ""
     },
     "boots": {
      "style": "tall",
-     "c1": "#1a1a1a",
-     "c2": "#d2d2d2"
+     "c1": "#141414",
+     "c2": ""
     },
     "tattoo": {
-     "style": "none"
+     "style": "full",
+     "c1": "#2a2a34"
     },
-    "auto": "colours sampled from the official roster photo"
+    "auto": "hand-matched to the official roster photo",
+    "robe": {
+     "style": "robe",
+     "c1": "#f0f0f0",
+     "c2": "#d4a020"
+    }
    },
    "stats": {
     "power": 65,
@@ -7179,9 +7568,9 @@
     "tag": 35
    },
    "unknown": [
-    "height",
     "weight"
    ],
+   "heightCm": 183,
    "bio": "From Warwick, RI, USA. Team/faction: The Righteous."
   },
   {
@@ -7195,53 +7584,61 @@
    "music": "Strong Style",
    "look": {
     "build": "slim",
-    "skin": "#ca845b",
+    "skin": "#f2cdb0",
     "head": "square",
     "hair": {
-     "style": "long",
-     "c1": "#b6b29c",
-     "c2": "#b6b29c"
+     "style": "shoulder",
+     "c1": "#d8b070",
+     "c2": "#c09858"
     },
     "facial": {
      "style": "none",
-     "c1": "#b6b29c"
+     "c1": "#d8b070"
     },
     "face": {
      "style": "none"
     },
     "top": {
      "style": "top",
-     "c1": "#efeeee",
-     "c2": "#d4d3d2"
+     "c1": "#f4f4f4",
+     "c2": "#a0c8a0",
+     "c3": "#a0c8a0"
     },
     "bottom": {
-     "style": "tights",
-     "c1": "#efeeee",
-     "c2": "#d4d3d2",
-     "pattern": "flame"
+     "style": "shorts",
+     "c1": "#f4f4f4",
+     "c2": "#a0c8a0",
+     "pattern": "solid",
+     "c3": "#a0c8a0"
     },
     "arms": {
-     "style": "armband",
-     "c1": "#efeeee"
+     "style": "bare",
+     "c1": "#111111"
     },
     "gloves": {
-     "style": "tape",
-     "c1": "#efeeee"
+     "style": "none",
+     "c1": "#f0f0f0"
     },
     "knees": {
-     "style": "brace",
-     "c1": "#202020",
-     "c2": "#d4d3d2"
+     "style": "none",
+     "c1": "#111111",
+     "c2": ""
     },
     "boots": {
      "style": "tall",
-     "c1": "#1a1a1a",
-     "c2": "#d4d3d2"
+     "c1": "#f4f4f4",
+     "c2": ""
     },
     "tattoo": {
-     "style": "none"
+     "style": "none",
+     "c1": "#2a3040"
     },
-    "auto": "colours sampled from the official roster photo"
+    "auto": "hand-matched to the official roster photo",
+    "robe": {
+     "style": "robe",
+     "c1": "#f4f4f4",
+     "c2": "#7ab07a"
+    }
    },
    "stats": {
     "power": 60,
@@ -7305,9 +7702,9 @@
     "tag": 35
    },
    "unknown": [
-    "height",
     "weight"
    ],
+   "heightCm": 160,
    "bio": "From Liverpool, England. Team/faction: The Righteous."
   },
   {
@@ -7321,54 +7718,64 @@
    "music": "Graveyard Shift",
    "look": {
     "build": "athletic",
-    "skin": "#d39667",
+    "skin": "#e0aa84",
     "head": "long",
     "hair": {
-     "style": "wild",
-     "c1": "#22170f",
-     "c2": "#1a1410"
+     "style": "buzz",
+     "c1": "#2a1a12",
+     "c2": "#2a1a12"
     },
     "facial": {
      "style": "none",
-     "c1": "#22170f"
+     "c1": "#2a1a12"
     },
     "face": {
-     "style": "none"
+     "style": "sunglasses",
+     "c1": "#101014",
+     "c2": "#101014",
+     "c3": "#101010"
     },
     "top": {
-     "style": "rashguard",
-     "c1": "#181716",
-     "c2": "#201e1d"
+     "style": "jacket",
+     "c1": "#141414",
+     "c2": "#f0f0f0",
+     "c3": "#f0f0f0"
     },
     "bottom": {
-     "style": "briefs",
-     "c1": "#181716",
-     "c2": "#201e1d",
-     "c3": "#d0202a",
-     "pattern": "stars"
+     "style": "pants",
+     "c1": "#141414",
+     "c2": "#141414",
+     "c3": "#141414",
+     "pattern": "solid"
     },
     "arms": {
-     "style": "tape",
-     "c1": "#f0f0f0"
+     "style": "bare",
+     "c1": "#111111"
     },
     "gloves": {
-     "style": "wrist",
-     "c1": "#181716"
+     "style": "none",
+     "c1": "#f0f0f0"
     },
     "knees": {
-     "style": "bigpads",
-     "c1": "#181716",
-     "c2": "#201e1d"
+     "style": "none",
+     "c1": "#111111",
+     "c2": ""
     },
     "boots": {
-     "style": "short",
-     "c1": "#1a1a1a",
-     "c2": "#201e1d"
+     "style": "shoes",
+     "c1": "#141414",
+     "c2": ""
     },
     "tattoo": {
-     "style": "none"
+     "style": "none",
+     "c1": "#2a3040"
     },
-    "auto": "colours sampled from the official roster photo"
+    "auto": "hand-matched to the official roster photo",
+    "robe": {
+     "style": "none",
+     "c1": "#111111",
+     "c2": "#111111"
+    }
    },
    "stats": {
     "power": 60,
@@ -7447,54 +7854,62 @@
    "style": "All-Rounder",
    "music": "Thunder Road",
    "look": {
-    "build": "slim",
-    "skin": "#d48d6b",
+    "build": "athletic",
+    "skin": "#d8a07a",
     "head": "round",
     "hair": {
-     "style": "shoulder",
-     "c1": "#5a4d42",
-     "c2": "#1a1410"
+     "style": "long",
+     "c1": "#e0c08a",
+     "c2": "#c8a070"
     },
     "facial": {
      "style": "none",
-     "c1": "#5a4d42"
+     "c1": "#e0c08a"
     },
     "face": {
      "style": "none"
     },
     "top": {
-     "style": "singlet",
-     "c1": "#2a2d2e",
-     "c2": "#151517"
+     "style": "top",
+     "c1": "#141414",
+     "c2": "#3ab0e0",
+     "c3": "#3ab0e0"
     },
     "bottom": {
      "style": "tights",
-     "c1": "#2a2d2e",
-     "c2": "#151517",
-     "pattern": "stripe"
+     "c1": "#141414",
+     "c2": "#3ab0e0",
+     "pattern": "solid",
+     "c3": "#141414"
     },
     "arms": {
-     "style": "elbowpad",
-     "c1": "#202020"
+     "style": "bare",
+     "c1": "#111111"
     },
     "gloves": {
-     "style": "fingerless",
-     "c1": "#f0f0f0"
+     "style": "wrist",
+     "c1": "#141414"
     },
     "knees": {
-     "style": "bigpads",
-     "c1": "#2a2d2e",
-     "c2": "#151517"
+     "style": "none",
+     "c1": "#111111",
+     "c2": ""
     },
     "boots": {
-     "style": "kick",
-     "c1": "#1a1a1a",
-     "c2": "#151517"
+     "style": "tall",
+     "c1": "#141414",
+     "c2": ""
     },
     "tattoo": {
-     "style": "none"
+     "style": "none",
+     "c1": "#2a3040"
     },
-    "auto": "colours sampled from the official roster photo"
+    "auto": "hand-matched to the official roster photo",
+    "robe": {
+     "style": "none",
+     "c1": "#111111",
+     "c2": "#111111"
+    }
    },
    "stats": {
     "power": 69,
@@ -7558,9 +7973,9 @@
     "tag": 35
    },
    "unknown": [
-    "height",
     "weight"
    ],
+   "heightCm": 173,
    "bio": "From Las Vegas, NV, USA."
   }
  ]
