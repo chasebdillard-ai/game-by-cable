@@ -880,6 +880,7 @@
    ],
    "look": {
     "build": "heavy",
+    "belly": 0.2,
     "skin": "#e2ae8c",
     "head": "square",
     "hair": {
@@ -1074,6 +1075,7 @@
    ],
    "look": {
     "build": "super",
+    "belly": 0.25,
     "skin": "#e4b192",
     "head": "square",
     "hair": {

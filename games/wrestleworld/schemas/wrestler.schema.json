@@ -55,6 +55,12 @@
     "height": {
      "type": "number"
     },
+    "belly": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 1,
+     "description": "optional: scales a heavy/super build's belly (1 = full, 0 = none)"
+    },
     "build": {
      "enum": [
       "slim",

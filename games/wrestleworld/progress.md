@@ -4,6 +4,7 @@
 - Two separate wrestlers in the free Total Nonstop Pack, looks matched by eye to the owner's photos (2005: curly mane, stitched-mouth face mask, open V shirt, chains for the entrance; 2010: long straight hair, forehead/eyes/nose mask, white-piped shirt with his symbol, leather pants with a blue stripe).
 - Real moves: Black Hole Slam + Shock Treatment (new moves), chokeslam, corner avalanche, gorilla press drop, big boot, spear, diving splash. Weapons: thumbtacks (2005), Janice (2010, drawn as the nail board).
 - DLC screen, Mode Select text, landing-page pack card (now names the wrestlers) updated; locked until claimed, same rules as before.
+- Owner follow-up ("Abyss isn't that fat, make his stomach less big"): new optional `look.belly` (0..1) scales a heavy/super build's gut; Abyss 2005 = 0.2, Abyss 2010 = 0.25 — same broad, thick 6'8"/350 lb frame, no protruding belly. Nothing else changed.
 
 ## 2026-12-30 — Pre-launch accounts + DLC pre-sale ✅ (owner: "allow people to create their accounts and purchase any DLC packs now")
 - Landing page: Create account / Sign in / Account & DLC (same /ww-account server + cookie as the game → signed in when the game opens at launch).

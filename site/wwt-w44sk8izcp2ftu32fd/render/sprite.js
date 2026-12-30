@@ -171,13 +171,15 @@ export function lookTones(look) { const sk = look.skin || '#c99068', out = [];
   return out; }
 // body widths: the build's base widths nudged by the billed weight for the billed height (BMI), so two "heavy" wrestlers of different
 // size don't look identical; women get a narrower waist and ribcage and fuller hips.
+// look.belly (optional, 0..1) scales how far the gut sticks out for a heavy/super build, so a thick powerhouse keeps the build's width
+// without a protruding belly (owner 2026-12-30, Abyss: "isn't that fat"); unset = the build's full belly.
 const BUILD_BMI = { slim: 23.5, normal: 26.5, athletic: 28, muscle: 30.5, heavy: 34, super: 39 };
 const dimCache = new WeakMap();
 export function bodyDims(look) { let d = dimCache.get(look); if (d) return d; const b = BUILDS[look.build] || BUILDS.normal, fem = look.body === 'f';
   const hm = (look.height || 185) / 100, bmi = look.weight ? look.weight / (hm * hm) : 0, ref = BUILD_BMI[look.build] || 27;
   const k = bmi ? Math.max(0.91, Math.min(1.12, 1 + (bmi - ref) * 0.016)) : 1;
   d = { arm: b.arm * k * (fem ? 0.9 : 1), leg: b.leg * k * (fem ? 0.97 : 1), waist: b.waist * k * (fem ? 0.86 : 1), chest: b.chest * (1 + (k - 1) * 0.8) * (fem ? 0.84 : 1),
-    belly: b.belly ? b.belly + Math.max(0, bmi - ref) * 0.1 : 0, hips: fem ? 1.2 : 1, k };
+    belly: b.belly ? (b.belly + Math.max(0, bmi - ref) * 0.1) * (typeof look.belly === 'number' ? Math.max(0, Math.min(1, look.belly)) : 1) : 0, hips: fem ? 1.2 : 1, k };
   dimCache.set(look, d); return d; }
 const OUT = '#140c12';
 export const HEAD_K = 1.16;

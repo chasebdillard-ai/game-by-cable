@@ -108,7 +108,7 @@ const P = {
       // mask from the forehead to under the mouth with a red stitched mouth panel (chin free), black sleeveless shirt open in a deep V with
       // a grey lace strip down the front and studs round the armholes, tribal tattoos on both upper arms + a forearm, fair skin, big heavy frame.
       // Lower half not in the photos: black pants + black boots (his 2005 ring gear). The steel chains are an entrance-only prop.
-      look: { build: 'heavy', skin: '#e2ae8c', head: 'square', hair: { style: 'mane', c1: '#4a2e1c', c2: '#7a5234' }, facial: { style: 'none', c1: '#4a2e1c' },
+      look: { build: 'heavy', belly: 0.2, skin: '#e2ae8c', head: 'square', hair: { style: 'mane', c1: '#4a2e1c', c2: '#7a5234' }, facial: { style: 'none', c1: '#4a2e1c' },
         face: { style: 'stitchmask', c1: '#17191a', c2: '#b8202a', c3: '#33403a' },
         top: { style: 'vest', c1: '#121212', c2: '#55585c', c3: '#9a9ea4', pattern: 'vneck' }, bottom: { style: 'pants', c1: '#141416', c2: '#141416', c3: '#141416', pattern: 'solid' },
         arms: { style: 'bare', c1: K }, gloves: { style: 'none', c1: K }, knees: { style: 'none', c1: K, c2: K }, boots: { style: 'tall', c1: '#101010', c2: '' },
@@ -130,7 +130,7 @@ const P = {
       // (skin showing round the eyes), mouth + jaw free with a reddish-brown goatee, black sleeveless shirt with white piping round the V
       // collar and armholes and his white symbol on the left chest, black leather pants with a blue/white stripe down the side, tribal
       // tattoos on both arms (upper arm + forearm), fair skin, heavy build with a big belly.
-      look: { build: 'super', skin: '#e4b192', head: 'square', hair: { style: 'long', c1: '#241912', c2: '#4a3626' }, facial: { style: 'goatee', c1: '#6a4630' },
+      look: { build: 'super', belly: 0.25, skin: '#e4b192', head: 'square', hair: { style: 'long', c1: '#241912', c2: '#4a3626' }, facial: { style: 'goatee', c1: '#6a4630' },
         face: { style: 'nosemask', c1: '#141414', c2: '#2a2a2a', c3: '#141414' },
         top: { style: 'tank', c1: '#141414', c2: '#ecece8', c3: '#ecece8', pattern: 'abyss10' }, bottom: { style: 'pants', c1: '#18181a', c2: '#18181a', c3: '#3a4682', pattern: 'piping' },
         arms: { style: 'bare', c1: K }, gloves: { style: 'none', c1: K }, knees: { style: 'none', c1: K, c2: K }, boots: { style: 'tall', c1: '#101010', c2: '' },
