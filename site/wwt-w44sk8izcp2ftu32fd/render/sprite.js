@@ -100,17 +100,17 @@ export const HAIR_STYLES = ['bald', 'buzz', 'short', 'crew', 'spiky', 'mohawk', 
 export const FACIAL = ['none', 'stubble', 'mustache', 'horseshoe', 'goatee', 'beard', 'fullbeard', 'longbeard', 'chinstrap'];
 export const FACE = ['none', 'paint', 'halfpaint', 'eyepaint', 'mask', 'halfmask', 'openmask', 'sunglasses', 'visor', 'eyepatch', 'skull', 'luchamask'];
 /** headwear worn in the ring/entrance: caps (brim front/back), beanie, headband, bandana, bucket hat, cowboy hat, beret */
-export const HATS = ['none', 'cap', 'backcap', 'beanie', 'headband', 'bandana', 'bucket', 'cowboy', 'beret'];
+export const HATS = ['none', 'cap', 'backcap', 'beanie', 'headband', 'bandana', 'bucket', 'cowboy', 'beret', 'wrap'];
 export const TOPS = ['bare', 'tank', 'tee', 'singlet', 'jacket', 'vest', 'rashguard', 'top', 'hoodie', 'gi', 'jersey', 'suit', 'robe'];
 // top.pattern (printed gear art on covered tops) and lower-leg wear (hosiery); added for the One More Run legends looks
-export const TOP_PATTERNS = ['solid', 'tiedye', 'usa', 'scales', 'skull', 'hem', 'chestprint'];
+export const TOP_PATTERNS = ['solid', 'tiedye', 'usa', 'scales', 'skull', 'hem', 'chestprint', 'boxprint'];
 export const LEGWEAR = ['none', 'fishnet'];
 export const BOTTOMS = ['briefs', 'trunks', 'shorts', 'tights', 'pants', 'mma', 'jeans', 'kilt', 'skirt'];
 export const PATTERNS = ['solid', 'stripe', 'side', 'flame', 'stars', 'split', 'check', 'camo', 'lace', 'cross', 'emblem', 'usa'];
 export const ARMS = ['bare', 'elbowpad', 'sleeve', 'tape', 'gauntlet', 'armband', 'longsleeve'];
 export const GLOVES = ['none', 'wrist', 'fingerless', 'mma', 'boxing', 'tape', 'stripes'];
 // neckwear (Total Nonstop Pack, 2026-12-29: Brother Devon's chain): look.neck = { style, c1 }
-export const NECKWEAR = ['none', 'chain', 'bigchain'];
+export const NECKWEAR = ['none', 'chain', 'bigchain', 'bandana'];
 export const KNEES = ['none', 'pads', 'bigpads', 'brace', 'legwarmers'];
 export const BOOTS = ['short', 'tall', 'kick', 'sneakers', 'bare', 'mma', 'shoes', 'cowboy'];
 export const TATTOOS = ['none', 'sleeve', 'tribal', 'forearm', 'chest', 'full', 'back', 'leg'];
@@ -316,6 +316,7 @@ export function drawWrestler(ctx, look, pose, sx, sy, face, o = {}) {
       if ((top.style === 'tank' || top.style === 'singlet') && !sk) { ctx.fillStyle = skin; const c = part(hip, sh, 0.95); ctx.beginPath(); ctx.arc(c.x + Math.cos(J.tang) * 1.8, c.y - Math.sin(J.tang) * 1.8, 2, 0, 7); ctx.fill(); }
     }
     if (look.neck && look.neck.style === 'bigchain' && !sk) { ctx.fillStyle = look.neck.c1; for (let k = -3; k <= 3; k++) { const t = k / 3, q = part(hip, sh, 0.95 - (1 - t * t) * 0.22); ctx.fillRect(q.x + fx * (cw / 2 - 0.9 - Math.abs(t) * 0.5) + t * 2.6 - 0.9, q.y + fy * (cw / 2 - 0.9) - 0.75, 1.8, 1.5); ctx.fillStyle = shade(look.neck.c1, 0.3); ctx.fillRect(q.x + fx * (cw / 2 - 0.9 - Math.abs(t) * 0.5) + t * 2.6 - 0.5, q.y + fy * (cw / 2 - 0.9) - 0.5, 0.6, 0.5); ctx.fillStyle = look.neck.c1; } ctx.fillStyle = shade(look.neck.c1, -0.35); const q0 = part(hip, sh, 0.73); ctx.fillRect(q0.x + fx * (cw / 2 - 1.4) - 0.3, q0.y + fy * (cw / 2 - 1.4) - 0.3, 0.6, 0.6); } // heavy entrance chain (Rampage Jackson)
+    if (look.neck && look.neck.style === 'bandana' && !sk) { const n0 = part(hip, sh, 1.0), n1 = part(hip, sh, 0.66), c2 = look.neck.c2 || '#e8e8e8'; ctx.fillStyle = look.neck.c1; ctx.beginPath(); ctx.moveTo(n0.x + fx * (cw / 2 + 0.3), n0.y + fy * (cw / 2 + 0.3)); ctx.lineTo(n0.x - fx * 1.2, n0.y - fy * 1.2); ctx.lineTo(n1.x + fx * (cw / 2 - 1.4), n1.y + fy * (cw / 2 - 1.4)); ctx.closePath(); ctx.fill(); limb(ctx, part(sh, J.head, 0.05), part(sh, J.head, 0.42), cw * 0.42, cw * 0.36); ctx.fillStyle = c2; for (const [k, d] of [[0.94, 0.6], [0.9, 2.0], [0.84, 1.1], [0.78, 2.2], [0.72, 1.5]]) { const q = part(hip, sh, k); ctx.fillRect(q.x + fx * (cw / 2 - d) - 0.4, q.y + fy * (cw / 2 - d) - 0.4, 0.8, 0.8); } for (const k of [0.12, 0.28]) { const q = part(sh, J.head, k); ctx.fillRect(q.x + fx * (cw * 0.12) - 0.4, q.y + fy * (cw * 0.12) - 0.4, 0.8, 0.8); } } // bandana knotted at the neck, point down the chest (Nick Gage)
     if (look.neck && look.neck.style === 'chain' && !sk) { const c = part(hip, sh, 0.9); ctx.fillStyle = look.neck.c1; for (let k = -2; k <= 2; k++) { const t = k / 2; ctx.fillRect(c.x + fx * (cw / 2 - 1.6 - Math.abs(t) * 0.3) + t * 1.5 - 0.4, c.y + fy * (cw / 2 - 1.6) + Math.abs(t) * 1.4 - 0.35, 0.8, 0.7); } } // chain necklace on the chest
     // trunks / waist
     if (bot.style !== 'kilt' || true) { ctx.fillStyle = sk || bot.c1; const w2 = part(hip, sh, bot.style === 'briefs' ? 0.12 : 0.2); quad(ctx, part(hip, sh, -0.12), w2, ww + 0.8, ww + 0.6); ctx.beginPath(); ctx.arc(hip.x, hip.y, ww / 2 + 0.4, 0, 7); ctx.fill();
@@ -400,6 +401,9 @@ function topPattern(ctx, top, hip, sh, ww, cw, J) { const fx = Math.cos(J.tang),
   else if (P === 'skull') { ctx.fillStyle = top.c3 || '#f0f0f0'; const c0 = part(hip, sh, 0.68); ctx.beginPath(); ctx.arc(c0.x + fx * 2.2, c0.y + fy * 2.2, 1.9, 0, 7); ctx.fill(); ctx.fillStyle = top.c2; ctx.fillRect(c0.x + fx * 2.2 - 0.9, c0.y + fy * 2.2 - 2.6, 1.8, 1); }
   else if (P === 'chestprint') { const c0 = part(hip, sh, 0.66), ox = fx * (cw / 2 - 2.6), oy = fy * (cw / 2 - 2.6); // team-tee chest print: a word line (c2) over a big accent block (c3)
     ctx.fillStyle = top.c2; ctx.fillRect(c0.x + ox - 1.6, c0.y + oy - 2.4, 3.2, 0.9); ctx.fillStyle = top.c3 || top.c2; ctx.fillRect(c0.x + ox - 1.3, c0.y + oy - 1.1, 2.6, 2.2); ctx.fillStyle = top.c2; ctx.fillRect(c0.x + ox - 0.5, c0.y + oy - 0.7, 1, 1.4); }
+  else if (P === 'boxprint') { const c0 = part(hip, sh, 0.62), ox = fx * (cw / 2 - 2.4), oy = fy * (cw / 2 - 2.4); // big box-frame chest print (c2 frame + letters, c3 splatter); generic, no words
+    ctx.fillStyle = top.c2; ctx.fillRect(c0.x + ox - 2.6, c0.y + oy - 1.9, 5.2, 3.8); ctx.fillStyle = top.c1; ctx.fillRect(c0.x + ox - 2.0, c0.y + oy - 1.3, 4.0, 2.6); ctx.fillStyle = top.c2; for (const dx of [-1.6, -0.3, 1.0]) ctx.fillRect(c0.x + ox + dx - 0.05, c0.y + oy - 1.0, 0.75, 2.0);
+    if (top.c3 && top.c3 !== top.c1) { ctx.fillStyle = top.c3; ctx.fillRect(c0.x + ox - 2.6, c0.y + oy + 0.9, 1.0, 0.7); ctx.fillRect(c0.x + ox + 1.7, c0.y + oy - 1.9, 0.9, 0.6); } }
   else if (P === 'hem') { ctx.fillStyle = top.c2; quad(ctx, part(hip, sh, -0.02), part(hip, sh, 0.12), ww + 0.7, ww + 0.7); } }
 // tattoo ink (look.tattoo): a solid mix of skin + ink colour (no alpha, so the crisp palette keeps it clean) with lighter linework breaking it
 // up, so a sleeve reads as artwork rather than a stocking. sleeve/full = both arms shoulder to wrist; forearm = front forearm; tribal = band.
@@ -433,6 +437,7 @@ function hatShape(ctx, h, rx, ry, e) { const st = h && h.style; if (!st || st ==
     case 'beanie': crown(2.0, 0.1); ctx.fillStyle = c2; ctx.fillRect(-rx - 0.6 - e, 2.0 - e, rx * 2 + 1.2 + e * 2, 1.2 + e * 2); break;
     case 'headband': ctx.fillRect(-rx - 0.4 - e, 2.5 - e, rx * 2 + 0.8 + e * 2, 1.2 + e * 2); if (!e && h.c2 && h.c2 !== h.c1) { ctx.fillStyle = h.c2; ctx.fillRect(-rx - 0.4, 2.9, rx * 2 + 0.8, 0.45); } break;
     case 'bandana': crown(2.4); ctx.fillRect(-rx - 2.2 - e, 1.4 - e, 2.2 + e * 2, 1.6 + e * 2); if (!e) { ctx.fillStyle = c2; for (let i = 0; i < 3; i++) ctx.fillRect(-2.6 + i * 2.2, 3.4 + (i % 2) * 0.8, 0.8, 0.8); } break;
+    case 'wrap': ctx.fillRect(-rx - 0.5 - e, 1.7 - e, rx * 2 + 1.0 + e * 2, 2.5 + e * 2); ctx.fillRect(-rx - 1.3 - e, 1.9 - e, 1.2 + e * 2, 1.6 + e * 2); ctx.fillRect(-rx - 1.7 - e, 0.9 - e, 0.9 + e * 2, 1.2 + e * 2); if (!e) { ctx.fillStyle = c2; for (let i = 0; i < 4; i++) ctx.fillRect(-2.9 + i * 2.1, 2.3 + (i % 2) * 0.9, 0.7, 0.7); } break; // wide bandana wrap (bald crown above it)
     case 'bucket': crown(2.6, -0.6); ctx.fillStyle = c2; ctx.fillRect(-rx - 1.6 - e, 2.1 - e, rx * 2 + 3.4 + e * 2, 0.9 + e * 2); break;
     case 'cowboy': ctx.beginPath(); ctx.ellipse(-0.2, 3.0, 3.2 + e, 2.9 + e, 0, 0, Math.PI); ctx.fill(); ctx.fillRect(-3.6 - e, 2.6 - e, 6.8 + e * 2, 1.4 + e); // crown
       ctx.fillStyle = c1; ctx.fillRect(-rx - 2.8 - e, 2.4 - e, rx * 2 + 5.6 + e * 2, 1.0 + e * 2); ctx.fillRect(-rx - 2.8 - e, 2.4 - e, 1.0 + e * 2, 2.0 + e * 2); ctx.fillRect(rx + 1.8 - e, 2.4 - e, 1.0 + e * 2, 2.0 + e * 2); // brim, curled tips

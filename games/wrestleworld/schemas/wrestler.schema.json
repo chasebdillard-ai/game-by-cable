@@ -325,7 +325,7 @@
      "properties": {
       "style": {
        "type": "string",
-       "description": "one of: none, cap, backcap, beanie, headband, bandana, bucket, cowboy, beret"
+       "description": "one of: none, cap, backcap, beanie, headband, bandana, bucket, cowboy, beret, wrap (wide bandana wrap with the crown showing, c2 print dots)"
       },
       "c1": {
        "type": "string",
@@ -339,7 +339,7 @@
     },
     "neck": {
      "type": "object",
-     "description": "neckwear (Total Nonstop Pack): style one of none, chain; c1 = metal colour",
+     "description": "neckwear: style one of none, chain, bigchain (Total Nonstop Pack), bandana (Nick Gage, 2026-12-29: c1 cloth, c2 print dots); c1 = metal / cloth colour",
      "properties": {
       "style": {
        "type": "string"

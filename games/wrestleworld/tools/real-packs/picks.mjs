@@ -94,7 +94,7 @@ export const PICKS = {
     'Vipress': { f: ['Piledriver', 'Michinoku Driver'], s: ['Death Valley Driver', 'Shotgun Dropkick', 'Basement Dropkick'], style: 'Hardcore', ent: { walk: 'slow', pose: 'taunt3', pyro: 'smoke' } },
     'KJ Orso': { f: ['450 Splash', 'Tornado DDT'], s: ['Superkick', 'Tope Con Giro'], style: 'High-Flyer', ent: { walk: 'run', pose: 'taunt1', pyro: 'sparks' } },
     'Sam Stackhouse': { f: ['Black Hole Slam'], s: ['Bear Hug', 'Running Senton', 'Lariat'], style: 'Powerhouse', ent: { walk: 'slow', pose: 'taunt2', pyro: 'smoke' } },
-    'Nick Gage': { f: ['Chokebreaker (Chokeslam Backbreaker)', 'Hardcore Drop (Scoop Brainbuster)'], s: ['Piledriver', 'Frog Splash', 'Powerbomb'], style: 'Hardcore', ent: { walk: 'slow', pose: 'taunt3', pyro: 'smoke' } },
+    'Nick Gage': { f: ['Chokebreaker (Chokeslam Backbreaker)', 'Hardcore Drop (Scoop Brainbuster)'], s: ['Piledriver', 'Frog Splash', 'Powerbomb'], style: 'Hardcore', ent: { walk: 'slow', pose: 'taunt3', pyro: 'smoke', look: { neck: { style: 'bandana', c1: '#1e1e22', c2: '#e2e2de' } } } }, // owner photos 2026-12-29: black paisley bandana round the neck for the entrance
     'Joey Janela': { f: ['Package Piledriver', 'Superkick'], s: ['Diving Elbow Drop', 'Moonsault Foot Stomp'], style: 'Brawler' },
     'Masha Slamovich': { f: ['Snow Plow (Scoop Brainbuster)', 'Diving Headbutt'], s: ['Dragon Suplex', 'Texas Cloverleaf', 'Tiger Driver'], style: 'Striker' },
     'Mance Warner': { f: ['Knee Pad Up, Knee Pad Down (Running Knee Strike)', 'Southern Crossface (Omoplata Crossface)'], s: ['Lariat', 'DDT', 'Spinebuster'], style: 'Hardcore' },

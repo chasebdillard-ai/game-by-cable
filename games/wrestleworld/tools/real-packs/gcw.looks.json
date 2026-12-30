@@ -25,7 +25,7 @@
   "Marcus Mathers": "https://www.thesmackdownhotel.com/images/jch-optimize/ng/images_wrestling_wrestlers_full-body_marcus-mathers.avif",
   "Masha Slamovich": "https://www.thesmackdownhotel.com/images/jch-optimize/ng/images_wrestling_wrestlers_full-body_masha-slamovich.webp",
   "Megan Bayne": "https://www.thesmackdownhotel.com/images/jch-optimize/ng/images_wrestling_wrestlers_full-body_megan-bayne.avif",
-  "Nick Gage": "https://www.thesmackdownhotel.com/images/jch-optimize/ng/images_wrestling_wrestlers_full-body_nick-gage.avif",
+  "Nick Gage": "owner photos sent 2026-12-29 (nick-gage-gcw-a.png promo, -b.webp entrance, -c.jpeg ringside; not in this repo) — replaced https://www.thesmackdownhotel.com/images/jch-optimize/ng/images_wrestling_wrestlers_full-body_nick-gage.avif",
   "Priscilla Kelly": "https://www.thesmackdownhotel.com/images/wrestling/wrestlers/full-body/gigi-dolan.png",
   "Raj Dhesi": "https://www.thesmackdownhotel.com/images/wrestling/wrestlers/full-body/jinder-mahal.png",
   "Rey Horus": "https://www.thesmackdownhotel.com/images/jch-optimize/ng/images_wrestling_wrestlers_full-body_rey-horus.avif",
@@ -899,32 +899,48 @@
   "height": 180
  },
  "Nick Gage": {
-  "skin": "#e8bb98",
-  "build": "athletic",
+  "_note": "2026-12-29 owner photos (nick-gage-gcw-a/b/c): stocky build, bald crown above a black paisley bandana wrap, short dark-brown beard going grey at the chin, fair ruddy skin, black tee with a big white box-frame chest print (MDK/GCW style, no words drawn), grey urban-camo cargo pants (photo a), white wrist tape, black boots; black paisley bandana round the neck for the entrance only. No arm ink visible in the photos.",
+  "skin": "#e2a888",
+  "build": "normal",
+  "head": "round",
   "hair": {
    "style": "bald",
-   "c1": "#141414",
-   "c2": "#141414"
+   "c1": "#2a2420",
+   "c2": "#2a2420"
+  },
+  "hat": {
+   "style": "wrap",
+   "c1": "#26262a",
+   "c2": "#d8d8d4"
   },
   "facial": {
    "style": "beard",
-   "c1": "#8a8680"
+   "c1": "#5a4a3e"
   },
   "top": {
-   "style": "bare"
+   "style": "tee",
+   "c1": "#161618",
+   "c2": "#ecece8",
+   "c3": "#c8282a",
+   "pattern": "boxprint"
   },
   "bottom": {
    "style": "pants",
-   "c1": "#3a5a8a",
-   "c2": "#2a4a7a",
-   "pattern": "solid"
+   "c1": "#9c9c94",
+   "c2": "#55554f",
+   "c3": "#d4d4ca",
+   "pattern": "camo"
+  },
+  "gloves": {
+   "style": "tape",
+   "c1": "#f2f2ee"
   },
   "boots": {
    "style": "tall",
    "c1": "#141414"
   },
   "tattoo": {
-   "style": "sleeve",
+   "style": "none",
    "c1": "#3a3a44"
   },
   "height": 178

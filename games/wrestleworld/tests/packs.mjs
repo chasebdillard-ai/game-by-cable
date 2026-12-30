@@ -22,6 +22,11 @@ for (const id of real) { const p = JSON.parse(fs.readFileSync(`src/data/packs/${
     const a = p.arena; assert.ok(a.matBorder && a.apronEnds && a.ropes.every(c => c === a.ropes[0])); for (const k of ['matLogo', 'apronLogo', 'padLogo', 'barricadeLogo', 'postLogo']) assert.ok(a[k] && fs.existsSync('src/' + a[k]), k); assert.ok(!p.roster.some(w => w.name === 'Jay Briscoe')); });
   t(`${id}: teams resolve to roster wrestlers`, () => { for (const tm of p.teams || []) { assert.ok(tm.members.length >= 2); assert.ok(tm.members.every(m => ids.has(m)), tm.id); } });
   t(`${id}: no WWE names/content`, () => { assert.ok(!/\bWWE\b|\bWWF\b/.test(JSON.stringify(p))); }); }
+// Nick Gage (GCW, base game): look replaced from the owner's photos 2026-12-29 (moves/data unchanged)
+{ const p = JSON.parse(fs.readFileSync('src/data/packs/gcw/pack.json', 'utf8')); const w = p.roster.find(x => x.id === 'gcw-nick-gage');
+  t('gcw: Nick Gage look from the owner photos — bald + bandana wrap, beard, black box-print tee, grey camo cargo pants, wrist tape; neck bandana entrance-only; finishers kept', () => { const L = w.look;
+    assert.equal(L.hair.style, 'bald'); assert.equal(L.hat.style, 'wrap'); assert.equal(L.facial.style, 'beard'); assert.equal(L.top.style, 'tee'); assert.equal(L.top.pattern, 'boxprint'); assert.equal(L.bottom.style, 'pants'); assert.equal(L.bottom.pattern, 'camo'); assert.equal(L.gloves.style, 'tape');
+    assert.equal((L.neck || { style: 'none' }).style === 'bandana', false); assert.equal(w.entrance.look.neck.style, 'bandana'); assert.deepEqual(w.finishers, ['Chokebreaker', 'Hardcore Drop']); assert.equal(w.heightCm, 178); }); }
 // Total Nonstop Pack (free DLC, id ctna, owner 2026-12-29): 8 photo belts, the iMPACT! Zone (2007) ring, Team 3D (TNA 2007)
 { const p = JSON.parse(fs.readFileSync('src/data/packs/ctna/pack.json', 'utf8')); const { MOVES, SLOTS } = await import('../src/data/moves.js'); const { THEMES } = await import('../src/audio/audio.js');
   t('ctna: free DLC pack named "Total Nonstop Pack" — dlc + free, 8 photo belts (no pixel art, no placeholders), files exist', () => { assert.ok(idx.includes('ctna')); assert.equal(p.name, 'Total Nonstop Pack'); assert.ok(p.dlc && p.free && p.photoBelts);

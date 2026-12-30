@@ -3877,40 +3877,42 @@
    "style": "Hardcore",
    "music": "Gage Riot",
    "look": {
-    "build": "athletic",
-    "skin": "#e8bb98",
-    "head": "long",
+    "build": "normal",
+    "skin": "#e2a888",
+    "head": "round",
     "hair": {
      "style": "bald",
-     "c1": "#141414",
-     "c2": "#141414"
+     "c1": "#2a2420",
+     "c2": "#2a2420"
     },
     "facial": {
      "style": "beard",
-     "c1": "#8a8680"
+     "c1": "#5a4a3e"
     },
     "face": {
      "style": "none"
     },
     "top": {
-     "style": "bare",
-     "c1": "#28120a",
-     "c2": "#c8102e"
+     "style": "tee",
+     "c1": "#161618",
+     "c2": "#ecece8",
+     "c3": "#c8282a",
+     "pattern": "boxprint"
     },
     "bottom": {
      "style": "pants",
-     "c1": "#3a5a8a",
-     "c2": "#2a4a7a",
-     "c3": "#c9a64a",
-     "pattern": "solid"
+     "c1": "#9c9c94",
+     "c2": "#55554f",
+     "c3": "#d4d4ca",
+     "pattern": "camo"
     },
     "arms": {
      "style": "bare",
      "c1": "#202020"
     },
     "gloves": {
-     "style": "none",
-     "c1": "#f0f0f0"
+     "style": "tape",
+     "c1": "#f2f2ee"
     },
     "knees": {
      "style": "none",
@@ -3923,10 +3925,15 @@
      "c2": ""
     },
     "tattoo": {
-     "style": "sleeve",
+     "style": "none",
      "c1": "#3a3a44"
     },
-    "auto": "hand-matched to the official roster photo"
+    "auto": "hand-matched to the official roster photo",
+    "hat": {
+     "style": "wrap",
+     "c1": "#26262a",
+     "c2": "#d8d8d4"
+    }
    },
    "stats": {
     "power": 61,
@@ -4008,7 +4015,14 @@
    "entrance": {
     "style": "slow",
     "pose": "taunt3",
-    "pyro": "smoke"
+    "pyro": "smoke",
+    "look": {
+     "neck": {
+      "style": "bandana",
+      "c1": "#1e1e22",
+      "c2": "#e2e2de"
+     }
+    }
    },
    "heightCm": 178,
    "weightKg": 91,

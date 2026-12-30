@@ -27,7 +27,7 @@ export function realMoves(id, w, baseStyle, movesOf) {
   const ms = buildMoveset(base, clean, { finishers: Math.max(0, nf) });
   const out = { style, moves: ms.moves, moveNames: ms.moveNames, finMoves: ms.finMoves, finishers: [...lostFin, ...ms.finishers.slice(0, Math.max(0, nf))], signatures: ms.signatures, src: [...new Set(src)], cmUrl: cm && cm.url };
   if (!clean.length && !lostFin.length) { out.finishers = []; out.signatures = []; }
-  if (pick && pick.ent) { const e = pick.ent; out.entrance = {}; if (e.walk) out.entrance.style = e.walk; if (e.pose) out.entrance.pose = e.pose; if (e.pyro) out.entrance.pyro = e.pyro; if (e.light) out.entrance.light = e.light;
+  if (pick && pick.ent) { const e = pick.ent; out.entrance = {}; if (e.walk) out.entrance.style = e.walk; if (e.pose) out.entrance.pose = e.pose; if (e.pyro) out.entrance.pyro = e.pyro; if (e.light) out.entrance.light = e.light; if (e.look) out.entrance.look = e.look; if (e.beats) out.entrance.beats = e.beats;
     out.theme = e.theme || (w.name.split(' ').slice(-1)[0] + ' ' + THEME_WORDS[hash(w.name) % THEME_WORDS.length]); if (e.pose && TAUNT_OF[e.pose]) out.moves.taunt = TAUNT_OF[e.pose]; }
   return out; }
 /** "Finishers & movesets" section for a pack's SOURCES.md */

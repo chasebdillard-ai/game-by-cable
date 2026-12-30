@@ -57,7 +57,7 @@ Each wrestler's sprite (skin tone, hair, facial hair, build, ring gear, mask, ta
 - Marcus Mathers: https://www.thesmackdownhotel.com/images/jch-optimize/ng/images_wrestling_wrestlers_full-body_marcus-mathers.avif
 - Masha Slamovich: https://www.thesmackdownhotel.com/images/jch-optimize/ng/images_wrestling_wrestlers_full-body_masha-slamovich.webp
 - Megan Bayne: https://www.thesmackdownhotel.com/images/jch-optimize/ng/images_wrestling_wrestlers_full-body_megan-bayne.avif
-- Nick Gage: https://www.thesmackdownhotel.com/images/jch-optimize/ng/images_wrestling_wrestlers_full-body_nick-gage.avif
+- Nick Gage: owner photos sent 2026-12-29 (nick-gage-gcw-a.png promo, -b.webp entrance, -c.jpeg ringside; not in this repo) — replaced https://www.thesmackdownhotel.com/images/jch-optimize/ng/images_wrestling_wrestlers_full-body_nick-gage.avif
 - Priscilla Kelly: https://www.thesmackdownhotel.com/images/wrestling/wrestlers/full-body/gigi-dolan.png
 - Raj Dhesi: https://www.thesmackdownhotel.com/images/wrestling/wrestlers/full-body/jinder-mahal.png
 - Rey Horus: https://www.thesmackdownhotel.com/images/jch-optimize/ng/images_wrestling_wrestlers_full-body_rey-horus.avif
