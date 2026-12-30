@@ -29,6 +29,7 @@ export const PACKS = {
   // Awesome Kong (TNA 2008) + the AEW ALL IN: London (2026) ring. Locked until owned. SALES ARE OFF ("Coming soon", no buy button, no payment link):
   // see packSales() and the "packs.passport" block of src/store.json for the switch. The owner's private test code (offline hash below) unlocks it now.
   passport: { id: 'passport', get name() { return PASSPORT_NAME; }, prefix: 'WWPSP', price: '$2.25', get button() { return PASSPORT_NAME + ' DLC – $2.25'; }, comingSoon: true,
+    release: '2027-02-14', releaseLabel: 'February 14, 2027', // owner 2026-12-30: release date (copy only — sales still follow packSales / store.json)
     ownerHashes: ['1de46b5802ec282452bb8082'] }
 };
 // store switch (src/store.json, like Silent Oath's site/store.json): off | auto | live. Loaded by loadStoreConfig().
@@ -76,7 +77,7 @@ export async function redeem(code, opts = {}) {
   if (!P || !shapeOK(code, P.id)) return { ok: false, message: 'That isn’t an unlock code. Codes look like WWOMR-XXXX-XXXX-XXXX (One More Run).' };
   const h = await codeHash(code); const pretty = prettyCode(code); const at = new Date().toISOString();
   if (P.ownerHashes.includes(h)) { SAVE.update('dlc', d => { d[P.id] = { code: pretty, hash: h, at, owner: true }; return d; }); return { ok: true, pack: P.id, message: P.name + ' unlocked.' }; }
-  if (packSales(P.id) !== 'live' && P.id !== 'omr') return { ok: false, message: P.name + ' isn’t on sale yet — it’s coming soon.' }; // later-release pack: only the owner's test code works until sales open
+  if (packSales(P.id) !== 'live' && P.id !== 'omr') return { ok: false, message: P.name + ' isn’t on sale yet — it’s coming soon' + (P.releaseLabel ? ' (' + P.releaseLabel + ')' : '') + '.' }; // later-release pack: only the owner's test code works until sales open
   let list; try { list = await fetchList(opts.url); } catch (e) { return { ok: false, message: 'Couldn’t reach the store to check the code. Check your connection and try again.' }; }
   if (!list.hashes.includes(h)) return { ok: false, message: 'Code not found. If you just paid, it can take up to 15 minutes to appear. Check it on the purchase page.' };
   SAVE.update('dlc', d => { d[P.id] = { code: pretty, hash: h, at, verified: true }; return d; });

@@ -17,6 +17,9 @@ const lockedEverywhere = () => { assert.ok(!wIds.some(id => ids(DB.wrestlers).ha
   assert.ok(store.promo('passport').locked); assert.ok(!store.companies().some(c => c.id === 'passport')); assert.ok(!DB.logos.some(l => l.promo === 'passport')); };
 const availableEverywhere = () => { assert.ok(wIds.every(id => ids(DB.wrestlers).has(id))); assert.ok(aIds.every(id => ids(DB.arenas).has(id))); assert.ok(!DB.locked.some(w => w.home === 'passport')); assert.ok(!DB.lockedArenas.some(a => a.promo === 'passport')); };
 console.log('Passport Pack (paid DLC, coming soon) tests');
+await t('release date Feb 14, 2027 (owner 2026-12-30): copy reads "Coming February 14, 2027"; the DLC screen has no bare "coming soon" for it', () => {
+  assert.equal(DLC.PACKS.passport.releaseLabel, 'February 14, 2027'); assert.equal(DLC.PACKS.passport.release, '2027-02-14');
+  const ui = fs.readFileSync('src/modes/dlc-ui.js', 'utf8'); assert.ok(/'Coming ' \+ P2\.releaseLabel/.test(ui)); assert.ok(!/'⏳ Coming soon/.test(ui) && !/'COMING SOON · '/.test(ui)); });
 
 await t('pack: paid DLC named "Passport Pack" from ONE constant, $2.25, 5 wrestlers + the ALL IN: London (2026) ring, no WWE anywhere', () => {
   assert.equal(DLC.PASSPORT_NAME, 'Passport Pack'); assert.equal(DLC.PACKS.passport.name, DLC.PASSPORT_NAME); assert.equal(store.promo('passport').name, DLC.PASSPORT_NAME); assert.equal(DLC.PACKS.passport.price, '$2.25');

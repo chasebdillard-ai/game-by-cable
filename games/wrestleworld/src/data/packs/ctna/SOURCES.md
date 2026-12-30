@@ -1,14 +1,14 @@
 # Total Nonstop Pack (free DLC) — sources
 
-Owner: Chase, 2026-12-29 ("Classic TNA Championship Pack", renamed by the owner to **Total Nonstop Pack** the same day). Free; locked until
-the player unlocks it on the DLC screen.
+Owner: Chase, 2026-12-29 ("Classic TNA Championship Pack", renamed by the owner to **Total Nonstop Pack** the same day). Free; available Day 1
+(base-game launch): the player claims it on the DLC screen (GET IT FREE).
 
 ## Championship belts (photo cut-outs; the photos are not in this repo)
 - TNA World Heavyweight (2007-2011), X Division (2007-2013), World Tag Team (2007-2017), Knockouts (2007-2017), Legends (2008-2010):
   owner photos sent 2026-12-29, cut out with rembg (isnet) + tools/belt-cutout/edgeclean.py. World Heavyweight: seller watermark and
   the clear acrylic stand removed. Knockouts: small photo with cropped strap ends (left as they are, not invented).
-- TNA World / X Division / World Tag Team (2024 design): the TNA pack's cut-outs until the owner's new photos replaced them on
-  2026-12-29 (kept in dlc-staging/classic-tna/ until this pack).
+- Classic belts only (owner 2026-12-30): the current TNA titles (World, X Division, World Tag Team, Knockouts World Tag, ...) are in the
+  base game's TNA pack, not here.
 
 ## iMPACT! Zone (2007)
 - Ring, posts, pads, skirts, barricades, screen and lighting follow the owner's 2007 iMPACT! Zone photos (IMG_1850, IMG_1852, IMG_1853).

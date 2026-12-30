@@ -1,8 +1,8 @@
 // DLC in the menus. The base game costs nothing. Three DLC packs:
-//  - Passport Pack (paid, $2.25, LATER RELEASE; id 'passport'): shown as "Coming soon" (preview + price, no buy button) until DLC.packSales('passport') is 'live'.
+//  - Passport Pack (paid, $2.25, release Feb 14, 2027; id 'passport'): shown as "Coming February 14, 2027" (preview + price, no buy button) until DLC.packSales('passport') is 'live'.
 //  - One More Run (paid, owner 2026-12-29: $2.25): lock tiles + buy button + unlock-code box.
 //  - Total Nonstop Pack (FREE, owner 2026-12-29; id 'ctna'): classic TNA belts, the iMPACT! Zone (2007) ring and Team 3D.
-//    Locked until the player presses GET IT FREE on the DLC screen (DLC.claimFree; no code, no payment, saved like an unlock).
+//    Available Day 1 (base-game launch): locked until the player presses GET IT FREE on the DLC screen (DLC.claimFree; no code, no payment, saved like an unlock).
 // The DLC screen (ModeSelect → DLC, also Options → DLC → OPEN DLC SCREEN) lists both packs with a preview of what is inside.
 // Ownership logic lives in data/dlc.js; locked items are DB.locked / DB.lockedTitles / DB.lockedArenas (never in the usable lists).
 import { el } from '../engine/util.js';
@@ -17,7 +17,8 @@ const P = () => DLC.PACKS.omr;
 const packName = id => (DLC.PACKS[id] || { name: id }).name;
 /** the "One More Run DLC – $2.25" button: opens the Square payment link (live), shows the launch date (auto, before launch) or "coming soon" (off) */
 /** a later-release pack's "Coming soon · $2.25" card button (disabled, never opens a checkout) */
-export function soonButton(pack, attrs = {}) { const P2 = DLC.PACKS[pack]; return btn('🔒 ' + P2.name + ' · ' + P2.price + ' · coming soon', () => {}, Object.assign({ class: 'btn nav dlcbuy dlcsoon', 'data-key': 'dlc-soon-' + pack, disabled: true, 'aria-disabled': 'true' }, attrs)); }
+const soonText = P2 => P2.releaseLabel ? 'Coming ' + P2.releaseLabel : 'Coming soon';
+export function soonButton(pack, attrs = {}) { const P2 = DLC.PACKS[pack]; return btn('🔒 ' + P2.name + ' · ' + P2.price + ' · ' + soonText(P2).toLowerCase(), () => {}, Object.assign({ class: 'btn nav dlcbuy dlcsoon', 'data-key': 'dlc-soon-' + pack, disabled: true, 'aria-disabled': 'true' }, attrs)); }
 /** buy button for any paid pack: One More Run keeps its store switch; other paid packs open their own checkout only when packSales() is 'live' */
 export function packBuyButton(pack, attrs = {}) { if (pack === 'omr') return buyButton(attrs); const st = DLC.packSales(pack); if (st !== 'live') return soonButton(pack, attrs); const P2 = DLC.PACKS[pack], url = DLC.packCheckout(pack);
   return btn('🔒 ' + P2.button, () => { const w = window.open(url, '_blank', 'noopener'); if (!w) location.href = url; toast('After paying, get your unlock code on the purchase page, then tap ENTER CODE.', 4200); }, Object.assign({ class: 'btn nav dlcbuy', 'data-key': 'dlc-buy-' + pack }, attrs)); }
@@ -34,10 +35,10 @@ export function lockedCards(tab, onUnlock) { if (tab === 'custom') return [];
   const byPack = new Map(); for (const w of list) { const k = w.home || w.promo; if (!byPack.has(k)) byPack.set(k, []); byPack.get(k).push(w); }
   const out = [];
   for (const [pk, ws] of byPack) { const free = DLC.isFree(pk), soon = !free && pk !== 'omr' && DLC.packSales(pk) !== 'live', PK = DLC.PACKS[pk] || P();
-    out.push(el('div', { class: 'dlchead', 'data-pack': pk }, el('div', { class: 'dlct' }, el('b', {}, '🔒 ' + packName(pk).toUpperCase() + (free ? ' (FREE DLC)' : soon ? ' (DLC · COMING SOON)' : ' (DLC)')), el('span', {}, free ? `${ws.length} wrestlers + more · free · locked until you get it` : soon ? `${ws.length} wrestlers + a ring · ${PK.price} · coming soon` : `${ws.length} ${pk === 'omr' ? 'legends' : 'wrestlers'} · ${PK.price} one-time · locked until owned`)),
+    out.push(el('div', { class: 'dlchead', 'data-pack': pk }, el('div', { class: 'dlct' }, el('b', {}, '🔒 ' + packName(pk).toUpperCase() + (free ? ' (FREE DLC)' : soon ? ' (DLC · ' + soonText(PK).toUpperCase() + ')' : ' (DLC)')), el('span', {}, free ? `${ws.length} wrestlers + more · free · locked until you get it` : soon ? `${ws.length} wrestlers + a ring · ${PK.price} · ${soonText(PK)}` : `${ws.length} ${pk === 'omr' ? 'legends' : 'wrestlers'} · ${PK.price} one-time · locked until owned`)),
       el('div', { class: 'dlcbtns' }, ...(free ? [freeButton(pk, onUnlock)] : soon ? [soonButton(pk)] : [packBuyButton(pk), btn('ENTER CODE', () => openRedeem(onUnlock), { class: 'btn nav mini', 'data-key': 'dlc-code' }), btn('GET MY CODE', () => { const u = DLC.storeConfig().purchase_url || './purchase/'; window.open(u, '_blank', 'noopener'); }, { class: 'btn nav mini', 'data-key': 'dlc-purchase' })]))));
     for (const w of ws) { const c = el('canvas', { width: 72, height: 88 }); lazyPortrait(c, w.look, getPose('stance'), 1, 0.92);
-      out.push(el('button', { class: 'card nav locked', 'aria-disabled': 'true', 'data-locked': w.id, title: 'Locked: ' + packName(pk) + ' DLC', onclick: () => { sfx('back'); toast('🔒 ' + w.name + ' is part of the ' + packName(pk) + (free ? ' (free DLC — tap Get it free)' : soon ? ' DLC (' + PK.price + ', coming soon)' : ' DLC (' + PK.price + ')') + '.'); const b = document.querySelector('.picker [data-pack="' + pk + '"] .dlcbuy'); b && b.focus(); } },
+      out.push(el('button', { class: 'card nav locked', 'aria-disabled': 'true', 'data-locked': w.id, title: 'Locked: ' + packName(pk) + ' DLC', onclick: () => { sfx('back'); toast('🔒 ' + w.name + ' is part of the ' + packName(pk) + (free ? ' (free DLC — tap Get it free)' : soon ? ' DLC (' + PK.price + ', ' + soonText(PK) + ')' : ' DLC (' + PK.price + ')') + '.'); const b = document.querySelector('.picker [data-pack="' + pk + '"] .dlcbuy'); b && b.focus(); } },
         el('div', { class: 'lockwrap' }, c, el('span', { class: 'lock' }, '🔒')), w.name, el('small', {}, packName(pk).toUpperCase() + ' · DLC'))); } }
   return out;
 }
@@ -54,13 +55,13 @@ export function openRedeem(onDone) {
 /** Options → DLC panel */
 export function dlcPanel() { const owned = DLC.owned('omr'); const code = DLC.ownedCode('omr'); const tnp = DLC.owned('ctna'); const psp = DLC.owned('passport'), PS = DLC.PACKS.passport;
   return el('div', { class: 'panel', style: { flex: '1 1 300px' } }, el('h3', {}, 'DLC'),
-    el('p', { class: 'hint' }, 'WrestleWorld 2027 is free to play. ', el('b', {}, 'Total Nonstop Pack'), ' is free DLC; ', el('b', {}, 'One More Run'), ' (17 legends) is optional DLC, ' + P().price + ' one-time; ', el('b', {}, PS.name), ' is coming soon.'),
+    el('p', { class: 'hint' }, 'WrestleWorld 2027 is free to play. ', el('b', {}, 'Total Nonstop Pack'), ' is free DLC; ', el('b', {}, 'One More Run'), ' (17 legends) is optional DLC, ' + P().price + ' one-time; ', el('b', {}, PS.name), ' is ' + soonText(PS).replace(/^C/, 'c') + '.'),
     btn('OPEN DLC SCREEN', () => show(DlcStore, true), { 'data-key': 'dlc-open' }),
     el('p', { class: 'keys', 'data-dlc-status-ctna': tnp ? 'owned' : 'locked' }, tnp ? '🔓 Total Nonstop Pack: UNLOCKED (free)' : '🔒 Total Nonstop Pack: locked — free'),
     tnp ? null : freeButton('ctna', () => refresh()),
     el('p', { class: 'keys', 'data-dlc-status': owned ? 'owned' : 'locked' }, owned ? '🔓 One More Run: OWNED' + (code ? ' · ' + code.slice(0, 6) + '…' + code.slice(-4) : '') : '🔒 One More Run: locked'),
     owned ? null : buyButton(), owned ? null : btn('ENTER CODE', () => openRedeem(() => refresh()), { 'data-key': 'dlc-code-opt' }),
-    el('p', { class: 'keys', 'data-dlc-status-passport': psp ? 'owned' : DLC.packSales('passport') }, psp ? '🔓 ' + PS.name + ': OWNED' + (DLC.ownedCode('passport') ? ' · ' + DLC.ownedCode('passport').slice(0, 6) + '…' : '') : '🔒 ' + PS.name + ': coming soon · ' + PS.price),
+    el('p', { class: 'keys', 'data-dlc-status-passport': psp ? 'owned' : DLC.packSales('passport') }, psp ? '🔓 ' + PS.name + ': OWNED' + (DLC.ownedCode('passport') ? ' · ' + DLC.ownedCode('passport').slice(0, 6) + '…' : '') : '🔒 ' + PS.name + ': ' + soonText(PS) + ' · ' + PS.price),
     owned ? btn('ENTER AN UNLOCK CODE', () => openRedeem(() => refresh()), { 'data-key': 'dlc-code-any' }) : null,
     psp ? btn('REMOVE ' + PS.name.toUpperCase() + ' CODE FROM THIS DEVICE', () => { if (!confirm('Remove the ' + PS.name + ' code from every save slot on this device?')) return; DLC.forget('passport'); rebuild(); refresh(); }, { 'data-key': 'dlc-forget-passport' }) : null,
     btn('GET MY CODE (purchase page)', () => window.open(DLC.storeConfig().purchase_url || './purchase/', '_blank', 'noopener')),
@@ -92,9 +93,9 @@ function omrSection() { const p = packOf('omr'); if (!p) return null; const owne
 /** preview for the paid, later-release Passport Pack: "Coming soon" + price, no buy button while sales are off; the ring preview + wrestlers */
 function passportSection() { const p = packOf('passport'); if (!p) return null; const PS = DLC.PACKS.passport, owned = DLC.owned('passport'), st = DLC.packSales('passport'); const A = p.arena || {};
   return el('div', { class: 'panel dlcpack', 'data-pack-panel': 'passport', 'data-state': owned ? 'owned' : st === 'live' ? 'locked' : 'soon' },
-    el('div', { class: 'dlcph' }, el('div', {}, el('h3', {}, PS.name.toUpperCase()), el('div', { class: 'dlctag' }, owned ? '🔓 OWNED' : st === 'live' ? 'DLC · ' + PS.price + ' one-time' : 'COMING SOON · ' + PS.price))),
-    el('p', { class: 'hint' }, (p.roster || []).length + ' wrestlers from around the world and the ' + (A.name || 'stadium') + ' ring. ' + (owned ? 'Everything is in your game.' : st === 'live' ? 'Nothing in it can be used until you own it.' : 'Coming soon — not on sale yet. Nothing in it can be used until it is released and owned.')),
-    owned ? el('div', { class: 'keys dlcok' }, '✓ In your game') : st === 'live' ? el('div', { class: 'row' }, packBuyButton('passport'), btn('ENTER CODE', () => openRedeem(() => refresh()), { class: 'btn nav mini', 'data-key': 'dlc-code-passport' })) : el('div', { class: 'keys dlcsoontag', 'data-soon': 'passport' }, '⏳ Coming soon · ' + PS.price),
+    el('div', { class: 'dlcph' }, el('div', {}, el('h3', {}, PS.name.toUpperCase()), el('div', { class: 'dlctag' }, owned ? '🔓 OWNED' : st === 'live' ? 'DLC · ' + PS.price + ' one-time' : soonText(PS).toUpperCase() + ' · ' + PS.price))),
+    el('p', { class: 'hint' }, (p.roster || []).length + ' wrestlers from around the world and the ' + (A.name || 'stadium') + ' ring. ' + (owned ? 'Everything is in your game.' : st === 'live' ? 'Nothing in it can be used until you own it.' : soonText(PS) + ' — not on sale yet. Nothing in it can be used until it is released and owned.')),
+    owned ? el('div', { class: 'keys dlcok' }, '✓ In your game') : st === 'live' ? el('div', { class: 'row' }, packBuyButton('passport'), btn('ENTER CODE', () => openRedeem(() => refresh()), { class: 'btn nav mini', 'data-key': 'dlc-code-passport' })) : el('div', { class: 'keys dlcsoontag', 'data-soon': 'passport' }, '⏳ ' + soonText(PS) + ' · ' + PS.price),
     el('h4', {}, 'RING'), el('div', { class: 'dlcring' + (owned ? '' : ' prev') }, el('img', { src: p.base + 'ring/preview.webp', alt: A.name || 'ring preview', class: 'dlcringimg', onerror: e => { e.target.style.display = 'none'; } }), el('small', {}, (A.name || '') + ' · stadium, glitch-print skirts, truss stage')),
     el('h4', {}, 'WRESTLERS'), el('div', { class: 'dlcgrid' }, ...(p.roster || []).map(w => wrestlerTile(w, !owned))));
 }

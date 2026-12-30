@@ -1,8 +1,8 @@
 // Total Nonstop Pack — FREE DLC pack (owner, Chase 2026-12-29; internal id 'ctna', name players see: "Total Nonstop Pack").
-// Classic TNA: eight championships (the 2007-era belts + the 2024-design belts the TNA pack used until 2026-12-29), the
-// iMPACT! Zone (2007) six-sided ring, Team 3D (TNA 2007) and Rampage Jackson (TNA 2013). Locked like One More Run until the player unlocks it — for free —
-// on the DLC screen (src/data/dlc.js PACKS.ctna, `free: true`); nothing in it is usable before that.
-// Belts are clean cut-outs of the owner's photos (Hark workspace sources/belts/classic-tna, never committed; the three 2024-design cut-outs came from the old dlc-staging/classic-tna/ folder, now removed),
+// Classic TNA ONLY (owner 2026-12-30): five classic championships (2007-era belts; the current TNA titles are in the base game's TNA pack), the
+// iMPACT! Zone (2007) six-sided ring, Team 3D (TNA 2007) and Rampage Jackson (TNA 2013). Available Day 1 (base-game launch, Mon 2027-01-04 5:00 PM ET):
+// free to claim on the DLC screen from the first boot of the game (src/data/dlc.js PACKS.ctna, `free: true`); nothing in it is usable before the claim.
+// Belts are clean cut-outs of the owner's photos (Hark workspace sources/belts/classic-tna, never committed),
 // logos on the ring/screen are cut-outs of the owner's 2007 photos (sources/classic-tna-arena). Wrestler sprites are original
 // pixel art matched by eye to the owner's 2007 photos (sources/classic-tna-wrestlers); real 2007 finishers/signatures.
 const L = 'data/packs/ctna/logo.png', IMPACT07 = 'data/packs/ctna/ring/impact-2007.png', PAD = 'data/packs/ctna/ring/post-pad.png';
@@ -34,10 +34,7 @@ const P = {
       photoNote: 'owner photo: both strap ends run out of the frame, so they end straight' },
     { id: 'ctna-knockouts-2007', name: 'TNA Knockouts Championship (2007-2017)', short: 'Knockouts', women: true, photoPlate: 0.5,
       photoNote: 'small owner photo (335×200, black background): strap ends cropped by the frame are left as they are (not invented); a 1-strap-wide stub at the left frame edge was trimmed' },
-    { id: 'ctna-legends-2008', name: 'TNA Legends Championship (2008-2010)', short: 'Legends', photoPlate: 0.38 },
-    { id: 'ctna-world-2024', name: 'TNA World Championship (2024 design)', short: 'World (2024)', photoPlate: 0.5, photoNote: 'the TNA pack\'s World belt cut-out until 2026-12-29' },
-    { id: 'ctna-x-division-2024', name: 'TNA X Division Championship (2024 design)', short: 'X Division (2024)', photoPlate: 0.6, photoNote: 'close-up photo: centre plate + inner side plates (the TNA pack\'s X Division cut-out until 2026-12-29)' },
-    { id: 'ctna-world-tag-2024', name: 'TNA World Tag Team Championship (2024 design)', short: 'World Tag (2024)', teamSize: 2, photoPlate: 0.5, photoNote: 'the TNA pack\'s World Tag cut-out until 2026-12-29' }
+    { id: 'ctna-legends-2008', name: 'TNA Legends Championship (2008-2010)', short: 'Legends', photoPlate: 0.38 }
   ].map(b => Object.assign(b, B(b.id))),
   wrestlers: [
     { name: 'Brother Ray (TNA 2007)', nick: 'Team 3D', gender: 'm', heightCm: 193, weightKg: 125, align: 'heel', style: 'Brawler', music: 'Get The Tables',
@@ -103,15 +100,15 @@ const P = {
   teams: [{ name: 'Team 3D (TNA 2007)', kind: 'tag', members: ['Brother Ray (TNA 2007)', 'Brother Devon (TNA 2007)'], finisher: '3D – Dudley Death Drop' }],
   sources: () => `# Total Nonstop Pack (free DLC) — sources
 
-Owner: Chase, 2026-12-29 ("Classic TNA Championship Pack", renamed by the owner to **Total Nonstop Pack** the same day). Free; locked until
-the player unlocks it on the DLC screen.
+Owner: Chase, 2026-12-29 ("Classic TNA Championship Pack", renamed by the owner to **Total Nonstop Pack** the same day). Free; available Day 1
+(base-game launch): the player claims it on the DLC screen (GET IT FREE).
 
 ## Championship belts (photo cut-outs; the photos are not in this repo)
 - TNA World Heavyweight (2007-2011), X Division (2007-2013), World Tag Team (2007-2017), Knockouts (2007-2017), Legends (2008-2010):
   owner photos sent 2026-12-29, cut out with rembg (isnet) + tools/belt-cutout/edgeclean.py. World Heavyweight: seller watermark and
   the clear acrylic stand removed. Knockouts: small photo with cropped strap ends (left as they are, not invented).
-- TNA World / X Division / World Tag Team (2024 design): the TNA pack's cut-outs until the owner's new photos replaced them on
-  2026-12-29 (kept in dlc-staging/classic-tna/ until this pack).
+- Classic belts only (owner 2026-12-30): the current TNA titles (World, X Division, World Tag Team, Knockouts World Tag, ...) are in the
+  base game's TNA pack, not here.
 
 ## iMPACT! Zone (2007)
 - Ring, posts, pads, skirts, barricades, screen and lighting follow the owner's 2007 iMPACT! Zone photos (IMG_1850, IMG_1852, IMG_1853).

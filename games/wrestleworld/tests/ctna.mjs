@@ -1,5 +1,6 @@
-// Total Nonstop Pack (FREE DLC, owner Chase 2026-12-29; internal id 'ctna'): classic TNA belts, the iMPACT! Zone (2007) ring and
-// Team 3D (TNA 2007). Nothing in the pack is usable until the player unlocks it (GET IT FREE, no code, no payment); the unlock is
+// Total Nonstop Pack (FREE DLC, owner Chase 2026-12-29; internal id 'ctna'): the five CLASSIC TNA belts only (owner 2026-12-30: the current
+// TNA titles are in the base game), the iMPACT! Zone (2007) ring, Team 3D (TNA 2007) and Rampage Jackson. Available Day 1 (base-game launch):
+// no in-game time gate, anyone can GET IT FREE from the first boot (no code, no payment); nothing in it is usable before the claim; the unlock is
 // saved like a paid one (carried into new slots, kept on export/import) and is never re-checked online.
 import assert from 'assert/strict'; import fs from 'fs';
 let n = 0; const t = async (name, f) => { await f(); n++; console.log('  ✓ ' + name); };
@@ -16,9 +17,21 @@ const availableEverywhere = () => { assert.ok(wIds.every(id => ids(DB.wrestlers)
   assert.ok(DB.teams.some(tm => tm.name === 'Team 3D (TNA 2007)')); assert.ok(DB.logos.some(l => l.promo === 'ctna')); assert.equal(DB.lockedTitles.filter(t => t.promo === 'ctna').length, 0); assert.equal(DB.lockedArenas.filter(a => a.promo === 'ctna').length, 0); assert.ok(!DB.locked.some(w => w.home === 'ctna')); };
 console.log('Total Nonstop Pack (free DLC) lock tests');
 
+const CLASSIC = ['ctna-world-heavyweight-2007', 'ctna-x-division-2007', 'ctna-world-tag-2007', 'ctna-knockouts-2007', 'ctna-legends-2008'];
+await t('classic TNA only: exactly the five classic belts (no 2024-design / current belts, no files left for them); the current TNA titles are base game', () => {
+  assert.deepEqual(tIds, CLASSIC); assert.ok(!P.belts.some(b => /2024|design/i.test(b.id + ' ' + b.name)));
+  assert.ok(!fs.readdirSync('src/data/packs/ctna/belts').some(f => /2024/.test(f)), 'no 2024 belt files in the pack folder');
+  for (const f of ['tools/real-packs/ctna.mjs', 'src/data/packs/ctna/pack.json', 'online/community-guard.js']) assert.ok(!/ctna-(world|x-division|world-tag)-2024/.test(fs.readFileSync(f, 'utf8')), f + ' still names a removed belt');
+  assert.equal(P.arena.id, 'ctna-impact-zone-2007'); assert.deepEqual(wIds.slice().sort(), ['ctna-brother-devon', 'ctna-brother-ray', 'ctna-rampage-jackson']); assert.deepEqual(P.teams.map(x => x.name), ['Team 3D (TNA 2007)']);
+  const base = new Set(DB.titles.map(x => x.id)); for (const id of ['tna-world', 'tna-x-division', 'tna-world-tag', 'tna-knockouts-tag']) assert.ok(base.has(id), 'base game (fresh save) has ' + id);
+  for (const id of ['tna-world', 'tna-x-division', 'tna-world-tag', 'tna-knockouts-tag']) { const b = DB.titles.find(x => x.id === id); assert.ok(b.photo && fs.existsSync('src/' + b.photo), id + ' photo'); } });
+await t('available Day 1: no release date / time gate on the free pack — GET IT FREE works on any date the game is running (the game itself is gated to launch by the build)', () => {
+  const P2 = DLC.PACKS.ctna; assert.ok(!P2.comingSoon && !P2.release && !P2.releaseLabel); assert.equal(DLC.packSales('ctna'), 'off', 'nothing to buy');
+  const L = JSON.parse(fs.readFileSync('launch.json', 'utf8')); assert.equal(Date.parse(L.launch), Date.parse('2027-01-04T22:00:00Z'), 'base game launches Mon Jan 4, 2027 5 PM ET'); });
+
 await t('the pack is free DLC named "Total Nonstop Pack" (players never see the internal id), with a GET IT FREE button label', () => {
   assert.equal(DLC.PACKS.ctna.name, 'Total Nonstop Pack'); assert.ok(DLC.PACKS.ctna.free && DLC.isFree('ctna') && !DLC.isFree('omr')); assert.ok(/Get it free/.test(DLC.PACKS.ctna.button)); assert.ok(!('price' in DLC.PACKS.ctna)); });
-await t('fresh save: every item of the pack is LOCKED — 2 wrestlers, 8 belts, the ring, the team, its logo, its promotion — and kept for the preview', () => {
+await t('fresh save (before the claim): every item of the pack is LOCKED — 3 wrestlers, 5 belts, the ring, the team, its logo, its promotion — and kept for the preview', () => {
   assert.equal(DLC.owned('ctna'), false); lockedEverywhere();
   assert.deepEqual(DB.locked.filter(w => w.home === 'ctna').map(w => w.id).sort(), wIds.slice().sort()); assert.deepEqual(DB.lockedTitles.filter(t => t.promo === 'ctna').map(t => t.id).sort(), tIds.slice().sort()); assert.deepEqual(DB.lockedArenas.filter(a => a.promo === 'ctna').map(a => a.id), aIds);
   assert.ok(store.lockedWrestler('ctna-brother-ray') && store.lockedTitle('ctna-world-heavyweight-2007') && store.lockedArena('ctna-impact-zone-2007')); assert.ok(store.promo('ctna').locked);
