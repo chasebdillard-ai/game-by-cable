@@ -17,6 +17,7 @@ import * as T from './arena-tex.js';
 import { beltThumb, plateThumb, drawBeltLit, shinePhase, photoBox } from './belt.js';
 import { drawTrophy, trophyCanvas } from './trophy.js';
 import { drawBlueCage as drawBlueCageSides } from './blue-cage.js';
+import { drawAsylum, asylumCam } from './steel-asylum.js';
 // real-world scale (Chase, 2026-12-28): a 185 cm wrestler is ~64 design units tall, so 1 m ≈ 34.6 du.
 // A belt's centre plate is ~30 cm (≈10 du), the whole strap ~1.2 m; a cup trophy ~60–70 cm (≈23 du).
 export const DU_PER_M = 34.6;
@@ -126,7 +127,7 @@ export class Renderer {
     const m = this.m, g = this.g, R = m && m.ring, Z = this.ZM; if (!m) return; const A0 = this.arena;
     this.fdt = Math.min(dt || 0, 0.1); this.podHud = null; this.handleEvents(dt); this.paintDecals(); this.stepRing(dt || 1 / 60); const rb = Math.round((this.ringBob || 0) * Z);
     let act = m.all.filter(w => (w.legal || m.tornado) && !w.out && !w.hidden && w.state !== 'waiting'); if (!act.length) act = m.all.filter(w => !w.hidden); let cx = 0, cy = 0; act.forEach(w => { const p = this.P(w.x, w.y, w.z); cx += p.x; cy += p.y; }); cx /= act.length || 1; cy /= act.length || 1;
-    let tx = clamp(cx - OX, -230, 230), ty = clamp(cy - 22 - OY - (m.item && m.all.some(w => w.lad && (w.climbZ || 0) > 20) ? 52 : 0), -210, 140); /* ladder climbs: frame the hanging prize too */ if (this.camLock) { tx = this.camLock.x; ty = this.camLock.y; }
+    let tx = clamp(cx - OX, -230, 230), ty = clamp(cy - 22 - OY - (m.item && m.all.some(w => w.lad && (w.climbZ || 0) > 20) ? 52 : 0), -210, 140); /* ladder climbs: frame the hanging prize too */ if (m.asy) ty = asylumCam(this, tx, ty, OY).y; /* Steel Asylum: keep climbers on the dome in frame */ if (this.camLock) { tx = this.camLock.x; ty = this.camLock.y; }
     const k = this.camLock && this.camLock.snap ? 1 : 0.06; this.cam.x = lerp(this.cam.x, tx, k); this.cam.y = lerp(this.cam.y, ty, k);
     let sx = this.cam.shake > 0 ? (Math.random() - 0.5) * this.cam.shake * 2 : 0, sy = this.cam.shake > 0 ? (Math.random() - 0.5) * this.cam.shake : 0; this.cam.shake = Math.max(0, this.cam.shake - dt * 12); const sw = T.venueSway(this.arena, m.time || 0); if (sw) { sx += sw.x; sy += sw.y; }
     this.ox = Math.round((DW / 2 - OX - this.cam.x + sx) * Z); this.oy = Math.round((this.DHv / 2 - OY - this.cam.y + sy) * Z);
@@ -151,6 +152,7 @@ export class Renderer {
     this.world(); for (const e of buckets[0]) this.drawEnt(e);
     g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(this.ringL, ox, oy + rb); this.world(); this.drawDips();
     this.drawTacks(); this.entBob = this.ringBob || 0;
+    if (m.asy) { this.world(); drawAsylum(this, 'back'); this.world(); } // Steel Asylum back walls: before the back-apron sprites (a man climbing the back wall stands in front of it)
     for (const e of buckets[1]) this.drawEnt(e);
     if (m.cage || m.rules.warcage) this.drawCage(false);
     this.drawPostsRopes('back');
@@ -158,6 +160,7 @@ export class Renderer {
     this.drawPostsRopes('front');
     this.world(); for (const e of buckets[3]) this.drawEnt(e);
     if (m.cage || m.rules.warcage) this.drawCage(true);
+    if (m.asy) { this.world(); drawAsylum(this, 'front'); this.world(); } // Steel Asylum front walls + dome (see-through)
     if (m.item) this.drawItem();
     this.entBob = 0; for (const e of buckets[4]) this.drawEnt(e);
     if (m.ch) { this.world(); drawChamber(this, true); this.world(); }

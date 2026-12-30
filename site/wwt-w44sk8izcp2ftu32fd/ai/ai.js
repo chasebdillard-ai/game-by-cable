@@ -2,6 +2,7 @@
 // Behaviour is shaped by the wrestler's logic sliders (0-100) and the match CPU difficulty.
 import { chance, rnd, dist, clamp, pick } from '../engine/util.js';
 import { MOVES } from '../data/moves.js';
+import { asylumThink } from './asylum-ai.js';
 
 export class Brain {
   constructor(w) { this.w = w; this.cool = rnd(0.2, 0.6); this.plan = null; this.planT = 0; this.lock = null; this.react = null; this.saveTarget = null; this.mashAcc = 0; }
@@ -94,6 +95,7 @@ export class Brain {
     if (w.state === 'down') { if (chance(this.D.mash * dt * 0.7)) o.pressed.weak = true; return o; }
     if (w.state === 'subD' || w.state === 'subA' || w.state === 'pin' || w.state === 'pinned') {
       if (w.state === 'subD' && m.subs && m.rules.ropeBreaks && m.ropeBreakLeft(w)) { const e = m.ring.nearestEdge(w.x, w.y); o.wx = e.n.x; o.wy = e.n.y; } return o; }
+    if (m.asy) { const r = asylumThink(this, o, dt); if (r) return r; } // Steel Asylum: climb, chase, pull climbers down (ai/asylum-ai.js)
     if (['climbCage', 'climbLadder', 'grab', 'ladderBrawl', 'doorExit', 'waiting'].includes(w.state)) return o;
     if (w.state === 'cageTop') { const tg = m.nearestOpp(w); if (tg && tg.state === 'down' && dist(w.x, w.y, tg.x, tg.y) < 5 && w.t > 0.8 && chance(0.04)) o.pressed.strong = true; else if (w.t > 3) o.pressed.use = true; return o; }
     if (w.state === 'apron' && !(m.tagMode && !w.legal) && !m.ry) { const fo = m.oppsOf(w).find(x => x.area === 'floor' && dist(w.x, w.y, x.x, x.y) < 4.5 && !x.busy()); if (fo && chance(this.L('highfly') * dt * 1.6)) { o.pressed.strong = true; return o; } // dive off the apron

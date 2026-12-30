@@ -9,6 +9,7 @@ import { Brain } from '../ai/ai.js';
 import { setupChamber, updChamber, chamberElim } from './chamber.js';
 import { blueDoorGeo } from './blue-door.js';
 import { setupRoyal, updRoyal, updRoyalW, royalGrapple, royalUse, royalStrikeHit, ROYAL_STATES } from './royal.js';
+import { asylumCfg, setupAsylum, asyUpdW, asyUse, asyStrike, ASY_STATES } from './asylum.js';
 
 export const DT = 1 / 60;
 const ROPE_BREAKS_SUB = 5;
@@ -45,7 +46,7 @@ export class Wrestler {
   fv() { return v2(this.dir); }
   isDown() { return this.state === 'down' || this.state === 'getup'; }
   isStanding() { return ['stand', 'run', 'stun', 'atk', 'taunt', 'whipped', 'cornered', 'tacks'].includes(this.state); }
-  busy() { return ['lockup', 'pairA', 'pairD', 'pin', 'pinned', 'subA', 'subD', 'dive', 'trans', 'climbTop', 'climbCage', 'climbLadder', 'onLadder', 'grab', 'reach', 'entering', 'ladderBrawl', 'cageTop', 'doorExit', 'waiting', 'tossA', 'tossed', 'hang', 'skin', 'leaving', 'drive', 'runClimb', 'spring'].includes(this.state); }
+  busy() { return ['lockup', 'pairA', 'pairD', 'pin', 'pinned', 'subA', 'subD', 'dive', 'trans', 'climbTop', 'climbCage', 'climbLadder', 'onLadder', 'grab', 'reach', 'entering', 'ladderBrawl', 'cageTop', 'doorExit', 'waiting', 'tossA', 'tossed', 'hang', 'skin', 'leaving', 'drive', ...ASY_STATES, 'runClimb', 'spring'].includes(this.state); }
   setState(s, extra) { this.state = s; this.t = 0; this.snapT = 0; this.thudAt = 0; this.kbx = this.kby = 0; if (extra) Object.assign(this, extra); }
 }
 
@@ -53,6 +54,7 @@ export class Wrestler {
 export const onTableTop = (T, x, y) => Math.abs(x - T.x) <= 0.85 && Math.abs(y - T.y) <= 0.42;
 export class Match {
   constructor(cfg) {
+    cfg = asylumCfg(cfg); // Steel Asylum: always the six-sided ring
     this.cfg = cfg; this.rules = effectiveRules(cfg.rules, cfg.teams.length); this.arena = cfg.arena; this.rope = ropeStyle(cfg.arena && cfg.arena.ropeType); setRingHeight(cfg.arena && cfg.arena.ringHeight);
     // the ring's ropes shape the rules: barbed wire (in place of / wrapped round the ropes) cuts like the barbed-wire option (and is No DQ like it); no ropes = no rope breaks
     if (this.rope.hurts) { this.rules.barbed = true; this.rules.dq = false; } if (this.rope.none) this.rules.ropeBreaks = false;
@@ -61,7 +63,7 @@ export class Match {
     this.time = 0; this.clock = 0; this.phase = 'fight'; this.events = []; this.result = null; this.heat = 0.25; this.momentum = 0; this.swings = 0;
     this.objects = []; this.tackAreas = []; this.decals = []; this.texts = []; this.particles = []; this.highSpots = 0; this.lastLeader = -1;
     this.ref = { x: 0, y: 3, dir: -Math.PI / 2, state: 'walk', t: 0, downT: 0, count: 0, countT: 0, pose: getPose('idle'), face: 1, z: RING_Z, ph: 0, say: '', sayT: 0 };
-    this.countout = 0; this.pins = null; this.subs = null; this.lockups = []; this.pairs = []; this.tornado = !!cfg.rules.tornado || this.rules.warcage || this.rules.royal || cfg.teams.length > 2 || (this.rules.tables && cfg.teams.some(t => t.length > 1)); // Tables tag: everyone legal, a team is out when both members went through a table
+    this.countout = 0; this.pins = null; this.subs = null; this.lockups = []; this.pairs = []; this.tornado = !!cfg.rules.tornado || this.rules.warcage || this.rules.royal || this.rules.asylum || cfg.teams.length > 2 || (this.rules.tables && cfg.teams.some(t => t.length > 1)); // Tables tag: everyone legal, a team is out when both members went through a table
     this.teams = cfg.teams.map((tm, ti) => tm.map((d, si) => new Wrestler(this, d, ti, si, (cfg.ctrl && cfg.ctrl[ti] && cfg.ctrl[ti][si]) ?? 'cpu')));
     this.all = this.teams.flat();
     this.teamSize = Math.max(...this.teams.map(t => t.length));
@@ -88,11 +90,12 @@ export class Match {
     if (this.rules.ladder) { const n = Math.max(3, Math.min(5, this.teams.length + 2)); for (let i = 0; i < n; i++) { const e = R.edges[(i * 2 + 1) % R.edges.length]; const k = 0.5 + (Math.floor(i / R.edges.length) ? 0.22 : 0); const mx = e.a.x + (e.b.x - e.a.x) * k, my = e.a.y + (e.b.y - e.a.y) * k; const o = this.addObj('ladder', mx + e.n.x * (R.apronW + 1.6), my + e.n.y * (R.apronW + 1.6)); o.size = i === 1 || i === 4 ? 'tall' : 'std'; } // several ladders at ringside: standard + tall
       this.item = { x: 0, y: 0, z: LADDER_SIZES.std + 108, // hook height: the prize hangs just above a top-step climber's head, so the grab reads as reaching up
       taken: false, kind: cfg.rules.title ? 'belt' : (cfg.rules.item === 'trophy' ? 'trophy' : 'briefcase'), sway: 0 }; }
-    if (this.rules.cage) this.cage = true;
-    if (this.rules.cage || this.rules.warcage) this.setupDoor();
+    if (this.rules.cage && !this.rules.asylum) this.cage = true;
+    if ((this.rules.cage && !this.rules.asylum) || this.rules.warcage) this.setupDoor();
     if (this.rules.warcage) this.setupWarCage();
     if (this.rules.chamber) setupChamber(this);
     if (this.rules.royal) setupRoyal(this);
+    if (this.rules.asylum) setupAsylum(this);
     if (this.rules.tables) { const n = Math.min(6, 2 + Math.floor(this.all.length / 2)); for (let i = 0; i < n; i++) { const e = R.edges[(i * 2) % R.edges.length]; const k = 0.3 + 0.4 * (Math.floor(i / R.edges.length) % 2); const mx = e.a.x + (e.b.x - e.a.x) * k, my = e.a.y + (e.b.y - e.a.y) * k; const o = this.addObj('table', mx + e.n.x * (R.apronW + 1.5), my + e.n.y * (R.apronW + 1.5)); o.dir = Math.atan2(e.b.y - e.a.y, e.b.x - e.a.x); } this.banner('TABLES MATCH — PUT THEM THROUGH A TABLE TO WIN', '#ffd23c'); }
     this.emit({ type: 'sfx', name: 'bell' }); this.banner('FIGHT!');
   }
@@ -135,7 +138,7 @@ export class Match {
   addObj(type, x, y, state = 'floor') { const o = { id: Math.random().toString(36).slice(2), type, x, y, z: 0, state, holder: null, hp: type === 'chair' ? 6 : type === 'table' ? 1 : 1, dir: rnd(6.28), climber: null }; o.z = this.ring.area(x, y) === 'floor' ? 0 : RING_Z; this.objects.push(o); return o; }
   oppsOf(w) { return this.all.filter(o => o.team !== w.team && (o.legal || this.tornado) && !o.out && o.state !== 'waiting'); }
   activeOf(team) { return this.teams[team].filter(o => o.legal && !o.out && o.state !== 'waiting'); }
-  nearestOpp(w) { let best = null, bd = 1e9; for (const o of this.oppsOf(w)) { const d = dist(w.x, w.y, o.x, o.y); if (d < bd) { bd = d; best = o; } } return best; }
+  nearestOpp(w) { let best = null, bd = 1e9; for (const o of this.oppsOf(w)) { const d = dist(w.x, w.y, o.x, o.y) + (this.asy && ASY_STATES.includes(o.state) && !ASY_STATES.includes(w.state) ? 50 : 0); /* Steel Asylum: men up on the cage are handled by ai/asylum-ai.js */ if (d < bd) { bd = d; best = o; } } return best; }
 
   // ---------------- main step ----------------
   step(inputs) {
@@ -211,8 +214,9 @@ export class Match {
       case 'celebrate': w.pose = breathe(getPose(w.aloft || w.t % 2 < 1 ? 'celebrate' : 'taunt1'), w.t); break;
       case 'sideline': w.pose = getPose('dazed'); break;
       case 'tossA': case 'tossed': case 'hang': case 'skin': case 'leaving': case 'drive': updRoyalW(this, w); break;
+      case 'asyWall': case 'asyDome': case 'asyOut': case 'asyFall': case 'asyTop': asyUpdW(this, w); break; // Steel Asylum (engine/asylum.js)
     }
-    if (!['climbTop', 'top', 'dive', 'runClimb', 'spring', 'climbCage', 'climbLadder', 'onLadder', 'grab', 'ladderBrawl', 'cageTop', 'doorExit', 'waiting', 'trans', 'pairA', 'pairD', 'atk', ...ROYAL_STATES].includes(w.state)) w.z = lerp(w.z, w.surf, 0.35);
+    if (!['climbTop', 'top', 'dive', 'runClimb', 'spring', 'climbCage', 'climbLadder', 'onLadder', 'grab', 'ladderBrawl', 'cageTop', 'doorExit', 'waiting', 'trans', 'pairA', 'pairD', 'atk', ...ROYAL_STATES, ...ASY_STATES].includes(w.state)) w.z = lerp(w.z, w.surf, 0.35);
     if (w.bumpA) { w.bumpT += DT; const k = w.bumpT; w.bz = w.bumpA * Math.abs(Math.sin(k * 11)) * Math.exp(-k * 7); if (k > 0.7) { w.bumpA = 0; w.bz = 0; } }
     const s = Math.cos(w.dir) - Math.sin(w.dir); if (Math.abs(s) > 0.2) w.face = s > 0 ? 1 : -1;
     // tacks on floor
@@ -346,6 +350,7 @@ export class Match {
   useAction(w, wv) {
     const R = this.ring;
     if (this.ry && royalUse(this, w)) return; // battle royal: dump a downed man over the top
+    if (this.asy && asyUse(this, w)) return; // Steel Asylum: pull a climber off the wall, or climb the cage
     // contest a ladder someone else is climbing: tip it over (power + how much it already wobbles) or shake it
     if (!w.held) { const tl = this.objects.find(o => o.type === 'ladder' && o.state === 'setup' && (o.climber || o.climber2) && o.climber !== w && o.climber2 !== w && dist(w.x, w.y, o.x, o.y) < 1.4 && Math.abs(o.z - w.surf) < 6);
       if (tl) { w.setState('atk', { atk: { id: '_shove', a: shoveAnim(), hit: true } }); w.dir = Math.atan2(tl.y - w.y, tl.x - w.x); if (chance((0.1 + w.S.power / 500 + (tl.wobble || 0) * 0.35) * this.lateK())) this.tipLadder(tl, w); else this.shakeLadder(tl, w, 0.4); return; } }
@@ -408,12 +413,12 @@ export class Match {
   ropeless(w, e) { const rs = this.rope, R = this.ring, whipped = w.state === 'whipped'; const sd = R.sd(w.x, w.y); w.x -= e.n.x * (sd + 0.35); w.y -= e.n.y * (sd + 0.35); w.rebounds = 0;
     if (rs.hurts) { this.sfx('rope_barbed', 0.9); this.sfx('wire'); this.emit({ type: 'rope', edge: e.i, t: this.time }); this.hurt(w, null, 'body', whipped ? 6 : 4); this.bleedMaybe(w, whipped ? 0.4 : 0.25); this.pop(w, 'CAUGHT IN THE WIRE!', '#f66'); this.heat = clamp(this.heat + 0.06, 0, 1);
       if (whipped) w.setState('down', { downT: 1.5, downFace: 'up', fall: 0.3 }); else w.setState('stun', { stunT: 0.7, stunPose: 'reel' }); return; }
-    const boxed = this.cage || this.rules.warcage || this.ch || (e.inner && R.multi);
+    const boxed = this.cage || this.asy || this.rules.warcage || this.ch || (e.inner && R.multi);
     if (!whipped || boxed) { if (whipped) { this.hurt(w, null, 'body', 3); this.thud(w, 0.8); w.setState('down', { downT: 1.2, downFace: 'down', fall: 0.3 }); } else w.setState('stun', { stunT: 0.35, stunPose: 'reel' }); return; }
     const out = R.apronW + 0.95; const p = { x: w.x + e.n.x * (out - R.sd(w.x, w.y)), y: w.y + e.n.y * (out - R.sd(w.x, w.y)) }; this.startTrans(w, p, 0.55, 'roll', 'down');
     w.tr.after = () => { w.downT = 1.8; w.downFace = 'up'; this.hurt(w, null, 'body', 5); this.thud(w, 1.4); this.emit({ type: 'shake', amt: 2 }); };
     this.pop(w, 'OUT TO THE FLOOR!', '#ffd23c'); this.emit({ type: 'crowd', kind: 'ooh' }); this.heat = clamp(this.heat + 0.05, 0, 1); }
-  rebound(w, e) { if (this.rope.noRebound) return this.ropeless(w, e); const f = w.fv(); const d = f.x * e.n.x + f.y * e.n.y; const rx = f.x - 2 * d * e.n.x, ry = f.y - 2 * d * e.n.y; w.dir = Math.atan2(ry, rx); w.rebounds++; const rs = this.rope; w.ropeK = rs.bounce; this.sfx('rope_' + ((this.arena && this.arena.ropeType) || 'padded'), rs.sfx + 0.2); if (this.cage) this.sfx('cage', 0.4); this.emit({ type: 'rope', edge: e.i, t: this.time, u: this.edgeU(e, w.x, w.y), amp: 1 + ((w.d && w.d.weightKg) || 100) / 250, ring: this.ring.multi ? this.ring.rings.indexOf(this.ring.ringAt(w.x, w.y)) : 0 }); this.ringHit(w.x, w.y, 0.18);
+  rebound(w, e) { if (this.rope.noRebound) return this.ropeless(w, e); const f = w.fv(); const d = f.x * e.n.x + f.y * e.n.y; const rx = f.x - 2 * d * e.n.x, ry = f.y - 2 * d * e.n.y; w.dir = Math.atan2(ry, rx); w.rebounds++; const rs = this.rope; w.ropeK = rs.bounce; this.sfx('rope_' + ((this.arena && this.arena.ropeType) || 'padded'), rs.sfx + 0.2); if (this.cage || this.asy) this.sfx('cage', 0.4); this.emit({ type: 'rope', edge: e.i, t: this.time, u: this.edgeU(e, w.x, w.y), amp: 1 + ((w.d && w.d.weightKg) || 100) / 250, ring: this.ring.multi ? this.ring.rings.indexOf(this.ring.ringAt(w.x, w.y)) : 0 }); this.ringHit(w.x, w.y, 0.18);
     const sd = this.ring.sd(w.x, w.y); w.x -= e.n.x * (sd + rs.push); w.y -= e.n.y * (sd + rs.push);
     if (this.rules.barbed) { this.hurt(w, null, 'body', 4); this.sfx(this.rope.hurts ? 'rope_barbwrap' : 'wire'); if (this.rules.blood && chance(0.25)) this.bleed(w); this.pop(w, 'BARBED WIRE!', '#f66'); this.heat = clamp(this.heat + 0.04, 0, 1); } }
   ctrlWhipped(w) {
@@ -465,6 +470,7 @@ export class Match {
     if (w.t >= a.dur) { if (a.aDown) { w.setState('down', { downT: a.aDown, downFace: s.a.r > 30 ? 'down' : 'up' }); } else w.setState('stand'); }
   }
   strikeHit(w, k) {
+    if (this.asy && asyStrike(this, w, k)) return; // Steel Asylum: knock a man off the bottom of the wall
     const f = w.fv(); const reach = k.a.reach || 1.2; const m = MOVES[k.id] || { tier: 2, dmg: 6, part: 'head', name: 'Weapon Shot' }; const isW = k.id === '_swing';
     let tgt = null, bd = reach + 0.25;
     for (const o of this.oppsOf(w)) { if (o.area !== w.area && !(o.area !== 'floor' && w.area !== 'floor')) continue; const dx = o.x - w.x, dy = o.y - w.y, d = Math.hypot(dx, dy); if (d > bd || (dx * f.x + dy * f.y) / (d || 1) < 0.45) continue;
