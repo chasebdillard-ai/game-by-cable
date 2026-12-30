@@ -193,3 +193,4 @@ _Updated 2026-12-29 (Phase 5 in progress: Fire Pro feel — ring give, animation
 See `TODO.md` for the full backlog.
 
 - 2026-12-30: Steel Cage **Cage style** option — Classic Blue Steel Cage (blue round-bar panels, open top, blue door) beside the standard steel cage (default, unchanged); Exhibition/CPU vs CPU setup, saved; online setup field; tests/cage-style.mjs.
+- 2026-12-30: Classic Blue Steel Cage rebuilt to the owner's photos (first try rejected): 2 panels per side (11 x 8 big round-bar openings each, joint post group in the middle, caps above the top rail), framed door 4 openings wide built into the panel beside the joint post (header at 78%, hinge jamb, barred leaf swinging out); door location/escape unchanged (door side panels 13 + 9). New `src/render/blue-cage.js`; tests/cage-style.mjs asserts the counts and the door at the door gap.

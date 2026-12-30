@@ -1,4 +1,4 @@
-// Steel Cage look (owner 2026-12-30): the "Classic Blue Steel Cage" option. Node part: defaults (standard steel cage stays the
+// Steel Cage look (owner 2026-12-30): the "Classic Blue Steel Cage" option (rebuilt to the owner's photos: 2 panels per side, 11 x 8 openings, door in the panel beside the joint). Node part: defaults (standard steel cage stays the
 // default and unchanged), engine rules, save schema, online setup check, sim parity (look only — same match either way).
 // Browser part (skips without Playwright): picker in Exhibition match setup, saved with the last setup across a reload,
 // the blue cage draws (and the steel one by default), climbing/escape over the blue cage, WarCage keeps its own cage.
@@ -6,6 +6,7 @@ import fs from 'fs'; import path from 'path'; import { spawn } from 'child_proce
 import { CAGE_STYLES, cageStyleId, defaultRules, effectiveRules, normWrestler, defaultArena } from '../src/data/data.js';
 import { ONLINE_CAGES, validSetup } from '../src/net/proto.js';
 import { Match } from '../src/engine/match.js';
+import { BLUE_CAGE, blueCageSide } from '../src/render/blue-cage.js';
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 let n = 0; const ok = (c, m) => { if (!c) throw new Error('FAIL: ' + m); n++; console.log('  ✓ ' + m); };
 console.log('cage style tests');
@@ -20,6 +21,12 @@ try {
   ok(JSON.stringify(ONLINE_CAGES) === JSON.stringify(CAGE_STYLES.map(s => s[0])), 'online cage styles = CAGE_STYLES');
   const has = { wrestler: id => /^ok/.test(id), arena: id => id === 'ring' }; const base = { teams: [['ok1'], ['ok2']], arenaId: 'ring', type: 'cage', venue: 'arena', size: 'small' };
   ok(validSetup(base, has) && validSetup(Object.assign({}, base, { cage: 'blue' }), has) && validSetup(Object.assign({}, base, { cage: 'steel' }), has) && !validSetup(Object.assign({}, base, { cage: 'gold' }), has) && !validSetup(Object.assign({}, base, { cage: 5 }), has), 'online guest accepts a known cage style or none (older hosts), refuses anything else');
+  // the owner's reference photos (rebuilt 2026-12-30): two panels per side, 11 openings across x 8 tall per panel, framed door built
+  // into the panel beside the joint post, 4 openings wide, header at ~78% of the height, centred on the standard door gap
+  ok(BLUE_CAGE.panelsPerSide === 2 && BLUE_CAGE.openingsAcross === 11 && BLUE_CAGE.rows === 8 && BLUE_CAGE.doorOpenings === 4 && Math.abs(BLUE_CAGE.doorTop - 0.78) < 1e-9, 'blue cage spec: 2 panels per side, 11 x 8 openings per panel, door 4 openings wide, header at 78%');
+  for (const L of [13.8, 8.2]) { const S = blueCageSide(L); ok(S.panels.length === 2 && S.panels.every(p => p.openings === 11 && p.bars.length === 10) && Math.abs(S.seam - L / 2) < 1e-9 && S.posts.filter(p => p.kind === 'corner').length === 2 && S.posts.filter(p => p.kind === 'joint').length === 2 && S.posts.filter(p => p.kind === 'centre').length === 1 && !S.door, `side of ${L}: 2 panels x 11 openings (10 bars), joined at the middle (2 end posts + centre post), corner posts, no door`);
+    for (const hi of [true, false]) { const D = blueCageSide(L, L / 2, hi), d = D.door, dp = D.panels.find(p => p.t0 <= d.t0 + 1e-9 && p.t1 >= d.t1 - 1e-9), s1 = (dp.t1 - dp.t0) / dp.openings;
+      ok(D.panels.length === 2 && D.panels.map(p => p.openings).sort((a, b) => a - b).join() === '9,13' && Math.abs(d.c - L / 2) < 1e-9 && Math.abs((d.t1 - d.t0) / s1 - 4) < 1e-9 && (hi ? Math.abs(d.latch - dp.t1) < 1e-9 && d.hinge < d.latch : Math.abs(d.latch - dp.t0) < 1e-9 && d.hinge > d.latch) && Math.abs(Math.abs(d.latch - D.seam) - BLUE_CAGE.jointHalf * D.s) < 1e-9, `door side of ${L} (${hi ? 'post right' : 'post left'}): door centred on the door gap, 4 openings wide, last openings of its panel beside the joint post; panels 13 + 9`); } }
   // look only: the same seeded match plays out identically in either cage
   const mk = id => normWrestler({ id, name: id });
   const run = style => { let s = 12345; const rnd = Math.random; Math.random = () => ((s = (s * 16807) % 2147483647) / 2147483647); try { const m = new Match({ teams: [[mk('A')], [mk('B')]], rules: Object.assign(defaultRules(), { type: 'cage', cageStyle: style }), arena: defaultArena() }); for (let i = 0; i < 60 * 240 && m.phase === 'fight'; i++) { m.step([]); m.events.length = 0; } return JSON.stringify([m.phase, m.result && m.result.method, m.result && m.result.winner, Math.round(m.time * 60)]); } finally { Math.random = rnd; } };
@@ -46,6 +53,10 @@ if (pw) {
     // the blue bars really are on the canvas: sample the top rail of a front wall
     const px = await pg.evaluate(() => { const r = WW.r, m = WW.play.m, R = m.ring; const ap = R.offset(R.apronW - 0.05); const i = R.edges.findIndex(e => e.front); const a = ap[i], b = ap[(i + 1) % ap.length]; const P = r.PX((a.x + b.x) / 2, (a.y + b.y) / 2, 28 + 74); const c = r.c; const g = c.getContext('2d'); const d = g.getImageData(Math.round(P.x) - 3, Math.round(P.y) - 3, 7, 7).data; let blue = 0; for (let k = 0; k < d.length; k += 4) if (d[k + 2] > d[k] + 50 && d[k + 2] > d[k + 1] + 20) blue++; return blue; });
     ok(px >= 4, 'blue bars on the canvas at the cage top rail (' + px + ' blue px)');
+    const sides = await pg.evaluate(() => { const m = WW.play.m, R = m.ring, ap = R.offset(R.apronW - 0.05); return (WW.r.blueSides || []).map(o => { const e = R.edges[o.edge], a = ap[o.edge], b = ap[(o.edge + 1) % ap.length], L = Math.hypot(b.x - a.x, b.y - a.y); let gap = null; if (o.S.door) { const d = m.door, ux = (b.x - a.x) / L, uy = (b.y - a.y) / L; gap = (d.x + d.e.n.x * R.apronW - a.x) * ux + (d.y + d.e.n.y * R.apronW - a.y) * uy; } return { panels: o.S.panels.map(p => p.openings), door: o.S.door && o.S.door.c, gap, isDoorEdge: e === m.door.e }; }); });
+    ok(sides.length >= 2 && sides.every(s => s.panels.length === 2) && sides.filter(s => s.door != null).length === 1 && sides.every(s => (s.door != null) === s.isDoorEdge) && sides.filter(s => s.door != null).every(s => Math.abs(s.door - s.gap) < 0.01), 'drawn front sides: 2 panels each; the door is drawn on the door side, centred on the door gap (' + JSON.stringify(sides.map(s => s.panels)) + ')');
+    const px2 = await pg.evaluate(() => { const r = WW.r, m = WW.play.m, R = m.ring, d = m.door; const P = r.PX(d.x + d.e.n.x * R.apronW, d.y + d.e.n.y * R.apronW, 28 + 74 * 0.78); const g = r.c.getContext('2d'); const q = g.getImageData(Math.round(P.x) - 3, Math.round(P.y) - 3, 7, 7).data; let blue = 0; for (let k = 0; k < q.length; k += 4) if (q[k + 2] > q[k] + 50 && q[k + 2] > q[k + 1] + 20) blue++; return blue; });
+    ok(px2 >= 4, 'door header drawn on the canvas over the door gap (' + px2 + ' blue px)');
     // saved with the last setup: survives a reload and reopens on the blue cage
     await pg.reload(); await pg.waitForFunction(() => window.WW && WW.play && WW.play.m);
     const sv = await pg.evaluate(async () => { const St = await import('./data/store.js'); const M = await import('./modes/menus.js'); const U = await import('./modes/ui.js'); M.__resetExh(); U.show(M.ModeSelect); M.openExhibition('exh'); await new Promise(r => setTimeout(r, 100)); const b = document.querySelector('[data-key=cagestyle] .val'); return { saved: (St.lastSetup() || {}).rules?.cageStyle, shown: b && b.textContent }; });
