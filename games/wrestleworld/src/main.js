@@ -16,10 +16,16 @@ import { initAudio, settings as aset, applyVolumes, stopMusic, playTheme, crowd 
 import { defaultRules } from './data/data.js';
 import { pick } from './engine/util.js';
 import * as COM from './data/community.js';
+import * as ACCT from './data/accounts.js';
+import { gate as accountGate, reauth } from './modes/account-ui.js';
 
 const game = {
   r: null, play: null, mode: 'menu',
   async boot() {
+    // Accounts (owner 2026-12-30): sign in before anything reads the save — the save then lives in this account's copy on the device and
+    // follows the account to every device (src/data/accounts.js; flag src/accounts.json). Local-only when the flag is off.
+    this.account = await accountGate({ toast: (t, ms) => ui.toast(t, ms) }).catch(e => { console.warn('accounts', e); return { off: true }; });
+    ACCT.setHooks({ applied: what => this.cloudApplied(what), signedOut: () => { if (!this.reauthing) { this.reauthing = true; ui.toast('Signed out — sign in again to keep backing up your progress', 3200); reauth().finally(() => { this.reauthing = false; }); } } });
     input.loadCfg(); await Promise.all([loadAll('./data/packs/'), DLC.loadStoreConfig('./store.json'), COM.loadConfig('./community.json')]); COM.checkGone().then(n => { if (n) ui.toast(n + ' downloaded community item' + (n > 1 ? 's were' : ' was') + ' removed by moderation', 3500); }).catch(() => {}); /* Community Creations (flag: community.json) */ DLC.recheck().then(ch => { if (ch) rebuildDB(); }); // paid DLC: store switch + re-check online codes (refund = locked again) import('./render/belt.js').then(B => setTimeout(() => B.preloadBelts(DB.titles), 1500)); import('./render/trophy.js').then(T => setTimeout(() => T.preloadTrophies(DB.trophies), 1600)); // belt photo cut-outs, after first paint
     const canvas = document.getElementById('game'), hud = document.getElementById('hud');
     this.r = new Renderer(canvas, hud); this.play = new Play(this.r); menus.bind(this); bindTournament(this); bindUniverse(this); bindOnline(this); mountTouch(); this.applySettings(settings());
@@ -41,6 +47,10 @@ const game = {
   // is open, rebuild the lists so it becomes playable without a reload (checked once a minute; device clock, like the rest of the DLC)
   watchReleases() { const due = () => DLC.pendingReleases(); let wait = due(); if (!wait.length) return;
     const t = setInterval(() => { const now = Date.now(); const out = wait.filter(x => now >= x.at); if (!out.length) return; rebuildDB(); for (const x of out) ui.toast('🔓 ' + DLC.PACKS[x.id].name + ' is out — your pre-order is unlocked!', 3600); if (!['match', 'online', 'paused'].includes(this.mode)) try { ui.refresh(); } catch (e) { } wait = due(); if (!wait.length) clearInterval(t); }, 60000); },
+  // a newer copy of the save came from the cloud (another device) or the account's DLC changed: rebuild the lists now, or after the match
+  cloudApplied(what) { const run = () => { this.cloudPending = false; input.loadCfg(); rebuildDB(); this.applySettings(settings()); if (!['match', 'online', 'paused'].includes(this.mode)) try { ui.refresh(); } catch (e) { } };
+    if (['match', 'online', 'paused'].includes(this.mode)) { if (!this.cloudPending) { this.cloudPending = true; const t = setInterval(() => { if (!['match', 'online', 'paused'].includes(this.mode)) { clearInterval(t); run(); } }, 1000); } return; }
+    if (this.r) run(); },
   applySettings(s) { this.settings = s; this.r.opts.bars = s.bars; this.r.opts.tags = s.tags || 'name'; aset.sfx = s.sfx; aset.music = s.music; aset.crowd = s.crowd; applyVolumes(); },
   attract() { const ws = DB.wrestlers; if (ws.length < 2) return; const a = pick(ws), b = pick(ws.filter(x => x !== a)); const r = defaultRules(); this.play.start({ teams: [[a.id], [b.id]], ctrl: [['cpu'], ['cpu']], rules: r, arenaId: (DB.arenas.find(x => x.promo === a.promo) || DB.arenas[0]).id }, { attract: true }); this.mode = 'attract'; this.play.onEnd = () => this.attract(); },
   tick(dt) {

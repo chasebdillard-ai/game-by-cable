@@ -8,7 +8,7 @@
     "dev": "node tools/serve.mjs 8080 src",
     "build": "node tools/build.mjs",
     "packs": "node tools/build-default-packs.mjs",
-    "test": "node tests/gate.mjs && node tests/sim.mjs --quick && node tests/packs.mjs && node tests/omr.mjs && node tests/dlc.mjs && node tests/ctna.mjs && node tests/passport.mjs && node tests/dlc3.mjs && node tests/phase5.mjs && node tests/finish.mjs && node tests/warcage.mjs && node tests/chamber.mjs && node tests/royal.mjs && node tests/rings.mjs && node tests/editors.mjs && node tests/phase3.mjs && node tests/tournament.mjs && node tests/browser-smoke.mjs && node tests/audio-browser.mjs && node tests/editors-browser.mjs && node tests/phase3-browser.mjs && node tests/cage-style.mjs && node tests/reapers-room.mjs && node tests/steel-asylum.mjs && node tests/tournament-browser.mjs && node tests/royal-browser.mjs && node tests/back-browser.mjs && node tests/watch-browser.mjs && node tests/dlc-browser.mjs && node tests/passport-browser.mjs && node tests/online.mjs && node tests/online-mirror-browser.mjs && node tests/online-browser.mjs && node tests/community.mjs && node tests/community-browser.mjs",
+    "test": "node tests/gate.mjs && node tests/sim.mjs --quick && node tests/packs.mjs && node tests/omr.mjs && node tests/dlc.mjs && node tests/ctna.mjs && node tests/passport.mjs && node tests/dlc3.mjs && node tests/phase5.mjs && node tests/finish.mjs && node tests/warcage.mjs && node tests/chamber.mjs && node tests/royal.mjs && node tests/rings.mjs && node tests/editors.mjs && node tests/phase3.mjs && node tests/tournament.mjs && node tests/browser-smoke.mjs && node tests/audio-browser.mjs && node tests/editors-browser.mjs && node tests/phase3-browser.mjs && node tests/cage-style.mjs && node tests/reapers-room.mjs && node tests/steel-asylum.mjs && node tests/tournament-browser.mjs && node tests/royal-browser.mjs && node tests/back-browser.mjs && node tests/watch-browser.mjs && node tests/dlc-browser.mjs && node tests/passport-browser.mjs && node tests/online.mjs && node tests/online-mirror-browser.mjs && node tests/online-browser.mjs && node tests/community.mjs && node tests/community-browser.mjs && node tests/accounts.mjs && node tests/accounts-browser.mjs",
     "test:cage": "node tests/cage-style.mjs && node tests/reapers-room.mjs",
     "test:asylum": "node tests/steel-asylum.mjs",
     "test:phase3": "node tests/phase3.mjs && node tests/phase3-browser.mjs",
@@ -33,6 +33,7 @@
     "test:gate": "node tests/gate.mjs",
     "test:audio": "node tests/audio-browser.mjs",
     "test:community": "node tests/community.mjs && node tests/community-browser.mjs",
+    "test:accounts": "node tests/accounts.mjs && node tests/accounts-browser.mjs",
     "test:online": "node tests/online.mjs && node tests/online-mirror-browser.mjs && node tests/online-browser.mjs"
   },
   "devDependencies": {

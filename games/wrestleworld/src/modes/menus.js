@@ -16,6 +16,8 @@ import { showTouch, isTouch } from '../input/touch.js';
 import { lockedCards, dlcPanel, DlcStore } from './dlc-ui.js';
 import { OnlineMenu } from './online.js';
 import { ccTag } from '../data/community.js';
+import { accountPanel } from './account-ui.js';
+import * as ACCT from '../data/accounts.js';
 export const VERSION = 'v0.3.5 · Phase 3.5';
 let G = null; export function bind(game) { G = game; }
 
@@ -27,7 +29,7 @@ function brandLogo(cls, size) { const f = size === 'big' ? 'wrestleworld-logo' :
 // ---------------- Title ----------------
 export const Title = { render() { return el('div', { class: 'screen title', onclick: () => Title.onStart() },
   brandLogo('logo', 'big'), el('div', { class: 'kana' }, 'レッスルワールド'), el('div', { class: 'f2p' }, 'FREE TO PLAY'),
-  el('div', { class: 'press' }, isTouch() ? 'TAP TO START' : 'PRESS START'), el('div', { class: 'ver' }, VERSION + ' · © 2026 Game by Cable · original code & pixel art · NTPW, CWF and LLG are fictional; TNA, MLW, NWA, ROH, GCW and AEW packs are fan-made recreations')); },
+  el('div', { class: 'press' }, isTouch() ? 'TAP TO START' : 'PRESS START'), ACCT.user() ? el('div', { class: 'acct-who', 'data-acct-who': ACCT.user().username }, '👤 ' + ACCT.user().username + (ACCT.mode() === 'offline' ? ' · offline' : '')) : null, el('div', { class: 'ver' }, VERSION + ' · © 2026 Game by Cable · original code & pixel art · NTPW, CWF and LLG are fictional; TNA, MLW, NWA, ROH, GCW and AEW packs are fan-made recreations')); },
   onStart() { initAudio(); sfx('select'); playTheme('Arcade Hero'); show(ModeSelect); }, onBack() {}, noBack: true };
 // ---------------- Mode select ----------------
 const MODE_INFO = { champs: ['CHAMPIONS', 'Every championship by promotion: current holders, belt, reign length, defenses and the full lineage. Title changes from any match type land here and stay in your save.'], tourney: ['TOURNAMENTS', 'Single-elimination brackets (4–32) or round-robin blocks for singles, tag teams or trios. Crown a #1 contender, fill a vacant title (the belt waits on a podium at ringside) or award a cup. Play, watch or sim every match.'], roster: ['ROSTER & RECORDS', 'Every wrestler with win/loss/draw record, recent matches and title history in this save.'], online: ['ONLINE', 'Quick Match: get paired with a random player for a live one-on-one match. Pick your wrestler; the venue, ring and match type are random. No chat — players show as their wrestler and an automatic tag.'], exh: ['EXHIBITION', 'Singles, tag and multi-man matches. Pick wrestlers, rules and the ring, then fight — or set every slot to CPU and watch.'], watch: ['CPU vs CPU', 'The full match setup with every slot on CPU: promotions, any wrestlers, every match type, any title, venue, ring and show — then watch. Any slot can still be switched to a player. RANDOM MATCH picks everything for you. Speed 1x/2x/4x, pause and skip from the pause menu.'], dlc: ['DLC', 'Extra packs. Total Nonstop Pack (free): classic TNA belts, the iMPACT! Zone (2007) ring, Team 3D and Rampage Jackson — get it free here. One More Run: 17 legends (paid DLC). See what is inside before you unlock.'], edit: ['EDIT', 'Create and edit wrestlers, championships, rings and promotions. Export and import everything as JSON.'], opt: ['OPTIONS', 'Controls, gamepads, HUD and sound.'] };
@@ -128,7 +130,7 @@ export const Options = { render() { const st = settings();
       opt('Default CPU difficulty', [['easy', 'Easy'], ['normal', 'Normal'], ['hard', 'Hard'], ['expert', 'Expert']], () => st.difficulty, v => { st.difficulty = v; save(); }),
       el('h3', { style: { marginTop: '12px' } }, 'PROMOTION PACKS'), el('div', { class: 'keys' }, 'Switch whole promotions on or off (roster, titles, rings, shows). At least one stays on.'),
       ...DB.allPacks.map(p => opt((p.dlc ? p.name + ' (DLC · ' + (p.label || 'Legends / Free Agents') + ')' : (p.short || p.name) + (p.real ? '' : ' (original)')) + ' · ' + (p.roster || []).length, [[true, 'On'], [false, 'Off']], () => !(st.packsOff || []).includes(p.id), v => { const off = new Set(st.packsOff || []); if (v) off.delete(p.id); else off.add(p.id); if (DB.allPacks.every(k => off.has(k.id))) { toast('At least one promotion stays on'); return; } st.packsOff = [...off]; save(); rebuildDB(); }, 'pack-' + p.id)),
-      dlcPanel(),
+      accountPanel({ btn, refresh, toast }), dlcPanel(),
       el('h3', { style: { marginTop: '12px' } }, 'GAMEPADS'), el('div', { class: 'keys' }, pads.length ? pads.map(p => el('div', {}, p)) : 'No gamepad detected — press any button on a connected pad.', el('div', {}, `P1 pad: ${input.pads.assign[0] ?? 'none'} · P2 pad: ${input.pads.assign[1] ?? 'none'}`))),
       el('div', { class: 'panel', style: { flex: '2 1 420px' } }, el('h3', {}, 'CONTROLS — select an entry, then press the new key / button'), el('table', { class: 'st' }, el('tr', {}, el('th', {}, 'Action'), el('th', {}, 'P1 keyboard'), el('th', {}, 'P2 keyboard'), el('th', {}, 'Gamepad')), ...ctrlRows),
         btn('RESET CONTROLS TO DEFAULT', () => { input.resetCfg(); refresh(); }))), foot(['A', 'Change'], ['B', 'Back'])); }, onBack() { back(); } };

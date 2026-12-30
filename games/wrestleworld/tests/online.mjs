@@ -85,7 +85,7 @@ try {
 
   // ---------- wrangler.jsonc ----------
   const wr = JSON.parse(fs.readFileSync(path.join(ROOT, '../../wrangler.jsonc'), 'utf8').replace(/^\s*\/\/.*$/mg, ''));
-  ok(wr.name === 'game' && wr.main === 'games/wrestleworld/online/worker.js' && fs.existsSync(path.join(ROOT, '../..', wr.main)) && wr.assets.directory === './site' && wr.assets.not_found_handling === '404-page' && JSON.stringify(wr.assets.run_worker_first) === '["/ww-online/*","/ww-community/*"]',
+  ok(wr.name === 'game' && wr.main === 'games/wrestleworld/online/worker.js' && fs.existsSync(path.join(ROOT, '../..', wr.main)) && wr.assets.directory === './site' && wr.assets.not_found_handling === '404-page' && JSON.stringify(wr.assets.run_worker_first) === '["/ww-online/*","/ww-community/*","/ww-account/*"]',
     'wrangler.jsonc: same Worker "game" + ./site assets; the script runs only for /ww-online/* and /ww-community/* (everything else stays static)');
   ok(wr.durable_objects.bindings[0].name === 'WW_ONLINE' && wr.durable_objects.bindings[0].class_name === 'WWOnline' && wr.migrations[0].new_sqlite_classes[0] === 'WWOnline', 'Durable Object WW_ONLINE → WWOnline (SQLite class: Workers Free plan)');
   const ww = fs.readFileSync(path.join(ROOT, 'online/worker.js'), 'utf8'); ok(new RegExp('const PROTO = ' + PROTO + ';').test(ww), 'server and game speak the same protocol version (' + PROTO + ')');

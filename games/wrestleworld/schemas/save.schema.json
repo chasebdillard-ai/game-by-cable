@@ -36,6 +36,11 @@
    "type": "integer",
    "description": "increments on every write; cloud sync compares rev + updated"
   },
+  "secAt": {
+   "type": "object",
+   "description": "per-section last change time (ISO), set on every write; a cloud-save conflict between two devices keeps the newer section (accounts, 2026-12-30)",
+   "additionalProperties": { "type": "string" }
+  },
   "data": {
    "type": "object",
    "properties": {

@@ -7,11 +7,13 @@
   // Object, SQLite class = available on the Workers Free plan). See games/wrestleworld/online/worker.js.
   // 2026-12-29: WrestleWorld Community Creations also runs in this script for /ww-community/* (one object of the same WWOnline
   // class, Durable Object storage) and uses Workers AI (binding AI) to screen uploaded pictures. See games/wrestleworld/online/community.js.
+  // 2026-12-30: WrestleWorld player accounts + cloud saves run in this script for /ww-account/* (one object "accounts-v1" of the same WWOnline
+  // class, Durable Object storage — no new binding). See games/wrestleworld/online/accounts.js.
   "name": "game",
   "compatibility_date": "2026-12-01",
   "account_id": "6b4b77a1384887b1f8d9639169296604",
   "main": "games/wrestleworld/online/worker.js",
-  "assets": { "directory": "./site", "binding": "ASSETS", "not_found_handling": "404-page", "run_worker_first": ["/ww-online/*", "/ww-community/*"] },
+  "assets": { "directory": "./site", "binding": "ASSETS", "not_found_handling": "404-page", "run_worker_first": ["/ww-online/*", "/ww-community/*", "/ww-account/*"] },
   "durable_objects": { "bindings": [{ "name": "WW_ONLINE", "class_name": "WWOnline" }] },
   "ai": { "binding": "AI" },
   "migrations": [{ "tag": "ww-online-v1", "new_sqlite_classes": ["WWOnline"] }],

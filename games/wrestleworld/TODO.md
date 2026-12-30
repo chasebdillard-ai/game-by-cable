@@ -23,7 +23,7 @@
 - [ ] Timed-entry Royal Rumble variant (entrants every N seconds, 10–30 wrestlers); longest-time-in-the-ring stat.
 - [ ] Eliminated wrestlers re-entering to attack (heel run-in), CPU heel stalling on the apron/floor.
 
-## Accounts & cloud save (build right after Phase 3, as its own step)
+## Accounts & cloud save ✅ (shipped 2026-12-30 — see AGENTS.md "Accounts + cloud saves"; built on Durable Object storage instead of D1, account REQUIRED to play per the owner, no guest play)
 Everything a player keeps already lives in ONE versioned save document per slot (`src/data/save.js`, schema `schemas/save.schema.json`):
 creations (wrestlers, belts, promotions), Build-An-Arena rings, the championship universe (holders + lineage), W/L records, settings, controls, last setup.
 - [ ] **API:** a Cloudflare Worker route on the same deployment (`game.cable-tv.workers.dev`, worker name `game`, see repo `wrangler.jsonc`), e.g. `/api/ww27/*`, added as `main` script next to the existing static `assets` binding (`run_worker_first` for `/api/*`).

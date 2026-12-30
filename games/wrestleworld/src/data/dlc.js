@@ -111,15 +111,23 @@ async function fetchList(url = CODES_URL) { const r = await fetch(url + (url.inc
 
 const hasCodeFor = (pack, h) => { const o = dlcData()[pack]; return !!(o && o.hash === h); }; // re-entering a code already in the save (e.g. after sales close) re-checks it
 /** Try an unlock code. Resolves { ok, pack, message }. On success the code is stored in the save. */
+// Accounts (2026-12-30): when the player is signed in, src/data/accounts.js sets a hook that records every accepted code on the ACCOUNT
+// (server-side) before the save keeps it. A paid code is bound to the first account that redeems it and refused on any other account.
+let accountHook = null, forgetHook = null;
+export function setAccountHooks(onRedeem, onForget) { accountHook = onRedeem || null; forgetHook = onForget || null; }
+async function bindToAccount(code) { if (!accountHook) return null; let r; try { r = await accountHook(code); } catch (e) { r = null; }
+  if (!r) return { ok: false, message: 'Couldn’t reach your WrestleWorld account to save the code. Check your connection and try again.' };
+  return r.ok ? null : { ok: false, message: r.error || 'That code couldn’t be added to your account.', taken: r.code === 'taken' }; }
 export async function redeem(code, opts = {}) {
   const P = packForCode(code);
   if (!P || !shapeOK(code, P.id)) return { ok: false, message: 'That isn’t an unlock code. Codes look like WWOMR-XXXX-XXXX-XXXX (One More Run) or WWPSP-XXXX-XXXX-XXXX (' + PASSPORT_NAME + ').' };
   const h = await codeHash(code); const pretty = prettyCode(code); const at = new Date().toISOString();
-  if (P.ownerHashes.includes(h)) { SAVE.update('dlc', d => { d[P.id] = { code: pretty, hash: h, at, owner: true }; return d; }); return { ok: true, pack: P.id, message: P.name + ' unlocked.' }; }
+  if (P.ownerHashes.includes(h)) { { const no = await bindToAccount(code); if (no) return no; } SAVE.update('dlc', d => { d[P.id] = { code: pretty, hash: h, at, owner: true }; return d; }); return { ok: true, pack: P.id, message: P.name + ' unlocked.' }; }
   if (P.free) return { ok: false, message: P.name + ' is free' + (released(P.id) ? ' — tap GET IT FREE on the DLC screen; no code needed.' : ' from ' + P.releaseLabel + ' — no code needed.') }; // free packs never take a bought code
   if (P.id !== 'omr' && !onSale(P.id) && !hasCodeFor(P.id, h)) return { ok: false, message: P.name + ' isn’t on sale yet — it’s coming soon' + (P.releaseLabel ? ' (' + P.releaseLabel + ')' : '') + '.' }; // pack not on sale yet: only the owner's test code works
   let list; try { list = await fetchList(opts.url); } catch (e) { return { ok: false, message: 'Couldn’t reach the store to check the code. Check your connection and try again.' }; }
   if (!list.hashes.includes(h)) return { ok: false, message: 'Code not found. If you just paid, it can take up to 15 minutes to appear. Check it on the purchase page.' };
+  { const no = await bindToAccount(code); if (no) return no; }
   SAVE.update('dlc', d => { d[P.id] = { code: pretty, hash: h, at, verified: true }; return d; });
   if (!released(P.id)) return { ok: true, pack: P.id, preorder: true, message: 'Pre-ordered — ' + P.name + ' unlocks ' + P.releaseLabel + '. Thanks for your support!' }; // pre-order: code kept, pack opens on release day
   return { ok: true, pack: P.id, message: P.name + ' unlocked. Thanks for your support!' };
@@ -134,4 +142,4 @@ export async function recheck(opts = {}) {
   return changed;
 }
 /** remove a pack's code from every save slot (Options → DLC → Remove code; owner testing) */
-export function forget(pack = 'omr') { SAVE.forgetDlc(pack); }
+export function forget(pack = 'omr') { SAVE.forgetDlc(pack); if (forgetHook) try { forgetHook(pack); } catch (e) { } }

@@ -152,7 +152,7 @@ try {
     const ww = fs.readFileSync(path.join(ROOT, 'online/worker.js'), 'utf8'); const exp = [...ww.matchAll(/^export\s+(default|class|const|function|let|var)\s*(\w*)/mg)].map(m => m[1] + ' ' + m[2]);
     ok(exp.length === 2 && exp.includes('default ') && exp.includes('class WWOnline'), 'worker.js still exports only the handler + the Durable Object class');
     const wr = JSON.parse(fs.readFileSync(path.join(ROOT, '../../wrangler.jsonc'), 'utf8').replace(/^\s*\/\/.*$/mg, ''));
-    ok(JSON.stringify(wr.assets.run_worker_first) === '["/ww-online/*","/ww-community/*"]' && wr.ai && wr.ai.binding === 'AI' && wr.durable_objects.bindings.length === 1, 'wrangler.jsonc: + /ww-community/* and the AI binding, same single Durable Object binding'); }
+    ok(JSON.stringify(wr.assets.run_worker_first) === '["/ww-online/*","/ww-community/*","/ww-account/*"]' && wr.ai && wr.ai.binding === 'AI' && wr.durable_objects.bindings.length === 1, 'wrangler.jsonc: + /ww-community/* and the AI binding, same single Durable Object binding'); }
 
   // ---------- feature flag ----------
   { const f = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/community.json'), 'utf8')); ok(typeof f.enabled === 'boolean' && f.api === '/ww-community', 'flag file src/community.json (enabled: ' + f.enabled + ')');

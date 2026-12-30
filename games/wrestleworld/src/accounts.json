@@ -1,0 +1,4 @@
+{
+ "note": "WrestleWorld accounts + cloud saves (owner 2026-12-30). enabled: true = players sign in (WrestleWorld account, server /ww-account/* in the game Worker) before playing and their saves/DLC follow the account; false = the old local-only game (no sign-in, no network calls). Rebuild after changing (the service worker caches it).",
+ "enabled": true
+}

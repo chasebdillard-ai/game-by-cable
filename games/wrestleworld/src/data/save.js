@@ -30,6 +30,9 @@ export class LocalBackend {
   legacy(k) { try { const v = this.s.getItem(k); return v ? JSON.parse(v) : undefined; } catch (e) { return undefined; } }
   size(slot) { try { return (this.s.getItem(SLOT_KEY(slot)) || '').length; } catch (e) { return 0; } }
 }
+/** a localStorage view with every key under `prefix` (accounts: each signed-in account keeps its own copy on the device, 'ww27.u.<id>.') */
+export function prefixStore(prefix, base) { const b = base || (typeof localStorage !== 'undefined' ? localStorage : memStore());
+  return { prefix, getItem: k => b.getItem(prefix + k), setItem: (k, v) => b.setItem(prefix + k, v), removeItem: k => b.removeItem(prefix + k) }; }
 export function memStore() { const m = new Map(); return { getItem: k => m.has(k) ? m.get(k) : null, setItem: (k, v) => m.set(k, String(v)), removeItem: k => m.delete(k) }; }
 
 export function newSave(slot = 'slot1', name = 'Save 1') { const now = new Date().toISOString(); return { format: SAVE_FORMAT, version: SAVE_VERSION, slot, name, created: now, updated: now, rev: 0, data: JSON.parse(JSON.stringify(DEFAULTS)) }; }
@@ -55,7 +58,7 @@ export function get(section, dflt) { ensure(); const v = doc.data[section]; retu
 export function set(section, value) { ensure(); doc.data[section] = value; return commit([section]); }
 /** read-modify-write one section */
 export function update(section, fn) { const v = JSON.parse(JSON.stringify(get(section))); const r = fn(v); return set(section, r === undefined ? v : r); }
-function commit(sections) { doc.updated = new Date().toISOString(); doc.rev = (doc.rev || 0) + 1; const ok = backend.store(doc.slot, doc); for (const f of listeners) try { f(doc, sections); } catch (e) { } return ok; }
+function commit(sections) { doc.updated = new Date().toISOString(); doc.rev = (doc.rev || 0) + 1; if (sections && sections.length) { doc.secAt = Object.assign({}, doc.secAt); for (const k of sections) doc.secAt[k] = doc.updated; } /* per-section time: cloud-save conflicts keep the newer section */ const ok = backend.store(doc.slot, doc); for (const f of listeners) try { f(doc, sections); } catch (e) { } return ok; }
 export function onChange(f) { listeners.push(f); return () => { listeners = listeners.filter(x => x !== f); }; }
 export function current() { ensure(); return doc; }
 export function bytes() { ensure(); return backend.size(doc.slot); }
@@ -64,10 +67,10 @@ export function slots() { ensure(); return backend.index().slots.map(s => Object
 export function createSlot(name, copyCurrent = false) { ensure(); const ix = backend.index(); let n = ix.slots.length + 1; while (ix.slots.some(s => s.slot === 'slot' + n)) n++; const slot = 'slot' + n;
   const d = copyCurrent ? Object.assign(JSON.parse(JSON.stringify(doc)), { slot, name: name || 'Save ' + n, created: new Date().toISOString(), rev: 0 }) : newSave(slot, name || 'Save ' + n);
   d.data.dlc = carryDlc(doc.data.dlc, d.data.dlc); // a bought DLC belongs to the player, not to one slot
-  backend.store(slot, d); ix.slots.push({ slot, name: d.name }); backend.setIndex(ix); return slot; }
-export function switchSlot(slot) { ensure(); const ix = backend.index(); if (!ix.slots.some(s => s.slot === slot)) return false; ix.current = slot; backend.setIndex(ix); const had = doc && doc.data.dlc; doc = migrate(backend.load(slot)) || newSave(slot); const dl = carryDlc(had, doc.data.dlc); if (JSON.stringify(dl) !== JSON.stringify(doc.data.dlc || {})) { doc.data.dlc = dl; backend.store(doc.slot, doc); } for (const f of listeners) try { f(doc, SECTIONS); } catch (e) { } return true; }
-export function renameSlot(slot, name) { const ix = backend.index(); const s = ix.slots.find(x => x.slot === slot); if (!s) return; s.name = name; backend.setIndex(ix); if (doc.slot === slot) { doc.name = name; commit([]); } }
-export function deleteSlot(slot) { const ix = backend.index(); if (ix.slots.length <= 1) return false; ix.slots = ix.slots.filter(s => s.slot !== slot); backend.remove(slot); if (ix.current === slot) ix.current = ix.slots[0].slot; backend.setIndex(ix); if (doc.slot === slot) switchSlot(ix.current); return true; }
+  backend.store(slot, d); ix.slots.push({ slot, name: d.name }); backend.setIndex(ix); ixChanged(); return slot; }
+export function switchSlot(slot) { ensure(); const ix = backend.index(); if (!ix.slots.some(s => s.slot === slot)) return false; ix.current = slot; backend.setIndex(ix); ixChanged(); const had = doc && doc.data.dlc; doc = migrate(backend.load(slot)) || newSave(slot); const dl = carryDlc(had, doc.data.dlc); if (JSON.stringify(dl) !== JSON.stringify(doc.data.dlc || {})) { doc.data.dlc = dl; backend.store(doc.slot, doc); } for (const f of listeners) try { f(doc, SECTIONS); } catch (e) { } return true; }
+export function renameSlot(slot, name) { const ix = backend.index(); const s = ix.slots.find(x => x.slot === slot); if (!s) return; s.name = name; backend.setIndex(ix); ixChanged(); if (doc.slot === slot) { doc.name = name; commit([]); } }
+export function deleteSlot(slot) { const ix = backend.index(); if (ix.slots.length <= 1) return false; ix.slots = ix.slots.filter(s => s.slot !== slot); backend.remove(slot); if (ix.current === slot) ix.current = ix.slots[0].slot; backend.setIndex(ix); ixChanged(); if (doc.slot === slot) switchSlot(ix.current); return true; }
 // ---- whole-save export / import (kept when cloud saves arrive) ----
 export function exportSave() { ensure(); return JSON.parse(JSON.stringify(doc)); }
 /** import a whole save: 'replace' the current slot, or 'merge' (union of creations by id, newer title state wins, records summed) */
@@ -86,3 +89,38 @@ export function mergeData(a, b) { const o = JSON.parse(JSON.stringify(a)); const
 export function carryDlc(a, b) { const o = Object.assign({}, a || {}); for (const [k, v] of Object.entries(b || {})) { if (!v || !v.code) continue; const m = o[k]; if (!m || !m.code || (m.revoked && !v.revoked)) o[k] = v; } return JSON.parse(JSON.stringify(o)); }
 /** owner testing (Options → DLC → Remove code): drop a pack's code from EVERY slot so the lock can be seen again */
 export function forgetDlc(pack) { ensure(); const ix = backend.index(); for (const sl of ix.slots) { const d = sl.slot === doc.slot ? doc : migrate(backend.load(sl.slot)); if (!d || !d.data.dlc || !d.data.dlc[pack]) continue; delete d.data.dlc[pack]; if (d === doc) commit(['dlc']); else backend.store(sl.slot, d); } }
+
+// ---- cloud-save hooks (src/data/accounts.js) ----
+// The sync layer reads/writes whole slot documents and the slot index through the same backend, and is told about slot-list changes.
+let ixListeners = [];
+export function onIndexChange(f) { ixListeners.push(f); return () => { ixListeners = ixListeners.filter(x => x !== f); }; }
+function ixChanged() { for (const f of ixListeners) try { f(); } catch (e) { } }
+export function backendOf() { return backend; }
+export function readSlot(slot) { ensure(); return slot === doc.slot ? JSON.parse(JSON.stringify(doc)) : migrate(backend.load(slot)); }
+export function readIndex() { ensure(); return JSON.parse(JSON.stringify(backend.index())); }
+/** store a document that came from the cloud (no rev bump, no secAt change); listeners get { remote: true } so it isn't sent back */
+export function writeSlotRemote(slot, d) { ensure(); const m = migrate(d); if (!m) return false; m.slot = slot; backend.store(slot, m);
+  if (doc && doc.slot === slot) { doc = m; for (const f of listeners) try { f(doc, SECTIONS, { remote: true }); } catch (e) { } } return true; }
+/** replace the slot list from the cloud (keeps the current slot when it still exists) */
+export function writeIndexRemote(ix) { ensure(); if (!ix || !Array.isArray(ix.slots) || !ix.slots.length) return; const cur = backend.index(); const o = { current: ix.slots.some(s => s.slot === cur.current) ? cur.current : ix.current, slots: ix.slots.map(s => ({ slot: s.slot, name: s.name })) };
+  if (!o.slots.some(s => s.slot === o.current)) o.current = o.slots[0].slot; backend.setIndex(o); if (doc.slot !== o.current) { doc = migrate(backend.load(o.current)) || newSave(o.current); for (const f of listeners) try { f(doc, SECTIONS, { remote: true }); } catch (e) { } } }
+/** merge used the FIRST time a device that already has progress signs in: keeps the bigger / newer progress, never adds the same matches twice.
+ *  Creations: union by id (the newer document's copy wins on the same id). Titles/trophies: the longer lineage. Records: per wrestler the one with
+ *  more matches. Tournaments: union by id. Settings/controls/last setup: the newer document. DLC: union (every unlock kept). */
+export function mergeProgress(a, b) { const A = migrate(a), B = migrate(b); if (!A) return B; if (!B) return A;
+  const newer = Date.parse(B.updated || 0) > Date.parse(A.updated || 0) ? B : A, older = newer === A ? B : A; const o = JSON.parse(JSON.stringify(newer)); const N = newer.data, O = older.data, D = o.data;
+  const byId = (x, y) => { const m = new Map((y || []).map(i => [i && i.id, i])); for (const i of x || []) m.set(i && i.id, i); return [...m.values()].filter(Boolean); }; // x = newer wins
+  for (const k of ['wrestlers', 'arenas', 'titles', 'promos', 'tournaments', 'trophies']) D[k] = byId(N[k], O[k]);
+  for (const k of ['titleState', 'trophyState']) { D[k] = Object.assign({}, O[k], N[k]); for (const [id, st] of Object.entries(O[k] || {})) { const n = (N[k] || {})[id]; if (n && (st.history || []).length > (n.history || []).length) D[k][id] = st; } }
+  D.records = Object.assign({}, O.records, N.records); for (const [id, r] of Object.entries(O.records || {})) { const n = (N.records || {})[id]; if (n && (r.matches || 0) > (n.matches || 0)) D.records[id] = r; }
+  D.contenders = Object.assign({}, O.contenders, N.contenders); D.signings = Object.assign({}, O.signings, N.signings);
+  D.settings = Object.assign({}, O.settings, N.settings); D.controls = N.controls || O.controls; D.lastSetup = N.lastSetup || O.lastSetup; D.dlc = carryDlc(N.dlc, O.dlc);
+  for (const k of Object.keys(O)) if (!(k in D)) D[k] = O[k];
+  o.rev = Math.max(A.rev || 0, B.rev || 0) + 1; o.updated = new Date().toISOString(); o.secAt = Object.assign({}, older.secAt, newer.secAt); return o; }
+/** two copies of the same save changed on two devices since the last sync: last write wins PER SECTION (secAt), DLC unlocks are a union */
+export function resolveConflict(local, remote) { const L = migrate(local), R = migrate(remote); if (!L) return R; if (!R) return L; const o = JSON.parse(JSON.stringify(R)); const la = L.secAt || {}, ra = R.secAt || {};
+  const t = (m, k, d) => Date.parse(m[k] || d.updated || 0) || 0; o.secAt = Object.assign({}, ra);
+  for (const k of new Set([...Object.keys(L.data), ...Object.keys(R.data)])) { if (k === 'dlc') continue; if (t(la, k, L) > t(ra, k, R)) { o.data[k] = L.data[k]; if (la[k]) o.secAt[k] = la[k]; } }
+  o.data.dlc = carryDlc(R.data.dlc, L.data.dlc); o.rev = Math.max(L.rev || 0, R.rev || 0) + 1; o.updated = new Date(Math.max(Date.parse(L.updated || 0) || 0, Date.parse(R.updated || 0) || 0, Date.now())).toISOString(); o.name = L.name || R.name; return o; }
+/** true when a save holds anything a player made or played (a fresh, untouched save is not worth merging) */
+export function hasProgress(d) { const m = migrate(d); if (!m) return false; const D = m.data; return ['wrestlers', 'arenas', 'titles', 'promos', 'tournaments', 'trophies'].some(k => (D[k] || []).length) || Object.keys(D.records || {}).length > 0 || Object.keys(D.titleState || {}).length > 0 || Object.keys(D.dlc || {}).length > 0 || Object.keys(D.settings || {}).length > 0 || !!D.lastSetup; }
