@@ -307,3 +307,56 @@ body.has-back .ccmodal .hdr,body.has-back .community .hdr{padding-left:max(124px
 .ccrow .btn,.community .tabs .btn{width:auto;flex:none;min-width:0;padding:6px 14px;margin:0}
 .ccrow .btn:focus,.ccrow .btn:hover{transform:none}
 .community .body.col{padding:6px 0 0}.community .body.col .tabs{padding:4px 22px;align-items:center}
+/* accounts (2026-12-30): sign in / create account / recovery code / forgot password overlay + Options → ACCOUNT */
+.acct{position:fixed;inset:0;z-index:200;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;align-items:flex-start;justify-content:center;padding:max(14px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:radial-gradient(ellipse at 30% 0,#1b2a52 0,#070a14 60%,#000 100%);user-select:text;-webkit-user-select:text;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.acct.modal{background:rgba(0,0,0,.78);align-items:center}
+.acct-card{margin:auto;width:min(100%,460px);background:linear-gradient(180deg,var(--panel2),var(--panel));border:2px solid var(--line);box-shadow:8px 8px 0 rgba(0,0,0,.6);display:flex;flex-direction:column}
+.acct-card.small{width:min(100%,400px)}
+.acct-side{padding:16px 18px 6px;text-align:center;background:linear-gradient(180deg,rgba(199,30,42,.28),transparent)}
+.acct-main{padding:6px 18px 18px;text-align:left}
+.acct-card.small .acct-main{text-align:center;padding-top:16px}
+.acct-logo{display:block;line-height:0}.acct-logo img{display:block;margin:0 auto;width:min(220px,60vw);height:auto}
+.acct-tag{margin:8px 0 6px;color:var(--dim);font-size:14px;font-weight:600;line-height:1.35}
+.acct-tabs{display:flex;gap:6px;margin:10px 0 4px}
+.acct-tabs button{flex:1;padding:10px 6px;font:800 13px/1 var(--font);font-style:italic;letter-spacing:.06em;color:var(--dim);background:#0b1222;border:2px solid #24365e;cursor:pointer}
+.acct-tabs button.on{color:#120800;background:linear-gradient(90deg,var(--hi2),var(--hi));border-color:#ffe08a}
+.acct-form h2{margin:8px 0 10px;font:900 20px/1.1 var(--font);font-style:italic;letter-spacing:.03em;color:var(--hi);text-shadow:2px 2px 0 #000}
+.acct-field{display:block;margin:0 0 10px}
+.acct-field>span{display:block;margin:0 0 4px;font-size:13px;font-weight:700;color:#c9d4f2}
+.acct-field input,.acct-pw input{display:block;width:100%;min-width:0;padding:11px 12px;font-size:16px;line-height:1.2;color:#fff;background:#060a16;border:2px solid #2b3c63;border-radius:0;outline:none;-webkit-appearance:none;appearance:none;user-select:text;-webkit-user-select:text}
+.acct-field input:focus,.acct-pw input:focus{border-color:var(--hi)}
+.acct-field input::placeholder{color:#5d6d93}
+.acct-mono,.acct-code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace!important;letter-spacing:.06em}
+.acct-field input.acct-mono{letter-spacing:.01em}
+.acct-pw{display:flex}.acct-pw input{flex:1}
+.acct-eye{flex:none;padding:0 12px;font:800 12px system-ui;color:var(--dim);background:#0b1222;border:2px solid #2b3c63;border-left:0;cursor:pointer}
+.acct-check{display:flex;align-items:center;gap:10px;margin:4px 0 10px;font-size:15px;font-weight:700;color:#dfe6ff;cursor:pointer}
+.acct-check input{width:22px;height:22px;margin:0;accent-color:var(--hi);flex:none}
+.acct-go{display:block;width:100%;margin:8px 0 6px;padding:13px 14px;font:900 16px/1 var(--font);font-style:italic;letter-spacing:.05em;color:#120800;background:linear-gradient(90deg,var(--hi2),var(--hi));border:2px solid #ffe08a;cursor:pointer;clip-path:polygon(0 0,100% 0,98.5% 100%,0 100%)}
+.acct-go.alt{color:var(--txt);background:linear-gradient(90deg,#1a2746,#111a30);border-color:#2b3c63}
+.acct-go:disabled{opacity:.45;cursor:default}
+.acct-msg{min-height:0;margin:0;color:#ff8a8a;font-size:14px;font-weight:700}.acct-msg:not(:empty){margin:2px 0 8px}
+.acct-row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 14px;margin-top:6px}
+.acct-row.two{flex-wrap:nowrap}.acct-row.two>*{flex:1}
+.acct-link{padding:6px 0;font:700 14px system-ui;color:var(--hi);background:none;border:0;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+a.acct-link{display:inline-block}
+.acct-small{margin:6px 0;color:var(--dim);font-size:13px;line-height:1.4}
+.acct-small .acct-link{font-size:13px;padding:0}
+.acct-code{margin:10px 0;padding:14px 8px;text-align:center;font-size:clamp(17px,5vw,24px);font-weight:800;color:#fff;background:#060a16;border:2px dashed var(--hi);word-break:break-all;user-select:all;-webkit-user-select:all}
+.acct-grid{display:block}
+.acct-who{margin-top:10px;font:700 13px system-ui;color:var(--dim)}
+.acct-panel b{color:var(--hi)}
+/* phones in landscape / short screens: brand on the left, form on the right */
+@media (orientation:landscape) and (max-height:560px){
+ .acct{align-items:center}
+ .acct-card:not(.small){width:min(100%,860px);flex-direction:row}
+ .acct-side{flex:0 0 36%;display:flex;flex-direction:column;justify-content:center;padding:12px 14px;background:linear-gradient(90deg,rgba(199,30,42,.28),transparent)}
+ .acct-logo img{width:min(200px,30vw)}
+ .acct-main{flex:1;padding:8px 16px 12px}
+ .acct-form h2{margin:4px 0 8px;font-size:18px}
+ .acct-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+ .acct-field{margin-bottom:8px}.acct-field input,.acct-pw input{padding:9px 10px}
+ .acct-go{padding:11px 14px;margin:6px 0 4px}
+ .acct-code{margin:6px 0;padding:10px 8px}
+}
+@media (min-width:760px) and (min-height:561px){ .acct-card:not(.small){width:min(100%,520px)} .acct-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px} .acct{align-items:center} }
