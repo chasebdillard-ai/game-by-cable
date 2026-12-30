@@ -56,7 +56,7 @@ try {
   // ENTER CODE → unlocked everywhere
   await toMenu(); await pg.click('[data-key="exh"]'); await pg.waitForTimeout(250); await pg.click('[data-key="s00"]'); await pg.waitForTimeout(200); await pg.click('.picker .tab:has-text("LEGENDS")'); await pg.waitForTimeout(200);
   await pg.click('.picker [data-key="dlc-code"]'); await pg.waitForTimeout(150); await pg.fill('.dlcbox input', 'WWOMR-0000-0000-0000'); await pg.click('.dlcbox [data-key="dlc-go"]'); await pg.waitForTimeout(250);
-  ok(await pg.evaluate(() => /isn.t a One More Run code|not found/i.test(document.querySelector('.dlcbox .dlcmsg').textContent)), 'a wrong code is refused in the code box');
+  ok(await pg.evaluate(() => /isn.t an unlock code|isn.t a One More Run code|not found/i.test(document.querySelector('.dlcbox .dlcmsg').textContent)), 'a wrong code is refused in the code box');
   await pg.fill('.dlcbox input', 'wwomr test 2345 6789'); await pg.click('.dlcbox [data-key="dlc-go"]'); await pg.waitForTimeout(600);
   const un = await pg.evaluate(async () => { const { DB, DLC, SAVE } = await import('./data/store.js'); return { owned: DLC.owned('omr'), locked: document.querySelectorAll('.picker .card.locked').length, open: document.querySelectorAll('.picker .card:not(.locked):not(.tcard)').length, buy: !!document.querySelector('.picker [data-key="dlc-buy"]'), save: SAVE.exportSave().data.dlc.omr && SAVE.exportSave().data.dlc.omr.code }; });
   ok(un.owned && un.locked === 0 && un.open === 17 && !un.buy && un.save === 'WWOMR-TEST-2345-6789', 'valid code (paid list) unlocks: 17 legends pickable, no lock / buy button, code stored in the save');

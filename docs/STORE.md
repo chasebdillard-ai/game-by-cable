@@ -115,6 +115,22 @@ prices and files above are unchanged.
 "Mon Jan 4, 5 PM ET" and isn't clickable until **Mon Jan 4, 2027 5:00 PM ET (2027-01-04T22:00:00Z)**, then opens the
 payment link · `live` = buy now. The payment link itself always takes payments; the switch only hides the button.
 
+## Paid packs on PRE-ORDER — Passport Pack (2026-12-30, Chase)
+Owner rule: "any PAID DLC pack can be purchased before its release date; it just unlocks for the buyer on release day." General,
+config-driven (free packs — Total Nonstop Pack, Honor the Legacy Pack — are never sold and are unaffected).
+- **Passport Pack**: payment link `BGIMBFGR5BPNO5XW` **https://square.link/u/jcXel9Yq** — line item
+  `GAME by Cable | WRESTLEWORLD – Passport Pack (DLC, unlocks Feb 14, 2027)`, $2.25, reference `GBC-WW-PSP`, note `GbC WRESTLEWORLD PSP`,
+  location `L54J763CR93ER` (GbC WrestleWorld '27), redirect `/wrestleworld/purchase/?paid=1&pack=passport`. Created + verified (225 USD)
+  by cable workflow run 52693458543 (mode create-link, pack=passport) on 2026-12-30.
+- On sale as a **PRE-ORDER** from base-game launch (Mon Jan 4, 2027 5:00 PM ET, same moment as One More Run's button): game
+  `src/store.json` `packs.passport` `sales: auto` (no `opens` = store `launch`). Copy: "PRE-ORDER · $2.25 · Unlocks February 14, 2027".
+- Codes `WWPSP-XXXX-XXXX-XXXX`: the same cable sync (`store/wrestleworld.json` `packs.passport`) issues them for PAID payments only
+  (COMPLETED + CAPTURED + not refunded, Dec 27 rule) into the same purchases/codes files (box `item: "passport"`, `preorder`, release date).
+- The game accepts the code any time it is on sale and shows "Pre-ordered — unlocks February 14, 2027"; the pack becomes playable
+  at `PACKS.passport.releaseAt` = **Sun Feb 14, 2027 12:00 AM ET** (device clock, like all DLC). From then it sells as a normal buy.
+- Next paid pack: `releaseAt` in `PACKS`, `packs.<id>` in game `store.json` and cable `store/wrestleworld.json`, create its link with
+  workflow input `pack=<id>`. Private Passport owner test code (unlocks at once): Hark workspace only, never in the repo.
+
 ## Owner testing
 A private owner code unlocks the pack offline on any device (Options → DLC → ENTER CODE). The code is **not** in this public
 repo (only its hash, `PACKS.omr.ownerHashes` in `games/wrestleworld/src/data/dlc.js`); Chase has it from Hark.
