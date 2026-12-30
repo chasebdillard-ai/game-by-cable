@@ -2,7 +2,7 @@
 import { el, pick, uid } from '../engine/util.js';
 import { show, back, btn, opt, foot, toast, refresh, focusFirst, root } from './ui.js';
 import { DB, wrestler, promo, settings, saveSettings, lastSetup, saveLastSetup, rebuild as rebuildDB } from '../data/store.js';
-import { defaultRules, RULE_TYPES, CAGE_ESCAPES, CAGE_STYLES, cageStyleId, LADDER_ITEMS, cageEscapeMode, VENUE_LIST, ARENA_SIZES } from '../data/data.js';
+import { defaultRules, RULE_TYPES, CAGE_ESCAPES, CAGE_STYLES, REAPER_ESCAPES, reaperEscape, cageStyleId, LADDER_ITEMS, cageEscapeMode, VENUE_LIST, ARENA_SIZES } from '../data/data.js';
 import { holderCount, titleRules, eligibleTitles } from '../data/titles.js';
 import { Champions, Roster } from './universe.js';
 import { TournamentHub } from './tournament.js';
@@ -81,8 +81,9 @@ export const Exhibition = { render() {
     opt('Barbed wire ropes', [[false, 'Off'], [true, 'On']], () => R.barbed, v => R.barbed = v),
     ffa(R.type) ? null : opt('Disqualification', [[true, 'On'], [false, 'Off']], () => R.dq, v => R.dq = v), ffa(R.type) ? null : opt('Count-out', [[true, 'On'], [false, 'Off']], () => R.countout, v => R.countout = v),
     ffa(R.type) ? null : opt('Rope breaks', [[true, 'On'], [false, 'Off']], () => R.ropeBreaks, v => R.ropeBreaks = v), ffa(R.type) ? null : opt('Weapons under ring', [[true, 'On'], [false, 'Off']], () => R.weapons, v => R.weapons = v),
-    opt('Blood', [[true, 'On'], [false, 'Off']], () => R.blood, v => R.blood = v), R.type === 'cage' ? opt('Cage escape', CAGE_ESCAPES, () => cageEscapeMode(R.cageEscape), v => R.cageEscape = v, 'escape') : null,
-    R.type === 'cage' ? opt('Cage style', CAGE_STYLES, () => cageStyleId(R.cageStyle), v => R.cageStyle = v, 'cagestyle') : null,
+    opt('Blood', [[true, 'On'], [false, 'Off']], () => R.blood, v => R.blood = v), R.type === 'cage' ? (cageStyleId(R.cageStyle) === 'reaper' ? opt('Cage escape', REAPER_ESCAPES, () => reaperEscape(R.cageEscape), v => R.cageEscape = v, 'escape') : opt('Cage escape', CAGE_ESCAPES, () => cageEscapeMode(R.cageEscape), v => R.cageEscape = v, 'escape')) : null,
+    R.type === 'cage' ? opt('Cage style', CAGE_STYLES, () => cageStyleId(R.cageStyle), v => { const was = cageStyleId(R.cageStyle); /* Reaper's Room: pin/submission only by default (like the real round cage match); leaving it restores the escape picked before */
+      if (v === 'reaper' && was !== 'reaper') { S.escPrev = R.cageEscape; R.cageEscape = 'off'; } else if (v !== 'reaper' && was === 'reaper' && S.escPrev !== undefined) { R.cageEscape = S.escPrev; S.escPrev = undefined; } R.cageStyle = v; refresh(); }, 'cagestyle') : null,
     opt('CPU difficulty', [['easy', 'Easy'], ['normal', 'Normal'], ['hard', 'Hard'], ['expert', 'Expert']], () => R.difficulty, v => R.difficulty = v),
     opt('Ring', (ffa(R.type) ? DB.arenas.filter(a => !a.double) : DB.arenas).map(a => [a.id, a.name + (a.sides === 6 || R.type === 'asylum' ? ' (6-sided)' : '') + (a.ropeType === 'none' || a.noRopes ? ' (no ropes)' : '') + ccTag(a)]), () => S.arenaId, v => S.arenaId = v),
     opt('Venue', [[null, "Ring's own venue"], ...VENUE_LIST], () => S.venue || null, v => S.venue = v, 'venue'), // nothing locked: any ring in any venue, any match type

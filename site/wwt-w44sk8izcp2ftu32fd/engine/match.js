@@ -8,6 +8,7 @@ import { effectiveRules, weightClassOf, ropeStyle } from '../data/data.js';
 import { Brain } from '../ai/ai.js';
 import { setupChamber, updChamber, chamberElim } from './chamber.js';
 import { blueDoorGeo } from './blue-door.js';
+import { setupReaper, updReaper, reaperUse } from './reapers-room.js';
 import { setupRoyal, updRoyal, updRoyalW, royalGrapple, royalUse, royalStrikeHit, ROYAL_STATES } from './royal.js';
 import { asylumCfg, setupAsylum, asyUpdW, asyUse, asyStrike, ASY_STATES } from './asylum.js';
 
@@ -92,6 +93,7 @@ export class Match {
       taken: false, kind: cfg.rules.title ? 'belt' : (cfg.rules.item === 'trophy' ? 'trophy' : 'briefcase'), sway: 0 }; }
     if (this.rules.cage && !this.rules.asylum) this.cage = true;
     if ((this.rules.cage && !this.rules.asylum) || this.rules.warcage) this.setupDoor();
+    if (this.rules.reaper) setupReaper(this); // Reaper's Room: round floor cage (engine/reapers-room.js)
     if (this.rules.warcage) this.setupWarCage();
     if (this.rules.chamber) setupChamber(this);
     if (this.rules.royal) setupRoyal(this);
@@ -153,7 +155,7 @@ export class Match {
     for (const P of this.pairs.slice()) this.updPair(P);
     if (this.pins) this.updPin(); if (this.subs) this.updSub();
     for (const w of this.all) this.updW(w);
-    this.separate(); for (const rf of this.refs) this.updRef(rf); this.updObjects(); this.updDoor(); this.updWarCage(); updChamber(this); if (this.ry) updRoyal(this); this.updElims(); this.updRules(); this.updFx();
+    this.separate(); for (const rf of this.refs) this.updRef(rf); this.updObjects(); this.updDoor(); this.updWarCage(); updChamber(this); updReaper(this); if (this.ry) updRoyal(this); this.updElims(); this.updRules(); this.updFx();
     this.heat = clamp(this.heat - DT * 0.012, 0.12, 1);
     this.updFlow();
     for (const w of this.all) { if (w.special > 0) { w.special -= DT; if (w.special <= 0) w.spirit = 70; } else if (w.spirit >= 100) { w.special = 14; this.sfx('special'); this.pop(w, 'SPECIAL!', '#ffd23c'); this.heat = clamp(this.heat + 0.15, 0, 1); } }
@@ -359,6 +361,7 @@ export class Match {
     // lay a downed opponent on a set-up table
     if (!w.held) { const o = this.downOppNear(w, 1.8, true); const T = o && this.objects.find(t => t.type === 'table' && t.state === 'setup' && dist(t.x, t.y, o.x, o.y) < this.tableReach() && Math.abs(t.z - o.base) < (this.urgency() > 0.5 ? 20 : 6) /* late: lift them up onto a table on the apron / in the ring */ && !this.all.some(x => x.onTable === t));
       if (o && T) { const dT = this.rules.tables ? 0.7 + o.dmgRatio() * 3.4 + this.urgency() * 2 : 2.6; /* Tables Match: a fresh opponent rolls straight off */ o.onTable = T; o.x = T.x; o.y = T.y; o.downT = Math.max(o.downT, dT); o.downFace = 'up'; o.setState('down', { downT: Math.max(o.downT, dT), downFace: 'up', fall: 0.3 }); o.onTable = T; this.pop(w, 'ON THE TABLE!', '#ffd23c'); this.sfx('tableset', 0.8); this.heat = clamp(this.heat + 0.1, 0, 1); this.emit({ type: 'crowd', kind: 'ooh' }); return; } }
+    if (reaperUse(this, w)) return; // Reaper's Room: out through the door in the round wall (escape: Door only)
     if (w.held) { const h = w.held;
       if (w.area === 'floor' && R.sd(w.x, w.y) < R.apronW + 1.2 && (wv ? (() => { const e = R.nearestEdge(w.x, w.y); return -(wv.x * e.n.x + wv.y * e.n.y) > 0.3; })() : false)) { const e = R.nearestEdge(w.x, w.y); h.state = 'floor'; h.holder = null; w.held = null; const sd = R.sd(w.x, w.y); h.x = w.x - e.n.x * (sd + 1.2); h.y = w.y - e.n.y * (sd + 1.2); h.z = RING_Z; this.sfx(h.type === 'ladder' ? 'ladder' : 'chair', 0.5); return; }
       if (h.type === 'table' || h.type === 'ladder') return this.setupObj(w);
@@ -813,11 +816,11 @@ export class Match {
   updDoorExit(w) { const d = this.door, e = d.e; // 0-0.7 s open the door, then crawl through (1.6 s): both feet on the floor = escape
     if (w.t < 0.7) { w.pose = getPose({ $: 'crouch', fs: 110, fe: 10 }); const k = clamp(w.t / 0.7, 0, 1); w.x = lerp(w.dx0, d.x - e.n.x * 0.35, k); w.y = lerp(w.dy0, d.y - e.n.y * 0.35, k); return; }
     const k = clamp((w.t - 0.7) / (1.6 - w.S.speed / 400), 0, 1); const sx = d.x - e.n.x * 0.35, sy = d.y - e.n.y * 0.35, out = this.ring.apronW + 0.9;
-    if (d.exit) { const P = [{ x: sx, y: sy, z: RING_Z }, ...d.exit], f = k * (P.length - 1), i = Math.min(P.length - 2, Math.floor(f)), u = f - i; w.x = lerp(P[i].x, P[i + 1].x, u); w.y = lerp(P[i].y, P[i + 1].y, u); w.z = lerp(P[i].z, P[i + 1].z, Math.min(1, u * 2)); } // blue cage: through the doorway, down the steps
+    if (d.exit) { const P = [{ x: sx, y: sy, z: d.z0 ?? RING_Z }, ...d.exit], f = k * (P.length - 1), i = Math.min(P.length - 2, Math.floor(f)), u = f - i; w.x = lerp(P[i].x, P[i + 1].x, u); w.y = lerp(P[i].y, P[i + 1].y, u); w.z = lerp(P[i].z, P[i + 1].z, Math.min(1, u * 2)); } // blue cage: through the doorway, down the steps
     else { w.x = sx + e.n.x * out * k; w.y = sy + e.n.y * out * k; w.z = k < 0.6 ? RING_Z : lerp(RING_Z, 0, (k - 0.6) / 0.4); } w.pose = getPose(k < 0.6 ? { $: 'kneelBoth', t: 30 } : 'getup1'); w.walkPh += DT * 6;
     if (k >= 1) { this.highSpots += 1; this.sfx('cage'); return this.endMatch(w.team, 'Escaped through the Door', this.oppsOf(w), w); } }
   pullBack(t, by) { // stop an escape (door, cage climb) — dragged back in
-    if (t.state === 'doorExit') { const d = this.door; t.x = d.x - d.e.n.x * 0.8; t.y = d.y - d.e.n.y * 0.8; t.z = RING_Z; }
+    if (t.state === 'doorExit') { const d = this.door; t.x = d.x - d.e.n.x * 0.8; t.y = d.y - d.e.n.y * 0.8; t.z = d.z0 ?? RING_Z; }
     t.z = Math.min(t.z, RING_Z + 6); t.setState('down', { downT: 1.2, downFace: 'down', fall: 0.3 }); this.hurt(t, by, 'body', 3); this.pop(t, 'PULLED BACK IN!', '#ffd23c'); this.sfx('slam'); this.heat = clamp(this.heat + 0.1, 0, 1); this.emit({ type: 'crowd', kind: 'ooh' }); }
   // ---------------- cage climbing ----------------
   updCage(w) {
