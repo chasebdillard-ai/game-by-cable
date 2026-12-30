@@ -13,14 +13,14 @@ const ids = list => new Set(list.map(x => x.id));
 const lockedEverywhere = () => { assert.ok(!wIds.some(id => ids(DB.wrestlers).has(id)), 'wrestlers usable'); assert.ok(!tIds.some(id => ids(DB.titles).has(id)), 'titles usable'); assert.ok(!aIds.some(id => ids(DB.arenas).has(id)), 'ring usable');
   assert.ok(!DB.teams.some(tm => tm.promo === 'ctna'), 'team usable'); assert.ok(!DB.logos.some(l => l.promo === 'ctna'), 'logo in the ring editor library'); assert.ok(!store.companies().some(c => c.id === 'ctna'), 'can sign wrestlers to it'); };
 const availableEverywhere = () => { assert.ok(wIds.every(id => ids(DB.wrestlers).has(id))); assert.ok(tIds.every(id => ids(DB.titles).has(id))); assert.ok(aIds.every(id => ids(DB.arenas).has(id)));
-  assert.ok(DB.teams.some(tm => tm.name === 'Team 3D (TNA 2007)')); assert.ok(DB.logos.some(l => l.promo === 'ctna')); assert.equal(DB.lockedTitles.length, 0); assert.equal(DB.lockedArenas.length, 0); assert.ok(!DB.locked.some(w => w.home === 'ctna')); };
+  assert.ok(DB.teams.some(tm => tm.name === 'Team 3D (TNA 2007)')); assert.ok(DB.logos.some(l => l.promo === 'ctna')); assert.equal(DB.lockedTitles.filter(t => t.promo === 'ctna').length, 0); assert.equal(DB.lockedArenas.filter(a => a.promo === 'ctna').length, 0); assert.ok(!DB.locked.some(w => w.home === 'ctna')); };
 console.log('Total Nonstop Pack (free DLC) lock tests');
 
 await t('the pack is free DLC named "Total Nonstop Pack" (players never see the internal id), with a GET IT FREE button label', () => {
   assert.equal(DLC.PACKS.ctna.name, 'Total Nonstop Pack'); assert.ok(DLC.PACKS.ctna.free && DLC.isFree('ctna') && !DLC.isFree('omr')); assert.ok(/Get it free/.test(DLC.PACKS.ctna.button)); assert.ok(!('price' in DLC.PACKS.ctna)); });
 await t('fresh save: every item of the pack is LOCKED — 2 wrestlers, 8 belts, the ring, the team, its logo, its promotion — and kept for the preview', () => {
   assert.equal(DLC.owned('ctna'), false); lockedEverywhere();
-  assert.deepEqual(DB.locked.filter(w => w.home === 'ctna').map(w => w.id).sort(), wIds.slice().sort()); assert.deepEqual(DB.lockedTitles.map(t => t.id).sort(), tIds.slice().sort()); assert.deepEqual(DB.lockedArenas.map(a => a.id), aIds);
+  assert.deepEqual(DB.locked.filter(w => w.home === 'ctna').map(w => w.id).sort(), wIds.slice().sort()); assert.deepEqual(DB.lockedTitles.filter(t => t.promo === 'ctna').map(t => t.id).sort(), tIds.slice().sort()); assert.deepEqual(DB.lockedArenas.filter(a => a.promo === 'ctna').map(a => a.id), aIds);
   assert.ok(store.lockedWrestler('ctna-brother-ray') && store.lockedTitle('ctna-world-heavyweight-2007') && store.lockedArena('ctna-impact-zone-2007')); assert.ok(store.promo('ctna').locked);
   assert.ok(DB.wrestlers.filter(w => w.promo === 'tna').length > 10 && DB.titles.some(t => t.id === 'tna-world'), 'other packs untouched'); });
 await t('locked: random picks never use Team 3D; no title/ring picker sees the pack; a custom override saved over a locked belt or ring id stays locked', () => {

@@ -78,7 +78,9 @@ export function ropeStyle(t) { return ROPE_STYLE[t] || ROPE_STYLE.padded; }
 export const POST_STYLES = [['round', 'Round posts with connector bars'], ['square', 'Square posts']];
 export const PAD_STYLES = [['felt', 'Rounded felt pads'], ['long', 'Long rectangular pads'], ['classic', 'Classic (matches the rope type)']];
 export const RING_HEIGHTS = [['tall', 'Tall pro ring (high apron)'], ['low', 'Low ring (old look)']];
-export const APRON_FX = [['', 'None'], ['bands', 'LED colour bands (slanted, both ends)'], ['neon', 'Neon lines']];
+export const APRON_FX = [['', 'None'], ['bands', 'LED colour bands (slanted, both ends)'], ['neon', 'Neon lines'], ['glitch', 'Glitch print (flag diagonals + paint streaks)']];
+/** stage looks: '' = LED screen + truss bar (default), 'truss' = big triangular truss frames over a glitch LED wall with tall side towers (Passport Pack: ALL IN London) */
+export const STAGE_STYLES = [['', 'LED screen'], ['truss', 'Triangle truss frames']];
 /** Real-promotion packs default to square posts + long rectangular pads unless their preset says otherwise (owner, 2026-12-29). */
 export const REAL_PACK_IDS = ['tna', 'mlw', 'nwa', 'roh', 'gcw', 'aew'];
 export function normArena(a) { const o = Object.assign(defaultArena(), a || {}); if (a && REAL_PACK_IDS.includes(a.promo) && !a.custom) { if (!a.postStyle) o.postStyle = 'square'; if (!a.padStyle) o.padStyle = 'long'; }
@@ -105,6 +107,7 @@ export const VENUES = {
   beach: { name: 'Beach', set: { crowdRows: 3, crowd: 0.5, ramp: false, floor: '#e6cf98', mats: '#e6cf98', barricadeStyle: 'padded', barricade: '#2a8ac0', barricadeTop: '#f0f0f0', timeOfDay: 'day', houseLights: 1, haze: 0, crowdColors: ['#ff5a5a', '#ffd23c', '#40c0e0', '#ff90c0', '#ffffff', '#60e090'] } },
   baseball: { name: 'Baseball stadium', set: { crowdRows: 3, crowd: 0.8, ramp: false, floor: '#4f8f3a', mats: '#2a3a5a', barricadeStyle: 'padded', barricade: '#1f3f7a', barricadeTop: '#e8e8e8', timeOfDay: 'night', houseLights: 0.5, wash: '', strobe: false, haze: 0, crowdColors: ['#e04848', '#f0f0f0', '#3a6ad0', '#1f3f7a', '#f0c040', '#40a060', '#202020'] } },
   cruise: { name: 'Cruise ship (top deck)', set: { crowdRows: 2, crowd: 0.6, ramp: false, floor: '#b07a46', mats: '#1d3f78', barricadeStyle: 'padded', barricade: '#f2f4f6', barricadeTop: '#1d3f78', timeOfDay: 'day', houseLights: 1, wash: '', strobe: false, haze: 0, sway: false, crowdColors: ['#ffffff', '#ff6a6a', '#40c0e0', '#ffd23c', '#ff90c0', '#60d090', '#1d3f78'] } },
+  roofstadium: { name: 'Covered stadium (roof)', set: { crowdRows: 14, crowd: 0.95, ramp: true, floor: '#2a2c32', mats: '#1a1c22', barricadeStyle: 'padded', timeOfDay: 'night', houseLights: 0.35, haze: 0.1 } },
   outdoor: { name: 'Outdoor music venue', set: { crowdRows: 7, crowd: 0.8, ramp: true, floor: '#3a6a2c', mats: '#3a3446', barricadeStyle: 'steel', timeOfDay: 'dusk', houseLights: 0.5, wash: '#ff8a3c', haze: 0.2 } },
 };
 export const VENUE_LIST = Object.entries(VENUES).map(([k, v]) => [k, v.name]);

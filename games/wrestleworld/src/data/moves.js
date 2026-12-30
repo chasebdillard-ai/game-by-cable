@@ -395,6 +395,9 @@ add('packageDriver', 'Package Piledriver', 'grapple', 4, ['packageDriver'], 19, 
 add('curbStomp', 'Curb Stomp', 'groundStrike', 3, ['curbStomp'], 12, 'head', { side: 'any' });
 add('swanton450', 'Senton 450', 'topDown', 4, ['dive', 'swanton450'], 19, 'body', { dive: 'swanton450' });
 add('sixThirty', '630 Senton', 'topDown', 4, ['dive', 'sixThirty'], 19, 'body', { dive: 'sixThirty' });
+// Passport Pack (paid DLC, 2026-12-29): standing cutter (Diamond Cutter, Twist of Fate) and the double-underhook facebuster (Implant Buster)
+add('cutter', 'Cutter', 'grapple', 4, ['stunner'], 15, 'head');
+add('underhookBuster', 'Double Underhook Facebuster', 'grapple', 4, ['facebuster'], 16, 'head');
 
 // ---- Phase 5 aerial / athletic moves (own animation) ----
 add('jumpSpinKick', 'Jumping Spin Kick', 'strike', 3, ['jumpSpinKick', 1], 12, 'head', { knock: 1, snap: 1 });

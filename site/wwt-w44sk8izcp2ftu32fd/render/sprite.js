@@ -98,24 +98,24 @@ const BUILDS = {
 export const BUILD_NAMES = Object.keys(BUILDS);
 export const HAIR_STYLES = ['bald', 'buzz', 'short', 'crew', 'spiky', 'mohawk', 'faux', 'slick', 'curly', 'afro', 'mullet', 'shoulder', 'long', 'ponytail', 'bun', 'topknot', 'dreads', 'braids', 'sidecut', 'bob', 'pigtails', 'wild', 'twists', 'quiff', 'halfshave', 'locs', 'swept', 'medium'];
 export const FACIAL = ['none', 'stubble', 'mustache', 'horseshoe', 'goatee', 'beard', 'fullbeard', 'longbeard', 'chinstrap'];
-export const FACE = ['none', 'paint', 'halfpaint', 'eyepaint', 'mask', 'halfmask', 'openmask', 'sunglasses', 'visor', 'eyepatch', 'skull', 'luchamask'];
+export const FACE = ['none', 'paint', 'halfpaint', 'eyepaint', 'mask', 'halfmask', 'openmask', 'sunglasses', 'visor', 'eyepatch', 'skull', 'luchamask', 'streakpaint'];
 /** headwear worn in the ring/entrance: caps (brim front/back), beanie, headband, bandana, bucket hat, cowboy hat, beret */
 export const HATS = ['none', 'cap', 'backcap', 'beanie', 'headband', 'bandana', 'bucket', 'cowboy', 'beret', 'wrap'];
-export const TOPS = ['bare', 'tank', 'tee', 'singlet', 'jacket', 'vest', 'rashguard', 'top', 'hoodie', 'gi', 'jersey', 'suit', 'robe'];
+export const TOPS = ['bare', 'tank', 'tee', 'singlet', 'jacket', 'vest', 'rashguard', 'top', 'hoodie', 'gi', 'jersey', 'suit', 'robe', 'corset'];
 // top.pattern (printed gear art on covered tops) and lower-leg wear (hosiery); added for the One More Run legends looks
 export const TOP_PATTERNS = ['solid', 'tiedye', 'usa', 'scales', 'skull', 'hem', 'chestprint', 'boxprint'];
 export const LEGWEAR = ['none', 'fishnet'];
-export const BOTTOMS = ['briefs', 'trunks', 'shorts', 'tights', 'pants', 'mma', 'jeans', 'kilt', 'skirt'];
+export const BOTTOMS = ['briefs', 'trunks', 'shorts', 'tights', 'pants', 'mma', 'jeans', 'kilt', 'skirt', 'gladiator'];
 export const PATTERNS = ['solid', 'stripe', 'side', 'flame', 'stars', 'split', 'check', 'camo', 'lace', 'cross', 'emblem', 'usa'];
-export const ARMS = ['bare', 'elbowpad', 'sleeve', 'tape', 'gauntlet', 'armband', 'longsleeve'];
+export const ARMS = ['bare', 'elbowpad', 'sleeve', 'tape', 'gauntlet', 'armband', 'longsleeve', 'cutsleeve'];
 export const GLOVES = ['none', 'wrist', 'fingerless', 'mma', 'boxing', 'tape', 'stripes'];
 // neckwear (Total Nonstop Pack, 2026-12-29: Brother Devon's chain): look.neck = { style, c1 }
 export const NECKWEAR = ['none', 'chain', 'bigchain', 'bandana'];
 export const KNEES = ['none', 'pads', 'bigpads', 'brace', 'legwarmers'];
 export const BOOTS = ['short', 'tall', 'kick', 'sneakers', 'bare', 'mma', 'shoes', 'cowboy'];
-export const TATTOOS = ['none', 'sleeve', 'tribal', 'forearm', 'chest', 'full', 'back', 'leg'];
+export const TATTOOS = ['none', 'sleeve', 'tribal', 'forearm', 'chest', 'full', 'back', 'leg', 'tribalfull'];
 /** entrance attire, worn only while the wrestler makes the entrance (drawWrestler option `robe`) */
-export const ROBES = ['none', 'robe', 'jacket', 'coat', 'hoodie', 'vest', 'tee'];
+export const ROBES = ['none', 'robe', 'jacket', 'coat', 'hoodie', 'vest', 'tee', 'mantle'];
 export const HEADS = ['round', 'square', 'long', 'wide'];
 
 export function defaultLook() {
@@ -197,7 +197,7 @@ function patternOver(ctx, kind, a, b, w, c2, c3, t) {
 }
 
 // entrance attire: the look with its top swapped for the robe/jacket (cached per look object, no per-frame allocation)
-const ROBE_TOP = { robe: 'jacket', jacket: 'jacket', coat: 'jacket', hoodie: 'hoodie', vest: 'vest', tee: 'tee' }; const robeCache = new WeakMap();
+const ROBE_TOP = { robe: 'jacket', jacket: 'jacket', coat: 'jacket', hoodie: 'hoodie', vest: 'vest', tee: 'tee', mantle: 'mantle' }; const robeCache = new WeakMap();
 export function robedLook(look) { const r = look && look.robe; if (!r || !ROBE_TOP[r.style]) return look; let l = robeCache.get(look); if (l) return l;
   l = Object.assign({}, look, { top: { style: ROBE_TOP[r.style], c1: r.c1, c2: r.c2 || r.c1, c3: r.c2 || r.c1 }, _hem: r.style === 'robe' ? 1.35 : r.style === 'coat' ? 1.0 : 0 }); robeCache.set(look, l); return l; }
 // Draw one wrestler. sx,sy = screen position of the feet; face = +1 right / -1 left. o.robe = wear the entrance attire (look.robe).
@@ -222,12 +222,14 @@ export function drawWrestler(ctx, look, pose, sx, sy, face, o = {}) {
     ctx.fillStyle = sk || c; limb(ctx, A[0], A[1], u0, u1); limb(ctx, A[1], A[2], f0, f1);
     if (!sk) { tone(ctx, A[0], A[1], u0, u1, dk(c), back ? null : lt(c)); tone(ctx, A[1], A[2], f0, f1, dk(c), back ? null : lt(c)); }
     if (sleeveFull && top.sc && !sk) { ctx.fillStyle = top.sc; for (const k of (top.style === 'jersey' ? [0.35, 0.62] : [0.5, 0.68])) cap(ctx, part(A[1], A[2], k), part(A[1], A[2], k + (top.style === 'jersey' ? 0.13 : 0.08)), w + 0.25); if (top.style === 'robe') { ctx.fillStyle = top.c2; cap(ctx, part(A[1], A[2], 0.72), part(A[1], A[2], 0.86), w + 1.4); } }
+    if (top.style === 'mantle' && !sk) { const sc = back ? shade(top.c1, -0.2) : top.c1, q = part(A[0], A[1], 0.1); ctx.fillStyle = sc; ctx.beginPath(); ctx.ellipse(q.x, q.y + 0.4, u0 * 0.95, u0 * 0.75, 0, 0, 7); ctx.fill(); ctx.fillStyle = top.c2 || top.c1; ctx.beginPath(); ctx.moveTo(q.x - u0 * 0.8, q.y + 0.6); ctx.lineTo(q.x + u0 * 0.9, q.y + 0.9); ctx.lineTo(q.x + u0 * 1.3, q.y + u0 * 1.1); ctx.closePath(); ctx.fill(); } // luchador shoulder armour (entrance mantle)
     if (!sleeveFull && top.style === 'tee') { ctx.fillStyle = sk || (back ? shade(top.c1, -0.2) : top.c1); cap(ctx, A[0], part(A[0], A[1], 0.5), w + 0.3); }
     if (!sleeveFull && !sk) armInk(ctx, look, A, back, u0, u1, f0, f1);
     if (!back && !sleeveFull && !sk) limbDecals(ctx, look, 'arm', A[0], A[1], A[2], w);
     const a = look.arms;
     if (a.style === 'elbowpad') { ctx.fillStyle = sk || a.c1; cap(ctx, part(A[0], A[1], 0.78), part(A[1], A[2], 0.2), w + 0.8); if (!sk) tone(ctx, part(A[0], A[1], 0.78), part(A[1], A[2], 0.2), w + 0.8, w + 0.8, dk(a.c1), back ? null : lt(a.c1)); }
     else if (a.style === 'sleeve') { ctx.fillStyle = sk || a.c1; cap(ctx, part(A[0], A[1], 0.1), part(A[1], A[2], 0.9), w + 0.2); }
+    else if (a.style === 'cutsleeve') { ctx.fillStyle = sk || (back ? shade(a.c1, -0.2) : a.c1); cap(ctx, part(A[0], A[1], 0.2), part(A[1], A[2], 0.86), w + 0.3); if (!sk) { ctx.fillStyle = back ? shade(skin, -0.2) : skin; for (const [S0, S1, k, d] of [[A[0], A[1], 0.45, 0.2], [A[0], A[1], 0.75, -0.2], [A[1], A[2], 0.25, 0.22], [A[1], A[2], 0.5, -0.18], [A[1], A[2], 0.72, 0.2]]) { const q = part(S0, S1, k), n = awayN(S0, S1); ctx.fillRect(q.x + n.x * d * w - 0.55, q.y + n.y * d * w - 0.4, 1.1, 0.8); } } } // white arm sleeves with cut-out holes (Jeff Hardy 2003)
     else if (a.style === 'tape') { ctx.fillStyle = sk || '#f2f2ee'; cap(ctx, part(A[1], A[2], 0.55), A[2], w + 0.1); }
     else if (a.style === 'gauntlet') { ctx.fillStyle = sk || a.c1; cap(ctx, part(A[1], A[2], 0.25), part(A[1], A[2], 0.9), w + 0.9); }
     else if (a.style === 'armband') { ctx.fillStyle = sk || a.c1; cap(ctx, part(A[0], A[1], 0.55), part(A[0], A[1], 0.75), w + 0.6); }
@@ -252,10 +254,11 @@ export function drawWrestler(ctx, look, pose, sx, sy, face, o = {}) {
     if (look.tattoo.style === 'leg' && !longLegs && !sk) { ctx.fillStyle = mixHex(skin, look.tattoo.c1, 0.72); cap(ctx, part(Lg[0], kn, 0.3), part(kn, foot, 0.4), w * 0.55); }
     if (!back && !sk && !longLegs) limbDecals(ctx, look, 'leg', Lg[0], kn, foot, w);
     // trunks over thighs
-    const cover = { briefs: 0.18, trunks: 0.34, shorts: 0.55, kilt: 0.7, skirt: 0.5 }[bot.style];
+    const cover = { briefs: 0.18, trunks: 0.34, shorts: 0.55, kilt: 0.7, skirt: 0.5, gladiator: 0.78 }[bot.style];
     // flat-ended trunks + kneepads so the thigh between them shows (rounded caps used to cover it completely)
     if (cover) { const tc = back ? shade(bot.c1, -0.2) : bot.c1; ctx.fillStyle = sk || tc; cap(ctx, Lg[0], part(Lg[0], kn, Math.min(cover, 0.2)), thW(0) + 0.6); quad(ctx, Lg[0], part(Lg[0], kn, cover), thW(0) + 0.6, thW(cover) + 0.6);
       if (!sk) tone(ctx, Lg[0], part(Lg[0], kn, cover), thW(0) + 0.6, thW(cover) + 0.6, dk(tc), back ? null : lt(tc));
+      if (!sk && bot.style === 'gladiator') { const dx = kn.x - Lg[0].x, dy = kn.y - Lg[0].y, Ln = Math.hypot(dx, dy) || 1, n = { x: -dy / Ln, y: dx / Ln }; for (const d of [-0.3, 0.05, 0.38]) { ctx.fillStyle = shade(bot.c1, -0.35); const a0 = part(Lg[0], kn, 0.18), a1 = part(Lg[0], kn, cover); cap(ctx, { x: a0.x + n.x * d * w, y: a0.y + n.y * d * w }, { x: a1.x + n.x * d * w, y: a1.y + n.y * d * w }, 0.35); } if (!back) { ctx.fillStyle = bot.c2; const c = part(Lg[0], kn, cover * 0.55); ctx.fillRect(c.x - 0.5, c.y - 1.4, 1.0, 2.8); ctx.fillStyle = lt(bot.c2); for (const k of [0.3, 0.6, 0.92]) { const q = part(Lg[0], kn, cover * k); ctx.fillRect(q.x + n.x * w * 0.36 - 0.3, q.y + n.y * w * 0.36 - 0.3, 0.6, 0.6); } } } // studded leather strip skirt (Awesome Kong 2008)
       if (!sk && !back && bot.pattern && bot.pattern !== 'solid') { const e = part(Lg[0], kn, cover); const dx = kn.x - Lg[0].x, dy = kn.y - Lg[0].y, Ln = Math.hypot(dx, dy) || 1; const n = { x: -dy / Ln * w * 0.25, y: dx / Ln * w * 0.25 };
         if (bot.pattern === 'split') { ctx.fillStyle = bot.c2; quad(ctx, { x: part(Lg[0], kn, cover * 0.45).x - n.x, y: part(Lg[0], kn, cover * 0.45).y - n.y }, { x: e.x - n.x, y: e.y - n.y }, w * 0.5, w * 0.62); }
         else if (bot.pattern === 'usa') { ctx.fillStyle = bot.c2; quad(ctx, part(Lg[0], kn, cover * 0.78), part(Lg[0], kn, cover * 0.88), w + 0.8, w + 0.8); ctx.fillStyle = bot.c3 || '#f4f4f4'; quad(ctx, part(Lg[0], kn, cover * 0.88), e, w + 0.8, w + 0.8); const q = part(Lg[0], kn, cover * 0.45); ctx.fillRect(q.x - 0.9, q.y - 0.9, 1.8, 1.8); }
@@ -291,7 +294,7 @@ export function drawWrestler(ctx, look, pose, sx, sy, face, o = {}) {
       if (neck) limb(ctx, sh, nTop, nw * 1.35 + g * 2, nw + g * 2);
       if (!fem && (look.build === 'muscle' || look.build === 'super') && (neck || g)) { const c1 = part(hip, sh, 0.8); ctx.beginPath(); ctx.arc(c1.x + fx * (C0 / 2 - 1.0), c1.y + fy * (C0 / 2 - 1.0), 1.6 + g, 0, 7); ctx.fill(); } }; // pec / chest
     if (pass === 0) { ctx.fillStyle = OUT; body(0.8, true); ctx.beginPath(); ctx.arc(hip.x, hip.y, W.waist * W.hips / 2 + 0.8, 0, 7); ctx.fill(); if (W.belly) { const m = part(hip, sh, 0.35); ctx.beginPath(); ctx.arc(m.x + Math.cos(J.tang) * W.belly, m.y - Math.sin(J.tang) * W.belly, ww / 2 + 1, 0, 7); ctx.fill(); } return; }
-    const covered = ['tank', 'tee', 'singlet', 'jacket', 'rashguard', 'hoodie', 'gi', 'top', 'vest', 'jersey', 'suit', 'robe'].includes(top.style);
+    const covered = ['tank', 'tee', 'singlet', 'jacket', 'rashguard', 'hoodie', 'gi', 'top', 'vest', 'jersey', 'suit', 'robe', 'corset'].includes(top.style);
     ctx.fillStyle = sk || skin; body(0, true); if (!sk) { tone(ctx, sh, nTop, nw * 1.35, nw, dk(skin), null); ctx.fillStyle = dk(skin); const q = part(sh, nTop, 0.75); ctx.beginPath(); ctx.arc(q.x + fx * 0.6, q.y + fy * 0.6, nw * 0.36, 0, 7); ctx.fill(); } // neck in the head's shadow
     if (W.belly) { const m = part(hip, sh, 0.35); ctx.fillStyle = sk || skin; ctx.beginPath(); ctx.arc(m.x + Math.cos(J.tang) * W.belly, m.y - Math.sin(J.tang) * W.belly, ww / 2 + 0.2, 0, 7); ctx.fill(); }
     if (!covered && !sk) { tone(ctx, hip, sh, ww, cw, dk(skin), lt(skin));
@@ -302,6 +305,7 @@ export function drawWrestler(ctx, look, pose, sx, sy, face, o = {}) {
       ctx.fillStyle = lt(skin); const hl = part(hip, sh, 0.84); ctx.fillRect(hl.x + fx * (cw / 2 - 1.2) - 0.5, hl.y + fy * (cw / 2 - 1.2) - 0.5, 1.1, 0.9); } // chest highlight
     if (fem && !sk) { ctx.fillStyle = covered ? top.c1 : skin; const c1 = part(hip, sh, 0.72); ctx.beginPath(); ctx.arc(c1.x + Math.cos(J.tang) * (cw / 2 - 0.4), c1.y - Math.sin(J.tang) * (cw / 2 - 0.4), 2.2, 0, 7); ctx.fill(); if (!covered) { ctx.fillStyle = dk(skin); ctx.beginPath(); ctx.arc(c1.x + fx * (cw / 2 - 0.6), c1.y + fy * (cw / 2 - 0.6) - 0.6, 1.4, Math.PI * 1.1, Math.PI * 1.9); ctx.fill(); } }
     if (!sk && !covered) torsoInk(ctx, look, hip, sh, ww, cw, fx, fy);
+    if (top.style === 'mantle' && !sk) { const a = part(hip, sh, 1.02), m = part(hip, sh, 0.6); ctx.fillStyle = top.c1; ctx.beginPath(); ctx.moveTo(a.x - fx * (cw / 2 + 0.6), a.y - fy * (cw / 2 + 0.6)); ctx.lineTo(a.x + fx * (cw / 2 + 0.8), a.y + fy * (cw / 2 + 0.8)); ctx.lineTo(m.x + fx * (cw / 2 - 1.2), m.y + fy * (cw / 2 - 1.2)); ctx.lineTo(m.x - fx * 0.8, m.y - fy * 0.8); ctx.closePath(); ctx.fill(); ctx.fillStyle = top.c2 || top.c1; const v = part(hip, sh, 0.7); ctx.beginPath(); ctx.moveTo(v.x + fx * (cw / 2 - 3.2), v.y + fy * (cw / 2 - 3.2) + 1.6); ctx.lineTo(v.x + fx * (cw / 2 - 1.6), v.y + fy * (cw / 2 - 1.6) - 0.6); ctx.lineTo(v.x + fx * (cw / 2 + 0.2), v.y + fy * (cw / 2 + 0.2) + 1.6); ctx.lineTo(v.x + fx * (cw / 2 - 1.6), v.y + fy * (cw / 2 - 1.6) + 0.6); ctx.closePath(); ctx.fill(); } // luchador mantle: chest plate with a V crest (Ultimo Dragon entrance)
     if (covered) {
       ctx.fillStyle = sk || top.c1;
       const to = top.style === 'top' ? part(hip, sh, 0.62) : hip;
@@ -309,6 +313,8 @@ export function drawWrestler(ctx, look, pose, sx, sy, face, o = {}) {
       if (W.belly && top.style !== 'top') { const m = part(hip, sh, 0.35); ctx.beginPath(); ctx.arc(m.x + Math.cos(J.tang) * W.belly, m.y - Math.sin(J.tang) * W.belly, ww / 2 + 0.4, 0, 7); ctx.fill(); }
       if (!sk) { ctx.fillStyle = top.c2; if (top.style === 'suit') { const a = part(hip, sh, 0.18), b = part(hip, sh, 0.98); const off = { x: Math.cos(J.tang) * (cw / 2 - 1.3), y: -Math.sin(J.tang) * (cw / 2 - 1.3) }; quad(ctx, { x: a.x + off.x, y: a.y + off.y }, { x: b.x + off.x, y: b.y + off.y }, 2.4, 4.4); if (top.c3) { ctx.fillStyle = top.c3; quad(ctx, { x: a.x + off.x * 1.08, y: a.y + off.y * 1.08 }, { x: b.x + off.x * 1.08, y: b.y + off.y * 1.08 }, 0.6, 0.9); } }
         else if (top.style === 'jacket' || top.style === 'vest' || top.style === 'hoodie' || top.style === 'gi' || top.style === 'robe') { const a = part(hip, sh, 0.05), b = part(hip, sh, 0.95); const off = { x: Math.cos(J.tang) * (cw / 2 - 0.6), y: -Math.sin(J.tang) * (cw / 2 - 0.6) }; cap(ctx, { x: a.x + off.x, y: a.y + off.y }, { x: b.x + off.x, y: b.y + off.y }, 1.3); }
+        else if (top.style === 'corset') { const ox = fx * (cw / 2 - 2.3), oy = fy * (cw / 2 - 2.3); ctx.fillStyle = top.c2; quad(ctx, part(hip, sh, 0.74), part(hip, sh, 0.79), cw + 0.4, cw + 0.4); const m0 = part(hip, sh, 0.4), m1 = part(hip, sh, 0.7); ctx.beginPath(); ctx.moveTo(m0.x + ox, m0.y + oy - 0.4); ctx.lineTo(m1.x + ox - 1.3, m1.y + oy); ctx.lineTo(m1.x + ox, m1.y + oy + 0.9); ctx.lineTo(m1.x + ox + 1.3, m1.y + oy); ctx.closePath(); ctx.fill(); if (top.c3) { ctx.fillStyle = top.c3; ctx.fillRect(m1.x + ox - 0.4, m1.y + oy - 1.2, 0.8, 1.2); }
+          ctx.fillStyle = lt(top.c2); for (const k of [0.2, 0.32]) for (const d of [-1.6, 0.4, 2.4]) { const q = part(hip, sh, k); ctx.fillRect(q.x + fx * (cw / 2 - 2.4 + d) - 0.3, q.y + fy * (cw / 2 - 2.4 + d) - 0.3, 0.6, 0.6); } ctx.fillStyle = top.c1; ctx.beginPath(); ctx.arc(sh.x, sh.y + 0.6, cw * 0.4, 0, 7); ctx.fill(); ctx.fillStyle = top.c2; ctx.fillRect(sh.x - cw * 0.3, sh.y + cw * 0.28, cw * 0.6, 0.6); } // leather gladiator corset: bust seam, centre flame motif, studs, shoulder guard (Awesome Kong 2008)
         else if (top.style === 'singlet' || top.style === 'tank') { const a = part(hip, sh, 0.45); ctx.fillRect(a.x - 1.5, a.y - 1, 3, 2); }
         else if (top.style === 'jersey') { quad(ctx, part(hip, sh, -0.05), part(hip, sh, 0.1), ww + 0.6, ww + 0.6); if (top.c3) { ctx.fillStyle = top.c3; const c0 = part(hip, sh, 0.66); ctx.beginPath(); ctx.arc(c0.x + Math.cos(J.tang) * 2.4, c0.y - Math.sin(J.tang) * 2.4, 2.3, 0, 7); ctx.fill(); ctx.fillStyle = top.c2; ctx.fillRect(c0.x + Math.cos(J.tang) * 2.4 - 0.6, c0.y - Math.sin(J.tang) * 2.4 - 1.6, 1.2, 1); } }
         else if (!top.pattern) patternOver(ctx, bot.pattern === 'solid' ? 'solid' : 'side', hip, sh, cw, top.c2, top.c3);
@@ -342,6 +348,7 @@ export function drawWrestler(ctx, look, pose, sx, sy, face, o = {}) {
         ctx.fillStyle = dk(skin); ctx.fillRect(-rx - 1, -ry - 1, rx * 2 + 2, ry * 2 + 2); ctx.fillStyle = skin; ctx.beginPath(); if (shape === 'square') ctx.rect(-rx + 0.8, -ry + 0.7, rx * 2, ry * 2); else ctx.ellipse(0.8, 0.65, rx, ry, 0, 0, 7); ctx.fill();
         ctx.fillStyle = lt(skin); ctx.fillRect(2.2, -1.25, 1.5, 0.7); ctx.fillRect(1.4, 2.6, 2.6, 0.6); ctx.restore(); }
       if (f.style === 'paint') { ctx.fillStyle = f.c1; ctx.beginPath(); ctx.ellipse(0.5, 0, rx - 0.3, ry - 0.3, 0, 0, 7); ctx.fill(); ctx.fillStyle = f.c2; ctx.fillRect(1.5, 0.2, 3, 1.2); ctx.fillRect(1.6, -2.5, 2.4, 0.9); }
+      if (f.style === 'streakpaint') { ctx.fillStyle = f.c1; ctx.beginPath(); ctx.ellipse(2.4, 1.0, 2.6, 2.0, 0.2, 0, 7); ctx.fill(); ctx.fillRect(-0.6, 2.2, 3.4, 1.6); ctx.fillStyle = f.c2 || f.c1; ctx.beginPath(); ctx.moveTo(0.4, 4.0); ctx.lineTo(1.6, 4.2); ctx.lineTo(4.6, -1.4); ctx.lineTo(3.4, -1.7); ctx.closePath(); ctx.fill(); ctx.fillRect(-1.6, 1.0, 2.0, 0.7); if (f.c3) { ctx.fillStyle = f.c3; ctx.fillRect(3.0, 2.4, 1.4, 0.6); ctx.fillRect(1.4, -2.0, 1.2, 0.5); } } // Jeff Hardy 2003 face paint: pale patch over the eyes/brow + bold diagonal streaks
       if (f.style === 'halfpaint') { ctx.fillStyle = f.c1; ctx.fillRect(0, -1, rx, ry); }
       if (f.style === 'eyepaint') { ctx.fillStyle = f.c1; ctx.fillRect(1.2, 0, 3.4, 2); }
       if (f.style === 'skull') { ctx.fillStyle = f.c1; ctx.beginPath(); ctx.ellipse(0.5, 0, rx - 0.2, ry - 0.2, 0, 0, 7); ctx.fill(); ctx.fillStyle = f.c2; ctx.fillRect(1.3, -0.6, 3.2, 2.9); ctx.fillRect(2.2, -3.4, 2.4, 1.3); if (f.c3 && f.c3 !== f.c2) { ctx.fillStyle = f.c3; ctx.fillRect(-0.4, 2.4, 4.6, 0.9); } } // full skull paint: base, eye socket + mouth, forehead accent
@@ -409,6 +416,7 @@ function topPattern(ctx, top, hip, sh, ww, cw, J) { const fx = Math.cos(J.tang),
 // up, so a sleeve reads as artwork rather than a stocking. sleeve/full = both arms shoulder to wrist; forearm = front forearm; tribal = band.
 function armInk(ctx, look, A, back, u0, u1, f0, f1) { const t = look.tattoo, st = t && t.style; if (!st || st === 'none' || st === 'chest' || st === 'back' || st === 'leg') return;
   const ink = mixHex(look.skin, t.c1, 0.72), mid = mixHex(look.skin, t.c1, 0.45), inkB = back ? shade(ink, -0.2) : ink;
+  if (st === 'tribalfull') { const a = part(A[0], A[1], 0.04), e2 = part(A[0], A[1], 0.9); ctx.fillStyle = inkB; limb(ctx, a, e2, u0 * 0.94, lerp(u0, u1, 0.9) * 0.94); ctx.fillStyle = back ? shade(look.skin, -0.2) : look.skin; for (const [k, s] of [[0.28, 0.3], [0.48, -0.25], [0.66, 0.3], [0.82, -0.2]]) { const q = part(A[0], A[1], k), n = awayN(A[0], A[1]); quad(ctx, { x: q.x + n.x * s * u0 - 0.6, y: q.y + n.y * s * u0 }, { x: q.x + n.x * s * u0 + 0.9, y: q.y + n.y * s * u0 - 1.1 }, 0.7, 0.3); } return; } // bold black tribal: shoulder to elbow with skin points cut through it (Giant Bernard)
   const up = st === 'sleeve' || st === 'full', fore = up || (st === 'forearm' && !back);
   if (up) { const a = part(A[0], A[1], 0.14); ctx.fillStyle = inkB; limb(ctx, a, A[1], lerp(u0, u1, 0.14) * 0.94, u1 * 0.94); tone(ctx, a, A[1], u0 * 0.94, u1 * 0.94, dk(inkB), null);
     if (!back) { ctx.fillStyle = mid; for (const [k, s] of [[0.32, 0.22], [0.55, -0.18], [0.78, 0.2]]) { const q = part(A[0], A[1], k); const n = awayN(A[0], A[1]); ctx.fillRect(q.x + n.x * s * u0 - 0.45, q.y + n.y * s * u0 - 0.35, 0.9, 0.7); } } }
@@ -416,7 +424,9 @@ function armInk(ctx, look, A, back, u0, u1, f0, f1) { const t = look.tattoo, st 
     if (!back) { ctx.fillStyle = mid; for (const [k, s] of [[0.3, -0.2], [0.55, 0.2]]) { const q = part(A[1], A[2], k); const n = awayN(A[1], A[2]); ctx.fillRect(q.x + n.x * s * f0 - 0.45, q.y + n.y * s * f0 - 0.35, 0.9, 0.7); } } }
   if (st === 'tribal' && !back) { ctx.fillStyle = ink; const a = part(A[0], A[1], 0.3), b = part(A[0], A[1], 0.6); quad(ctx, a, b, u0 * 0.96, lerp(u0, u1, 0.6) * 0.96); const n = awayN(A[0], A[1]); ctx.fillStyle = mid; ctx.fillRect(a.x - n.x * u0 * 0.2 - 0.4, a.y - n.y * u0 * 0.2 - 0.6, 0.8, 0.8); } }
 // chest / back / full-body pieces on a bare torso (front = +f side, back = -f side)
-function torsoInk(ctx, look, hip, sh, ww, cw, fx, fy) { const t = look.tattoo, st = t && t.style; if (!st || !['chest', 'back', 'full'].includes(st)) return;
+function torsoInk(ctx, look, hip, sh, ww, cw, fx, fy) { const t = look.tattoo, st = t && t.style; if (!st || !['chest', 'back', 'full', 'tribalfull'].includes(st)) return;
+  if (st === 'tribalfull') { const ink = mixHex(look.skin, t.c1, 0.72); ctx.fillStyle = ink; for (const sd of [1, -1]) { const a = part(hip, sh, 0.98), m = part(hip, sh, 0.62); ctx.beginPath(); ctx.moveTo(a.x + sd * fx * (cw / 2 + 0.2), a.y + sd * fy * (cw / 2 + 0.2)); ctx.lineTo(a.x + sd * fx * 0.6, a.y + sd * fy * 0.6); ctx.lineTo(m.x + sd * fx * (cw / 2 - 1.0), m.y + sd * fy * (cw / 2 - 1.0)); ctx.lineTo(m.x + sd * fx * (cw / 2 + 0.2), m.y + sd * fy * (cw / 2 + 0.2)); ctx.closePath(); ctx.fill(); }
+    ctx.fillStyle = look.skin; for (const [k, d] of [[0.9, 1.4], [0.8, 2.6], [0.7, 1.2]]) { const q = part(hip, sh, k); ctx.fillRect(q.x + fx * (cw / 2 - d) - 0.7, q.y + fy * (cw / 2 - d) - 0.3, 1.4, 0.6); } return; } // tribal across both pecs + shoulders (Giant Bernard)
   const ink = mixHex(look.skin, t.c1, 0.72), mid = mixHex(look.skin, t.c1, 0.45);
   if (st === 'chest' || st === 'full') { const c = part(hip, sh, 0.76); ctx.fillStyle = ink; ctx.beginPath(); ctx.ellipse(c.x + fx * (cw / 2 - 2.2), c.y + fy * (cw / 2 - 2.2), 2.2, 1.7, 0, 0, 7); ctx.fill();
     ctx.fillStyle = mid; ctx.fillRect(c.x + fx * (cw / 2 - 2.0) - 0.5, c.y + fy * (cw / 2 - 2.0) - 0.4, 1, 0.8);

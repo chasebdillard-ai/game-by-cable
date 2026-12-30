@@ -1,0 +1,1003 @@
+{
+ "schema": "wrestleworld.pack/1",
+ "id": "passport",
+ "name": "Passport Pack",
+ "short": "Passport Pack",
+ "original": false,
+ "real": true,
+ "dlc": true,
+ "free": false,
+ "photoBelts": true,
+ "colors": {
+  "primary": "#1e3aa8",
+  "secondary": "#e8283a"
+ },
+ "logo": null,
+ "sources": "SOURCES.md",
+ "asOf": "2026-12-29",
+ "paid": true,
+ "freeAgents": true,
+ "label": "Passport Pack",
+ "labelShort": "PASSPORT",
+ "logoPending": true,
+ "shows": [],
+ "events": [],
+ "arena": {
+  "id": "passport-all-in-london-2026",
+  "name": "AEW ALL IN: London (2026)",
+  "sides": 4,
+  "mat": "#d4d6d8",
+  "matLogo": "",
+  "matText": "",
+  "matWeave": true,
+  "matWear": 0.25,
+  "ropes": [
+   "#eceef0",
+   "#eceef0",
+   "#eceef0"
+  ],
+  "tapes": [
+   "#d8dadc",
+   "#d8dadc",
+   "#d8dadc"
+  ],
+  "ropeType": "padded",
+  "posts": "#141416",
+  "postAccent": "",
+  "postLogo": "",
+  "postStyle": "square",
+  "pads": [
+   "#141414",
+   "#141414",
+   "#141414"
+  ],
+  "padLogo": "",
+  "padStyle": "long",
+  "ringHeight": "tall",
+  "apron": "#1c2a8e",
+  "apronFx": {
+   "kind": "glitch",
+   "colors": [
+    "#e8283a",
+    "#f2f2f6",
+    "#3a62ff",
+    "#8a2ad0"
+   ]
+  },
+  "apronText": "",
+  "apronLogo": "data/packs/passport/ring/all-in-london.png",
+  "apronLogoSide": "data/packs/passport/ring/aew-all-elite.png",
+  "apronTrim": "",
+  "apronSides": null,
+  "skirtFolds": true,
+  "floor": "#2a2c32",
+  "mats": "#1a1c22",
+  "barricade": "#1e3aa8",
+  "barricadeTop": "#2c4ad0",
+  "barricadeStyle": "padded",
+  "barricadeLogo": "data/packs/passport/ring/aew-all-elite.png",
+  "barricadeText": "",
+  "crowd": 0.95,
+  "crowdRows": 14,
+  "crowdColors": [
+   "#1e2a6a",
+   "#e8e8f0",
+   "#c8282a",
+   "#2a3a8a",
+   "#3a3a44",
+   "#e0b080",
+   "#141830"
+  ],
+  "stage": "#0c0e1a",
+  "stageStyle": "truss",
+  "stageAccent": "#ff4a2a",
+  "stageLogo": "data/packs/passport/ring/all-in-london.png",
+  "towerLogo": "data/packs/passport/ring/all-in-london.png",
+  "stageText": "",
+  "deskLogo": "data/packs/passport/ring/aew-all-elite.png",
+  "stepsLogo": "data/packs/passport/ring/aew-all-elite.png",
+  "light": 0.9,
+  "lightColor": "#eef0ff",
+  "venue": "roofstadium",
+  "timeOfDay": "night",
+  "houseLights": 0.6,
+  "wash": "#3a52ff",
+  "haze": 0.08
+ },
+ "arenas": [],
+ "belts": [],
+ "teams": [],
+ "trophies": [],
+ "roster": [
+  {
+   "name": "Giant Bernard (NJPW)",
+   "nick": "Giant Bernard",
+   "gender": "m",
+   "heightCm": 198,
+   "weightKg": 150,
+   "align": "heel",
+   "style": "Powerhouse",
+   "music": "Bernard Driver Stomp",
+   "logic": {
+    "aggression": 82,
+    "strikes": 45,
+    "highfly": 5,
+    "submission": 20,
+    "weapons": 15,
+    "outside": 30,
+    "pinEager": 65,
+    "finisher": 80,
+    "taunt": 45,
+    "tag": 30
+   },
+   "stats": {
+    "power": 93,
+    "tech": 66,
+    "speed": 46,
+    "strike": 76,
+    "sub": 50,
+    "aerial": 28,
+    "tough": 93,
+    "stamina": 80,
+    "recovery": 76,
+    "charisma": 78
+   },
+   "finishers": [
+    "Bernard Driver (sitout reverse piledriver)",
+    "Baldo Bomb (sitout chokebomb)",
+    "Bernard Bomb (elevated sitout powerbomb)"
+   ],
+   "signatures": [
+    "Big splash",
+    "Corner splash",
+    "Bicycle (scissor) kick",
+    "Train Wreck (gutwrench rack drop)",
+    "Fireman's carry neckbreaker",
+    "Swinging side slam"
+   ],
+   "look": {
+    "head": "round",
+    "hair": {
+     "style": "bald",
+     "c1": "#2a1e18",
+     "c2": "#2a1e18"
+    },
+    "facial": {
+     "style": "beard",
+     "c1": "#2a1e16"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#141414",
+     "c2": "#141414"
+    },
+    "arms": {
+     "style": "bare",
+     "c1": "#141414"
+    },
+    "gloves": {
+     "style": "tape",
+     "c1": "#f2f2ee"
+    },
+    "knees": {
+     "style": "pads",
+     "c1": "#141414",
+     "c2": "#141414"
+    },
+    "boots": {
+     "style": "tall",
+     "c1": "#121212",
+     "c2": ""
+    },
+    "tattoo": {
+     "style": "tribalfull",
+     "c1": "#000000"
+    },
+    "legs": {
+     "style": "none",
+     "c1": "#101010"
+    },
+    "neck": {
+     "style": "chain",
+     "c1": "#c9ced6"
+    },
+    "build": "super",
+    "skin": "#dea47e",
+    "bottom": {
+     "style": "trunks",
+     "c1": "#141416",
+     "c2": "#141416",
+     "c3": "#141416",
+     "pattern": "solid"
+    }
+   },
+   "entrance": {
+    "style": "slow",
+    "pose": "taunt2",
+    "light": "#ff3a2a",
+    "pyro": "smoke",
+    "theme": "Bernard Driver Stomp",
+    "beats": [
+     {
+      "at": "stage",
+      "taunt": "tRoar"
+     },
+     {
+      "at": "corner",
+      "taunt": "tFlex"
+     }
+    ]
+   },
+   "moves": {
+    "strA": "forearm",
+    "strA2": "punch",
+    "strB": "headbuttS",
+    "strB2": "chop",
+    "strC": "bigBoot",
+    "strC2": "lariatS",
+    "grA": "gutKnees",
+    "grA2": "headlock",
+    "grB": "bodySlam",
+    "grB2": "sideSlam",
+    "grC": "sitoutBomb",
+    "grC2": "backbreaker",
+    "fin": "kneelDriver",
+    "fin2": "chokeslam",
+    "bkA": "backRake",
+    "bkB": "backSuplex",
+    "bkC": "atomicDrop",
+    "runA": "shoulderTackle",
+    "runB": "runBoot",
+    "runC": "runLariat",
+    "ctrRun": "catchSlam",
+    "cnA": "cornerPunches",
+    "cnC": "cornerBomb",
+    "cnRun": "cornerSplash",
+    "topGr": "superplex",
+    "gHeadA": "elbowDropG",
+    "gHeadB": "liftUp",
+    "gHeadC": "sleeperG",
+    "gLegA": "stomps",
+    "gLegB": "liftUp",
+    "gLegC": "bostonCrab",
+    "topDown": "bigGuySplash",
+    "topStand": "axeHandle",
+    "outDive": "plancha",
+    "taunt": "tRoar"
+   },
+   "moveNames": {
+    "kneelDriver": "Bernard Driver",
+    "chokeslam": "Baldo Bomb",
+    "sitoutBomb": "Bernard Bomb",
+    "backbreaker": "Train Wreck",
+    "runBoot": "Bicycle Kick",
+    "bigGuySplash": "Big Splash",
+    "cornerSplash": "Corner Splash"
+   },
+   "finMoves": [
+    "sitoutBomb"
+   ],
+   "bio": "Giant Bernard in New Japan (2006-2012; IWGP tag champion with Karl Anderson as Bad Intentions). Finishers: Bernard Driver (sitout reverse piledriver), Baldo Bomb (sitout chokebomb), Bernard Bomb (elevated sitout powerbomb). Signatures: big splash, corner splash, bicycle kick, Train Wreck, fireman's carry neckbreaker.",
+   "id": "passport-giant-bernard",
+   "promo": "passport"
+  },
+  {
+   "name": "Jeff Hardy (2003)",
+   "nick": "The Charismatic Enigma",
+   "gender": "m",
+   "heightCm": 185,
+   "weightKg": 102,
+   "align": "face",
+   "style": "High-Flyer",
+   "music": "Enigma Spiral",
+   "logic": {
+    "aggression": 60,
+    "strikes": 50,
+    "highfly": 95,
+    "submission": 15,
+    "weapons": 45,
+    "outside": 70,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 40,
+    "tag": 50
+   },
+   "stats": {
+    "power": 58,
+    "tech": 70,
+    "speed": 86,
+    "strike": 72,
+    "sub": 46,
+    "aerial": 95,
+    "tough": 84,
+    "stamina": 82,
+    "recovery": 84,
+    "charisma": 92
+   },
+   "finishers": [
+    "Swanton Bomb",
+    "Twist of Fate",
+    "Whisper in the Wind"
+   ],
+   "signatures": [
+    "Poetry in Motion",
+    "Leg drop",
+    "Senton to the floor",
+    "Mule kick",
+    "Hurricanrana",
+    "Jumping DDT",
+    "Arm-wave \"guns\" taunt"
+   ],
+   "look": {
+    "head": "long",
+    "hair": {
+     "style": "shoulder",
+     "c1": "#3a2418",
+     "c2": "#7a4ab0"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#3a2418"
+    },
+    "face": {
+     "style": "streakpaint",
+     "c1": "#eef0f2",
+     "c2": "#3a6ad8",
+     "c3": "#7a4ab0"
+    },
+    "top": {
+     "style": "tank",
+     "c1": "#f0f0ec",
+     "c2": "#d8d8d2",
+     "c3": "#d8d8d2"
+    },
+    "arms": {
+     "style": "cutsleeve",
+     "c1": "#f2f2f0"
+    },
+    "gloves": {
+     "style": "none",
+     "c1": "#f0f0f0"
+    },
+    "knees": {
+     "style": "none",
+     "c1": "#141414",
+     "c2": "#141414"
+    },
+    "boots": {
+     "style": "tall",
+     "c1": "#121212",
+     "c2": ""
+    },
+    "tattoo": {
+     "style": "none",
+     "c1": "#203050"
+    },
+    "legs": {
+     "style": "none",
+     "c1": "#101010"
+    },
+    "neck": {
+     "style": "none",
+     "c1": "#c9ced6"
+    },
+    "build": "athletic",
+    "skin": "#e6b28c",
+    "bottom": {
+     "style": "pants",
+     "c1": "#e6e8da",
+     "c2": "#cfd2c2",
+     "c3": "#cfd2c2",
+     "pattern": "solid"
+    }
+   },
+   "entrance": {
+    "style": "walk",
+    "pose": "taunt3",
+    "light": "#8a4aff",
+    "pyro": "sparks",
+    "theme": "Enigma Spiral",
+    "beats": [
+     {
+      "at": "stage",
+      "taunt": "tPoint"
+     },
+     {
+      "at": "corner",
+      "taunt": "tCrowd"
+     }
+    ]
+   },
+   "moves": {
+    "strA": "punch",
+    "strA2": "forearm",
+    "strB": "dropkickS",
+    "strB2": "enzuigiri",
+    "strC": "spinKick",
+    "strC2": "jumpSpinKick",
+    "grA": "armDrag",
+    "grA2": "snapmare",
+    "grB": "neckbreaker",
+    "grB2": "frontRana",
+    "grC": "jumpingDDT",
+    "grC2": "jumpNeck",
+    "fin": "cutter",
+    "fin2": "jumpingDDT",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "reverseDDT",
+    "runA": "runElbow",
+    "runB": "runCrossbody",
+    "runC": "runRana",
+    "ctrRun": "catchArmDrag",
+    "cnA": "cornerPunches",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerDropkick",
+    "topGr": "topRana",
+    "gHeadA": "legDropG",
+    "gHeadB": "liftUp",
+    "gHeadC": "sleeperG",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "halfCrab",
+    "topDown": "swanton",
+    "topStand": "diveCrossbody",
+    "outDive": "topeCon",
+    "spring": "springLegDrop",
+    "taunt": "tPoint"
+   },
+   "moveNames": {
+    "cutter": "Twist of Fate",
+    "swanton": "Swanton Bomb",
+    "diveCrossbody": "Whisper in the Wind",
+    "cornerDropkick": "Poetry in Motion",
+    "legDropG": "Leg Drop",
+    "topeCon": "Senton to the Floor"
+   },
+   "finMoves": [
+    "swanton",
+    "diveCrossbody"
+   ],
+   "bio": "Jeff Hardy, 2003 (the white-pants look). Finishers: Swanton Bomb, Twist of Fate, Whisper in the Wind. Signatures: Poetry in Motion, leg drop, sentons to the floor, mule kick, hurricanrana — face paint, arm sleeves and the arm-wave taunt.",
+   "id": "passport-jeff-hardy",
+   "promo": "passport"
+  },
+  {
+   "name": "Ultimo Dragon (2004)",
+   "nick": "The Last Dragon",
+   "gender": "m",
+   "heightCm": 173,
+   "weightKg": 84,
+   "align": "face",
+   "style": "Luchador",
+   "music": "Last Dragon Rising",
+   "logic": {
+    "aggression": 60,
+    "strikes": 62,
+    "highfly": 88,
+    "submission": 45,
+    "weapons": 25,
+    "outside": 60,
+    "pinEager": 55,
+    "finisher": 70,
+    "taunt": 40,
+    "tag": 50
+   },
+   "stats": {
+    "power": 56,
+    "tech": 88,
+    "speed": 86,
+    "strike": 80,
+    "sub": 76,
+    "aerial": 90,
+    "tough": 72,
+    "stamina": 80,
+    "recovery": 80,
+    "charisma": 84
+   },
+   "finishers": [
+    "Asai DDT (standing Shiranui)",
+    "Dragon Sleeper",
+    "Asai Moonsault",
+    "La Magistral cradle"
+   ],
+   "signatures": [
+    "Dragon Bomb (running sitout powerbomb)",
+    "Cancun Tornado (corkscrew moonsault)",
+    "Spinning heel kick",
+    "Handspring back elbow",
+    "Hurricanrana",
+    "Dragon suplex"
+   ],
+   "look": {
+    "head": "round",
+    "hair": {
+     "style": "bald",
+     "c1": "#1a1410",
+     "c2": "#1a1410"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#2a1a10"
+    },
+    "face": {
+     "style": "luchamask",
+     "c1": "#8c9cb8",
+     "c2": "#e8eef4",
+     "c3": "#f4f6f8"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#141414",
+     "c2": "#141414"
+    },
+    "arms": {
+     "style": "elbowpad",
+     "c1": "#141416"
+    },
+    "gloves": {
+     "style": "wrist",
+     "c1": "#c8d0dc"
+    },
+    "knees": {
+     "style": "none",
+     "c1": "#141414",
+     "c2": "#141414"
+    },
+    "boots": {
+     "style": "tall",
+     "c1": "#c8d0dc",
+     "c2": ""
+    },
+    "tattoo": {
+     "style": "none",
+     "c1": "#203050"
+    },
+    "legs": {
+     "style": "none",
+     "c1": "#101010"
+    },
+    "neck": {
+     "style": "none",
+     "c1": "#c9ced6"
+    },
+    "build": "athletic",
+    "skin": "#d29a70",
+    "bottom": {
+     "style": "tights",
+     "c1": "#8ea2c2",
+     "c2": "#f0f0f2",
+     "c3": "#4a6088",
+     "pattern": "check"
+    },
+    "robe": {
+     "style": "mantle",
+     "c1": "#5a78a6",
+     "c2": "#eef2f6"
+    }
+   },
+   "entrance": {
+    "style": "walk",
+    "pose": "taunt1",
+    "light": "#3ac8ff",
+    "pyro": "sparks",
+    "theme": "Last Dragon Rising",
+    "beats": [
+     {
+      "at": "stage",
+      "taunt": "tRaise"
+     },
+     {
+      "at": "corner",
+      "taunt": "tRaise"
+     }
+    ]
+   },
+   "moves": {
+    "strA": "chop",
+    "strA2": "palm",
+    "strB": "spinHeelKick",
+    "strB2": "superkick",
+    "strC": "enzuigiri",
+    "strC2": "roundhouse",
+    "grA": "armDrag",
+    "grA2": "snapmare",
+    "grB": "frontRana",
+    "grB2": "suplex",
+    "grC": "sitoutBomb",
+    "grC2": "neckbreaker",
+    "fin": "jumpingDDT",
+    "fin2": "sitoutBomb",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "dragonSuplex",
+    "runA": "handspringElbow",
+    "runB": "runCrossbody",
+    "runC": "runRana",
+    "ctrRun": "catchArmDrag",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerDropkick",
+    "topGr": "topRana",
+    "gHeadA": "stomp",
+    "gHeadB": "liftUp",
+    "gHeadC": "dragonSleeper",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "kneebar",
+    "topDown": "corkscrew",
+    "topStand": "diveCrossbody",
+    "outDive": "outMoonsault",
+    "spring": "springMoonsault",
+    "taunt": "tRaise"
+   },
+   "moveNames": {
+    "jumpingDDT": "Asai DDT",
+    "dragonSleeper": "Dragon Sleeper",
+    "outMoonsault": "Asai Moonsault",
+    "sitoutBomb": "Dragon Bomb",
+    "corkscrew": "Cancun Tornado",
+    "schoolboy": "La Magistral",
+    "handspringElbow": "Handspring Back Elbow"
+   },
+   "finMoves": [
+    "dragonSleeper",
+    "outMoonsault"
+   ],
+   "bio": "Ultimo Dragon, 2004 (holographic silver-blue gear with the sequinned shoulder mantle). Finishers: Asai DDT, Dragon Sleeper, Asai Moonsault, La Magistral. Signatures: Dragon Bomb, Cancun Tornado, spinning heel kick, handspring back elbow, hurricanrana.",
+   "id": "passport-ultimo-dragon",
+   "promo": "passport"
+  },
+  {
+   "name": "DDP (TNA 2005)",
+   "nick": "Diamond Dallas Page",
+   "gender": "m",
+   "heightCm": 196,
+   "weightKg": 115,
+   "align": "face",
+   "style": "All-Rounder",
+   "music": "Diamond Bang",
+   "logic": {
+    "aggression": 75,
+    "strikes": 65,
+    "highfly": 15,
+    "submission": 25,
+    "weapons": 30,
+    "outside": 45,
+    "pinEager": 55,
+    "finisher": 80,
+    "taunt": 70,
+    "tag": 35
+   },
+   "stats": {
+    "power": 74,
+    "tech": 76,
+    "speed": 66,
+    "strike": 76,
+    "sub": 56,
+    "aerial": 40,
+    "tough": 84,
+    "stamina": 80,
+    "recovery": 80,
+    "charisma": 92
+   },
+   "finishers": [
+    "Diamond Cutter"
+   ],
+   "signatures": [
+    "Discus clothesline",
+    "Pancake (flapjack)",
+    "Spinebuster",
+    "Belly-to-back suplex",
+    "\"Feel the Bang!\" diamond hand sign"
+   ],
+   "look": {
+    "head": "square",
+    "hair": {
+     "style": "short",
+     "c1": "#c4a06a",
+     "c2": "#d8b880"
+    },
+    "facial": {
+     "style": "beard",
+     "c1": "#a8804e"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "tank",
+     "c1": "#141416",
+     "c2": "#141416",
+     "c3": "#141416"
+    },
+    "arms": {
+     "style": "elbowpad",
+     "c1": "#141416"
+    },
+    "gloves": {
+     "style": "mma",
+     "c1": "#18181a"
+    },
+    "knees": {
+     "style": "none",
+     "c1": "#141414",
+     "c2": "#141414"
+    },
+    "boots": {
+     "style": "tall",
+     "c1": "#121212",
+     "c2": ""
+    },
+    "tattoo": {
+     "style": "sleeve",
+     "c1": "#2a4a5a"
+    },
+    "legs": {
+     "style": "none",
+     "c1": "#101010"
+    },
+    "neck": {
+     "style": "none",
+     "c1": "#c9ced6"
+    },
+    "build": "athletic",
+    "skin": "#d8986e",
+    "bottom": {
+     "style": "pants",
+     "c1": "#18181c",
+     "c2": "#4a6ad8",
+     "c3": "#e8eef4",
+     "pattern": "flame"
+    }
+   },
+   "entrance": {
+    "style": "strut",
+    "pose": "taunt1",
+    "light": "#2a8aff",
+    "pyro": "both",
+    "theme": "Diamond Bang",
+    "beats": [
+     {
+      "at": "stage",
+      "taunt": "tRaise",
+      "say": "FEEL THE BANG!"
+     },
+     {
+      "at": "corner",
+      "taunt": "tRaise",
+      "say": "BANG!"
+     }
+    ]
+   },
+   "moves": {
+    "strA": "punch",
+    "strA2": "forearm",
+    "strB": "discus",
+    "strB2": "elbowStrike",
+    "strC": "lariatS",
+    "strC2": "bigBoot",
+    "grA": "headlock",
+    "grA2": "snapmare",
+    "grB": "bodySlam",
+    "grB2": "suplex",
+    "grC": "spinebuster",
+    "grC2": "cutter",
+    "fin": "cutter",
+    "fin2": "spinebuster",
+    "bkA": "backRake",
+    "bkB": "backSuplex",
+    "bkC": "atomicDrop",
+    "runA": "runElbow",
+    "runB": "shoulderTackle",
+    "runC": "runCutter",
+    "ctrRun": "flapjack",
+    "cnA": "cornerPunches",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerLariat",
+    "topGr": "superplex",
+    "gHeadA": "stomp",
+    "gHeadB": "liftUp",
+    "gHeadC": "sleeperG",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "bostonCrab",
+    "topDown": "diveElbow",
+    "topStand": "axeHandle",
+    "outDive": "plancha",
+    "taunt": "tRaise"
+   },
+   "moveNames": {
+    "cutter": "Diamond Cutter",
+    "runCutter": "Diamond Cutter",
+    "discus": "Discus Clothesline",
+    "flapjack": "Pancake"
+   },
+   "finMoves": [
+    "runCutter"
+   ],
+   "bio": "Diamond Dallas Page in TNA, 2005. Finisher: the Diamond Cutter — out of nowhere, from any position. Signatures: discus clothesline, pancake, spinebuster, belly-to-back suplex; \"Feel the Bang!\" with the diamond hand sign.",
+   "id": "passport-ddp",
+   "promo": "passport"
+  },
+  {
+   "name": "Awesome Kong (TNA 2008)",
+   "nick": "The Tenth Wonder of the World",
+   "gender": "f",
+   "heightCm": 180,
+   "weightKg": 123,
+   "align": "heel",
+   "style": "Powerhouse",
+   "music": "Kong Quake",
+   "logic": {
+    "aggression": 88,
+    "strikes": 60,
+    "highfly": 5,
+    "submission": 20,
+    "weapons": 15,
+    "outside": 30,
+    "pinEager": 65,
+    "finisher": 80,
+    "taunt": 45,
+    "tag": 30
+   },
+   "stats": {
+    "power": 92,
+    "tech": 70,
+    "speed": 54,
+    "strike": 80,
+    "sub": 60,
+    "aerial": 40,
+    "tough": 92,
+    "stamina": 80,
+    "recovery": 78,
+    "charisma": 86
+   },
+   "finishers": [
+    "Implant Buster (lifting double underhook facebuster)",
+    "Awesome Bomb (sitout powerbomb)",
+    "Awesome Splash (diving splash)"
+   ],
+   "signatures": [
+    "Spinning backfist (uraken)",
+    "Body avalanche",
+    "Accordion rack",
+    "Argentine backbreaker",
+    "Camel clutch",
+    "Running crossbody"
+   ],
+   "look": {
+    "head": "round",
+    "hair": {
+     "style": "braids",
+     "c1": "#121010",
+     "c2": "#3a2c24"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#2a1a10"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "corset",
+     "c1": "#2a2826",
+     "c2": "#b8b0a6",
+     "c3": "#a02a2a"
+    },
+    "arms": {
+     "style": "bare",
+     "c1": "#141414"
+    },
+    "gloves": {
+     "style": "mma",
+     "c1": "#18181a"
+    },
+    "knees": {
+     "style": "none",
+     "c1": "#141414",
+     "c2": "#141414"
+    },
+    "boots": {
+     "style": "tall",
+     "c1": "#161616",
+     "c2": ""
+    },
+    "tattoo": {
+     "style": "none",
+     "c1": "#203050"
+    },
+    "legs": {
+     "style": "none",
+     "c1": "#101010"
+    },
+    "neck": {
+     "style": "chain",
+     "c1": "#c9ced6"
+    },
+    "body": "f",
+    "build": "heavy",
+    "skin": "#4a2c20",
+    "bottom": {
+     "style": "gladiator",
+     "c1": "#2a2826",
+     "c2": "#b8b0a6",
+     "c3": "#8a2a2a",
+     "pattern": "solid"
+    }
+   },
+   "entrance": {
+    "style": "slow",
+    "pose": "taunt2",
+    "light": "#ff2a2a",
+    "pyro": "smoke",
+    "theme": "Kong Quake",
+    "beats": [
+     {
+      "at": "stage",
+      "taunt": "tRoar"
+     },
+     {
+      "at": "corner",
+      "taunt": "tRoar"
+     }
+    ]
+   },
+   "moves": {
+    "strA": "punch",
+    "strA2": "forearm",
+    "strB": "discus",
+    "strB2": "chop",
+    "strC": "lariatS",
+    "strC2": "headbuttS",
+    "grA": "gutKnees",
+    "grA2": "headlock",
+    "grB": "bodySlam",
+    "grB2": "sideSlam",
+    "grC": "chokeslam",
+    "grC2": "backbreaker",
+    "fin": "underhookBuster",
+    "fin2": "sitoutBomb",
+    "bkA": "backRake",
+    "bkB": "backSuplex",
+    "bkC": "atomicDrop",
+    "runA": "shoulderTackle",
+    "runB": "runCrossbody",
+    "runC": "runLariat",
+    "ctrRun": "catchSlam",
+    "cnA": "cornerPunches",
+    "cnC": "cornerBomb",
+    "cnRun": "cornerSplash",
+    "topGr": "superplex",
+    "gHeadA": "stomp",
+    "gHeadB": "liftUp",
+    "gHeadC": "camelClutch",
+    "gLegA": "stomps",
+    "gLegB": "liftUp",
+    "gLegC": "bostonCrab",
+    "topDown": "diveSplash",
+    "topStand": "axeHandle",
+    "outDive": "plancha",
+    "taunt": "tRoar"
+   },
+   "moveNames": {
+    "underhookBuster": "Implant Buster",
+    "sitoutBomb": "Awesome Bomb",
+    "diveSplash": "Awesome Splash",
+    "discus": "Spinning Backfist",
+    "cornerSplash": "Body Avalanche",
+    "backbreaker": "Argentine Backbreaker"
+   },
+   "finMoves": [
+    "diveSplash"
+   ],
+   "bio": "Awesome Kong in TNA, 2008 (Knockouts Champion from January 2008). Finishers: Implant Buster, Awesome Bomb, Awesome Splash. Signatures: spinning backfist, body avalanche, accordion rack, Argentine backbreaker, camel clutch.",
+   "id": "passport-awesome-kong",
+   "promo": "passport"
+  }
+ ]
+}

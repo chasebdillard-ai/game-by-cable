@@ -62,7 +62,7 @@ export function rebuild() {
   for (const t of DB.trophies) t.history = (tst[t.id] && tst[t.id].history) || t.history || [];
   // promotions: packs first; a local promo with the same id overrides the pack's name/colours/logo (the pack stays untouched)
   const cp = ls.get(K.promos, []); const cpIds = new Map(cp.map(p => [p.id, p]));
-  DB.promos = [...DB.packs.map(p => { const base = { id: p.id, name: p.freeAgents ? p.label || 'Legends / Free Agents' : p.name, short: p.freeAgents ? p.labelShort || 'LEGENDS' : p.short, freeAgents: !!p.freeAgents, dlc: !!p.dlc, locked: DB.lockedPacks.includes(p.id), packName: p.name, colors: p.colors, logoUrl: p.logoUrl, events: p.events || [], shows: p.shows || [], real: !!p.real, pack: true, arenaId: p.arena && p.arena.id }; const o = cpIds.get(p.id); return o ? Object.assign(base, o, { logoUrl: o.logo || p.logoUrl, pack: true, override: true }) : base; }),
+  DB.promos = [...DB.packs.map(p => { const base = { id: p.id, name: p.freeAgents ? (p.id !== 'omr' && DLC.PACKS[p.id] && DLC.PACKS[p.id].name) || p.label || 'Legends / Free Agents' : p.name, short: p.freeAgents ? p.labelShort || 'LEGENDS' : p.short, freeAgents: !!p.freeAgents, dlc: !!p.dlc, locked: DB.lockedPacks.includes(p.id), packName: p.name, colors: p.colors, logoUrl: p.logoUrl, events: p.events || [], shows: p.shows || [], real: !!p.real, pack: true, arenaId: p.arena && p.arena.id }; const o = cpIds.get(p.id); return o ? Object.assign(base, o, { logoUrl: o.logo || p.logoUrl, pack: true, override: true }) : base; }),
     ...cp.filter(p => !DB.packs.some(k => k.id === p.id)).map(p => Object.assign({}, p, { logoUrl: p.logo || '', custom: true }))];
 }
 export function wrestler(id) { return DB.wrestlers.find(w => w.id === id); }

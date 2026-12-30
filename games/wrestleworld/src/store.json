@@ -12,5 +12,14 @@
   "purchase_url": "./purchase/",
   "purchases_url": "https://raw.githubusercontent.com/chasebdillard-ai/cable/main/store/wrestleworld-purchases.json",
   "codes_url": "https://raw.githubusercontent.com/chasebdillard-ai/cable/main/store/wrestleworld-codes.json",
-  "support_email": "officialcable@protonmail.com"
+  "support_email": "officialcable@protonmail.com",
+  "packs": {
+    "passport": {
+      "note": "Passport Pack (paid DLC, $2.25, later release). SALES OFF until the owner turns them on: sales off = 'Coming soon' card, no buy button, no payment link. To open: create the Square link, set sales to 'live' (or 'auto' + release ISO date) and checkout_url, add WWPSP codes to the cable Square sync, update tests/passport.mjs, rebuild. See src/data/dlc.js packSales().",
+      "sales": "off",
+      "price": "$2.25",
+      "checkout_url": "",
+      "release": ""
+    }
+  }
 }

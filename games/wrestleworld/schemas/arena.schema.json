@@ -97,7 +97,8 @@
     "kind": {
      "enum": [
       "bands",
-      "neon"
+      "neon",
+      "glitch"
      ]
     },
     "colors": {
@@ -175,6 +176,18 @@
   "stage": {
    "type": "string",
    "pattern": "^#[0-9a-fA-F]{6}$"
+  },
+  "stageStyle": {
+   "type": "string",
+   "enum": [
+    "",
+    "truss"
+   ],
+   "description": "stage look: '' = LED screen with a truss bar; 'truss' = triangular truss frames over a glitch LED wall with tall side LED towers (towerLogo or stageLogo on them)"
+  },
+  "towerLogo": {
+   "type": "string",
+   "description": "image path for the side LED towers of a 'truss' stage (defaults to stageLogo)"
   },
   "stageAccent": {
    "type": "string",
@@ -276,7 +289,8 @@
     "beach",
     "baseball",
     "cruise",
-    "outdoor"
+    "outdoor",
+    "roofstadium"
    ],
    "description": "venue type (Build-An-Arena): floor, backdrop, crowd size/style. baseball = ring on the infield (bases, foul poles, outfield wall, stands, scoreboard, light towers); cruise = ring on a cruise ship's open top deck (teak, pool, rail, ocean, funnel)"
   },
