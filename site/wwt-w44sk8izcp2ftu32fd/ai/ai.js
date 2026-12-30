@@ -164,7 +164,7 @@ export class Brain {
     if (m.ry) { const r = this.royalPlan(o); if (r) return r; if (oArea !== 'ring') { this.idleMove(o); return o; } }
     // cage escape: the door (close, slower to get through) or over the top (always possible, can be knocked off)
     const esc = m.rules.escape; if (m.rules.cage && esc !== 'off' && opp.state === 'down' && opp.downT > 1.6 && myArea === 'ring' && w.stam > 25 && (opp.dmgRatio() > 0.35 || m.clock > 480 || m.urgency() > 0.3) && (this.escaping || chance(0.45 + m.urgency() * 0.5))) { this.escaping = true; const dr = m.door; const useDoor = (esc === 'door' || esc === 'both') && (esc === 'door' || dist(w.x, w.y, dr.x, dr.y) < 6 || this.viaDoor);
-      if (useDoor) { this.viaDoor = true; const d = this.toward(o, dr.x - dr.e.n.x * 0.6, dr.y - dr.e.n.y * 0.6, 0.25); if (d < 0.7) { o.pressed.use = true; this.escaping = false; this.viaDoor = false; } return o; }
+      if (useDoor) { this.viaDoor = true; const d = this.toward(o, dr.x - dr.e.n.x * 0.6, dr.y - dr.e.n.y * 0.6, 0.25); if (d < 0.7) { o.pressed.use = true; if (dr.exit) { o.wx = dr.e.n.x; o.wy = dr.e.n.y; } /* blue cage corner door: face the door, not the buckle */ this.escaping = false; this.viaDoor = false; } return o; }
       const e = R.nearestEdge(w.x, w.y); const sd = R.sd(w.x, w.y); if (sd > -0.8) { o.pressed.use = true; this.escaping = false; return o; } o.wx = e.n.x; o.wy = e.n.y; return o; }
     if (opp.state !== 'down') this.escaping = false;
     // lay a downed opponent on a set-up table, then put them through it
