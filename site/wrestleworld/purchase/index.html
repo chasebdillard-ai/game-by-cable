@@ -27,6 +27,9 @@ button,.btn{display:inline-block;margin-top:14px;padding:12px 18px;border:0;bord
 .code{font:900 clamp(20px,6vw,28px) ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;background:#05060b;border:2px dashed #ffcf4a;border-radius:4px;padding:12px;text-align:center;margin:12px 0;user-select:all;word-break:break-all}
 ol{padding-left:20px;margin:8px 0}
 a{color:#ffcf4a}
+.acct{border-color:#3a4f86}
+.acct.in{border-color:#2f9e5e;background:#0b1a14}
+.ok{color:#6ee7a0;font-weight:800}
 .tag{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:3px;background:#ffcf4a;color:#1a0c00;font-weight:900;font-size:13px;letter-spacing:.04em}
 </style>
 </head>
@@ -34,6 +37,7 @@ a{color:#ffcf4a}
 <main>
 <h1>WRESTLEWORLD <span>2027</span></h1>
 <p class="sub">One More Run (DLC) · 17 legends · $2.25 one-time · the base game is free to play</p>
+<div class="card acct" id="acct" data-acct="checking"><span id="acctT" class="small">Checking your WrestleWorld account…</span></div>
 <div class="card" id="thanks" hidden><strong id="thanksT">Thanks for buying One More Run!</strong> <span class="small">Your code is ready a few minutes after checkout (the store checks for paid orders every 15 minutes).</span></div>
 <div class="card" id="psp" data-pack="passport"><strong>Passport Pack (DLC)</strong> <span class="tag" id="psptag">PRE-ORDER · $2.25 · Unlocks February 14, 2027</span>
   <p class="small" id="psptxt">5 wrestlers from around the world + the ALL IN: London (2026) ring. Pre-order it now: your code is accepted in the game straight away and the pack unlocks on release day.</p><span id="pspbuy"></span></div>
@@ -50,14 +54,15 @@ a{color:#ffcf4a}
 </form>
 
 <div class="card">
-  <strong>How to unlock in the game</strong>
+  <strong>How to unlock</strong>
   <ol class="small">
-    <li>Open WrestleWorld and pick any wrestler slot (or <b>Options → DLC</b>).</li>
+    <li><b>Signed in?</b> Your code is added to your WrestleWorld account as soon as it shows above — nothing else to do. It follows your account to every device.</li>
+    <li>Or open WrestleWorld and pick any wrestler slot (or <b>Options → DLC</b>).</li>
     <li>Tap <b>ENTER CODE</b> and type your <b>WWOMR-…</b> (One More Run) or <b>WWPSP-…</b> (Passport Pack) code.</li>
     <li>One More Run: all 17 legends unlock everywhere: Exhibition, CPU vs CPU, battle royals, tournaments and signings. The code is kept in your save (and in save exports).</li>
     <li>Passport Pack (pre-order): the game keeps your code and shows <b>Pre-ordered — unlocks February 14, 2027</b>; the wrestlers and ring become playable on release day.</li>
   </ol>
-  <a class="btn alt" href="../">Open WrestleWorld</a>
+  <a class="btn alt" id="openww" href="../">Open WrestleWorld</a>
   <span id="buyslot"></span>
   <p class="small">Questions or a refund: <a href="mailto:officialcable@protonmail.com">officialcable@protonmail.com</a>. Card statements show the Game by Cable store.</p>
 </div>
@@ -88,6 +93,33 @@ a{color:#ffcf4a}
       .then(function (pt) { return JSON.parse(new TextDecoder().decode(pt)); });
   }
   window.__wwStore = { derive: derive, open: open, normEmail: normEmail, normReceipt: normReceipt }; // tests (tests/dlc-browser.mjs)
+  // ---- WrestleWorld account (2026-12-30 pre-sale, owner: "allow people to create their accounts and purchase any DLC packs now"): same /ww-account/*
+  // server + cookie as the game and the landing page. Signed in = buy buttons show and a code found below is added to the account at once
+  // (POST /ww-account/redeem: a paid code binds to this one account). Signed out = no buy buttons, a link to sign in. Local dev server without
+  // the account server (tools/serve.mjs: /ww-account/health 404 on localhost) = accounts off, buy buttons as before.
+  var ACCT = { state: "checking", user: null, home: "../#account" };
+  function acctApi(path, body) { var m = body === undefined ? "GET" : "POST";
+    return fetch("/ww-account" + path, { method: m, credentials: "same-origin", cache: "no-store", headers: m === "GET" ? {} : { "content-type": "application/json", "x-ww-acct": "1" }, body: m === "GET" ? undefined : JSON.stringify(body) })
+      .then(function (r) { return r.json().catch(function () { return null; }).then(function (j) { return { status: r.status, j: j }; }); }, function () { return { status: 0, j: null }; }); }
+  var acctReady = fetch("../status.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (st) {
+    ACCT.home = st && st.public === "game" ? "../" : "../#account"; // before launch the sign-in lives on the landing page; after launch the game signs you in
+    return acctApi("/health"); }).then(function (h) {
+    if (!(h.status === 200 && h.j && h.j.ok)) { ACCT.state = (h.status === 404 && /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) ? "off" : "down"; return; }
+    return acctApi("/me").then(function (r) { if (r.status === 200 && r.j && r.j.ok) { ACCT.state = "in"; ACCT.user = r.j.user; } else ACCT.state = r.status ? "out" : "down"; }); }).then(showAcct);
+  function showAcct() { var c = $("acct"), t = $("acctT"); c.setAttribute("data-acct", ACCT.state); c.className = "card acct" + (ACCT.state === "in" ? " in" : "");
+    if (ACCT.state === "in") { t.innerHTML = "<span class='ok'>Signed in as " + esc(ACCT.user.username) + " ✓</span> <span class='small'>Codes you look up here are added to this account automatically.</span>"; if (ACCT.user.email && !$("em").value) $("em").value = ACCT.user.email; }
+    else if (ACCT.state === "off") { c.hidden = true; }
+    else if (ACCT.state === "down") { t.innerHTML = "<span class='small'>Can&rsquo;t reach WrestleWorld accounts right now. You can still look up your code; add it later in the game or on your account.</span>"; }
+    else { t.innerHTML = "<strong>Sign in to buy and to add your code to your account.</strong> <a class='btn alt' id='signin' href='" + esc(ACCT.home) + "'>Sign in or create an account</a>"; }
+    window.__wwStore.acct = ACCT; }
+  function canBuy() { return ACCT.state === "in" || ACCT.state === "off"; }
+  function addToAccount(code, slot) { if (ACCT.state !== "in") { if (ACCT.state === "out") slot.innerHTML = "<p class='small'><a href='" + esc(ACCT.home) + "'>Sign in</a>, then come back here (or type the code under <b>Add your code</b>) to put it on your WrestleWorld account.</p>"; return; }
+    slot.innerHTML = "<p class='small'>Adding it to your account…</p>";
+    acctApi("/redeem", { code: code }).then(function (r) {
+      if (r.status === 200 && r.j && r.j.ok) slot.innerHTML = "<p class='ok' data-added='1'>Added to your account (" + esc(ACCT.user.username) + ") ✓</p>";
+      else if (r.status === 401) slot.innerHTML = "<p class='err'>You&rsquo;re signed out. <a href='" + esc(ACCT.home) + "'>Sign in</a> and look the code up again.</p>";
+      else slot.innerHTML = "<p class='err'>" + esc((r.j && r.j.error) || "Couldn&rsquo;t add it to your account right now. Try again in a minute.") + "</p>";
+      window.__wwStore.added = r.status === 200 && r.j && r.j.ok; }); }
   var PSP_LABEL = "February 14, 2027", PSP_AT = Date.parse("2027-02-14T00:00:00-05:00"); // = src/data/dlc.js PACKS.passport.releaseAt (store.json packs.passport.release_at overrides)
   function pspState(c) { // same rule as src/data/dlc.js packSales(): off / soon / preorder / live
     var p = c && c.packs && c.packs.passport; if (!p || !p.checkout_url || c.mode === "off") return "soon";
@@ -96,13 +128,14 @@ a{color:#ffcf4a}
   }
   window.__wwStore = Object.assign(window.__wwStore, { pspState: pspState });
   if (/[?&]paid=1/.test(location.search)) { $("thanks").hidden = false; if (/[?&]pack=passport/.test(location.search)) $("thanksT").textContent = Date.now() >= PSP_AT ? "Thanks for buying the Passport Pack!" : "Thanks for pre-ordering the Passport Pack! It unlocks " + PSP_LABEL + "."; }
-  fetch("../store.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (c) {
+  Promise.all([fetch("../store.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }), acctReady]).then(function (all) { var c = all[0];
     CFG = c;
     var live = c && c.checkout_url && (c.mode === "live" || (c.mode === "auto" && Date.now() >= Date.parse(c.launch)));
-    if (live) $("buyslot").innerHTML = " <a class='btn' rel='noopener' href='" + esc(c.checkout_url) + "'>Buy One More Run · " + esc(c.price || "$2.25") + "</a>";
+    if (live && canBuy()) $("buyslot").innerHTML = " <a class='btn' rel='noopener' href='" + esc(c.checkout_url) + "'>Buy One More Run · " + esc(c.price || "$2.25") + "</a>";
     var pp = (c && c.packs && c.packs.passport) || {}; if (pp.release_at) PSP_AT = Date.parse(pp.release_at); if (pp.release_label) PSP_LABEL = pp.release_label;
     var st = pspState(c), price = esc(pp.price || "$2.25"); $("psp").setAttribute("data-state", st);
-    if (st === "preorder") { $("psptag").textContent = "PRE-ORDER · " + (pp.price || "$2.25") + " · Unlocks " + PSP_LABEL; $("pspbuy").innerHTML = "<a class='btn' rel='noopener' data-key='buy-passport' href='" + esc(pp.checkout_url) + "'>Pre-order Passport Pack · " + price + "</a>"; }
+    if ((st === "preorder" || st === "live") && !canBuy()) { $("psptag").textContent = (st === "preorder" ? "PRE-ORDER · " + (pp.price || "$2.25") + " · Unlocks " + PSP_LABEL : "OUT NOW · " + (pp.price || "$2.25")); $("pspbuy").innerHTML = "<a class='btn alt' href='" + esc(ACCT.home) + "'>Sign in to " + (st === "preorder" ? "pre-order" : "buy") + "</a>"; }
+    else if (st === "preorder") { $("psptag").textContent = "PRE-ORDER · " + (pp.price || "$2.25") + " · Unlocks " + PSP_LABEL; $("pspbuy").innerHTML = "<a class='btn' rel='noopener' data-key='buy-passport' href='" + esc(pp.checkout_url) + "'>Pre-order Passport Pack · " + price + "</a>"; }
     else if (st === "live") { $("psptag").textContent = "OUT NOW · " + (pp.price || "$2.25"); $("psptxt").textContent = "5 wrestlers from around the world + the ALL IN: London (2026) ring."; $("pspbuy").innerHTML = "<a class='btn' rel='noopener' data-key='buy-passport' href='" + esc(pp.checkout_url) + "'>Buy Passport Pack · " + price + "</a>"; }
     else { $("psptag").textContent = "PRE-ORDER " + (c && c.launch_label ? "FROM " + c.launch_label.toUpperCase() : "SOON") + " · " + (pp.price || "$2.25") + " · Unlocks " + PSP_LABEL; }
   }).catch(function () {});
@@ -121,7 +154,9 @@ a{color:#ffcf4a}
           var psp = res.item === "passport", pre = psp && Date.now() < (res.release ? Date.parse(res.release) : PSP_AT);
           out.innerHTML = (psp ? (pre ? "<strong>You pre-ordered the Passport Pack.</strong> <span class='small'>Pre-ordered — unlocks " + esc(res.release_label || PSP_LABEL) + ". Enter the code any time; the pack opens on release day.</span>" : "<strong>You own the Passport Pack.</strong>") : "<strong>You own One More Run.</strong>") + "<div class='code' id='code'>" + esc(res.code) + "</div>" +
             "<button type='button' class='btn alt' id='copy'>Copy code</button>" +
-            "<p class='small'>In WrestleWorld tap <b>ENTER CODE</b> (on a wrestler slot or in Options → DLC) and type this code. It&rsquo;s for your purchase; please don&rsquo;t share it.</p>";
+            "<div id='addslot'></div>" +
+            "<p class='small'>Not signed in? In WrestleWorld tap <b>ENTER CODE</b> (on a wrestler slot or in Options → DLC) and type this code. It&rsquo;s for your purchase and unlocks one account; please don&rsquo;t share it.</p>";
+          acctReady.then(function () { addToAccount(res.code, $("addslot")); });
           $("copy").onclick = function () { (navigator.clipboard ? navigator.clipboard.writeText(res.code) : Promise.reject()).then(function () { $("copy").textContent = "Copied"; }, function () {}); };
         });
       });
