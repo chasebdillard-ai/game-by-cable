@@ -1,0 +1,5 @@
+{
+  "note": "Community Creations feature flag (owner, Chase 2026-12-29). enabled: true = Edit -> COMMUNITY CREATIONS + SHARE buttons in the editors (game build only; never advertised on the landing page). false = the whole feature is hidden and the game makes no Community network calls. Server: /ww-community/* in the game Worker (online/community.js). Rebuild after changing (npm run build) - the service worker caches this file.",
+  "enabled": true,
+  "api": "/ww-community"
+}

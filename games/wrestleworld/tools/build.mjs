@@ -10,6 +10,7 @@
 // Never hand-copy src/ into site/wrestleworld/ — always `npm run build`, and commit site/wrestleworld + the owner path together.
 import fs from 'fs'; import path from 'path'; import crypto from 'crypto';
 import { buildLanding } from './landing.mjs';
+import { guardSource } from './community-guard.mjs';
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const SRC = path.join(ROOT, 'src');
 const SITE = path.resolve(process.env.WW_SITE || path.join(ROOT, '../../site'));
@@ -42,6 +43,8 @@ self.addEventListener('fetch', e => { const u = new URL(e.request.url); if (e.re
   return { files: files.length, ver };
 }
 
+// Community Creations: refresh the server's DLC guard (online/community-guard.js) from the packs on every build
+{ const gp = path.join(ROOT, 'online/community-guard.js'); const gs = guardSource(); if (!fs.existsSync(gp) || fs.readFileSync(gp, 'utf8') !== gs) fs.writeFileSync(gp, gs); }
 const own = buildGame(OWN);
 const status = { game: 'WrestleWorld 2027', public: live ? 'game' : 'landing', mode, launch: L.launch, launch_label: L.launch_label };
 if (live) {

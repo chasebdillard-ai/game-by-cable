@@ -15,6 +15,7 @@ import { sfx, playTheme, stopMusic, settings as aset, applyVolumes, initAudio, T
 import { showTouch, isTouch } from '../input/touch.js';
 import { lockedCards, dlcPanel, DlcStore } from './dlc-ui.js';
 import { OnlineMenu } from './online.js';
+import { ccTag } from '../data/community.js';
 export const VERSION = 'v0.3.5 · Phase 3.5';
 let G = null; export function bind(game) { G = game; }
 
@@ -59,7 +60,7 @@ const CTRL = [[0, 'P1'], [1, 'P2'], ['cpu', 'CPU']];
 export const Exhibition = { render() {
   if (!S) S = lastSetup() || defaultSetup(); S.rules = Object.assign(defaultRules(), S.rules); fixSetup();
   const teamCol = t => el('div', { class: 'team t' + t }, el('h4', {}, CORNER_NAMES[t]), ...S.teams[t].map((id, i) => { const w = wrestler(id); const ct = S.ctrl[t][i];
-    const s = el('div', { class: 'slot nav', tabindex: 0, 'data-key': `s${t}${i}`, onclick: () => openPicker(t, i) }, portrait(w), el('div', { class: 'nm' }, w.name, el('small', {}, (promo(w.promo)?.short || 'CUSTOM') + (w.nick ? ' · ' + w.nick : ''))),
+    const s = el('div', { class: 'slot nav', tabindex: 0, 'data-key': `s${t}${i}`, onclick: () => openPicker(t, i) }, portrait(w), el('div', { class: 'nm' }, w.name, el('small', {}, (promo(w.promo)?.short || 'CUSTOM') + (w.nick ? ' · ' + w.nick : '') + ccTag(w))),
       el('span', { class: 'ct ' + (ct === 0 ? 'p1' : ct === 1 ? 'p2' : ''), onclick: e => { e.stopPropagation(); const k = CTRL.findIndex(c => c[0] === ct); S.ctrl[t][i] = CTRL[(k + 1) % 3][0]; refresh(); } }, ct === 0 ? 'P1' : ct === 1 ? 'P2' : 'CPU'));
     s.addEventListener('keydown', e => { if (e.code === 'KeyC' || e.code === 'Tab') { e.preventDefault(); const k = CTRL.findIndex(c => c[0] === S.ctrl[t][i]); S.ctrl[t][i] = CTRL[(k + 1) % 3][0]; refresh(); } }); return s; }));
   const R = S.rules;
@@ -78,11 +79,11 @@ export const Exhibition = { render() {
     R.type === 'royal' ? null : opt('Rope breaks', [[true, 'On'], [false, 'Off']], () => R.ropeBreaks, v => R.ropeBreaks = v), R.type === 'royal' ? null : opt('Weapons under ring', [[true, 'On'], [false, 'Off']], () => R.weapons, v => R.weapons = v),
     opt('Blood', [[true, 'On'], [false, 'Off']], () => R.blood, v => R.blood = v), R.type === 'cage' ? opt('Cage escape', CAGE_ESCAPES, () => cageEscapeMode(R.cageEscape), v => R.cageEscape = v, 'escape') : null,
     opt('CPU difficulty', [['easy', 'Easy'], ['normal', 'Normal'], ['hard', 'Hard'], ['expert', 'Expert']], () => R.difficulty, v => R.difficulty = v),
-    opt('Ring', (R.type === 'royal' ? DB.arenas.filter(a => !a.double) : DB.arenas).map(a => [a.id, a.name + (a.sides === 6 ? ' (6-sided)' : '') + (a.ropeType === 'none' || a.noRopes ? ' (no ropes)' : '')]), () => S.arenaId, v => S.arenaId = v),
+    opt('Ring', (R.type === 'royal' ? DB.arenas.filter(a => !a.double) : DB.arenas).map(a => [a.id, a.name + (a.sides === 6 ? ' (6-sided)' : '') + (a.ropeType === 'none' || a.noRopes ? ' (no ropes)' : '') + ccTag(a)]), () => S.arenaId, v => S.arenaId = v),
     opt('Venue', [[null, "Ring's own venue"], ...VENUE_LIST], () => S.venue || null, v => S.venue = v, 'venue'), // nothing locked: any ring in any venue, any match type
     opt('Arena size', [[null, "Ring's own"], ...ARENA_SIZES.map(z => [z[0], z[1]])], () => S.arenaSize || null, v => S.arenaSize = v, 'asize'),
     DB.shows && DB.shows.length ? opt('Show', [[null, 'No show branding'], ...DB.shows.map(x => [x.name, x.name])], () => S.show || null, v => { S.show = v; const sh = DB.shows.find(x => x.name === v); if (sh) { const a = DB.arenas.find(a => a.promo === sh.promo && (a.stageLogo === sh.logo || a.apronLogo === sh.logo)) || DB.arenas.find(a => a.promo === sh.promo); if (a) S.arenaId = a.id; } refresh(); }, 'show') : null,
-    opt('Championship', [[null, 'Non-title'], ...titleChoices(S.size).map(t => [t.id, t.name + ((t.holders || []).length ? '' : ' (vacant)')])], () => R.title || null, v => { R.title = v; refresh(); }, 'title'),
+    opt('Championship', [[null, 'Non-title'], ...titleChoices(S.size).map(t => [t.id, t.name + ((t.holders || []).length ? '' : ' (vacant)') + ccTag(t)])], () => R.title || null, v => { R.title = v; refresh(); }, 'title'),
     R.title ? el('div', { class: 'keys titlerule', 'data-key': 'trule' }, '🏆 ' + titleRules(R.type, { sides: S.sides, barbed: R.barbed, teamSize: S.size, holders: holderCount(DB.titles.find(t => t.id === R.title) || {}) }).text) : null,
     ...managerOpts(),
     opt('Entrances', [[true, settings().entrances ? 'On' : 'On (off in Options)'], [false, 'Off']], () => S.entrances !== false, v => S.entrances = v, 'ent'));
@@ -99,7 +100,7 @@ function openPicker(t, i) {
     const teams = (DB.teams || []).filter(tm => (tab === 'all' || tm.promo === tab) && S.size > 1 && tm.members.length >= Math.min(S.size, 2) && tm.members.every(id => wrestler(id)));
     const teamRow = teams.length ? el('div', { class: 'teamrow' }, el('h4', {}, 'TEAMS & FACTIONS — fills this corner'), ...teams.map(tm => el('button', { class: 'card nav tcard', 'data-key': 'team-' + tm.id, onclick: () => { const ids = tm.members.slice(0, S.size); for (let k = 0; k < S.size; k++) if (ids[k]) S.teams[t][k] = ids[k]; if (tm.manager && wrestler(tm.manager)) { S.managers = S.managers || []; S.managers[t] = tm.manager; } box.remove(); sfx('select'); refresh(); } }, el('div', { class: 'tpor' }, ...tm.members.slice(0, 3).map(id => portrait(wrestler(id), 40, 50))), tm.name, el('small', {}, (promo(tm.promo)?.short || '') + ' · ' + tm.kind + ' · ' + tm.members.length)))) : null;
     const list = DB.wrestlers.filter(w => tab === 'all' || (tab === 'custom' ? w.custom : w.promo === tab));
-    const grid = el('div', { class: 'grid' }, teamRow, ...list.map(w => el('button', { class: 'card nav', onclick: () => { S.teams[t][i] = w.id; box.remove(); sfx('select'); refresh(); } }, portrait(w, 72, 88), w.name, el('small', {}, (promo(w.promo)?.short || 'CUSTOM') + ' · ' + w.style))),
+    const grid = el('div', { class: 'grid' }, teamRow, ...list.map(w => el('button', { class: 'card nav', onclick: () => { S.teams[t][i] = w.id; box.remove(); sfx('select'); refresh(); } }, portrait(w, 72, 88), w.name, el('small', { class: w.cc ? 'cctag' : '' }, (promo(w.promo)?.short || 'CUSTOM') + ' · ' + (w.cc ? '\u2605 by ' + w.cc.by : w.style)))),
       ...lockedCards(tab, () => draw())); // One More Run (DLC) legends: lock tiles + buy button until the code is entered
     box.append(el('div', { class: 'hdr' }, 'SELECT WRESTLER', el('small', {}, `${CORNER_NAMES[t]} · SLOT ${i + 1}`)), tabs, grid, foot(['A', 'Pick'], ['LB/RB', 'Promotion'], ['B', 'Cancel'])); setTimeout(() => (grid.querySelector('.nav') || tabs.querySelector('.nav')).focus(), 0); };
   draw(); root().append(box);

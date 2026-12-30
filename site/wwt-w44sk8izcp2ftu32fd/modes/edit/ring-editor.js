@@ -8,7 +8,7 @@ import { VENUE_LIST, applyVenue } from '../../data/data.js';
 import { defaultArena, normArena, defaultRules, ROPE_TYPES, POST_STYLES, PAD_STYLES, RING_HEIGHTS, APRON_FX, STAGE_STYLES } from '../../data/data.js';
 import { Match } from '../../engine/match.js';
 import { getPose, breathe } from '../../render/sprite.js';
-import { row, color, slider, text, choice, upload, tabs, actions, exportJSON, importDialog, listPicker, newId } from './common.js';
+import { shareBtn, row, color, slider, text, choice, upload, tabs, actions, exportJSON, importDialog, listPicker, newId } from './common.js';
 const TABS = [['info', 'RING'], ['venue', 'VENUE & LIGHTS'], ['ropes', 'ROPES'], ['buckles', 'TURNBUCKLES'], ['posts', 'POSTS'], ['apron', 'APRON SKIRT'], ['mat', 'CANVAS'], ['floor', 'FLOOR & BARRICADE'], ['crowd', 'CROWD'], ['stage', 'STAGE & LIGHTS']];
 const VIEWS = [['overview', 'Overview'], ['corner', 'Corner close-up'], ['apron', 'Apron & mats'], ['crowd', 'Crowd & stage'], ['ring2', 'Second ring']];
 const G = () => window.WW;
@@ -72,7 +72,7 @@ export function RingEditor(startId) {
     render() { setTimeout(() => { preview(!m); cancelAnimationFrame(raf); raf = requestAnimationFrame(anim); }, 0);
       const left = el('div', { class: 'panel epanel' }, el('h3', {}, 'RING — ' + (A.name || '').toUpperCase()), tabs(TABS, tab, t => { tab = t; refresh(); }), el('div', { class: 'fields' }, ...panel()),
         choice('Camera', VIEWS.filter(v => v[0] !== 'ring2' || A.double), () => view, v => setView(v), 'view'),
-        actions(btn('💾 SAVE', () => save(false), { 'data-key': 'save' }), btn('SAVE AS NEW', () => save(true)), btn('LOAD…', () => listPicker('LOAD RING', DB.arenas.map(a => ({ id: a.id, label: a.name, sub: (promoOf(a.promo)?.short || 'CUSTOM') + ' · ' + (a.sides || 4) + '-sided · ' + (ROPE_TYPES.find(r => r[0] === a.ropeType) || ['', 'Modern padded'])[1] })), it => { A = normArena(deepCopy(DB.arenas.find(a => a.id === it.id))); preview(true); refresh(); }), { 'data-key': 'load' }),
+        actions(btn('💾 SAVE', () => save(false), { 'data-key': 'save' }), shareBtn('arena', () => A), btn('SAVE AS NEW', () => save(true)), btn('LOAD…', () => listPicker('LOAD RING', DB.arenas.map(a => ({ id: a.id, label: a.name, sub: (promoOf(a.promo)?.short || 'CUSTOM') + ' · ' + (a.sides || 4) + '-sided · ' + (ROPE_TYPES.find(r => r[0] === a.ropeType) || ['', 'Modern padded'])[1] })), it => { A = normArena(deepCopy(DB.arenas.find(a => a.id === it.id))); preview(true); refresh(); }), { 'data-key': 'load' }),
           btn('NEW', () => { A = Object.assign(defaultArena(), { id: '', name: 'My Ring' }); preview(true); refresh(); }), btn('EXPORT JSON', () => exportJSON({ format: 'ww27-arena', version: 1, arena: A }, (A.id || 'ring') + '.json')),
           btn('IMPORT', () => importDialog('ring JSON', o => { const a = o.arena || o; if (!a || !a.ropes) return 'No ring found in that file'; A = normArena(Object.assign({}, a, { id: '' })); preview(true); refresh(); })),
           A.custom ? btn('DELETE', () => { if (confirm('Delete ' + A.name + '?')) { deleteArena(A.id); toast('Deleted'); A = Object.assign(defaultArena(), { id: '', name: 'My Ring' }); preview(true); refresh(); } }) : null));

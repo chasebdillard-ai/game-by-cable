@@ -10,7 +10,7 @@ import { getPose, walkPose, breathe, normLook, BUILD_NAMES, HAIR_STYLES, FACIAL,
 import { drawCrisp } from '../../render/crisp.js';
 import { THEMES, playTheme, stopMusic } from '../../audio/audio.js';
 import { ENTRANCE_STYLES, ENTRANCE_POSES, PYRO, defaultEntrance } from '../entrance.js';
-import { row, color, slider, text, choice, upload, tabs, actions, exportJSON, importDialog, listPicker, newId } from './common.js';
+import { shareBtn, row, color, slider, text, choice, upload, tabs, actions, exportJSON, importDialog, listPicker, newId } from './common.js';
 import { portrait } from '../menus.js';
 const TABS = [['profile', 'PROFILE'], ['body', 'BODY'], ['head', 'HEAD & FACE'], ['attire', 'ATTIRE'], ['gear', 'GEAR'], ['images', 'IMAGES'], ['stats', 'STATS'], ['logic', 'CPU LOGIC'], ['moves', 'MOVESET'], ['entrance', 'ENTRANCE']];
 const DUMMY = normLook({ build: 'normal', skin: '#9aa0aa', hair: { style: 'bald' }, bottom: { style: 'trunks', c1: '#4a4f58', c2: '#4a4f58', pattern: 'solid' }, boots: { style: 'short', c1: '#3a3e46', c2: '' }, knees: { style: 'none' } });
@@ -86,7 +86,7 @@ export function WrestlerEditor(startId) {
       const right = el('div', { class: 'panel eprev' }, el('h3', {}, 'PREVIEW'), el('div', { class: 'pbox' }, cv),
         el('div', { class: 'eact' }, btn(spin ? '⟲ TURNTABLE ON' : '⟲ TURNTABLE OFF', () => { spin = !spin; refresh(); }, { 'data-key': 'spin' }), btn('◀ TURN', () => { spin = false; ang -= 0.6; }, { 'data-key': 'tl' }), btn('TURN ▶', () => { spin = false; ang += 0.6; }, { 'data-key': 'tr' })),
         choice('Preview pose', PREVIEW_POSES, () => pose, v => { pose = v; moveId = null; }, 'pp'),
-        actions(btn('💾 SAVE', () => save(false), { 'data-key': 'save' }), btn('SAVE AS NEW', () => save(true)), btn('LOAD…', load, { 'data-key': 'load' }), btn('NEW', () => { W = fresh(); refresh(); }),
+        actions(btn('💾 SAVE', () => save(false), { 'data-key': 'save' }), shareBtn('wrestler', () => W), btn('SAVE AS NEW', () => save(true)), btn('LOAD…', load, { 'data-key': 'load' }), btn('NEW', () => { W = fresh(); refresh(); }),
           btn('EXPORT JSON', () => exportJSON({ format: 'ww27-wrestler', version: 1, wrestler: W }, (W.id || 'wrestler') + '.json')),
           btn('IMPORT', () => importDialog('wrestler JSON', o => { const w = o.wrestler || o; if (!w || !w.look) return 'No wrestler found in that file'; W = Object.assign(normWrestler(w), { entrance: Object.assign(defaultEntrance(), w.entrance || {}) }); W.id = ''; refresh(); })),
           W.custom ? btn('DELETE', () => { if (confirm('Delete ' + W.name + '?')) { deleteWrestler(W.id); toast('Deleted'); W = fresh(); refresh(); } }) : null));

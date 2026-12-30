@@ -271,3 +271,39 @@ body.has-back .hdr.onl-hdr{padding-left:max(124px,calc(env(safe-area-inset-left)
 .btn.dlcsoon{background:linear-gradient(90deg,#9fb4ff,#5a6cff);color:#0a0c2a;border-color:#c8d2ff}
 .dlcsoontag{display:inline-block;padding:6px 12px;border:1px solid #8ea0ff;border-radius:6px;background:rgba(90,108,255,.18);color:#dfe5ff;font-weight:900;letter-spacing:.04em}
 @media (max-width:700px){.dlcitem{width:132px}.dlcitem.wr{width:96px}}
+/* Community Creations (modes/community.js) */
+.community .ccsearch{display:flex;gap:6px;align-items:center;padding:2px 0 8px}
+.community .ccq{flex:1;min-width:120px}
+.cctabs{padding:4px 0}
+.ccsep{width:10px}
+.cccard .ccname{display:block;font-size:11px;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cccard small.ccin,.card small.cctag{color:#ffd23c}
+.ccstatus{padding:10px 0}
+.ccstatus.err,.ccmsg.err{color:#ff7a7a}
+.ccmsg{min-height:1.2em}
+.ccmodal .ccbody{padding:12px 22px 70px;overflow:auto;gap:8px}
+.ccdetail{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.ccdetail canvas{width:144px;height:176px;image-rendering:pixelated;background:#0c1426;border:2px solid #24365e;flex:none}
+.ccinfo{flex:1;min-width:220px;display:flex;flex-direction:column;gap:6px;font-family:system-ui;font-weight:700;color:#cfd8f5;font-size:14px}
+.ccinfo .big{font-family:var(--font);font-style:italic;font-size:24px;color:#fff}
+.ccbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.ccok{color:#7dff9a !important;font-weight:800 !important;font-size:16px}
+.ccmodal p{font-family:system-ui;font-weight:600;color:#cfd8f5;max-width:680px;margin:4px 0}
+.hint.small{font-size:11px;line-height:1.35}
+.ccside .btn{width:100%;margin:4px 0}
+.cclist{display:flex;flex-direction:column;gap:6px;overflow:auto;padding:0 22px 70px}
+.ccrow{display:flex;align-items:center;gap:10px;background:#0c1426;border:2px solid #24365e;padding:6px}
+.ccrow canvas{width:48px;height:58px;image-rendering:pixelated;flex:none}
+.ccrinfo{flex:1;display:flex;flex-direction:column;gap:2px;font-family:system-ui;color:#fff;min-width:0}
+.ccrinfo small{color:var(--dim);font-weight:700}
+.ccrow .ccstate{color:#7dff9a}.ccrow.hidden{border-color:#c98a1a}.ccrow.hidden .ccstate{color:#ffb84a}.ccrow.removed{border-color:#c8102e}.ccrow.removed .ccstate{color:#ff7a7a}
+body.has-back .ccmodal .hdr,body.has-back .community .hdr{padding-left:max(124px,calc(env(safe-area-inset-left) + 116px))}
+/* the key-hint bar never takes taps (on short phone screens it overlaps the last menu entry, e.g. Edit → COMMUNITY CREATIONS) */
+.foot{pointer-events:none}
+.ccsearch .btn{width:auto;flex:none;padding:6px 12px}
+.ccsearch .btn:focus,.ccsearch .btn:hover{transform:none}
+@media (max-height:460px){.community .body{padding:6px 14px 46px;gap:8px}.community .panel h3{font-size:11px;padding:4px 10px;margin-bottom:6px}.community .tab{padding:3px 8px;font-size:11px}.community .tabs{padding:2px 0;gap:3px}
+  .community .ccsearch{padding:2px 0 4px}.community .tx{padding:4px 8px}.ccside .hint{font-size:11px;line-height:1.3}.ccside .btn{padding:6px 10px;font-size:13px}.ccmodal .ccbody{padding:8px 18px 46px}.ccdetail canvas{width:110px;height:134px}.ccinfo .big{font-size:20px}.ccinfo{font-size:12px}}
+.ccrow .btn,.community .tabs .btn{width:auto;flex:none;min-width:0;padding:6px 14px;margin:0}
+.ccrow .btn:focus,.ccrow .btn:hover{transform:none}
+.community .body.col{padding:6px 0 0}.community .body.col .tabs{padding:4px 22px;align-items:center}

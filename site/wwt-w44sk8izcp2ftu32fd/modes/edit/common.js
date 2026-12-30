@@ -4,6 +4,7 @@ import { el, fileToDataURL } from '../../engine/util.js';
 import { opt, btn, toast, root } from '../ui.js';
 import { exportCode, importCode, DB } from '../../data/store.js';
 import { sfx } from '../../audio/audio.js';
+import * as COM from '../../data/community.js';
 export const PALETTE = ['#ffffff', '#d8d8d8', '#8a9098', '#3a3a3a', '#141414', '#c8102e', '#ff4b4b', '#ff8a00', '#ffd23c', '#e2b84a', '#8a6418', '#2aa84a', '#20d0f0', '#1f48c8', '#0d1a3a', '#6a1a8a', '#ff2a8a', '#f0c8a0', '#c99068', '#8a5a3a', '#5a3a22', '#7a1020', '#e9e4d8', '#2a3a8a'];
 let rowSeq = 0;
 export function row(label, ...ctl) { return el('div', { class: 'frow' }, el('label', {}, label), el('div', { class: 'fctl' }, ...ctl)); }
@@ -56,3 +57,5 @@ export function listPicker(title, items, onPick, opts = {}) {
 }
 /** integer-scaled pixel preview canvas: internal w×h, shown at the largest whole multiple that fits its box */
 export function pixelCanvas(w, h, cls = 'pview') { const c = el('canvas', { width: w, height: h, class: cls }); return c; }
+/** ⬆ SHARE (Community Creations) for an editor's action row — only when src/community.json has it enabled. Shares the SAVED version. */
+export function shareBtn(type, get) { if (!COM.enabled()) return null; return btn('\u2b06 SHARE', () => import('../community.js').then(m => m.shareDialog(type, get())), { 'data-key': 'share' }); }

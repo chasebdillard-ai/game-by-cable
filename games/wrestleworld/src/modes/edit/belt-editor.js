@@ -5,7 +5,7 @@ import { DB, saveTitle, deleteTitle, setTitleState, promo as promoOf } from '../
 import { defaultBelt, BELT_SHAPES, SIDE_SHAPES, STRAP_TEX, LAYER_KINDS } from '../../data/data.js';
 import { holderCount, vacate, applyTitleResult } from '../../data/titles.js';
 import { drawBelt } from '../../render/belt.js';
-import { row, color, slider, text, choice, upload, tabs, actions, exportJSON, importDialog, listPicker, newId } from './common.js';
+import { shareBtn, row, color, slider, text, choice, upload, tabs, actions, exportJSON, importDialog, listPicker, newId } from './common.js';
 import { portrait } from '../menus.js';
 const TABS = [['info', 'TITLE'], ['plate', 'CENTRE PLATE'], ['layers', 'ENGRAVING'], ['sides', 'SIDE PLATES'], ['strap', 'STRAP & GEMS'], ['image', 'PICTURE'], ['holders', 'CHAMPION'], ['lineage', 'LINEAGE']];
 const DIVS = ['Singles', 'World', 'Women\u2019s', 'Junior', 'TV', 'Tag', 'Women\u2019s Tag', 'Trios', 'Hardcore', 'Openweight'];
@@ -46,7 +46,7 @@ export function BeltEditor(startId) {
     render() { cv = el('canvas', { width: 720, height: 300, class: 'bview' }); cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
       const left = el('div', { class: 'panel epanel' }, el('h3', {}, 'CHAMPIONSHIP — ' + (B.name || '').toUpperCase()), tabs(TABS, tab, t => { tab = t; refresh(); }), el('div', { class: 'fields' }, ...panel()));
       const right = el('div', { class: 'panel eprev' }, el('h3', {}, 'BELT PREVIEW (large render used for title intros & results)'), el('div', { class: 'pbox' }, cv),
-        actions(btn('💾 SAVE', () => save(false), { 'data-key': 'save' }), btn('SAVE AS NEW', () => save(true)), btn('LOAD…', () => listPicker('LOAD CHAMPIONSHIP', DB.titles.map(t => ({ id: t.id, label: t.name, sub: (promoOf(t.promo)?.short || 'CUSTOM') + ' · ' + t.division })), it => { B = deepCopy(DB.titles.find(t => t.id === it.id)); refresh(); }), { 'data-key': 'load' }),
+        actions(btn('💾 SAVE', () => save(false), { 'data-key': 'save' }), shareBtn('belt', () => B), btn('SAVE AS NEW', () => save(true)), btn('LOAD…', () => listPicker('LOAD CHAMPIONSHIP', DB.titles.map(t => ({ id: t.id, label: t.name, sub: (promoOf(t.promo)?.short || 'CUSTOM') + ' · ' + t.division })), it => { B = deepCopy(DB.titles.find(t => t.id === it.id)); refresh(); }), { 'data-key': 'load' }),
           btn('NEW', () => { B = Object.assign(defaultBelt(), { name: 'New Championship' }); refresh(); }), btn('EXPORT JSON', () => exportJSON({ format: 'ww27-belt', version: 1, belt: B }, (B.id || 'belt') + '.json')),
           btn('IMPORT', () => importDialog('belt JSON', o => { const b = o.belt || o; if (!b || !b.plate) return 'No belt found in that file'; B = Object.assign(defaultBelt(), b, { id: '' }); refresh(); })),
           B.custom ? btn('DELETE / REVERT', () => { if (confirm('Delete your version of ' + B.name + '?')) { deleteTitle(B.id); toast('Deleted'); B = Object.assign(defaultBelt(), { name: 'New Championship' }); refresh(); } }) : null));

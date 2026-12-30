@@ -10,6 +10,11 @@
 // Privacy / safety (owner 2026-12-29): no accounts, no chat, no names typed by players. The server keeps nothing on disk:
 // everything lives in memory / socket attachments and is gone when the sockets close. Player tags ("Player 4821") are made
 // here. Messages are size- and rate-limited; anything malformed is dropped.
+//
+// 2026-12-29: Community Creations (players share rings/promotions/belts/wrestlers) also lives here: /ww-community/* goes to ONE
+// object of this same class named "community-v1", which hands it to online/community.js (Durable Object storage; Workers AI
+// binding AI screens uploaded pictures). See that file and games/wrestleworld/AGENTS.md "Community Creations".
+import { Community } from './community.js';
 const PROTO = 1; // keep in step with src/net/proto.js PROTO (only handlers + the Durable Object class may be exported from a Worker module)
 const ID_RE = /^[a-z0-9]{16,32}$/;
 const WID_RE = /^[A-Za-z0-9_.:\-]{1,64}$/;
@@ -22,6 +27,7 @@ export default {
   async fetch(req, env) {
     const u = new URL(req.url);
     if (u.pathname.startsWith('/ww-online/')) return online(req, env, u);
+    if (u.pathname.startsWith('/ww-community/')) return community(req, env, u);
     return env.ASSETS ? env.ASSETS.fetch(req) : new Response('Not found', { status: 404 });
   },
 };
@@ -36,6 +42,11 @@ async function online(req, env, u) {
   return json({ ok: false, error: 'not found' }, 404);
 }
 
+async function community(req, env, u) {
+  if (!env.WW_ONLINE) return json({ ok: false, error: 'not configured' }, 503);
+  return env.WW_ONLINE.get(env.WW_ONLINE.idFromName('community-v1')).fetch(req);
+}
+
 /** One class for both kinds of object: the lobby (name "lobby-v1") and match rooms (name "m:<id>"). Uses the WebSocket
  *  Hibernation API (ctx.acceptWebSocket + webSocketMessage/Close) so an idle lobby costs nothing. */
 export class WWOnline {
@@ -43,6 +54,7 @@ export class WWOnline {
 
   async fetch(req) {
     const u = new URL(req.url);
+    if (u.pathname.startsWith('/ww-community/')) { if (!this.cc) this.cc = new Community(this.ctx.storage, this.env); return this.cc.handle(req, u); }
     if (u.pathname === '/ww-online/stats') { const q = this.ctx.getWebSockets('q').filter(ws => (this.att(ws).st === 'q')).length; return json({ ok: true, searching: q }); }
     if ((req.headers.get('Upgrade') || '').toLowerCase() !== 'websocket') return json({ ok: false, error: 'websocket expected' }, 426);
     const pair = new WebSocketPair(); const [client, server] = Object.values(pair);
