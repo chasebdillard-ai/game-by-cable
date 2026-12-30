@@ -12,7 +12,8 @@ export const FINISH_CASES = [
   ['Tag', { type: 'normal' }, 2], ['Tornado tag', { type: 'normal', tornado: true }, 2], ['Triple Threat', { type: 'normal' }, 1, 3], ['Fatal 4-Way', { type: 'normal' }, 1, 4],
   ['WarCage 3v3', { type: 'warcage', staggered: true, entryEvery: 0.5 }, 3], ['Ladder tag', { type: 'ladder', tornado: true }, 2],
   ['Chamber of Elimination', { type: 'chamber', entryEvery: 1 }, 1, 6], ['Chamber tag', { type: 'chamber', entryEvery: 1 }, 2, 6], ['Tables', { type: 'tables' }], ['Tables tag', { type: 'tables' }, 2],
-  ['Battle Royal 3-man', { type: 'royal' }, 1, 3], ['Battle Royal 6-man', { type: 'royal' }, 1, 6]];
+  ['Battle Royal 3-man', { type: 'royal' }, 1, 3], ['Battle Royal 6-man', { type: 'royal' }, 1, 6],
+  ['Steel Asylum 1v1', { type: 'asylum' }, 1, 2], ['Steel Asylum 6-man', { type: 'asylum' }, 1, 6]];
 export function simOne(rules, size = 1, sides = 2) {
   const teams = Array.from({ length: sides }, (_, ti) => Array.from({ length: size }, (_, k) => normWrestler({ id: 'W' + ti + k, name: 'W' + ti + k, logic: { highfly: R(), weapons: R(), submission: R(), aggression: R(), pinEager: R() } })));
   const m = new Match({ teams, rules: Object.assign(defaultRules(), rules), arena: defaultArena() });

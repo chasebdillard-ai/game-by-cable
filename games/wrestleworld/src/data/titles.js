@@ -49,11 +49,11 @@ function sameSet(a, b) { a = a || []; b = b || []; return a.length === b.length 
  *  - A draw (time limit, double count-out) never changes the title.
  */
 export function titleRules(type, opts = {}) { const sides = opts.sides || 2;
-  const finishes = { normal: 'pinfall or submission', nodq: 'pinfall or submission', submission: 'submission', fca: 'pinfall or submission anywhere', cage: 'pinfall, submission or escaping the cage', ladder: 'retrieving the championship from above the ring', warcage: 'pinfall or submission (after every entrant is in)', chamber: 'being the last one left (eliminations by pinfall or submission)', tables: 'putting the opponent through a table', royal: 'being the last one left in the ring (eliminations: over the top rope, both feet on the floor)' }[type] || 'pinfall or submission';
+  const finishes = { normal: 'pinfall or submission', nodq: 'pinfall or submission', submission: 'submission', fca: 'pinfall or submission anywhere', cage: 'pinfall, submission or escaping the cage', ladder: 'retrieving the championship from above the ring', warcage: 'pinfall or submission (after every entrant is in)', chamber: 'being the last one left (eliminations by pinfall or submission)', tables: 'putting the opponent through a table', royal: 'being the last one left in the ring (eliminations: over the top rope, both feet on the floor)', asylum: 'being the first to climb out through the hole in the top of the dome' }[type] || 'pinfall or submission';
   const noDQ = type !== 'normal' && type !== 'submission' || opts.barbed || sides > 2;
   let txt = 'Title changes hands on ' + finishes + '.';
   if (!noDQ) txt += ' Not on DQ or count-out.';
-  if (sides > 2) txt += ' The champion does not have to be the one pinned.';
+  if (sides > 2) txt += type === 'asylum' ? ' Whoever gets out first wins the title — the champion does not have to be beaten.' : ' The champion does not have to be the one pinned.';
   if (opts.teamSize && opts.holders && opts.teamSize > opts.holders) txt += ` The wrestler who scores the fall (plus ${opts.holders - 1 ? 'a partner' : 'nobody else'}) becomes champion.`;
   return { allowDQ: false, finishes, text: txt, changes: m => changesHands(m) && !/draw/i.test(m) };
 }
