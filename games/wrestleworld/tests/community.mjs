@@ -35,7 +35,7 @@ try {
   // ---------- upload -> browse -> download ----------
   { const c = mk(); const ai = c.env.AI;
     const r = await share(c, 'wrestler', { wrestler: wrestler() }, '10.1.1.1'); ok(r.ok && /^[a-z0-9]{12}$/.test(r.id), 'upload: a clean wrestler with an uploaded print is stored (' + r.id + ')');
-    ok(ai.calls.length === 1 && ai.calls[0] === '@cf/meta/llama-4-scout-17b-16e-instruct', 'upload: the uploaded picture went through the vision model once');
+    ok(ai.calls.length === 1 && ai.calls[0] === '@cf/mistralai/mistral-small-3.1-24b-instruct', 'upload: the uploaded picture went through the vision model once');
     const r2 = await share(c, 'arena', { arena: { id: 'ring-thunder', name: 'Thunder Dome', mat: '#222222', apron: '#c8102e', ropes: ['#ffffff', '#ffffff', '#ffffff'], apronLogo: 'data/packs/tna/logo.png' } }, '10.1.1.2', 'RingRat');
     ok(r2.ok, 'upload: a ring using the shared promotion logo library (pack logo path) is fine');
     const r3 = await share(c, 'belt', { belt: { id: 'title-x', name: 'Neon Heavyweight Title', plate: { shape: 'oval', color: '#e2b84a' }, layers: [{ kind: 'text', text: 'NEON' }], image: SAFE, holders: ['someone'], history: [{ a: 1 }] } }, '10.1.1.3', 'GoldSmith');
@@ -77,7 +77,7 @@ try {
     { const c0 = mk({}); const r = await share(c0, 'belt', { belt: { name: 'Clean Belt', plate: {}, image: SAFE } }, IP()); ok(!r.ok && r.code === 'img-unavailable', 'picture check fails closed: no AI binding = pictures rejected');
       ok((await share(c0, 'belt', { belt: { name: 'Clean Belt', plate: {} } }, IP())).ok, 'no AI binding: creations without uploaded pictures still share'); }
     ok((await call(c, '/list')).items.length === 0, 'nothing rejected was stored');
-    ok(verdict({ response: 'I cannot help with that.' }).safe === false && verdict({ response: '{"nudity":false,"sexual":false}' }).safe === false && verdict({ response: { nudity: false, sexual: false, gore: false } }).safe === true, 'verdict: only an explicit all-clear passes (refusals / partial answers fail)');
+    ok(verdict({ response: 'I cannot help with that.' }).safe === false && verdict({ response: '{"nudity":false,"sexual":false}' }).safe === false && verdict({ response: { nudity: false, sexual: false, gore: false } }).safe === true && verdict({ choices: [{ message: { content: '```json\n{"nudity": false, "sexual": false, "gore": false}\n```' } }] }).safe === true && verdict({ choices: [{ message: { content: '{"nudity": true, "sexual": false, "gore": true}' } }] }).why === 'gore', 'verdict: only an explicit all-clear passes (refusals / partial answers fail)');
     await rej('arena', { arena: { name: 'Ring', apronLogo: 'https://evil.example/x.png' } }, 'asset', 'outside picture links refused');
     await rej('arena', { arena: { name: 'Ring', apronLogo: 'data/packs/tna/belts/tna-world.webp' } }, 'official', 'official belt photo paths refused');
     await rej('belt', { belt: { name: 'TNA World Copy', plate: {}, photo: 'data/packs/tna/belts/tna-world.webp', photoSmall: 'x' } }, 'official', 'a belt carrying an official photo cut-out refused');

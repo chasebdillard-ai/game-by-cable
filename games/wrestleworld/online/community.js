@@ -14,7 +14,7 @@
 // Guardrails (owner, Chase 2026-12-29: uploads open to everyone, no pre-approval):
 //   - every creation is checked by src/net/community-core.js inspect(): size, shape, slur/profanity filter on every name and text,
 //     no outside links, no official belt/trophy photos, no DLC files / copies of DLC wrestlers or rings (online/community-guard.js)
-//   - every uploaded picture is screened by a Workers AI vision model (binding AI) for nudity / sexual content / gore before the
+//   - every uploaded picture is screened by a Workers AI vision model (binding AI, Mistral Small 3.1) for nudity / sexual content / gore before the
 //     creation is stored; anything the model doesn't clearly pass — including errors or no AI binding — is rejected (fail closed)
 //   - Report button -> auto-hide at REPORT_HIDE distinct reporters; owner remove/restore (code checked against a SHA-256 hash only)
 //   - rate limits per device and per network (IP addresses are only kept as salted hashes), global caps
@@ -23,7 +23,10 @@ import GUARD from './community-guard.js';
 
 /** sha256('ww-cc-owner-v1|' + owner code). The code itself is never in the repo (owner keeps it privately). */
 const OWNER_HASH = '550c0a32052c12460176a74ff8d4df05db70995f1c32afa880cfe8ff8267bec5';
-const MODEL = '@cf/meta/llama-4-scout-17b-16e-instruct', SHAPE = 'msg';
+// Mistral Small 3.1 (vision) — checked live 2026-12-29: passes logos / belts / pixel wrestlers, blocks a classical nude painting and a
+// classical beheading painting even at 128 px; ~11 neurons per picture (Workers AI free allowance: 10,000 neurons/day). Llama 4 Scout
+// answered every picture with an internal error on this account, so it isn't used.
+const MODEL = '@cf/mistralai/mistral-small-3.1-24b-instruct', SHAPE = 'msg';
 const PAGE = 24, MAX_ITEMS = 20000, CHUNK = 100000;
 const RATES = { // [limit, window ms]
   shareDev: [6, 3600e3], shareIp: [10, 3600e3], shareIpDay: [30, 86400e3], shareAll: [300, 3600e3],
@@ -48,7 +51,7 @@ export async function askModel(ai, img, model = MODEL, shape = SHAPE) {
 
 /** the verdict of the vision model's answer: true only when it clearly says all three are false */
 export function verdict(res) {
-  let t = res && (res.response !== undefined ? res.response : res.result !== undefined ? res.result : res);
+  let t = res && (res.response !== undefined ? res.response : res.choices && res.choices[0] && res.choices[0].message ? res.choices[0].message.content : res.result !== undefined ? res.result : res);
   if (t && typeof t === 'object') { if (t.response !== undefined) t = t.response; }
   let o = null; if (t && typeof t === 'object') o = t; else if (typeof t === 'string') { const m = /\{[\s\S]*?\}/.exec(t); if (m) { try { o = JSON.parse(m[0]); } catch (e) { o = null; } } }
   if (!o) return { safe: false, why: 'unreadable' };
