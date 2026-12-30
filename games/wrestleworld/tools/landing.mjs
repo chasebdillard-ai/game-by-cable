@@ -4,6 +4,7 @@
 // manifest, shots/ = real in-game screenshots) + a few src/assets (logo, icons, og-image).
 // Rules: never WWE; legends listed by name + year only (no company names/logos); no download links; noindex until the owner announces.
 import fs from 'fs'; import path from 'path';
+import { PACKS } from '../src/data/dlc.js';
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const SRC = path.join(ROOT, 'src'), LAND = path.join(ROOT, 'landing');
 export const PROMOS = ['tna', 'mlw', 'nwa', 'roh', 'aew', 'gcw'];
@@ -23,6 +24,34 @@ export function rosterData() {
     const roster = p.roster.map(w => ({ name: w.name, gender: w.gender, champ: champ[w.id] || null })).sort(byName);
     return { id, name: p.name, short: p.short || id.toUpperCase(), logo: hasLogo ? `promos/${id}.png` : null, asOf: p.asOf, belts, roster, srcLogo: hasLogo ? logoFile : null };
   });
+}
+// ---- Accounts + DLC store on the landing page (owner 2026-12-30: "allow people to create their accounts and purchase any DLC packs now, that
+// way they're able to play as soon as launch happens"). Same /ww-account/* server + Keep me signed in cookie as the game. landing/account.js does
+// sign up / in / recovery, the buy buttons (signed-in players only), free claims and code redeeming; ACCT_DATA = what it needs, from the
+// same sources the game reads (src/data/dlc.js PACKS, src/store.json), so names/prices/dates never drift. Shared code copied to acct/.
+const PACK_ORDER = ['omr', 'passport', 'ctna', 'dlc3'];
+export function packCards() {
+  const S = JSON.parse(fs.readFileSync(path.join(SRC, 'store.json'), 'utf8'));
+  return PACK_ORDER.map(id => { const P = PACKS[id]; const pk = pack(id); const w = (pk.roster || []).length, b = (pk.belts || []).length, ring = !!(pk.arena || (pk.arenas || []).length);
+    const bits = [w ? w + (id === 'omr' ? ' legends' : ' wrestlers') : '', b ? b + (b === 1 ? ' championship' : ' championships') : '', ring ? 'a new ring' : ''].filter(Boolean);
+    const what = bits.length > 2 ? bits.slice(0, -1).join(', ') + ' and ' + bits.slice(-1) : bits.join(' and ');
+    const price = P.free ? 'FREE' : (id === 'omr' ? S.price : ((S.packs || {})[id] || {}).price || P.price);
+    let tag, when;
+    if (id === 'omr') { tag = 'ON SALE NOW · ' + price; when = 'Playable when the game opens.'; }
+    else if (P.free && P.releaseAt) { tag = 'FREE · FROM ' + P.releaseLabel.toUpperCase(); when = 'Claim it free from ' + P.releaseLabel + '.'; }
+    else if (P.free) { tag = 'FREE · CLAIM NOW'; when = 'Ready when the game opens.'; }
+    else { tag = 'PRE-ORDER · ' + price; when = 'Unlocks ' + P.releaseLabel + '.'; }
+    return `      <article class="pack" data-pack="${id}"${P.free ? ' data-free' : ''}>
+        <div class="pack-top"><h4>${esc(P.name)}</h4><span class="pill ${P.free ? 'free' : 'dlc'}">${esc(tag)}</span></div>
+        <p class="pack-what">${esc(what.charAt(0).toUpperCase() + what.slice(1))}. ${esc(when)}</p>
+        <div class="pack-act" data-pack-act="${id}"><span class="pack-status">Sign in to ${P.free ? 'claim' : 'buy'}.</span></div>
+      </article>`; }).join('\n');
+}
+export function acctData(launch, label) {
+  const S = JSON.parse(fs.readFileSync(path.join(SRC, 'store.json'), 'utf8'));
+  const packs = Object.fromEntries(PACK_ORDER.map(id => { const P = PACKS[id]; const c = id === 'omr' ? { sales: S.mode === 'live' ? 'live' : S.mode === 'auto' ? 'auto' : 'off', opens: S.mode === 'auto' ? S.launch : '', checkout_url: S.checkout_url, price: S.price } : ((S.packs || {})[id] || {});
+    return [id, { name: P.name, free: !!P.free, prefix: P.prefix || '', releaseAt: P.releaseAt || '', releaseLabel: P.releaseLabel || '', price: P.free ? '' : (c.price || P.price || ''), checkout: P.free ? '' : (c.checkout_url || ''), sales: P.free ? 'off' : (S.mode === 'off' ? 'off' : (c.sales || 'off')), opens: P.free ? '' : (c.opens || (c.sales === 'auto' ? S.launch : '')) }]; }));
+  return JSON.stringify({ launch, label, packs }).replace(/</g, '\\u003c');
 }
 export function legendData() { const p = pack('omr'); return p.roster.map(w => ({ name: w.name, nick: w.nick || '', manager: !!w.manager })); }
 
@@ -56,7 +85,8 @@ function rosterHTML(R) {
 export function buildLanding(out, { launch, label, live }) {
   const R = rosterData(), LG = legendData();
   fs.mkdirSync(out, { recursive: true }); for (const d of ['assets', 'shots', 'promos']) fs.mkdirSync(path.join(out, d), { recursive: true });
-  for (const f of ['landing.css', 'landing.js']) fs.copyFileSync(path.join(LAND, f), path.join(out, f));
+  for (const f of ['landing.css', 'landing.js', 'account.js']) fs.copyFileSync(path.join(LAND, f), path.join(out, f));
+  fs.mkdirSync(path.join(out, 'acct'), { recursive: true }); for (const f of ['account-core.js', 'community-core.js']) fs.copyFileSync(path.join(SRC, 'net', f), path.join(out, 'acct', f)); // the game's own account rules (password stretching, username checks)
   if (!live) { fs.copyFileSync(path.join(LAND, 'sw.js'), path.join(out, 'sw.js')); fs.copyFileSync(path.join(LAND, 'manifest.webmanifest'), path.join(out, 'manifest.webmanifest')); }
   for (const f of ['wrestleworld-logo.webp', 'wrestleworld-logo.png', 'wrestleworld-logo-sm.webp', 'og-image.jpg', 'favicon.ico', 'favicon-16.png', 'favicon-32.png', 'apple-touch-icon.png', 'apple-touch-icon-167.png', 'apple-touch-icon-152.png', 'apple-touch-icon-120.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-192.png', 'icon-maskable-512.png'])
     fs.copyFileSync(path.join(SRC, 'assets', f), path.join(out, 'assets', f));
@@ -69,10 +99,10 @@ export function buildLanding(out, { launch, label, live }) {
   const legends = LG.map(w => `<li>${esc(w.name)}${w.nick ? `<small>${esc(w.nick)}</small>` : ''}</li>`).join('');
   const legendCount = LG.length;
   let html = fs.readFileSync(path.join(LAND, 'index.html'), 'utf8');
-  const V = { LAUNCH: launch, LAUNCH_LABEL: esc(label), TOTAL: total, TITLES: titles, PROMO_COUNT: R.length, ROSTER_TABS: tabs, ROSTER_PANELS: panels, GALLERY: gallery, LEGENDS: legends, LEGEND_COUNT: legendCount, LIVE: live ? 'live' : 'pre', AS_OF: esc(R.map(p => p.asOf).sort().slice(-1)[0] || '') };
+  const V = { LAUNCH: launch, LAUNCH_LABEL: esc(label), TOTAL: total, TITLES: titles, PROMO_COUNT: R.length, ROSTER_TABS: tabs, ROSTER_PANELS: panels, GALLERY: gallery, LEGENDS: legends, PACK_CARDS: packCards(), ACCT_DATA: acctData(launch, label), LEGEND_COUNT: legendCount, LIVE: live ? 'live' : 'pre', AS_OF: esc(R.map(p => p.asOf).sort().slice(-1)[0] || '') };
   html = html.replace(/\{\{(\w+)\}\}/g, (m, k) => { if (!(k in V)) throw new Error('landing: unknown placeholder ' + k); return String(V[k]); });
   // after launch this page lives at /wrestleworld/about/: manifest, Play now and My purchase point one level up
-  if (live) html = html.replace('href="./manifest.webmanifest"', 'href="../manifest.webmanifest"').replace('id="playnow" href="./"', 'id="playnow" href="../"').replace('href="./purchase/"', 'href="../purchase/"');
+  if (live) html = html.replace('href="./manifest.webmanifest"', 'href="../manifest.webmanifest"').replace('id="playnow" href="./"', 'id="playnow" href="../"').replaceAll('href="./purchase/"', 'href="../purchase/"');
   fs.writeFileSync(path.join(out, 'index.html'), html);
   return { total, titles, legends: legendCount };
 }

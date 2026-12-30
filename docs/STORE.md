@@ -72,6 +72,12 @@ Until one of these is done, old public prereleases should be deleted before laun
 
 # WrestleWorld 2027 — One More Run (DLC) store (2026-12-29, Chase)
 
+> **2026-12-30 PRE-SALE (Chase: "allow people to create their accounts and purchase any DLC packs now"):** `games/wrestleworld/src/store.json`
+> `mode: live` + `packs.passport.sales: live` — One More Run and the Passport Pack pre-order are on sale BEFORE launch, from the landing page's
+> Account & DLC section and the buyer page, for signed-in WrestleWorld accounts only; the buyer page adds the code to the signed-in account
+> (`/ww-account/redeem`). Cable `wrestleworld-square.yml` is also started at the end of every Cable+ Square sync (`perks-square.yml`, ~5 min; cable 0e8395b). See
+> games/wrestleworld/AGENTS.md "Pre-launch accounts + DLC pre-sale".
+
 Owner, 5:27 AM ET: "Let's make the game free, but the One More Run DLC pack will be $2.25." The base game is free to play
 (nothing asks for payment for it); the **One More Run** legends pack (17 entries: 16 legends + Ric Flair as a manager) is
 **$2.25 USD one-time**, card only (card, Apple Pay, Google Pay; no Cash App, Afterpay, bank or crypto). Silent Oath's link,

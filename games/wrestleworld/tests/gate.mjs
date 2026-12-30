@@ -12,7 +12,8 @@ function walk(d, out = []) { for (const f of fs.readdirSync(d)) { const p = path
 function checkPre(site, tag) { const P = path.join(site, 'wrestleworld');
   ok(ex(P, 'index.html') && /id="count"/.test(rd(P, 'index.html')), `${tag}: /wrestleworld/ is the landing page (countdown)`);
   for (const f of ['main.js', 'engine', 'modes', 'render', 'data', 'ai', 'audio', 'input', 'css']) ok(!ex(P, f), `${tag}: no game file /wrestleworld/${f}`);
-  ok(!walk(P).some(f => /\.js$/.test(f) && !/(landing|sw)\.js$/.test(f)), `${tag}: only landing.js + sw.js scripts are public`);
+  ok(!walk(P).some(f => /\.js$/.test(f) && !/\/wrestleworld\/(about\/)?((landing|sw|account)\.js|acct\/(account|community)-core\.js)$/.test(f)), `${tag}: only landing.js, sw.js and the account page (account.js + the shared account rules in acct/) are public — no game code`);
+  ok(/id="acct-signup"/.test(rd(P, 'index.html')) && ex(P, 'account.js') && ex(P, 'acct/account-core.js'), `${tag}: Create account / Sign in on the landing page (pre-launch accounts, 2026-12-30)`);
   const sw = rd(P, 'sw.js'); ok(/PRE-LAUNCH/.test(sw) && !/addAll/.test(sw), `${tag}: public service worker is the pre-launch one (caches no game files, clears old game caches)`);
   const man = JSON.parse(rd(P, 'manifest.webmanifest')); ok(man.start_url === './' && man.scope === './', `${tag}: Home Screen manifest opens /wrestleworld/ (landing now, game at launch)`);
   const html = rd(P, 'index.html');

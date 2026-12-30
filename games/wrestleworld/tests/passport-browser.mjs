@@ -1,5 +1,5 @@
 // Passport Pack PRE-ORDER in the browser (owner 2026-12-30: any PAID pack can be bought before its release date; it unlocks on release day).
-// Device clock is set per phase: before launch = "Coming February 14, 2027" (no buy button); after launch = "PRE-ORDER · $2.25 · Unlocks February 14, 2027"
+// Device clock is set per phase: before launch = PRE-SALE since 2026-12-30 (pre-order open, like after launch); after launch = "PRE-ORDER · $2.25 · Unlocks February 14, 2027"
 // with the Square link + ENTER CODE; a paid WWPSP code -> "Pre-ordered — unlocks February 14, 2027", pack still locked; from 12:00 AM ET Feb 14 it is in the
 // game. The buyer page (/purchase/) follows the same rule. Shots: $PSP_SHOTS (default /workspace/work/ww-passport-preorder/shots).
 import { spawn } from 'child_process'; import fs from 'fs'; import crypto from 'crypto';
@@ -20,10 +20,12 @@ try {
   console.log('passport browser tests');
   // 1) before the base-game launch: not on sale
   let { ctx, pg } = await page(PRE_LAUNCH); await pg.goto('http://localhost:8097/'); await pg.waitForFunction(() => window.WW && window.WW.play); await dlcScreen(pg); await pg.waitForTimeout(300);
-  let s = await psp(pg); ok(s.state === 'soon' && /COMING FEBRUARY 14, 2027 · \$2\.25/.test(s.tag) && !s.buy && !s.code, 'before launch (Jan 2): "COMING FEBRUARY 14, 2027 · $2.25", no buy button, no code box (' + s.tag + ')');
+  // PRE-SALE (owner 2026-12-30: "allow people to create their accounts and purchase any DLC packs now"): store.json mode live + passport sales live,
+  // so the pre-order is open BEFORE the base-game launch too (the launch-timed rule itself is covered in tests/passport.mjs with mode auto).
+  let s = await psp(pg); ok(s.state === 'preorder' && s.tag === 'PRE-ORDER · $2.25 · UNLOCKS FEBRUARY 14, 2027' && s.buy && s.code, 'pre-sale, before launch (Jan 2): "PRE-ORDER · $2.25 · Unlocks February 14, 2027" + buy + ENTER CODE (' + s.tag + ')');
   await pg.goto('http://localhost:8097/purchase/'); await pg.waitForTimeout(500);
   let pp = await pg.evaluate(() => ({ st: document.getElementById('psp').dataset.state, tag: document.getElementById('psptag').textContent, buy: !!document.querySelector('[data-key="buy-passport"]') }));
-  ok(pp.st === 'soon' && !pp.buy && /PRE-ORDER FROM MON JAN 4, 5 PM ET · \$2\.25 · Unlocks February 14, 2027/.test(pp.tag), 'buyer page before launch: no buy link, "' + pp.tag + '"'); await ctx.close();
+  ok(pp.st === 'preorder' && pp.buy && pp.tag === 'PRE-ORDER · $2.25 · Unlocks February 14, 2027', 'buyer page, pre-sale before launch (local dev server: accounts off → buy shown): "' + pp.tag + '"'); await ctx.close();
   // 2) after launch: pre-order
   ({ ctx, pg } = await page(JAN)); await pg.goto('http://localhost:8097/'); await pg.waitForFunction(() => window.WW && window.WW.play); await dlcScreen(pg); await pg.waitForTimeout(300);
   s = await psp(pg); ok(s.state === 'preorder' && s.tag === 'PRE-ORDER · $2.25 · UNLOCKS FEBRUARY 14, 2027' && s.buy && s.code && /PRE-ORDER · \$2\.25 · Unlocks February 14, 2027/.test(s.buyText), 'after launch (Jan 20): "PRE-ORDER · $2.25 · Unlocks February 14, 2027" + buy + ENTER CODE (' + s.buyText.trim() + ')');

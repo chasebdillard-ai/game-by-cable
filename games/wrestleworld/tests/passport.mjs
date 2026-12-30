@@ -12,6 +12,8 @@ globalThis.fetch = async (u, o = {}) => { u = String(u);
 const store = await import('../src/data/store.js'); const { DB, SAVE, DLC } = store; await store.loadAll('src/data/packs/');
 const { MOVES, SLOTS } = await import('../src/data/moves.js'); const { THEMES } = await import('../src/audio/audio.js');
 const P = JSON.parse(fs.readFileSync('src/data/packs/passport/pack.json', 'utf8')); const CFG = JSON.parse(fs.readFileSync('src/store.json', 'utf8'));
+// the launch-timed sales rule (store mode auto + packs.passport sales auto) is still in the code; the shipped store.json is the 2026-12-30 PRE-SALE (both 'live').
+const AUTO = Object.assign({}, CFG, { mode: 'auto', packs: Object.assign({}, CFG.packs, { passport: Object.assign({}, CFG.packs.passport, { sales: 'auto' }) }) });
 const wIds = P.roster.map(w => w.id), aIds = [P.arena, ...(P.arenas || [])].map(a => a.id); const ids = list => new Set(list.map(x => x.id));
 const lockedEverywhere = () => { assert.ok(!wIds.some(id => ids(DB.wrestlers).has(id)), 'a Passport wrestler is usable'); assert.ok(!aIds.some(id => ids(DB.arenas).has(id)), 'the ring is usable');
   assert.deepEqual(DB.locked.filter(w => w.home === 'passport').map(w => w.id).sort(), wIds.slice().sort()); assert.deepEqual(DB.lockedArenas.filter(a => a.promo === 'passport').map(a => a.id), aIds);
@@ -37,19 +39,21 @@ await t('ring: logos are the photo cut-outs (files exist), stadium venue, truss 
 await t('fresh save: LOCKED — 5 wrestlers + the ring kept out of every usable list (kept for the preview); random picks never use them', () => {
   assert.equal(DLC.owned('passport'), false); lockedEverywhere(); assert.ok(store.lockedWrestler('passport-jeff-hardy') && store.lockedArena('passport-all-in-london-2026'));
   for (let k = 0; k < 300; k++) { const w = DB.wrestlers[Math.floor(Math.random() * DB.wrestlers.length)]; assert.ok(!wIds.includes(w.id)); } assert.equal(store.signWrestler('passport-ddp', 'tna'), false); });
-await t('store.json: packs.passport sales "auto" (opens with the store launch), the real $2.25 Square link, release_at = PACKS.passport.releaseAt (12:00 AM ET Feb 14, 2027)', () => {
-  const c = CFG.packs && CFG.packs.passport; assert.ok(c, 'store.json packs.passport'); assert.equal(c.sales, 'auto'); assert.equal(c.opens || '', ''); assert.equal(c.price, '$2.25');
+await t('store.json: PRE-SALE (owner 2026-12-30) — packs.passport sales "live" (pre-order open now, before launch), the real $2.25 Square link, release_at = PACKS.passport.releaseAt (12:00 AM ET Feb 14, 2027)', () => {
+  const c = CFG.packs && CFG.packs.passport; assert.ok(c, 'store.json packs.passport'); assert.equal(c.sales, 'live'); assert.equal(c.opens || '', ''); assert.equal(c.price, '$2.25');
   assert.equal(c.checkout_url, 'https://square.link/u/jcXel9Yq'); assert.equal(c.square_link_id, 'BGIMBFGR5BPNO5XW'); assert.equal(c.square_location, 'L54J763CR93ER');
   assert.equal(DLC.PACKS.passport.releaseAt, '2027-02-14T00:00:00-05:00'); assert.equal(T(c.release_at), T(DLC.PACKS.passport.releaseAt)); assert.equal(c.release_label, DLC.PACKS.passport.releaseLabel);
-  assert.equal(CFG.mode, 'auto'); assert.equal(T(CFG.launch), T(LAUNCH), 'base-game launch Mon Jan 4, 2027 5:00 PM ET'); });
-await t('NOT on sale before launch ("soon", no checkout opens), PRE-ORDER from Jan 4 5:00 PM ET (same moment as One More Run), "live" from release', () => {
-  DLC.setStoreConfig(CFG);
+  assert.equal(CFG.mode, 'live'); assert.equal(T(CFG.launch), T(LAUNCH), 'base-game launch Mon Jan 4, 2027 5:00 PM ET');
+  DLC.setStoreConfig(CFG); for (const d of ['Wed 2026-12-30 8:00 PM EST (UTC-05:00)', BEFORE_LAUNCH]) { assert.equal(DLC.packSales('passport', T(d)), 'preorder', 'pre-sale: pre-order open before launch ' + d); assert.equal(DLC.packSales('omr', T(d)), 'live', 'pre-sale: One More Run on sale before launch'); }
+  assert.equal(DLC.packSales('passport', T(REL)), 'live'); });
+await t('launch-timed rule (store mode auto): NOT on sale before launch ("soon", no checkout opens), PRE-ORDER from Jan 4 5:00 PM ET (same moment as One More Run), "live" from release', () => {
+  DLC.setStoreConfig(AUTO);
   for (const d of ['2026-12-30T01:00:00-05:00', BEFORE_LAUNCH]) { assert.equal(DLC.packSales('passport', T(d)), 'soon', d); assert.equal(DLC.packSales('omr', T(d)), 'soon'); assert.equal(DLC.onSale('passport', T(d)), false); }
   for (const d of [LAUNCH, JAN, EVE]) { assert.equal(DLC.packSales('passport', T(d)), 'preorder', d); assert.ok(DLC.onSale('passport', T(d))); assert.equal(DLC.packSales('omr', T(d)), 'live'); }
   for (const d of [REL, LATER]) assert.equal(DLC.packSales('passport', T(d)), 'live', d);
   assert.equal(DLC.packCheckout('passport'), 'https://square.link/u/jcXel9Yq'); assert.equal(DLC.claimFree('passport').ok, false, 'not a free pack'); });
-await t('before launch a (well-formed) Passport code is refused without asking the store; nothing unlocks', async () => {
-  DLC.setStoreConfig(CFG); const before = listCalls; const r = await atA(BEFORE_LAUNCH, () => DLC.redeem('WWPSP-2345-6789-ABCD')); assert.equal(r.ok, false); assert.match(r.message, /coming soon/i); assert.equal(listCalls, before, 'no network check before sales open');
+await t('launch-timed rule (mode auto): before launch a (well-formed) Passport code is refused without asking the store; nothing unlocks', async () => {
+  DLC.setStoreConfig(AUTO); const before = listCalls; const r = await atA(BEFORE_LAUNCH, () => DLC.redeem('WWPSP-2345-6789-ABCD')); assert.equal(r.ok, false); assert.match(r.message, /coming soon/i); assert.equal(listCalls, before, 'no network check before sales open');
   at(BEFORE_LAUNCH, () => { store.rebuild(); lockedEverywhere(); }); assert.equal(DLC.hasCode('passport'), false); });
 await t('pre-order: a valid PAID code is accepted after launch -> "Pre-ordered — unlocks February 14, 2027"; still LOCKED everywhere until release; unlocked from 12:00 AM ET Feb 14', async () => {
   DLC.setStoreConfig(CFG); const CODE = 'WWPSP-2345-6789-ABCD'; const h = await DLC.codeHash(CODE);

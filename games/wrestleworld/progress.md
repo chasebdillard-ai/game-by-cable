@@ -1,5 +1,11 @@
 # WrestleWorld 2027 — progress
 
+## 2026-12-30 — Pre-launch accounts + DLC pre-sale ✅ (owner: "allow people to create their accounts and purchase any DLC packs now")
+- Landing page: Create account / Sign in / Account & DLC (same /ww-account server + cookie as the game → signed in when the game opens at launch).
+- One More Run + Passport Pack pre-order on sale now (signed-in players); buyer page adds the found code to the account by itself; Total Nonstop claimable now; Honor the Legacy refused until Apr 2, 2027.
+- Game still gated until Mon Jan 4, 2027 5:00 PM ET. Tests: tests/prelaunch.mjs + tests/prelaunch-browser.mjs.
+- Rough edges: not tested on a real iPhone/Android; iOS Home Screen apps need their own sign-in (separate cookie jar); buyers still type email + receipt number to get the code (Square gives no account link).
+
 _Updated 2026-12-29 (Phase 5 in progress: Fire Pro feel — ring give, animation, aerials, grapple flow, entrances; see the Phase 5 section and TODO.md)._
 
 ## 2026-12-29 — Online Quick Match (gated game build only; not announced yet)

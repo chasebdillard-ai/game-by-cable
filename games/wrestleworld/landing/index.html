@@ -38,8 +38,9 @@
 <a class="skip" href="#features">Skip to content</a>
 <nav class="top" aria-label="Sections">
   <a class="brand" href="#top" aria-label="WrestleWorld 2027 — top"><img src="./assets/wrestleworld-logo-sm.webp" alt="" width="64" height="40"></a>
-  <div class="links"><a href="#features">Features</a><a href="#rosters">Rosters</a><a href="#legends">Legends</a><a href="#screens">Screens</a><a href="#faq">FAQ</a></div>
+  <div class="links"><a href="#account">Account &amp; DLC</a><a href="#features">Features</a><a href="#rosters">Rosters</a><a href="#legends">Legends</a><a href="#screens">Screens</a><a href="#faq">FAQ</a></div>
   <span class="pill nav-pill">FREE TO PLAY</span>
+  <a class="nav-acct" id="nav-acct" href="#account" data-acct-go="signup">Create account</a>
 </nav>
 
 <header class="hero" id="top">
@@ -61,9 +62,19 @@
       <a class="btn" id="playnow" href="./">Play now</a>
     </div>
   </div>
+  <div class="ready" id="ready">
+    <p class="ready-h">Get ready now</p>
+    <ol class="steps">
+      <li><b>Make your account</b><span>Free. Your saves, progress and packs follow you to every device.</span></li>
+      <li><b>Buy or pre-order packs</b><span>One More Run and the Passport Pack pre-order are on sale now. Claim the free Total Nonstop Pack.</span></li>
+      <li><b>Play {{LAUNCH_LABEL}}</b><span>Open WrestleWorld at launch and you’re already signed in, with everything ready.</span></li>
+    </ol>
+    <p class="ready-cta" id="ready-out"><a class="btn" href="#account" data-acct-go="signup">Create your account</a> <a class="btn alt" href="#account" data-acct-go="signin">Sign in</a></p>
+    <p class="ready-cta" id="ready-in" hidden><span class="who">Signed in as <b data-acct-name></b> ✓</span> <a class="btn alt" href="#account">My account &amp; packs</a></p>
+  </div>
   <div class="homescreen">
     <span class="hs-ico" aria-hidden="true"><img src="./assets/icon-192.png" alt="" width="44" height="44"></span>
-    <p><strong>Add it to your Home Screen today.</strong> On launch day the same icon opens the game — full screen, no app store.
+    <p><strong>Add it to your Home Screen today.</strong> On launch day the same icon opens the game — full screen, no app store. <span class="how">On iPhone/iPad the Home Screen app keeps its own sign-in, so open it once and sign in there too.</span>
       <span class="how"><b>iPhone/iPad:</b> Safari → Share → <em>Add to Home Screen</em>. <b>Android:</b> Chrome → ⋮ → <em>Add to Home screen</em> / <em>Install app</em>.</span></p>
   </div>
   <ul class="stats">
@@ -75,6 +86,103 @@
 </header>
 
 <main>
+<section id="account" class="sec acct-sec" aria-labelledby="acct-h">
+  <h2 id="acct-h"><span>Account &amp; DLC</span></h2>
+  <p class="lead">Make your WrestleWorld account now and buy or pre-order packs today. Everything is waiting on your account when the game opens <strong>{{LAUNCH_LABEL}}</strong>.</p>
+  <div class="acct-grid">
+    <div class="acct-box" id="acct-box" data-view="loading" aria-live="polite">
+      <p class="acct-loading" id="acct-loading">Checking your account…</p>
+      <noscript><p class="acct-note">Turn on JavaScript to create your account.</p></noscript>
+
+      <div id="acct-out" hidden>
+        <div class="acct-tabs" role="tablist" aria-label="Account">
+          <button type="button" role="tab" id="tab-signup" aria-selected="true" aria-controls="acct-signup" data-acct-tab="signup">Create account</button>
+          <button type="button" role="tab" id="tab-signin" aria-selected="false" aria-controls="acct-signin" data-acct-tab="signin">Sign in</button>
+        </div>
+        <form id="acct-signup" class="acct-form" method="post" action="#" autocomplete="on" novalidate aria-labelledby="tab-signup">
+          <label for="su-user">Username</label>
+          <input id="su-user" name="username" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required minlength="3" maxlength="20" placeholder="3–20 letters or numbers">
+          <label for="su-email">Email <small>(optional — you can sign in with it too)</small></label>
+          <input id="su-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="254">
+          <label for="su-pass">Password</label>
+          <input id="su-pass" name="new-password" type="password" autocomplete="new-password" required minlength="8" maxlength="200" placeholder="At least 8 characters">
+          <label for="su-pass2">Confirm password</label>
+          <input id="su-pass2" name="confirm-password" type="password" autocomplete="new-password" required maxlength="200">
+          <label class="chk"><input id="su-rem" name="remember" type="checkbox" checked> Keep me signed in</label>
+          <p class="acct-msg" role="alert"></p>
+          <button type="submit" class="btn">Create account</button>
+          <p class="acct-note">No email is sent. You’ll get a one-time recovery code instead — keep it somewhere safe.</p>
+        </form>
+        <form id="acct-signin" class="acct-form" method="post" action="#" autocomplete="on" novalidate aria-labelledby="tab-signin" hidden>
+          <label for="si-login">Username or email</label>
+          <input id="si-login" name="username" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required maxlength="254">
+          <label for="si-pass">Password</label>
+          <input id="si-pass" name="password" type="password" autocomplete="current-password" required maxlength="200">
+          <label class="chk"><input id="si-rem" name="remember" type="checkbox" checked> Keep me signed in</label>
+          <p class="acct-msg" role="alert"></p>
+          <button type="submit" class="btn">Sign in</button>
+          <p class="acct-note"><button type="button" class="link" data-acct-tab="forgot">Forgot your password?</button></p>
+        </form>
+        <form id="acct-forgot" class="acct-form" method="post" action="#" autocomplete="on" novalidate hidden>
+          <p class="acct-note">Reset your password with the recovery code you got when you made your account.</p>
+          <label for="rc-login">Username or email</label>
+          <input id="rc-login" name="username" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required maxlength="254">
+          <label for="rc-code">Recovery code</label>
+          <input id="rc-code" name="recovery-code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" required maxlength="32" placeholder="XXXXX-XXXXX-XXXXX-XXXXX" class="mono">
+          <label for="rc-pass">New password</label>
+          <input id="rc-pass" name="new-password" type="password" autocomplete="new-password" required minlength="8" maxlength="200" placeholder="At least 8 characters">
+          <label for="rc-pass2">Confirm new password</label>
+          <input id="rc-pass2" name="confirm-password" type="password" autocomplete="new-password" required maxlength="200">
+          <label class="chk"><input id="rc-rem" name="remember" type="checkbox" checked> Keep me signed in</label>
+          <p class="acct-msg" role="alert"></p>
+          <button type="submit" class="btn">Set new password</button>
+          <p class="acct-note"><button type="button" class="link" data-acct-tab="signin">Back to sign in</button> · Lost your code too? Email <a href="mailto:officialcable@protonmail.com">officialcable@protonmail.com</a>.</p>
+        </form>
+      </div>
+
+      <div id="acct-rc" hidden>
+        <h3>Save your recovery code</h3>
+        <p>It’s the only way back into your account if you forget your password. It’s shown once.</p>
+        <p class="rc-code mono" id="rc-show"></p>
+        <p class="acct-row"><button type="button" class="btn alt" id="rc-copy">Copy</button></p>
+        <label class="chk"><input type="checkbox" id="rc-saved"> I saved my recovery code</label>
+        <p><button type="button" class="btn" id="rc-continue" disabled>Continue</button></p>
+      </div>
+
+      <div id="acct-in" hidden>
+        <p class="acct-hi">Signed in as <b data-acct-name></b> <span class="ok">✓</span></p>
+        <p class="acct-note">You’re set for launch. When WrestleWorld opens <strong>{{LAUNCH_LABEL}}</strong> on this device you’ll already be signed in — your packs are on your account.</p>
+        <details class="acct-manage">
+          <summary>Manage account</summary>
+          <p class="acct-row"><button type="button" class="btn alt sm" id="acct-signout">Sign out</button> <button type="button" class="btn alt sm" id="acct-signout-all">Sign out everywhere</button></p>
+          <form id="acct-delete" class="acct-form" method="post" action="#" novalidate>
+            <input type="text" name="username" autocomplete="username" hidden readonly>
+            <label for="del-pass">Delete account — enter your password</label>
+            <input id="del-pass" name="password" type="password" autocomplete="current-password" maxlength="200">
+            <p class="acct-msg" role="alert"></p>
+            <button type="submit" class="btn danger sm">Delete my account</button>
+          </form>
+        </details>
+      </div>
+
+      <div id="acct-down" hidden>
+        <p class="acct-msg">Can’t reach WrestleWorld accounts right now. Check your connection and try again.</p>
+        <p><button type="button" class="btn alt" id="acct-retry">Try again</button></p>
+      </div>
+    </div>
+
+    <div class="packs" id="packs">
+      <h3 class="packs-h">DLC packs</h3>
+{{PACK_CARDS}}
+      <form id="acct-redeem" class="acct-form redeem" method="post" action="#" autocomplete="off" novalidate hidden>
+        <label for="rd-code">Bought a pack? Add your code</label>
+        <div class="acct-row"><input id="rd-code" name="code" type="text" autocapitalize="characters" spellcheck="false" maxlength="40" placeholder="WWOMR-XXXX-XXXX-XXXX" class="mono"><button type="submit" class="btn sm">Add</button></div>
+        <p class="acct-msg" role="alert"></p>
+        <p class="acct-note">After checkout, get your code on the <a href="./purchase/">purchase page</a> (email + Square receipt number). While you’re signed in there it’s added to your account automatically.</p>
+      </form>
+    </div>
+  </div>
+</section>
 <section id="features" class="sec">
   <h2><span>Features</span></h2>
   <p class="lead">Fixed 3/4 camera, hand-matched pixel wrestlers and timing-based grapples — every match you can book, any ring, anywhere.</p>
@@ -119,7 +227,7 @@
     <img class="omr-logo" src="./promos/omr.png" alt="One More Run — Legends · Free Agents" width="610" height="216" loading="lazy">
     <div>
       <h3>One More Run <span class="pill dlc">DLC · $2.25</span></h3>
-      <p>{{LEGEND_COUNT}} legends from classic eras, no promotion — sign them anywhere, use them in any match. One-time $2.25, card only. <strong>Available at launch</strong>, unlocked right in the game.</p>
+      <p>{{LEGEND_COUNT}} legends from classic eras, no promotion — sign them anywhere, use them in any match. One-time $2.25, card only. <strong>On sale now</strong> — buy it on your account in <a href="#account">Account &amp; DLC</a> and the legends are ready when the game opens.</p>
     </div>
   </div>
   <ul class="names legend-names">{{LEGENDS}}</ul>
@@ -131,9 +239,10 @@
     <details open><summary>When does it launch?</summary><p>{{LAUNCH_LABEL}}. The countdown above shows it in your own time zone too. The game opens on this page the moment it's live.</p></details>
     <details><summary>What can I play it on?</summary><p>It plays right in your web browser on phones, tablets and computers — nothing to install. Touch controls on phones, keyboard or a gamepad on PC. For the best experience, add it to your Home Screen so it opens full screen like an app.</p></details>
     <details><summary>How do I add it to my Home Screen?</summary><p><b>iPhone/iPad:</b> open this page in Safari, tap Share, then <em>Add to Home Screen</em>. <b>Android:</b> in Chrome tap ⋮ then <em>Add to Home screen</em> or <em>Install app</em>. Add it now — on launch day the same icon opens the game.</p></details>
-    <details><summary>How much does it cost?</summary><p>WrestleWorld 2027 is free to play. Every promotion, match type, venue and editor is included. The only paid extra is the optional One More Run legends DLC.</p></details>
-    <details><summary>How do I unlock One More Run?</summary><p>From launch, tap the One More Run button in the game ($2.25 one-time, card). After checkout the legends unlock in your game, and your unlock is saved with your game. Questions or a refund: <a href="mailto:officialcable@protonmail.com">officialcable@protonmail.com</a>.</p></details>
-    <details><summary>Do I need an account?</summary><p>No. Your game saves automatically in your browser, and you can export and import your save file from the menu.</p></details>
+    <details><summary>How much does it cost?</summary><p>WrestleWorld 2027 is free to play. Every promotion, match type, venue and editor is included. The only paid extras are the optional One More Run legends DLC and the Passport Pack.</p></details>
+    <details><summary>Do I need an account?</summary><p>Yes — a free WrestleWorld account (username or email + password). Make it now in <a href="#account">Account &amp; DLC</a>. Your saves, progress and packs follow your account to every phone, tablet and computer. “Keep me signed in” keeps you signed in on this device, so the game opens signed in at launch.</p></details>
+    <details><summary>Can I buy packs before launch?</summary><p>Yes. Sign in, then buy One More Run ($2.25) or pre-order the Passport Pack ($2.25, unlocks February 14, 2027), and claim the free Total Nonstop Pack. One More Run and Total Nonstop are ready the moment the game opens {{LAUNCH_LABEL}}. The free Honor the Legacy Pack can be claimed from April 2, 2027.</p></details>
+    <details><summary>How does my purchase get to my account?</summary><p>After checkout you land on the purchase page. Enter your checkout email and the receipt number from your Square receipt to see your code — while you’re signed in, it’s added to your account automatically. You can also type it under “Add your code”. New orders show up a few minutes after paying. Each code unlocks one account. Questions or a refund: <a href="mailto:officialcable@protonmail.com">officialcable@protonmail.com</a>.</p></details>
   </div>
 </section>
 </main>
@@ -141,11 +250,13 @@
 <footer class="foot">
   <img src="./assets/wrestleworld-logo-sm.webp" alt="WrestleWorld 2027" width="160" height="100" loading="lazy">
   <p><strong>WrestleWorld 2027</strong> — a GAME by Cable original. Free to play.</p>
-  <p class="small">Contact: <a href="mailto:officialcable@protonmail.com">officialcable@protonmail.com</a> · Already bought One More Run? <a href="./purchase/">My purchase</a></p>
+  <p class="small">Contact: <a href="mailto:officialcable@protonmail.com">officialcable@protonmail.com</a> · Already bought a pack? <a href="./purchase/">Get your code</a></p>
   <p class="small">Promotion names, logos and championship designs belong to their respective owners.</p>
 </footer>
 
 <dialog id="lb" aria-label="Screenshot"><button class="x" aria-label="Close">×</button><img alt=""><p></p></dialog>
+<script type="application/json" id="ww-acct-data">{{ACCT_DATA}}</script>
 <script src="./landing.js" defer></script>
+<script type="module" src="./account.js"></script>
 </body>
 </html>
