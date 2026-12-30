@@ -2,7 +2,7 @@
 import { el, pick, uid } from '../engine/util.js';
 import { show, back, btn, opt, foot, toast, refresh, focusFirst, root } from './ui.js';
 import { DB, wrestler, promo, settings, saveSettings, lastSetup, saveLastSetup, rebuild as rebuildDB } from '../data/store.js';
-import { defaultRules, RULE_TYPES, CAGE_ESCAPES, LADDER_ITEMS, cageEscapeMode, VENUE_LIST, ARENA_SIZES } from '../data/data.js';
+import { defaultRules, RULE_TYPES, CAGE_ESCAPES, CAGE_STYLES, cageStyleId, LADDER_ITEMS, cageEscapeMode, VENUE_LIST, ARENA_SIZES } from '../data/data.js';
 import { holderCount, titleRules, eligibleTitles } from '../data/titles.js';
 import { Champions, Roster } from './universe.js';
 import { TournamentHub } from './tournament.js';
@@ -53,7 +53,7 @@ export const ROYAL_SIDES = [[3, '3 wrestlers'], [4, '4 wrestlers'], [5, '5 wrest
 export function titleChoices(size) { return eligibleTitles(DB.titles, size, S && S.rules && S.rules.type); }
 function fixSetup() { const ws = DB.wrestlers; S.sides = S.sides || 2; if (S.rules.type === 'chamber') { S.sides = 6; if (S.size > 2) S.size = 2; } else if (S.rules.type === 'royal') { S.size = 1; S.sides = Math.max(3, Math.min(6, S.sides || 6)); if (S.sides === 3 && !S.royalSides) S.sides = 6; S.royalSides = S.sides; } else if (S.sides > 4) S.sides = 2; // Chamber of Elimination: always six sides (singles, or teams of two)
   while (S.teams.length < S.sides) { S.teams.push([]); S.ctrl.push([]); } S.teams.length = S.sides; S.ctrl.length = S.sides; if (S.rules.type === 'warcage' && S.sides > 2) S.sides = 2, S.teams.length = 2, S.ctrl.length = 2;
-  S.rules.cageEscape = cageEscapeMode(S.rules.cageEscape); if (S.rules.title && !titleChoices(S.size).some(t => t.id === S.rules.title)) S.rules.title = null;
+  S.rules.cageEscape = cageEscapeMode(S.rules.cageEscape); S.rules.cageStyle = cageStyleId(S.rules.cageStyle); if (S.rules.title && !titleChoices(S.size).some(t => t.id === S.rules.title)) S.rules.title = null;
   for (let t = 0; t < S.teams.length; t++) { while (S.teams[t].length < S.size) S.teams[t].push(pick(ws).id); S.teams[t].length = S.size; while (S.ctrl[t].length < S.size) S.ctrl[t].push('cpu'); S.ctrl[t].length = S.size; S.teams[t] = S.teams[t].map(id => wrestler(id) ? id : pick(ws).id); } if (!DB.arenas.find(a => a.id === S.arenaId)) S.arenaId = DB.arenas[0].id; if (S.rules.type === 'royal') { const A = DB.arenas.find(a => a.id === S.arenaId); if (A && A.double) S.arenaId = (DB.arenas.find(a => !a.double) || A).id; } /* battle royal: single ring only */ if (S.show && !(DB.shows || []).some(x => x.name === S.show)) S.show = null;
   S.managers = (S.managers || []).slice(0, S.teams.length).map(id => id && wrestler(id) ? id : null); }
 const CTRL = [[0, 'P1'], [1, 'P2'], ['cpu', 'CPU']];
@@ -78,6 +78,7 @@ export const Exhibition = { render() {
     R.type === 'royal' ? null : opt('Disqualification', [[true, 'On'], [false, 'Off']], () => R.dq, v => R.dq = v), R.type === 'royal' ? null : opt('Count-out', [[true, 'On'], [false, 'Off']], () => R.countout, v => R.countout = v),
     R.type === 'royal' ? null : opt('Rope breaks', [[true, 'On'], [false, 'Off']], () => R.ropeBreaks, v => R.ropeBreaks = v), R.type === 'royal' ? null : opt('Weapons under ring', [[true, 'On'], [false, 'Off']], () => R.weapons, v => R.weapons = v),
     opt('Blood', [[true, 'On'], [false, 'Off']], () => R.blood, v => R.blood = v), R.type === 'cage' ? opt('Cage escape', CAGE_ESCAPES, () => cageEscapeMode(R.cageEscape), v => R.cageEscape = v, 'escape') : null,
+    R.type === 'cage' ? opt('Cage style', CAGE_STYLES, () => cageStyleId(R.cageStyle), v => R.cageStyle = v, 'cagestyle') : null,
     opt('CPU difficulty', [['easy', 'Easy'], ['normal', 'Normal'], ['hard', 'Hard'], ['expert', 'Expert']], () => R.difficulty, v => R.difficulty = v),
     opt('Ring', (R.type === 'royal' ? DB.arenas.filter(a => !a.double) : DB.arenas).map(a => [a.id, a.name + (a.sides === 6 ? ' (6-sided)' : '') + (a.ropeType === 'none' || a.noRopes ? ' (no ropes)' : '') + ccTag(a)]), () => S.arenaId, v => S.arenaId = v),
     opt('Venue', [[null, "Ring's own venue"], ...VENUE_LIST], () => S.venue || null, v => S.venue = v, 'venue'), // nothing locked: any ring in any venue, any match type
