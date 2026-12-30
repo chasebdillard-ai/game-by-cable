@@ -8,6 +8,8 @@ export const ACTIONS = ['up', 'down', 'left', 'right', 'weak', 'med', 'strong', 
 export const SNAP_EVERY = 3; // host sends a snapshot every 3 sim steps = 20 per second
 /** singles-friendly match types for Quick Match (owner 2026-12-29: no battle royal / multi-man) */
 export const ONLINE_TYPES = ['normal', 'nodq', 'submission', 'fca', 'cage'];
+/** Steel Cage look the host may pick (optional `cage` in the setup; missing = 'steel', so older peers still match) — keep in step with CAGE_STYLES in data.js */
+export const ONLINE_CAGES = ['steel', 'blue'];
 export const ONLINE_VENUES = Object.keys(VENUES).filter(v => v !== 'cruise'); // cruise rolls the camera; keep the view steady online
 export const ONLINE_SIZES = ARENA_SIZES.map(s => s[0]).filter(s => s !== 'tiny');
 export const SEARCH_CPU_OFFER = 45; // seconds of searching before "Play the CPU while you wait"
@@ -26,6 +28,6 @@ export function parseMsg(s, maxLen = 32768) { if (typeof s !== 'string' || s.len
 
 /** the match the host picked, checked on the guest before it builds anything (ids must exist in the shipped packs) */
 export function validSetup(s, has) { return !!s && Array.isArray(s.teams) && s.teams.length === 2 && s.teams.every(t => Array.isArray(t) && t.length === 1 && typeof t[0] === 'string' && has.wrestler(t[0]))
-  && typeof s.arenaId === 'string' && has.arena(s.arenaId) && ONLINE_TYPES.includes(s.type) && ONLINE_VENUES.includes(s.venue) && ONLINE_SIZES.includes(s.size); }
+  && typeof s.arenaId === 'string' && has.arena(s.arenaId) && ONLINE_TYPES.includes(s.type) && ONLINE_VENUES.includes(s.venue) && ONLINE_SIZES.includes(s.size) && (s.cage === undefined || ONLINE_CAGES.includes(s.cage)); }
 
 export const randomSid = () => Array.from({ length: 12 }, () => 'abcdefghijklmnopqrstuvwxyz0123456789'[Math.floor(Math.random() * 36)]).join('');

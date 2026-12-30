@@ -379,7 +379,7 @@ export class Renderer {
     g.fillStyle = CAP; const ce = { x: (e2.x + f2.x) / 2, y: (e2.y + f2.y) / 2 }; g.fillRect(Math.round(ce.x) - 2, Math.round(ce.y) - 2, 4, 3); }
   drawTacks() { const g = this.g; for (const t of this.m.tackAreas) { const rng = seeded(Math.floor(t.seed)); const n = Math.min(60, t.n); for (let i = 0; i < n; i++) { const a = rng() * 6.28, r = Math.sqrt(rng()) * t.r; const p = this.P(t.x + Math.cos(a) * r, t.y + Math.sin(a) * r, t.z); g.fillStyle = rng() > 0.5 ? '#f2f6fa' : '#b8c0c8'; g.fillRect(Math.round(p.x), Math.round(p.y), 1, 1); } } }
   /** Steel cage around the ring (cage match) or one giant roofed cage over both rings (WarCage), with a door. */
-  drawCage(front) { const g = this.g, m = this.m, R = m.ring; const wg = !!m.rules.warcage; const G = R.multi ? R.outline : R; const ap = G.offset(R.apronW - 0.05); const H = wg ? CAGE_H + 14 : CAGE_H; const d = m.door;
+  drawCage(front) { if (!this.m.rules.warcage && this.m.rules.cageStyle === 'blue') return this.drawBlueCage(front); const g = this.g, m = this.m, R = m.ring; const wg = !!m.rules.warcage; const G = R.multi ? R.outline : R; const ap = G.offset(R.apronW - 0.05); const H = wg ? CAGE_H + 14 : CAGE_H; const d = m.door;
     G.edges.forEach((e, i) => { if (e.front !== front) return; const a = ap[i], b = ap[(i + 1) % ap.length]; const pa = this.P(a.x, a.y, RING_Z), pb = this.P(b.x, b.y, RING_Z);
       g.save(); g.globalAlpha = front ? 0.42 : 0.72; g.strokeStyle = '#7d848c'; g.lineWidth = 1; const L = Math.hypot(b.x - a.x, b.y - a.y), n = Math.round(L * 2.4);
       // door gap on this wall?
@@ -402,6 +402,43 @@ export class Renderer {
       g.restore(); g.globalAlpha = 0.9; g.strokeStyle = '#c3c9d0'; g.lineWidth = 2; g.beginPath(); ap.forEach((v, i) => { const p = this.P(v.x, v.y, RING_Z + H); i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y); }); g.closePath(); g.stroke();
       // centre beam + hanging lights
       const c = R.center(); const pb2 = this.P(c.x, c.y, RING_Z + H); g.fillStyle = '#2a2e36'; g.fillRect(Math.round(pb2.x) - 18, Math.round(pb2.y) - 2, 36, 3); g.fillStyle = '#fff4c8'; for (const k of [-12, 0, 12]) g.fillRect(Math.round(pb2.x) + k - 1, Math.round(pb2.y) + 1, 3, 1); g.restore(); }
+  }
+  /** Classic Blue Steel Cage (Steel Cage match, cage style 'blue'; owner 2026-12-30, matched by eye to his reference photos):
+   * round blue-painted bars — verticals with horizontal crossbars in square-ish cells — standing on the apron, each wall built from
+   * panels joined by doubled frame posts, a thick flat top rail (open top), a bottom rail on the apron and a barred door in one side.
+   * Same footprint, height, door gap and draw passes as the standard cage (back walls before the back ropes, front walls after the
+   * apron-front sprites with the mesh see-through), so climbing, escapes, the door and the front-post/rope order are untouched. */
+  drawBlueCage(front) { const g = this.g, m = this.m, R = m.ring; const G = R.multi ? R.outline : R; const ap = G.offset(R.apronW - 0.05); const H = CAGE_H; const d = m.door;
+    const BAR = front ? '#3462b4' : '#2a5199', LIT = front ? '#7c9fd4' : '#5d80b8', DK = front ? '#1d3a72' : '#182f5e', ROWS = 13, DOOR_H = 26;
+    G.edges.forEach((e, i) => { if (e.front !== front) return; const a = ap[i], b = ap[(i + 1) % ap.length]; const pa = this.P(a.x, a.y, RING_Z), pb = this.P(b.x, b.y, RING_Z);
+      const L = Math.hypot(b.x - a.x, b.y - a.y); const at = k => ({ x: pa.x + (pb.x - pa.x) * k, y: pa.y + (pb.y - pa.y) * k });
+      let dk0 = -1, dk1 = -1; if (d) { const ex = b.x - a.x, ey = b.y - a.y; const dx0 = d.x + d.e.n.x * R.apronW - a.x, dy0 = d.y + d.e.n.y * R.apronW - a.y; const t = (dx0 * ex + dy0 * ey) / (L * L), off = Math.abs(dx0 * ey - dy0 * ex) / L; if (t > 0 && t < 1 && off < 0.6) { dk0 = t - d.w / 2 / L; dk1 = t + d.w / 2 / L; } }
+      const np = Math.max(2, Math.round(L / 2.8)), per = 8; const inDoor = k => dk0 >= 0 && k > dk0 + 0.002 && k < dk1 - 0.002;
+      g.save(); g.globalAlpha = front ? 0.5 : 0.8; g.lineCap = 'butt';
+      // horizontal crossbars (skip the door opening below the door header)
+      for (let r = 1; r < ROWS; r++) { const h = H * r / ROWS; g.strokeStyle = BAR; g.lineWidth = 1; g.beginPath();
+        if (dk0 >= 0 && h < DOOR_H) { const q0 = at(dk0), q1 = at(dk1); g.moveTo(pa.x, pa.y - h); g.lineTo(q0.x, q0.y - h); g.moveTo(q1.x, q1.y - h); g.lineTo(pb.x, pb.y - h); } else { g.moveTo(pa.x, pa.y - h); g.lineTo(pb.x, pb.y - h); } g.stroke(); }
+      // vertical bars: `per` cells per panel; round bars = a lit edge on one side, shade on the other
+      for (let s2 = 1; s2 < np * per; s2++) { if (s2 % per === 0) continue; const k = s2 / (np * per); const p = at(k); const y0 = inDoor(k) ? p.y - DOOR_H : p.y; const x = Math.round(p.x);
+        g.fillStyle = BAR; g.fillRect(x, Math.round(p.y - H), 1, Math.round(y0 - (p.y - H))); }
+      g.globalAlpha = front ? 0.85 : 0.95;
+      // panel frame posts: doubled posts at each seam, a single heavy post at the wall ends
+      for (let k2 = 0; k2 <= np; k2++) { const k = k2 / np; const p = at(k); const x = Math.round(p.x); const edge = k2 === 0 || k2 === np; const y0 = inDoor(k) ? p.y - DOOR_H : p.y;
+        const hgt = Math.round(y0 - (p.y - H)); for (const dx of edge ? [0] : [-1, 1]) { g.fillStyle = DK; g.fillRect(x + dx - 1, Math.round(p.y - H), 2, hgt); g.fillStyle = LIT; g.fillRect(x + dx - 1, Math.round(p.y - H), 1, hgt); } }
+      // top rail (flat, open top) + bottom rail on the apron
+      g.globalAlpha = 1; const rail = (h, w, c, lit) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(pa.x, pa.y - h); g.lineTo(pb.x, pb.y - h); g.stroke(); if (lit) { g.strokeStyle = lit; g.lineWidth = 0.8; g.beginPath(); g.moveTo(pa.x, pa.y - h - w / 2 + 0.4); g.lineTo(pb.x, pb.y - h - w / 2 + 0.4); g.stroke(); } };
+      rail(H, 2.4, BAR, LIT); g.globalAlpha = front ? 0.8 : 1;
+      if (dk0 >= 0) { const q0 = at(dk0), q1 = at(dk1); for (const [u, v] of [[pa, q0], [q1, pb]]) { g.strokeStyle = DK; g.lineWidth = 1.6; g.beginPath(); g.moveTo(u.x, u.y - 0.8); g.lineTo(v.x, v.y - 0.8); g.stroke(); } }
+      else rail(0.8, 1.6, DK);
+      if (dk0 >= 0) { const q0 = at(dk0), q1 = at(dk1); g.globalAlpha = 1; // door: heavy blue frame + a barred blue door panel on hinges, chrome latch
+        for (const q of [q0, q1]) { g.fillStyle = DK; g.fillRect(Math.round(q.x) - 1, Math.round(q.y - DOOR_H - 1), 2, DOOR_H + 1); g.fillStyle = LIT; g.fillRect(Math.round(q.x) - 1, Math.round(q.y - DOOR_H - 1), 1, DOOR_H + 1); }
+        g.strokeStyle = BAR; g.lineWidth = 2; g.beginPath(); g.moveTo(q0.x, q0.y - DOOR_H); g.lineTo(q1.x, q1.y - DOOR_H); g.stroke();
+        const op = d.open || 0, swing = op * 1.2, dx = q1.x - q0.x, dy = q1.y - q0.y; const ex2 = q0.x + dx * Math.cos(swing) + 9 * Math.sin(swing), ey2 = q0.y + dy * Math.cos(swing) + 5 * Math.sin(swing);
+        g.globalAlpha = front ? 0.6 : 0.85; g.strokeStyle = BAR; g.lineWidth = 1; for (let k = 1; k < 4; k++) { const u = k / 4; g.beginPath(); g.moveTo(q0.x + (ex2 - q0.x) * u, q0.y + (ey2 - q0.y) * u); g.lineTo(q0.x + (ex2 - q0.x) * u, q0.y + (ey2 - q0.y) * u - DOOR_H); g.stroke(); }
+        for (const h of [DOOR_H * 0.33, DOOR_H * 0.66]) { g.beginPath(); g.moveTo(q0.x, q0.y - h); g.lineTo(ex2, ey2 - h); g.stroke(); }
+        g.globalAlpha = 1; g.strokeStyle = DK; g.lineWidth = 1.5; g.beginPath(); g.moveTo(q0.x, q0.y); g.lineTo(ex2, ey2); g.lineTo(ex2, ey2 - DOOR_H); g.lineTo(q0.x, q0.y - DOOR_H); g.stroke();
+        if (op < 0.2) { g.fillStyle = '#d8dde4'; g.fillRect(Math.round(ex2) - 2, Math.round(ey2 - 14), 2, 3); } }
+      g.restore(); });
   }
   /** Ladder match prize hanging from a hook above the ring centre: the real championship's belt art when a title is on the line, otherwise a briefcase or trophy. */
   drawItem() { const g = this.g, m = this.m, it = m.item; const Z = this.ZM; it.sway = Math.max(0, (it.sway || 0) - 1 / 60); const sw = Math.sin(m.time * 2.2) * 1.2 + Math.sin(m.time * 9) * it.sway * 3;

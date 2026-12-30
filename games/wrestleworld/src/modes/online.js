@@ -14,7 +14,7 @@ import { showTouch, isTouch } from '../input/touch.js';
 import { sfx, crowd, stopMusic, playTheme, initAudio } from '../audio/audio.js';
 import { portrait, ModeSelect } from './menus.js';
 import { lockedCards } from './dlc-ui.js';
-import { PROTO, SNAP_EVERY, ONLINE_TYPES, ONLINE_VENUES, ONLINE_SIZES, SEARCH_CPU_OFFER, encodeInput, decodeInput, validInput, validSetup, randomSid } from '../net/proto.js';
+import { PROTO, SNAP_EVERY, ONLINE_TYPES, ONLINE_CAGES, ONLINE_VENUES, ONLINE_SIZES, SEARCH_CPU_OFFER, encodeInput, decodeInput, validInput, validSetup, randomSid } from '../net/proto.js';
 import { SnapWriter, SnapReader } from '../net/snap.js';
 import { Queue, Room, searchingNow } from '../net/link.js';
 
@@ -72,7 +72,7 @@ function stopSearch() { clearInterval(timerIv); if (S.queue) { S.queue.stop(); S
 function cancelSearch() { stopSearch(); sfx('back'); show(OnlineMenu); }
 
 /** CPU match while the search keeps running; a small badge shows the search time and a Cancel */
-function cpuWhileWaiting() { S.cpuWhileWait = true; const me = myWid(); const pool = DB.wrestlers.filter(w => w.id !== me); const opp = pick(pool); const r = defaultRules(); r.type = pick(ONLINE_TYPES);
+function cpuWhileWaiting() { S.cpuWhileWait = true; const me = myWid(); const pool = DB.wrestlers.filter(w => w.id !== me); const opp = pick(pool); const r = defaultRules(); r.type = pick(ONLINE_TYPES); if (r.type === 'cage') r.cageStyle = pick(ONLINE_CAGES);
   const ar = pick(packArenas()); G.startMatch({ teams: [[me], [opp.id]], ctrl: [[0], ['cpu']], rules: r, arenaId: ar.id, venue: pick(ONLINE_VENUES), arenaSize: pick(ONLINE_SIZES) }); showWaitBadge(); }
 function showWaitBadge() { hideWaitBadge(); const b = el('div', { id: 'onlbadge' }, el('span', { class: 'spin sm' }), el('span', {}, 'Searching online '), el('b', { id: 'onlbadge-t' }, fmt((performance.now() - S.searchT0) / 1000)), el('button', { onclick: e => { e.stopPropagation(); stopSearch(); S.cpuWhileWait = false; toast('Online search cancelled'); } }, '✕'));
   b.addEventListener('pointerdown', e => e.stopPropagation()); document.body.append(b); }
@@ -94,7 +94,7 @@ const Versus = { render() { const I = S.info; if (!I) return el('div', { class: 
   onBack() { leaveRoom(); show(OnlineMenu); } };
 function setupLine(st) { const a = packArena(st.arenaId); return `${TYPE_NAME(st.type).toUpperCase()} · ${(VENUES[st.venue] || {}).name || st.venue} · ${a ? a.name : ''} · ${SIZE_NAME(st.size)}`; }
 
-function newSetup() { const I = S.info; return { teams: [[myWid()], [I.opp.w]], arenaId: pick(packArenas()).id, type: ONLINE_TYPES.includes(window.WW_ONLINE_TYPE) ? window.WW_ONLINE_TYPE : pick(ONLINE_TYPES), venue: pick(ONLINE_VENUES), size: pick(ONLINE_SIZES) }; }
+function newSetup() { const I = S.info; const st = { teams: [[myWid()], [I.opp.w]], arenaId: pick(packArenas()).id, type: ONLINE_TYPES.includes(window.WW_ONLINE_TYPE) ? window.WW_ONLINE_TYPE : pick(ONLINE_TYPES), venue: pick(ONLINE_VENUES), size: pick(ONLINE_SIZES) }; if (st.type === 'cage') st.cage = pick(ONLINE_CAGES); return st; }
 function onRoomReady() { S.status = 'Connected.'; const e = document.getElementById('onlsetup'); if (e && !S.setup) e.textContent = 'Connected to ' + S.info.opp.tag + ' — setting up…'; if (S.info.host) hostNewGame(); }
 function hostNewGame() { S.setup = newSetup(); S.game++; S.myRe = S.oppRe = false; S.room.send({ t: 'setup', g: S.game, s: S.setup }); beginVs(); }
 function beginVs() { if (G.mode === 'online' && S.net) endNet(); show(Versus); const e = document.getElementById('onlsetup'); if (e) e.textContent = setupLine(S.setup);
@@ -119,7 +119,7 @@ function onLost() { const N = S.net; if (N && !N.over) { N.over = true; endNet()
 function leaveRoom() { clearTimeout(S.vsT); if (S.room) S.room.leave(); S.room = null; if (S.net) endNet(); S.setup = null; }
 
 // ================= the live match =================
-function startNetMatch() { if (!S.room || S.room.closed || !S.setup) return; const st = S.setup, host = S.info.host; const rules = defaultRules(); rules.type = st.type; rules.title = null;
+function startNetMatch() { if (!S.room || S.room.closed || !S.setup) return; const st = S.setup, host = S.info.host; const rules = defaultRules(); rules.type = st.type; rules.title = null; if (st.type === 'cage' && ONLINE_CAGES.includes(st.cage)) rules.cageStyle = st.cage;
   const arena = packArena(st.arenaId); const wres = id => packWrestler(id);
   const setup = { teams: st.teams, ctrl: host ? [[0], [1]] : [['cpu'], [0]], rules, arenaId: st.arenaId, venue: st.venue, arenaSize: st.size, noEntrance: true, online: true };
   initAudio(); stopMusic(); G.play.onEnd = null; G.play.start(setup, { online: true, resolve: wres, arena }); input.setKb2(false); input.clearPressed(); ui0();

@@ -192,6 +192,13 @@
       "off"
      ]
     },
+    "cageStyle": {
+     "enum": [
+      "steel",
+      "blue"
+     ],
+     "description": "Steel Cage look: steel = standard grey mesh (default), blue = Classic Blue Steel Cage. Look only."
+    },
     "item": {
      "enum": [
       "briefcase",

@@ -33,8 +33,13 @@ export const RULE_TYPES = [['normal', 'Normal'], ['nodq', 'No Disqualification']
 // Cage escape: 'both' = through the door or over the top, 'door', 'top', 'off' (old saves used true/false).
 export const CAGE_ESCAPES = [['both', 'Door or over the top'], ['door', 'Door only'], ['top', 'Over the top only'], ['off', 'Off (pin/submission only)']];
 export const LADDER_ITEMS = [['briefcase', 'Briefcase'], ['trophy', 'Trophy']];
+/** Steel Cage look (owner 2026-12-30): 'steel' = the original grey mesh cage (default, unchanged); 'blue' = Classic Blue Steel Cage —
+ * round blue-painted bars in a square-ish grid on the apron, panelled walls, flat open top, door in one side. Look only: climbing,
+ * escapes, the door and collisions are the same for every style. Steel Cage matches only (WarCage keeps its own roofed cage). */
+export const CAGE_STYLES = [['steel', 'Steel mesh (standard)'], ['blue', 'Classic Blue Steel Cage']];
+export function cageStyleId(v) { return CAGE_STYLES.some(s => s[0] === v) ? v : 'steel'; }
 export function cageEscapeMode(v) { return v === true || v === undefined ? 'both' : v === false ? 'off' : v; }
-export function defaultRules() { return { type: 'normal', barbed: false, blood: true, weapons: true, dq: true, countout: true, ropeBreaks: true, tornado: false, cageEscape: 'both', item: 'briefcase', title: null, difficulty: 'normal',
+export function defaultRules() { return { type: 'normal', barbed: false, blood: true, weapons: true, dq: true, countout: true, ropeBreaks: true, tornado: false, cageEscape: 'both', cageStyle: 'steel', item: 'briefcase', title: null, difficulty: 'normal',
   staggered: true, entryEvery: 1, weaponSet: { chair: true, tube: true, tacks: true, table: true, ladder: true } }; }
 /** Rules as the engine reads them. `sides` = number of teams (3+ = triple threat / fatal four-way: everyone legal, no DQ/count-out). */
 /** saves from before 2026-12-28 23:45 used the id 'wargames' (renamed WarCage) */
@@ -43,7 +48,7 @@ export function effectiveRules(r, sides = 2) { if (r && r.type === 'wargames') r
   const o = Object.assign({}, r); const hardcore = ['nodq', 'fca', 'cage', 'ladder', 'warcage', 'chamber', 'tables', 'royal'].includes(r.type) || r.barbed || sides > 2;
   if (hardcore) o.dq = false; if (['fca', 'cage', 'ladder', 'warcage', 'chamber', 'tables', 'royal'].includes(r.type) || sides > 2) o.countout = false; if (r.type === 'fca' || r.type === 'warcage') o.ropeBreaks = false;
   o.pins = !['submission', 'ladder', 'tables', 'royal'].includes(r.type); o.subs = !['ladder', 'tables', 'royal'].includes(r.type); o.fca = r.type === 'fca'; o.cage = r.type === 'cage'; o.ladder = r.type === 'ladder'; o.warcage = r.type === 'warcage'; o.chamber = r.type === 'chamber'; o.tables = r.type === 'tables'; o.royal = r.type === 'royal'; if (o.royal) { o.ropeBreaks = false; o.weapons = false; } // Battle Royal: only over the top rope eliminates (engine/royal.js)
-  o.escape = o.cage ? cageEscapeMode(r.cageEscape) : 'off'; o.multi = sides > 2;
+  o.escape = o.cage ? cageEscapeMode(r.cageEscape) : 'off'; o.cageStyle = o.cage ? cageStyleId(r.cageStyle) : 'steel'; o.multi = sides > 2;
   return o;
 }
 export function defaultArena() {

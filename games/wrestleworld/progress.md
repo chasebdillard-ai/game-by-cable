@@ -191,3 +191,5 @@ _Updated 2026-12-29 (Phase 5 in progress: Fire Pro feel — ring give, animation
 - Entrances, belts, editor and packs for real promotions are not built yet.
 
 See `TODO.md` for the full backlog.
+
+- 2026-12-30: Steel Cage **Cage style** option — Classic Blue Steel Cage (blue round-bar panels, open top, blue door) beside the standard steel cage (default, unchanged); Exhibition/CPU vs CPU setup, saved; online setup field; tests/cage-style.mjs.

@@ -49,6 +49,7 @@ npm run dev | npm run build | npm test | npm run test:engine | node tests/human.
 | Champions / Roster & Records screens | `src/modes/universe.js` |
 | title rules per match type, eligible titles | `titleRules`, `eligibleTitles`, `newHolders` in `src/data/titles.js` |
 | WarCage double ring geometry | `MultiRing`, `PolyGeo`, `doubleOffset` in `src/engine/ring.js` |
+| Steel Cage look (cage style: standard steel mesh = default, Classic Blue Steel Cage) | `CAGE_STYLES`/`cageStyleId` in `data.js` (rules `cageStyle`); Exhibition → Cage style (`menus.js`); drawing `drawCage` (steel, unchanged) / `drawBlueCage` in `render.js`; online setup `cage` (`ONLINE_CAGES`, `validSetup`); `tests/cage-style.mjs` |
 | WarCage entries, cage door, ladder mini-game, tables | `setupWarCage/updWarCage`, `setupDoor/updDoorExit`, `startGrab/updGrab`, `breakTable` in `match.js` |
 | venues + lighting | `VENUES` in `data.js`; `venueBackdrop`, `venueLight` in `render/arena-tex.js` |
 | canvas resolution / integer pixel scaling | `fitCanvas` in `src/render/render.js` (+ `fit()` in `main.js`) |
@@ -87,6 +88,11 @@ npm run dev | npm run build | npm test | npm run test:engine | node tests/human.
 - **New match types:** add to `RULE_TYPES`, `effectiveRules`, `titleRules` (titles can be on the line in every type), a `FINISH_CASES` row in `tests/finish.mjs` (no draws, no time limits — every match must end with a winner), and the CPU plan in `ai.js`.
 - **Tables:** never break a table on proximity alone — use `onTableTop` / `def.onTable`.
 - **New venues:** add a preset to `VENUES`, painters to `EXTRA_VENUES` (original pixel art drawn in code; no image assets, no real venue/brand names), the id to `schemas/arena.schema.json` (`tests/phase3.mjs` checks the enum matches `VENUES`).
+
+## Cage styles (owner, 2026-12-30)
+- Steel Cage matches have a **Cage style** in match setup (Exhibition / CPU vs CPU, saved with the last setup): `steel` = the original grey mesh cage (default — keep it unchanged) and `blue` = **Classic Blue Steel Cage** (early-'90s look from the owner's reference photos, never committed: round blue bars in square-ish cells, panels joined by doubled frame posts, flat open top rail, bottom rail on the apron, barred blue door). Never call it by any TV company's name.
+- Look only: same footprint, height (`CAGE_H`), door gap, climbing/escape, collisions and draw passes as the steel cage (back walls before the back ropes, front walls after the apron-front sprites with the mesh see-through, so the front post/rope order stays as below). WarCage keeps its own roofed cage whatever `cageStyle` says. Tournaments / title bookings use the default. Online Quick Match: the host may put `cage` in the setup (guest checks it; missing = steel).
+- New cage style: add it to `CAGE_STYLES`, `ONLINE_CAGES`, the save schema enum and a draw branch in `drawCage`; `tests/cage-style.mjs` checks they agree.
 
 ## Ring rules (owner, Chase, 2026-12-29) — keep them
 - **Rings sit high with a tall apron** (`ringHeight: 'tall'` default) and **posts stand at the true corners** of the platform — never on the rope line (that reads like a boxing ring).
