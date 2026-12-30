@@ -18,6 +18,7 @@ import { beltThumb, plateThumb, drawBeltLit, shinePhase, photoBox } from './belt
 import { drawTrophy, trophyCanvas } from './trophy.js';
 import { drawBlueCage as drawBlueCageSides } from './blue-cage.js';
 import { drawAsylum, asylumCam } from './steel-asylum.js';
+import { drawReaper } from './reapers-room.js';
 // real-world scale (Chase, 2026-12-28): a 185 cm wrestler is ~64 design units tall, so 1 m ≈ 34.6 du.
 // A belt's centre plate is ~30 cm (≈10 du), the whole strap ~1.2 m; a cup trophy ~60–70 cm (≈23 du).
 export const DU_PER_M = 34.6;
@@ -98,7 +99,7 @@ export class Renderer {
    *  Placed on the floor along the back-right side of the ring, between the apron and the barricade. */
   placeProps() { const m = this.m, R = m.ring, A = this.arena; const G = R.multi ? R.outline : R; const d = { x: 0.28, y: -0.96 };
     let e = G.edges[0]; for (const q of G.edges) if (q.n.x * d.x + q.n.y * d.y > e.n.x * d.x + e.n.y * d.y) e = q;
-    const mx = (e.a.x + e.b.x) / 2, my = (e.a.y + e.b.y) / 2; const off = R.apronW + 2.5; const t = { x: e.tx, y: e.ty }; const side = (t.x - t.y) > 0 ? 1 : -1; // +1 = towards screen right
+    const mx = (e.a.x + e.b.x) / 2, my = (e.a.y + e.b.y) / 2; const off = m.rr ? m.rr.Rw + 1.7 - (R.apothem || 6) : R.apronW + 2.5; /* Reaper's Room: the desk sits outside the round wall */ const t = { x: e.tx, y: e.ty }; const side = (t.x - t.y) > 0 ? 1 : -1; // +1 = towards screen right
     const desk = { k: 'desk', x: mx + e.n.x * off + t.x * side * 1.0, y: my + e.n.y * off + t.y * side * 1.0, n: e.n, t: { x: t.x * side, y: t.y * side }, len: 3.6 };
     // the prize podium (owner 2026-12-29: title/tournament prizes sit at ringside, visible all match, in every venue and structure):
     // on the floor by the FRONT-left side of the ring, towards the left corner, so the ring never hides it (the desk stays back-right)
@@ -149,6 +150,8 @@ export class Renderer {
     const reg = e => { const sd = R.sd(e.x, e.y); if (sd <= 0.05) return 2; const ed = R.nearestEdge(e.x, e.y); const ap = sd <= R.apronW + 0.05; return ed.front ? (ap ? 3 : 4) : (ap ? 1 : 0); };
     const buckets = [[], [], [], [], []]; for (const e of ents) buckets[reg(e)].push(e); for (const bk of buckets) bk.sort((a, b) => (a.x + a.y) - (b.x + b.y) || a.y - b.y);
     this.world(); if (m.ch) { drawChamber(this, false); this.world(); }
+    if (m.rr) { const out = buckets[0].filter(e => Math.hypot(e.x, e.y) > m.rr.Rw); for (const e of out) this.drawEnt(e); buckets[0] = buckets[0].filter(e => !out.includes(e)); // Reaper's Room: what stands outside the far wall (the desk) goes behind it,
+      this.world(); drawReaper(this, false); this.world(); } // then the far half of the round floor cage
     this.world(); for (const e of buckets[0]) this.drawEnt(e);
     g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(this.ringL, ox, oy + rb); this.world(); this.drawDips();
     this.drawTacks(); this.entBob = this.ringBob || 0;
@@ -162,8 +165,9 @@ export class Renderer {
     if (m.cage || m.rules.warcage) this.drawCage(true);
     if (m.asy) { this.world(); drawAsylum(this, 'front'); this.world(); } // Steel Asylum front walls + dome (see-through)
     if (m.item) this.drawItem();
-    this.entBob = 0; for (const e of buckets[4]) this.drawEnt(e);
+    this.entBob = 0; const rrOut = m.rr ? buckets[4].filter(e => Math.hypot(e.x, e.y) > m.rr.Rw) : []; for (const e of buckets[4]) if (!rrOut.includes(e)) this.drawEnt(e);
     if (m.ch) { this.world(); drawChamber(this, true); this.world(); }
+    if (m.rr) { this.world(); drawReaper(this, true); this.world(); for (const e of rrOut) this.drawEnt(e); this.world(); } // Reaper's Room: near half (see-through) in front of the floor fight; anyone already out the door in front of it
     if (this.present) this.drawPresent();
     g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(this.fg[0], ox, oy);
     this.world(); g.fillStyle = this.vignette; g.fillRect(-ox / Z, -oy / Z, this.c.width / Z, this.c.height / Z);

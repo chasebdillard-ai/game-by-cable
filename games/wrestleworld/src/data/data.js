@@ -36,7 +36,13 @@ export const LADDER_ITEMS = [['briefcase', 'Briefcase'], ['trophy', 'Trophy']];
 /** Steel Cage look (owner 2026-12-30): 'steel' = the original grey mesh cage (default, unchanged); 'blue' = Classic Blue Steel Cage —
  * round blue-painted bars in a square-ish grid on the apron, panelled walls, flat open top, door in one side. Look only: climbing,
  * escapes, the door and collisions are the same for every style. Steel Cage matches only (WarCage keeps its own roofed cage). */
-export const CAGE_STYLES = [['steel', 'Steel mesh (standard)'], ['blue', 'Classic Blue Steel Cage']];
+export const CAGE_STYLES = [['steel', 'Steel mesh (standard)'], ['blue', 'Classic Blue Steel Cage'], ['reaper', "Reaper's Room"]];
+/** Reaper's Room (owner's name, 2026-12-30): a round chain-link wall on the arena floor around the whole ring (engine/reapers-room.js).
+ * Not a ring cage: the floor between the apron and the wall is part of the fight, weapons come from under the ring, pins and
+ * submissions count anywhere inside the wall. Like the real round cage match it is pinfall/submission only by default; the one
+ * escape it can offer is its door. */
+export const REAPER_ESCAPES = [['off', 'Off (pin/submission only)'], ['door', 'Door only']];
+export function reaperEscape(v) { return v === 'door' ? 'door' : 'off'; } // only an explicit Door only turns it on (default and old values = off)
 export function cageStyleId(v) { return CAGE_STYLES.some(s => s[0] === v) ? v : 'steel'; }
 export function cageEscapeMode(v) { return v === true || v === undefined ? 'both' : v === false ? 'off' : v; }
 export function defaultRules() { return { type: 'normal', barbed: false, blood: true, weapons: true, dq: true, countout: true, ropeBreaks: true, tornado: false, cageEscape: 'both', cageStyle: 'steel', item: 'briefcase', title: null, difficulty: 'normal',
@@ -49,6 +55,7 @@ export function effectiveRules(r, sides = 2) { if (r && r.type === 'wargames') r
   if (hardcore) o.dq = false; if (['fca', 'cage', 'ladder', 'warcage', 'chamber', 'tables', 'royal', 'asylum'].includes(r.type) || sides > 2) o.countout = false; if (r.type === 'fca' || r.type === 'warcage') o.ropeBreaks = false;
   o.pins = !['submission', 'ladder', 'tables', 'royal'].includes(r.type); o.subs = !['ladder', 'tables', 'royal'].includes(r.type); o.fca = r.type === 'fca'; o.cage = r.type === 'cage'; o.ladder = r.type === 'ladder'; o.warcage = r.type === 'warcage'; o.chamber = r.type === 'chamber'; o.tables = r.type === 'tables'; o.royal = r.type === 'royal'; if (o.royal) { o.ropeBreaks = false; o.weapons = false; } // Battle Royal: only over the top rope eliminates (engine/royal.js)
   o.escape = o.cage ? cageEscapeMode(r.cageEscape) : 'off'; o.cageStyle = o.cage ? cageStyleId(r.cageStyle) : 'steel'; o.multi = sides > 2;
+  if (o.cageStyle === 'reaper') { o.cage = false; o.reaper = true; o.fca = true; o.escape = reaperEscape(r.cageEscape); } // round floor cage: no ring cage, the floor is inside
   // Steel Asylum (engine/asylum.js): enclosed like a cage (nobody leaves the ring) but escape-only — out through the hole in the dome.
   o.asylum = r.type === 'asylum'; if (o.asylum) { o.cage = true; o.escape = 'off'; o.cageStyle = 'steel'; o.pins = false; o.subs = false; o.ropeBreaks = false; o.weapons = false; }
   return o;

@@ -1,5 +1,6 @@
 // CPU logic. A Brain "presses buttons" through the same input interface as a human player.
 // Behaviour is shaped by the wrestler's logic sliders (0-100) and the match CPU difficulty.
+import { reaperAI } from '../engine/reapers-room.js';
 import { chance, rnd, dist, clamp, pick } from '../engine/util.js';
 import { MOVES } from '../data/moves.js';
 import { asylumThink } from './asylum-ai.js';
@@ -164,6 +165,7 @@ export class Brain {
     if (m.rules.ladder) { const r = this.ladderPlan(o, opp, d); if (r) return r; }
     if (m.rules.tables) { const r = this.tablesPlan(o, opp, d); if (r) return r; }
     if (m.ry) { const r = this.royalPlan(o); if (r) return r; if (oArea !== 'ring') { this.idleMove(o); return o; } }
+    if (m.rr) { const rr = reaperAI(this, o, opp); if (rr) return rr; } // Reaper's Room: out the door in the round wall (escape: Door only)
     // cage escape: the door (close, slower to get through) or over the top (always possible, can be knocked off)
     const esc = m.rules.escape; if (m.rules.cage && esc !== 'off' && opp.state === 'down' && opp.downT > 1.6 && myArea === 'ring' && w.stam > 25 && (opp.dmgRatio() > 0.35 || m.clock > 480 || m.urgency() > 0.3) && (this.escaping || chance(0.45 + m.urgency() * 0.5))) { this.escaping = true; const dr = m.door; const useDoor = (esc === 'door' || esc === 'both') && (esc === 'door' || dist(w.x, w.y, dr.x, dr.y) < 6 || this.viaDoor);
       if (useDoor) { this.viaDoor = true; const d = this.toward(o, dr.x - dr.e.n.x * 0.6, dr.y - dr.e.n.y * 0.6, 0.25); if (d < 0.7) { o.pressed.use = true; if (dr.exit) { o.wx = dr.e.n.x; o.wy = dr.e.n.y; } /* blue cage corner door: face the door, not the buckle */ this.escaping = false; this.viaDoor = false; } return o; }
@@ -236,7 +238,7 @@ export class Brain {
   tablesInRingOnly() { const m = this.m, R = m.ring; if (!m.rules.tables) return false; const free = t => !m.all.some(x => x.onTable === t);
     return !m.objects.some(t => t.type === 'table' && (t.state === 'floor' || t.state === 'held' || (t.state === 'setup' && free(t))) && R.area(t.x, t.y) === 'floor') && m.objects.some(t => t.type === 'table' && t.state === 'setup' && free(t) && R.area(t.x, t.y) !== 'floor'); }
   /** on the apron: drop to the floor (going for a ladder / opponent outside) or climb back in? */
-  wantFloor() { const w = this.w, m = this.m, R = m.ring; const opp = m.nearestOpp(w); if (m.rules.cage || m.rules.warcage || m.rules.royal) return false;
+  wantFloor() { const w = this.w, m = this.m, R = m.ring; const opp = m.nearestOpp(w); if (m.rr && (this.rrEsc || this.rrFetch)) return true; /* Reaper's Room: off to the door / under the ring */ if (m.rules.cage || m.rules.warcage || m.rules.royal) return false;
     if (this.tablesInRingOnly() && !(opp && opp.area === 'floor' && opp.state === 'down')) return false; // the tables are in the ring: stay in (or roll a downed opponent in)
     if (m.rules.tables && !w.held && this.tableT && (this.tableT.state === 'floor' || this.tableT.state === 'setup') && R.area(this.tableT.x, this.tableT.y) === 'floor' && m.time < (this.tableUntil || 0)) return true; // going for a table at ringside
     if (m.rules.ladder && m.item && !m.item.taken && !w.held) { const setup = m.objects.some(x => x.type === 'ladder' && x.state === 'setup' && dist(x.x, x.y, m.item.x, m.item.y) < 1.5); const inRing = m.objects.some(x => x.type === 'ladder' && x.state === 'floor' && R.area(x.x, x.y) !== 'floor');

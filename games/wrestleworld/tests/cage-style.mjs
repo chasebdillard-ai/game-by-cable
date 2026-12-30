@@ -15,7 +15,7 @@ let n = 0; const ok = (c, m) => { if (!c) throw new Error('FAIL: ' + m); n++; co
 console.log('cage style tests');
 let failed = false;
 try {
-  ok(CAGE_STYLES[0][0] === 'steel' && CAGE_STYLES.some(([id, name]) => id === 'blue' && name === 'Classic Blue Steel Cage'), 'cage styles: ' + CAGE_STYLES.map(s => s[1]).join(' / '));
+  ok(CAGE_STYLES[0][0] === 'steel' && CAGE_STYLES.some(([id, name]) => id === 'blue' && name === 'Classic Blue Steel Cage') && CAGE_STYLES.some(([id, name]) => id === 'reaper' && name === "Reaper's Room"), 'cage styles: ' + CAGE_STYLES.map(s => s[1]).join(' / '));
   ok(defaultRules().cageStyle === 'steel' && cageStyleId(undefined) === 'steel' && cageStyleId('nope') === 'steel' && cageStyleId('blue') === 'blue', 'default = the standard steel cage; unknown/missing values fall back to it (old saves)');
   ok(effectiveRules(Object.assign(defaultRules(), { type: 'cage', cageStyle: 'blue' })).cageStyle === 'blue' && effectiveRules(Object.assign(defaultRules(), { type: 'cage' })).cageStyle === 'steel' && effectiveRules({ type: 'cage' }).cageStyle === 'steel', 'engine rules carry the style for Steel Cage matches');
   ok(effectiveRules(Object.assign(defaultRules(), { type: 'warcage', cageStyle: 'blue' })).cageStyle === 'steel' && effectiveRules(Object.assign(defaultRules(), { type: 'normal', cageStyle: 'blue' })).cageStyle === 'steel', 'other match types ignore it (WarCage keeps its own roofed cage)');
@@ -23,7 +23,7 @@ try {
   ok(JSON.stringify(en) === JSON.stringify(CAGE_STYLES.map(s => s[0])), 'save schema lists the cage styles');
   ok(JSON.stringify(ONLINE_CAGES) === JSON.stringify(CAGE_STYLES.map(s => s[0])), 'online cage styles = CAGE_STYLES');
   const has = { wrestler: id => /^ok/.test(id), arena: id => id === 'ring' }; const base = { teams: [['ok1'], ['ok2']], arenaId: 'ring', type: 'cage', venue: 'arena', size: 'small' };
-  ok(validSetup(base, has) && validSetup(Object.assign({}, base, { cage: 'blue' }), has) && validSetup(Object.assign({}, base, { cage: 'steel' }), has) && !validSetup(Object.assign({}, base, { cage: 'gold' }), has) && !validSetup(Object.assign({}, base, { cage: 5 }), has), 'online guest accepts a known cage style or none (older hosts), refuses anything else');
+  ok(validSetup(base, has) && validSetup(Object.assign({}, base, { cage: 'blue' }), has) && validSetup(Object.assign({}, base, { cage: 'steel' }), has) && validSetup(Object.assign({}, base, { cage: 'gold' }), has) && cageStyleId('gold') === 'steel' && !validSetup(Object.assign({}, base, { cage: 5 }), has), 'online guest accepts a known cage style or none (older hosts); an unknown style (newer host) plays the standard steel cage; refuses a non-string');
   // the owner's reference photos (rebuilt 2026-12-30): two panels per side, 11 openings across x 8 tall per panel, framed door
   // 4 openings wide with its header at ~78% of the height, built into the panel right beside a CORNER post (photo c)
   ok(BLUE_CAGE.panelsPerSide === 2 && BLUE_CAGE.openingsAcross === 11 && BLUE_CAGE.rows === 8 && BLUE_CAGE.doorOpenings === 4 && Math.abs(BLUE_CAGE.doorTop - 0.78) < 1e-9, 'blue cage spec: 2 panels per side, 11 x 8 openings per panel, door 4 openings wide, header at 78%');

@@ -197,9 +197,10 @@
     "cageStyle": {
      "enum": [
       "steel",
-      "blue"
+      "blue",
+      "reaper"
      ],
-     "description": "Steel Cage look: steel = standard grey mesh (default), blue = Classic Blue Steel Cage. Look only."
+     "description": "Steel Cage style: steel = standard grey mesh (default), blue = Classic Blue Steel Cage (look; door at the steps corner), reaper = Reaper's Room (round chain-link wall on the arena floor around the ring: floor fights, under-ring weapons, pins/submissions anywhere, escape off unless Door only)."
     },
     "item": {
      "enum": [
