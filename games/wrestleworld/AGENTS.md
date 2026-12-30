@@ -89,6 +89,7 @@ npm run dev | npm run build | npm test | npm run test:engine | node tests/human.
 
 ## Ring rules (owner, Chase, 2026-12-29) — keep them
 - **Rings sit high with a tall apron** (`ringHeight: 'tall'` default) and **posts stand at the true corners** of the platform — never on the rope line (that reads like a boxing ring).
+- **Front post draw order (owner, 2026-12-29):** the post(s) nearest the camera (both neighbouring edges `front`) stand IN FRONT of their turnbuckles, so `ringRopes` front pass paints front ropes → hardware + pads → post last; back/side posts paint post → pads (pads in front). Never draw front ropes after the front post — they then cross in front of it (the reported bug). Lean/stretch bends of front ropes go under the post for the same reason.
 - **Skirt logos must be big and readable:** fill most of the skirt height, crisp (resample once with `fitImage`, keep aspect). Don't shrink them back.
 - **WWE-style look** = round posts with connector bars + taped bullropes (any tape colour) + rounded felt pads. **A new custom ring uses exactly that** (promised to the owner).
 - **TNA and most non-WWE rings** = square posts + longer, thicker horizontal rectangular pads. **Real-promotion packs get square posts + long rectangular pads unless that promotion's ring photo shows otherwise** (set `postStyle`/`padStyle` in `tools/real-packs/<id>.mjs`; `normArena` fills square/long for pack rings that don't say).

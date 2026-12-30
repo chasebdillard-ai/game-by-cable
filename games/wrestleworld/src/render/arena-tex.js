@@ -286,13 +286,16 @@ export function ringRopes(r, g, A, R, X, which, ropeFx) {
   const st = ropeStyle(A.ropeType), Z = r.ZM; const ropes = A.ropes || ['#d01c28', '#f4f4f4', '#1f48c8']; const tapes = A.tapes || [A.tape || '#f2f2f2', A.tape || '#f2f2f2', A.tape || '#f2f2f2']; const pads = A.pads || ropes;
   const th = st.wire ? Math.max(1, Math.round(st.th * Z)) : Math.max(2, Math.round(st.th * Z)); const n = R.verts.length; const padStyle = A.padStyle || 'classic', bar = A.postStyle !== 'square';
   const post = r.postSprite; const barbedOpt = r.m && r.m.rules && r.m.rules.barbed && !st.barbs && !st.none;
-  const drawPost = i => { const v = R.postPos(i); const t = X(v.x, v.y, RING_Z + POST_Z); g.drawImage(post, Math.round(t.x - post.post.w / 2), Math.round(t.y) - 1);
-    if (st.none) return; // posts only
+  // A back/side post stands behind its turnbuckles, so the pads are painted over it. The post nearest the camera stands IN
+  // FRONT of its turnbuckles (they're on its inner side, facing the ring), so there the ropes go down first, then the
+  // hardware and pads, and the post last, on top — the ropes end at the post's inner side instead of crossing in front of it.
+  const drawPost = (i, front) => { const v = R.postPos(i); const t = X(v.x, v.y, RING_Z + POST_Z); const stand = () => g.drawImage(post, Math.round(t.x - post.post.w / 2), Math.round(t.y) - 1);
+    if (!front) stand(); if (st.none) { if (front) stand(); return; } // posts only
     ROPE_Z.forEach((rz, k) => { const pi = 2 - k; const pp = R.padPos(i); const q = X(pp.x, pp.y, RING_Z + rz); const pc = (A.padColors && A.padColors[i] && A.padColors[i][pi]) || pads[pi] || '#c00';
       hardware(g, X(v.x, v.y, RING_Z + rz), q, Z, !st.connectors && !bar, bar);
       if (st.wire && padStyle === 'classic') return; // bare wire strands: no covers in the classic look
       const [pw, ph] = padDims(R, i, padStyle, st.pad, Z);
-      const sp = padSprite(r, st.pad, pc, A.padStitch, pi === 0 || padStyle === 'long' ? ((A.padLogos && A.padLogos[i]) || A.padLogo) : null, padStyle, pw, ph, A.padLogoOutline || ''); g.drawImage(sp, Math.round(q.x - sp.width / 2), Math.round(q.y - sp.height / 2)); }); };
+      const sp = padSprite(r, st.pad, pc, A.padStitch, pi === 0 || padStyle === 'long' ? ((A.padLogos && A.padLogos[i]) || A.padLogo) : null, padStyle, pw, ph, A.padLogoOutline || ''); g.drawImage(sp, Math.round(q.x - sp.width / 2), Math.round(q.y - sp.height / 2)); }); if (front) stand(); };
   const drawEdge = e => { if (st.none) return; let wob = 0; const fx = ropeFx && ropeFx[e.i]; if (fx) { fx.t += 1 / 60; wob = Math.sin(fx.t * 40) * Math.max(0, 1 - fx.t * 2.5) * 2.2 * st.wobble; if (fx.t > 0.6) delete ropeFx[e.i]; }
     const lean = ropeFx && !st.wire && r.ropeLean ? r.ropeLean[e.i] : null; const ia = R.verts.indexOf(e.a), ib = R.verts.indexOf(e.b); const pa = ia >= 0 ? R.padPos(ia, 0.04) : e.a, pb = ib >= 0 ? R.padPos(ib, 0.04) : e.b;
     // Phase 5: a body hitting the ropes stretches them outward at the contact point (u along the edge), then they twang back
@@ -306,7 +309,7 @@ export function ringRopes(r, g, A, R, X, which, ropeFx) {
       if (barbedOpt) { g.fillStyle = '#c8ccd4'; const nn = 12; for (let s = 1; s < nn; s++) { const px = a.x + (b.x - a.x) * s / nn, py = a.y + (b.y - a.y) * s / nn + st.sag * Z * 4 * (s / nn) * (1 - s / nn); g.fillRect(Math.round(px), Math.round(py) - 2, 1, th + 4); g.fillRect(Math.round(px) - 1, Math.round(py) + (th >> 1), 3, 1); } } }); };
   const isFrontPost = i => R.edges[i].front && R.edges[(i - 1 + n) % n].front;
   if (which !== 'front') { R.edges.forEach(e => { if (!e.front) drawEdge(e); }); R.verts.forEach((v, i) => { if (!isFrontPost(i)) drawPost(i); }); }
-  if (which !== 'back') { R.verts.forEach((v, i) => { if (isFrontPost(i)) drawPost(i); }); R.edges.forEach(e => { if (e.front) drawEdge(e); }); }
+  if (which !== 'back') { R.edges.forEach(e => { if (e.front) drawEdge(e); }); R.verts.forEach((v, i) => { if (isFrontPost(i)) drawPost(i, true); }); }
 }
 export function staticRopes(r, g, A, R, P) { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); const Z = r.ZM; ringRopes(r, g, A, R, (x, y, z) => { const p = P(x, y, z); return { x: p.x * Z, y: p.y * Z }; }, 'all', null); g.restore(); }
 
