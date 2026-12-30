@@ -1,6 +1,6 @@
 // Total Nonstop Pack — FREE DLC pack (owner, Chase 2026-12-29; internal id 'ctna', name players see: "Total Nonstop Pack").
 // Classic TNA: eight championships (the 2007-era belts + the 2024-design belts the TNA pack used until 2026-12-29), the
-// iMPACT! Zone (2007) six-sided ring, and Team 3D (TNA 2007). Locked like One More Run until the player unlocks it — for free —
+// iMPACT! Zone (2007) six-sided ring, Team 3D (TNA 2007) and Rampage Jackson (TNA 2013). Locked like One More Run until the player unlocks it — for free —
 // on the DLC screen (src/data/dlc.js PACKS.ctna, `free: true`); nothing in it is usable before that.
 // Belts are clean cut-outs of the owner's photos (Hark workspace sources/belts/classic-tna, never committed; the three 2024-design cut-outs came from the old dlc-staging/classic-tna/ folder, now removed),
 // logos on the ring/screen are cut-outs of the owner's 2007 photos (sources/classic-tna-arena). Wrestler sprites are original
@@ -78,6 +78,27 @@ const P = {
       moveNames: { reverseDDT: 'Saving Grace', diveHeadbutt: '"Wassup!" Diving Headbutt', rollingElbow: 'Spinning Back Elbow', shoulderTackle: 'Leaping Shoulder Block', flapjack: 'Flapjack (3D set-up)' },
       finMoves: ['diveHeadbutt'],
       bio: 'Brother Devon of Team 3D, TNA 2007 (NWA World Tag Team Champions with Brother Ray from Lockdown, April 15 2007). Finishers: the 3D (Dudley Death Drop) with Ray, Saving Grace, spinebuster. Signatures: the "Wassup!" diving headbutt, spinning back elbow, leaping shoulder block, powerslam — and getting the tables.' }
+    ,
+    { name: 'Rampage Jackson (TNA 2013)', nick: 'Rampage', gender: 'm', heightCm: 185, weightKg: 120, align: 'face', style: 'Shooter', music: 'Rampage Howl',
+      logic: { aggression: 82, strikes: 80, highfly: 2, submission: 30, weapons: 10, outside: 35, pinEager: 62, finisher: 82, taunt: 55, tag: 40 },
+      stats: { power: 88, tech: 62, speed: 64, strike: 90, sub: 66, aerial: 22, tough: 90, stamina: 78, recovery: 76, charisma: 86 },
+      finishers: ['Powerbomb (his trademark slam)', 'Ground and pound'],
+      signatures: ['Hooks / uppercut combinations', 'Knee strikes', 'Body slam', 'Belly-to-belly slam', 'Double-leg takedown', 'Spinebuster', 'Rear naked choke', 'Howl to the crowd'],
+      // owner photos (TNA 2013 debut card + ringside): very muscular heavyweight, short buzzed hair, short beard, tattoos on both upper
+      // arms and forearms, black sleeveless tee with the camo-trimmed white logo print, camo cargo pants, black boots. The big silver
+      // chain is worn only for the entrance (entrance.look) — never in the match, never a weapon or a belt.
+      look: { build: 'muscle', skin: '#6a4430', head: 'square', hair: { style: 'buzz', c1: '#16110e', c2: '#16110e' }, facial: { style: 'beard', c1: '#16110e' }, face: { style: 'none' },
+        top: { style: 'tank', c1: K, c2: '#ecece6', c3: '#5c6a44', pattern: 'chestprint' }, bottom: { style: 'pants', c1: '#6e6a4c', c2: '#3c4430', c3: '#9a8e6c', pattern: 'camo' },
+        arms: { style: 'bare', c1: K }, gloves: { style: 'none', c1: '#f2f2ee' }, knees: { style: 'none', c1: K, c2: K }, boots: { style: 'tall', c1: '#141414', c2: '' },
+        tattoo: { style: 'sleeve', c1: '#14181c' }, legs: { style: 'none', c1: '#101010' }, neck: { style: 'none', c1: '#c9ced6' } },
+      entrance: { style: 'slow', pose: 'taunt2', light: '#3a7aff', pyro: 'smoke', theme: 'Rampage Howl', look: { neck: { style: 'bigchain', c1: '#c9ced6' } },
+        beats: [{ at: 'stage', taunt: 'tRoar', say: 'AWOOOOO!' }, { at: 'corner', taunt: 'tRoar', say: 'AWOOOOO!' }] },
+      moves: { strA: 'jab', strA2: 'punch', strB: 'uppercut', strB2: 'kneeStrike', strC: 'roundhouse', strC2: 'lowKick', grA: 'gutKnees', grA2: 'headlock', grB: 'bodySlam', grB2: 'bellyToBelly', grC: 'spinebuster', grC2: 'powerslam', fin: 'powerbomb', fin2: 'highBomb',
+        bkA: 'backRake', bkB: 'german', bkC: 'backSuplex', runA: 'shoulderTackle', runB: 'runKnee', runC: 'spear', ctrRun: 'catchSlam', cnA: 'cornerPunches', cnC: 'cornerBomb', cnRun: 'cornerKnee', topGr: 'superplex',
+        gHeadA: 'groundPunch', gHeadB: 'liftUp', gHeadC: 'rearChoke', gLegA: 'soccerKick', gLegB: 'liftUp', gLegC: 'kimura', topDown: 'diveSplash', topStand: 'axeHandle', outDive: 'plancha', taunt: 'tRoar' },
+      moveNames: { powerbomb: 'Rampage Powerbomb', highBomb: 'Rampage Slam', groundPunch: 'Ground and Pound', spear: 'Double-Leg Takedown', rearChoke: 'Rear Naked Choke' },
+      finMoves: ['groundPunch'],
+      bio: 'Quinton "Rampage" Jackson, TNA 2013 (debuted on iMPACT! in June 2013). MMA brawler: hooks, uppercuts and knees, big slams, takedowns and ground-and-pound; the powerbomb is his trademark slam. Comes out howling with his big chain (entrance only).' }
   ],
   teams: [{ name: 'Team 3D (TNA 2007)', kind: 'tag', members: ['Brother Ray (TNA 2007)', 'Brother Devon (TNA 2007)'], finisher: '3D – Dudley Death Drop' }],
   sources: () => `# Total Nonstop Pack (free DLC) — sources
@@ -106,6 +127,12 @@ the player unlocks it on the DLC screen.
   leaping shoulder block, tables: https://impact.fandom.com/wiki/Team_3D, https://www.onlineworldofwrestling.com/profiles_old/b/brother-devon.html,
   https://www.thesmackdownhotel.com/wrestlers/bubba-ray-dudley-bully-ray (accessed 2026-12-29). Titles: NWA World Tag Team Champions from TNA Lockdown, April 15 2007.
 - Theme "Get The Tables" is an original generated chiptune (never their real music).
+
+## Rampage Jackson (TNA 2013)
+- Look: original pixel sprite set by eye from the owner's photos (rampage-jackson-tna-2013-a.jpeg, -b.jpeg): buzzed hair, short beard, tattoos on both arms,
+  black sleeveless logo tee with camo trim, camo cargo pants; the big silver chain is an entrance-only prop.
+- Size 6 ft 1 in / 265 lb (https://en.wikipedia.org/wiki/Rampage_Jackson infobox, accessed 2026-12-29; no TNA-billed figure found). TNA debut June 2013.
+- Style: MMA brawler — strikes, slams, takedowns, ground-and-pound; the powerbomb slam is his trademark. Theme "Rampage Howl" is an original chiptune.
 `
 };
 export default P;

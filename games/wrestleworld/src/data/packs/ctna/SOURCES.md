@@ -24,3 +24,9 @@ the player unlocks it on the DLC screen.
   leaping shoulder block, tables: https://impact.fandom.com/wiki/Team_3D, https://www.onlineworldofwrestling.com/profiles_old/b/brother-devon.html,
   https://www.thesmackdownhotel.com/wrestlers/bubba-ray-dudley-bully-ray (accessed 2026-12-29). Titles: NWA World Tag Team Champions from TNA Lockdown, April 15 2007.
 - Theme "Get The Tables" is an original generated chiptune (never their real music).
+
+## Rampage Jackson (TNA 2013)
+- Look: original pixel sprite set by eye from the owner's photos (rampage-jackson-tna-2013-a.jpeg, -b.jpeg): buzzed hair, short beard, tattoos on both arms,
+  black sleeveless logo tee with camo trim, camo cargo pants; the big silver chain is an entrance-only prop.
+- Size 6 ft 1 in / 265 lb (https://en.wikipedia.org/wiki/Rampage_Jackson infobox, accessed 2026-12-29; no TNA-billed figure found). TNA debut June 2013.
+- Style: MMA brawler — strikes, slams, takedowns, ground-and-pound; the powerbomb slam is his trademark. Theme "Rampage Howl" is an original chiptune.

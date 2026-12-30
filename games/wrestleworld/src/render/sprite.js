@@ -110,7 +110,7 @@ export const PATTERNS = ['solid', 'stripe', 'side', 'flame', 'stars', 'split', '
 export const ARMS = ['bare', 'elbowpad', 'sleeve', 'tape', 'gauntlet', 'armband', 'longsleeve'];
 export const GLOVES = ['none', 'wrist', 'fingerless', 'mma', 'boxing', 'tape', 'stripes'];
 // neckwear (Total Nonstop Pack, 2026-12-29: Brother Devon's chain): look.neck = { style, c1 }
-export const NECKWEAR = ['none', 'chain'];
+export const NECKWEAR = ['none', 'chain', 'bigchain'];
 export const KNEES = ['none', 'pads', 'bigpads', 'brace', 'legwarmers'];
 export const BOOTS = ['short', 'tall', 'kick', 'sneakers', 'bare', 'mma', 'shoes', 'cowboy'];
 export const TATTOOS = ['none', 'sleeve', 'tribal', 'forearm', 'chest', 'full', 'back', 'leg'];
@@ -315,6 +315,7 @@ export function drawWrestler(ctx, look, pose, sx, sy, face, o = {}) {
         if (top.pattern) topPattern(ctx, top, hip, sh, ww, cw, J); }
       if ((top.style === 'tank' || top.style === 'singlet') && !sk) { ctx.fillStyle = skin; const c = part(hip, sh, 0.95); ctx.beginPath(); ctx.arc(c.x + Math.cos(J.tang) * 1.8, c.y - Math.sin(J.tang) * 1.8, 2, 0, 7); ctx.fill(); }
     }
+    if (look.neck && look.neck.style === 'bigchain' && !sk) { ctx.fillStyle = look.neck.c1; for (let k = -3; k <= 3; k++) { const t = k / 3, q = part(hip, sh, 0.95 - (1 - t * t) * 0.22); ctx.fillRect(q.x + fx * (cw / 2 - 0.9 - Math.abs(t) * 0.5) + t * 2.6 - 0.9, q.y + fy * (cw / 2 - 0.9) - 0.75, 1.8, 1.5); ctx.fillStyle = shade(look.neck.c1, 0.3); ctx.fillRect(q.x + fx * (cw / 2 - 0.9 - Math.abs(t) * 0.5) + t * 2.6 - 0.5, q.y + fy * (cw / 2 - 0.9) - 0.5, 0.6, 0.5); ctx.fillStyle = look.neck.c1; } ctx.fillStyle = shade(look.neck.c1, -0.35); const q0 = part(hip, sh, 0.73); ctx.fillRect(q0.x + fx * (cw / 2 - 1.4) - 0.3, q0.y + fy * (cw / 2 - 1.4) - 0.3, 0.6, 0.6); } // heavy entrance chain (Rampage Jackson)
     if (look.neck && look.neck.style === 'chain' && !sk) { const c = part(hip, sh, 0.9); ctx.fillStyle = look.neck.c1; for (let k = -2; k <= 2; k++) { const t = k / 2; ctx.fillRect(c.x + fx * (cw / 2 - 1.6 - Math.abs(t) * 0.3) + t * 1.5 - 0.4, c.y + fy * (cw / 2 - 1.6) + Math.abs(t) * 1.4 - 0.35, 0.8, 0.7); } } // chain necklace on the chest
     // trunks / waist
     if (bot.style !== 'kilt' || true) { ctx.fillStyle = sk || bot.c1; const w2 = part(hip, sh, bot.style === 'briefs' ? 0.12 : 0.2); quad(ctx, part(hip, sh, -0.12), w2, ww + 0.8, ww + 0.6); ctx.beginPath(); ctx.arc(hip.x, hip.y, ww / 2 + 0.4, 0, 7); ctx.fill();

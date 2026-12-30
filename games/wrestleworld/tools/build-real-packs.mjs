@@ -99,7 +99,7 @@ function buildLegends(id, P) { const out = P.wrestlers.map(w => { const o = JSON
   return Object.assign({ arenas: [] }, pack); }
 /** Free DLC pack (Total Nonstop Pack, id ctna, owner 2026-12-29): hand-authored belts (photo cut-outs already in data/packs/<id>/belts/),
  *  preset ring(s), wrestlers and teams; `dlc: true, free: true` = locked until the player unlocks it (for free) on the DLC screen. */
-function buildDlcPack(id, P) { const out = P.wrestlers.map(w => { const o = JSON.parse(JSON.stringify(w)); o.id = id + '-' + slug(w.name.replace(/\(TNA 2007\)/, '')); o.promo = id; return o; });
+function buildDlcPack(id, P) { const out = P.wrestlers.map(w => { const o = JSON.parse(JSON.stringify(w)); o.id = id + '-' + slug(w.name.replace(/\s*\(TNA \d{4}\)/, '')); o.promo = id; return o; });
   const idOf = n => (out.find(w => w.name === n) || (() => { throw new Error(id + ': not on roster: ' + n); })()).id;
   const teams = (P.teams || []).map(t => Object.assign({ id: id + '-team-' + slug(t.name.replace(/\(TNA 2007\)/, '')), name: t.name, kind: t.kind, members: t.members.map(idOf) }, t.finisher ? { finisher: t.finisher } : {}));
   const belts = P.belts.map(t => { const meta = JSON.parse(fs.readFileSync(path.join(OUT, id, 'belts', t.id + '.json'), 'utf8')); if (!fs.existsSync(path.join(OUT, id, 'belts', t.id + '.webp'))) throw new Error(id + ': missing belt photo ' + t.id);
