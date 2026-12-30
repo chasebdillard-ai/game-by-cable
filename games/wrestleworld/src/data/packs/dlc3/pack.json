@@ -1,0 +1,1275 @@
+{
+ "schema": "wrestleworld.pack/1",
+ "id": "dlc3",
+ "name": "Honor the Legacy Pack",
+ "short": "Honor the Legacy Pack",
+ "original": false,
+ "real": true,
+ "dlc": true,
+ "free": true,
+ "photoBelts": true,
+ "colors": {
+  "primary": "#1a1c22",
+  "secondary": "#c9a24a"
+ },
+ "logo": null,
+ "sources": "SOURCES.md",
+ "asOf": "2026-12-30",
+ "freeAgents": true,
+ "label": "Honor the Legacy Pack",
+ "labelShort": "LEGACY",
+ "logoPending": true,
+ "shows": [],
+ "events": [],
+ "arena": {
+  "id": "dlc3-ovw-davis-arena-2026",
+  "name": "OVW Davis Arena (2026)",
+  "sides": 4,
+  "mat": "#dcdedf",
+  "matLogo": "",
+  "matText": "",
+  "matWeave": true,
+  "matWear": 0.3,
+  "ropes": [
+   "#eef0f2",
+   "#eef0f2",
+   "#eef0f2"
+  ],
+  "tapes": [
+   "#d6d8da",
+   "#d6d8da",
+   "#d6d8da"
+  ],
+  "ropeType": "twisted",
+  "posts": "#b9bdc3",
+  "postAccent": "#141416",
+  "postLogo": "",
+  "postStyle": "round",
+  "pads": [
+   "#141414",
+   "#141414",
+   "#141414"
+  ],
+  "padLogo": "",
+  "padStyle": "felt",
+  "ringHeight": "tall",
+  "apron": "#111216",
+  "apronText": "",
+  "apronLogo": "data/packs/dlc3/ring/ovw-logo.png",
+  "apronLogoSide": "data/packs/dlc3/ring/ovw-logo.png",
+  "apronTrim": "",
+  "apronSides": null,
+  "skirtFolds": true,
+  "floor": "#16161c",
+  "mats": "#1e1e26",
+  "barricade": "#16161a",
+  "barricadeTop": "#22222a",
+  "barricadeStyle": "padded",
+  "barricadeLogo": "data/packs/dlc3/ring/ovw-logo.png",
+  "barricadeText": "",
+  "crowd": 0.6,
+  "crowdRows": 4,
+  "crowdColors": [
+   "#202028",
+   "#2c2c38",
+   "#3a4a8a",
+   "#e8e8ee",
+   "#5a3a6a",
+   "#7a6a58",
+   "#141418"
+  ],
+  "stage": "#0c0c12",
+  "stageAccent": "#5a4aff",
+  "stageLogo": "data/packs/dlc3/ring/ovw-logo.png",
+  "stageText": "",
+  "deskLogo": "data/packs/dlc3/ring/ovw-logo.png",
+  "stepsLogo": "data/packs/dlc3/ring/ovw-logo.png",
+  "light": 0.82,
+  "lightColor": "#eef0ff",
+  "venue": "soundstage",
+  "timeOfDay": "night",
+  "houseLights": 0.08,
+  "wash": "#4a3cff",
+  "haze": 0.18
+ },
+ "arenas": [],
+ "belts": [
+  {
+   "id": "dlc3-roh-world-2012",
+   "name": "ROH World Championship (2012)",
+   "short": "ROH World",
+   "division": "Singles",
+   "teamSize": 1,
+   "women": false,
+   "holders": [],
+   "photo": "data/packs/dlc3/belts/dlc3-roh-world-2012.webp",
+   "photoSmall": "data/packs/dlc3/belts/dlc3-roh-world-2012-s.webp",
+   "photoAspect": 1.625,
+   "photoPlate": 0.6,
+   "photoNote": "small owner photo (552×343) of what looks like a replica on a white background; cut out as it is, nothing redrawn",
+   "artFlag": "replica photo",
+   "strap": "#151515",
+   "strapTex": "leather",
+   "stitch": "#c9a64a",
+   "plate": {
+    "shape": "oval",
+    "w": 1.1,
+    "h": 1,
+    "color": "#c89a6a",
+    "edge": "#5a4a2a",
+    "inner": "#c89a6a"
+   },
+   "layers": [],
+   "sides": {
+    "count": 2,
+    "shape": "rect",
+    "color": "#c89a6a",
+    "edge": "#5a4a2a",
+    "inner": "#c89a6a"
+   },
+   "gems": {
+    "count": 0
+   }
+  },
+  {
+   "id": "dlc3-ovw-heavyweight-modern",
+   "name": "OVW Heavyweight Championship (Modern)",
+   "short": "OVW Heavyweight",
+   "division": "Singles",
+   "teamSize": 1,
+   "women": false,
+   "holders": [],
+   "photo": "data/packs/dlc3/belts/dlc3-ovw-heavyweight-modern.webp",
+   "photoSmall": "data/packs/dlc3/belts/dlc3-ovw-heavyweight-modern-s.webp",
+   "photoAspect": 2.098,
+   "photoPlate": 0.44,
+   "strap": "#141414",
+   "strapTex": "leather",
+   "stitch": "#c9a64a",
+   "plate": {
+    "shape": "oval",
+    "w": 1.1,
+    "h": 1,
+    "color": "#c9a24a",
+    "edge": "#5a4a2a",
+    "inner": "#c9a24a"
+   },
+   "layers": [],
+   "sides": {
+    "count": 2,
+    "shape": "rect",
+    "color": "#c9a24a",
+    "edge": "#5a4a2a",
+    "inner": "#c9a24a"
+   },
+   "gems": {
+    "count": 0
+   }
+  },
+  {
+   "id": "dlc3-ovw-heavyweight-classic",
+   "name": "OVW Heavyweight Championship (Classic)",
+   "short": "OVW Heavyweight (Classic)",
+   "division": "Singles",
+   "teamSize": 1,
+   "women": false,
+   "holders": [],
+   "photo": "data/packs/dlc3/belts/dlc3-ovw-heavyweight-classic.webp",
+   "photoSmall": "data/packs/dlc3/belts/dlc3-ovw-heavyweight-classic-s.webp",
+   "photoAspect": 2.994,
+   "photoPlate": 0.34,
+   "photoNote": "owner photo on a grey blanket: both strap ends run out of the frame, so they end straight (not invented)",
+   "strap": "#161616",
+   "strapTex": "leather",
+   "stitch": "#c9a64a",
+   "plate": {
+    "shape": "oval",
+    "w": 1.1,
+    "h": 1,
+    "color": "#c2c5c8",
+    "edge": "#5a4a2a",
+    "inner": "#c2c5c8"
+   },
+   "layers": [],
+   "sides": {
+    "count": 2,
+    "shape": "rect",
+    "color": "#c2c5c8",
+    "edge": "#5a4a2a",
+    "inner": "#c2c5c8"
+   },
+   "gems": {
+    "count": 0
+   }
+  }
+ ],
+ "teams": [],
+ "trophies": [],
+ "roster": [
+  {
+   "name": "Sting (AEW 2026)",
+   "nick": "The Icon",
+   "gender": "m",
+   "heightCm": 188,
+   "weightKg": 113,
+   "align": "face",
+   "style": "All-Rounder",
+   "music": "Rafters Crow",
+   "logic": {
+    "aggression": 78,
+    "strikes": 66,
+    "highfly": 30,
+    "submission": 25,
+    "weapons": 40,
+    "outside": 55,
+    "pinEager": 55,
+    "finisher": 80,
+    "taunt": 60,
+    "tag": 40
+   },
+   "stats": {
+    "power": 76,
+    "tech": 76,
+    "speed": 58,
+    "strike": 76,
+    "sub": 76,
+    "aerial": 62,
+    "tough": 90,
+    "stamina": 66,
+    "recovery": 74,
+    "charisma": 99
+   },
+   "finishers": [
+    "Scorpion Death Drop (inverted DDT)",
+    "Scorpion Deathlock"
+   ],
+   "signatures": [
+    "Stinger Splash",
+    "Diving splash",
+    "Diving crossbody",
+    "Punch combination",
+    "Pointing the bat to the rafters"
+   ],
+   "look": {
+    "head": "long",
+    "hair": {
+     "style": "slick",
+     "c1": "#b9b7b2",
+     "c2": "#d6d4ce"
+    },
+    "facial": {
+     "style": "longbeard",
+     "c1": "#ecebe6",
+     "c2": "#161616"
+    },
+    "face": {
+     "style": "crowpaint",
+     "c1": "#f2f2f0",
+     "c2": "#141414"
+    },
+    "top": {
+     "style": "tee",
+     "c1": "#141416",
+     "c2": "#ececea",
+     "c3": "#ececea",
+     "pattern": "chestprint"
+    },
+    "arms": {
+     "style": "bare",
+     "c1": "#141414"
+    },
+    "gloves": {
+     "style": "fingerless",
+     "c1": "#121214"
+    },
+    "knees": {
+     "style": "none",
+     "c1": "#141414",
+     "c2": "#141414"
+    },
+    "boots": {
+     "style": "tall",
+     "c1": "#121212",
+     "c2": ""
+    },
+    "tattoo": {
+     "style": "none",
+     "c1": "#203050"
+    },
+    "legs": {
+     "style": "none",
+     "c1": "#101010"
+    },
+    "neck": {
+     "style": "none",
+     "c1": "#c9ced6"
+    },
+    "build": "athletic",
+    "skin": "#e2ae8c",
+    "bottom": {
+     "style": "jeans",
+     "c1": "#18181c",
+     "c2": "#18181c",
+     "c3": "#18181c",
+     "pattern": "solid"
+    },
+    "robe": {
+     "style": "jacket",
+     "c1": "#3e4338",
+     "c2": "#2c3028"
+    }
+   },
+   "entrance": {
+    "style": "slow",
+    "pose": "taunt3",
+    "light": "#dfe4ff",
+    "pyro": "smoke",
+    "theme": "Rafters Crow",
+    "beats": [
+     {
+      "at": "stage",
+      "taunt": "tPoint"
+     },
+     {
+      "at": "corner",
+      "taunt": "tPoint",
+      "say": "IT'S SHOWTIME!"
+     }
+    ]
+   },
+   "moves": {
+    "strA": "punch",
+    "strA2": "jab",
+    "strB": "forearm",
+    "strB2": "elbowStrike",
+    "strC": "lariatS",
+    "strC2": "bigBoot",
+    "grA": "headlock",
+    "grA2": "snapmare",
+    "grB": "bodySlam",
+    "grB2": "suplex",
+    "grC": "pressSlam",
+    "grC2": "neckbreaker",
+    "fin": "reverseDDT",
+    "fin2": "suplex",
+    "bkA": "backRake",
+    "bkB": "backSuplex",
+    "bkC": "reverseDDT",
+    "runA": "runElbow",
+    "runB": "shoulderTackle",
+    "runC": "runLariat",
+    "ctrRun": "backBodyDrop",
+    "cnA": "cornerPunches",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerSplash",
+    "topGr": "superplex",
+    "gHeadA": "stomp",
+    "gHeadB": "liftUp",
+    "gHeadC": "sleeperG",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "sharpshooter",
+    "topDown": "diveSplash",
+    "topStand": "diveCrossbody",
+    "outDive": "plancha",
+    "taunt": "tPoint"
+   },
+   "moveNames": {
+    "reverseDDT": "Scorpion Death Drop",
+    "sharpshooter": "Scorpion Deathlock",
+    "cornerSplash": "Stinger Splash",
+    "diveSplash": "Diving Splash",
+    "pressSlam": "Press Slam"
+   },
+   "finMoves": [
+    "sharpshooter"
+   ],
+   "bio": "Sting in AEW (2026 look: the crow face paint, grey hair and painted white beard). Finishers: Scorpion Death Drop, Scorpion Deathlock. Signatures: Stinger Splash, diving splash, diving crossbody — and the bat pointed to the rafters.",
+   "id": "dlc3-sting",
+   "promo": "dlc3"
+  },
+  {
+   "name": "Eddie Guerrero (2005)",
+   "nick": "Latino Heat",
+   "gender": "m",
+   "heightCm": 173,
+   "weightKg": 100,
+   "align": "face",
+   "style": "Technician",
+   "music": "El Paso Lowrider",
+   "logic": {
+    "aggression": 58,
+    "strikes": 52,
+    "highfly": 70,
+    "submission": 55,
+    "weapons": 35,
+    "outside": 45,
+    "pinEager": 55,
+    "finisher": 72,
+    "taunt": 65,
+    "tag": 50
+   },
+   "stats": {
+    "power": 66,
+    "tech": 94,
+    "speed": 84,
+    "strike": 74,
+    "sub": 80,
+    "aerial": 86,
+    "tough": 84,
+    "stamina": 86,
+    "recovery": 82,
+    "charisma": 97
+   },
+   "finishers": [
+    "Frog Splash",
+    "Lasso from El Paso (inverted cloverleaf)",
+    "Three Amigos (three rolling vertical suplexes)"
+   ],
+   "signatures": [
+    "Brainbuster",
+    "Tornado DDT",
+    "Hilo (somersault senton)",
+    "Slingshot senton",
+    "Dropkick",
+    "Shimmy taunt"
+   ],
+   "look": {
+    "head": "square",
+    "hair": {
+     "style": "short",
+     "c1": "#a4865a",
+     "c2": "#ceb07c"
+    },
+    "facial": {
+     "style": "goatee",
+     "c1": "#2a1c14"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#141414",
+     "c2": "#141414"
+    },
+    "arms": {
+     "style": "elbowpad",
+     "c1": "#141414"
+    },
+    "gloves": {
+     "style": "tape",
+     "c1": "#f2f2ee"
+    },
+    "knees": {
+     "style": "pads",
+     "c1": "#141414",
+     "c2": "#141414"
+    },
+    "boots": {
+     "style": "tall",
+     "c1": "#121212",
+     "c2": ""
+    },
+    "tattoo": {
+     "style": "none",
+     "c1": "#203050"
+    },
+    "legs": {
+     "style": "none",
+     "c1": "#101010"
+    },
+    "neck": {
+     "style": "none",
+     "c1": "#c9ced6"
+    },
+    "build": "athletic",
+    "skin": "#c88a5e",
+    "bottom": {
+     "style": "tights",
+     "c1": "#121214",
+     "c2": "#2aaeb4",
+     "c3": "#6a3cb8",
+     "pattern": "longflame"
+    },
+    "robe": {
+     "style": "tee",
+     "c1": "#141416",
+     "c2": "#141416"
+    }
+   },
+   "entrance": {
+    "style": "strut",
+    "pose": "taunt3",
+    "light": "#2ab0c8",
+    "pyro": "sparks",
+    "theme": "El Paso Lowrider",
+    "beats": [
+     {
+      "at": "stage",
+      "taunt": "tCrowd",
+      "say": "LATINO HEAT!"
+     },
+     {
+      "at": "corner",
+      "taunt": "tPoint"
+     }
+    ]
+   },
+   "moves": {
+    "strA": "punch",
+    "strA2": "chop",
+    "strB": "dropkickS",
+    "strB2": "forearm",
+    "strC": "enzuigiri",
+    "strC2": "elbowStrike",
+    "grA": "armDrag",
+    "grA2": "snapmare",
+    "grB": "suplex",
+    "grB2": "hiptoss",
+    "grC": "brainbuster",
+    "grC2": "neckbreaker",
+    "fin": "threeAmigos",
+    "fin2": "brainbuster",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "german",
+    "runA": "runElbow",
+    "runB": "runCrossbody",
+    "runC": "runDDT",
+    "ctrRun": "dropToehold",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerDropkick",
+    "topGr": "superplex",
+    "gHeadA": "stomp",
+    "gHeadB": "liftUp",
+    "gHeadC": "crossface",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "texasCloverleaf",
+    "topDown": "frogSplash",
+    "topStand": "diveCrossbody",
+    "outDive": "topeCon",
+    "spring": "springCrossbody",
+    "taunt": "tCrowd"
+   },
+   "moveNames": {
+    "frogSplash": "Frog Splash",
+    "texasCloverleaf": "Lasso from El Paso",
+    "threeAmigos": "Three Amigos",
+    "brainbuster": "Brainbuster",
+    "runDDT": "Tornado DDT",
+    "topeCon": "Hilo"
+   },
+   "finMoves": [
+    "frogSplash",
+    "texasCloverleaf"
+   ],
+   "bio": "Eddie Guerrero, 2005 (the black tights with the teal-to-purple flames). Finishers: Frog Splash, Lasso from El Paso, Three Amigos. Signatures: brainbuster, tornado DDT, hilo, slingshot senton — lie, cheat and steal to win.",
+   "id": "dlc3-eddie-guerrero",
+   "promo": "dlc3"
+  },
+  {
+   "name": "Jay Briscoe (ROH 2014)",
+   "nick": "Dem Boys",
+   "gender": "m",
+   "heightCm": 185,
+   "weightKg": 105,
+   "align": "face",
+   "style": "Brawler",
+   "music": "Sandy Fork Stomp",
+   "logic": {
+    "aggression": 82,
+    "strikes": 66,
+    "highfly": 18,
+    "submission": 25,
+    "weapons": 55,
+    "outside": 55,
+    "pinEager": 55,
+    "finisher": 80,
+    "taunt": 50,
+    "tag": 40
+   },
+   "stats": {
+    "power": 80,
+    "tech": 76,
+    "speed": 66,
+    "strike": 82,
+    "sub": 52,
+    "aerial": 52,
+    "tough": 92,
+    "stamina": 84,
+    "recovery": 82,
+    "charisma": 86
+   },
+   "finishers": [
+    "Jay Driller (double underhook piledriver)",
+    "Death Valley Driver"
+   ],
+   "signatures": [
+    "Neckbreaker",
+    "Spinebuster",
+    "Ace Crusher",
+    "Diving leg drop",
+    "Cannonball",
+    "Rolling elbow",
+    "Lariat"
+   ],
+   "look": {
+    "head": "round",
+    "hair": {
+     "style": "bald",
+     "c1": "#3a2a20",
+     "c2": "#3a2a20"
+    },
+    "facial": {
+     "style": "fullbeard",
+     "c1": "#3a2618"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#141414",
+     "c2": "#141414"
+    },
+    "arms": {
+     "style": "bare",
+     "c1": "#141414"
+    },
+    "gloves": {
+     "style": "fingerless",
+     "c1": "#121214"
+    },
+    "knees": {
+     "style": "none",
+     "c1": "#141414",
+     "c2": "#141414"
+    },
+    "boots": {
+     "style": "tall",
+     "c1": "#121212",
+     "c2": ""
+    },
+    "tattoo": {
+     "style": "sleeve",
+     "c1": "#2a3040"
+    },
+    "legs": {
+     "style": "none",
+     "c1": "#101010"
+    },
+    "neck": {
+     "style": "none",
+     "c1": "#c9ced6"
+    },
+    "build": "athletic",
+    "skin": "#e2ad8a",
+    "hat": {
+     "style": "wrap",
+     "c1": "#141416",
+     "c2": "#e8e8e8"
+    },
+    "bottom": {
+     "style": "pants",
+     "c1": "#3e4030",
+     "c2": "#1c1e16",
+     "c3": "#5e5e44",
+     "pattern": "camo"
+    }
+   },
+   "entrance": {
+    "style": "walk",
+    "pose": "taunt3",
+    "light": "#ff3a2a",
+    "pyro": "sparks",
+    "theme": "Sandy Fork Stomp",
+    "beats": [
+     {
+      "at": "stage",
+      "taunt": "tPoint",
+      "say": "MAN UP!"
+     },
+     {
+      "at": "corner",
+      "taunt": "tRoar"
+     }
+    ]
+   },
+   "moves": {
+    "strA": "punch",
+    "strA2": "forearm",
+    "strB": "rollingElbow",
+    "strB2": "elbowStrike",
+    "strC": "lariatS",
+    "strC2": "bigBoot",
+    "grA": "headlock",
+    "grA2": "gutKnees",
+    "grB": "neckbreaker",
+    "grB2": "suplex",
+    "grC": "spinebuster",
+    "grC2": "cutter",
+    "fin": "underhookDriver",
+    "fin2": "deathValley",
+    "bkA": "backRake",
+    "bkB": "backSuplex",
+    "bkC": "german",
+    "runA": "runElbow",
+    "runB": "runBoot",
+    "runC": "runLariat",
+    "ctrRun": "catchSpine",
+    "cnA": "cornerPunches",
+    "cnC": "cornerBomb",
+    "cnRun": "cornerSplash",
+    "topGr": "superplex",
+    "gHeadA": "stomps",
+    "gHeadB": "liftUp",
+    "gHeadC": "sleeperG",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "bostonCrab",
+    "topDown": "diveLegDrop",
+    "topStand": "axeHandle",
+    "outDive": "plancha",
+    "taunt": "tPoint"
+   },
+   "moveNames": {
+    "underhookDriver": "Jay Driller",
+    "deathValley": "Death Valley Driver",
+    "cutter": "Ace Crusher",
+    "diveLegDrop": "Diving Leg Drop",
+    "cornerSplash": "Cannonball",
+    "lariatS": "Lariat"
+   },
+   "finMoves": [],
+   "bio": "Jay Briscoe in ROH, 2014 (ROH World Champion again from September 6, 2014). Finishers: Jay Driller, Death Valley Driver. Signatures: neckbreaker, spinebuster, Ace Crusher, diving leg drop, cannonball, rolling elbow. Man up.",
+   "id": "dlc3-jay-briscoe",
+   "promo": "dlc3"
+  },
+  {
+   "name": "Kevin Steen (ROH 2014)",
+   "nick": "Mr. Wrestling",
+   "gender": "m",
+   "heightCm": 183,
+   "weightKg": 109,
+   "align": "face",
+   "style": "Brawler",
+   "music": "Mr. Wrestling Riot",
+   "logic": {
+    "aggression": 78,
+    "strikes": 66,
+    "highfly": 30,
+    "submission": 35,
+    "weapons": 55,
+    "outside": 55,
+    "pinEager": 55,
+    "finisher": 80,
+    "taunt": 50,
+    "tag": 40
+   },
+   "stats": {
+    "power": 80,
+    "tech": 82,
+    "speed": 62,
+    "strike": 80,
+    "sub": 64,
+    "aerial": 56,
+    "tough": 90,
+    "stamina": 82,
+    "recovery": 84,
+    "charisma": 92
+   },
+   "finishers": [
+    "Package Piledriver",
+    "F-Cinq (fireman's carry spinning facebuster)",
+    "Sharpshooter"
+   ],
+   "signatures": [
+    "Pop-up powerbomb",
+    "Cannonball",
+    "Steenton Bomb (top-rope senton)",
+    "Fisherman buster",
+    "Superkick",
+    "Sleeper suplex"
+   ],
+   "look": {
+    "head": "round",
+    "hair": {
+     "style": "short",
+     "c1": "#3a2818",
+     "c2": "#3a2818"
+    },
+    "facial": {
+     "style": "beard",
+     "c1": "#4a3220"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "tank",
+     "c1": "#141416",
+     "c2": "#d42a2a",
+     "c3": "#f0f0f0",
+     "pattern": "chestprint"
+    },
+    "arms": {
+     "style": "bare",
+     "c1": "#141414"
+    },
+    "gloves": {
+     "style": "tape",
+     "c1": "#f2f2ee"
+    },
+    "knees": {
+     "style": "pads",
+     "c1": "#141414",
+     "c2": "#141414"
+    },
+    "boots": {
+     "style": "tall",
+     "c1": "#121212",
+     "c2": ""
+    },
+    "tattoo": {
+     "style": "forearm",
+     "c1": "#2a3040"
+    },
+    "legs": {
+     "style": "none",
+     "c1": "#101010"
+    },
+    "neck": {
+     "style": "none",
+     "c1": "#c9ced6"
+    },
+    "build": "heavy",
+    "skin": "#e6b08e",
+    "bottom": {
+     "style": "shorts",
+     "c1": "#141416",
+     "c2": "#f0f0f0",
+     "c3": "#141416",
+     "pattern": "side"
+    }
+   },
+   "entrance": {
+    "style": "walk",
+    "pose": "taunt2",
+    "light": "#ff2a2a",
+    "pyro": "smoke",
+    "theme": "Mr. Wrestling Riot",
+    "beats": [
+     {
+      "at": "stage",
+      "taunt": "tCrowd"
+     },
+     {
+      "at": "corner",
+      "taunt": "tRaise"
+     }
+    ]
+   },
+   "moves": {
+    "strA": "punch",
+    "strA2": "chop",
+    "strB": "superkick",
+    "strB2": "forearm",
+    "strC": "enzuigiri",
+    "strC2": "lariatS",
+    "grA": "headlock",
+    "grA2": "snapmare",
+    "grB": "fishermanBuster",
+    "grB2": "suplex",
+    "grC": "powerbomb",
+    "grC2": "neckbreaker",
+    "fin": "packageDriver",
+    "fin2": "f5",
+    "bkA": "backRake",
+    "bkB": "backSuplex",
+    "bkC": "german",
+    "runA": "runElbow",
+    "runB": "shoulderTackle",
+    "runC": "runLariat",
+    "ctrRun": "catchSlam",
+    "cnA": "cornerChops",
+    "cnC": "cornerBomb",
+    "cnRun": "cornerSplash",
+    "topGr": "superplex",
+    "gHeadA": "stomp",
+    "gHeadB": "liftUp",
+    "gHeadC": "crossface",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "sharpshooter",
+    "topDown": "swanton",
+    "topStand": "axeHandle",
+    "outDive": "plancha",
+    "taunt": "tCrowd"
+   },
+   "moveNames": {
+    "packageDriver": "Package Piledriver",
+    "f5": "F-Cinq",
+    "sharpshooter": "Sharpshooter",
+    "powerbomb": "Pop-up Powerbomb",
+    "cornerSplash": "Cannonball",
+    "swanton": "Steenton Bomb",
+    "fishermanBuster": "Fisherman Buster",
+    "superkick": "Superkick"
+   },
+   "finMoves": [
+    "sharpshooter"
+   ],
+   "bio": "Kevin Steen in ROH, 2014 (\"Mr. Wrestling\", before he left in August 2014). Finishers: Package Piledriver, F-Cinq, Sharpshooter. Signatures: pop-up powerbomb, cannonball, Steenton Bomb, fisherman buster, superkick.",
+   "id": "dlc3-kevin-steen",
+   "promo": "dlc3"
+  },
+  {
+   "name": "The Prototype (OVW 2001)",
+   "nick": "The Prototype of the Perfect Man",
+   "gender": "m",
+   "heightCm": 185,
+   "weightKg": 109,
+   "align": "heel",
+   "style": "Powerhouse",
+   "music": "Prototype Protocol",
+   "logic": {
+    "aggression": 74,
+    "strikes": 50,
+    "highfly": 10,
+    "submission": 25,
+    "weapons": 20,
+    "outside": 35,
+    "pinEager": 62,
+    "finisher": 80,
+    "taunt": 60,
+    "tag": 35
+   },
+   "stats": {
+    "power": 90,
+    "tech": 70,
+    "speed": 66,
+    "strike": 70,
+    "sub": 50,
+    "aerial": 40,
+    "tough": 86,
+    "stamina": 84,
+    "recovery": 80,
+    "charisma": 82
+   },
+   "finishers": [
+    "Protobomb (spin-out powerbomb)"
+   ],
+   "signatures": [
+    "Stalling vertical suplex",
+    "Spinebuster",
+    "Running one-handed bulldog",
+    "The Throwback (running neckbreaker)",
+    "Running shoulder block",
+    "Dropkick",
+    "Fisherman buster"
+   ],
+   "look": {
+    "head": "square",
+    "hair": {
+     "style": "sidecut",
+     "c1": "#22160e",
+     "c2": "#22160e"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#2a1a10"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#141414",
+     "c2": "#141414"
+    },
+    "arms": {
+     "style": "bare",
+     "c1": "#141414"
+    },
+    "gloves": {
+     "style": "stripes",
+     "c1": "#141414",
+     "c2": "#2a9a4a",
+     "c3": "#141414"
+    },
+    "knees": {
+     "style": "pads",
+     "c1": "#141414",
+     "c2": "#141414"
+    },
+    "boots": {
+     "style": "tall",
+     "c1": "#121212",
+     "c2": ""
+    },
+    "tattoo": {
+     "style": "none",
+     "c1": "#203050"
+    },
+    "legs": {
+     "style": "none",
+     "c1": "#101010"
+    },
+    "neck": {
+     "style": "none",
+     "c1": "#c9ced6"
+    },
+    "build": "muscle",
+    "skin": "#d8986e",
+    "bottom": {
+     "style": "trunks",
+     "c1": "#141414",
+     "c2": "#2a9a4a",
+     "c3": "#141414",
+     "pattern": "trim"
+    }
+   },
+   "entrance": {
+    "style": "slow",
+    "pose": "taunt2",
+    "light": "#3aff7a",
+    "pyro": "sparks",
+    "theme": "Prototype Protocol",
+    "beats": [
+     {
+      "at": "stage",
+      "taunt": "tFlex"
+     },
+     {
+      "at": "corner",
+      "taunt": "tFlex"
+     }
+    ]
+   },
+   "moves": {
+    "strA": "punch",
+    "strA2": "forearm",
+    "strB": "dropkickS",
+    "strB2": "elbowStrike",
+    "strC": "lariatS",
+    "strC2": "bigBoot",
+    "grA": "headlock",
+    "grA2": "gutKnees",
+    "grB": "delayedSuplex",
+    "grB2": "bodySlam",
+    "grC": "spinebuster",
+    "grC2": "fishermanBuster",
+    "fin": "spinoutBomb",
+    "fin2": "delayedSuplex",
+    "bkA": "backRake",
+    "bkB": "backSuplex",
+    "bkC": "atomicDrop",
+    "runA": "shoulderTackle",
+    "runB": "bulldog",
+    "runC": "runNeck",
+    "ctrRun": "catchSpine",
+    "cnA": "cornerShoulders",
+    "cnC": "cornerBomb",
+    "cnRun": "cornerSplash",
+    "topGr": "superplex",
+    "gHeadA": "stomp",
+    "gHeadB": "liftUp",
+    "gHeadC": "sleeperG",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "bostonCrab",
+    "topDown": "diveElbow",
+    "topStand": "axeHandle",
+    "outDive": "plancha",
+    "taunt": "tFlex"
+   },
+   "moveNames": {
+    "spinoutBomb": "Protobomb",
+    "delayedSuplex": "Stalling Suplex",
+    "bulldog": "One-Handed Bulldog",
+    "runNeck": "The Throwback",
+    "shoulderTackle": "Shoulder Block"
+   },
+   "finMoves": [],
+   "bio": "The Prototype in OVW, 2001 (\"50% man, 50% machine\"; OVW Southern Tag Team Champion with Rico that summer). Finisher: the Protobomb (spin-out powerbomb). Signatures: stalling suplex, spinebuster, one-handed bulldog, the Throwback, shoulder block.",
+   "id": "dlc3-the-prototype",
+   "promo": "dlc3"
+  },
+  {
+   "name": "Kal Herro (OVW 2026)",
+   "nick": "The Fanny Pack Kid",
+   "gender": "m",
+   "heightCm": 183,
+   "weightKg": 91,
+   "align": "face",
+   "style": "Technician",
+   "music": "Grafton Hero",
+   "logic": {
+    "aggression": 58,
+    "strikes": 62,
+    "highfly": 45,
+    "submission": 55,
+    "weapons": 20,
+    "outside": 45,
+    "pinEager": 55,
+    "finisher": 72,
+    "taunt": 45,
+    "tag": 50
+   },
+   "stats": {
+    "power": 66,
+    "tech": 82,
+    "speed": 80,
+    "strike": 80,
+    "sub": 62,
+    "aerial": 64,
+    "tough": 78,
+    "stamina": 84,
+    "recovery": 80,
+    "charisma": 80
+   },
+   "finishers": [
+    "Fanny Pack Knee (running knee)",
+    "Hero's Journey (knee strike)"
+   ],
+   "signatures": [
+    "Superman forearm",
+    "Arm drag",
+    "Double DDT",
+    "Clothesline",
+    "Body slam",
+    "Arm work"
+   ],
+   "look": {
+    "head": "long",
+    "hair": {
+     "style": "shoulder",
+     "c1": "#1e1510",
+     "c2": "#2c2018"
+    },
+    "facial": {
+     "style": "beard",
+     "c1": "#2a1c14"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "singlet",
+     "c1": "#141416",
+     "c2": "#34343c",
+     "c3": "#141416"
+    },
+    "arms": {
+     "style": "onesleeve",
+     "c1": "#141416"
+    },
+    "gloves": {
+     "style": "tape",
+     "c1": "#f2f2ee"
+    },
+    "knees": {
+     "style": "pads",
+     "c1": "#141414",
+     "c2": "#141414"
+    },
+    "boots": {
+     "style": "tall",
+     "c1": "#121212",
+     "c2": ""
+    },
+    "tattoo": {
+     "style": "none",
+     "c1": "#203050"
+    },
+    "legs": {
+     "style": "none",
+     "c1": "#101010"
+    },
+    "neck": {
+     "style": "none",
+     "c1": "#c9ced6"
+    },
+    "build": "athletic",
+    "skin": "#cf9a74",
+    "bottom": {
+     "style": "trunks",
+     "c1": "#141416",
+     "c2": "#34343c",
+     "c3": "#141416",
+     "pattern": "solid"
+    }
+   },
+   "entrance": {
+    "style": "walk",
+    "pose": "taunt1",
+    "light": "#8a4aff",
+    "pyro": "sparks",
+    "theme": "Grafton Hero",
+    "beats": [
+     {
+      "at": "stage",
+      "taunt": "tRaise"
+     },
+     {
+      "at": "corner",
+      "taunt": "tPoint"
+     }
+    ]
+   },
+   "moves": {
+    "strA": "punch",
+    "strA2": "chop",
+    "strB": "forearm",
+    "strB2": "dropkickS",
+    "strC": "kneeStrike",
+    "strC2": "enzuigiri",
+    "grA": "armDrag",
+    "grA2": "headlock",
+    "grB": "bodySlam",
+    "grB2": "suplex",
+    "grC": "ddt",
+    "grC2": "neckbreaker",
+    "fin": "ddt",
+    "fin2": "kneeStrike",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "german",
+    "runA": "runElbow",
+    "runB": "runLariat",
+    "runC": "runKnee",
+    "ctrRun": "catchArmDrag",
+    "cnA": "cornerChops",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerKnee",
+    "topGr": "superplex",
+    "gHeadA": "stomp",
+    "gHeadB": "liftUp",
+    "gHeadC": "sleeperG",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "armbar",
+    "topDown": "diveElbow",
+    "topStand": "diveCrossbody",
+    "outDive": "plancha",
+    "taunt": "tRaise"
+   },
+   "moveNames": {
+    "runKnee": "Fanny Pack Knee",
+    "kneeStrike": "Hero's Journey",
+    "runElbow": "Superman Forearm",
+    "runLariat": "Clothesline"
+   },
+   "finMoves": [
+    "runKnee",
+    "kneeStrike"
+   ],
+   "bio": "Kal Herro in OVW, 2026 (second-generation, OVW Heavyweight Champion in 2025-26). Finishers: Fanny Pack Knee, Hero's Journey knee strike. Signatures: Superman forearm, arm drags, double DDT, clotheslines — technical arm work.",
+   "id": "dlc3-kal-herro",
+   "promo": "dlc3"
+  }
+ ]
+}

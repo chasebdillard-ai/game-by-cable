@@ -20,6 +20,13 @@
       "price": "$2.25",
       "checkout_url": "",
       "release": ""
+    },
+    "dlc3": {
+      "note": "Honor the Legacy Pack (internal id dlc3): FREE DLC, releases Fri April 2, 2027. Never sold: no price, no checkout, no Square link — players claim it with GET IT FREE from the release date (src/data/dlc.js PACKS.dlc3.releaseAt); before that it shows 'Coming April 2, 2027'. 'sales' stays 'off' for good; the price lives in src/data/dlc.js DLC3_PRICE (null = free). tests/dlc3.mjs asserts all of this.",
+      "sales": "off",
+      "price": "free",
+      "checkout_url": "",
+      "release": "2027-04-02"
     }
   }
 }

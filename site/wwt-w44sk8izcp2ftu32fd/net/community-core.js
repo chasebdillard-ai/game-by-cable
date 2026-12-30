@@ -6,7 +6,7 @@
 //                             asset paths (only the shared promotion/show logo library of non-DLC packs; never official belt or
 //                             trophy photos, never DLC files, never outside URLs), text (slur/profanity filter on every name/text field)
 //   - badText(s)              the slur/profanity filter (names, creator names, any visible text)
-//   - dlcHit(type, payload, guard)  a creation built from locked DLC content (One More Run, Total Nonstop Pack, Passport Pack)
+//   - dlcHit(type, payload, guard)  a creation built from locked DLC content (One More Run, Total Nonstop Pack, Passport Pack, Honor the Legacy Pack)
 //                             — by id, by a copied look / moveset / real-move names, by DLC ring files or names
 //   - buildGuard(packs, normLook, defaultSet)  the guard data (tools/community-guard.mjs writes online/community-guard.js with it;
 //                             the game builds the same thing from its loaded packs)
@@ -17,7 +17,7 @@ export const TYPE_PLURAL = { wrestler: 'WRESTLERS', arena: 'RINGS', belt: 'CHAMP
 /** distinct reporters (one per network address) that hide a creation for everyone until the owner looks at it */
 export const REPORT_HIDE = 3;
 /** DLC packs whose content must never be shared (paid One More Run + Passport Pack, free-but-locked Total Nonstop Pack) */
-export const DLC_PACKS = ['omr', 'ctna', 'passport'];
+export const DLC_PACKS = ['omr', 'ctna', 'passport', 'dlc3']; // + Honor the Legacy Pack (free, Apr 2 2027)
 export const LIMITS = {
   payload: { wrestler: 90000, arena: 90000, belt: 90000, promo: 360000 }, // JSON characters (images are small data URLs)
   image: 48000,          // one data URL, characters (~35 KB of image)
@@ -158,7 +158,7 @@ export function inspect(type, payload, guard) {
   return { ok: true, name: cleanName(main.name), images: [...images], preview: preview(type, payload) };
 }
 function badStrong(v) { for (const w of words(v)) if (STRONG_RE.test(w)) return true; return false; }
-export function dlcMsg(kind) { return kind === 'files' ? 'That uses files from a DLC pack — DLC content can\u2019t be shared' : 'That is built from DLC content (One More Run, Total Nonstop Pack or Passport Pack) — DLC content can\u2019t be shared'; }
+export function dlcMsg(kind) { return kind === 'files' ? 'That uses files from a DLC pack — DLC content can\u2019t be shared' : 'That is built from DLC content (One More Run, Total Nonstop Pack, Passport Pack or Honor the Legacy Pack) — DLC content can\u2019t be shared'; }
 function magicOk(kind, b) { const head = b.slice(0, 24); let bin; try { bin = typeof atob === 'function' ? atob(head) : Buffer.from(head, 'base64').toString('binary'); } catch (e) { return false; }
   if (kind === 'png') return bin.startsWith('\x89PNG'); if (kind === 'jpeg') return bin.startsWith('\xff\xd8'); if (kind === 'webp') return bin.startsWith('RIFF') && bin.slice(8, 12) === 'WEBP'; return false; }
 /** small picture-free preview for browse cards (drawn by the game from colours/shapes; uploaded pictures only on download) */

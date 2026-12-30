@@ -98,7 +98,7 @@ const BUILDS = {
 export const BUILD_NAMES = Object.keys(BUILDS);
 export const HAIR_STYLES = ['bald', 'buzz', 'short', 'crew', 'spiky', 'mohawk', 'faux', 'slick', 'curly', 'afro', 'mullet', 'shoulder', 'long', 'ponytail', 'bun', 'topknot', 'dreads', 'braids', 'sidecut', 'bob', 'pigtails', 'wild', 'twists', 'quiff', 'halfshave', 'locs', 'swept', 'medium'];
 export const FACIAL = ['none', 'stubble', 'mustache', 'horseshoe', 'goatee', 'beard', 'fullbeard', 'longbeard', 'chinstrap'];
-export const FACE = ['none', 'paint', 'halfpaint', 'eyepaint', 'mask', 'halfmask', 'openmask', 'sunglasses', 'visor', 'eyepatch', 'skull', 'luchamask', 'streakpaint'];
+export const FACE = ['none', 'paint', 'halfpaint', 'eyepaint', 'mask', 'halfmask', 'openmask', 'sunglasses', 'visor', 'eyepatch', 'skull', 'luchamask', 'streakpaint', 'crowpaint'];
 /** headwear worn in the ring/entrance: caps (brim front/back), beanie, headband, bandana, bucket hat, cowboy hat, beret */
 export const HATS = ['none', 'cap', 'backcap', 'beanie', 'headband', 'bandana', 'bucket', 'cowboy', 'beret', 'wrap'];
 export const TOPS = ['bare', 'tank', 'tee', 'singlet', 'jacket', 'vest', 'rashguard', 'top', 'hoodie', 'gi', 'jersey', 'suit', 'robe', 'corset'];
@@ -106,8 +106,8 @@ export const TOPS = ['bare', 'tank', 'tee', 'singlet', 'jacket', 'vest', 'rashgu
 export const TOP_PATTERNS = ['solid', 'tiedye', 'usa', 'scales', 'skull', 'hem', 'chestprint', 'boxprint'];
 export const LEGWEAR = ['none', 'fishnet'];
 export const BOTTOMS = ['briefs', 'trunks', 'shorts', 'tights', 'pants', 'mma', 'jeans', 'kilt', 'skirt', 'gladiator'];
-export const PATTERNS = ['solid', 'stripe', 'side', 'flame', 'stars', 'split', 'check', 'camo', 'lace', 'cross', 'emblem', 'usa'];
-export const ARMS = ['bare', 'elbowpad', 'sleeve', 'tape', 'gauntlet', 'armband', 'longsleeve', 'cutsleeve'];
+export const PATTERNS = ['solid', 'stripe', 'side', 'flame', 'stars', 'split', 'check', 'camo', 'lace', 'cross', 'emblem', 'usa', 'trim', 'longflame'];
+export const ARMS = ['bare', 'elbowpad', 'sleeve', 'tape', 'gauntlet', 'armband', 'longsleeve', 'cutsleeve', 'onesleeve'];
 export const GLOVES = ['none', 'wrist', 'fingerless', 'mma', 'boxing', 'tape', 'stripes'];
 // neckwear (Total Nonstop Pack, 2026-12-29: Brother Devon's chain): look.neck = { style, c1 }
 export const NECKWEAR = ['none', 'chain', 'bigchain', 'bandana'];
@@ -184,6 +184,10 @@ function patternOver(ctx, kind, a, b, w, c2, c3, t) {
   if (kind === 'stripe') { quad(ctx, part(a, b, 0.0), part(a, b, 0.22), w + 0.2, w + 0.2); }
   else if (kind === 'side') { const dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy) || 1; const off = { x: -dy / L * w * 0.32, y: dx / L * w * 0.32 }; cap(ctx, { x: a.x + off.x, y: a.y + off.y }, { x: b.x + off.x, y: b.y + off.y }, w * 0.28); }
   else if (kind === 'flame') { for (let i = 0; i < 3; i++) { const p0 = part(a, b, 0.55 + i * 0.12); ctx.beginPath(); ctx.arc(p0.x, p0.y, w * 0.32, 0, 7); ctx.fill(); } ctx.fillStyle = c3; const p1 = part(a, b, 0.8); ctx.beginPath(); ctx.arc(p1.x, p1.y, w * 0.22, 0, 7); ctx.fill(); }
+  else if (kind === 'longflame') { const dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy) || 1, n = { x: -dy / L, y: dx / L }; const at = (k, o) => { const q = part(a, b, k); return { x: q.x + n.x * o * w, y: q.y + n.y * o * w }; };
+    const tongue = (tip, off, base, half) => { const t = at(tip, off), b0 = at(base, off - half), b1 = at(base, off + half), m0 = at((tip + base) / 2, off - half * 0.2), m1 = at((tip + base) / 2, off + half * 0.75); ctx.beginPath(); ctx.moveTo(t.x, t.y); ctx.lineTo(m1.x, m1.y); ctx.lineTo(b1.x, b1.y); ctx.lineTo(b0.x, b0.y); ctx.lineTo(m0.x, m0.y); ctx.closePath(); ctx.fill(); };
+    ctx.fillStyle = c2; tongue(0.08, -0.3, 0.62, 0.26); tongue(0.16, 0.08, 0.62, 0.3); tongue(0.28, 0.4, 0.62, 0.2); const r = at(0.6, 0.6), l = at(0.6, -0.6), r2 = at(0.74, 0.5), l2 = at(0.74, -0.5); ctx.beginPath(); ctx.moveTo(l.x, l.y); ctx.lineTo(r.x, r.y); ctx.lineTo(r2.x, r2.y); ctx.lineTo(l2.x, l2.y); ctx.closePath(); ctx.fill();
+    if (c3) { ctx.fillStyle = c3; tongue(0.26, -0.26, 0.64, 0.13); tongue(0.34, 0.16, 0.64, 0.14); } } // flame tongues licking up the whole leg of long tights from a solid lower leg (Eddie Guerrero 2005)
   else if (kind === 'stars') { for (let i = 0; i < 2; i++) { const p0 = part(a, b, 0.3 + i * 0.35); ctx.fillRect(p0.x - 0.8, p0.y - 0.8, 1.6, 1.6); } }
   else if (kind === 'split') { const dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy) || 1; const off = { x: -dy / L * w * 0.25, y: dx / L * w * 0.25 }; quad(ctx, { x: a.x + off.x, y: a.y + off.y }, { x: b.x + off.x, y: b.y + off.y }, w * 0.5, w * 0.5); }
   else if (kind === 'check') { for (let i = 0; i < 3; i++) { const p0 = part(a, b, 0.2 + i * 0.3); ctx.fillRect(p0.x - 1, p0.y - 1, 1.4, 1.4); } }
@@ -228,6 +232,7 @@ export function drawWrestler(ctx, look, pose, sx, sy, face, o = {}) {
     if (!back && !sleeveFull && !sk) limbDecals(ctx, look, 'arm', A[0], A[1], A[2], w);
     const a = look.arms;
     if (a.style === 'elbowpad') { ctx.fillStyle = sk || a.c1; cap(ctx, part(A[0], A[1], 0.78), part(A[1], A[2], 0.2), w + 0.8); if (!sk) tone(ctx, part(A[0], A[1], 0.78), part(A[1], A[2], 0.2), w + 0.8, w + 0.8, dk(a.c1), back ? null : lt(a.c1)); }
+    else if (a.style === 'onesleeve') { if (!back) { ctx.fillStyle = sk || a.c1; cap(ctx, part(A[0], A[1], 0.1), part(A[1], A[2], 0.9), w + 0.2); if (!sk) tone(ctx, part(A[0], A[1], 0.1), part(A[1], A[2], 0.9), w + 0.2, w + 0.2, dk(a.c1), lt(a.c1)); } } // one arm sleeve (Honor the Legacy Pack: Kal Herro)
     else if (a.style === 'sleeve') { ctx.fillStyle = sk || a.c1; cap(ctx, part(A[0], A[1], 0.1), part(A[1], A[2], 0.9), w + 0.2); }
     else if (a.style === 'cutsleeve') { ctx.fillStyle = sk || (back ? shade(a.c1, -0.2) : a.c1); cap(ctx, part(A[0], A[1], 0.2), part(A[1], A[2], 0.86), w + 0.3); if (!sk) { ctx.fillStyle = back ? shade(skin, -0.2) : skin; for (const [S0, S1, k, d] of [[A[0], A[1], 0.45, 0.2], [A[0], A[1], 0.75, -0.2], [A[1], A[2], 0.25, 0.22], [A[1], A[2], 0.5, -0.18], [A[1], A[2], 0.72, 0.2]]) { const q = part(S0, S1, k), n = awayN(S0, S1); ctx.fillRect(q.x + n.x * d * w - 0.55, q.y + n.y * d * w - 0.4, 1.1, 0.8); } } } // white arm sleeves with cut-out holes (Jeff Hardy 2003)
     else if (a.style === 'tape') { ctx.fillStyle = sk || '#f2f2ee'; cap(ctx, part(A[1], A[2], 0.55), A[2], w + 0.1); }
@@ -261,6 +266,7 @@ export function drawWrestler(ctx, look, pose, sx, sy, face, o = {}) {
       if (!sk && bot.style === 'gladiator') { const dx = kn.x - Lg[0].x, dy = kn.y - Lg[0].y, Ln = Math.hypot(dx, dy) || 1, n = { x: -dy / Ln, y: dx / Ln }; for (const d of [-0.3, 0.05, 0.38]) { ctx.fillStyle = shade(bot.c1, -0.35); const a0 = part(Lg[0], kn, 0.18), a1 = part(Lg[0], kn, cover); cap(ctx, { x: a0.x + n.x * d * w, y: a0.y + n.y * d * w }, { x: a1.x + n.x * d * w, y: a1.y + n.y * d * w }, 0.35); } if (!back) { ctx.fillStyle = bot.c2; const c = part(Lg[0], kn, cover * 0.55); ctx.fillRect(c.x - 0.5, c.y - 1.4, 1.0, 2.8); ctx.fillStyle = lt(bot.c2); for (const k of [0.3, 0.6, 0.92]) { const q = part(Lg[0], kn, cover * k); ctx.fillRect(q.x + n.x * w * 0.36 - 0.3, q.y + n.y * w * 0.36 - 0.3, 0.6, 0.6); } } } // studded leather strip skirt (Awesome Kong 2008)
       if (!sk && !back && bot.pattern && bot.pattern !== 'solid') { const e = part(Lg[0], kn, cover); const dx = kn.x - Lg[0].x, dy = kn.y - Lg[0].y, Ln = Math.hypot(dx, dy) || 1; const n = { x: -dy / Ln * w * 0.25, y: dx / Ln * w * 0.25 };
         if (bot.pattern === 'split') { ctx.fillStyle = bot.c2; quad(ctx, { x: part(Lg[0], kn, cover * 0.45).x - n.x, y: part(Lg[0], kn, cover * 0.45).y - n.y }, { x: e.x - n.x, y: e.y - n.y }, w * 0.5, w * 0.62); }
+        else if (bot.pattern === 'trim') { ctx.fillStyle = bot.c2; quad(ctx, part(Lg[0], kn, cover * 0.84), e, w + 0.8, w + 0.8); } // contrast band at the leg openings (The Prototype's green trim)
         else if (bot.pattern === 'usa') { ctx.fillStyle = bot.c2; quad(ctx, part(Lg[0], kn, cover * 0.78), part(Lg[0], kn, cover * 0.88), w + 0.8, w + 0.8); ctx.fillStyle = bot.c3 || '#f4f4f4'; quad(ctx, part(Lg[0], kn, cover * 0.88), e, w + 0.8, w + 0.8); const q = part(Lg[0], kn, cover * 0.45); ctx.fillRect(q.x - 0.9, q.y - 0.9, 1.8, 1.8); }
         else if (bot.pattern === 'emblem' || bot.pattern === 'stars') { ctx.fillStyle = bot.c3 || bot.c2; const q = part(Lg[0], kn, cover * 0.5); ctx.fillRect(q.x - 0.9, q.y - 0.9, 1.8, 1.8); } } }
     if (top.style === 'robe') { ctx.fillStyle = sk || (back ? shade(top.c1, -0.2) : top.c1); cap(ctx, Lg[0], part(kn, foot, 0.25), w + 2.2); if (!sk) { ctx.fillStyle = top.c2; cap(ctx, part(kn, foot, 0.12), part(kn, foot, 0.25), w + 2.4); } }
@@ -343,12 +349,13 @@ export function drawWrestler(ctx, look, pose, sx, sy, face, o = {}) {
     // neck
     if (!sk) {
       const f = look.face, fc = look.facial;
-      if (!['paint', 'skull', 'mask', 'luchamask'].includes(f.style)) { // form shading: shadow crescent on the back / underside of the skull + jaw, cheekbone highlight
+      if (!['paint', 'skull', 'mask', 'luchamask', 'crowpaint'].includes(f.style)) { // form shading: shadow crescent on the back / underside of the skull + jaw, cheekbone highlight
         ctx.save(); ctx.beginPath(); if (shape === 'square') ctx.rect(-rx, -ry, rx * 2, ry * 2); else ctx.ellipse(0, 0, rx, ry, 0, 0, 7); ctx.clip();
         ctx.fillStyle = dk(skin); ctx.fillRect(-rx - 1, -ry - 1, rx * 2 + 2, ry * 2 + 2); ctx.fillStyle = skin; ctx.beginPath(); if (shape === 'square') ctx.rect(-rx + 0.8, -ry + 0.7, rx * 2, ry * 2); else ctx.ellipse(0.8, 0.65, rx, ry, 0, 0, 7); ctx.fill();
         ctx.fillStyle = lt(skin); ctx.fillRect(2.2, -1.25, 1.5, 0.7); ctx.fillRect(1.4, 2.6, 2.6, 0.6); ctx.restore(); }
       if (f.style === 'paint') { ctx.fillStyle = f.c1; ctx.beginPath(); ctx.ellipse(0.5, 0, rx - 0.3, ry - 0.3, 0, 0, 7); ctx.fill(); ctx.fillStyle = f.c2; ctx.fillRect(1.5, 0.2, 3, 1.2); ctx.fillRect(1.6, -2.5, 2.4, 0.9); }
       if (f.style === 'streakpaint') { ctx.fillStyle = f.c1; ctx.beginPath(); ctx.ellipse(2.4, 1.0, 2.6, 2.0, 0.2, 0, 7); ctx.fill(); ctx.fillRect(-0.6, 2.2, 3.4, 1.6); ctx.fillStyle = f.c2 || f.c1; ctx.beginPath(); ctx.moveTo(0.4, 4.0); ctx.lineTo(1.6, 4.2); ctx.lineTo(4.6, -1.4); ctx.lineTo(3.4, -1.7); ctx.closePath(); ctx.fill(); ctx.fillRect(-1.6, 1.0, 2.0, 0.7); if (f.c3) { ctx.fillStyle = f.c3; ctx.fillRect(3.0, 2.4, 1.4, 0.6); ctx.fillRect(1.4, -2.0, 1.2, 0.5); } } // Jeff Hardy 2003 face paint: pale patch over the eyes/brow + bold diagonal streaks
+      if (f.style === 'crowpaint') { ctx.fillStyle = f.c1; ctx.beginPath(); ctx.ellipse(0.5, 0, rx - 0.2, ry - 0.2, 0, 0, 7); ctx.fill(); ctx.fillStyle = f.c2 || '#141414'; ctx.fillRect(1.0, -0.2, rx - 0.6, 2.1); ctx.fillRect(2.5, 1.8, 0.45, ry - 2.1); ctx.fillRect(3.9, 1.6, 0.4, ry - 2.4); ctx.fillRect(1.3, -2.6, 0.4, 2.5); ctx.fillRect(3.6, -2.4, 0.4, 2.3); } // white face paint: black band through the eyes, thin black streaks up the forehead and down the cheeks (Sting)
       if (f.style === 'halfpaint') { ctx.fillStyle = f.c1; ctx.fillRect(0, -1, rx, ry); }
       if (f.style === 'eyepaint') { ctx.fillStyle = f.c1; ctx.fillRect(1.2, 0, 3.4, 2); }
       if (f.style === 'skull') { ctx.fillStyle = f.c1; ctx.beginPath(); ctx.ellipse(0.5, 0, rx - 0.2, ry - 0.2, 0, 0, 7); ctx.fill(); ctx.fillStyle = f.c2; ctx.fillRect(1.3, -0.6, 3.2, 2.9); ctx.fillRect(2.2, -3.4, 2.4, 1.3); if (f.c3 && f.c3 !== f.c2) { ctx.fillStyle = f.c3; ctx.fillRect(-0.4, 2.4, 4.6, 0.9); } } // full skull paint: base, eye socket + mouth, forehead accent
@@ -360,7 +367,7 @@ export function drawWrestler(ctx, look, pose, sx, sy, face, o = {}) {
         ctx.fillStyle = skin; ctx.fillRect(2.4, -3.0, 1.6, 1.0); }
       if (f.style === 'halfmask') { ctx.fillStyle = f.c1; ctx.beginPath(); ctx.ellipse(0, 1, rx + 0.2, ry - 0.8, 0, Math.PI, 0, true); ctx.fill(); ctx.fillRect(-rx, -0.4, rx * 2 + 0.2, 1.8); ctx.fillStyle = f.c2; ctx.fillRect(1.6, 0.1, 2.8, 1.2); }
       const masked = f.style === 'mask' || f.style === 'halfmask' || f.style === 'openmask' || f.style === 'luchamask';
-      if (!masked && f.style !== 'paint' && f.style !== 'skull') { ctx.fillStyle = dk(skin); ctx.beginPath(); ctx.ellipse(-0.55, 0.15, 0.85, 1.2, 0, 0, 7); ctx.fill(); ctx.fillStyle = shade(skin, -0.3); ctx.fillRect(-0.6, -0.3, 0.5, 0.9); /* ear */
+      if (!masked && f.style !== 'paint' && f.style !== 'skull' && f.style !== 'crowpaint') { ctx.fillStyle = dk(skin); ctx.beginPath(); ctx.ellipse(-0.55, 0.15, 0.85, 1.2, 0, 0, 7); ctx.fill(); ctx.fillStyle = shade(skin, -0.3); ctx.fillRect(-0.6, -0.3, 0.5, 0.9); /* ear */
         ctx.fillStyle = skin; ctx.beginPath(); ctx.moveTo(rx - 0.9, 1.0); ctx.lineTo(rx + 0.7, -0.95); ctx.lineTo(rx - 0.2, -1.45); ctx.lineTo(rx - 0.9, -1.2); ctx.closePath(); ctx.fill(); ctx.fillStyle = dk(skin); ctx.fillRect(rx - 0.55, -1.45, 0.8, 0.45); /* nose + nostril shade */
         ctx.fillRect(1.7, 1.45, 2.3, 0.3); /* brow-ridge shadow over the eye */ }
       if (!masked) { ctx.fillStyle = look.hair.style === 'bald' ? shade(skin, -0.45) : look.hair.c1; ctx.fillRect(1.6, 1.7, 2.4, 0.6); /* brow */ }
@@ -382,6 +389,7 @@ export function drawWrestler(ctx, look, pose, sx, sy, face, o = {}) {
         if (fc.style === 'goatee') ctx.fillRect(2.4, -4.6, 1.8, 2.2);
         if (fc.style === 'chinstrap') { ctx.beginPath(); ctx.ellipse(1.0, -2.6, 3.6, fc.style === 'chinstrap' ? 1.6 : 2.5, 0, Math.PI * 0.95, Math.PI * 0.05 + Math.PI * 2, true); ctx.fill(); if (fc.style !== 'chinstrap') ctx.fillRect(-2, -3.6, 6, 2.2); }
         if (fc.style === 'longbeard') { ctx.beginPath(); ctx.moveTo(-1.5, -1.8); ctx.lineTo(4.6, -1.8); ctx.lineTo(3.2, -8.5); ctx.lineTo(0.6, -7.8); ctx.closePath(); ctx.fill(); ctx.fillStyle = dk(fc.c1); ctx.fillRect(1.0, -7.4, 1.0, 4.4); }
+        if (fc.c2 && fc.c2 !== fc.c1 && ['beard', 'fullbeard', 'longbeard', 'goatee'].includes(fc.style)) { ctx.fillStyle = fc.c2; const bot = fc.style === 'longbeard' ? -7.6 : -ry - (fc.style === 'fullbeard' ? 1.0 : 0.4); ctx.fillRect(2.2, bot, 1.1, -2.8 - bot); } // facial.c2: a dark centre stripe down the chin (Sting's painted beard)
         if (fc.style !== 'stubble') { ctx.fillStyle = shade(skin, -0.4); ctx.fillRect(2.7, -2.6, 1.1, 0.45); } // mouth stays readable through the beard
       }
       hairShape(ctx, look.hair.style, rx, ry, 0, look.hair.c1, look.hair.c2, f.style === 'mask' || f.style === 'luchamask', J.ang, hairSway);

@@ -1,5 +1,5 @@
 // Writes online/community-guard.js: what the Community Creations server needs to refuse creations built from locked DLC content
-// (One More Run, Total Nonstop Pack, Passport Pack) — DLC wrestler/ring/belt ids, fingerprints of DLC wrestlers' looks, movesets and
+// (One More Run, Total Nonstop Pack, Passport Pack, Honor the Legacy Pack) — DLC wrestler/ring/belt ids, fingerprints of DLC wrestlers' looks, movesets and
 // real-move names, DLC ring names. Rebuilt by `npm run build`; tests/community.mjs fails when it is out of date.
 //   node tools/community-guard.mjs [--check]
 import fs from 'fs'; import path from 'path';

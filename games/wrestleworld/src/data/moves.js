@@ -160,6 +160,12 @@ Object.assign(G, {
   // electric chair driver: up on the shoulders, flipped over, sit-out spike (One-Winged Angel family)
   chairDriver: () => ({ dur: 1.8, hits: [1.15], aDown: 0.5, frames: [L(0, 'lock', 'lockD', 11), L(0.3, 'squat', 'bentOver', 8), L(0.62, 'liftHigh', { $: 'sitting', r: 10, y: 6 }, 2, 36), L(0.85, 'liftHigh', { $: 'idle', r: 150 }, 8, 40),
     L(1.15, 'sitting', { $: 'idle', r: 175 }, 10, 12), L(1.4, 'sitting', up(), 12, 0), L(1.8, 'getup1', up(), 12, 0)], aEnd: 'sit', dEnd: 'up' }),
+  // spin-out powerbomb (Honor the Legacy Pack: The Prototype's Protobomb): up into powerbomb position, a half turn, thrown down beside him
+  spinoutBomb: () => ({ dur: 1.75, hits: [1.12], frames: [L(0, 'lock', 'lockD', 11), L(0.3, 'squat', 'bentOver', 9), L(0.68, 'liftHigh', { $: 'sitting', r: -10, y: 8 }, 6, 32),
+    L(0.9, { $: 'liftHigh', t: -10 }, { $: 'sitting', r: -70, y: 8 }, 2, 30, { af: -1 }), L(1.12, { $: 'squat', t: -6 }, up(), -15, 0), L(1.75, 'stance', up(), -15, 0)], aEnd: 'stand', dEnd: 'up' }),
+  // three rolling vertical suplexes (Honor the Legacy Pack: Eddie Guerrero's Three Amigos): lift, drop, roll up holding on, twice more
+  amigos: () => { const fr = []; for (let i = 0; i < 3; i++) { const t0 = i * 0.95; fr.push(L(t0, 'lock', 'lockD', 11), L(t0 + 0.25, { $: 'liftHigh', y: 21 }, { $: 'idle', r: 180, y: 20 }, 4, 34), L(t0 + 0.6, up({ y: 5 }), { $: 'lyingUp', r: 270 }, -16, 0), L(t0 + 0.85, { $: 'squat', t: -8 }, up({ r: -40 }), -4, 6)); }
+    fr.push(L(3.05, 'stance', up(), -14, 0)); return { dur: 3.1, hits: [0.6, 1.55, 2.5], aDown: 0.2, frames: fr, aEnd: 'stand', dEnd: 'up' }; },
   // package piledriver: legs hooked under the arms, flipped up, kneeling spike
   packageDriver: () => ({ dur: 1.75, hits: [1.05], aDown: 0.5, frames: [L(0, 'lock', 'lockD', 11), L(0.3, 'squat', { $: 'bentOver', fh: 30, bh: 30 }, 9), L(0.65, 'carry', { $: 'idle', r: 180, fh: 120, fk: -150, bh: 115, bk: -150 }, 6, 34),
     L(0.85, { $: 'carry', y: 26 }, { $: 'idle', r: 180, fh: 120, fk: -150, bh: 115, bk: -150 }, 6, 38), L(1.05, 'kneelBoth', { $: 'idle', r: 180, fh: 110, fk: -140, bh: 110, bk: -140 }, 6, 20), L(1.35, 'kneelBoth', up(), 10, 0), L(1.75, 'getup1', up(), 10, 0)], aEnd: 'sit', dEnd: 'up' }),
@@ -398,6 +404,10 @@ add('sixThirty', '630 Senton', 'topDown', 4, ['dive', 'sixThirty'], 19, 'body', 
 // Passport Pack (paid DLC, 2026-12-29): standing cutter (Diamond Cutter, Twist of Fate) and the double-underhook facebuster (Implant Buster)
 add('cutter', 'Cutter', 'grapple', 4, ['stunner'], 15, 'head');
 add('underhookBuster', 'Double Underhook Facebuster', 'grapple', 4, ['facebuster'], 16, 'head');
+// Honor the Legacy Pack (free DLC, 2026-12-30): double underhook piledriver (Jay Driller), spin-out powerbomb (Protobomb), three rolling vertical suplexes (Three Amigos)
+add('underhookDriver', 'Double Underhook Piledriver', 'grapple', 4, ['piledriver'], 19, 'head');
+add('spinoutBomb', 'Spin-Out Powerbomb', 'grapple', 4, ['spinoutBomb'], 17, 'body', { pin: 1 });
+add('threeAmigos', 'Three Rolling Vertical Suplexes', 'grapple', 4, ['amigos'], 16, 'body');
 
 // ---- Phase 5 aerial / athletic moves (own animation) ----
 add('jumpSpinKick', 'Jumping Spin Kick', 'strike', 3, ['jumpSpinKick', 1], 12, 'head', { knock: 1, snap: 1 });
