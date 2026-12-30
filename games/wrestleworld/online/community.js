@@ -23,7 +23,7 @@ import GUARD from './community-guard.js';
 
 /** sha256('ww-cc-owner-v1|' + owner code). The code itself is never in the repo (owner keeps it privately). */
 const OWNER_HASH = '550c0a32052c12460176a74ff8d4df05db70995f1c32afa880cfe8ff8267bec5';
-const MODEL = '@cf/meta/llama-4-scout-17b-16e-instruct';
+const MODEL = '@cf/meta/llama-4-scout-17b-16e-instruct', SHAPE = 'msg';
 const PAGE = 24, MAX_ITEMS = 20000, CHUNK = 100000;
 const RATES = { // [limit, window ms]
   shareDev: [6, 3600e3], shareIp: [10, 3600e3], shareIpDay: [30, 86400e3], shareAll: [300, 3600e3],
@@ -36,6 +36,15 @@ const ASK = 'Does this picture show any of: nudity or exposed genitals/breasts/b
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 const rid = (n = 12) => { const a = new Uint8Array(n); crypto.getRandomValues(a); return Array.from(a, b => 'abcdefghijklmnopqrstuvwxyz0123456789'[b % 36]).join(''); };
 async function sha256(s) { const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return Array.from(new Uint8Array(d), b => b.toString(16).padStart(2, '0')).join(''); }
+
+/** ask a vision model about one picture. shape: 'msg' = OpenAI-style messages with an image_url part, 'msg-nosys' = same without a
+ *  system message, 'bytes' = legacy { prompt, image: [bytes] } (llama-3.2-vision / llava). */
+export async function askModel(ai, img, model = MODEL, shape = SHAPE) {
+  if (shape === 'bytes') { const b64 = img.slice(img.indexOf(',') + 1); const bin = typeof atob === 'function' ? atob(b64) : Buffer.from(b64, 'base64').toString('binary'); const bytes = new Array(bin.length); for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i) & 255;
+    return ai.run(model, { prompt: SYS + '\n\n' + ASK, image: bytes, max_tokens: 60 }); }
+  const user = { role: 'user', content: [{ type: 'text', text: (shape === 'msg-nosys' ? SYS + '\n\n' : '') + ASK }, { type: 'image_url', image_url: { url: img } }] };
+  return ai.run(model, { messages: shape === 'msg-nosys' ? [user] : [{ role: 'system', content: SYS }, user], max_tokens: 60 });
+}
 
 /** the verdict of the vision model's answer: true only when it clearly says all three are false */
 export function verdict(res) {
@@ -116,7 +125,7 @@ export class Community {
     if (!this.env || !this.env.AI) return { ok: false, code: 'img-unavailable', error: 'Picture checking isn\u2019t available right now — share it without uploaded pictures, or try later' };
     for (const img of images) {
       const h = 'ai:' + (await sha256(img)).slice(0, 32); let v = await this.st.get(h);
-      if (!v) { let res; try { res = await this.env.AI.run(MODEL, { messages: [{ role: 'system', content: SYS }, { role: 'user', content: [{ type: 'text', text: ASK }, { type: 'image_url', image_url: { url: img } }] }], max_tokens: 60, temperature: 0 }); }
+      if (!v) { let res; try { res = await askModel(this.env.AI, img); }
         catch (e) { return { ok: false, code: 'img-unavailable', error: 'Picture checking is busy right now — share it without uploaded pictures, or try later' }; }
         v = verdict(res); if (v.safe || v.why === 'nudity' || v.why === 'gore') await this.st.put(h, v); }
       if (!v.safe) return { ok: false, code: 'image-blocked', error: v.why === 'gore' ? 'A picture was blocked by the automatic check (gore / blood)' : v.why === 'nudity' ? 'A picture was blocked by the automatic check (nudity / sexual content)' : 'A picture couldn\u2019t be cleared by the automatic check — try a different picture' };
@@ -170,7 +179,9 @@ export class Community {
     if (op === 'screen') { // owner diagnostics: run the picture check on one image and show the model's raw answer
       if (typeof b.image !== 'string' || !/^data:image\/(png|jpeg|webp);base64,/.test(b.image) || b.image.length > 400000) return json({ ok: false, error: 'image expected (data URL)' }, 400);
       if (!this.env.AI) return json({ ok: false, code: 'img-unavailable', error: 'no AI binding' }, 503);
-      try { const res = await this.env.AI.run(MODEL, { messages: [{ role: 'system', content: SYS }, { role: 'user', content: [{ type: 'text', text: ASK }, { type: 'image_url', image_url: { url: b.image } }] }], max_tokens: 60, temperature: 0 }); return json({ ok: true, verdict: verdict(res), raw: res }); }
+      const model = /^@cf\/[a-z0-9._/-]+$/.test(String(b.model || '')) ? b.model : MODEL; const shape = ['msg', 'msg-nosys', 'bytes'].includes(b.shape) ? b.shape : SHAPE;
+      if (b.agree) { try { await this.env.AI.run(model, { prompt: 'agree' }); } catch (e) { } }
+      try { const res = await askModel(this.env.AI, b.image, model, shape); return json({ ok: true, model, shape, verdict: verdict(res), raw: res }); }
       catch (e) { return json({ ok: false, error: String(e && e.message || e).slice(0, 300) }, 502); } }
     return json({ ok: false, error: 'unknown op' }, 400);
   }
