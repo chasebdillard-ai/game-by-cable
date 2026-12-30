@@ -30,3 +30,25 @@ Owner: Chase, 2026-12-29 ("Classic TNA Championship Pack", renamed by the owner 
   black sleeveless logo tee with camo trim, camo cargo pants; the big silver chain is an entrance-only prop.
 - Size 6 ft 1 in / 265 lb (https://en.wikipedia.org/wiki/Rampage_Jackson infobox, accessed 2026-12-29; no TNA-billed figure found). TNA debut June 2013.
 - Style: MMA brawler — strikes, slams, takedowns, ground-and-pound; the powerbomb slam is his trademark. Theme "Rampage Howl" is an original chiptune.
+
+## Abyss (TNA 2005) and Abyss (TNA 2010) — two separate wrestlers (owner, 2026-12-30)
+- Looks: original pixel sprites set by eye from the owner's photos (abyss-tna-2005: IMG_1953 entrance with chains + IMG_1954 arms crossed
+  at ringside; abyss-tna-2010: IMG_1952 walking out). The photos are not in this repo.
+  - 2005: huge curly brown mane past the shoulders (new hair style "mane"); black face mask from the forehead to under the mouth with a
+    red stitched mouth panel, chin free (new face style "stitchmask"); black sleeveless shirt open in a deep V with a grey lace strip and
+    studs round the armholes (top pattern "vneck"); tribal tattoos on both arms (tattoo "tribalarms"). Lower half not in the photos:
+    black pants + boots (his 2005 ring gear). The steel chains are an entrance-only prop (entrance look).
+  - 2010: long straight dark-brown hair; black mask over the forehead, eyes and nose with skin round the eyes, mouth + jaw free, reddish
+    goatee (face style "nosemask"); black sleeveless shirt with white piping round the V collar and his white symbol on the chest (top
+    pattern "abyss10"); black leather pants with a blue side stripe (pattern "piping"); heavier build.
+- Size 6 ft 8 in / 350 lb as billed by TNA (https://en.wikipedia.org/wiki/Abyss_(wrestler) infobox; https://impact.fandom.com/wiki/Abyss,
+  accessed 2026-12-30).
+- Moves (https://impact.fandom.com/wiki/Abyss, https://www.thesmackdownhotel.com/wrestlers/abyss-chris-parks, accessed 2026-12-30):
+  finishers Black Hole Slam (spinning side slam; new move "blackHoleSlam" + the catch on a running opponent "catchSpinSlam") and Shock
+  Treatment (sitout Argentine backbreaker rack drop; new move "shockTreatment") — both used from 2003 on, so in both versions;
+  signatures chokeslam, running corner body avalanche, gorilla press drop, sidewalk slam, big boot, spear, bear hug, diving splash,
+  twisting chinlock, top-rope powerbomb.
+- Weapons: thumbtacks for 2005 (favWeapon tacks); Janice for 2010 — the nail-studded 2x4 he named in July 2010
+  (https://wrestlelore.com/wrestlers/abyss/ — named July 2010, Stairway to Janice match August 12 2010 — accessed 2026-12-30; the game's under-ring "tube" drawn as Janice, weaponSkin janice).
+  The owner called it a barbed-wire bat; Janice is a nail board, drawn that way.
+- Themes "Black Hole Dirge" (2005) and "Monster Unchained" (2010) are original chiptunes (never his real music).

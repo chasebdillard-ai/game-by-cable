@@ -339,6 +339,9 @@ export class Renderer {
   drawObj(o, x, y, held, face) {
     const g = this.g; x = Math.round(x); y = Math.round(y);
     if (o.type === 'chair') { g.fillStyle = '#6a7078'; if (held) { g.fillRect(x - 5, y - 6, 10, 8); g.fillStyle = '#9aa2ac'; g.fillRect(x - 4, y - 5, 8, 2); return; } g.fillRect(x - 4, y - 12, 8, 7); g.fillStyle = '#8b939c'; g.fillRect(x - 5, y - 6, 10, 2); g.fillStyle = '#50565e'; g.fillRect(x - 4, y - 4, 1, 4); g.fillRect(x + 3, y - 4, 1, 4); return; }
+    if (o.type === 'tube' && o.skin === 'janice') { // Janice (Abyss 2010): a wooden 2x4 studded with nails
+      g.fillStyle = '#6e4a26'; g.fillRect(x - 9, y - 3, 18, 3); g.fillStyle = '#9a6c3a'; g.fillRect(x - 9, y - 3, 18, 1); g.fillStyle = '#3e2a16'; g.fillRect(x + (held ? -9 : 6), y - 3, 3, 3);
+      g.fillStyle = '#d8dde4'; for (const dx of [-6, -3, 0, 3]) { g.fillRect(x + dx, y - 5, 1, 2); g.fillRect(x + dx + 1, y, 1, 1); } return; }
     if (o.type === 'tube') { g.fillStyle = 'rgba(200,240,255,0.35)'; g.fillRect(x - 9, y - 3, 18, 4); g.fillStyle = '#eaffff'; g.fillRect(x - 8, y - 2, 16, 2); return; }
     if (o.type === 'tacks') { g.fillStyle = '#d8c070'; g.fillRect(x - 3, y - 5, 6, 6); g.fillStyle = '#fff'; g.fillRect(x - 2, y - 4, 2, 1); return; }
     if (o.type === 'table') { if (o.state === 'broken') { // two folded halves with splintered ends, legs sticking up, wood chips

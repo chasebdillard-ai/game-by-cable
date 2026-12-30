@@ -5,7 +5,7 @@
 //    store launch; then "PRE-ORDER · $2.25 · Unlocks February 14, 2027" (buy + ENTER CODE). A pre-ordered save shows "Pre-ordered — unlocks February 14, 2027" and
 //    stays locked until release (owner 2026-12-30: any PAID pack can be bought before release; it unlocks on release day). Generic: paidState() below.
 //  - One More Run (paid, owner 2026-12-29: $2.25): lock tiles + buy button + unlock-code box.
-//  - Total Nonstop Pack (FREE, owner 2026-12-29; id 'ctna'): classic TNA belts, the iMPACT! Zone (2007) ring and Team 3D.
+//  - Total Nonstop Pack (FREE, owner 2026-12-29; id 'ctna'): classic TNA belts, the iMPACT! Zone (2007) ring, Team 3D, Rampage Jackson and Abyss (TNA 2005 + TNA 2010).
 //    Available Day 1 (base-game launch): locked until the player presses GET IT FREE on the DLC screen (DLC.claimFree; no code, no payment, saved like an unlock).
 // The DLC screen (ModeSelect → DLC, also Options → DLC → OPEN DLC SCREEN) lists both packs with a preview of what is inside.
 // Ownership logic lives in data/dlc.js; locked items are DB.locked / DB.lockedTitles / DB.lockedArenas (never in the usable lists).
@@ -88,11 +88,11 @@ function beltTile(b, locked) { const c = el('canvas', { width: 220, height: 120,
   return el('div', { class: 'dlcitem' + (locked ? ' prev' : ''), 'data-belt': b.id }, c, el('small', {}, b.name)); }
 function wrestlerTile(w, locked) { const c = el('canvas', { width: 88, height: 108 }); lazyPortrait(c, w.look, getPose('stance'), 1, 0.92);
   return el('div', { class: 'dlcitem wr' + (locked ? ' prev' : ''), 'data-w': w.id }, c, el('small', {}, w.name)); }
-/** preview + unlock for the free Total Nonstop Pack (belts, ring, Team 3D); usable everywhere once unlocked */
+/** preview + unlock for the free Total Nonstop Pack (belts, ring, Team 3D, Rampage Jackson, both Abysses); usable everywhere once unlocked */
 function tnpSection() { const p = packOf('ctna'); if (!p) return null; const owned = DLC.owned('ctna'); const A = p.arena || {};
   return el('div', { class: 'panel dlcpack', 'data-pack-panel': 'ctna', 'data-state': owned ? 'owned' : 'locked' },
     el('div', { class: 'dlcph' }, p.logoUrl ? el('img', { src: p.logoUrl, alt: '', class: 'dlclogo' }) : null, el('div', {}, el('h3', {}, 'TOTAL NONSTOP PACK'), el('div', { class: 'dlctag' }, owned ? '🔓 UNLOCKED · FREE' : 'FREE DLC · 🔒 PREVIEW'))),
-    el('p', { class: 'hint' }, 'Classic TNA: ' + (p.belts || []).length + ' championship belts, the iMPACT! Zone (2007) six-sided ring, Team 3D (TNA 2007) and Rampage Jackson (TNA 2013). ' + (owned ? 'Everything is in your game: Exhibition, CPU vs CPU, tournaments, Champions and the editors.' : 'Nothing in it can be used until you get it — it costs nothing.')),
+    el('p', { class: 'hint' }, 'Classic TNA: ' + (p.belts || []).length + ' championship belts, the iMPACT! Zone (2007) six-sided ring, Team 3D (TNA 2007), Rampage Jackson (TNA 2013) and Abyss — two versions, TNA 2005 and TNA 2010. ' + (owned ? 'Everything is in your game: Exhibition, CPU vs CPU, tournaments, Champions and the editors.' : 'Nothing in it can be used until you get it — it costs nothing.')),
     owned ? el('div', { class: 'keys dlcok' }, '✓ In your game') : freeButton('ctna', () => refresh(), { 'data-key': 'dlc-free-main' }),
     el('h4', {}, 'CHAMPIONSHIPS'), el('div', { class: 'dlcgrid' }, ...(p.belts || []).map(b => beltTile(b, !owned))),
     el('h4', {}, 'RING'), el('div', { class: 'dlcring' + (owned ? '' : ' prev') }, el('img', { src: p.base + 'ring/preview.webp', alt: A.name || 'ring preview', class: 'dlcringimg', onerror: e => { e.target.style.display = 'none'; } }), el('small', {}, (A.name || '') + ' · six-sided ring, red ropes, steel barricades')),

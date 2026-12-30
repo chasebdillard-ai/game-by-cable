@@ -1,6 +1,6 @@
 // Total Nonstop Pack — FREE DLC pack (owner, Chase 2026-12-29; internal id 'ctna', name players see: "Total Nonstop Pack").
 // Classic TNA ONLY (owner 2026-12-30): five classic championships (2007-era belts; the current TNA titles are in the base game's TNA pack), the
-// iMPACT! Zone (2007) six-sided ring, Team 3D (TNA 2007) and Rampage Jackson (TNA 2013). Available Day 1 (base-game launch, Mon 2027-01-04 5:00 PM ET):
+// iMPACT! Zone (2007) six-sided ring, Team 3D (TNA 2007), Rampage Jackson (TNA 2013) and Abyss (TNA 2005 + TNA 2010, two wrestlers). Available Day 1 (base-game launch, Mon 2027-01-04 5:00 PM ET):
 // free to claim on the DLC screen from the first boot of the game (src/data/dlc.js PACKS.ctna, `free: true`); nothing in it is usable before the claim.
 // Belts are clean cut-outs of the owner's photos (Hark workspace sources/belts/classic-tna, never committed),
 // logos on the ring/screen are cut-outs of the owner's 2007 photos (sources/classic-tna-arena). Wrestler sprites are original
@@ -96,6 +96,53 @@ const P = {
       moveNames: { powerbomb: 'Rampage Powerbomb', highBomb: 'Rampage Slam', groundPunch: 'Ground and Pound', spear: 'Double-Leg Takedown', rearChoke: 'Rear Naked Choke' },
       finMoves: ['groundPunch'],
       bio: 'Quinton "Rampage" Jackson, TNA 2013 (debuted on iMPACT! in June 2013). MMA brawler: hooks, uppercuts and knees, big slams, takedowns and ground-and-pound; the powerbomb is his trademark slam. Comes out howling with his big chain (entrance only).' }
+    ,
+    // Abyss — two separate wrestlers (owner, Chase 2026-12-30), looks set by eye from the owner's photos (Hark workspace
+    // ww-abyss/sources/abyss-tna-2005 (2) + abyss-tna-2010 (1), never committed). Billed 6 ft 8 in / 350 lb.
+    { name: 'Abyss (TNA 2005)', nick: 'The Monster', gender: 'm', heightCm: 203, weightKg: 159, align: 'heel', style: 'Hardcore', music: 'Black Hole Dirge',
+      logic: Object.assign({}, LOG, { aggression: 88, strikes: 62, highfly: 6, submission: 12, weapons: 92, outside: 62, pinEager: 58, finisher: 84, taunt: 40, tag: 40 }), favWeapon: 'tacks', weaponCall: 'THUMBTACKS!',
+      stats: { power: 92, tech: 50, speed: 44, strike: 74, sub: 38, aerial: 30, tough: 97, stamina: 80, recovery: 84, charisma: 80 },
+      finishers: ['Black Hole Slam (spinning side slam)', 'Shock Treatment (sitout Argentine backbreaker rack drop)'],
+      signatures: ['Chokeslam', 'Running corner body avalanche', 'Gorilla press drop', 'Overhead belly-to-belly suplex', 'Sidewalk slam', 'Big boot', 'Spear', 'Bear hug', 'Diving splash', 'Twisting chinlock', 'Thumbtacks (his weapon of choice)'],
+      // owner photos (TNA 2005, a: entrance with chains, b: arms crossed at ringside): huge curly brown mane past the shoulders, black face
+      // mask from the forehead to under the mouth with a red stitched mouth panel (chin free), black sleeveless shirt open in a deep V with
+      // a grey lace strip down the front and studs round the armholes, tribal tattoos on both upper arms + a forearm, fair skin, big heavy frame.
+      // Lower half not in the photos: black pants + black boots (his 2005 ring gear). The steel chains are an entrance-only prop.
+      look: { build: 'heavy', skin: '#e2ae8c', head: 'square', hair: { style: 'mane', c1: '#4a2e1c', c2: '#7a5234' }, facial: { style: 'none', c1: '#4a2e1c' },
+        face: { style: 'stitchmask', c1: '#17191a', c2: '#b8202a', c3: '#33403a' },
+        top: { style: 'vest', c1: '#121212', c2: '#55585c', c3: '#9a9ea4', pattern: 'vneck' }, bottom: { style: 'pants', c1: '#141416', c2: '#141416', c3: '#141416', pattern: 'solid' },
+        arms: { style: 'bare', c1: K }, gloves: { style: 'none', c1: K }, knees: { style: 'none', c1: K, c2: K }, boots: { style: 'tall', c1: '#101010', c2: '' },
+        tattoo: { style: 'tribalarms', c1: '#16181c' }, legs: { style: 'none', c1: '#101010' }, neck: { style: 'none', c1: '#c4c8ce' } },
+      entrance: { style: 'slow', pose: 'taunt2', light: '#c8141e', pyro: 'smoke', theme: 'Black Hole Dirge', look: { neck: { style: 'bigchain', c1: '#c4c8ce' } },
+        beats: [{ at: 'stage', taunt: 'tRoar' }, { at: 'corner', taunt: 'tRoar' }] },
+      moves: { strA: 'punch', strA2: 'headbuttS', strB: 'forearm', strB2: 'eyePoke', strC: 'bigBoot', strC2: 'lariatS', grA: 'headlock', grA2: 'bearhug', grB: 'sideSlam', grB2: 'bodySlam', grC: 'chokeslam', grC2: 'pressSlam', fin: 'blackHoleSlam', fin2: 'shockTreatment',
+        bkA: 'backRake', bkB: 'atomicDrop', bkC: 'backSuplex', runA: 'shoulderTackle', runB: 'runLariat', runC: 'spear', ctrRun: 'catchSpinSlam', cnA: 'cornerPunches', cnC: 'cornerBomb', cnRun: 'cornerSplash', topGr: 'avalancheBomb',
+        gHeadA: 'stomp', gHeadB: 'liftUp', gHeadC: 'sleeperG', gLegA: 'legStomp', gLegB: 'liftUp', gLegC: 'halfCrab', topDown: 'diveSplash', topStand: 'axeHandle', outDive: 'plancha', taunt: 'tRoar' },
+      moveNames: { blackHoleSlam: 'Black Hole Slam', shockTreatment: 'Shock Treatment', catchSpinSlam: 'Black Hole Slam (on the run)', sideSlam: 'Sidewalk Slam', pressSlam: 'Gorilla Press Drop', cornerSplash: 'Corner Body Avalanche', runLariat: 'Leaping Clothesline', sleeperG: 'Twisting Chinlock', avalancheBomb: 'Top-Rope Powerbomb' },
+      finMoves: ['shockTreatment'],
+      bio: 'Abyss, "The Monster", TNA 2005 (beat Jeff Hardy in Full Metal Mayhem at Against All Odds for a title contract; managed by James Mitchell from June; Monster\'s Ball II at Bound for Glory; the Barbed Wire Massacre with Sabu in December). Finishers: the Black Hole Slam and Shock Treatment. Signatures: chokeslam, corner body avalanche, gorilla press drop, big boot, spear, diving splash — and a bag of thumbtacks from under the ring. Walks out slowly with his steel chains.' },
+    { name: 'Abyss (TNA 2010)', nick: 'The Monster', gender: 'm', heightCm: 203, weightKg: 159, align: 'heel', style: 'Hardcore', music: 'Monster Unchained',
+      logic: Object.assign({}, LOG, { aggression: 86, strikes: 62, highfly: 5, submission: 10, weapons: 92, outside: 60, pinEager: 60, finisher: 84, taunt: 45, tag: 40 }), favWeapon: 'tube', weaponSkin: 'janice', weaponCall: 'JANICE!',
+      stats: { power: 93, tech: 50, speed: 42, strike: 74, sub: 36, aerial: 26, tough: 97, stamina: 78, recovery: 84, charisma: 84 },
+      finishers: ['Black Hole Slam (spinning side slam)', 'Shock Treatment (sitout Argentine backbreaker rack drop)'],
+      signatures: ['Chokeslam', 'Running corner body avalanche', 'Gorilla press drop', 'Sidewalk slam', 'Big boot', 'Spear', 'Bear hug', 'Diving splash', 'Twisting chinlock', 'Janice (his nail-studded board, named July 2010)'],
+      // owner photo (TNA 2010, walking out): long straight dark-brown hair past the shoulders, black mask over the forehead, eyes and nose
+      // (skin showing round the eyes), mouth + jaw free with a reddish-brown goatee, black sleeveless shirt with white piping round the V
+      // collar and armholes and his white symbol on the left chest, black leather pants with a blue/white stripe down the side, tribal
+      // tattoos on both arms (upper arm + forearm), fair skin, heavy build with a big belly.
+      look: { build: 'super', skin: '#e4b192', head: 'square', hair: { style: 'long', c1: '#241912', c2: '#4a3626' }, facial: { style: 'goatee', c1: '#6a4630' },
+        face: { style: 'nosemask', c1: '#141414', c2: '#2a2a2a', c3: '#141414' },
+        top: { style: 'tank', c1: '#141414', c2: '#ecece8', c3: '#ecece8', pattern: 'abyss10' }, bottom: { style: 'pants', c1: '#18181a', c2: '#18181a', c3: '#3a4682', pattern: 'piping' },
+        arms: { style: 'bare', c1: K }, gloves: { style: 'none', c1: K }, knees: { style: 'none', c1: K, c2: K }, boots: { style: 'tall', c1: '#101010', c2: '' },
+        tattoo: { style: 'tribalarms', c1: '#16181c' }, legs: { style: 'none', c1: '#101010' }, neck: { style: 'none', c1: '#c4c8ce' } },
+      entrance: { style: 'slow', pose: 'taunt2', light: '#c8141e', pyro: 'both', theme: 'Monster Unchained',
+        beats: [{ at: 'stage', taunt: 'tRoar' }, { at: 'corner', taunt: 'tPoint', say: 'YOU!' }] },
+      moves: { strA: 'punch', strA2: 'headbuttS', strB: 'forearm', strB2: 'eyePoke', strC: 'bigBoot', strC2: 'lariatS', grA: 'headlock', grA2: 'bearhug', grB: 'sideSlam', grB2: 'bodySlam', grC: 'chokeslam', grC2: 'pressSlam', fin: 'blackHoleSlam', fin2: 'shockTreatment',
+        bkA: 'backRake', bkB: 'atomicDrop', bkC: 'backSuplex', runA: 'shoulderTackle', runB: 'runLariat', runC: 'spear', ctrRun: 'catchSpinSlam', cnA: 'cornerPunches', cnC: 'cornerBomb', cnRun: 'cornerSplash', topGr: 'avalancheBomb',
+        gHeadA: 'stomp', gHeadB: 'liftUp', gHeadC: 'sleeperG', gLegA: 'legStomp', gLegB: 'liftUp', gLegC: 'halfCrab', topDown: 'diveSplash', topStand: 'axeHandle', outDive: 'plancha', taunt: 'tPoint' },
+      moveNames: { blackHoleSlam: 'Black Hole Slam', shockTreatment: 'Shock Treatment', catchSpinSlam: 'Black Hole Slam (on the run)', sideSlam: 'Sidewalk Slam', pressSlam: 'Gorilla Press Drop', cornerSplash: 'Corner Body Avalanche', runLariat: 'Leaping Clothesline', sleeperG: 'Twisting Chinlock', avalancheBomb: 'Top-Rope Powerbomb' },
+      finMoves: ['shockTreatment'],
+      bio: 'Abyss, "The Monster", TNA 2010 (former NWA World Heavyweight Champion, 2006-07; the Stairway to Janice match with Rob Van Dam, August 2010; joined Immortal at Bound for Glory 2010). Finishers: the Black Hole Slam and Shock Treatment. Signatures: chokeslam, corner body avalanche, gorilla press drop, big boot, spear — and Janice, the nail-studded board he named in July 2010.' }
   ],
   teams: [{ name: 'Team 3D (TNA 2007)', kind: 'tag', members: ['Brother Ray (TNA 2007)', 'Brother Devon (TNA 2007)'], finisher: '3D – Dudley Death Drop' }],
   sources: () => `# Total Nonstop Pack (free DLC) — sources
@@ -130,6 +177,28 @@ Owner: Chase, 2026-12-29 ("Classic TNA Championship Pack", renamed by the owner 
   black sleeveless logo tee with camo trim, camo cargo pants; the big silver chain is an entrance-only prop.
 - Size 6 ft 1 in / 265 lb (https://en.wikipedia.org/wiki/Rampage_Jackson infobox, accessed 2026-12-29; no TNA-billed figure found). TNA debut June 2013.
 - Style: MMA brawler — strikes, slams, takedowns, ground-and-pound; the powerbomb slam is his trademark. Theme "Rampage Howl" is an original chiptune.
+
+## Abyss (TNA 2005) and Abyss (TNA 2010) — two separate wrestlers (owner, 2026-12-30)
+- Looks: original pixel sprites set by eye from the owner's photos (abyss-tna-2005: IMG_1953 entrance with chains + IMG_1954 arms crossed
+  at ringside; abyss-tna-2010: IMG_1952 walking out). The photos are not in this repo.
+  - 2005: huge curly brown mane past the shoulders (new hair style "mane"); black face mask from the forehead to under the mouth with a
+    red stitched mouth panel, chin free (new face style "stitchmask"); black sleeveless shirt open in a deep V with a grey lace strip and
+    studs round the armholes (top pattern "vneck"); tribal tattoos on both arms (tattoo "tribalarms"). Lower half not in the photos:
+    black pants + boots (his 2005 ring gear). The steel chains are an entrance-only prop (entrance look).
+  - 2010: long straight dark-brown hair; black mask over the forehead, eyes and nose with skin round the eyes, mouth + jaw free, reddish
+    goatee (face style "nosemask"); black sleeveless shirt with white piping round the V collar and his white symbol on the chest (top
+    pattern "abyss10"); black leather pants with a blue side stripe (pattern "piping"); heavier build.
+- Size 6 ft 8 in / 350 lb as billed by TNA (https://en.wikipedia.org/wiki/Abyss_(wrestler) infobox; https://impact.fandom.com/wiki/Abyss,
+  accessed 2026-12-30).
+- Moves (https://impact.fandom.com/wiki/Abyss, https://www.thesmackdownhotel.com/wrestlers/abyss-chris-parks, accessed 2026-12-30):
+  finishers Black Hole Slam (spinning side slam; new move "blackHoleSlam" + the catch on a running opponent "catchSpinSlam") and Shock
+  Treatment (sitout Argentine backbreaker rack drop; new move "shockTreatment") — both used from 2003 on, so in both versions;
+  signatures chokeslam, running corner body avalanche, gorilla press drop, sidewalk slam, big boot, spear, bear hug, diving splash,
+  twisting chinlock, top-rope powerbomb.
+- Weapons: thumbtacks for 2005 (favWeapon tacks); Janice for 2010 — the nail-studded 2x4 he named in July 2010
+  (https://wrestlelore.com/wrestlers/abyss/ — named July 2010, Stairway to Janice match August 12 2010 — accessed 2026-12-30; the game's under-ring "tube" drawn as Janice, weaponSkin janice).
+  The owner called it a barbed-wire bat; Janice is a nail board, drawn that way.
+- Themes "Black Hole Dirge" (2005) and "Monster Unchained" (2010) are original chiptunes (never his real music).
 `
 };
 export default P;

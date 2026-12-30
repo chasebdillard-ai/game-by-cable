@@ -163,6 +163,14 @@ Object.assign(G, {
   // spin-out powerbomb (Honor the Legacy Pack: The Prototype's Protobomb): up into powerbomb position, a half turn, thrown down beside him
   spinoutBomb: () => ({ dur: 1.75, hits: [1.12], frames: [L(0, 'lock', 'lockD', 11), L(0.3, 'squat', 'bentOver', 9), L(0.68, 'liftHigh', { $: 'sitting', r: -10, y: 8 }, 6, 32),
     L(0.9, { $: 'liftHigh', t: -10 }, { $: 'sitting', r: -70, y: 8 }, 2, 30, { af: -1 }), L(1.12, { $: 'squat', t: -6 }, up(), -15, 0), L(1.75, 'stance', up(), -15, 0)], aEnd: 'stand', dEnd: 'up' }),
+  // spinning side slam (Total Nonstop Pack, Abyss's Black Hole Slam): scooped up side-on, a full turn with him across the chest, then
+  // driven down onto his back with the big man's weight on top
+  spinSideSlam: () => ({ dur: 1.75, hits: [1.05], aDown: 0.35, frames: [L(0, 'lock', 'lockD', 11), L(0.28, 'liftChest', up({ r: -90 }), 4, 22), L(0.46, { $: 'liftChest', t: -6 }, up({ r: -95 }), 4, 26, { af: -1 }),
+    L(0.64, 'liftChest', up({ r: -90 }), 4, 26, { af: 1 }), L(0.82, { $: 'liftChest', t: -6 }, up({ r: -95 }), 4, 24, { af: -1 }), L(1.05, 'pinCover', up(), 10, 0, { af: 1 }), L(1.75, 'getup1', up(), 12, 0)], aEnd: 'stand', dEnd: 'up' }),
+  // sitout Argentine backbreaker rack drop (Abyss's Shock Treatment): hoisted face-up across the shoulders, then the big man sits
+  // down hard and drops him on his back
+  rackDrop: () => ({ dur: 1.8, hits: [1.08], aDown: 0.5, frames: [L(0, 'lock', 'lockD', 11), L(0.28, 'squat', 'bentOver', 8), L(0.62, { $: 'carry', t: 0 }, up({ r: -92, fh: 20, bh: -20 }), -1, 40),
+    L(0.86, { $: 'carry', t: 4 }, up({ r: -92, fh: 30, bh: -30 }), -1, 41), L(1.08, 'sitting', up({ r: -20 }), 4, 6), L(1.4, 'sitting', up(), 8, 0), L(1.8, 'getup1', up(), 10, 0)], aEnd: 'sit', dEnd: 'up' }),
   // three rolling vertical suplexes (Honor the Legacy Pack: Eddie Guerrero's Three Amigos): lift, drop, roll up holding on, twice more
   amigos: () => { const fr = []; for (let i = 0; i < 3; i++) { const t0 = i * 0.95; fr.push(L(t0, 'lock', 'lockD', 11), L(t0 + 0.25, { $: 'liftHigh', y: 21 }, { $: 'idle', r: 180, y: 20 }, 4, 34), L(t0 + 0.6, up({ y: 5 }), { $: 'lyingUp', r: 270 }, -16, 0), L(t0 + 0.85, { $: 'squat', t: -8 }, up({ r: -40 }), -4, 6)); }
     fr.push(L(3.05, 'stance', up(), -14, 0)); return { dur: 3.1, hits: [0.6, 1.55, 2.5], aDown: 0.2, frames: fr, aEnd: 'stand', dEnd: 'up' }; },
@@ -408,6 +416,10 @@ add('underhookBuster', 'Double Underhook Facebuster', 'grapple', 4, ['facebuster
 add('underhookDriver', 'Double Underhook Piledriver', 'grapple', 4, ['piledriver'], 19, 'head');
 add('spinoutBomb', 'Spin-Out Powerbomb', 'grapple', 4, ['spinoutBomb'], 17, 'body', { pin: 1 });
 add('threeAmigos', 'Three Rolling Vertical Suplexes', 'grapple', 4, ['amigos'], 16, 'body');
+// Total Nonstop Pack (free DLC, 2026-12-30): Abyss's Black Hole Slam (spinning side slam, also caught on the run) and Shock Treatment (sitout rack drop)
+add('blackHoleSlam', 'Spinning Side Slam', 'grapple', 4, ['spinSideSlam'], 18, 'body', { pin: 1 });
+add('catchSpinSlam', 'Spinning Side Slam (catch)', 'counterRun', 3, ['spinSideSlam'], 15, 'body', { pin: 1 });
+add('shockTreatment', 'Sitout Rack Drop', 'grapple', 4, ['rackDrop'], 18, 'body');
 
 // ---- Phase 5 aerial / athletic moves (own animation) ----
 add('jumpSpinKick', 'Jumping Spin Kick', 'strike', 3, ['jumpSpinKick', 1], 12, 'head', { knock: 1, snap: 1 });

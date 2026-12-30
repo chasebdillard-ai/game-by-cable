@@ -99,7 +99,10 @@ function buildLegends(id, P) { const out = P.wrestlers.map(w => { const o = JSON
   return Object.assign({ arenas: [] }, pack); }
 /** Free DLC pack (Total Nonstop Pack, id ctna, owner 2026-12-29): hand-authored belts (photo cut-outs already in data/packs/<id>/belts/),
  *  preset ring(s), wrestlers and teams; `dlc: true, free: true` = locked until the player unlocks it (for free) on the DLC screen. */
-function buildDlcPack(id, P) { const out = P.wrestlers.map(w => { const o = JSON.parse(JSON.stringify(w)); o.id = id + '-' + slug(w.name.replace(/\s*\([^)]*\)\s*$/, '')); o.promo = id; return o; }); // era tag '(TNA 2007)', '(NJPW)', '(2003)' dropped from the id
+function buildDlcPack(id, P) { const base = w => slug(w.name.replace(/\s*\([^)]*\)\s*$/, '')); const dup = n => P.wrestlers.filter(x => base(x) === n).length > 1; // era tag '(TNA 2007)', '(NJPW)', '(2003)' dropped from the id …
+  // … except when one pack has two versions of a wrestler (Abyss TNA 2005 + TNA 2010): they keep the year, ctna-abyss-2005 / ctna-abyss-2010
+  const out = P.wrestlers.map(w => { const o = JSON.parse(JSON.stringify(w)); const b = base(w), yr = (w.name.match(/\((?:[^)]*\s)?(\d{4})\)\s*$/) || [])[1]; o.id = id + '-' + b + (dup(b) && yr ? '-' + yr : ''); o.promo = id; return o; });
+  if (new Set(out.map(o => o.id)).size !== out.length) throw new Error(id + ': two wrestlers with the same id');
   const idOf = n => (out.find(w => w.name === n) || (() => { throw new Error(id + ': not on roster: ' + n); })()).id;
   const teams = (P.teams || []).map(t => Object.assign({ id: id + '-team-' + slug(t.name.replace(/\(TNA 2007\)/, '')), name: t.name, kind: t.kind, members: t.members.map(idOf) }, t.finisher ? { finisher: t.finisher } : {}));
   const belts = (P.belts || []).map(t => { const meta = JSON.parse(fs.readFileSync(path.join(OUT, id, 'belts', t.id + '.json'), 'utf8')); if (!fs.existsSync(path.join(OUT, id, 'belts', t.id + '.webp'))) throw new Error(id + ': missing belt photo ' + t.id);

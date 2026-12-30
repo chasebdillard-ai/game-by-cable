@@ -1,5 +1,10 @@
 # WrestleWorld 2027 — progress
 
+## 2026-12-30 — Total Nonstop Pack: Abyss (TNA 2005) + Abyss (TNA 2010) ✅ (owner: add Abyss, two versions)
+- Two separate wrestlers in the free Total Nonstop Pack, looks matched by eye to the owner's photos (2005: curly mane, stitched-mouth face mask, open V shirt, chains for the entrance; 2010: long straight hair, forehead/eyes/nose mask, white-piped shirt with his symbol, leather pants with a blue stripe).
+- Real moves: Black Hole Slam + Shock Treatment (new moves), chokeslam, corner avalanche, gorilla press drop, big boot, spear, diving splash. Weapons: thumbtacks (2005), Janice (2010, drawn as the nail board).
+- DLC screen, Mode Select text, landing-page pack card (now names the wrestlers) updated; locked until claimed, same rules as before.
+
 ## 2026-12-30 — Pre-launch accounts + DLC pre-sale ✅ (owner: "allow people to create their accounts and purchase any DLC packs now")
 - Landing page: Create account / Sign in / Account & DLC (same /ww-account server + cookie as the game → signed in when the game opens at launch).
 - One More Run + Passport Pack pre-order on sale now (signed-in players); buyer page adds the found code to the account by itself; Total Nonstop claimable now; Honor the Legacy refused until Apr 2, 2027.

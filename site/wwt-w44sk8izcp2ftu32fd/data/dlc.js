@@ -28,7 +28,7 @@ export const DLC3_PRICE = null;
 export const PACKS = {
   omr: { id: 'omr', name: 'One More Run', prefix: 'WWOMR', price: '$2.25', button: 'One More Run DLC – $2.25',
     ownerHashes: ['d9291ba6af986125a7e1d987'] },
-  // FREE DLC (owner 2026-12-29): classic TNA belts, the iMPACT! Zone (2007) ring and Team 3D. Locked until the player presses
+  // FREE DLC (owner 2026-12-29): classic TNA belts, the iMPACT! Zone (2007) ring, Team 3D, Rampage Jackson and Abyss (TNA 2005 + TNA 2010). Locked until the player presses
   // GET IT FREE on the DLC screen (claimFree) — no code, no payment. Players see the name "Total Nonstop Pack"; the id stays 'ctna'.
   ctna: { id: 'ctna', name: 'Total Nonstop Pack', free: true, button: 'Total Nonstop Pack – Get it free' },
   // PAID DLC, $2.25, LATER RELEASE (owner 2026-12-29; internal id 'passport'): Giant Bernard, Jeff Hardy (2003), Ultimo Dragon (2004), DDP (TNA 2005),

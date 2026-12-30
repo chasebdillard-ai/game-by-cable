@@ -30,11 +30,17 @@ export function rosterData() {
 // sign up / in / recovery, the buy buttons (signed-in players only), free claims and code redeeming; ACCT_DATA = what it needs, from the
 // same sources the game reads (src/data/dlc.js PACKS, src/store.json), so names/prices/dates never drift. Shared code copied to acct/.
 const PACK_ORDER = ['omr', 'passport', 'ctna', 'dlc3'];
+// "Team 3D (TNA 2007), Rampage Jackson (TNA 2013) and Abyss (TNA 2005 + TNA 2010)": teams by name, then the rest, two versions of one wrestler joined
+function whoList(pk) { const inTeam = new Set((pk.teams || []).flatMap(t => t.members)); const out = (pk.teams || []).map(t => t.name); const seen = new Map();
+  for (const w of pk.roster || []) { if (inTeam.has(w.id)) continue; const m = w.name.match(/^(.*?)\s*\(([^)]*)\)\s*$/); const base = m ? m[1] : w.name, tag = m ? m[2] : '';
+    if (seen.has(base)) { const i = seen.get(base); out[i] = out[i].replace(/\)$/, ' + ' + tag + ')'); } else { seen.set(base, out.length); out.push(w.name); } }
+  return out.length > 1 ? out.slice(0, -1).join(', ') + ' and ' + out.slice(-1) : out.join(''); }
 export function packCards() {
   const S = JSON.parse(fs.readFileSync(path.join(SRC, 'store.json'), 'utf8'));
   return PACK_ORDER.map(id => { const P = PACKS[id]; const pk = pack(id); const w = (pk.roster || []).length, b = (pk.belts || []).length, ring = !!(pk.arena || (pk.arenas || []).length);
     const bits = [w ? w + (id === 'omr' ? ' legends' : ' wrestlers') : '', b ? b + (b === 1 ? ' championship' : ' championships') : '', ring ? 'a new ring' : ''].filter(Boolean);
     const what = bits.length > 2 ? bits.slice(0, -1).join(', ') + ' and ' + bits.slice(-1) : bits.join(' and ');
+    const who = id === 'ctna' ? ' ' + whoList(pk) + '.' : ''; // Total Nonstop Pack card names its wrestlers (owner 2026-12-30, Abyss added)
     const price = P.free ? 'FREE' : (id === 'omr' ? S.price : ((S.packs || {})[id] || {}).price || P.price);
     let tag, when;
     if (id === 'omr') { tag = 'ON SALE NOW · ' + price; when = 'Playable when the game opens.'; }
@@ -43,7 +49,7 @@ export function packCards() {
     else { tag = 'PRE-ORDER · ' + price; when = 'Unlocks ' + P.releaseLabel + '.'; }
     return `      <article class="pack" data-pack="${id}"${P.free ? ' data-free' : ''}>
         <div class="pack-top"><h4>${esc(P.name)}</h4><span class="pill ${P.free ? 'free' : 'dlc'}">${esc(tag)}</span></div>
-        <p class="pack-what">${esc(what.charAt(0).toUpperCase() + what.slice(1))}. ${esc(when)}</p>
+        <p class="pack-what">${esc(what.charAt(0).toUpperCase() + what.slice(1))}.${esc(who)} ${esc(when)}</p>
         <div class="pack-act" data-pack-act="${id}"><span class="pack-status">Sign in to ${P.free ? 'claim' : 'buy'}.</span></div>
       </article>`; }).join('\n');
 }
