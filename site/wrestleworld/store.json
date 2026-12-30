@@ -15,11 +15,17 @@
   "support_email": "officialcable@protonmail.com",
   "packs": {
     "passport": {
-      "note": "Passport Pack (paid DLC, $2.25, later release). SALES OFF until the owner turns them on: sales off = 'Coming soon' card, no buy button, no payment link. To open: create the Square link, set sales to 'live' (or 'auto' + release ISO date) and checkout_url, add WWPSP codes to the cable Square sync, update tests/passport.mjs, rebuild. See src/data/dlc.js packSales().",
-      "sales": "off",
+      "note": "Passport Pack (paid DLC, $2.25). PRE-ORDER (owner Chase 2026-12-30: any PAID pack can be bought before its release date; it unlocks for the buyer on release day). sales 'auto' + no 'opens' = goes on sale with the store launch above (Mon Jan 4, 2027 5:00 PM ET, same moment as One More Run's buy button); until release (src/data/dlc.js PACKS.passport.releaseAt = Sun Feb 14, 2027 12:00 AM ET) it shows 'PRE-ORDER · $2.25 · Unlocks February 14, 2027' and a paid WWPSP code is accepted but the pack stays locked; from release it is a normal buy. Square: cable store/wrestleworld.json packs.passport (paid-only WWPSP codes). See src/data/dlc.js packSales().",
+      "sales": "auto",
+      "opens": "",
       "price": "$2.25",
-      "checkout_url": "",
-      "release": ""
+      "item": "GAME by Cable | WRESTLEWORLD – Passport Pack (DLC, unlocks Feb 14, 2027)",
+      "checkout_url": "https://square.link/u/jcXel9Yq",
+      "square_link_id": "BGIMBFGR5BPNO5XW",
+      "square_location": "L54J763CR93ER",
+      "release": "2027-02-14",
+      "release_at": "2027-02-14T00:00:00-05:00",
+      "release_label": "February 14, 2027"
     },
     "dlc3": {
       "note": "Honor the Legacy Pack (internal id dlc3): FREE DLC, releases Fri April 2, 2027. Never sold: no price, no checkout, no Square link — players claim it with GET IT FREE from the release date (src/data/dlc.js PACKS.dlc3.releaseAt); before that it shows 'Coming April 2, 2027'. 'sales' stays 'off' for good; the price lives in src/data/dlc.js DLC3_PRICE (null = free). tests/dlc3.mjs asserts all of this.",

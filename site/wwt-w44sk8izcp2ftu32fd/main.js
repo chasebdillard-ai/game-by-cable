@@ -35,7 +35,12 @@ const game = {
     this.attract(); ui.show(menus.Title);
     let last = performance.now(); const loop = t => { const dt = Math.min(0.1, (t - last) / 1000); last = t; this.tick(dt); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
     window.WW = this; // handy for tests and console debugging
+    this.watchReleases();
   },
+  // pre-ordered paid packs (owner 2026-12-30: buy before release, unlocks on release day): when a pre-ordered pack's release time passes while the game
+  // is open, rebuild the lists so it becomes playable without a reload (checked once a minute; device clock, like the rest of the DLC)
+  watchReleases() { const due = () => DLC.pendingReleases(); let wait = due(); if (!wait.length) return;
+    const t = setInterval(() => { const now = Date.now(); const out = wait.filter(x => now >= x.at); if (!out.length) return; rebuildDB(); for (const x of out) ui.toast('🔓 ' + DLC.PACKS[x.id].name + ' is out — your pre-order is unlocked!', 3600); if (!['match', 'online', 'paused'].includes(this.mode)) try { ui.refresh(); } catch (e) { } wait = due(); if (!wait.length) clearInterval(t); }, 60000); },
   applySettings(s) { this.settings = s; this.r.opts.bars = s.bars; this.r.opts.tags = s.tags || 'name'; aset.sfx = s.sfx; aset.music = s.music; aset.crowd = s.crowd; applyVolumes(); },
   attract() { const ws = DB.wrestlers; if (ws.length < 2) return; const a = pick(ws), b = pick(ws.filter(x => x !== a)); const r = defaultRules(); this.play.start({ teams: [[a.id], [b.id]], ctrl: [['cpu'], ['cpu']], rules: r, arenaId: (DB.arenas.find(x => x.promo === a.promo) || DB.arenas[0]).id }, { attract: true }); this.mode = 'attract'; this.play.onEnd = () => this.attract(); },
   tick(dt) {

@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#05060b">
-<title>One More Run (DLC) — your unlock code · WrestleWorld 2027</title>
+<title>WrestleWorld 2027 DLC — your unlock code (One More Run · Passport Pack)</title>
 <link rel="icon" href="../assets/icon-192.png">
 <style>
 :root{color-scheme:dark}
@@ -27,14 +27,16 @@ button,.btn{display:inline-block;margin-top:14px;padding:12px 18px;border:0;bord
 .code{font:900 clamp(20px,6vw,28px) ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;background:#05060b;border:2px dashed #ffcf4a;border-radius:4px;padding:12px;text-align:center;margin:12px 0;user-select:all;word-break:break-all}
 ol{padding-left:20px;margin:8px 0}
 a{color:#ffcf4a}
+.tag{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:3px;background:#ffcf4a;color:#1a0c00;font-weight:900;font-size:13px;letter-spacing:.04em}
 </style>
 </head>
 <body>
 <main>
 <h1>WRESTLEWORLD <span>2027</span></h1>
 <p class="sub">One More Run (DLC) · 17 legends · $2.25 one-time · the base game is free to play</p>
-
-<div class="card" id="thanks" hidden><strong>Thanks for buying One More Run!</strong> <span class="small">Your code is ready a few minutes after checkout (the store checks for paid orders every 15 minutes).</span></div>
+<div class="card" id="thanks" hidden><strong id="thanksT">Thanks for buying One More Run!</strong> <span class="small">Your code is ready a few minutes after checkout (the store checks for paid orders every 15 minutes).</span></div>
+<div class="card" id="psp" data-pack="passport"><strong>Passport Pack (DLC)</strong> <span class="tag" id="psptag">PRE-ORDER · $2.25 · Unlocks February 14, 2027</span>
+  <p class="small" id="psptxt">5 wrestlers from around the world + the ALL IN: London (2026) ring. Pre-order it now: your code is accepted in the game straight away and the pack unlocks on release day.</p><span id="pspbuy"></span></div>
 
 <form class="card" id="f" autocomplete="on">
   <strong>Get your unlock code</strong>
@@ -51,8 +53,9 @@ a{color:#ffcf4a}
   <strong>How to unlock in the game</strong>
   <ol class="small">
     <li>Open WrestleWorld and pick any wrestler slot (or <b>Options → DLC</b>).</li>
-    <li>Tap <b>ENTER CODE</b> and type your <b>WWOMR-…</b> code.</li>
-    <li>All 17 legends unlock everywhere: Exhibition, CPU vs CPU, battle royals, tournaments and signings. The code is kept in your save (and in save exports).</li>
+    <li>Tap <b>ENTER CODE</b> and type your <b>WWOMR-…</b> (One More Run) or <b>WWPSP-…</b> (Passport Pack) code.</li>
+    <li>One More Run: all 17 legends unlock everywhere: Exhibition, CPU vs CPU, battle royals, tournaments and signings. The code is kept in your save (and in save exports).</li>
+    <li>Passport Pack (pre-order): the game keeps your code and shows <b>Pre-ordered — unlocks February 14, 2027</b>; the wrestlers and ring become playable on release day.</li>
   </ol>
   <a class="btn alt" href="../">Open WrestleWorld</a>
   <span id="buyslot"></span>
@@ -85,11 +88,23 @@ a{color:#ffcf4a}
       .then(function (pt) { return JSON.parse(new TextDecoder().decode(pt)); });
   }
   window.__wwStore = { derive: derive, open: open, normEmail: normEmail, normReceipt: normReceipt }; // tests (tests/dlc-browser.mjs)
-  if (/[?&]paid=1/.test(location.search)) $("thanks").hidden = false;
+  var PSP_LABEL = "February 14, 2027", PSP_AT = Date.parse("2027-02-14T00:00:00-05:00"); // = src/data/dlc.js PACKS.passport.releaseAt (store.json packs.passport.release_at overrides)
+  function pspState(c) { // same rule as src/data/dlc.js packSales(): off / soon / preorder / live
+    var p = c && c.packs && c.packs.passport; if (!p || !p.checkout_url || c.mode === "off") return "soon";
+    var open = p.sales === "live" || (p.sales === "auto" && Date.now() >= Date.parse(p.opens || c.launch)); if (!open) return "soon";
+    return Date.now() >= PSP_AT ? "live" : "preorder";
+  }
+  window.__wwStore = Object.assign(window.__wwStore, { pspState: pspState });
+  if (/[?&]paid=1/.test(location.search)) { $("thanks").hidden = false; if (/[?&]pack=passport/.test(location.search)) $("thanksT").textContent = Date.now() >= PSP_AT ? "Thanks for buying the Passport Pack!" : "Thanks for pre-ordering the Passport Pack! It unlocks " + PSP_LABEL + "."; }
   fetch("../store.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (c) {
     CFG = c;
     var live = c && c.checkout_url && (c.mode === "live" || (c.mode === "auto" && Date.now() >= Date.parse(c.launch)));
     if (live) $("buyslot").innerHTML = " <a class='btn' rel='noopener' href='" + esc(c.checkout_url) + "'>Buy One More Run · " + esc(c.price || "$2.25") + "</a>";
+    var pp = (c && c.packs && c.packs.passport) || {}; if (pp.release_at) PSP_AT = Date.parse(pp.release_at); if (pp.release_label) PSP_LABEL = pp.release_label;
+    var st = pspState(c), price = esc(pp.price || "$2.25"); $("psp").setAttribute("data-state", st);
+    if (st === "preorder") { $("psptag").textContent = "PRE-ORDER · " + (pp.price || "$2.25") + " · Unlocks " + PSP_LABEL; $("pspbuy").innerHTML = "<a class='btn' rel='noopener' data-key='buy-passport' href='" + esc(pp.checkout_url) + "'>Pre-order Passport Pack · " + price + "</a>"; }
+    else if (st === "live") { $("psptag").textContent = "OUT NOW · " + (pp.price || "$2.25"); $("psptxt").textContent = "5 wrestlers from around the world + the ALL IN: London (2026) ring."; $("pspbuy").innerHTML = "<a class='btn' rel='noopener' data-key='buy-passport' href='" + esc(pp.checkout_url) + "'>Buy Passport Pack · " + price + "</a>"; }
+    else { $("psptag").textContent = "PRE-ORDER " + (c && c.launch_label ? "FROM " + c.launch_label.toUpperCase() : "SOON") + " · " + (pp.price || "$2.25") + " · Unlocks " + PSP_LABEL; }
   }).catch(function () {});
   $("f").addEventListener("submit", function (ev) {
     ev.preventDefault();
@@ -103,7 +118,8 @@ a{color:#ffcf4a}
         var box = (P.buyers || {})[k.id];
         if (!box) { out.innerHTML = "<span class='err'>No paid order found for that email and receipt number yet.</span> <span class='small'>New orders appear within about 15 minutes of paying. Check the spelling of the email and the receipt number (it&rsquo;s on your Square receipt).</span>"; return; }
         return open(box, k.enc).then(function (res) {
-          out.innerHTML = "<strong>You own One More Run.</strong><div class='code' id='code'>" + esc(res.code) + "</div>" +
+          var psp = res.item === "passport", pre = psp && Date.now() < (res.release ? Date.parse(res.release) : PSP_AT);
+          out.innerHTML = (psp ? (pre ? "<strong>You pre-ordered the Passport Pack.</strong> <span class='small'>Pre-ordered — unlocks " + esc(res.release_label || PSP_LABEL) + ". Enter the code any time; the pack opens on release day.</span>" : "<strong>You own the Passport Pack.</strong>") : "<strong>You own One More Run.</strong>") + "<div class='code' id='code'>" + esc(res.code) + "</div>" +
             "<button type='button' class='btn alt' id='copy'>Copy code</button>" +
             "<p class='small'>In WrestleWorld tap <b>ENTER CODE</b> (on a wrestler slot or in Options → DLC) and type this code. It&rsquo;s for your purchase; please don&rsquo;t share it.</p>";
           $("copy").onclick = function () { (navigator.clipboard ? navigator.clipboard.writeText(res.code) : Promise.reject()).then(function () { $("copy").textContent = "Copied"; }, function () {}); };
