@@ -29,7 +29,7 @@ export function WrestlerEditor(startId) {
   function panel() {
     const P = [];
     if (tab === 'profile') P.push(text('Name', () => W.name, v => { W.name = v; ch(); }, 'name'), text('Nickname', () => W.nick, v => W.nick = v, 'nick'),
-      choice('Promotion', [['custom', 'Custom / free agent'], ...DB.promos.map(p => [p.id, p.name])], () => W.promo, v => W.promo = v, 'promo'),
+      choice('Promotion', [['custom', 'Custom / free agent'], ...DB.promos.filter(p => !p.locked).map(p => [p.id, p.name])], () => W.promo, v => W.promo = v, 'promo'),
       choice('Gender', [['m', 'Male'], ['f', 'Female']], () => W.gender, v => { W.gender = v; L().body = v; ch(); }, 'gender'),
       slider('Height', 150, 225, () => W.heightCm, v => { W.heightCm = v; L().height = v; ch(); }, 1, 'h', v => `${v} cm (${Math.floor(v / 30.48)}'${Math.round((v / 2.54) % 12)}")`),
       slider('Weight', 50, 210, () => W.weightKg, v => { W.weightKg = v; }, 1, 'wkg', v => `${v} kg (${Math.round(v * 2.2046)} lb)`),

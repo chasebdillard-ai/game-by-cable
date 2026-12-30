@@ -26,7 +26,7 @@ const offerAt = () => (typeof window !== 'undefined' && window.WW_SEARCH_OFFER) 
 const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 // ---- pack data only (never a player's custom wrestler / ring): both players resolve the same ids from the shipped packs ----
 export function packWrestler(id) { for (const p of DB.allPacks) { const w = (p.roster || []).find(x => x.id === id); if (w) return normWrestler(Object.assign({ promo: p.id }, JSON.parse(JSON.stringify(w)))); } return null; }
-export function packArenas() { return DB.allPacks.flatMap(p => [p.arena, ...(p.arenas || [])].filter(Boolean).map(a => normArena(Object.assign({ promo: p.id }, JSON.parse(JSON.stringify(a)))))); }
+export function packArenas() { return DB.allPacks.filter(p => !p.dlc).flatMap(p => [p.arena, ...(p.arenas || [])].filter(Boolean).map(a => normArena(Object.assign({ promo: p.id }, JSON.parse(JSON.stringify(a)))))); }
 const packArena = id => packArenas().find(a => a.id === id) || null;
 /** wrestlers you can take online: shipped pack wrestlers you own (One More Run legends only once unlocked; DB.wrestlers already leaves locked ones out) */
 export const onlineRoster = () => DB.wrestlers.filter(w => !w.custom && packWrestler(w.id));

@@ -1,5 +1,5 @@
 // WrestleWorld 2027 — a GAME by Cable original. Entry point: boot, main loop, routing between menus and matches.
-import { loadAll, DB, DLC, rebuild as rebuildDB, lockedWrestler, settings, setTitleState, recordMatch, contenderFor, setContender } from './data/store.js';
+import { loadAll, DB, DLC, rebuild as rebuildDB, lockedWrestler, lockedArena, lockedTitle, settings, setTitleState, recordMatch, contenderFor, setContender } from './data/store.js';
 import { applyTitleResult, localDate, holderCount, newHolders, titleRules } from './data/titles.js';
 import { RULE_TYPES } from './data/data.js';
 const RULE_NAME = t => (RULE_TYPES.find(x => x[0] === t) || [, 'Match'])[1];
@@ -47,7 +47,9 @@ const game = {
   },
   startMatch(setup) {
     // safety net for paid DLC: a locked One More Run legend never enters a match (pickers / random / tournaments already leave them out)
-    { const L = [...(setup.teams || []).flat(), ...(setup.managers || [])].filter(Boolean).map(lockedWrestler).filter(Boolean); if (L.length) { ui.toast('🔒 ' + L.map(w => w.name).join(', ') + ': One More Run DLC'); return false; } }
+    { const L = [...(setup.teams || []).flat(), ...(setup.managers || [])].filter(Boolean).map(lockedWrestler).filter(Boolean); if (L.length) { ui.toast('🔒 ' + L.map(w => w.name).join(', ') + ': ' + [...new Set(L.map(w => (DLC.PACKS[w.home || w.promo] || DLC.PACKS.omr).name))].join(' / ') + ' DLC'); return false; } }
+    // Total Nonstop Pack (free DLC): its ring and belts are not usable until GET IT FREE on the DLC screen
+    { const la = setup.arenaId && lockedArena(setup.arenaId), lt = setup.rules && setup.rules.title && lockedTitle(setup.rules.title); if (la || lt) { ui.toast('🔒 ' + (la || lt).name + ': ' + (DLC.PACKS[(la || lt).promo] || {}).name + ' (free DLC) — unlock it on the DLC screen'); return false; } }
     initAudio(); stopMusic(); this.play.onEnd = m => this.onMatchEnd(m); this.play.start(setup); this.mode = 'match'; ui.root().innerHTML = '';
     const humans = setup.ctrl.flat().some(c => c !== 'cpu'); const st = this.settings; showTouch(humans && (st.touch === 'on' || (st.touch === 'auto' && isTouch())));
     if (!humans) ui.toast(isTouch() ? 'CPU vs CPU — tap ❚❚ (top left) or the ring for speed, pause & quit' : 'CPU vs CPU — press Start / Esc / tap for speed & pause', 2600);

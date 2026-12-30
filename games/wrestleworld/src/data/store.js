@@ -12,7 +12,7 @@ export { DLC };
 const K = { wrestlers: 'wrestlers', arenas: 'arenas', titles: 'titles', promos: 'promos', titleState: 'titleState', settings: 'settings', last: 'lastSetup', records: 'records' };
 export const STORAGE_KEYS = K; export { SAVE };
 const ls = { get(k, d) { return SAVE.get(k, d); }, set(k, v) { return SAVE.set(k, v); } };
-export const DB = { packs: [], allPacks: [], wrestlers: [], arenas: [], titles: [], promos: [], trophies: [], teams: [], shows: [], logos: [], locked: [], lockedPacks: [] };
+export const DB = { packs: [], allPacks: [], wrestlers: [], arenas: [], titles: [], promos: [], trophies: [], teams: [], shows: [], logos: [], locked: [], lockedPacks: [], lockedTitles: [], lockedArenas: [] };
 export async function loadAll(base = './data/packs/') {
   let ids = [];
   try { ids = (await (await fetch(base + 'index.json')).json()).packs || []; } catch (e) { console.warn('pack index missing', e); }
@@ -30,9 +30,11 @@ export function setPackEnabled(id, on) { const s = ls.get(K.settings, {}) || {};
   if (DB.allPacks.length && DB.allPacks.every(p => off.has(p.id))) return false; s.packsOff = [...off]; ls.set(K.settings, s); rebuild(); return true; }
 export function rebuild() {
   { const off = new Set((ls.get(K.settings, {}) || {}).packsOff || []); const on = DB.allPacks.filter(p => !off.has(p.id)); DB.packs = on.length ? on : DB.allPacks.slice(0, 1); }
-  // logo library for the ring editor: every pack logo + weekly-show logo (enabled or not), usable on any ring
-  DB.logos = DB.allPacks.flatMap(p => [p.logoUrl ? { label: (p.short || p.name) + ' logo', url: p.logoUrl, promo: p.id } : null, ...(p.shows || []).filter(s => s.logo).map(s => ({ label: s.name, url: s.logo, promo: p.id }))]).filter(Boolean);
-  DB.shows = DB.packs.flatMap(p => (p.shows || []).map(s => Object.assign({ promo: p.id }, s)));
+  // DLC packs not owned in this save (paid One More Run, free Total Nonstop Pack): nothing from them is usable until unlocked
+  DB.lockedPacks = DLC.lockedPackIds(DB.packs); const lockedPack = new Set(DLC.lockedPackIds(DB.allPacks));
+  // logo library for the ring editor: every pack logo + weekly-show logo (enabled or not), usable on any ring (locked DLC packs' logos only once unlocked)
+  DB.logos = DB.allPacks.filter(p => !lockedPack.has(p.id)).flatMap(p => [p.logoUrl ? { label: (p.short || p.name) + ' logo', url: p.logoUrl, promo: p.id } : null, ...(p.shows || []).filter(s => s.logo).map(s => ({ label: s.name, url: s.logo, promo: p.id }))]).filter(Boolean);
+  DB.shows = DB.packs.filter(p => !lockedPack.has(p.id)).flatMap(p => (p.shows || []).map(s => Object.assign({ promo: p.id }, s)));
 
   const custom = ls.get(K.wrestlers, []); const cIds = new Set(custom.map(w => w.id));
   DB.wrestlers = [...DB.packs.flatMap(p => (p.roster || []).filter(w => !cIds.has(w.id)).map(w => normWrestler(Object.assign({ promo: p.id }, w)))), ...custom.map(w => Object.assign(normWrestler(w), { custom: true }))];
@@ -41,17 +43,22 @@ export function rebuild() {
   // paid DLC (owner 2026-12-29: One More Run $2.25): a DLC pack's wrestlers stay out of DB.wrestlers until its code is in the save, so no
   // picker, random fill, CPU vs CPU, battle royal or tournament can use them; DB.locked keeps them for the picker's lock tiles.
   // A custom copy saved over a legend's id is locked too (no back door through the editor).
-  DB.lockedPacks = DLC.lockedPackIds(DB.packs); const lockedIds = new Set(DB.packs.filter(p => DB.lockedPacks.includes(p.id)).flatMap(p => (p.roster || []).map(w => w.id)));
+  const lockedIds = new Set(DB.packs.filter(p => DB.lockedPacks.includes(p.id)).flatMap(p => (p.roster || []).map(w => w.id)));
   DB.locked = DB.wrestlers.filter(w => lockedIds.has(w.id)).map(w => Object.assign(w, { locked: true, promo: w.custom ? w.promo : w.home }));
   if (DB.locked.length) DB.wrestlers = DB.wrestlers.filter(w => !lockedIds.has(w.id));
   DB.teams = DB.packs.flatMap(p => (p.teams || []).map(t => Object.assign({ promo: p.id }, t))).filter(t => !(t.members || []).some(id => lockedIds.has(id)) && !(t.manager && lockedIds.has(t.manager)));
+  // free/paid DLC rings + belts (Total Nonstop Pack): kept out of DB.arenas / DB.titles until unlocked (a local override saved over a locked id stays locked too)
+  const lockedArenaIds = new Set(DB.packs.filter(p => DB.lockedPacks.includes(p.id)).flatMap(p => [p.arena, ...(p.arenas || [])].filter(Boolean).map(a => a.id)));
+  const lockedTitleIds = new Set(DB.packs.filter(p => DB.lockedPacks.includes(p.id)).flatMap(p => (p.belts || []).map(b => b.id)));
   const ca = ls.get(K.arenas, []); DB.arenas = [...DB.packs.filter(p => p.arena).map(p => normArena(Object.assign({ promo: p.id }, p.arena))), ...(DB.packs.flatMap(p => (p.arenas || []).map(a => normArena(Object.assign({ promo: p.id }, a))))), ...ca.map(a => Object.assign(normArena(a), { custom: true }))];
+  DB.lockedArenas = DB.arenas.filter(a => lockedArenaIds.has(a.id)).map(a => Object.assign(a, { locked: true })); if (DB.lockedArenas.length) DB.arenas = DB.arenas.filter(a => !lockedArenaIds.has(a.id));
   const ct = ls.get(K.titles, []); const ctIds = new Set(ct.map(t => t.id)); const state = ls.get(K.titleState, {});
   DB.titles = [...DB.packs.flatMap(p => (p.belts || []).filter(b => !ctIds.has(b.id)).map(b => Object.assign(defaultBelt(), { promo: p.id }, b))), ...ct.map(t => Object.assign(defaultBelt(), t, { custom: true }))];
+  DB.lockedTitles = DB.titles.filter(t => lockedTitleIds.has(t.id)).map(t => Object.assign(t, { locked: true })); if (DB.lockedTitles.length) DB.titles = DB.titles.filter(t => !lockedTitleIds.has(t.id));
   for (const t of DB.titles) if (state[t.id]) { t.holders = state[t.id].holders; t.history = state[t.id].history || []; }
   // trophies / cups (Phase 3.5): pack trophies + the player's own; winner history lives in trophyState (like titleState)
   const cr = ls.get('trophies', []); const crIds = new Set(cr.map(t => t.id)); const tst = ls.get('trophyState', {});
-  DB.trophies = [...DB.packs.flatMap(p => (p.trophies || []).filter(t => !crIds.has(t.id)).map(t => Object.assign(defaultTrophy(), { promo: p.id }, t))), ...cr.map(t => Object.assign(defaultTrophy(), t, { custom: true }))];
+  DB.trophies = [...DB.packs.filter(p => !DB.lockedPacks.includes(p.id)).flatMap(p => (p.trophies || []).filter(t => !crIds.has(t.id)).map(t => Object.assign(defaultTrophy(), { promo: p.id }, t))), ...cr.map(t => Object.assign(defaultTrophy(), t, { custom: true }))];
   for (const t of DB.trophies) t.history = (tst[t.id] && tst[t.id].history) || t.history || [];
   // promotions: packs first; a local promo with the same id overrides the pack's name/colours/logo (the pack stays untouched)
   const cp = ls.get(K.promos, []); const cpIds = new Map(cp.map(p => [p.id, p]));
@@ -61,8 +68,13 @@ export function rebuild() {
 export function wrestler(id) { return DB.wrestlers.find(w => w.id === id); }
 /** a DLC wrestler that is locked in this save (not usable anywhere until the pack's code is entered) */
 export function lockedWrestler(id) { return DB.locked.find(w => w.id === id) || null; }
+/** a DLC ring / championship that is locked in this save (Total Nonstop Pack before GET IT FREE) */
+export function lockedArena(id) { return (DB.lockedArenas || []).find(a => a.id === id) || null; }
+export function lockedTitle(id) { return (DB.lockedTitles || []).find(t => t.id === id) || null; }
+/** the DLC pack a locked wrestler / ring / title belongs to */
+export function lockedPackOf(item) { return item ? (item.home || item.promo) : null; }
 /** promotions that can sign wrestlers (every promotion except the Legends / Free Agents pool) */
-export function companies() { return DB.promos.filter(p => !p.freeAgents); }
+export function companies() { return DB.promos.filter(p => !p.freeAgents && !p.locked); }
 /** sign / move any wrestler (pack or custom) to promotion `promoId`; null or the wrestler's own pack = release back home.
  *  Pack wrestlers are recorded in the save's `signings` section (pack files untouched); custom wrestlers save their promo. */
 export function signWrestler(id, promoId) { const w = wrestler(id); if (!w) return false; // locked DLC wrestlers are not in DB.wrestlers, so they can't be signed

@@ -1,0 +1,754 @@
+{
+ "schema": "wrestleworld.pack/1",
+ "id": "ctna",
+ "name": "Total Nonstop Pack",
+ "short": "Total Nonstop Pack",
+ "original": false,
+ "real": true,
+ "dlc": true,
+ "free": true,
+ "photoBelts": true,
+ "colors": {
+  "primary": "#d0202a",
+  "secondary": "#d8b45a"
+ },
+ "logo": "logo.png",
+ "sources": "SOURCES.md",
+ "asOf": "2026-12-29",
+ "shows": [],
+ "events": [],
+ "arena": {
+  "id": "ctna-impact-zone-2007",
+  "name": "iMPACT! Zone (2007)",
+  "sides": 6,
+  "mat": "#c9cac6",
+  "matLogo": "",
+  "matText": "",
+  "matWeave": true,
+  "matWear": 0.35,
+  "ropes": [
+   "#c8202a",
+   "#c8202a",
+   "#c8202a"
+  ],
+  "tapes": [
+   "#1a1a1a",
+   "#1a1a1a",
+   "#1a1a1a"
+  ],
+  "ropeType": "twisted",
+  "posts": "#121214",
+  "postAccent": "",
+  "postLogo": "data/packs/ctna/ring/post-pad.png",
+  "postStyle": "square",
+  "pads": [
+   "#141414",
+   "#141414",
+   "#141414"
+  ],
+  "padLogo": "",
+  "padStyle": "long",
+  "ringHeight": "tall",
+  "apron": "#0e0e10",
+  "apronText": "",
+  "apronLogo": "data/packs/ctna/logo.png",
+  "apronLogoSide": "data/packs/ctna/logo.png",
+  "apronTrim": "",
+  "apronSides": null,
+  "skirtFolds": true,
+  "floor": "#16161a",
+  "mats": "#1c1c22",
+  "barricade": "#8e939a",
+  "barricadeTop": "#b8bcc2",
+  "barricadeStyle": "steel",
+  "barricadeLogo": "",
+  "barricadeText": "",
+  "crowd": 0.8,
+  "crowdColors": [
+   "#202028",
+   "#2c2c36",
+   "#d0202a",
+   "#e8e8e8",
+   "#3a3a48",
+   "#5a4a3a"
+  ],
+  "stage": "#0c0c10",
+  "stageAccent": "#d0202a",
+  "stageLogo": "data/packs/ctna/ring/impact-2007.png",
+  "stageText": "",
+  "deskLogo": "data/packs/ctna/logo.png",
+  "stepsLogo": "data/packs/ctna/logo.png",
+  "light": 0.78,
+  "lightColor": "#eaf0ff",
+  "venue": "soundstage",
+  "timeOfDay": "night",
+  "houseLights": 0.05,
+  "wash": "#3a46c8",
+  "haze": 0.22
+ },
+ "arenas": [],
+ "belts": [
+  {
+   "id": "ctna-world-heavyweight-2007",
+   "name": "TNA World Heavyweight Championship (2007-2011)",
+   "short": "World Heavyweight",
+   "division": "Singles",
+   "teamSize": 1,
+   "women": false,
+   "holders": [],
+   "photo": "data/packs/ctna/belts/ctna-world-heavyweight-2007.webp",
+   "photoSmall": "data/packs/ctna/belts/ctna-world-heavyweight-2007-s.webp",
+   "photoAspect": 1.61,
+   "photoPlate": 0.62,
+   "photoNote": "owner photo: watermark and clear acrylic stand removed (the stand legs crossed the strap; that strap was filled from the strap beside it)",
+   "strap": "#1c1a18",
+   "strapTex": "leather",
+   "stitch": "#c9a64a",
+   "plate": {
+    "shape": "oval",
+    "w": 1.1,
+    "h": 1,
+    "color": "#d8b060",
+    "edge": "#5a4a2a",
+    "inner": "#d8b060"
+   },
+   "layers": [],
+   "sides": {
+    "count": 2,
+    "shape": "rect",
+    "color": "#d8b060",
+    "edge": "#5a4a2a",
+    "inner": "#d8b060"
+   },
+   "gems": {
+    "count": 0
+   }
+  },
+  {
+   "id": "ctna-x-division-2007",
+   "name": "TNA X Division Championship (2007-2013)",
+   "short": "X Division",
+   "division": "Singles",
+   "teamSize": 1,
+   "women": false,
+   "holders": [],
+   "photo": "data/packs/ctna/belts/ctna-x-division-2007.webp",
+   "photoSmall": "data/packs/ctna/belts/ctna-x-division-2007-s.webp",
+   "photoAspect": 2.216,
+   "photoPlate": 0.46,
+   "strap": "#3a2a26",
+   "strapTex": "leather",
+   "stitch": "#c9a64a",
+   "plate": {
+    "shape": "oval",
+    "w": 1.1,
+    "h": 1,
+    "color": "#d8b878",
+    "edge": "#5a4a2a",
+    "inner": "#d8b878"
+   },
+   "layers": [],
+   "sides": {
+    "count": 2,
+    "shape": "rect",
+    "color": "#d8b878",
+    "edge": "#5a4a2a",
+    "inner": "#d8b878"
+   },
+   "gems": {
+    "count": 0
+   }
+  },
+  {
+   "id": "ctna-world-tag-2007",
+   "name": "TNA World Tag Team Championship (2007-2017)",
+   "short": "World Tag",
+   "division": "Tag",
+   "teamSize": 2,
+   "women": false,
+   "holders": [],
+   "photo": "data/packs/ctna/belts/ctna-world-tag-2007.webp",
+   "photoSmall": "data/packs/ctna/belts/ctna-world-tag-2007-s.webp",
+   "photoAspect": 2.768,
+   "photoPlate": 0.36,
+   "photoNote": "owner photo: both strap ends run out of the frame, so they end straight",
+   "strap": "#1c1a16",
+   "strapTex": "leather",
+   "stitch": "#c9a64a",
+   "plate": {
+    "shape": "oval",
+    "w": 1.1,
+    "h": 1,
+    "color": "#c8a650",
+    "edge": "#5a4a2a",
+    "inner": "#c8a650"
+   },
+   "layers": [],
+   "sides": {
+    "count": 2,
+    "shape": "rect",
+    "color": "#c8a650",
+    "edge": "#5a4a2a",
+    "inner": "#c8a650"
+   },
+   "gems": {
+    "count": 0
+   }
+  },
+  {
+   "id": "ctna-knockouts-2007",
+   "name": "TNA Knockouts Championship (2007-2017)",
+   "short": "Knockouts",
+   "division": "Singles",
+   "teamSize": 1,
+   "women": true,
+   "holders": [],
+   "photo": "data/packs/ctna/belts/ctna-knockouts-2007.webp",
+   "photoSmall": "data/packs/ctna/belts/ctna-knockouts-2007-s.webp",
+   "photoAspect": 1.608,
+   "photoPlate": 0.5,
+   "photoNote": "small owner photo (335×200, black background): strap ends cropped by the frame are left as they are (not invented); a 1-strap-wide stub at the left frame edge was trimmed",
+   "strap": "#ecebe6",
+   "strapTex": "leather",
+   "stitch": "#c9a64a",
+   "plate": {
+    "shape": "oval",
+    "w": 1.1,
+    "h": 1,
+    "color": "#d4b464",
+    "edge": "#5a4a2a",
+    "inner": "#d4b464"
+   },
+   "layers": [],
+   "sides": {
+    "count": 2,
+    "shape": "rect",
+    "color": "#d4b464",
+    "edge": "#5a4a2a",
+    "inner": "#d4b464"
+   },
+   "gems": {
+    "count": 0
+   }
+  },
+  {
+   "id": "ctna-legends-2008",
+   "name": "TNA Legends Championship (2008-2010)",
+   "short": "Legends",
+   "division": "Singles",
+   "teamSize": 1,
+   "women": false,
+   "holders": [],
+   "photo": "data/packs/ctna/belts/ctna-legends-2008.webp",
+   "photoSmall": "data/packs/ctna/belts/ctna-legends-2008-s.webp",
+   "photoAspect": 2.359,
+   "photoPlate": 0.38,
+   "strap": "#7a1c1c",
+   "strapTex": "leather",
+   "stitch": "#c9a64a",
+   "plate": {
+    "shape": "oval",
+    "w": 1.1,
+    "h": 1,
+    "color": "#d2b060",
+    "edge": "#5a4a2a",
+    "inner": "#d2b060"
+   },
+   "layers": [],
+   "sides": {
+    "count": 2,
+    "shape": "rect",
+    "color": "#d2b060",
+    "edge": "#5a4a2a",
+    "inner": "#d2b060"
+   },
+   "gems": {
+    "count": 0
+   }
+  },
+  {
+   "id": "ctna-world-2024",
+   "name": "TNA World Championship (2024 design)",
+   "short": "World (2024)",
+   "division": "Singles",
+   "teamSize": 1,
+   "women": false,
+   "holders": [],
+   "photo": "data/packs/ctna/belts/ctna-world-2024.webp",
+   "photoSmall": "data/packs/ctna/belts/ctna-world-2024-s.webp",
+   "photoAspect": 1.932,
+   "photoPlate": 0.5,
+   "photoNote": "the TNA pack's World belt cut-out until 2026-12-29",
+   "strap": "#4c4a45",
+   "strapTex": "leather",
+   "stitch": "#c9a64a",
+   "plate": {
+    "shape": "oval",
+    "w": 1.1,
+    "h": 1,
+    "color": "#ecdfb7",
+    "edge": "#5a4a2a",
+    "inner": "#ecdfb7"
+   },
+   "layers": [],
+   "sides": {
+    "count": 2,
+    "shape": "rect",
+    "color": "#ecdfb7",
+    "edge": "#5a4a2a",
+    "inner": "#ecdfb7"
+   },
+   "gems": {
+    "count": 0
+   }
+  },
+  {
+   "id": "ctna-x-division-2024",
+   "name": "TNA X Division Championship (2024 design)",
+   "short": "X Division (2024)",
+   "division": "Singles",
+   "teamSize": 1,
+   "women": false,
+   "holders": [],
+   "photo": "data/packs/ctna/belts/ctna-x-division-2024.webp",
+   "photoSmall": "data/packs/ctna/belts/ctna-x-division-2024-s.webp",
+   "photoAspect": 1.32,
+   "photoPlate": 0.6,
+   "photoNote": "close-up photo: centre plate + inner side plates (the TNA pack's X Division cut-out until 2026-12-29)",
+   "strap": "#221a14",
+   "strapTex": "leather",
+   "stitch": "#c9a64a",
+   "plate": {
+    "shape": "oval",
+    "w": 1.1,
+    "h": 1,
+    "color": "#b78e78",
+    "edge": "#5a4a2a",
+    "inner": "#b78e78"
+   },
+   "layers": [],
+   "sides": {
+    "count": 2,
+    "shape": "rect",
+    "color": "#b78e78",
+    "edge": "#5a4a2a",
+    "inner": "#b78e78"
+   },
+   "gems": {
+    "count": 0
+   }
+  },
+  {
+   "id": "ctna-world-tag-2024",
+   "name": "TNA World Tag Team Championship (2024 design)",
+   "short": "World Tag (2024)",
+   "division": "Tag",
+   "teamSize": 2,
+   "women": false,
+   "holders": [],
+   "photo": "data/packs/ctna/belts/ctna-world-tag-2024.webp",
+   "photoSmall": "data/packs/ctna/belts/ctna-world-tag-2024-s.webp",
+   "photoAspect": 1.803,
+   "photoPlate": 0.5,
+   "photoNote": "the TNA pack's World Tag cut-out until 2026-12-29",
+   "strap": "#c01a24",
+   "strapTex": "leather",
+   "stitch": "#c9a64a",
+   "plate": {
+    "shape": "oval",
+    "w": 1.1,
+    "h": 1,
+    "color": "#c0cbd2",
+    "edge": "#5a4a2a",
+    "inner": "#c0cbd2"
+   },
+   "layers": [],
+   "sides": {
+    "count": 2,
+    "shape": "rect",
+    "color": "#c0cbd2",
+    "edge": "#5a4a2a",
+    "inner": "#c0cbd2"
+   },
+   "gems": {
+    "count": 0
+   }
+  }
+ ],
+ "teams": [
+  {
+   "id": "ctna-team-team-3d",
+   "name": "Team 3D (TNA 2007)",
+   "kind": "tag",
+   "members": [
+    "ctna-brother-ray",
+    "ctna-brother-devon"
+   ],
+   "finisher": "3D – Dudley Death Drop"
+  }
+ ],
+ "trophies": [],
+ "roster": [
+  {
+   "name": "Brother Ray (TNA 2007)",
+   "nick": "Team 3D",
+   "gender": "m",
+   "heightCm": 193,
+   "weightKg": 125,
+   "align": "heel",
+   "style": "Brawler",
+   "music": "Get The Tables",
+   "logic": {
+    "aggression": 80,
+    "strikes": 60,
+    "highfly": 8,
+    "submission": 10,
+    "weapons": 85,
+    "outside": 55,
+    "pinEager": 60,
+    "finisher": 80,
+    "taunt": 65,
+    "tag": 55
+   },
+   "favWeapon": "table",
+   "tableCall": "DEVON… GET THE TABLES!",
+   "stats": {
+    "power": 84,
+    "tech": 70,
+    "speed": 54,
+    "strike": 78,
+    "sub": 50,
+    "aerial": 38,
+    "tough": 88,
+    "stamina": 76,
+    "recovery": 78,
+    "charisma": 90
+   },
+   "finishers": [
+    "Bubba Bomb (full nelson bomb)",
+    "3D – Dudley Death Drop (with Brother Devon)",
+    "Bubba Cutter"
+   ],
+   "signatures": [
+    "Powerbomb through a table",
+    "Punch combination + bionic elbow",
+    "Senton",
+    "Side slam",
+    "Big boot",
+    "German suplex",
+    "Body slam"
+   ],
+   "look": {
+    "build": "heavy",
+    "skin": "#e4ac8c",
+    "head": "square",
+    "hair": {
+     "style": "faux",
+     "c1": "#3a2c22",
+     "c2": "#3a2c22"
+    },
+    "facial": {
+     "style": "beard",
+     "c1": "#3e2e22"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "tee",
+     "c1": "#141414",
+     "c2": "#f0f0ee",
+     "c3": "#c81e28",
+     "pattern": "chestprint"
+    },
+    "bottom": {
+     "style": "pants",
+     "c1": "#18181a",
+     "c2": "#18181a",
+     "c3": "#18181a",
+     "pattern": "solid"
+    },
+    "arms": {
+     "style": "bare",
+     "c1": "#141414"
+    },
+    "gloves": {
+     "style": "stripes",
+     "c1": "#f2f2ee",
+     "c2": "#c81e28",
+     "c3": "#141414"
+    },
+    "knees": {
+     "style": "none",
+     "c1": "#141414",
+     "c2": "#141414"
+    },
+    "boots": {
+     "style": "tall",
+     "c1": "#121212",
+     "c2": ""
+    },
+    "tattoo": {
+     "style": "none",
+     "c1": "#203050"
+    },
+    "legs": {
+     "style": "none",
+     "c1": "#101010"
+    },
+    "neck": {
+     "style": "none",
+     "c1": "#d4b860"
+    }
+   },
+   "entrance": {
+    "style": "walk",
+    "pose": "taunt2",
+    "light": "#ff2a2a",
+    "pyro": "sparks",
+    "theme": "Get The Tables",
+    "beats": [
+     {
+      "at": "stage",
+      "taunt": "tCrowd",
+      "say": "TEAM 3D!"
+     },
+     {
+      "at": "corner",
+      "taunt": "tPoint",
+      "say": "DEVON… GET THE TABLES!"
+     }
+    ]
+   },
+   "moves": {
+    "strA": "jab",
+    "strA2": "punch",
+    "strB": "elbowStrike",
+    "strB2": "forearm",
+    "strC": "bigBoot",
+    "strC2": "lariatS",
+    "grA": "headlock",
+    "grA2": "gutKnees",
+    "grB": "bodySlam",
+    "grB2": "sideSlam",
+    "grC": "powerbomb",
+    "grC2": "german",
+    "fin": "highBomb",
+    "fin2": "powerbomb",
+    "bkA": "backRake",
+    "bkB": "backSuplex",
+    "bkC": "atomicDrop",
+    "runA": "runElbow",
+    "runB": "shoulderTackle",
+    "runC": "runCutter",
+    "ctrRun": "catchSlam",
+    "cnA": "cornerPunches",
+    "cnC": "cornerBomb",
+    "cnRun": "cornerSplash",
+    "topGr": "superplex",
+    "gHeadA": "groundPunch",
+    "gHeadB": "liftUp",
+    "gHeadC": "sleeperG",
+    "gLegA": "stomps",
+    "gLegB": "liftUp",
+    "gLegC": "bostonCrab",
+    "topDown": "diveSplash",
+    "topStand": "axeHandle",
+    "outDive": "plancha",
+    "taunt": "tCrowd"
+   },
+   "moveNames": {
+    "highBomb": "Bubba Bomb",
+    "runCutter": "Bubba Cutter",
+    "powerbomb": "Powerbomb",
+    "elbowStrike": "Bionic Elbow",
+    "diveSplash": "Senton"
+   },
+   "finMoves": [
+    "runCutter"
+   ],
+   "bio": "Brother Ray of Team 3D, TNA 2007 (NWA World Tag Team Champions with Brother Devon from Lockdown, April 15 2007). Finishers: Bubba Bomb, the 3D (Dudley Death Drop) with Devon, Bubba Cutter. Signatures: powerbomb through a table (\"Devon… get the tables!\"), punch combination with a bionic elbow, senton, side slam, big boot.",
+   "id": "ctna-brother-ray",
+   "promo": "ctna"
+  },
+  {
+   "name": "Brother Devon (TNA 2007)",
+   "nick": "Team 3D",
+   "gender": "m",
+   "heightCm": 188,
+   "weightKg": 122,
+   "align": "heel",
+   "style": "Brawler",
+   "music": "Get The Tables",
+   "logic": {
+    "aggression": 72,
+    "strikes": 66,
+    "highfly": 8,
+    "submission": 10,
+    "weapons": 85,
+    "outside": 55,
+    "pinEager": 60,
+    "finisher": 80,
+    "taunt": 55,
+    "tag": 60
+   },
+   "favWeapon": "table",
+   "tableCall": "GET THE TABLES!",
+   "stats": {
+    "power": 80,
+    "tech": 70,
+    "speed": 62,
+    "strike": 76,
+    "sub": 48,
+    "aerial": 44,
+    "tough": 84,
+    "stamina": 80,
+    "recovery": 78,
+    "charisma": 84
+   },
+   "finishers": [
+    "3D – Dudley Death Drop (with Brother Ray)",
+    "Saving Grace (inverted DDT)",
+    "Spinebuster"
+   ],
+   "signatures": [
+    "\"Wassup!\" diving headbutt",
+    "Spinning back elbow",
+    "Leaping shoulder block",
+    "Powerslam",
+    "Flapjack (the 3D set-up)",
+    "Getting the tables"
+   ],
+   "look": {
+    "build": "muscle",
+    "skin": "#5e3c2a",
+    "head": "round",
+    "hair": {
+     "style": "bald",
+     "c1": "#1a1410",
+     "c2": "#1a1410"
+    },
+    "facial": {
+     "style": "goatee",
+     "c1": "#16110e"
+    },
+    "face": {
+     "style": "none"
+    },
+    "top": {
+     "style": "tank",
+     "c1": "#141414",
+     "c2": "#f2cc3a",
+     "c3": "#f2f2ee",
+     "pattern": "chestprint"
+    },
+    "bottom": {
+     "style": "pants",
+     "c1": "#151517",
+     "c2": "#151517",
+     "c3": "#151517",
+     "pattern": "solid"
+    },
+    "arms": {
+     "style": "tape",
+     "c1": "#f2f2ee"
+    },
+    "gloves": {
+     "style": "tape",
+     "c1": "#f2f2ee"
+    },
+    "knees": {
+     "style": "none",
+     "c1": "#141414",
+     "c2": "#141414"
+    },
+    "boots": {
+     "style": "tall",
+     "c1": "#121212",
+     "c2": ""
+    },
+    "tattoo": {
+     "style": "tribal",
+     "c1": "#101418"
+    },
+    "legs": {
+     "style": "none",
+     "c1": "#101010"
+    },
+    "neck": {
+     "style": "chain",
+     "c1": "#d8be66"
+    }
+   },
+   "entrance": {
+    "style": "walk",
+    "pose": "taunt1",
+    "light": "#ff2a2a",
+    "pyro": "sparks",
+    "theme": "Get The Tables",
+    "beats": [
+     {
+      "at": "stage",
+      "taunt": "tPoint",
+      "say": "WASSUP!"
+     },
+     {
+      "at": "corner",
+      "taunt": "tFlex",
+      "say": "TEAM 3D!"
+     }
+    ]
+   },
+   "moves": {
+    "strA": "jab",
+    "strA2": "punch",
+    "strB": "rollingElbow",
+    "strB2": "forearm",
+    "strC": "headbuttS",
+    "strC2": "uppercut",
+    "grA": "headlock",
+    "grA2": "snapmare",
+    "grB": "scoopSlam",
+    "grB2": "suplex",
+    "grC": "spinebuster",
+    "grC2": "neckbreaker",
+    "fin": "reverseDDT",
+    "fin2": "spinebuster",
+    "bkA": "backRake",
+    "bkB": "backSuplex",
+    "bkC": "reverseDDT",
+    "runA": "shoulderTackle",
+    "runB": "runElbow",
+    "runC": "runPowerslam",
+    "ctrRun": "flapjack",
+    "cnA": "cornerPunches",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerShoulders",
+    "topGr": "superplex",
+    "gHeadA": "stomp",
+    "gHeadB": "liftUp",
+    "gHeadC": "sleeperG",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "bostonCrab",
+    "topDown": "diveHeadbutt",
+    "topStand": "axeHandle",
+    "outDive": "plancha",
+    "taunt": "tPoint"
+   },
+   "moveNames": {
+    "reverseDDT": "Saving Grace",
+    "diveHeadbutt": "\"Wassup!\" Diving Headbutt",
+    "rollingElbow": "Spinning Back Elbow",
+    "shoulderTackle": "Leaping Shoulder Block",
+    "flapjack": "Flapjack (3D set-up)"
+   },
+   "finMoves": [
+    "diveHeadbutt"
+   ],
+   "bio": "Brother Devon of Team 3D, TNA 2007 (NWA World Tag Team Champions with Brother Ray from Lockdown, April 15 2007). Finishers: the 3D (Dudley Death Drop) with Ray, Saving Grace, spinebuster. Signatures: the \"Wassup!\" diving headbutt, spinning back elbow, leaping shoulder block, powerslam — and getting the tables.",
+   "id": "ctna-brother-devon",
+   "promo": "ctna"
+  }
+ ]
+}

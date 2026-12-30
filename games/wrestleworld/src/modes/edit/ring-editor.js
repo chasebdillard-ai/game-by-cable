@@ -29,7 +29,7 @@ export function RingEditor(startId) {
   const C = (label, key, k) => color(label, () => A[key], v => { A[key] = v; rebuild(); }, k || key);
   const CA = (label, key, i, k) => color(label, () => (A[key] || [])[i], v => { A[key] = (A[key] || []).slice(); A[key][i] = v; rebuild(); }, k);
   function panel() { const P = [];
-    if (tab === 'info') P.push(text('Ring name', () => A.name, v => A.name = v, 'name'), choice('Promotion', [['custom', 'Custom'], ...DB.promos.map(p => [p.id, p.name])], () => A.promo || 'custom', v => A.promo = v, 'promo'),
+    if (tab === 'info') P.push(text('Ring name', () => A.name, v => A.name = v, 'name'), choice('Promotion', [['custom', 'Custom'], ...DB.promos.filter(p => !p.locked).map(p => [p.id, p.name])], () => A.promo || 'custom', v => A.promo = v, 'promo'),
       choice('Sides', [[4, '4-sided (square)'], [6, '6-sided']], () => A.sides, v => { A.sides = v; A.apronSides = null; A.padColors = null; preview(true); }, 'sides'),
       choice('Ring height', RING_HEIGHTS, () => A.ringHeight || 'tall', v => { A.ringHeight = v; preview(true); }, 'rheight'),
       choice('Layout', [[false, 'Single ring'], [true, 'Double ring (two rings side by side)']], () => !!A.double, v => { A.double = v; preview(true); refresh(); }, 'double'),

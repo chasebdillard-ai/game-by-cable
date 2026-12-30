@@ -51,7 +51,7 @@ try {
   ok(tz.status === 'setup' && /One More Run DLC/.test(tz.toast), 'a tournament holding a locked legend will not start (toast: ' + tz.toast.slice(0, 60) + '…)');
   // tournament entrant picker shows the lock tiles too
   await pg.evaluate(() => { const b = [...document.querySelectorAll('button')].find(x => /ADD ENTRANT|＋ ENTRANT|ADD/.test(x.textContent)); b && b.click(); }); await pg.waitForTimeout(250);
-  const tp = await pg.evaluate(() => document.querySelectorAll('.picker .card.locked').length); await pg.evaluate(() => { const p = document.querySelector('.picker'); p && p.remove(); });
+  const tp = await pg.evaluate(() => [...document.querySelectorAll('.picker .card.locked')].filter(c => /^omr-/.test(c.dataset.locked)).length); await pg.evaluate(() => { const p = document.querySelector('.picker'); p && p.remove(); });
   ok(tp === 17, 'tournament ADD ENTRANT picker: legends shown locked (' + tp + ')');
   // ENTER CODE → unlocked everywhere
   await toMenu(); await pg.click('[data-key="exh"]'); await pg.waitForTimeout(250); await pg.click('[data-key="s00"]'); await pg.waitForTimeout(200); await pg.click('.picker .tab:has-text("LEGENDS")'); await pg.waitForTimeout(200);
@@ -63,7 +63,7 @@ try {
   await pg.click('.picker .card:has-text("Goldberg")'); await pg.waitForTimeout(200);
   ok(await pg.evaluate(async () => (await import('./modes/menus.js')).__exh().teams[0][0] === 'omr-goldberg'), 'owned: a legend can be picked');
   await pg.reload(); await pg.waitForFunction(() => window.WW && window.WW.play); await pg.waitForTimeout(300);
-  ok(await pg.evaluate(async () => { const { DB, DLC } = await import('./data/store.js'); return DLC.owned('omr') && DB.locked.length === 0 && DB.wrestlers.filter(w => w.home === 'omr').length === 17; }), 'still owned after a reload (and the online re-check keeps it)');
+  ok(await pg.evaluate(async () => { const { DB, DLC } = await import('./data/store.js'); return DLC.owned('omr') && DB.locked.filter(w => w.home === 'omr').length === 0 && DB.wrestlers.filter(w => w.home === 'omr').length === 17; }), 'still owned after a reload (and the online re-check keeps it)');
   // Options → DLC panel
   await toMenu(); await pg.click('[data-key="opt"]'); await pg.waitForTimeout(250);
   ok(await pg.evaluate(() => document.querySelector('[data-dlc-status]').dataset.dlcStatus === 'owned' && /free to play/i.test(document.body.textContent)), 'Options → DLC shows OWNED and the free-to-play line');

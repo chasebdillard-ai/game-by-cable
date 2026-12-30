@@ -18,7 +18,10 @@ export const CODES_URL = 'https://raw.githubusercontent.com/chasebdillard-ai/cab
 /** per pack: code prefix, name, price and the owner's private test code hashes (the codes themselves are not in the repo) */
 export const PACKS = {
   omr: { id: 'omr', name: 'One More Run', prefix: 'WWOMR', price: '$2.25', button: 'One More Run DLC – $2.25',
-    ownerHashes: ['d9291ba6af986125a7e1d987'] }
+    ownerHashes: ['d9291ba6af986125a7e1d987'] },
+  // FREE DLC (owner 2026-12-29): classic TNA belts, the iMPACT! Zone (2007) ring and Team 3D. Locked until the player presses
+  // GET IT FREE on the DLC screen (claimFree) — no code, no payment. Players see the name "Total Nonstop Pack"; the id stays 'ctna'.
+  ctna: { id: 'ctna', name: 'Total Nonstop Pack', free: true, button: 'Total Nonstop Pack – Get it free' }
 };
 // store switch (src/store.json, like Silent Oath's site/store.json): off | auto | live. Loaded by loadStoreConfig().
 export const STORE_DEFAULT = { mode: 'off', launch: '2027-01-04T22:00:00Z', launch_label: 'Mon Jan 4, 5:00 PM ET', checkout_url: '', purchase_url: './purchase/' };
@@ -40,9 +43,14 @@ export async function codeHash(c) { const buf = await globalThis.crypto.subtle.d
 const dlcData = () => SAVE.get('dlc', {}) || {};
 /** true when this save owns the pack (accepted code, not refunded) */
 export function owned(pack = 'omr') { const o = dlcData()[pack]; return !!(o && o.code && !o.revoked); }
-export function ownedCode(pack = 'omr') { const o = dlcData()[pack]; return o && o.code ? prettyCode(o.code) : null; }
+export function ownedCode(pack = 'omr') { const o = dlcData()[pack]; return o && o.code && !o.free ? prettyCode(o.code) : null; }
 /** pack ids that exist as DLC and are not owned */
 export function lockedPackIds(packs) { return (packs || []).filter(p => p.dlc && !owned(p.id)).map(p => p.id); }
+
+/** unlock a FREE pack: stored like a paid unlock ({ code: 'FREE', free: true }) so it persists, is carried into new slots and kept on export/import */
+export function claimFree(pack) { const P = PACKS[pack]; if (!P || !P.free) return { ok: false, message: 'That pack is not free.' };
+  SAVE.update('dlc', d => { if (!(d[pack] && d[pack].code)) d[pack] = { code: 'FREE', free: true, at: new Date().toISOString() }; return d; }); return { ok: true, pack, message: P.name + ' unlocked.' }; }
+export function isFree(pack) { return !!(PACKS[pack] && PACKS[pack].free); }
 
 async function fetchList(url = CODES_URL) { const r = await fetch(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' }); if (!r.ok) throw new Error('HTTP ' + r.status); const j = await r.json(); if (!j || !Array.isArray(j.hashes)) throw new Error('bad list'); return j; }
 
@@ -60,7 +68,7 @@ export async function redeem(code, opts = {}) {
 /** Re-check stored online codes against the paid-only list (refund -> locked again; a later valid list unlocks again).
  *  Owner codes are never re-checked. Returns true when something changed. Network errors change nothing. */
 export async function recheck(opts = {}) {
-  const d = dlcData(); const ids = Object.keys(d).filter(id => d[id] && d[id].code && !d[id].owner); if (!ids.length) return false;
+  const d = dlcData(); const ids = Object.keys(d).filter(id => d[id] && d[id].code && !d[id].owner && !d[id].free && !(PACKS[id] && PACKS[id].free)); if (!ids.length) return false;
   let list; try { list = await fetchList(opts.url); } catch (e) { return false; }
   let changed = false;
   SAVE.update('dlc', x => { for (const id of ids) { const o = x[id]; if (!o) continue; const ok = list.hashes.includes(o.hash); if (!ok && !o.revoked) { o.revoked = true; changed = true; } else if (ok && o.revoked) { delete o.revoked; changed = true; } } return x; });

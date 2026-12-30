@@ -11,7 +11,7 @@ import fs from 'fs'; import path from 'path';
 import { SETS, LOGIC } from './pack-common.mjs';
 import { realMoves, movesSources } from './real-packs/apply-moves.mjs'; // real finishers / signatures / entrances (2026-12-29)
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..'); const OUT = path.join(ROOT, 'src/data/packs');
-export const REAL = ['tna', 'mlw', 'nwa', 'roh', 'gcw', 'aew', 'omr'];
+export const REAL = ['tna', 'mlw', 'nwa', 'roh', 'gcw', 'aew', 'omr', 'ctna'];
 export const slug = s => String(s).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const hash = s => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
 const pickH = (arr, s, salt = '') => arr[hash(s + salt) % arr.length];
@@ -97,7 +97,24 @@ function buildLegends(id, P) { const out = P.wrestlers.map(w => { const o = JSON
   fs.writeFileSync(path.join(OUT, id, 'SOURCES.md'), P.sources());
   const idx = JSON.parse(fs.readFileSync(path.join(OUT, 'index.json'), 'utf8')); if (!idx.packs.includes(id)) { idx.packs.push(id); fs.writeFileSync(path.join(OUT, 'index.json'), JSON.stringify(idx, null, 1)); }
   return Object.assign({ arenas: [] }, pack); }
-export function buildPack(id) { const def = (awaitImport(id)); if (def.legends) return buildLegends(id, def); const R = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/real-packs', id + '.roster.json'), 'utf8'));
+/** Free DLC pack (Total Nonstop Pack, id ctna, owner 2026-12-29): hand-authored belts (photo cut-outs already in data/packs/<id>/belts/),
+ *  preset ring(s), wrestlers and teams; `dlc: true, free: true` = locked until the player unlocks it (for free) on the DLC screen. */
+function buildDlcPack(id, P) { const out = P.wrestlers.map(w => { const o = JSON.parse(JSON.stringify(w)); o.id = id + '-' + slug(w.name.replace(/\(TNA 2007\)/, '')); o.promo = id; return o; });
+  const idOf = n => (out.find(w => w.name === n) || (() => { throw new Error(id + ': not on roster: ' + n); })()).id;
+  const teams = (P.teams || []).map(t => Object.assign({ id: id + '-team-' + slug(t.name.replace(/\(TNA 2007\)/, '')), name: t.name, kind: t.kind, members: t.members.map(idOf) }, t.finisher ? { finisher: t.finisher } : {}));
+  const belts = P.belts.map(t => { const meta = JSON.parse(fs.readFileSync(path.join(OUT, id, 'belts', t.id + '.json'), 'utf8')); if (!fs.existsSync(path.join(OUT, id, 'belts', t.id + '.webp'))) throw new Error(id + ': missing belt photo ' + t.id);
+    const b = { id: t.id, name: t.name, short: t.short || '', division: t.teamSize === 2 ? 'Tag' : 'Singles', teamSize: t.teamSize || 1, women: !!t.women, holders: [], photo: t.photo, photoSmall: t.photoSmall, photoAspect: meta.aspect };
+    if (t.photoPlate) b.photoPlate = t.photoPlate; if (t.photoNote) b.photoNote = t.photoNote;
+    // procedural fallback colours only (no pixel-art belt: owner rule — every belt is the real photo)
+    Object.assign(b, { strap: meta.strap, strapTex: 'leather', stitch: '#c9a64a', plate: { shape: 'oval', w: 1.1, h: 1, color: meta.plate, edge: '#5a4a2a', inner: meta.plate }, layers: [], sides: { count: 2, shape: 'rect', color: meta.plate, edge: '#5a4a2a', inner: meta.plate }, gems: { count: 0 } });
+    return b; });
+  const pack = { schema: 'wrestleworld.pack/1', id, name: P.name, short: P.short, original: false, real: true, dlc: true, free: !!P.free, photoBelts: true, colors: P.colors, logo: P.logo, sources: 'SOURCES.md', asOf: P.asOf,
+    shows: [], events: [], arena: P.arenas[0], arenas: P.arenas.slice(1), belts, teams, trophies: [], roster: out };
+  fs.mkdirSync(path.join(OUT, id), { recursive: true }); fs.writeFileSync(path.join(OUT, id, 'pack.json'), JSON.stringify(pack, null, 1));
+  fs.writeFileSync(path.join(OUT, id, 'SOURCES.md'), P.sources());
+  const idx = JSON.parse(fs.readFileSync(path.join(OUT, 'index.json'), 'utf8')); if (!idx.packs.includes(id)) { idx.packs.push(id); fs.writeFileSync(path.join(OUT, 'index.json'), JSON.stringify(idx, null, 1)); }
+  return pack; }
+export function buildPack(id) { const def = (awaitImport(id)); if (def.dlcPack) return buildDlcPack(id, def); if (def.legends) return buildLegends(id, def); const R = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/real-packs', id + '.roster.json'), 'utf8'));
   const P = def; const roster = [...R.roster.map(w => Object.assign({}, w, (P.fix || {})[w.name] || {})), ...(P.extraRoster || [])].filter(w => !(P.drop || []).includes(w.name)); const ids = new Map(); const out = [];
   const champs = new Map(); for (const t of P.titles) for (const h of (t.holders || [])) champs.set(h, /world/i.test(t.name) && !/tag|trios|six|television|tv/i.test(t.name) ? 'world' : 'yes');
   for (const w of roster) { const wid = id + '-' + slug(w.name); if (ids.has(wid)) continue; ids.set(w.name, wid); ids.set(wid, wid);

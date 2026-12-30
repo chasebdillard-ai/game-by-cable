@@ -120,7 +120,7 @@
     },
     "dlc": {
      "type": "object",
-     "description": "paid DLC unlocks (src/data/dlc.js), pack id -> accepted unlock code. Carried into every save slot and kept on import.",
+     "description": "DLC unlocks (src/data/dlc.js), pack id -> accepted unlock code, or { code: 'FREE', free: true } for a free pack (Total Nonstop Pack, id ctna) the player unlocked. Carried into every save slot and kept on import.",
      "additionalProperties": {
       "type": "object",
       "properties": {
@@ -128,6 +128,7 @@
        "hash": { "type": "string", "description": "sha256('ww-omr-code-v1|' + code)[:24]" },
        "at": { "type": "string" },
        "owner": { "type": "boolean" },
+       "free": { "type": "boolean", "description": "a free DLC pack unlocked with GET IT FREE (code 'FREE'); never re-checked" },
        "verified": { "type": "boolean", "description": "found in the paid-only list published by the Square sync" },
        "revoked": { "type": "boolean", "description": "no longer in the paid-only list (refunded): pack locked again" }
       }

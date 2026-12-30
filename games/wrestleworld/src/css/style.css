@@ -253,3 +253,19 @@ body.has-back .hdr.onl-hdr{padding-left:max(124px,calc(env(safe-area-inset-left)
 .onl-win{color:#5fe07a!important}.onl-loss{color:#ff8a8a!important}.onl-re{min-height:1.6em;font:800 14px system-ui;color:#ffd23c;margin:10px 0}
 @media (max-height:460px){.onl-mid{gap:6px;padding:6px 16px 52px}.onl-mid .spin{width:26px;height:26px;border-width:4px}.onl-timer{font-size:30px}.onl-mid .big{font-size:18px}.onl-mid .onl-note{font-size:11px;margin-top:0}.onl-vsrow{padding:2px}.onl-side canvas{width:84px}.onl-setup{padding-bottom:52px}}
 #netbar i{font-style:normal}@media (max-width:1000px){#netbar .wn{display:none}#netbar{font-size:10px;gap:6px;padding:2px 8px}}
+
+/* DLC screen (ModeSelect → DLC): Total Nonstop Pack (free) + One More Run, with previews of what is inside */
+.dlcbody{gap:12px;align-items:stretch;overflow-y:auto}
+.dlcpack{border:2px solid #b8862a;max-width:none;flex:none;overflow:visible}
+.dlcph{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.dlcph h3{margin:0}
+.dlclogo{height:44px;max-width:150px;object-fit:contain}
+.dlctag{color:#ffd45a;font:900 12px system-ui;letter-spacing:.08em}
+.dlcok{color:#7dff9a}
+.dlcgrid{display:flex;flex-wrap:wrap;gap:8px}
+.dlcitem{display:flex;flex-direction:column;align-items:center;gap:2px;width:160px;padding:4px;background:#0b0f1a;border:1px solid #2a3350;text-align:center}
+.dlcitem canvas{max-width:100%;height:auto}.dlcitem small{font:700 11px system-ui;color:#d8deea;line-height:1.2}
+.dlcitem.wr{width:110px}.dlcitem.team{width:auto;min-width:150px;justify-content:center}
+.dlcitem.prev,.dlcring.prev{position:relative}.dlcitem.prev::after,.dlcring.prev::after{content:'🔒';position:absolute;right:4px;top:2px;font-size:14px}
+.dlcring{display:flex;flex-direction:column;gap:4px;max-width:520px}.dlcringimg{width:100%;height:auto;border:1px solid #2a3350;image-rendering:auto}
+.btn.dlcfree{background:linear-gradient(90deg,#7dff9a,#28c76f);border-color:#c8ffd8}
+@media (max-width:700px){.dlcitem{width:132px}.dlcitem.wr{width:96px}}

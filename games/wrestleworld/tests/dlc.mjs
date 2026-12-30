@@ -17,8 +17,8 @@ const usable = () => new Set(DB.wrestlers.map(w => w.id));
 console.log('DLC (One More Run) tests');
 
 await t('fresh save: One More Run is locked — all 17 legends in DB.locked, none in DB.wrestlers; other packs untouched', () => {
-  assert.equal(DLC.owned('omr'), false); assert.equal(omrIds.length, 17); assert.equal(DB.locked.length, 17); assert.deepEqual(DB.locked.map(w => w.id).sort(), omrIds.slice().sort());
-  assert.ok(DB.locked.every(w => w.locked && w.promo === 'omr')); assert.ok(!omrIds.some(id => usable().has(id))); assert.ok(DB.wrestlers.filter(w => w.promo === 'tna').length > 10);
+  assert.equal(DLC.owned('omr'), false); assert.equal(omrIds.length, 17); assert.equal(DB.locked.filter(w => w.home === 'omr').length, 17); assert.deepEqual(DB.locked.filter(w => w.home === 'omr').map(w => w.id).sort(), omrIds.slice().sort());
+  assert.ok(DB.locked.filter(w => w.home === 'omr').every(w => w.locked && w.promo === 'omr')); assert.ok(!omrIds.some(id => usable().has(id))); assert.ok(DB.wrestlers.filter(w => w.promo === 'tna').length > 10);
   assert.ok(store.promo('omr').locked && store.promo('omr').dlc); assert.equal(store.wrestler('omr-bret-hart'), undefined); assert.ok(store.lockedWrestler('omr-bret-hart')); });
 await t('locked legends cannot be signed, managed or used as teams; a custom copy saved over a legend id stays locked', () => {
   assert.equal(store.signWrestler('omr-goldberg', 'tna'), false); assert.ok(!('omr-goldberg' in store.signings()));
@@ -43,27 +43,27 @@ await t('bad codes are refused with a clear message and unlock nothing (wrong sh
   let r = await DLC.redeem('HELLO'); assert.equal(r.ok, false); assert.match(r.message, /WWOMR-XXXX/);
   LIST = { v: 1, hashes: ['000000000000000000000000'] }; r = await DLC.redeem(TEST_CODE); assert.equal(r.ok, false); assert.match(r.message, /not found/i);
   LIST = null; r = await DLC.redeem(TEST_CODE); assert.equal(r.ok, false); assert.match(r.message, /reach the store/i);
-  store.rebuild(); assert.equal(DLC.owned('omr'), false); assert.equal(DB.locked.length, 17); });
+  store.rebuild(); assert.equal(DLC.owned('omr'), false); assert.equal(DB.locked.filter(w => w.home === 'omr').length, 17); });
 await t('a paid code (hash in the online list) unlocks everything: 17 legends usable, teams + manager back, signable', async () => {
   LIST = { v: 1, hashes: ['000000000000000000000000', 'd3b9dd1734e903ccc289dd90'] }; const r = await DLC.redeem('wwomr-test-2345-6789'); assert.ok(r.ok, r.message); store.rebuild();
-  assert.ok(DLC.owned('omr')); assert.equal(DLC.ownedCode('omr'), TEST_CODE); assert.equal(SAVE.get('dlc').omr.verified, true); assert.equal(DB.locked.length, 0); assert.ok(omrIds.every(id => usable().has(id)));
+  assert.ok(DLC.owned('omr')); assert.equal(DLC.ownedCode('omr'), TEST_CODE); assert.equal(SAVE.get('dlc').omr.verified, true); assert.equal(DB.locked.filter(w => w.home === 'omr').length, 0); assert.ok(omrIds.every(id => usable().has(id)));
   assert.ok(DB.teams.some(tm => tm.name === 'Beer Money')); assert.ok(DB.wrestlers.some(w => w.manager)); assert.ok(store.signWrestler('omr-goldberg', 'nwa')); store.signWrestler('omr-goldberg', null); });
 await t('the code is in the save: survives export → fresh slot → import, carried into new slots, kept when an older save without it is imported', async () => {
   const doc = SAVE.exportSave(); assert.equal(doc.data.dlc.omr.code, TEST_CODE);
   const s2 = SAVE.createSlot('New slot'); SAVE.switchSlot(s2); store.rebuild(); assert.ok(DLC.owned('omr'), 'carried into a new slot');
-  SAVE.forgetDlc('omr'); store.rebuild(); assert.ok(!DLC.owned('omr') && DB.locked.length === 17, 'Remove code locks again (every slot)');
-  SAVE.importSave(doc, 'replace'); store.rebuild(); assert.ok(DLC.owned('omr'), 'import restores the code'); assert.equal(DB.locked.length, 0);
+  SAVE.forgetDlc('omr'); store.rebuild(); assert.ok(!DLC.owned('omr') && DB.locked.filter(w => w.home === 'omr').length === 17, 'Remove code locks again (every slot)');
+  SAVE.importSave(doc, 'replace'); store.rebuild(); assert.ok(DLC.owned('omr'), 'import restores the code'); assert.equal(DB.locked.filter(w => w.home === 'omr').length, 0);
   const old = JSON.parse(JSON.stringify(doc)); delete old.data.dlc; old.version = 2; SAVE.importSave(old, 'replace'); store.rebuild(); assert.ok(DLC.owned('omr'), 'older save without dlc keeps the unlock');
   SAVE.importSave(old, 'merge'); assert.ok(DLC.owned('omr')); assert.equal(SAVE.current().version, SAVE.SAVE_VERSION); });
 await t('refund: re-check drops a code whose hash left the paid list (locked again); back in the list = unlocked; offline changes nothing', async () => {
-  LIST = { v: 1, hashes: [] }; assert.equal(await DLC.recheck(), true); store.rebuild(); assert.ok(!DLC.owned('omr')); assert.equal(DB.locked.length, 17);
+  LIST = { v: 1, hashes: [] }; assert.equal(await DLC.recheck(), true); store.rebuild(); assert.ok(!DLC.owned('omr')); assert.equal(DB.locked.filter(w => w.home === 'omr').length, 17);
   LIST = null; assert.equal(await DLC.recheck(), false); assert.ok(!DLC.owned('omr'));
   LIST = { v: 1, hashes: ['d3b9dd1734e903ccc289dd90'] }; assert.equal(await DLC.recheck(), true); store.rebuild(); assert.ok(DLC.owned('omr')); SAVE.forgetDlc('omr'); store.rebuild(); });
 await t('owner code: an owner hash unlocks offline (no network), is never re-checked, and the real owner code is not in the repo', async () => {
   assert.ok(DLC.PACKS.omr.ownerHashes.length >= 1); const src = fs.readFileSync('src/data/dlc.js', 'utf8'); assert.ok(!/WWOMR-[2-9A-Z]{4}-[2-9A-Z]{4}-[2-9A-Z]{4}/.test(src.replace(/WWOMR-XXXX-XXXX-XXXX/g, '')), 'no literal code in dlc.js');
   DLC.PACKS.omr.ownerHashes.push('d3b9dd1734e903ccc289dd90'); LIST = null; const before = listCalls; const r = await DLC.redeem(TEST_CODE); assert.ok(r.ok, r.message); assert.equal(listCalls, before, 'no network for owner codes');
   store.rebuild(); assert.ok(DLC.owned('omr') && SAVE.get('dlc').omr.owner); LIST = { v: 1, hashes: [] }; assert.equal(await DLC.recheck(), false); assert.ok(DLC.owned('omr'), 'owner code not revoked');
-  DLC.PACKS.omr.ownerHashes.pop(); SAVE.forgetDlc('omr'); store.rebuild(); assert.equal(DB.locked.length, 17); });
+  DLC.PACKS.omr.ownerHashes.pop(); SAVE.forgetDlc('omr'); store.rebuild(); assert.equal(DB.locked.filter(w => w.home === 'omr').length, 17); });
 await t('nothing in the game asks for payment for the base game; "free to play" wording present; only the DLC carries a price', () => {
   const files = []; (function walk(d) { for (const f of fs.readdirSync(d)) { const p = d + '/' + f; if (fs.statSync(p).isDirectory()) { if (!/packs$/.test(p)) walk(p); } else if (/\.(js|html|json|webmanifest)$/.test(f)) files.push(p); } })('src');
   const priced = files.filter(f => /\$\d+\.\d\d/.test(fs.readFileSync(f, 'utf8'))).map(f => f.replace('src/', '')).sort(); assert.deepEqual(priced, ['data/dlc.js', 'data/store.js', 'modes/dlc-ui.js', 'purchase/index.html', 'store.json'].sort(), 'prices only in DLC code: ' + priced);
