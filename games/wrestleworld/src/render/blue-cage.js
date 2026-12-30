@@ -6,39 +6,17 @@
 //  • each panel = a grid of round blue bars: 11 openings across (10 bars between the panel's end posts) and 8 openings
 //    top to bottom (7 rungs between the thick top rail and the bottom rail) — big steel-bar openings, taller than wide.
 //  • thick flat top rail (open top), bottom rail standing on the apron outside the ropes, panels straight up.
-//  • the door: a framed opening four bar-openings wide cut into a panel right beside that panel's end post, shorter than
+//  • the door: a framed opening four bar-openings wide cut into a panel right beside a CORNER post (photo c), shorter than
 //    the cage (its thick header sits just above the 6th rung, ~78% of the height); the panel's bars and top rung carry on
 //    above the header; a thick jamb post on the far side carries the hinges and the barred door leaf (thick frame, the
-//    same bars and rungs inside) swings OUT around it; the latch is on the post side. Seen from outside the cage the post
-//    is on the right of the door and the hinges on the left (photo c is taken from inside the cage, mirrored).
-// The game keeps the standard cage's door location (middle of the front side, escape logic untouched), so on the door
-// side the panel joint moves over to sit right beside the door: that side's panels are 13 openings (door panel, door =
-// its last four) and 9 openings; every other side is 11 + 11.
-// Look only: same footprint, height, climbing/escape, collisions and draw passes as the standard steel cage.
+//    same bars and rungs inside) swings OUT around it; the latch is on the corner-post side.
+// The door (owner 2026-12-30, second correction): built into the panel right beside the CORNER post where the left steel steps
+// stand (front-left side), so a wrestler going out the door steps straight onto the steps; every side is 2 equal panels of
+// 11 openings with the 3-post centre joint. Placement and side layout live in engine/blue-door.js (shared with the escape logic).
+// Same footprint, height, climbing, collisions and draw passes as the standard steel cage; only the door's place differs.
 import { RING_Z } from '../engine/ring.js';
-export const BLUE_CAGE = { panelsPerSide: 2, openingsAcross: 11, rows: 8, doorOpenings: 4, doorTop: 0.78, jointHalf: 0.36 };
-
-/** Layout of one side of the blue cage along its length L (world units, apron line).
- * doorAt: distance along the side of the door centre (or null); latchHi: the post side of the door is toward the far end.
- * Returns { s, posts:[{t,kind}], panels:[{t0,t1,openings,bars:[t..]}], door:{t0,t1,hinge,latch,c,top}|null } (t in world units). */
-export function blueCageSide(L, doorAt = null, latchHi = true) {
-  const C = BLUE_CAGE, N = C.openingsAcross, D = C.doorOpenings;
-  const sStd = L / (2 * N + 2 * C.jointHalf), j = C.jointHalf * sStd;
-  let seam = L / 2, door = null;
-  const panels = [];
-  const panel = (t0, t1, n) => { const bars = []; for (let k = 1; k < n; k++) bars.push(t0 + (t1 - t0) * k / n); panels.push({ t0, t1, openings: n, bars }); };
-  if (doorAt == null) { panel(0, seam - j, N); panel(seam + j, L, N); }
-  else if (latchHi) { // door = the last D openings of the near panel, its post (the panel's end post) on the far side
-    const n1 = N + D / 2, Lp = doorAt * n1 / (n1 - D / 2); seam = Lp + j; const n2 = Math.max(2, 2 * N - n1);
-    panel(0, Lp, n1); panel(seam + j, L, n2); const s1 = Lp / n1; door = { t0: Lp - D * s1, t1: Lp, hinge: Lp - D * s1, latch: Lp };
-  } else { // mirrored: door = the first D openings of the far panel
-    const n1 = N + D / 2, Lp = (L - doorAt) * n1 / (n1 - D / 2); seam = L - Lp - j; const n2 = Math.max(2, 2 * N - n1);
-    panel(0, seam - j, n2); panel(L - Lp, L, n1); const s1 = Lp / n1; door = { t0: L - Lp, t1: L - Lp + D * s1, hinge: L - Lp + D * s1, latch: L - Lp };
-  }
-  if (door) { door.c = (door.t0 + door.t1) / 2; door.top = C.doorTop; }
-  const posts = [{ t: 0, kind: 'corner' }, { t: seam - j, kind: 'joint' }, { t: seam, kind: 'centre' }, { t: seam + j, kind: 'joint' }, { t: L, kind: 'corner' }];
-  return { s: sStd, L, seam, posts, panels, door };
-}
+import { BLUE_CAGE, blueCageSide } from '../engine/blue-door.js';
+export { BLUE_CAGE, blueCageSide };
 
 /** Draw the blue cage's back (front=false) or front (front=true) sides. r = the Renderer (P, g), m = the match, H = cage height. */
 export function drawBlueCage(r, front, H) {
@@ -51,11 +29,9 @@ export function drawBlueCage(r, front, H) {
   G.edges.forEach((e, i) => {
     if (e.front !== front) return;
     const a = ap[i], b = ap[(i + 1) % ap.length], L = Math.hypot(b.x - a.x, b.y - a.y), ux = (b.x - a.x) / L, uy = (b.y - a.y) / L;
-    // the door: the standard cage's door gap (middle of the door side) projected onto this side's apron line
-    let doorAt = null; if (d && d.e) { const dx0 = d.x + d.e.n.x * R.apronW - a.x, dy0 = d.y + d.e.n.y * R.apronW - a.y; const t = dx0 * ux + dy0 * uy, off = Math.abs(dx0 * uy - dy0 * ux); if (t > 0 && t < L && off < 0.6) doorAt = t; }
-    const pa = r.P(a.x, a.y, ringZ), pb = r.P(b.x, b.y, ringZ);
-    const latchHi = pb.x >= pa.x; // seen from outside, the door's post is on its right (photo c, mirrored)
-    const S = blueCageSide(L, doorAt, latchHi); out.push({ edge: e.li != null ? e.li : i, front, S });
+    // the door: on the steps side, in the panel beside the steps' corner post (engine/blue-door.js put it there for the escape too)
+    const doorCorner = d && d.e === e && d.side ? d.side.doorCorner : null;
+    const S = blueCageSide(L, doorCorner); out.push({ edge: e.li != null ? e.li : i, front, S });
     const W = t => ({ x: a.x + ux * t, y: a.y + uy * t });
     const at = (t, h) => { const p = r.P(a.x + ux * t, a.y + uy * t, ringZ + h); return p; };
     const dr = S.door, DT = dr ? H * dr.top : 0;

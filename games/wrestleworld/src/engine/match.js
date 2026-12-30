@@ -7,6 +7,7 @@ import { sample } from './frames.js';
 import { effectiveRules, weightClassOf, ropeStyle } from '../data/data.js';
 import { Brain } from '../ai/ai.js';
 import { setupChamber, updChamber, chamberElim } from './chamber.js';
+import { blueDoorGeo } from './blue-door.js';
 import { setupRoyal, updRoyal, updRoyalW, royalGrapple, royalUse, royalStrikeHit, ROYAL_STATES } from './royal.js';
 
 export const DT = 1 / 60;
@@ -361,6 +362,8 @@ export class Match {
     const lad = this.objNear(w, 'ladder', 1.1, 'setup'); if (lad && (!lad.climber || !lad.climber2) && w.area !== 'floor' && (!this.rules.ladder || this.ladderUnderItem(lad) || lad.climber || lad.climber2) && this.startClimbLadder(w, lad)) return;
     const o = this.objNear(w, null, 1.0); if (o && (o.state === 'floor' || (o.type === 'ladder' && o.state === 'setup' && !o.climber && !o.climber2 && (w.area === 'floor' || (this.rules.ladder && !this.ladderUnderItem(o)))) || (o.type === 'table' && o.state === 'setup' && this.rules.tables && !this.all.some(x => x.onTable === o)))) { o.state = 'held'; o.wobble = 0; /* a ladder stood up in the wrong spot folds back up when picked up */ o.holder = w; w.held = o; this.sfx('menu', 0.4); return; }
     if (this.tagMode && w.legal && w.area === 'ring') { const ci = w.team === 0 ? R.cornerA : R.cornerB; const v = R.verts[ci]; if (dist(w.x, w.y, v.x, v.y) < 1.9) { const mate = this.teams[w.team].filter(m => !m.legal && m.state === 'apron' && !m.out).sort((a, b) => dist(a.x, a.y, v.x, v.y) - dist(b.x, b.y, v.x, v.y))[0]; if (mate) return this.tag(w, mate); } }
+    // blue cage corner door: right beside the turnbuckle, so pushing toward the door side (or facing it) goes for the door, toward the corner climbs the buckle
+    if (w.area === 'ring' && this.rules.cage && this.door && this.door.exit && ['both', 'door'].includes(this.rules.escape) && this.nearDoor(w, 1.0) && this.cornerDoorPick(w, wv) && this.startDoorExit(w)) return;
     if (w.area === 'ring') { const c = R.nearestCorner(w.x, w.y); if (c.d < 1.5) { const p0 = R.cornerInside(c.i, 0.42); w.tx0 = w.x; w.ty0 = w.y; w.tx1 = p0.x; w.ty1 = p0.y; w.dir = Math.atan2(-p0.y, -p0.x); w.cornerI = c.i; return w.setState('climbTop'); }
       if (this.rules.cage && ['both', 'door'].includes(this.rules.escape) && this.nearDoor(w) && R.sd(w.x, w.y) > -0.9 && this.startDoorExit(w)) return;
       if ((this.rules.cage || this.rules.warcage) && R.sd(w.x, w.y) > -0.7) { const e = R.nearestEdge(w.x, w.y); if (e.inner) return this.crossOver(w, e); w.cageE = e; w.dir = Math.atan2(e.n.y, e.n.x); w.cz = 0; return w.setState('climbCage'); }
@@ -775,7 +778,11 @@ export class Match {
     rest.sort((i, j) => (R.verts[i].x + R.verts[i].y) - (R.verts[j].x + R.verts[j].y)); for (let t = 2; t < this.teams.length; t++) out.push(rest[(t - 2) % rest.length] ?? out[t % 2]); return out; }
   /** cage door: middle of the front edge that faces the camera most (ring A in WarCage) */
   setupDoor() { const R = this.ring; const edges = R.multi ? R.rings[0].edges : R.edges; let e = edges.filter(x => !x.inner).sort((p, q) => (q.n.y - Math.abs(q.n.x) * 0.5) - (p.n.y - Math.abs(p.n.x) * 0.5))[0];
-    const mx = (e.a.x + e.b.x) / 2, my = (e.a.y + e.b.y) / 2; this.door = { e, x: mx, y: my, open: 0, user: null, w: 1.0 }; }
+    const mx = (e.a.x + e.b.x) / 2, my = (e.a.y + e.b.y) / 2; this.door = { e, x: mx, y: my, open: 0, user: null, w: 1.0 };
+    // Classic Blue Steel Cage: the door sits in the panel beside the corner post at the left steel steps; out the door = down the steps
+    if (this.rules.cage && !this.rules.warcage && !R.multi && this.rules.cageStyle === 'blue') Object.assign(this.door, blueDoorGeo(R, !(this.arena && this.arena.steps === false))); }
+  cornerDoorPick(w, wv) { const d = this.door, v = wv && (wv.x || wv.y) ? wv : { x: Math.cos(w.dir), y: Math.sin(w.dir) }, cv = d.corner === 'a' ? d.e.a : d.e.b, c = this.ring.center(), L = Math.hypot(cv.x - c.x, cv.y - c.y) || 1;
+    return v.x * d.e.n.x + v.y * d.e.n.y >= v.x * (cv.x - c.x) / L + v.y * (cv.y - c.y) / L; }
   nearDoor(w, r = 1.15) { const d = this.door; return d && dist(w.x, w.y, d.x, d.y) < r; }
   /** WarCage: one wrestler per team starts, the rest wait outside the cage door; coin toss decides who sends the next entrant; entries alternate. */
   setupWarCage() { const R = this.ring, r = this.cfg.rules; const stag = r.staggered !== false && this.teamSize > 1; this.wg = { stag, adv: Math.random() < 0.5 ? 0 : 1, queue: [], next: 0, every: Math.max(0.25, +r.entryEvery || 1) * 60, n: 0, total: this.all.length };
@@ -800,7 +807,8 @@ export class Match {
   updDoorExit(w) { const d = this.door, e = d.e; // 0-0.7 s open the door, then crawl through (1.6 s): both feet on the floor = escape
     if (w.t < 0.7) { w.pose = getPose({ $: 'crouch', fs: 110, fe: 10 }); const k = clamp(w.t / 0.7, 0, 1); w.x = lerp(w.dx0, d.x - e.n.x * 0.35, k); w.y = lerp(w.dy0, d.y - e.n.y * 0.35, k); return; }
     const k = clamp((w.t - 0.7) / (1.6 - w.S.speed / 400), 0, 1); const sx = d.x - e.n.x * 0.35, sy = d.y - e.n.y * 0.35, out = this.ring.apronW + 0.9;
-    w.x = sx + e.n.x * out * k; w.y = sy + e.n.y * out * k; w.z = k < 0.6 ? RING_Z : lerp(RING_Z, 0, (k - 0.6) / 0.4); w.pose = getPose(k < 0.6 ? { $: 'kneelBoth', t: 30 } : 'getup1'); w.walkPh += DT * 6;
+    if (d.exit) { const P = [{ x: sx, y: sy, z: RING_Z }, ...d.exit], f = k * (P.length - 1), i = Math.min(P.length - 2, Math.floor(f)), u = f - i; w.x = lerp(P[i].x, P[i + 1].x, u); w.y = lerp(P[i].y, P[i + 1].y, u); w.z = lerp(P[i].z, P[i + 1].z, Math.min(1, u * 2)); } // blue cage: through the doorway, down the steps
+    else { w.x = sx + e.n.x * out * k; w.y = sy + e.n.y * out * k; w.z = k < 0.6 ? RING_Z : lerp(RING_Z, 0, (k - 0.6) / 0.4); } w.pose = getPose(k < 0.6 ? { $: 'kneelBoth', t: 30 } : 'getup1'); w.walkPh += DT * 6;
     if (k >= 1) { this.highSpots += 1; this.sfx('cage'); return this.endMatch(w.team, 'Escaped through the Door', this.oppsOf(w), w); } }
   pullBack(t, by) { // stop an escape (door, cage climb) — dragged back in
     if (t.state === 'doorExit') { const d = this.door; t.x = d.x - d.e.n.x * 0.8; t.y = d.y - d.e.n.y * 0.8; t.z = RING_Z; }
