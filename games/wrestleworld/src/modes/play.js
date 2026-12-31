@@ -31,6 +31,7 @@ export class Play {
     if (title && !this.r.podium) this.r.podium = { kind: 'belt', belt: title };
     if (this.m.item) this.r.podium = null; // ladder: the prize hangs from the hook instead
     if (this.r.podium) { const pb = this.r.podium.belt; const pr = DB.promos.find(p => p.id === (pb ? pb.promo : (tz && tz.promo))); if (pr) { this.r.podium.logo = pr.logoUrl || ''; this.r.podium.color = pr.colors && pr.colors.podium || '#16181f'; } } // podium front: the promotion's logo
+    this.r.refIntro = opts.attract ? null : 0; // the referee's name plate (Referee Tony S.) shows for a few seconds once the match starts
     if (!opts.attract) { stopMusic(); crowd(true, 0.3);
       if (show && !title) this.m.events.push({ type: 'banner', text: show.name.toUpperCase(), color: '#ffd23c' });
       if (title) this.m.events.push({ type: 'banner', text: title.name.toUpperCase(), color: '#ffd23c' });

@@ -8,7 +8,8 @@ import { Champions, Roster } from './universe.js';
 import { TournamentHub } from './tournament.js';
 import { drawBelt, paintBelt, paintBeltLit } from '../render/belt.js';
 import { EditMenu } from './edit/edit-menu.js';
-import { drawWrestler, getPose } from '../render/sprite.js';
+import { drawWrestler, getPose, normLook } from '../render/sprite.js';
+import { REFEREE } from '../data/referee.js';
 import { crispPortrait, lazyPortrait } from '../render/crisp.js';
 import * as input from '../input/input.js';
 import { sfx, playTheme, stopMusic, settings as aset, applyVolumes, initAudio, THEMES } from '../audio/audio.js';
@@ -131,9 +132,17 @@ export const Options = { render() { const st = settings();
       el('h3', { style: { marginTop: '12px' } }, 'PROMOTION PACKS'), el('div', { class: 'keys' }, 'Switch whole promotions on or off (roster, titles, rings, shows). At least one stays on.'),
       ...DB.allPacks.map(p => opt((p.dlc ? p.name + ' (DLC · ' + (p.label || 'Legends / Free Agents') + ')' : (p.short || p.name) + (p.real ? '' : ' (original)')) + ' · ' + (p.roster || []).length, [[true, 'On'], [false, 'Off']], () => !(st.packsOff || []).includes(p.id), v => { const off = new Set(st.packsOff || []); if (v) off.delete(p.id); else off.add(p.id); if (DB.allPacks.every(k => off.has(k.id))) { toast('At least one promotion stays on'); return; } st.packsOff = [...off]; save(); rebuildDB(); }, 'pack-' + p.id)),
       accountPanel({ btn, refresh, toast }), dlcPanel(),
-      el('h3', { style: { marginTop: '12px' } }, 'GAMEPADS'), el('div', { class: 'keys' }, pads.length ? pads.map(p => el('div', {}, p)) : 'No gamepad detected — press any button on a connected pad.', el('div', {}, `P1 pad: ${input.pads.assign[0] ?? 'none'} · P2 pad: ${input.pads.assign[1] ?? 'none'}`))),
+      el('h3', { style: { marginTop: '12px' } }, 'GAMEPADS'), el('div', { class: 'keys' }, pads.length ? pads.map(p => el('div', {}, p)) : 'No gamepad detected — press any button on a connected pad.', el('div', {}, `P1 pad: ${input.pads.assign[0] ?? 'none'} · P2 pad: ${input.pads.assign[1] ?? 'none'}`)), aboutPanel()),
       el('div', { class: 'panel', style: { flex: '2 1 420px' } }, el('h3', {}, 'CONTROLS — select an entry, then press the new key / button'), el('table', { class: 'st' }, el('tr', {}, el('th', {}, 'Action'), el('th', {}, 'P1 keyboard'), el('th', {}, 'P2 keyboard'), el('th', {}, 'Gamepad')), ...ctrlRows),
         btn('RESET CONTROLS TO DEFAULT', () => { input.resetCfg(); refresh(); }))), foot(['A', 'Change'], ['B', 'Back'])); }, onBack() { back(); } };
+/** Options → ABOUT: game credit + the referee credit (owner 2026-12-30: indie referee Tony S. is the game's referee; link to his X) */
+let refPortraitLook = null;
+export function aboutPanel() { const c = el('canvas', { width: 128, height: 176, class: 'refportrait', 'aria-hidden': 'true', style: { width: '64px', height: '88px', flex: '0 0 auto', imageRendering: 'pixelated', background: 'rgba(255,255,255,0.06)', borderRadius: '6px' } });
+  refPortraitLook = refPortraitLook || normLook(REFEREE.look); setTimeout(() => crispPortrait(c, refPortraitLook, getPose('idle'), 1, 0.92), 0);
+  return el('div', { class: 'about', 'data-key': 'about' }, el('h3', { style: { marginTop: '12px' } }, 'ABOUT'),
+    el('div', { class: 'keys' }, 'WrestleWorld 2027 — a GAME by Cable original.'),
+    el('div', { class: 'refcredit', style: { display: 'flex', gap: '10px', alignItems: 'center', marginTop: '6px' } }, c,
+      el('div', {}, el('div', {}, el('b', {}, 'Referee: '), REFEREE.short), el('div', {}, 'Follow him on X ', el('a', { href: REFEREE.url, target: '_blank', rel: 'noopener noreferrer', class: 'nav', 'data-key': 'ref-x', style: { color: '#ffd23c' } }, REFEREE.handle))))); }
 function remap(b, kind, p, a) { b.textContent = '…press…'; input.captureNext(ev => { if (kind === 'kb' && ev.type === 'key') input.cfg.kb[p][a] = [ev.code]; else if (kind === 'pad' && ev.type === 'pad') input.cfg.pad[0][a] = input.cfg.pad[1][a] = ev.button; else if (ev.type === 'key' && kind === 'pad') { } input.saveCfg(); refresh(); }); }
 // ---------------- Pause ----------------
 export function Pause(play) { return { render() { const m = play.m; const allCpu = play.humanCount() === 0;

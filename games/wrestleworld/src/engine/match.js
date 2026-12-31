@@ -5,6 +5,7 @@ import { MOVES, anim, PXU, DIVES } from '../data/moves.js';
 import { getPose, mixPose, walkPose, breathe } from '../render/sprite.js';
 import { sample } from './frames.js';
 import { effectiveRules, weightClassOf, ropeStyle } from '../data/data.js';
+import { REFEREE } from '../data/referee.js';
 import { Brain } from '../ai/ai.js';
 import { setupChamber, updChamber, chamberElim } from './chamber.js';
 import { blueDoorGeo } from './blue-door.js';
@@ -961,7 +962,7 @@ export class Match {
   leaderTeam() { let best = 0, bv = -1; this.teams.forEach((tm, ti) => { const v = tm.reduce((s, w) => s + w.stats.dealt, 0); if (v > bv) { bv = v; best = ti; } }); return best; }
   /** No draws: a double count-out (or any finish without a winner) makes the referee restart the match as No DQ / no count-out. */
   restartMatch(why) { this.restarts = (this.restarts || 0) + 1; this.rules.dq = false; this.rules.countout = false; this.cfg.rules = Object.assign({}, this.cfg.rules, { restarted: true }); this.countout = 0; this.progress();
-    this.banner('THE REF ORDERS IT RESTARTED — NO DQ, NO COUNT-OUT!', '#ffd23c'); this.emit({ type: 'crowd', kind: 'pop' }); this.ref.say = 'RESTART!'; this.ref.sayT = 1.5; this.restartNote = why; }
+    this.banner(REFEREE.name.toUpperCase() + ' ORDERS IT RESTARTED — NO DQ, NO COUNT-OUT!', '#ffd23c'); this.emit({ type: 'crowd', kind: 'pop' }); this.ref.say = 'RESTART!'; this.ref.sayT = 1.5; this.restartNote = why; }
   endMatch(winTeam, method, losers, winner) {
     if (this.phase !== 'fight') return;
     if (this.ch && winTeam >= 0) { if (chamberElim(this, winTeam, method, losers, winner)) return; losers = this.all.filter(w => w.team !== winTeam); }
