@@ -4,6 +4,14 @@ Not under site/ on purpose: everything in site/ is served publicly.
 
 Set up 2026-12-27 for Chase. $10.35 one-time (lowered from $15.99 by Chase on 2026-12-27 7:39 PM ET; the Square link was repriced in place, same URL, and any earlier $15.99 payment still counts as paid), card only (card, Apple Pay, Google Pay; no Cash App, Venmo, crypto, bank).
 
+> **2027-01-01 1:07 AM ET (Chase): DELAYED, pre-orders taken down.** Launch moved Sun Feb 14 -> **Wed Apr 14, 2027 12:00 AM ET**
+> (`2027-04-14T04:00:00Z`); early access moved with it to Mon Apr 12, 2027 12:00 AM ET (`2027-04-12T04:00:00Z`), same in cable
+> `store/silent-oath.json`. `site/store.json` is `"mode": "off"` with `preorder_opens` cleared, so no button shows and nothing
+> switches back on by itself; the landing + /purchase/ carry the static line "Delayed — now launching April 14, 2027" and the
+> Oath Keeper Pack block is `hidden`. The Square link ZCZFL4PM2QVK3MKB is still active (no safe toggle in the repo; it is
+> just not linked from the site). To reopen: set mode `auto`/`preorder`, restore `preorder_opens` if wanted, un-hide
+> `#oath-keeper-pack`, and swap the static wording back. The table below is the original (pre-delay) schedule.
+
 ## Schedule (site/store.json, `"mode": "auto"`)
 | When (ET) | UTC | Site |
 |---|---|---|

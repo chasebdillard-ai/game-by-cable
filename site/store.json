@@ -1,10 +1,10 @@
 {
   "note": "Silent Oath store switch (2026-12-27, Chase). mode: auto (default) = schedule: before preorder_opens (Fri Jan 1, 2027 12:00 AM ET) no buy button and the pills read preopen_text; from preorder_opens = 'Pre-order $10.35' (charged now, downloads unlock at launch, refund until early access Fri Feb 12, 2027 12:00 AM ET; no refunds after that); from launch (Sun Feb 14, 2027 12:00 AM ET) = live (Buy + downloads right after checkout). Manual overrides: off = no buy button at all, landing copy untouched; preorder = pre-order now, live at launch; live = buy (before launch it still behaves like preorder, since no download links are sealed until launch). Square side: chasebdillard-ai/cable store/silent-oath.json + scripts/silent_oath_square.py. See docs/STORE.md.",
-  "mode": "auto",
-  "preorder_opens": "2027-01-01T05:00:00Z",
-  "launch": "2027-02-14T05:00:00Z",
-  "launch_label": "Sunday, February 14, 2027 at 12:00 AM ET",
-  "preopen_text": "Available for Pre-Order | 1.1.2027",
+  "mode": "off",
+  "preorder_opens": "",
+  "launch": "2027-04-14T04:00:00Z",
+  "launch_label": "Wednesday, April 14, 2027 at 12:00 AM ET",
+  "preopen_text": "Delayed — now launching April 14, 2027",
   "price": "$10.35",
   "item": "GAME by Cable | SILENT OATH",
   "platforms": "Windows PC + Android",
@@ -13,9 +13,10 @@
   "statement": "SQ *GBC SILENT OATH",
   "purchases_url": "https://raw.githubusercontent.com/chasebdillard-ai/cable/main/store/silent-oath-purchases.json",
   "support_email": "officialcable@protonmail.com",
-  "early_access": "2027-02-12T05:00:00Z",
-  "early_access_label": "Friday, February 12, 2027 at 12:00 AM ET",
+  "early_access": "2027-04-12T04:00:00Z",
+  "early_access_label": "Monday, April 12, 2027 at 12:00 AM ET",
   "pack_note": "Oath Keeper Pack (2026-12-27, Chase): pre-orders download from early_access (48 h before launch) and get an Oath Keeper code + soundtrack/art book on /purchase/. Post-launch add-ons ($1.50 each, card only) show in #addons only in live mode; their Square links are read at that point from addons_url (chasebdillard-ai/cable store/silent-oath.json), so they are not on the page before launch.",
   "addon_price": "$1.50",
-  "addons_url": "https://raw.githubusercontent.com/chasebdillard-ai/cable/main/store/silent-oath.json"
+  "addons_url": "https://raw.githubusercontent.com/chasebdillard-ai/cable/main/store/silent-oath.json",
+  "delay_note": "2027-01-01 1:07 AM ET (Chase): game delayed 2 months, launch Sun Feb 14 -> Wed Apr 14, 2027; pre-orders taken down. mode off and preorder_opens cleared, so nothing switches back on by itself; Chase reopens pre-orders himself (set mode auto/preorder, restore preorder_opens if wanted, un-hide #oath-keeper-pack). Landing + /purchase/ carry static wording 'Delayed — now launching April 14, 2027'. Early access moved with launch (48 h before: Mon Apr 12, 2027 12 AM ET)."
 }

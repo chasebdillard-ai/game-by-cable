@@ -61,7 +61,7 @@
       if (pill && pill.parentNode) { var s = document.createElement("span"); s.setAttribute("data-preorder-slot", "fallback"); pill.parentNode.insertBefore(s, pill.nextSibling); slots = [s]; }
     }
     Array.prototype.forEach.call(slots, function (s) { s.innerHTML = ""; s.appendChild(block(cfg, mode)); });
-    setPills(mode === "preorder" ? cfg.price + " · Pre-order now · Launches Feb 14, 2027" : cfg.price + " · Available now");
+    setPills(mode === "preorder" ? cfg.price + " · Pre-order now · Launches " + (cfg.launch_label || "").replace(/ at .*/, "") : cfg.price + " · Available now");
     if (mode === "live") addons(cfg);
     return mode;
   }
