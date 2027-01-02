@@ -13,8 +13,20 @@ The base game's six promotions stay WWE-free; WWE content exists only in this se
   blue skirts with SmackDown + marks, blue LED post column, LED barricade, SMACKDOWN ribbon boards), in-ring shots (silver posts, black pads with the mark).
 - Blue SmackDown-only canvas, white ropes (https://www.fightful.com/wrestling/wwe-smackdown-debuts-new-ring-canvas, 2025-01-04); logo in use since
   Sept 2024 (https://en.wikipedia.org/wiki/WWE_SmackDown). Accessed 2027-01-02. The real canvas's centre sponsor logo is left off.
-- ring/raw-logo.png, raw-logo-mat.png, wwe-raw.png, wwe-white.png, wwe-sd.png, smackdown-logo.png, smackdown-mat.png: drawn from scratch as vector shapes by tools/real-packs/wwe-art.mjs
-  (block letters/polygons matched by eye to the reference photos). No WWE image files are used.
+## Logos (official; owner decision 2027-01-02: "just use the actual WWE logo, that drawn one looks way off" — WWE Pack only)
+The self-drawn vector logos were replaced by the official ones. Nothing is redrawn: tools/real-packs/wwe-logos.mjs crops the originals,
+drops their 30 % drop-shadow bitmaps, takes the W-mark group out on its own and makes one-colour prints (fill swap); originals kept in
+tools/real-packs/wwe-logo-src/. Logos are trademarks of WWE; the pack is private/unpriced. Accessed 2027-01-02.
+- WWE "scratch" W mark (2021+): the vector W group inside the RAW 2025 file below (same mark as https://commons.wikimedia.org/wiki/File:WWE_official_logo.svg,
+  from wwe.com) -> logos/wwe-w.svg/.png (white W, red swoosh), wwe-w-white.png (one-colour W, swoosh left off), wwe-w-blue.png (blue swoosh,
+  from the SmackDown 2024 file's own W).
+- RAW (2025-26): https://commons.wikimedia.org/wiki/File:WWE_RAW_Logo_2025.svg (source WWE.com) -> logos/raw.svg/.png (lockup), raw-word.png (without the W).
+- SmackDown (Sept 2024+): https://commons.wikimedia.org/wiki/File:WWE_SmackDown_(2024)_Logo.svg -> logos/smackdown.svg/.png, smackdown-word.png,
+  smackdown-white.png (one-colour white print for the blue canvas, plate left off).
+- Royal Rumble 2026 (Riyadh): https://www.wwe.com/f/2025/12/Royal_Rumble_Riyadh_Logo_2026.png (WWE event page https://www.wwe.com/event/royal-rumble-riyadh) -> logos/royal-rumble.png.
+- Royal Rumble standard logo (2017-26 design): https://en.wikipedia.org/wiki/File:Royal_Rumble_logo_(2022).png (source WWE.com) -> logos/royal-rumble-classic.png.
+- NXT (2024+): the official logo in nxt/ (https://commons.wikimedia.org/wiki/File:WWE_NXT_2024_Logo.svg, see the NXT Arena section).
+- ring/raw-logo.png, raw-logo-mat.png, wwe-raw.png, wwe-white.png, wwe-sd.png, smackdown-logo.png, smackdown-mat.png: legacy file names, now copies of the official files above.
 
 ## WWE NXT Arena (2026) ring + venue (NXT on The CW, WWE Performance Center, Orlando)
 - Owner reference photos (Hark workspace sources/wwe-nxt-2026-arena/IMG_2133-2139; not committed): ring at floor level (light-grey canvas,

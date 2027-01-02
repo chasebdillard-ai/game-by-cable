@@ -17,7 +17,12 @@ await t('RAW (2026) ring: valid, logo files exist, LED block (2 opposite LED ski
   for (const k of ['matLogo', 'apronLogo', 'apronLogoSide', 'padLogo', 'stageLogo', 'deskLogo', 'stepsLogo']) assert.ok(A[k] && fs.existsSync('src/' + A[k]), k);
   assert.ok(fs.existsSync('src/' + A.led.logo) && fs.existsSync('src/' + A.led.mark)); assert.deepEqual(ledApronSides(A, 4), [2, 0]); assert.deepEqual(ledApronSides(A, 6), [2, 5]);
   assert.ok(A.led.posts && A.led.barricade && A.led.tron && A.led.ribbon); assert.equal(A.postStyle, 'round'); assert.equal(A.padStyle, 'felt'); assert.ok(A.ropes.every(c => c === '#f2f2f2')); });
-await t('ring art is self-drawn (generator present), SOURCES say so', () => { assert.ok(fs.existsSync('tools/real-packs/wwe-art.mjs')); assert.match(fs.readFileSync('src/data/packs/wwe/SOURCES.md', 'utf8'), /drawn from scratch/); });
+await t('official WWE logos (owner 2027-01-02): shared logos/ files + helper, sources cited, no self-drawn generator, every ring points at them', async () => {
+  assert.ok(!fs.existsSync('tools/real-packs/wwe-art.mjs')); const S = fs.readFileSync('src/data/packs/wwe/SOURCES.md', 'utf8'); assert.match(S, /File:WWE_RAW_Logo_2025\.svg/); assert.match(S, /File:WWE_SmackDown_\(2024\)_Logo\.svg/); assert.match(S, /Royal_Rumble_Riyadh_Logo_2026/);
+  const { WWE_LOGO } = await import('../src/data/packs/wwe/logos.js'); for (const [k, f] of Object.entries(WWE_LOGO)) assert.ok(fs.existsSync('src/' + f), k + ' ' + f);
+  assert.equal(P.logo, 'logo.png'); assert.ok(fs.readFileSync('src/data/packs/wwe/logo.png').equals(fs.readFileSync('src/data/packs/wwe/logos/wwe-w.png'))); for (const id of ['wwe-raw-2026', 'wwe-smackdown-2026']) { const A = rings.find(a => a.id === id); for (const k of ['matLogo', 'apronLogo', 'apronLogoSide', 'padLogo', 'stageLogo']) assert.match(A[k], /data\/packs\/wwe\/logos\//, id + ' ' + k); assert.match(A.led.logo, /logos\//); }
+  assert.ok(fs.readFileSync('src/render/led.js', 'utf8').includes('this.L.lip !== false'), 'black padded lip above LED skirts');
+  const AT = await import('../src/render/arena-tex.js').catch(() => null); if (AT) { assert.ok(AT.ledBarricadeH({ led: {} }) >= 20, 'LED barricade waist-high'); assert.ok(AT.LEDB_RAIL > 2 && AT.LEDB_T > 0); } });
 // wrestlers (owner 2027-01-02): John Cena (RR 2025), Matt Cardona (WWE 2026) — billed sizes, real finishers, gear cut-outs present, original themes
 const { MOVES } = await import('../src/data/moves.js'); const { TRACKS } = await import('../src/audio/music/tracks.js');
 await t('wrestlers: Cena (RR 2025) + Cardona (WWE 2026): sizes, movesets point at real moves, finishers named, gear files, original themes', () => {

@@ -2,10 +2,12 @@
 // his own decision). Working name 'WWE Pack' (WWE_NAME in src/data/dlc.js); price TBD by the owner: unpriced, not on sale,
 // hidden from players until owned (owner test code only, kept outside the repo). Internal id 'wwe'.
 // Piece 1: the RAW (2026) ring + set. Piece 2: the SmackDown (2026) ring + set.
-// Ring art (ring/*.png) is self-drawn vector art made by tools/real-packs/wwe-art.mjs, matched by eye to the owner's photos
-// (Hark workspace sources/wwe-raw-2026-ring, never committed) — no WWE asset files are used.
-const RAW = 'data/packs/wwe/ring/raw-logo.png', RAWMAT = 'data/packs/wwe/ring/raw-logo-mat.png', WR = 'data/packs/wwe/ring/wwe-raw.png', WW = 'data/packs/wwe/ring/wwe-white.png';
-const SD = 'data/packs/wwe/ring/smackdown-logo.png', SDMAT = 'data/packs/wwe/ring/smackdown-mat.png', WSD = 'data/packs/wwe/ring/wwe-sd.png';
+// Logos: the OFFICIAL WWE logos (owner 2027-01-02: "just use the actual WWE logo, that drawn one looks way off") — shared files in
+// logos/ (W mark, RAW, SmackDown, Royal Rumble; NXT in nxt/), made by tools/real-packs/wwe-logos.mjs from the sourced originals; paths +
+// a tiny draw helper in src/data/packs/wwe/logos.js. ring/*.png are legacy names, now copies of the official files.
+const LG = 'data/packs/wwe/logos/'; // official logos (see logos.js)
+const RAW = LG + 'raw-word.png', RAWMAT = LG + 'raw-word.png', RAWLOCK = LG + 'raw.png', WR = LG + 'wwe-w.png', WW = LG + 'wwe-w-white.png';
+const SD = LG + 'smackdown-word.png', SDMAT = LG + 'smackdown-white.png', SDLOCK = LG + 'smackdown.png', WSD = LG + 'wwe-w-blue.png';
 import { CENA, CARDONA, ROSTER_SOURCES } from './wwe-roster.mjs'; // wrestlers live in their own file (wwe-roster.mjs)
 const K = '#101012';
 const NXT = 'data/packs/wwe/nxt/nxt-logo.png', NXTMAT = 'data/packs/wwe/nxt/nxt-logo-mat.png', NXTW = 'data/packs/wwe/nxt/nxt-logo-white.png', NXTLOCK = 'data/packs/wwe/nxt/nxt-lockup.png'; // the official 2024 NXT logo (Wikimedia Commons, see SOURCES)
@@ -13,7 +15,7 @@ import BELTS, { beltSources } from './wwe-belts.mjs'; // WWE titles (photo belts
 
 const P = {
   dlcPack: true, hidden: true, name: 'WWE Pack', short: 'WWE Pack', asOf: '2027-01-02', paid: true,
-  colors: { primary: '#d4102a', secondary: '#101012' }, logo: null, logoPending: true,
+  colors: { primary: '#d4102a', secondary: '#101012' }, logo: 'logo.png', // pack logo = the official W mark (copy of logos/wwe-w.png)
   arenas: [{ id: 'wwe-raw-2026', name: 'WWE RAW (2026)', sides: 4,
     // owner photos IMG_2124-2127 + RAW-on-Netflix coverage (wrestling-online.com 2025-01-07: black mat, white ropes; wrestleview.com
     // 2025-01-06: LED ring posts + LED apron): black canvas with the RAW logo in the middle (the real canvas carries sponsor logos — left
@@ -27,7 +29,7 @@ const P = {
     floor: '#1c1c22', mats: '#121216',
     barricade: '#0a0a0c', barricadeTop: '#2a2a30', barricadeStyle: 'padded', barricadeLogo: '', barricadeText: '',
     crowd: 0.95, crowdRows: 14, crowdColors: ['#141418', '#e8e8ec', '#b81828', '#2a2a34', '#3a4a8a', '#e0b080', '#101014'],
-    stage: '#08080a', stageAccent: '#e3122c', stageLogo: RAW, towerLogo: RAW, stageText: '', deskLogo: WR, stepsLogo: WR,
+    stage: '#08080a', stageAccent: '#e3122c', stageLogo: RAWLOCK, towerLogo: RAWLOCK, stageText: '', deskLogo: WR, stepsLogo: WR,
     light: 0.9, lightColor: '#ffe6e6', venue: 'arena', timeOfDay: 'night', houseLights: 0.15, wash: '', haze: 0 /* no haze: the haze pass costs ~8 ms/frame in software GL; the LEDs + bake light carry the mood */,
     led: { apronSide: 2, posts: true, barricade: true, tron: true, ribbon: true, logo: RAW, mark: WR, markColumn: WW, word: 'RAW',
       colors: { bg: '#060608', main: '#e3122c', hi: '#ffffff', dim: '#3c0610' } } },
@@ -44,7 +46,7 @@ const P = {
     floor: '#1c1e26', mats: '#12141a',
     barricade: '#0a0a0e', barricadeTop: '#2a2e3a', barricadeStyle: 'padded', barricadeLogo: '', barricadeText: '',
     crowd: 0.95, crowdRows: 14, crowdColors: ['#141418', '#e8e8ec', '#1f4fc8', '#2a2a34', '#3a6ad8', '#e0b080', '#101014'],
-    stage: '#06080e', stageAccent: '#2a8cff', stageLogo: SD, towerLogo: SD, stageText: '', deskLogo: WSD, stepsLogo: WSD,
+    stage: '#06080e', stageAccent: '#2a8cff', stageLogo: SDLOCK, towerLogo: SDLOCK, stageText: '', deskLogo: WSD, stepsLogo: WSD,
     light: 0.9, lightColor: '#d8ecff', venue: 'arena', timeOfDay: 'night', houseLights: 0.15, wash: '', haze: 0,
     led: { apronSide: 2, posts: true, barricade: true, tron: true, ribbon: true, logo: SD, mark: WSD, markColumn: WW, word: 'SMACKDOWN',
       colors: { bg: '#04060c', main: '#2a6ee8', hi: '#ffffff', dim: '#0a1c48' } } },
@@ -81,8 +83,20 @@ The base game's six promotions stay WWE-free; WWE content exists only in this se
   blue skirts with SmackDown + marks, blue LED post column, LED barricade, SMACKDOWN ribbon boards), in-ring shots (silver posts, black pads with the mark).
 - Blue SmackDown-only canvas, white ropes (https://www.fightful.com/wrestling/wwe-smackdown-debuts-new-ring-canvas, 2025-01-04); logo in use since
   Sept 2024 (https://en.wikipedia.org/wiki/WWE_SmackDown). Accessed 2027-01-02. The real canvas's centre sponsor logo is left off.
-- ring/raw-logo.png, raw-logo-mat.png, wwe-raw.png, wwe-white.png, wwe-sd.png, smackdown-logo.png, smackdown-mat.png: drawn from scratch as vector shapes by tools/real-packs/wwe-art.mjs
-  (block letters/polygons matched by eye to the reference photos). No WWE image files are used.
+## Logos (official; owner decision 2027-01-02: "just use the actual WWE logo, that drawn one looks way off" — WWE Pack only)
+The self-drawn vector logos were replaced by the official ones. Nothing is redrawn: tools/real-packs/wwe-logos.mjs crops the originals,
+drops their 30 % drop-shadow bitmaps, takes the W-mark group out on its own and makes one-colour prints (fill swap); originals kept in
+tools/real-packs/wwe-logo-src/. Logos are trademarks of WWE; the pack is private/unpriced. Accessed 2027-01-02.
+- WWE "scratch" W mark (2021+): the vector W group inside the RAW 2025 file below (same mark as https://commons.wikimedia.org/wiki/File:WWE_official_logo.svg,
+  from wwe.com) -> logos/wwe-w.svg/.png (white W, red swoosh), wwe-w-white.png (one-colour W, swoosh left off), wwe-w-blue.png (blue swoosh,
+  from the SmackDown 2024 file's own W).
+- RAW (2025-26): https://commons.wikimedia.org/wiki/File:WWE_RAW_Logo_2025.svg (source WWE.com) -> logos/raw.svg/.png (lockup), raw-word.png (without the W).
+- SmackDown (Sept 2024+): https://commons.wikimedia.org/wiki/File:WWE_SmackDown_(2024)_Logo.svg -> logos/smackdown.svg/.png, smackdown-word.png,
+  smackdown-white.png (one-colour white print for the blue canvas, plate left off).
+- Royal Rumble 2026 (Riyadh): https://www.wwe.com/f/2025/12/Royal_Rumble_Riyadh_Logo_2026.png (WWE event page https://www.wwe.com/event/royal-rumble-riyadh) -> logos/royal-rumble.png.
+- Royal Rumble standard logo (2017-26 design): https://en.wikipedia.org/wiki/File:Royal_Rumble_logo_(2022).png (source WWE.com) -> logos/royal-rumble-classic.png.
+- NXT (2024+): the official logo in nxt/ (https://commons.wikimedia.org/wiki/File:WWE_NXT_2024_Logo.svg, see the NXT Arena section).
+- ring/raw-logo.png, raw-logo-mat.png, wwe-raw.png, wwe-white.png, wwe-sd.png, smackdown-logo.png, smackdown-mat.png: legacy file names, now copies of the official files above.
 
 ## WWE NXT Arena (2026) ring + venue (NXT on The CW, WWE Performance Center, Orlando)
 - Owner reference photos (Hark workspace sources/wwe-nxt-2026-arena/IMG_2133-2139; not committed): ring at floor level (light-grey canvas,
