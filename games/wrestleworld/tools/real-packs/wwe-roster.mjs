@@ -26,14 +26,14 @@ export const CENA = { name: 'John Cena (RR 2025)', nick: 'The Greatest of All Ti
   // Royal Rumble 2025 photo (wwe.com gallery 182_RR_02012025RF_28412): charcoal knit APL runners, white soles, royal-blue NEVER GIVE UP crew
   // socks; tee print bigger, with a simplified pixel version (gear/cena-tee-print-lo) that keeps CENA + the horseshoe readable at sprite size;
   // the HD pass draws the full photo print.
-  look: base({ build: 'muscle', skin: '#e0a585', head: 'jaw', eyes: '#4e6a7a', hair: { style: 'fade', c1: '#3a2a1e', c2: '#7a5e4c' }, face: { style: 'none', hd: 'cena' },
+  look: base({ build: 'muscle', skin: '#e0a585', head: 'jaw', eyes: '#4e6a7a', hair: { style: 'buzzfade', c1: '#3a2a1e', c2: '#4e3e32' }, face: { style: 'none', hd: 'cena' },
     bottom: { style: 'jorts', c1: '#56789c', c2: '#1d2f6a', c3: '#8eaac6', pattern: 'denim', beltStripes: ['#1d2f6a', '#f2f2f2', '#c8202e', '#f2f2f2', '#1d2f6a'], buckle: '#9aa0a8' },
     arms: { style: 'onearmband', c1: '#f4f4f2', c2: '#2a4a9a' }, gloves: { style: 'wrist', c1: '#2350b8', far: '#f2f2f0' },
     knees: { style: 'pads', c1: K, c2: K }, boots: { style: 'sneakers', c1: '#4e5258', c2: '', c3: '#8c9098', pattern: 'knit', sole: '#ececea', sock: '#2350b8', sockBand: '#1a2a5e', sockText: '#f2f2f2' },
     robe: { style: 'tee', c1: '#1f50b4', c2: '#1f50b4' },
     decals: [{ src: GEAR('cena-tee-print.webp'), lo: GEAR('cena-tee-print-lo.webp'), slot: 'chest', robe: true, size: 1, w: 1.72, h: 1.72, at: 0.56, off: 1.5, kind: 'print' }] }),
   portrait: 'data/packs/wwe/portraits/john-cena.webp',
-  entrance: { style: 'run', pose: 'taunt1', light: '#2a6cff', pyro: 'none', theme: 'Last Salute',
+  entrance: { style: 'run', pose: 'salute', light: '#2a6cff', pyro: 'none', theme: 'Last Salute',
     beats: [{ at: 'stage', taunt: 'tSalute' }, { at: 'corner', taunt: 'tSalute', fx: 'shirttoss' }, { at: 'corner', taunt: 'tWave' }] },
   moves: { strA: 'punch', strA2: 'jab', strB: 'forearm', strB2: 'elbowStrike', strC: 'lariatS', strC2: 'kneeStrike',
     grA: 'headlock', grA2: 'hiptoss', grB: 'suplex', grB2: 'bodySlam', grC: 'sideSlam', grC2: 'spinoutBomb', fin: 'firemanTakeover', fin2: 'firemanTakeover',
@@ -61,17 +61,24 @@ export const CARDONA = { name: 'Matt Cardona (WWE 2026)', nick: 'Alwayz Ready', 
   // cut from IMG_2168: blue-grey skull/brick art, gold + silver zigzags, purple check on one hip, teal check on the other) + the centre graphic
   // as an HD print; black knee pads with white logo band, web lines, the cyan/yellow ALWAYZ READY splash (near) and purple star (far);
   // silver boot + black boot each with the zigzag monogram; HD face 'cardona' (wide grin; tongue out + eyes shut on taunts).
-  look: base({ build: 'muscle', bulk: 1.15, skin: '#c8875e', head: 'jaw', eyes: '#3a2818', hair: { style: 'fadetop', c1: '#33241a', c2: '#6e5442' }, facial: { style: 'fullbeard', c1: '#24180f' }, face: { style: 'none', hd: 'cardona' },
-    bottom: { style: 'briefs', c1: '#34495c', c2: '#1c1f28', c3: '#d8b03a', c4: '#6a3aa8', pattern: 'cardona26', art: GEAR('cardona-trunks-art.webp') },
-    arms: { style: 'armband', c1: '#c9a848', flat: true }, gloves: { style: 'longtape', c1: '#f2f2ee' },
-    knees: { style: 'bigpads', c1: K, c2: '#46b4d8', c3: '#f2f2f2', c4: '#e8c83a', c5: '#e8c83a', c6: '#7a4cc8', print: 'cardona' },
+  // v3 (owner 2027-01-02 "looks a lot better, keep going"): trunks drawn as a shaped side band (bottom.cut 'side') printed with the side view
+  // of IMG_2169 (purple check hip panel -> silver/gold zigzag -> teal skull art; gear/cardona-trunks-side.webp); knee pads printed with
+  // cut-outs of IMG_2168 (logo band + ALWAYZ READY near / purple star far: gear/cardona-pad-ready.webp, cardona-pad-star.webp); open black
+  // leather vest with gold trim, tonal zigzag quilting and purple zigzag stitching (IMG_2166); black elbow pad on the near arm (IMG_2166);
+  // 'Woo woo woo' taunt pumps the far fist so the tongue-out face stays in view.
+  look: base({ build: 'muscle', bulk: 1.15, skin: '#c8875e', head: 'jaw', eyes: '#3a2818', hair: { style: 'fadetop', c1: '#33241a', c2: '#6e5442' }, facial: { style: 'fullbeard', c1: '#24180f' }, face: { style: 'none', hd: 'cardona', pal: ['#d8707a', '#b04a58', '#2a1014'] },
+    bottom: { style: 'briefs', cut: 'side', c1: '#5aa6b8', c2: '#1c1f28', c3: '#d8b03a', c4: '#6a3aa8', side: GEAR('cardona-trunks-side.webp'),
+      pal: ['#4a2468', '#966abb', '#e2e2e6', '#f0ce60', '#8fd0dc', '#3f8ea0', '#16232c', '#e8983a', '#c7e6ee'] },
+    arms: { style: 'armband', c1: '#c9a848', flat: true, elbow: K }, gloves: { style: 'longtape', c1: '#f2f2ee' },
+    knees: { style: 'bigpads', c1: K, c2: '#46b4d8', c3: '#f2f2f2', c4: '#e8c83a', c5: '#e8c83a', c6: '#7a4cc8', art: GEAR('cardona-pad-ready.webp'), artFar: GEAR('cardona-pad-star.webp'),
+      pal: ['#3ec0e0', '#6a44b0', '#c8ccd6', '#2a2a30'] },
     boots: { style: 'tall', c1: '#c4c8ce', c2: K, c3: '#1a1a1c', logo: 'zv', far: { c1: K, c2: '#c4c8ce', c3: '#f2f2f2' } },
     tattoo: { style: 'leg', c1: '#2a2a2e' },
-    robe: { style: 'vest', c1: '#18181b', c2: '#c9a848', c3: '#3c3c44', pattern: 'zigzag' },
-    decals: [{ src: GEAR('cardona-trunks-front.webp'), slot: 'waist', size: 1, w: 1.0, h: 0.68, at: 0.0, off: 1.7, kind: 'print', hdOnly: true }] }),
+    robe: { style: 'vest', c1: '#18181b', c2: '#c9a848', c3: '#34343c', c4: '#7a4cc8', open: true },
+    decals: [] }),
   portrait: 'data/packs/wwe/portraits/matt-cardona.webp',
-  entrance: { style: 'strut', pose: 'taunt1', light: '#8a5cff', pyro: 'sparks', theme: 'Long Island Loud',
-    beats: [{ at: 'stage', taunt: 'tWooWoo' }, { at: 'corner', pose: 'taunt1' }, { at: 'corner', taunt: 'tWooWoo' }] },
+  entrance: { style: 'strut', pose: 'vestgrab', light: '#8a5cff', pyro: 'sparks', theme: 'Long Island Loud',
+    beats: [{ at: 'stage', taunt: 'tWooWoo' }, { at: 'corner', taunt: 'tTongue' }, { at: 'corner', taunt: 'tWooWoo' }] },
   moves: { strA: 'punch', strA2: 'forearm', strB: 'dropkickS', strB2: 'chop', strC: 'legLariat', strC2: 'enzuigiri',
     grA: 'headlock', grA2: 'armDrag', grB: 'neckbreaker', grB2: 'suplex', grC: 'tigerBomb', grC2: 'underhookBuster', fin: 'tigerBomb', fin2: 'legLariat',
     bkA: 'schoolboy', bkB: 'backSuplex', bkC: 'reverseDDT', runA: 'runLariat', runB: 'runNeck', runC: 'runDropkick', ctrRun: 'flapjack',
@@ -104,5 +111,8 @@ export const ROSTER_SOURCES = `
   Broski Boot (https://www.wwe.com/superstars/matt-cardona). Elbro Drop, missile dropkick, double underhook powerbomb
   (https://www.thesmackdownhotel.com/wrestlers/zack-ryder-matt-cardona, https://www.wrestlinginc.com/2066463/wwe-smackdown-zack-ryder-returns-matt-cardona-member-roster).
   Trunks art = cut-outs of IMG_2168 (gear/cardona-trunks-front.webp = centre graphic, HD print; gear/cardona-trunks-art.webp = the fabric). Select-screen portrait = cut-out of IMG_2168 (portraits/matt-cardona.webp). Theme "Long Island Loud" is an original pop-punk party-rock track (his real 2026 theme is licensed).
+  v3: gear/cardona-trunks-side.webp = the side view of the trunks for the game's side camera: drawn purple check panel (colours sampled from IMG_2169) +
+  gold/silver zigzag + the skull art cropped from gear/cardona-trunks-art.webp (IMG_2168); gear/cardona-pad-ready.webp, cardona-pad-star.webp = cut-outs of
+  the two knee pads in IMG_2168 (logo band + ALWAYZ READY / purple star). Vest trim, purple zigzag stitching and the elbow pad follow IMG_2166 (drawn in code).
 - All accessed 2027-01-02.
 `;

@@ -453,8 +453,13 @@ add('legLariat', 'Jumping Leg Lariat', 'strike', 3, ['legLariat', 1], 13, 'head'
 STRIKE.faceWash = s => ({ dur: 0.75 * s, hit: 0.32 * s, reach: 1.35, frames: [L(0, 'stance'), L(0.18 * s, { $: 'kickWind', fh: 70 }), L(0.32 * s, { $: 'bigBoot', fh: 112, t: -26 }, null, 0, 0, { ay: 4 }), L(0.75 * s, 'stance', null, 0, 0, { ay: 0 })] });
 add('cornerFaceWash', 'Corner Face Wash', 'cornerRun', 3, ['faceWash', 1], 11, 'head');
 TAUNTS.wave = [L(0, 'idle'), L(0.25, { $: 'stance', t: -4, fs: 150, fe: 150, bs: 20, be: 95 }), L(0.42, { $: 'stance', t: -4, fs: 150, fe: 120, bs: 20, be: 95 }), L(0.59, { $: 'stance', t: -4, fs: 150, fe: 150, bs: 20, be: 95 }), L(0.76, { $: 'stance', t: -4, fs: 150, fe: 120, bs: 20, be: 95 }), L(0.93, { $: 'stance', t: -4, fs: 150, fe: 150, bs: 20, be: 95 }), L(1.4, { $: 'taunt3', n: 8 }), L(1.8, 'idle')];
-TAUNTS.salute = [L(0, 'idle'), L(0.3, { $: 'idle', t: -4, n: 6, fs: 150, fe: 155, bs: -6, be: 10 }), L(1.3, { $: 'idle', t: -4, n: 6, fs: 150, fe: 155, bs: -6, be: 10 }), L(1.55, { $: 'idle', t: -4, n: 4, fs: 120, fe: 40, bs: -6, be: 10 }), L(1.9, 'idle')];
-for (const [id, name, k, say] of [['tWave', 'Hand Wave ("You Can\'t See Me")', 'wave', "YOU CAN'T SEE ME!"], ['tSalute', 'Salute', 'salute', ''], ['tWooWoo', 'Fist Pump + "Woo Woo Woo"', 'fistpump', 'WOO WOO WOO! YOU KNOW IT!']])
+// salute with the FAR hand at the brow (owner v3 2027-01-02: the near arm used to cross his face): chin up, chest open to the camera
+TAUNTS.salute = [L(0, 'idle'), L(0.3, 'salute'), L(1.3, 'salute'), L(1.55, { $: 'salute', bs: 90, be: 30 }), L(1.9, 'idle')];
+// "Woo woo woo": the far fist pumps three times while the near hand grips the vest at the chest, then the tongue-out hold (face never covered)
+TAUNTS.woo = [L(0, 'idle'), L(0.22, { $: 'vestgrab', bs: 172, be: 10 }), L(0.44, { $: 'vestgrab', bs: 125, be: 85 }), L(0.66, { $: 'vestgrab', bs: 172, be: 10 }), L(0.88, { $: 'vestgrab', bs: 125, be: 85 }), L(1.1, { $: 'vestgrab', bs: 175, be: 8 }),
+  L(1.45, 'vestgrab'), L(2.2, 'vestgrab'), L(2.5, 'idle')];
+TAUNTS.tongue = [L(0, 'idle'), L(0.3, 'vestgrab'), L(1.6, { $: 'vestgrab', t: -8, n: 12 }), L(1.9, 'idle')];
+for (const [id, name, k, say] of [['tWave', 'Hand Wave ("You Can\'t See Me")', 'wave', "YOU CAN'T SEE ME!"], ['tSalute', 'Salute', 'salute', ''], ['tWooWoo', 'Fist Pump + "Woo Woo Woo"', 'woo', 'WOO WOO WOO! YOU KNOW IT!'], ['tTongue', 'Vest Grab + Tongue Out', 'tongue', '']])
   add(id, name, 'taunt', 0, ['taunt', k], 0, 'body', say ? { say } : {});
 MOVES_PATCH();
 function MOVES_PATCH() { const f = id => M.find(m => m.id === id);

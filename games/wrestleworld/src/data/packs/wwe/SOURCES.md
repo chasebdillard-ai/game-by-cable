@@ -68,6 +68,9 @@ tools/real-packs/wwe-logo-src/. Logos are trademarks of WWE; the pack is private
   Broski Boot (https://www.wwe.com/superstars/matt-cardona). Elbro Drop, missile dropkick, double underhook powerbomb
   (https://www.thesmackdownhotel.com/wrestlers/zack-ryder-matt-cardona, https://www.wrestlinginc.com/2066463/wwe-smackdown-zack-ryder-returns-matt-cardona-member-roster).
   Trunks art = cut-outs of IMG_2168 (gear/cardona-trunks-front.webp = centre graphic, HD print; gear/cardona-trunks-art.webp = the fabric). Select-screen portrait = cut-out of IMG_2168 (portraits/matt-cardona.webp). Theme "Long Island Loud" is an original pop-punk party-rock track (his real 2026 theme is licensed).
+  v3: gear/cardona-trunks-side.webp = the side view of the trunks for the game's side camera: drawn purple check panel (colours sampled from IMG_2169) +
+  gold/silver zigzag + the skull art cropped from gear/cardona-trunks-art.webp (IMG_2168); gear/cardona-pad-ready.webp, cardona-pad-star.webp = cut-outs of
+  the two knee pads in IMG_2168 (logo band + ALWAYZ READY / purple star). Vest trim, purple zigzag stitching and the elbow pad follow IMG_2166 (drawn in code).
 - All accessed 2027-01-02.
 
 ## WWE Royal Rumble 2026 (Riyadh) ring + venue
