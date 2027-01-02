@@ -201,14 +201,27 @@ export function fan(g, s, fr, Z, p, front) {
 }
 
 // ---------------- barricades ----------------
+/** LED barricade (RAW/SmackDown/Rumble...): waist-high on a wrestler standing on the floor (the ring deck is RING_Z 28 'tall' ≈ 4 ft, so
+ *  ~22 ≈ 3.2 ft), padded top rail LEDB_RAIL tall, kick plate LEDB_KICK, top LEDB_T deep. led.barricadeH overrides the height. */
+export const LEDB_RAIL = 3.6, LEDB_KICK = 1.4, LEDB_T = 0.32;
+export function ledBarricadeH(A) { return (A && A.led && +A.led.barricadeH) || 22; }
 export function barricades(r, b, fg, A, R, floorP) {
   const P = r.P.bind(r), style = A.barricadeStyle || 'steel', col = A.barricade || '#2b2f3a', topc = A.barricadeTop || '#c9ccd4'; const r2 = r.ring2;
   R.edges.forEach((e, i) => { if (r2 && (e.n.x - e.n.y) > 0.6) return; let a = floorP[i], c2 = floorP[(i + 1) % floorP.length]; if ((a.x - a.y) > (c2.x - c2.y)) { const t = a; a = c2; c2 = t; }
-    const g = e.front ? fg : b; const hgt = 12; const p1 = P(a.x, a.y, hgt), p2 = P(c2.x, c2.y, hgt), p3 = P(c2.x, c2.y, 0), p4 = P(a.x, a.y, 0); const L = Math.hypot(c2.x - a.x, c2.y - a.y);
+    const g = e.front ? fg : b; const ledB = !!(A.led && A.led.barricade !== false); const hgt = ledB ? ledBarricadeH(A) : 12; /* LED barricades stand waist-high (owner 2027-01-02: 'read as a thin line') */ const p1 = P(a.x, a.y, hgt), p2 = P(c2.x, c2.y, hgt), p3 = P(c2.x, c2.y, 0), p4 = P(a.x, a.y, 0); const L = Math.hypot(c2.x - a.x, c2.y - a.y);
     g.save(); r.ST(g, (p2.x - p1.x) / 100, (p2.y - p1.y) / 100, 0, 1, p1.x, p1.y);
     const cc = e.front ? shade(col, -0.1) : col;
     if (A.led && A.led.barricade !== false) { // LED barricade (render/led.js): the ribbon face is drawn live; here only the black frame + top cap (front sides leave the face empty so the LED shows through under the front-row fans)
-      if (!e.front) { g.fillStyle = '#050507'; g.fillRect(0, 0, 100, hgt); } g.fillStyle = '#0c0c10'; g.fillRect(0, 0, 100, 2.8); g.fillStyle = shade(topc, 0.2); g.fillRect(0, 0, 100, 0.7); g.fillStyle = '#0c0c10'; g.fillRect(0, hgt - 1, 100, 1); g.restore(); return; }
+      // a real wall: black frame, padded black top rail (rolled highlight + seam) and a kick plate; the LED face between them is live
+      if (!e.front) { g.fillStyle = '#050507'; g.fillRect(0, 0, 100, hgt); } const rail = LEDB_RAIL; g.fillStyle = '#0d0d11'; g.fillRect(0, 0, 100, rail); g.fillStyle = 'rgba(255,255,255,0.16)'; g.fillRect(0, 0.5, 100, 0.9);
+      g.fillStyle = 'rgba(255,255,255,0.05)'; g.fillRect(0, 1.4, 100, 0.9); g.fillStyle = '#000'; g.fillRect(0, rail - 0.5, 100, 0.5); const seg = 100 / Math.max(2, Math.round(L / 2.2)); g.fillStyle = 'rgba(0,0,0,0.5)'; for (let x = seg; x < 100; x += seg) g.fillRect(x, 0, 0.5, rail);
+      g.fillStyle = '#0a0a0e'; g.fillRect(0, hgt - LEDB_KICK, 100, LEDB_KICK); g.restore();
+      // depth: the padded top seen from above (a slab LEDB_T deep, away from the ring) + its outer edge, so it reads as a wall, not a line
+      const d = LEDB_T, n = e.n || { x: 0, y: 0 }; const q1 = P(a.x + n.x * d, a.y + n.y * d, hgt), q2 = P(c2.x + n.x * d, c2.y + n.y * d, hgt);
+      g.fillStyle = '#16161b'; g.beginPath(); g.moveTo(p1.x, p1.y); g.lineTo(p2.x, p2.y); g.lineTo(q2.x, q2.y); g.lineTo(q1.x, q1.y); g.closePath(); g.fill();
+      g.strokeStyle = 'rgba(255,255,255,0.22)'; g.lineWidth = 0.6; g.beginPath(); g.moveTo(p1.x, p1.y); g.lineTo(p2.x, p2.y); g.stroke();
+      if (e.front) { const o1 = P(a.x + n.x * d, a.y + n.y * d, hgt - rail), o2 = P(c2.x + n.x * d, c2.y + n.y * d, hgt - rail); g.fillStyle = '#0a0a0d'; g.beginPath(); g.moveTo(q1.x, q1.y); g.lineTo(q2.x, q2.y); g.lineTo(o2.x, o2.y); g.lineTo(o1.x, o1.y); g.closePath(); g.fill(); }
+      return; }
     if (style === 'padded') { g.fillStyle = cc; g.fillRect(0, 0, 100, hgt); g.fillStyle = shade(topc, -0.1); g.fillRect(0, 0, 100, 3); g.fillStyle = shade(topc, 0.3); g.fillRect(0, 0, 100, 0.8); g.fillStyle = 'rgba(0,0,0,0.3)'; const seg = 100 / Math.max(2, Math.round(L / 2.2)); for (let x = seg; x < 100; x += seg) g.fillRect(x, 3, 0.5, hgt - 3); }
     else { g.fillStyle = rgba(cc, 0.55); g.fillRect(0, 1.5, 100, hgt - 1.5); g.fillStyle = shade(topc, -0.25); g.fillRect(0, 0, 100, 2); g.fillStyle = shade(topc, 0.35); g.fillRect(0, 0, 100, 0.6); g.fillStyle = shade(topc, -0.35); g.fillRect(0, hgt - 1.6, 100, 1.6);
       const bars = Math.round(L * 2.6); for (let k = 0; k <= bars; k++) { const x = k * 100 / bars; g.fillStyle = shade(topc, -0.45); g.fillRect(x, 2, 0.9 * 100 / (L * 12), hgt - 3.5); }

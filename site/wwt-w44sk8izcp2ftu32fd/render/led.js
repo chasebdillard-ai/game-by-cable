@@ -7,7 +7,7 @@
 // ~12 drawImage calls per frame in total; nothing is allocated per frame. The static layers are untouched (the LED
 // surfaces are painted over them at the right moment of the draw order; see render.js / arena-tex.js hooks).
 //
-// arena.led = { apronSide: 2 (first LED skirt side; its opposite side is LED too, the rest printed), posts: true, barricade: true,
+// arena.led = { apronSide: 2 (first LED skirt side; its opposite side is LED too, the rest printed), lip: false to drop the black padded lip above the LED skirt (on by default), lipColor, posts: true, barricade: true,
 //   tron: true, ribbon: true, logo: <show logo path>, mark: <small mark path>, markColumn: <mark for the post columns (white)>, word: 'SHOW' (post column text fallback),
 //   colors: { bg, main, hi, dim } }
 // Content cycle (~18 s): logo pulse -> scrolling logos/marks -> racing chevrons -> logo pulse -> occasional full-colour sweep;
@@ -15,6 +15,7 @@
 // (Renderer.cheerT) flashes the boards.
 import { RING_Z, ROPE_Z, POST_Z } from '../engine/ring.js';
 import { cachedImg } from '../engine/util.js';
+import { ledBarricadeH, LEDB_RAIL, LEDB_KICK, LEDB_T } from './arena-tex.js';
 
 export const LED_W = 256, LED_H = 120;
 // regions of the board (texels)
@@ -90,7 +91,13 @@ export class LedBoard {
   /** LED skirt panels (the visible one of the two LED sides). dy = ring bob in canvas px */
   drawApron(r, g, R, dy = 0) { if (this.L.apron === false) return; const ap = R.apron, n = R.edges.length; const X = (x, y, z) => { const p = r.PX(x, y, z); p.y += dy; return p; };
     for (const i of ledApronSides(this.A, n)) { const e = R.edges[i]; if (!e || !e.front) continue; let a = ap[i], c2 = ap[(i + 1) % ap.length]; if ((a.x - a.y) > (c2.x - c2.y)) { const t = a; a = c2; c2 = t; }
-      const zt = RING_Z - 2.4, zb = 0.6; this.quad(g, AP.x, AP.y, AP.w, AP.h, X(a.x, a.y, zt), X(c2.x, c2.y, zt), X(a.x, a.y, zb));
+      const lip = this.L.lip !== false, zt = RING_Z - (lip ? 4.2 : 2.4), zb = 0.6;
+      // black padded lip along the ring edge, between the canvas and the LED board (owner 2027-01-02, ref: Royal Rumble 2026 photo) —
+      // only on LED skirt sides (a ring with no LED apron, e.g. NXT, never gets it); 3 flat fills, no board/drawImage cost
+      if (lip) { g.setTransform(1, 0, 0, 1, 0, 0); const band = (z0, z1, col) => { const u1 = X(a.x, a.y, z0), u2 = X(c2.x, c2.y, z0), v2 = X(c2.x, c2.y, z1), v1 = X(a.x, a.y, z1);
+          g.fillStyle = col; g.beginPath(); g.moveTo(u1.x, u1.y); g.lineTo(u2.x, u2.y); g.lineTo(v2.x, v2.y); g.lineTo(v1.x, v1.y); g.closePath(); g.fill(); };
+        band(RING_Z, zt - 0.15, this.L.lipColor || '#0c0c0e'); band(RING_Z - 0.3, RING_Z - 1.1, 'rgba(255,255,255,0.14)'); band(RING_Z - 1.1, RING_Z - 1.6, 'rgba(255,255,255,0.05)'); band(zt + 0.6, zt - 0.15, 'rgba(0,0,0,0.6)'); }
+      this.quad(g, AP.x, AP.y, AP.w, AP.h, X(a.x, a.y, zt), X(c2.x, c2.y, zt), X(a.x, a.y, zb));
       // glow lip along the panel's top and bottom edges
       g.setTransform(1, 0, 0, 1, 0, 0); const p1 = X(a.x, a.y, zt), p2 = X(c2.x, c2.y, zt), q1 = X(a.x, a.y, zb), q2 = X(c2.x, c2.y, zb); g.strokeStyle = this.col.main; g.globalAlpha = 0.55; g.lineWidth = Math.max(1, r.ZM * 0.8);
       g.beginPath(); g.moveTo(p1.x, p1.y); g.lineTo(p2.x, p2.y); g.moveTo(q1.x, q1.y); g.lineTo(q2.x, q2.y); g.stroke(); g.globalAlpha = 1; } }
@@ -102,8 +109,13 @@ export class LedBoard {
   drawBarricades(r, g, G, floorP, which) { if (this.L.barricade === false) return; let u = 0; const sc = 11; // texels per world unit
     G.edges.forEach((e, i) => { let a = floorP[i], c2 = floorP[(i + 1) % floorP.length]; const L = Math.hypot(c2.x - a.x, c2.y - a.y); const u0 = u; u += L;
       if ((which === 'front') !== !!e.front) return; if ((a.x - a.y) > (c2.x - c2.y)) { const t = a; a = c2; c2 = t; }
-      const zt = 9.2, zb = 1.2; const sw = Math.min(RB.w - PER, L * sc); const sx = (u0 * sc + this.t * 14) % PER;
-      this.quad(g, RB.x + sx, RB.y, sw, RB.h, r.PX(a.x, a.y, zt), r.PX(c2.x, c2.y, zt), r.PX(a.x, a.y, zb)); }); g.setTransform(1, 0, 0, 1, 0, 0); }
+      const H = ledBarricadeH(this.A), zt = H - LEDB_RAIL, zb = LEDB_KICK; const sw = Math.min(RB.w - PER, L * sc); /* the LED face between the padded top rail and the kick plate (same one window of the board) */ const sx = (u0 * sc + this.t * 14) % PER;
+      this.quad(g, RB.x + sx, RB.y, sw, RB.h, r.PX(a.x, a.y, zt), r.PX(c2.x, c2.y, zt), r.PX(a.x, a.y, zb));
+      if (which === 'back') { // padded black top rail + its top, live over the crowd layer (the first rows stand right behind the wall and would cover a baked rail); 4 flat fills, no board cost
+        g.setTransform(1, 0, 0, 1, 0, 0); const n = e.n || { x: 0, y: 0 }, d = LEDB_T; const poly = (pts, col) => { g.fillStyle = col; g.beginPath(); pts.forEach((p, k) => k ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y)); g.closePath(); g.fill(); };
+        const t1 = r.PX(a.x, a.y, H), t2 = r.PX(c2.x, c2.y, H), k1 = r.PX(a.x, a.y, zt), k2 = r.PX(c2.x, c2.y, zt), o1 = r.PX(a.x + n.x * d, a.y + n.y * d, H), o2 = r.PX(c2.x + n.x * d, c2.y + n.y * d, H);
+        poly([o1, o2, t2, t1], '#17171c'); poly([t1, t2, k2, k1], '#0d0d11'); const h1 = r.PX(a.x, a.y, H - 0.5), h2 = r.PX(c2.x, c2.y, H - 0.5), h3 = r.PX(c2.x, c2.y, H - 1.4), h4 = r.PX(a.x, a.y, H - 1.4); poly([h1, h2, h3, h4], 'rgba(255,255,255,0.14)');
+        g.strokeStyle = 'rgba(255,255,255,0.22)'; g.lineWidth = Math.max(1, r.ZM * 0.5); g.beginPath(); g.moveTo(t1.x, t1.y); g.lineTo(t2.x, t2.y); g.stroke(); } }); g.setTransform(1, 0, 0, 1, 0, 0); }
   /** big screen over the stage + ribbon boards along the far upper deck */
   drawSet(r, g, G) { const Z = r.ZM, ox = r.ox, oy = r.oy; const s = r.stageScreen;
     if (s && this.L.tron !== false) { const p1 = { x: s.X0 * Z + ox, y: s.Y0 * Z + oy }; this.quad(g, TR.x, TR.y, TR.w, TR.h, p1, { x: s.X1 * Z + ox, y: p1.y }, { x: p1.x, y: s.Y1 * Z + oy }); }
