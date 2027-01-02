@@ -24,6 +24,13 @@ export const DLC3_NAME = 'Honor the Legacy Pack';
 /** DLC pack #3 price: null = FREE (owner 2026-12-30: free, like Total Nonstop Pack — claimed with GET IT FREE, never a checkout or Square link).
  *  Nothing shows a price while this is null. */
 export const DLC3_PRICE = null;
+// >>> WWE PACK
+/** WWE Pack display name (working name; owner 2027-01-02 decided to make a WWE DLC pack — the base game stays the six promotions).
+ *  Price TBD by the owner: WWE_PRICE null = not priced and NOT purchasable (no checkout, no Square link); the pack is hidden from players
+ *  (pack.json hidden: true) until owned. Only the owner's private test code (prefix WWWWE, offline hash below; code kept outside the repo) unlocks it. */
+export const WWE_NAME = 'WWE Pack';
+export const WWE_PRICE = null;
+// <<< WWE PACK
 /** per pack: code prefix, name, price and the owner's private test code hashes (the codes themselves are not in the repo) */
 export const PACKS = {
   omr: { id: 'omr', name: 'One More Run', prefix: 'WWOMR', price: '$2.25', button: 'One More Run DLC – $2.25',
@@ -47,7 +54,13 @@ export const PACKS = {
   dlc3: { id: 'dlc3', get name() { return DLC3_NAME; }, free: true, comingSoon: true, prefix: 'WWHTL', get price() { return DLC3_PRICE; },
     get button() { return DLC3_NAME + ' – Get it free'; },
     release: '2027-04-02', releaseLabel: 'April 2, 2027', releaseAt: '2027-04-02T00:00:00-04:00', // Fri Apr 2, 2027, 12:00 AM ET (EDT) — the claim opens then
-    ownerHashes: ['ff49ba723cbfc7b8daa60cdb'] }
+    ownerHashes: ['ff49ba723cbfc7b8daa60cdb'] },
+  // >>> WWE PACK
+  // PAID-TO-BE DLC, UNPRICED + UNANNOUNCED (owner 2027-01-02; internal id 'wwe'): the WWE RAW (2026) ring + set (more WWE rings to follow). Hidden and locked
+  // for everyone; not on sale (no price, no store.json entry, packSales 'off'); the owner's test code unlocks it for testing.
+  wwe: { id: 'wwe', get name() { return WWE_NAME; }, prefix: 'WWWWE', get price() { return WWE_PRICE; }, hidden: true, get button() { return WWE_NAME; },
+    ownerHashes: ['ae1344026331787315f88919'] }
+  // <<< WWE PACK
 };
 /** true once a pack with a release time (`releaseAt`) is out; packs without one are always released */
 export function released(pack, now = Date.now()) { const P = PACKS[pack]; if (!P || !P.releaseAt) return !!P; return now >= Date.parse(P.releaseAt); }
@@ -68,7 +81,7 @@ export async function loadStoreConfig(url = './store.json') { try { const r = aw
 // listed as "Pre-ordered — unlocks <date>" and nothing in it is usable before then. Owner test codes (ownerHashes) unlock at once.
 /** sale state of one paid pack: 'live' = buy now (released); 'preorder' = buy now, unlocks on release; 'soon' = not on sale yet (price shown, no buy button);
  *  'off' = nothing to buy (free packs, unknown ids) */
-export function packSales(pack, now = Date.now()) { const P = PACKS[pack]; if (!P || P.free) return 'off'; /* free packs (Total Nonstop, Honor the Legacy) are never sold: no checkout, ever */ if (pack === 'omr') return storeState(now);
+export function packSales(pack, now = Date.now()) { const P = PACKS[pack]; if (!P || P.free) return 'off'; if (P.price == null && pack !== 'omr') return 'off'; /* unpriced pack: never sold */ /* free packs (Total Nonstop, Honor the Legacy) are never sold: no checkout, ever */ if (pack === 'omr') return storeState(now);
   const c = (storeCfg.packs || {})[pack] || {}; const soon = P.comingSoon || P.releaseAt ? 'soon' : 'off';
   if (!c.checkout_url || storeCfg.mode === 'off') return soon;
   let open = false; if (c.sales === 'live') open = true; else if (c.sales === 'auto') { const at = Date.parse(c.opens || storeCfg.launch || ''); open = !isNaN(at) && now >= at; }

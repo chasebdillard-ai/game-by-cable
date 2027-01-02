@@ -71,7 +71,7 @@ export function moveNamesFp(mn) { if (!mn || typeof mn !== 'object') return ''; 
 /** guard data from the pack list: ids, fingerprints and ring names of every DLC pack. normLook = render/sprite.js normLook. */
 export function buildGuard(packs, normLook, defaultSet, normWrestler) {
   const g = { packs: DLC_PACKS.slice(), ids: [], looks: [], moves: [], moveNames: [], arenaNames: [] }; const dflt = new Set([movesFp(defaultSet), normWrestler ? movesFp(normWrestler({}).moves) : '']);
-  for (const p of packs) { if (!p || !DLC_PACKS.includes(p.id)) continue;
+  for (const p of packs) { if (!p || !(DLC_PACKS.includes(p.id) || p.dlc)) continue; if (!g.packs.includes(p.id)) g.packs.push(p.id); // + any other pack marked dlc (hidden, unannounced pack): guarded server-side by the generated guard
     for (const w of p.roster || []) { g.ids.push(w.id); const lf = lookFp(normLook ? normLook(w.look) : w.look); if (lf) g.looks.push(lf);
       // the raw pack moveset and the one the game actually uses (normWrestler fills empty slots + style dives) — a copy carries the latter
       for (const mv of [w.moves, normWrestler ? normWrestler(Object.assign({}, w)).moves : null]) { const mf = movesFp(mv); if (mf && !dflt.has(mf)) g.moves.push(mf); }

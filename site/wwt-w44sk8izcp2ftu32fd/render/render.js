@@ -15,6 +15,7 @@ import { shade, cachedImg, whenImg, seeded, clamp, lerp } from '../engine/util.j
 import { ropeStyle, normArena } from '../data/data.js';
 import { REFEREE } from '../data/referee.js';
 import * as T from './arena-tex.js';
+import { LedBoard, ledOn } from './led.js';
 import { beltThumb, plateThumb, drawBeltLit, shinePhase, photoBox } from './belt.js';
 import { drawTrophy, trophyCanvas } from './trophy.js';
 import { drawBlueCage as drawBlueCageSides } from './blue-cage.js';
@@ -65,7 +66,7 @@ export class Renderer {
   mk() { const Z = this.ZM; const c = document.createElement('canvas'); c.width = Math.ceil(LW * Z); c.height = Math.ceil(LH * Z); const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.setTransform(Z, 0, 0, Z, 0, 0); return [c, g]; }
   ST(g, a, b, c, d, e, f) { const Z = this.ZM; g.setTransform(a * Z, b * Z, c * Z, d * Z, e * Z, f * Z); }
   poly(g, pts, z, P = this.P.bind(this)) { g.beginPath(); pts.forEach((v, i) => { const p = P(v.x, v.y, z); i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y); }); g.closePath(); g.fill(); }
-  buildLayers() { this.buildLayers0(); if (this.light && this.m) this.bakeLight(); }
+  buildLayers() { this.led = ledOn(this.arena) ? (this.led && this.led.A === this.arena ? this.led : new LedBoard(this.arena)) : null; this.buildLayers0(); if (this.light && this.m) this.bakeLight(); }
   buildLayers0() {
     const A = this.arena, R = this.m.ring, Z = this.ZM, P = this.P.bind(this);
     this.postSprite = T.postSprite(this, A); this.padCache = new Map();
@@ -162,6 +163,7 @@ export class Renderer {
     const heat = m.heat || 0, cheer = (this.cheerT || 0) > 0; this.cheerT = Math.max(0, (this.cheerT || 0) - dt);
     const fr = cheer ? (Math.floor(m.time * 8) % 2 ? 2 : 1) : heat > 0.6 ? (Math.floor(m.time * 5) % 2 ? 2 : 0) : (Math.floor(m.time * (2 + heat * 6)) % 2);
     g.drawImage(this.crowd[fr][0], ox, oy);
+    const Gl = R.multi ? R.outline : R; if (this.led) { this.led.update(dt, m.time || 0, cheer, this.plate); this.led.drawSet(this, g, Gl); this.led.drawBarricades(this, g, Gl, Gl.offset(R.apronW + R.floorW), 'back'); } // LED arenas (render/led.js): big screen, ribbon boards, back barricades
     if (this.spot) { this.world(); const p = this.P(this.spot.x, this.spot.y, this.spot.z || 0); const gr = g.createRadialGradient(p.x, p.y, 1, p.x, p.y, 22); gr.addColorStop(0, this.spot.c + '88'); gr.addColorStop(1, this.spot.c + '00'); g.fillStyle = gr; g.beginPath(); g.ellipse(p.x, p.y, 24, 10, 0, 0, 7); g.fill();
       const bm = g.createLinearGradient(p.x, p.y - 120, p.x, p.y); bm.addColorStop(0, this.spot.c + '00'); bm.addColorStop(1, this.spot.c + '30'); g.fillStyle = bm; g.beginPath(); g.moveTo(p.x - 6, p.y - 120); g.lineTo(p.x + 6, p.y - 120); g.lineTo(p.x + 20, p.y); g.lineTo(p.x - 20, p.y); g.closePath(); g.fill(); g.setTransform(1, 0, 0, 1, 0, 0); }
     const ents = [];
@@ -180,7 +182,7 @@ export class Renderer {
     let pjFront = []; if (m.pj) { const back = []; for (let bi = 0; bi < buckets.length; bi++) buckets[bi] = buckets[bi].filter(e => { const o = pjOutside(m, e.x, e.y); if (o === 'back') back.push(e); else if (o === 'front') pjFront.push(e); return !o; });
       back.sort((a, b) => (a.x + a.y) - (b.x + b.y)); pjFront.sort((a, b) => (a.x + a.y) - (b.x + b.y)); this.world(); for (const e of back) this.drawEnt(e); this.world(); drawPunjabiOuter(this, false); this.world(); } // Punjabi Prison: outside the far outer wall, then the far half of the octagon
     this.world(); for (const e of buckets[0]) this.drawEnt(e);
-    g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(this.ringL, ox, oy + rb); this.world(); this.drawDips();
+    g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(this.ringL, ox, oy + rb); if (this.led) for (const rg of R.rings) this.led.drawApron(this, g, rg, rb); this.world(); this.drawDips();
     this.drawTacks(); this.entBob = this.ringBob || 0;
     if (m.pj) { this.world(); drawPunjabiInner(this, 'back'); this.world(); } // Punjabi Prison: inner cage back walls + doors
     if (m.asy) { this.world(); drawAsylum(this, 'back'); this.world(); } // Steel Asylum back walls: before the back-apron sprites (a man climbing the back wall stands in front of it)
@@ -199,6 +201,7 @@ export class Renderer {
     if (m.pj) { this.world(); drawPunjabiOuter(this, true); this.world(); for (const e of pjFront) this.drawEnt(e); this.world(); } // Punjabi Prison: near half of the octagon (see-through), then anyone outside it
     if (m.rr) { this.world(); drawReaper(this, true); this.world(); for (const e of rrOut) this.drawEnt(e); this.world(); } // Reaper's Room: near half (see-through) in front of the floor fight; anyone already out the door in front of it
     if (this.present) this.drawPresent();
+    if (this.led) { const Gl = R.multi ? R.outline : R; this.led.drawBarricades(this, g, Gl, Gl.offset(R.apronW + R.floorW), 'front'); } // LED front barricades: under the fg layer (its front-row fans stand in front)
     g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(this.fg[0], ox, oy);
     this.world(); g.fillStyle = this.vignette; g.fillRect(-ox / Z, -oy / Z, this.c.width / Z, this.c.height / Z);
     if (A0.venue && A0.venue !== 'arena' || A0.wash || A0.haze || A0.strobe || (A0.houseLights ?? 0.15) !== 0.15) T.venueLight(this, g, A0, m, cheer, this.c.width, this.c.height);
