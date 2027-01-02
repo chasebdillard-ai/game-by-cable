@@ -5,6 +5,7 @@
 // Like the other venues, far scenery (sky, sea, stands, outfield wall) is a screen-space horizon so it shows in the
 // top corners of the match camera; near things (bases, deck planks, pool, rails) are drawn in world space with r.P.
 import { seeded, shade } from '../engine/util.js';
+import { NXT_VENUE } from './nxt-arena.js'; // DLC venue: the 2026 NXT Arena (Performance Center)
 
 const SKIES = { // [top, horizon]
   ballpark: { day: ['#4f9fe6', '#cfeaff'], dusk: ['#2c2460', '#ff9a58'], night: ['#03040c', '#12193a'] },
@@ -140,6 +141,7 @@ export function shipFloor(r, b, A, G, floorP) { const rng = seeded(77); b.save()
   b.fillStyle = 'rgba(60,35,18,0.4)'; for (let i = 0; i < 160; i++) { const x = -20 + Math.floor(rng() * 72) * 0.55, y = -20 + rng() * 40; const p = r.P(x, y), q = r.P(x + 0.55, y); b.fillRect(Math.round(Math.min(p.x, q.x)), Math.round(p.y), 2, 1); }
   b.restore(); }
 
-export const EXTRA_VENUES = { baseball: { backdrop: ballparkBackdrop, floor: ballparkFloor }, cruise: { backdrop: shipBackdrop, floor: shipFloor } };
+export const EXTRA_VENUES = { baseball: { backdrop: ballparkBackdrop, floor: ballparkFloor }, cruise: { backdrop: shipBackdrop, floor: shipFloor },
+  nxt: Object.assign({ light: (r, g, A, m, cheer, W, H) => r.nxtFx && r.nxtFx.light(r, g, A, m, cheer, W, H) }, NXT_VENUE) }; // nxt: own stage/ramp/light too (arena-tex dispatches)
 /** gentle roll of the ship (camera offset in design px) when the cruise venue's sway option is on */
 export function venueSway(A, t) { return A && A.venue === 'cruise' && A.sway ? { x: Math.sin(t * 0.37) * 1.2, y: Math.sin(t * 0.61) * 2.2 } : null; }

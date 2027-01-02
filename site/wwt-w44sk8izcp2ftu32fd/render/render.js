@@ -16,6 +16,7 @@ import { ropeStyle, normArena } from '../data/data.js';
 import { REFEREE } from '../data/referee.js';
 import * as T from './arena-tex.js';
 import { LedBoard, ledOn } from './led.js';
+import { NxtFx, nxtCam } from './nxt-arena.js';
 import { beltThumb, plateThumb, drawBeltLit, shinePhase, photoBox } from './belt.js';
 import { drawTrophy, trophyCanvas } from './trophy.js';
 import { drawBlueCage as drawBlueCageSides } from './blue-cage.js';
@@ -153,7 +154,7 @@ export class Renderer {
     const m = this.m, g = this.g, R = m && m.ring, Z = this.ZM; if (!m) return; const A0 = this.arena;
     this.fdt = Math.min(dt || 0, 0.1); this.podHud = null; this.handleEvents(dt); this.paintDecals(); this.stepRing(dt || 1 / 60); const rb = Math.round((this.ringBob || 0) * Z);
     let act = m.all.filter(w => (w.legal || m.tornado) && !w.out && !w.hidden && w.state !== 'waiting'); if (!act.length) act = m.all.filter(w => !w.hidden); let cx = 0, cy = 0; act.forEach(w => { const p = this.P(w.x, w.y, w.z); cx += p.x; cy += p.y; }); cx /= act.length || 1; cy /= act.length || 1;
-    let tx = clamp(cx - OX, -230, 230), ty = clamp(cy - 22 - OY - (m.item && m.all.some(w => w.lad && (w.climbZ || 0) > 20) ? 52 : 0), -210, 140); /* ladder climbs: frame the hanging prize too */ if (m.asy) ty = asylumCam(this, tx, ty, OY).y; /* Steel Asylum: keep climbers on the dome in frame */ if (m.pj) ty = punjabiCam(this, tx, ty, OY).y; /* Punjabi Prison: keep climbers on the bamboo in frame */ if (this.camLock) { tx = this.camLock.x; ty = this.camLock.y; }
+    let tx = clamp(cx - OX, -230, 230), ty = clamp(cy - 22 - OY - (m.item && m.all.some(w => w.lad && (w.climbZ || 0) > 20) ? 52 : 0), -210, 140); /* ladder climbs: frame the hanging prize too */ if (m.asy) ty = asylumCam(this, tx, ty, OY).y; /* Steel Asylum: keep climbers on the dome in frame */ if (m.pj) ty = punjabiCam(this, tx, ty, OY).y; /* Punjabi Prison: keep climbers on the bamboo in frame */ if (this.camLock) { tx = this.camLock.x; ty = this.camLock.y; } else if (A0.venue === 'nxt') { const vc = nxtCam(this); if (vc) { tx = vc.x; ty = vc.y; if (vc.snap) { this.cam.x = tx; this.cam.y = ty; } } } /* NXT Arena venue: entrance camera (stage shot, then down the ramp) */
     const k = this.camLock && this.camLock.snap ? 1 : 0.06; this.cam.x = lerp(this.cam.x, tx, k); this.cam.y = lerp(this.cam.y, ty, k);
     let sx = this.cam.shake > 0 ? (Math.random() - 0.5) * this.cam.shake * 2 : 0, sy = this.cam.shake > 0 ? (Math.random() - 0.5) * this.cam.shake : 0; this.cam.shake = Math.max(0, this.cam.shake - dt * 12); const sw = T.venueSway(this.arena, m.time || 0); if (sw) { sx += sw.x; sy += sw.y; }
     this.ox = Math.round((DW / 2 - OX - this.cam.x + sx) * Z); this.oy = Math.round((this.DHv / 2 - OY - this.cam.y + sy) * Z);
@@ -166,6 +167,7 @@ export class Renderer {
     const Gl = R.multi ? R.outline : R; if (this.led) { this.led.update(dt, m.time || 0, cheer, this.plate); this.led.drawSet(this, g, Gl); this.led.drawBarricades(this, g, Gl, Gl.offset(R.apronW + R.floorW), 'back'); } // LED arenas (render/led.js): big screen, ribbon boards, back barricades
     if (this.spot) { this.world(); const p = this.P(this.spot.x, this.spot.y, this.spot.z || 0); const gr = g.createRadialGradient(p.x, p.y, 1, p.x, p.y, 22); gr.addColorStop(0, this.spot.c + '88'); gr.addColorStop(1, this.spot.c + '00'); g.fillStyle = gr; g.beginPath(); g.ellipse(p.x, p.y, 24, 10, 0, 0, 7); g.fill();
       const bm = g.createLinearGradient(p.x, p.y - 120, p.x, p.y); bm.addColorStop(0, this.spot.c + '00'); bm.addColorStop(1, this.spot.c + '30'); g.fillStyle = bm; g.beginPath(); g.moveTo(p.x - 6, p.y - 120); g.lineTo(p.x + 6, p.y - 120); g.lineTo(p.x + 20, p.y); g.lineTo(p.x - 20, p.y); g.closePath(); g.fill(); g.setTransform(1, 0, 0, 1, 0, 0); }
+    if (A0.venue === 'nxt') { const fx = this.nxtFx && this.nxtFx.A === A0 ? this.nxtFx : (this.nxtFx = new NxtFx(A0)); fx.update(this, dt, m.time || 0, cheer); fx.drawSet(this, g, R.multi ? R.outline : R, dt); } // NXT Arena venue: live LED walls, arch, screens (render/nxt-arena.js)
     const ents = [];
     for (const w of m.all) if (!w.hidden) ents.push({ k: 'w', w, x: w.x, y: w.y });
     for (const rf of (m.refs || [m.ref])) if (!rf.hidden) ents.push({ k: 'ref', r: rf, x: rf.x, y: rf.y });
@@ -308,7 +310,7 @@ export class Renderer {
       // diamond plate dots on the riser
       g.fillStyle = 'rgba(255,255,255,0.16)'; for (let i = 1; i < 6; i++) for (let j = 1; j < 3; j++) { const q = c(-W + i * 2 * W / 6, vis(n) ? v1 : v0, h * j / 3); g.fillRect(q.x, q.y, 0.5, 0.5); } }
     // logo across the side profile (clipped to the staircase outline)
-    const logo = cachedImg(A.stepsLogo || A.apronLogo || A.matLogo); if (logo && logo.width) { const prof = [c(sideU, -D / 2, 0), c(sideU, -D / 2, hz[0]), c(sideU, -D / 6, hz[0]), c(sideU, -D / 6, hz[1]), c(sideU, D / 6, hz[1]), c(sideU, D / 6, hz[2]), c(sideU, D / 2, hz[2]), c(sideU, D / 2, 0)];
+    const logo = A.stepsLogo === 'none' ? null : cachedImg(A.stepsLogo || A.apronLogo || A.matLogo); /* 'none' = plain steel steps (NXT Arena) */ if (logo && logo.width) { const prof = [c(sideU, -D / 2, 0), c(sideU, -D / 2, hz[0]), c(sideU, -D / 6, hz[0]), c(sideU, -D / 6, hz[1]), c(sideU, D / 6, hz[1]), c(sideU, D / 6, hz[2]), c(sideU, D / 2, hz[2]), c(sideU, D / 2, 0)];
       g.save(); g.beginPath(); prof.forEach((q, i) => i ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y)); g.closePath(); g.clip();
       const tl = c(sideU, -D / 2, hz[0] * 0.62), tr = c(sideU, D / 2, hz[0] * 0.62), bl = c(sideU, -D / 2, hz[0] * 0.08); const fw = Math.hypot(tr.x - tl.x, tr.y - tl.y), fh = Math.abs(bl.y - tl.y) || 1; const lw = Math.min(0.92, fh / fw * logo.width / logo.height * 0.95), lh = lw * fw / fh * logo.height / logo.width;
       g.transform(tr.x - tl.x, tr.y - tl.y, bl.x - tl.x, bl.y - tl.y, tl.x, tl.y); g.imageSmoothingEnabled = true; g.globalAlpha = 0.92; g.drawImage(logo, (1 - lw) / 2, (1 - lh) / 2, lw, lh); g.restore(); g.imageSmoothingEnabled = false; }

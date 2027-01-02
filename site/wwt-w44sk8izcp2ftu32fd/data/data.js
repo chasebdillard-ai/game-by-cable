@@ -126,6 +126,13 @@ export const VENUES = {
   baseball: { name: 'Baseball stadium', set: { crowdRows: 3, crowd: 0.8, ramp: false, floor: '#4f8f3a', mats: '#2a3a5a', barricadeStyle: 'padded', barricade: '#1f3f7a', barricadeTop: '#e8e8e8', timeOfDay: 'night', houseLights: 0.5, wash: '', strobe: false, haze: 0, crowdColors: ['#e04848', '#f0f0f0', '#3a6ad0', '#1f3f7a', '#f0c040', '#40a060', '#202020'] } },
   cruise: { name: 'Cruise ship (top deck)', set: { crowdRows: 2, crowd: 0.6, ramp: false, floor: '#b07a46', mats: '#1d3f78', barricadeStyle: 'padded', barricade: '#f2f4f6', barricadeTop: '#1d3f78', timeOfDay: 'day', houseLights: 1, wash: '', strobe: false, haze: 0, sway: false, crowdColors: ['#ffffff', '#ff6a6a', '#40c0e0', '#ffd23c', '#ff90c0', '#60d090', '#1d3f78'] } },
   roofstadium: { name: 'Covered stadium (roof)', set: { crowdRows: 14, crowd: 0.95, ramp: true, floor: '#2a2c32', mats: '#1a1c22', barricadeStyle: 'padded', timeOfDay: 'night', houseLights: 0.35, haze: 0.1 } },
+  // >>> WWE PACK
+  // WWE Pack (DLC, owner 2027-01-02): the 2026 NXT Arena at the WWE Performance Center — the whole set (entrance walls + arch, hanging
+  // screens, overhead truss, black bleachers close round the ring, grey ringside mats, moody coloured light, CO2). Listed only when the
+  // pack is owned (data/venues-dlc.js); never online. Art: render/nxt-arena.js.
+  nxt: { name: 'WWE NXT Arena (2026)', dlc: 'wwe', set: { crowdRows: 10, crowd: 0.93, ramp: true, floor: '#8e9096', mats: '#9a9ca2', barricadeStyle: 'padded', barricade: '#0b0b0d', barricadeTop: '#1d1d21', barricadeLogo: '', barricadeText: '', timeOfDay: 'night', houseLights: 0.06, wash: '', strobe: true, haze: 0.12, sway: false,
+    signs: 0.02, crowdColors: ['#111114', '#18181d', '#0d0d10', '#24242b', '#dcdce2', '#1f2f6a', '#8c1a24', '#2d4f9a', '#3a3a42', '#141418'] } },
+  // <<< WWE PACK
   outdoor: { name: 'Outdoor music venue', set: { crowdRows: 7, crowd: 0.8, ramp: true, floor: '#3a6a2c', mats: '#3a3446', barricadeStyle: 'steel', timeOfDay: 'dusk', houseLights: 0.5, wash: '#ff8a3c', haze: 0.2 } },
 };
 export const VENUE_LIST = Object.entries(VENUES).map(([k, v]) => [k, v.name]);

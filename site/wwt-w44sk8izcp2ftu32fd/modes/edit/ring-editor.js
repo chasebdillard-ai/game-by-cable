@@ -5,6 +5,7 @@ import { el, deepCopy } from '../../engine/util.js';
 import { back, btn, toast, refresh, foot } from '../ui.js';
 import { DB, saveArena, deleteArena, promo as promoOf } from '../../data/store.js';
 import { VENUE_LIST, applyVenue } from '../../data/data.js';
+import { venueList } from '../../data/venues-dlc.js'; // DLC venues only when owned
 import { defaultArena, normArena, defaultRules, ROPE_TYPES, POST_STYLES, PAD_STYLES, RING_HEIGHTS, APRON_FX, STAGE_STYLES } from '../../data/data.js';
 import { Match } from '../../engine/match.js';
 import { getPose, breathe } from '../../render/sprite.js';
@@ -34,7 +35,7 @@ export function RingEditor(startId) {
       choice('Ring height', RING_HEIGHTS, () => A.ringHeight || 'tall', v => { A.ringHeight = v; preview(true); }, 'rheight'),
       choice('Layout', [[false, 'Single ring'], [true, 'Double ring (two rings side by side)']], () => !!A.double, v => { A.double = v; preview(true); refresh(); }, 'double'),
       el('p', { class: 'hint' }, 'Double ring is the layout used by two-ring structures. In Phase 2 matches use the main ring; the second ring is fully drawn and dressed.'));
-    if (tab === 'venue') P.push(choice('Venue', VENUE_LIST, () => A.venue || 'arena', v => { applyVenue(A, v); preview(true); refresh(); }, 'venue'),
+    if (tab === 'venue') P.push(choice('Venue', venueList(), () => A.venue || 'arena', v => { applyVenue(A, v); preview(true); refresh(); }, 'venue'),
       el('p', { class: 'hint' }, 'A venue sets the floor, backdrop, crowd size and lighting; everything stays editable afterwards.'),
       choice('Time of day', [['night', 'Night'], ['dusk', A.venue === 'cruise' ? 'Sunset' : 'Dusk'], ['day', 'Day']], () => A.timeOfDay || 'night', v => { A.timeOfDay = v; preview(true); }, 'tod'),
       A.venue === 'cruise' ? choice('Ship sway', [[false, 'Off'], [true, 'Gentle roll']], () => !!A.sway, v => { A.sway = v; }, 'sway') : null,

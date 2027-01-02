@@ -13,6 +13,7 @@ function pattern(r, w, h, paint) { const c = document.createElement('canvas'); c
 
 // ---------------- stage / ramp ----------------
 export function stage(r, b, A, R) {
+  { const V = EXTRA_VENUES[A.venue]; if (V && V.stage) return V.stage(r, b, A, R); } // venues with their own set (the NXT Arena, render/nxt-arena.js)
   const s = r.stageGeo, P = r.P.bind(r);
   b.fillStyle = shade(A.stage || '#1c1c28', -0.2); r.poly(b, [{ x: s.x - 3, y: s.y - 3 }, { x: s.x + 3.2, y: s.y - 3 }, { x: s.x + 3.2, y: s.y + 3.2 }, { x: s.x - 3, y: s.y + 3.2 }], 10);
   const v = R.verts[0]; // the ramp itself is painted by ramp() after the floor (the floor used to cover it)
@@ -54,7 +55,7 @@ function trussStage(r, b, A, X0, X1, Y0, Y1, p) { const rng = seeded(2026), W = 
 
 /** entrance ramp from the stage to the ringside mats: raised deck with side skirts, continuous LED edge strips, the promotion's
  *  logo printed along it. Painted after the arena floor + mats so it is visible (it used to sit under the floor). */
-export function ramp(r, b, A, R) { const s = r.stageGeo, P = r.P.bind(r), v = R.verts[0]; const acc = A.stageAccent || '#ffd23c'; const logo = cachedImg(A.apronLogo || A.stageLogo || A.matLogo);
+export function ramp(r, b, A, R) { { const V = EXTRA_VENUES[A.venue]; if (V && V.ramp) return V.ramp(r, b, A, R); } const s = r.stageGeo, P = r.P.bind(r), v = R.verts[0]; const acc = A.stageAccent || '#ffd23c'; const logo = cachedImg(A.apronLogo || A.stageLogo || A.matLogo);
   const ra = { x: s.x + 1.2, y: s.y + 2.2 }, rb = { x: s.x + 2.2, y: s.y + 1.2 }, re = { x: v.x - 2.9, y: v.y - 3.9 }, rf = { x: v.x - 3.9, y: v.y - 2.9 };
   const deck = A.stage || '#1c1c28'; const Z4 = 4;
   // side skirts (the camera sees both long sides of the diagonal ramp a little)
@@ -376,7 +377,7 @@ export function venueBackdrop(r, b, A, G, LW, LH) { const v = A.venue || 'arena'
 /** ringside-floor detail for venues that have it (baseball infield, ship's teak) — painted over the floor colour, under the mats */
 export function venueFloor(r, b, A, G, floorP) { const V = EXTRA_VENUES[A.venue]; if (V && V.floor) V.floor(r, b, A, G, floorP); }
 /** Per-frame lighting for the venue: house-light level, colour wash on the ring, strobes on big moments, haze/fog drift. */
-export function venueLight(r, g, A, m, cheer, W, H) { const tod = A.timeOfDay || 'night'; const day = tod === 'day' ? 1 : tod === 'dusk' ? 0.5 : 0; g.setTransform(1, 0, 0, 1, 0, 0);
+export function venueLight(r, g, A, m, cheer, W, H) { { const V = EXTRA_VENUES[A.venue]; if (V && V.light) return V.light(r, g, A, m, cheer, W, H); } const tod = A.timeOfDay || 'night'; const day = tod === 'day' ? 1 : tod === 'dusk' ? 0.5 : 0; g.setTransform(1, 0, 0, 1, 0, 0);
   const dark = Math.max(0, 0.32 * (1 - Math.max(A.houseLights ?? 0.15, day)) - 0.05); if (dark > 0) { g.fillStyle = `rgba(0,0,8,${dark.toFixed(3)})`; g.fillRect(0, 0, W, H); }
   if (A.wash) { const c = r.PX(0, 0, 16); const gr = g.createRadialGradient(c.x, c.y, 10, c.x, c.y, W * 0.45); gr.addColorStop(0, A.wash + '30'); gr.addColorStop(1, A.wash + '00'); g.fillStyle = gr; g.fillRect(0, 0, W, H); }
   if (A.strobe && cheer && Math.floor(m.time * 14) % 3 === 0) { g.fillStyle = 'rgba(255,255,255,0.16)'; g.fillRect(0, 0, W, H); }
