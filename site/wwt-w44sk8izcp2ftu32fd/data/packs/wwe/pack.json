@@ -101,6 +101,7 @@
    "ribbon": true,
    "logo": "data/packs/wwe/ring/raw-logo.png",
    "mark": "data/packs/wwe/ring/wwe-raw.png",
+   "markColumn": "data/packs/wwe/ring/wwe-white.png",
    "word": "RAW",
    "colors": {
     "bg": "#060608",
@@ -110,7 +111,99 @@
    }
   }
  },
- "arenas": [],
+ "arenas": [
+  {
+   "id": "wwe-smackdown-2026",
+   "name": "WWE SmackDown (2026)",
+   "sides": 4,
+   "mat": "#3a7ee2",
+   "matLogo": "data/packs/wwe/ring/smackdown-mat.png",
+   "matLogoSize": 1.35,
+   "matText": "",
+   "matWeave": true,
+   "matWear": 0.2,
+   "ropes": [
+    "#f2f2f2",
+    "#f2f2f2",
+    "#f2f2f2"
+   ],
+   "tapes": [
+    "#e6e6e6",
+    "#e6e6e6",
+    "#e6e6e6"
+   ],
+   "ropeType": "taped",
+   "posts": "#b9bec8",
+   "postAccent": "",
+   "postLogo": "",
+   "postStyle": "round",
+   "pads": [
+    "#101012",
+    "#101012",
+    "#101012"
+   ],
+   "padLogo": "data/packs/wwe/ring/wwe-white.png",
+   "padStyle": "felt",
+   "ringHeight": "tall",
+   "apron": "#1a46c0",
+   "apronFx": null,
+   "apronText": "",
+   "apronLogo": "data/packs/wwe/ring/smackdown-logo.png",
+   "apronLogoSide": "data/packs/wwe/ring/wwe-white.png",
+   "apronTrim": "",
+   "apronSides": null,
+   "skirtFolds": true,
+   "floor": "#1c1e26",
+   "mats": "#12141a",
+   "barricade": "#0a0a0e",
+   "barricadeTop": "#2a2e3a",
+   "barricadeStyle": "padded",
+   "barricadeLogo": "",
+   "barricadeText": "",
+   "crowd": 0.95,
+   "crowdRows": 14,
+   "crowdColors": [
+    "#141418",
+    "#e8e8ec",
+    "#1f4fc8",
+    "#2a2a34",
+    "#3a6ad8",
+    "#e0b080",
+    "#101014"
+   ],
+   "stage": "#06080e",
+   "stageAccent": "#2a8cff",
+   "stageLogo": "data/packs/wwe/ring/smackdown-logo.png",
+   "towerLogo": "data/packs/wwe/ring/smackdown-logo.png",
+   "stageText": "",
+   "deskLogo": "data/packs/wwe/ring/wwe-sd.png",
+   "stepsLogo": "data/packs/wwe/ring/wwe-sd.png",
+   "light": 0.9,
+   "lightColor": "#d8ecff",
+   "venue": "arena",
+   "timeOfDay": "night",
+   "houseLights": 0.15,
+   "wash": "",
+   "haze": 0,
+   "led": {
+    "apronSide": 2,
+    "posts": true,
+    "barricade": true,
+    "tron": true,
+    "ribbon": true,
+    "logo": "data/packs/wwe/ring/smackdown-logo.png",
+    "mark": "data/packs/wwe/ring/wwe-sd.png",
+    "markColumn": "data/packs/wwe/ring/wwe-white.png",
+    "word": "SMACKDOWN",
+    "colors": {
+     "bg": "#04060c",
+     "main": "#2a6ee8",
+     "hi": "#ffffff",
+     "dim": "#0a1c48"
+    }
+   }
+  }
+ ],
  "belts": [],
  "teams": [],
  "trophies": [],
