@@ -14,6 +14,7 @@ import { setupRoyal, updRoyal, updRoyalW, royalGrapple, royalUse, royalStrikeHit
 import { setupRumble, updRumble, rumbleStats, rumbleUrgMins } from './rumble.js'; // Royal Rumble: timed entries on top of the battle royal
 import { asylumCfg, setupAsylum, asyUpdW, asyUse, asyStrike, ASY_STATES } from './asylum.js';
 import { punjabiCfg, setupPunjabi, updPunjabi, pjUpdW, pjUse, pjStrike, pjZone, pjProp, PJ_STATES } from './punjabi.js';
+import { flairFlop, updFlop, flairFlip, flipPose } from './legends08.js'; // premium DLC pack: Ric Flair (2008)'s flop / flip / slammed off the top
 const ecwStick = o => !!o && (o.skin === 'kendo' || o.skin === 'bwbat'); // kendo stick / barbed-wire bat (the ECW 2007 arena's under-ring props): solid, never shatter like a light tube
 
 export const DT = 1 / 60;
@@ -275,6 +276,7 @@ export class Match {
       case 'asyWall': case 'asyDome': case 'asyOut': case 'asyFall': case 'asyTop': asyUpdW(this, w); break; // Steel Asylum (engine/asylum.js)
       case 'pjAsk': case 'pjDoor': case 'pjIn': case 'pjOverIn': case 'pjDownIn': case 'pjOut': case 'pjSpikes': case 'pjDownOut': case 'pjFall': case 'pjWin': pjUpdW(this, w); break; // Punjabi Prison (engine/punjabi.js)
     }
+    if (w.state === 'trans' && w.tr && w.tr.kind === 'flairFlip') flipPose(this, w, RING_Z); // Flair Flip arc (engine/legends08.js)
     if (!['climbTop', 'top', 'dive', 'runClimb', 'spring', 'climbCage', 'climbLadder', 'onLadder', 'grab', 'ladderBrawl', 'cageTop', 'doorExit', 'waiting', 'trans', 'pairA', 'pairD', 'atk', ...ROYAL_STATES, ...ASY_STATES, ...PJ_STATES].includes(w.state)) w.z = lerp(w.z, w.surf, 0.35);
     if (w.bumpA) { w.bumpT += DT; const k = w.bumpT; w.bz = w.bumpA * Math.abs(Math.sin(k * 11)) * Math.exp(-k * 7); if (k > 0.7) { w.bumpA = 0; w.bz = 0; } }
     const s = Math.cos(w.dir) - Math.sin(w.dir); if (Math.abs(s) > 0.2) w.face = s > 0 ? 1 : -1;
@@ -320,6 +322,7 @@ export class Match {
         if (tgt.kind === 'ground' && o.onTable && o.onTable.state === 'setup' && b >= 2) { this.banner('SPLASH THROUGH THE TABLE!', '#ffd23c'); return this.startDive(w, o, 'diveSplash' in MOVES ? 'diveSplash' : w.set.topDown, false); }
         if (tgt.kind === 'ground') return this.groundMove(w, o, b);
         if (tgt.kind === 'corner') { const id = b === 3 ? w.set.cnC : b === 2 ? w.set.cnC : w.set.cnA; return this.startPair(w, o, id, { corner: true }); }
+        if (tgt.kind === 'top' && b >= 2 && o.d && o.d.sells && o.d.sells.slamOff && chance(o.d.sells.slamOff)) return this.startPair(w, o, 'slamOffTop', {}); // Ric Flair (2008) gets slammed off the top
         if (tgt.kind === 'top') { if (b >= 2) return this.startPair(w, o, w.set.topGr, { fromTop: true }); }
         if (tgt.kind === 'back' && b) return this.startLockup(w, o, 'back');
       }
@@ -485,7 +488,7 @@ export class Match {
     if (this.rules.barbed) { this.hurt(w, null, 'body', 4); this.sfx(this.rope.hurts ? 'rope_barbwrap' : 'wire'); if (this.rules.blood && chance(0.25)) this.bleed(w); this.pop(w, 'BARBED WIRE!', '#f66'); this.heat = clamp(this.heat + 0.04, 0, 1); } }
   ctrlWhipped(w) {
     const R = this.ring, f = w.fv(), sp = RUN * 0.95 * (w.rebounds ? (w.ropeK || 1) : 1); w.x += f.x * sp * DT; w.y += f.y * sp * DT; w.walkPh += DT * 14; w.pose = walkPose(w.walkPh, 1); this.footstep(w, true);
-    if (w.whipCorner !== undefined) { const p = R.cornerInside(w.whipCorner, 0.55); if (dist(w.x, w.y, p.x, p.y) < 0.35 || R.sd(w.x, w.y) > -0.3) { w.x = p.x; w.y = p.y; w.dir = Math.atan2(-p.y, -p.x); w.setState('cornered', { stunT: 2.2 - w.S.recovery / 100 }); this.buckleHit(w, w.whipCorner, 1, { src: 'whip-corner' }); if (this.rules.barbed) { this.hurt(w, null, 'body', 4); this.bleedMaybe(w, 0.2); } return; } }
+    if (w.whipCorner !== undefined) { const p = R.cornerInside(w.whipCorner, 0.55); if (dist(w.x, w.y, p.x, p.y) < 0.35 || R.sd(w.x, w.y) > -0.3) { if (w.d && w.d.sells && flairFlip(this, w)) return; w.x = p.x; w.y = p.y; w.dir = Math.atan2(-p.y, -p.x); w.setState('cornered', { stunT: 2.2 - w.S.recovery / 100 }); this.buckleHit(w, w.whipCorner, 1, { src: 'whip-corner' }); if (this.rules.barbed) { this.hurt(w, null, 'body', 4); this.bleedMaybe(w, 0.2); } return; } }
     else if (R.sd(w.x, w.y) > -0.42) { const e = R.nearestEdge(w.x, w.y); if (f.x * e.n.x + f.y * e.n.y > 0) { this.rebound(w, e); if (w.state !== 'whipped') return; if (w.rebounds > 1) return w.setState('stand'); } }
     if (w.t > 3.5) return w.setState('stand');
     this.keepIn(w); this.checkRunContact(w, true);
@@ -544,6 +547,7 @@ export class Match {
     if (w.tacks.soles > 0 && /kick|boot|knee/i.test(m.name || '')) dmg += 3;
     if (k.run) dmg *= 1.15; if (w.fired > 0) dmg *= 1.25;
     if (k.fin) { w.special = 0; w.spirit = 45; w.stats.finishers++; dmg *= 1.35; this.banner(this.mvName(w, k.id).toUpperCase() + '!!', '#ffd23c'); this.heat = clamp(this.heat + 0.2, 0, 1); this.emit({ type: 'crowd', kind: 'cheer' }); } else if (!isW) this.sigFinisher(w, k.id);
+    if (m.hitSay && !isW) this.pop(w, m.hitSay, '#ffd23c'); // a line that pops as the strike lands (Ric Flair's chop: "WOOO!")
     this.hurt(tgt, w, m.part || 'head', dmg * (0.75 + (w.S.strike || 50) / 200));
     w.stats.strikes++; w.stats.moves.add(k.id); this.momentumTo(w.team, dmg);
     this.sfx(isW ? (w.held?.type === 'tube' ? (w.held.skin === 'kendo' ? 'chop' : 'hit') : w.held?.type === 'ladder' ? 'ladder' : 'chair') : /chop/i.test(m.name || '') ? 'chop' : /kick|boot|knee/i.test(m.name || '') ? 'kick' : 'hit', 0.9);
@@ -563,6 +567,7 @@ export class Match {
     tgt.dir = Math.atan2(w.y - tgt.y, w.x - tgt.x);
     if (knock && !isW && tgt.area === 'ring' && w.area === 'ring' && !this.ry && !this.rules.cage && !this.rules.warcage && !this.ring.multi && w.brain && w.brain.flyer && w.brain.flyer() && this.ring.sd(tgt.x, tgt.y) > -0.95 && chance(0.55)) { const e = this.ring.nearestEdge(tgt.x, tgt.y);
       if (f.x * e.n.x + f.y * e.n.y > 0.35) { tgt.setState('down', { downT: 1 }); this.thud(tgt, 0.5); this.rollOut(w, tgt); this.pop(tgt, 'THROUGH THE ROPES!', '#ffd23c'); if (w.brain) w.brain.divePlan = { until: this.time + 7 }; return; } }
+    if (knock && !isW && tgt.d && tgt.d.sells && flairFlop(this, tgt, w, m.tier)) return; // Ric Flair (2008): the Flair Flop (engine/legends08.js)
     if (knock && m.snap && tgt.area === w.area) { // head snaps back, a stagger step away from the boot, then a flat back bump (thud lands with the back)
       tgt.setState('down', { downT: this.downTime(tgt, m.tier || 2) * 0.8 + 0.25, downFace: 'up', fall: 0.42, snapT: 0.16, vx: f.x * 3.2, vy: f.y * 3.2, thudAt: 0.5, thudK: 0.85 }); this.checkLand(tgt, w); }
     else if (knock) { tgt.setState('down', { downT: this.downTime(tgt, m.tier || 2) * 0.8, downFace: 'up', fall: 0.35 }); this.thud(tgt, 0.7); this.checkLand(tgt, w); }
@@ -719,6 +724,7 @@ export class Match {
   maxH(w) { return w.maxHP; }
   downTime(w, tier) { return clamp(1.1 + tier * 0.55 + w.dmgRatio() * 3.2 - w.S.recovery / 120, 0.9, 7); }
   updDown(w) {
+    if (w.flopT && updFlop(this, w, DT)) return; // Flair Flop stagger (engine/legends08.js)
     if (w.snapT && w.t < w.snapT + (w.fall || 0)) { // snap-back bump: whiplash (head + arms fling) → slide back off the strike → fall flat
       const k1 = clamp(w.t / w.snapT, 0, 1), f1 = clamp((w.t - w.snapT) / (w.fall || 0.4), 0, 1); const snap = getPose({ $: 'reel', t: -26 - 10 * k1, n: -34 * Math.sin(k1 * Math.PI * 0.5), fs: -60, fe: 20, bs: -80, be: 30, fh: 14, bh: -22 });
       w.pose = f1 > 0 ? mixPose(snap, f1 < 0.55 ? getPose('fallBack') : getPose('lyingUp'), f1 < 0.55 ? f1 / 0.55 : 1) : snap; if (f1 >= 0.55 && f1 < 1) w.pose = mixPose(getPose('fallBack'), getPose('lyingUp'), (f1 - 0.55) / 0.45);

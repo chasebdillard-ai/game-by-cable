@@ -64,3 +64,4 @@ await import('./wwe-hogan.mjs'); // Hulk Hogan (WWF 1993)
 await import('./wwe-cody.mjs'); // Cody Rhodes (WWE 2026)
 await import('./wwe-ecw07.mjs'); // the ECW (2007) ring + venue
 await import('./wwe-sincara.mjs'); // Sin Cara (WWE 2011)
+await import('./wwe-legends08.mjs'); // Shawn Michaels + Ric Flair (WWE 2008)

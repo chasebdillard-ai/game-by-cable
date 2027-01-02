@@ -2451,6 +2451,440 @@
    "bio": "Sin Cara, 2011: the lucha libre star signed from Mexico (announced February 2011 in Mexico City), debuting on RAW on April 4, 2011 with a springboard flip into the ring off a trampoline. Billed from Mexico City at 5 ft 7 in; \"The International Sensation\". Finisher: La Mística, a tilt-a-whirl headscissors into an armbar. Signatures: senton bomb, springboard moonsault and crossbody, handspring back elbow, hurricanranas, the corkscrew dive to the floor.",
    "id": "wwe-sin-cara",
    "promo": "wwe"
+  },
+  {
+   "name": "Shawn Michaels (WWE 2008)",
+   "nick": "The Heartbreak Kid",
+   "gender": "m",
+   "heightCm": 185,
+   "weightKg": 102,
+   "align": "face",
+   "style": "Showman",
+   "music": "Heartbreak Strut",
+   "logic": {
+    "aggression": 60,
+    "strikes": 62,
+    "highfly": 58,
+    "submission": 30,
+    "weapons": 10,
+    "outside": 40,
+    "pinEager": 60,
+    "finisher": 90,
+    "taunt": 62,
+    "tag": 40
+   },
+   "stats": {
+    "power": 66,
+    "tech": 95,
+    "speed": 86,
+    "strike": 84,
+    "sub": 60,
+    "aerial": 82,
+    "tough": 90,
+    "stamina": 90,
+    "recovery": 94,
+    "charisma": 98
+   },
+   "finishers": [
+    "Sweet Chin Music (superkick, after \"tuning up the band\")"
+   ],
+   "signatures": [
+    "Diving elbow drop off the top rope",
+    "Flying forearm + kip-up",
+    "Inverted atomic drop",
+    "Manhattan drop",
+    "Figure-four leglock",
+    "Scoop slam",
+    "Moonsault to the floor",
+    "Flying crossbody",
+    "Skinning the cat (battle royals)"
+   ],
+   "skinCat": true,
+   "look": {
+    "build": "athletic",
+    "skin": "#d89a70",
+    "head": "jaw",
+    "eyes": "#5a7868",
+    "brow": "#8a6a48",
+    "hair": {
+     "style": "long",
+     "c1": "#a27c4c",
+     "c2": "#d6b884"
+    },
+    "facial": {
+     "style": "goatee",
+     "c1": "#7e5e40"
+    },
+    "face": {
+     "style": "none",
+     "hd": "hbk"
+    },
+    "hat": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#141416",
+     "c2": "#141416"
+    },
+    "arms": {
+     "style": "bare",
+     "c1": "#141416"
+    },
+    "gloves": {
+     "style": "wrist",
+     "c1": "#141416",
+     "band": true,
+     "c2": "#d4a83a"
+    },
+    "bottom": {
+     "style": "tights",
+     "c1": "#c3202c",
+     "c2": "#9c1822",
+     "c3": "#cdd0d8",
+     "c4": "#151517",
+     "pattern": "hbk08",
+     "buckle": "#cdd0d8"
+    },
+    "knees": {
+     "style": "none",
+     "c1": "#141416",
+     "c2": "#141416"
+    },
+    "boots": {
+     "style": "tall",
+     "c1": "#151517",
+     "c2": "",
+     "sole": "#0c0c0e"
+    },
+    "tattoo": {
+     "style": "none",
+     "c1": "#141416"
+    },
+    "legs": {
+     "style": "none",
+     "c1": "#141416"
+    },
+    "neck": {
+     "style": "none",
+     "c1": "#141416"
+    },
+    "decals": [],
+    "robe": {
+     "style": "vest",
+     "c1": "#b01a26",
+     "c2": "#141416",
+     "c3": "#cdd0d8"
+    }
+   },
+   "portrait": "data/packs/wwe/portraits/shawn-michaels-wwe2008.webp",
+   "entrance": {
+    "style": "walk",
+    "pose": "taunt1",
+    "light": "#ff4a52",
+    "pyro": "none",
+    "theme": "Heartbreak Strut",
+    "look": {
+     "hat": {
+      "style": "cowboy",
+      "c1": "#e6dac0",
+      "c2": "#8a6a48"
+     }
+    },
+    "beats": [
+     {
+      "at": "stage",
+      "taunt": "tKneelRain",
+      "fx": "rain"
+     },
+     {
+      "at": "stage",
+      "taunt": "tHbkPoint",
+      "say": "HBK! HBK! HBK!"
+     },
+     {
+      "at": "corner",
+      "taunt": "tHbkPoint",
+      "say": "HBK! HBK!"
+     }
+    ]
+   },
+   "moves": {
+    "strA": "punch",
+    "strA2": "chop",
+    "strB": "forearm",
+    "strB2": "elbowStrike",
+    "strC": "superkick",
+    "strC2": "dropkickS",
+    "grA": "headlock",
+    "grA2": "armDrag",
+    "grB": "scoopSlam",
+    "grB2": "manhattanDrop",
+    "grC": "invAtomicDrop",
+    "grC2": "suplex",
+    "fin": "tuneKick",
+    "fin2": "tuneKick",
+    "bkA": "schoolboy",
+    "bkB": "atomicDrop",
+    "bkC": "backSuplex",
+    "runA": "flyForearm",
+    "runB": "runCrossbody",
+    "runC": "runElbow",
+    "ctrRun": "backBodyDrop",
+    "cnA": "cornerPunches",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerLariat",
+    "topGr": "superplex",
+    "gHeadA": "stomp",
+    "gHeadB": "liftUp",
+    "gHeadC": "sleeperG",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "figureFour",
+    "topDown": "diveElbow",
+    "topStand": "diveCrossbody",
+    "outDive": "outMoonsault",
+    "spring": "springCrossbody",
+    "taunt": "tTuneUp"
+   },
+   "moveNames": {
+    "tuneKick": "Sweet Chin Music",
+    "superkick": "Superkick",
+    "diveElbow": "Diving Elbow Drop",
+    "flyForearm": "Flying Forearm",
+    "invAtomicDrop": "Inverted Atomic Drop",
+    "manhattanDrop": "Manhattan Drop",
+    "scoopSlam": "Scoop Slam",
+    "figureFour": "Figure-Four Leglock",
+    "outMoonsault": "Moonsault to the Floor",
+    "diveCrossbody": "Flying Crossbody",
+    "runCrossbody": "Flying Crossbody",
+    "chop": "Knife-Edge Chop",
+    "cornerPunches": "Mounted Punches",
+    "tTuneUp": "Tuning Up the Band",
+    "tHbkPoint": "Arms Out + Point",
+    "tKneelRain": "Kneeling Pose"
+   },
+   "finMoves": [
+    "tuneKick"
+   ],
+   "bio": "Shawn Michaels on RAW, 2008: \"The Heartbreak Kid\", \"Mr. WrestleMania\" — billed from San Antonio, Texas at 6 ft 1 in / 225 lb. At WrestleMania XXIV (March 30, 2008, Citrus Bowl, Orlando) he beat Ric Flair in the Career Threatening Match that ended the Nature Boy's WWE career — \"I'm sorry, I love you\", then Sweet Chin Music. Finisher: Sweet Chin Music, after \"tuning up the band\". Signatures: diving elbow drop, flying forearm and kip-up, inverted atomic drop, Manhattan drop, figure-four, moonsault to the floor.",
+   "id": "wwe-shawn-michaels",
+   "promo": "wwe"
+  },
+  {
+   "name": "Ric Flair (WWE 2008)",
+   "nick": "The Nature Boy",
+   "gender": "m",
+   "heightCm": 185,
+   "weightKg": 110,
+   "align": "face",
+   "style": "Technician",
+   "music": "Also sprach Zarathustra (Strauss)",
+   "logic": {
+    "aggression": 55,
+    "strikes": 66,
+    "highfly": 24,
+    "submission": 62,
+    "weapons": 10,
+    "outside": 30,
+    "pinEager": 55,
+    "finisher": 82,
+    "taunt": 80,
+    "tag": 40
+   },
+   "stats": {
+    "power": 60,
+    "tech": 88,
+    "speed": 50,
+    "strike": 72,
+    "sub": 84,
+    "aerial": 24,
+    "tough": 86,
+    "stamina": 72,
+    "recovery": 70,
+    "charisma": 99
+   },
+   "finishers": [
+    "Figure-Four Leglock"
+   ],
+   "signatures": [
+    "Knife-edge chops (\"WOOO!\")",
+    "Knee drop",
+    "Back suplex",
+    "Inverted atomic drop",
+    "Eye poke",
+    "Low blow (only as a heel, behind the referee's back — CPU)",
+    "Flair Flop",
+    "Flair Flip (over the turnbuckle to the apron)",
+    "Climbing the top rope — and getting slammed off",
+    "The Strut"
+   ],
+   "sells": {
+    "flop": 0.5,
+    "flip": 0.65,
+    "slamOff": 0.75
+   },
+   "look": {
+    "build": "normal",
+    "skin": "#e3a17a",
+    "head": "jaw",
+    "eyes": "#4e6a88",
+    "brow": "#e2d6b8",
+    "hair": {
+     "style": "swept",
+     "c1": "#f1ead6",
+     "c2": "#fffaf0"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#e2d6b8"
+    },
+    "face": {
+     "style": "none",
+     "hd": "flair"
+    },
+    "hat": {
+     "style": "none"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#141416",
+     "c2": "#141416"
+    },
+    "arms": {
+     "style": "bare",
+     "c1": "#141416"
+    },
+    "gloves": {
+     "style": "none",
+     "c1": "#141416"
+    },
+    "bottom": {
+     "style": "trunks",
+     "c1": "#2a58de",
+     "c2": "#2a58de",
+     "c3": "#e8ecf6",
+     "pattern": "solid"
+    },
+    "knees": {
+     "style": "pads",
+     "c1": "#2a58de",
+     "c2": "#2a58de"
+    },
+    "boots": {
+     "style": "tall",
+     "c1": "#2450d4",
+     "c2": "",
+     "sole": "#dfe2ea",
+     "rf": "#f4f4f6"
+    },
+    "tattoo": {
+     "style": "none",
+     "c1": "#141416"
+    },
+    "legs": {
+     "style": "none",
+     "c1": "#141416"
+    },
+    "neck": {
+     "style": "none",
+     "c1": "#141416"
+    },
+    "decals": [],
+    "robe": {
+     "style": "robe",
+     "hem": 1.9,
+     "c1": "#1f40c4",
+     "c2": "#f7f7f3",
+     "c3": "#c8ced8",
+     "c4": "#e8eef8",
+     "pattern": "flairrobe"
+    }
+   },
+   "portrait": "data/packs/wwe/portraits/ric-flair-wwe2008.webp",
+   "entrance": {
+    "style": "strut",
+    "pose": "taunt1",
+    "light": "#3a62ff",
+    "pyro": "sparks",
+    "theme": "Also sprach Zarathustra (Strauss)",
+    "beats": [
+     {
+      "at": "stage",
+      "taunt": "tRobeFlare",
+      "say": "WOOOOO!"
+     },
+     {
+      "at": "stage",
+      "taunt": "tStrut"
+     },
+     {
+      "at": "corner",
+      "taunt": "tRobeFlare",
+      "say": "WOOOOO!"
+     }
+    ]
+   },
+   "moves": {
+    "strA": "chop",
+    "strA2": "eyePoke",
+    "strB": "punch",
+    "strB2": "forearm",
+    "strC": "wooChop",
+    "strC2": "kneeStrike",
+    "grA": "headlock",
+    "grA2": "chopChain",
+    "grB": "suplex",
+    "grB2": "invAtomicDrop",
+    "grC": "delayedSuplex",
+    "grC2": "hiptoss",
+    "fin": "figureFour",
+    "fin2": "figureFour",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "atomicDrop",
+    "runA": "shoulderTackle",
+    "runB": "runElbow",
+    "runC": "runKnee",
+    "ctrRun": "backBodyDrop",
+    "cnA": "cornerChops",
+    "cnC": "cornerFlairFlip",
+    "cnRun": "cornerLariat",
+    "topGr": "superplex",
+    "gHeadA": "kneeDropFlair",
+    "gHeadB": "liftUp",
+    "gHeadC": "sleeperG",
+    "gLegA": "legStomp",
+    "gLegB": "liftUp",
+    "gLegC": "figureFour",
+    "topDown": "diveKnee",
+    "topStand": "axeHandle",
+    "outDive": "plancha",
+    "taunt": "tStrut"
+   },
+   "moveNames": {
+    "figureFour": "Figure-Four Leglock",
+    "wooChop": "Knife-Edge Chop",
+    "chop": "Knife-Edge Chop",
+    "eyePoke": "Eye Poke",
+    "kneeDropFlair": "Knee Drop",
+    "backSuplex": "Back Suplex",
+    "invAtomicDrop": "Inverted Atomic Drop",
+    "atomicDrop": "Atomic Drop",
+    "delayedSuplex": "Delayed Vertical Suplex",
+    "suplex": "Vertical Suplex",
+    "cornerFlairFlip": "Corner Whip",
+    "cornerChops": "Corner Chops",
+    "tStrut": "The Strut + \"WOOO!\"",
+    "tRobeFlare": "Robe Flare"
+   },
+   "finMoves": [
+    "figureFour"
+   ],
+   "bio": "Ric Flair in 2008: \"The Nature Boy\", sixteen-time world champion, billed from Charlotte, North Carolina at 6 ft 1 in / 243 lb. Told in November 2007 that his next loss would end his career, he won match after match until WrestleMania XXIV (March 30, 2008, Citrus Bowl, Orlando), where Shawn Michaels beat him in the Career Threatening Match — his farewell to WWE in-ring competition. Inducted into the WWE Hall of Fame the night before. Finisher: the Figure-Four Leglock. Signatures: knife-edge chops and the \"WOOO!\", knee drop, back suplex, the Flair Flop, the Flair Flip, the strut.",
+   "id": "wwe-ric-flair",
+   "promo": "wwe"
   }
  ]
 }

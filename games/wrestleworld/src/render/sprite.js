@@ -2,6 +2,7 @@
 import { shade, cachedImg, lerp } from '../engine/util.js';
 import { drawFaceHD, hairHD } from './face-hd.js';
 import { sinCaraMask } from './mask-sincara.js';
+import { hbkLegs, flairRobeTorso, flairRobeHem, flairWing, flairCuff, rfBoot } from './legends08.js'; // premium DLC pack: Shawn Michaels + Ric Flair (2008) gear
 const D2R = Math.PI / 180;
 export const BASE = { x: 0, y: 20, t: 4, n: 0, fs: 10, fe: 16, bs: -8, be: 16, fh: 5, fk: -4, bh: -5, bk: -4, r: 0, j: 0, sp: 0 }; // sp = turn about the vertical axis (deg): drawn as a facing flip + horizontal squash (cos sp)
 // Pose library (facing right, y up). Unspecified fields come from BASE.
@@ -193,6 +194,7 @@ export function bodyDims(look) { let d = dimCache.get(look); if (d) return d; co
   if (typeof look.bulk === 'number' && look.bulk > 0) { const u = Math.max(0.85, Math.min(1.3, look.bulk)); d.arm *= u; d.chest *= u; d.leg *= 1 + (u - 1) * 0.6; d.waist *= 1 + (u - 1) * 0.25; } // look.bulk: extra muscle on a lean billed weight (Cardona 2026: big chest/shoulders/arms, narrow waist)
   dimCache.set(look, d); return d; }
 const OUT = '#140c12';
+PATTERNS.push('hbk08'); TOP_PATTERNS.push('flairrobe'); // premium DLC pack (2027-01-02): Shawn Michaels' 2008 pants, Ric Flair's 2008 robe (render/legends08.js)
 export const HEAD_K = 1.16;
 // pattern fill helper: draws pattern detail over a shape already filled
 function patternOver(ctx, kind, a, b, w, c2, c3, t) {
@@ -251,11 +253,13 @@ export function drawWrestler(ctx, look, pose, sx, sy, face, o = {}) {
     const w = W.arm + (pass ? 0 : 1.6), g0 = pass ? 0 : 1.6, u0 = W.arm * 1.12 + g0, u1 = W.arm * 0.9 + g0, f0 = W.arm * 0.95 + g0, f1 = W.arm * 0.74 + g0; // deltoid -> elbow -> wrist taper
     const fd = { x: (A[2].x - A[1].x) / (Math.hypot(A[2].x - A[1].x, A[2].y - A[1].y) || 1), y: (A[2].y - A[1].y) / (Math.hypot(A[2].x - A[1].x, A[2].y - A[1].y) || 1) }, hEnd = { x: A[2].x + fd.x * 1.5, y: A[2].y + fd.y * 1.5 };
     if (pass === 0) { ctx.fillStyle = OUT; limb(ctx, A[0], A[1], u0, u1); limb(ctx, A[1], A[2], f0, f1); if (look.gloves.style === 'boxing') { ctx.beginPath(); ctx.arc(A[2].x, A[2].y, w * 0.95, 0, 7); ctx.fill(); } else limb(ctx, A[2], hEnd, W.arm * 0.86 + g0, W.arm * 0.74 + g0); return; }
+    if (sleeveFull && !sk && top.pattern === 'flairrobe') flairWing(ctx, top, A, back, w); // Ric Flair's robe: silver wing panel under the arm
     const c = back ? shade(armColF, -0.2) : armColF;
     ctx.fillStyle = sk || c; limb(ctx, A[0], A[1], u0, u1); limb(ctx, A[1], A[2], f0, f1);
     if (!sk) { tone(ctx, A[0], A[1], u0, u1, dk(c), back ? null : lt(c)); tone(ctx, A[1], A[2], f0, f1, dk(c), back ? null : lt(c)); }
     if (sleeveFull && top.sc && !sk) { ctx.fillStyle = top.sc; for (const k of (top.style === 'jersey' ? [0.35, 0.62] : [0.5, 0.68])) cap(ctx, part(A[1], A[2], k), part(A[1], A[2], k + (top.style === 'jersey' ? 0.13 : 0.08)), w + 0.25); if (top.style === 'robe') { ctx.fillStyle = top.c2; cap(ctx, part(A[1], A[2], 0.72), part(A[1], A[2], 0.86), w + 1.4); } }
     if (sleeveFull && !sk && top.pattern === 'codycoat') codySleeve(ctx, top, A, back, w);
+    if (sleeveFull && !sk && top.pattern === 'flairrobe') flairCuff(ctx, top, A, back, w);
     if (top.style === 'mantle' && !sk) { const sc = back ? shade(top.c1, -0.2) : top.c1, q = part(A[0], A[1], 0.1); ctx.fillStyle = sc; ctx.beginPath(); ctx.ellipse(q.x, q.y + 0.4, u0 * 0.95, u0 * 0.75, 0, 0, 7); ctx.fill(); ctx.fillStyle = top.c2 || top.c1; ctx.beginPath(); ctx.moveTo(q.x - u0 * 0.8, q.y + 0.6); ctx.lineTo(q.x + u0 * 0.9, q.y + 0.9); ctx.lineTo(q.x + u0 * 1.3, q.y + u0 * 1.1); ctx.closePath(); ctx.fill(); } // luchador shoulder armour (entrance mantle)
     if (!sleeveFull && top.style === 'tee') { ctx.fillStyle = sk || (back ? shade(top.c1, -0.2) : top.c1); if (top.pattern === 'referee') { cap(ctx, A[0], part(A[0], A[1], 0.2), w + 0.3); quad(ctx, A[0], part(A[0], A[1], 0.5), w + 0.3, w + 0.3); if (!sk) refSleeve(ctx, top, A, back, w, S); } else cap(ctx, A[0], part(A[0], A[1], 0.5), w + 0.3); }
     if (!sleeveFull && !sk) armInk(ctx, look, A, back, u0, u1, f0, f1);
@@ -318,6 +322,7 @@ export function drawWrestler(ctx, look, pose, sx, sy, face, o = {}) {
         ctx.fillStyle = bot.c4 || '#e8e8e4'; const k1 = (bot.len || 1) - 0.08; for (const [k, d, s2] of [[0.08, 0.1, 1.2], [0.2, -0.15, 0.9], [0.3, 0.2, 0.8]]) { if (k > k1) continue; const q = part(kn, foot, k), nn = awayN(kn, foot); ctx.beginPath(); ctx.moveTo(q.x + nn.x * d * w - 0.9 * s2, q.y + nn.y * d * w + 0.6); ctx.lineTo(q.x + nn.x * d * w + 0.9 * s2, q.y + nn.y * d * w + 0.2); ctx.lineTo(q.x + nn.x * d * w + 0.2, q.y + nn.y * d * w - 0.9 * s2); ctx.closePath(); ctx.fill(); } } } // white tribal print on the calf part of the tights
     else if (longLegs) patternOver(ctx, bot.pattern, Lg[0], foot, w, bot.c2, bot.c3);
     if (longLegs && bot.pattern === 'cody26' && !sk) codyLegs(ctx, bot, Lg[0], kn, foot, bx, by, back, thW, shinW, bootH); // DLC: Cody Rhodes (2026) tights
+    if (longLegs && bot.pattern === 'hbk08' && !sk) hbkLegs(ctx, bot, Lg[0], kn, foot, bx, by, back, thW, shinW, bootH); // DLC: Shawn Michaels (2008) pants
     if (look.tattoo.style === 'leg' && !longLegs && !sk) { ctx.fillStyle = mixHex(skin, look.tattoo.c1, 0.72); cap(ctx, part(Lg[0], kn, 0.3), part(kn, foot, 0.4), w * 0.55); }
     if (!back && !sk && !longLegs) limbDecals(ctx, look, 'leg', Lg[0], kn, foot, w);
     // trunks over thighs
@@ -351,6 +356,7 @@ export function drawWrestler(ctx, look, pose, sx, sy, face, o = {}) {
     else if (kp.style === 'legsleeve') drawSleeve(!sk, true);
     if (look._hem) { const e = look._hem > 1 ? part(kn, foot, look._hem - 1) : kn; ctx.fillStyle = sk || (back ? shade(look.top.c1, -0.2) : look.top.c1); cap(ctx, Lg[0], e, w + 1.6); if (!sk && look.top.c2 !== look.top.c1) { ctx.fillStyle = look.top.c2; cap(ctx, part(Lg[0], e, 0.88), e, w + 1.7); } } // robe / long coat skirt
     if (look._hem && !sk && look.top.pattern === 'codycoat') { const e = look._hem > 1 ? part(kn, foot, look._hem - 1) : kn; codyHem(ctx, look.top, Lg[0], e, w + 1.6, bx, by, back); }
+    if (look._hem && !sk && look.top.pattern === 'flairrobe') { const e = look._hem > 1 ? part(kn, foot, look._hem - 1) : kn; flairRobeHem(ctx, look.top, Lg[0], e, w + 1.6, bx, by, back); } // DLC: Ric Flair (2008) robe
     const bt = back && look.boots.far ? Object.assign({}, look.boots, look.boots.far) : look.boots; const bc = back ? shade(bt.c1, -0.2) : bt.c1; // boots.far = the other boot (mismatched pair)
     if (bt.sock && !sk && bootH < 0.3) { const sc = back ? shade(bt.sock, -0.2) : bt.sock, s0 = part(kn, foot, 0.62); ctx.fillStyle = sc; limb(ctx, s0, foot, shinW(0.62) + 0.35, a1 + 0.35); if (bt.sockBand) { ctx.fillStyle = back ? shade(bt.sockBand, -0.2) : bt.sockBand; quad(ctx, s0, part(kn, foot, 0.68), shinW(0.62) + 0.45, shinW(0.68) + 0.45); } if (bt.sockText && !back) { ctx.fillStyle = bt.sockText; for (const k of [0.76, 0.86]) { const q = part(kn, foot, k); ctx.fillRect(q.x + bx * 0.1 - 0.7, q.y - 0.22, 1.4, 0.44); } } } // crew socks over the ankle (boots.sock / sockBand / sockText: Cena's NEVER GIVE UP socks)
     if (bt.style === 'bare') { ctx.fillStyle = sk || (back ? skinD : skin); cap(ctx, foot, toe, 3.2); }
@@ -362,6 +368,7 @@ export function drawWrestler(ctx, look, pose, sx, sy, face, o = {}) {
           ctx.beginPath(); const Z = [[-0.9, 1], [0.9, 0.55], [-0.9, 0.1], [0.9, -0.35], [-0.9, -0.8], [0.9, -1]]; Z.forEach(([a, b], i) => { const X = mx + bx * a * 1.1 + ux * b * hh, Y = my + by * a * 1.1 + uy * b * hh; if (i) ctx.lineTo(X, Y); else ctx.moveTo(X, Y); }); ctx.stroke(); } // boot logo: bold zigzag monogram down the shin (Cardona's silver / black boots)
         if (bt.pattern === 'glitter') { for (let i = 0; i < 14; i++) { const k = ((i * 37) % 97) / 97, q = part(bt0, foot, k), hw = (shinW(1 - bootH * (1 - k)) + 0.8) * (((i * 53) % 19) / 19 - 0.5) * 0.9; ctx.fillStyle = i % 3 ? (back ? shade(bc, 0.15) : '#ffffff') : shade(bc, -0.3); ctx.fillRect(q.x + bx * hw - 0.3, q.y + by * hw - 0.3, 0.6, 0.6); } } // glitter boots: sparkle specks (Charlotte 2026 silver glitter boots)
         if (!back && bootH > 0.4 && (bt.style === 'tall' || bt.style === 'kick')) { ctx.fillStyle = lt(bc); for (let i = 0; i < 4; i++) { const q = part(bt0, foot, 0.12 + i * 0.2), hw = (shinW(1 - bootH * (1 - (0.12 + i * 0.2))) + 0.8) * 0.36; ctx.fillRect(q.x + bx * hw - 0.45, q.y + by * hw - 0.25, 0.9, 0.5); } } } // laces down the shin
+      if (bt.rf && !sk && !back && bootH > 0.4) rfBoot(ctx, bt0, foot, bx, by, bt.rf, shinW); // Ric Flair (2008): white RF on the boot
       if (bt.c2) { ctx.fillStyle = bt.c2; if (bt.style === 'kick') cap(ctx, part(kn, foot, 0.3), part(kn, foot, 0.75), shinW(0.5) * 0.5); else if (bootH > 0.2) quad(ctx, part(kn, foot, 1 - bootH), part(kn, foot, 1 - bootH + 0.09), shinW(1 - bootH) + 0.9, shinW(1 - bootH + 0.09) + 0.9); } }
     if (o.tacks && o.tacks.soles > 0) { ctx.fillStyle = '#e8eef4'; for (let i = 0; i < Math.min(5, o.tacks.soles); i++) ctx.fillRect(foot.x - 1 + i * 1.1, foot.y - 2.4, 0.9, 0.9); }
   };
@@ -578,6 +585,7 @@ function topPattern(ctx, top, hip, sh, ww, cw, J, skin) { const fx = Math.cos(J.
     ctx.fillStyle = top.c3 || top.c2; for (const k of [0.78, 0.86, 0.94]) { const q = part(hip, sh, k); ctx.fillRect(q.x - fx * (cw / 2 - 0.7) - 0.3, q.y - fy * (cw / 2 - 0.7) - 0.3, 0.6, 0.6); } } // studs round the armhole
   else if (P === 'zigzag') { ctx.fillStyle = top.c3 || top.c2; for (const k of [0.8, 0.9]) { const q = part(hip, sh, k); for (let i = 0; i < 4; i++) { const d0 = -cw / 2 + 0.6 + i * (cw - 1.2) / 4, d1 = d0 + (cw - 1.2) / 8; ctx.beginPath(); ctx.moveTo(q.x + fx * d0, q.y + fy * d0); ctx.lineTo(q.x + fx * d1, q.y + fy * d1 + 0.9); ctx.lineTo(q.x + fx * (d1 + (cw - 1.2) / 8), q.y + fy * (d1 + (cw - 1.2) / 8)); ctx.lineTo(q.x + fx * d1, q.y + fy * d1 + 0.35); ctx.closePath(); ctx.fill(); } } } // zigzag stitch bands across the shoulders (leather vest)
   else if (P === 'codycoat') codyCoatTorso(ctx, top, hip, sh, ww, cw, fx, fy, skin);
+  else if (P === 'flairrobe') flairRobeTorso(ctx, top, hip, sh, ww, cw, fx, fy);
   else if (P === 'hem') { ctx.fillStyle = top.c2; quad(ctx, part(hip, sh, -0.02), part(hip, sh, 0.12), ww + 0.7, ww + 0.7); } }
 // ---- DLC wrestler Cody Rhodes (2026) gear, by eye from the owner's photos (IMG_2183-2186): white tights with the eagle-head print on the
 // thigh (photo cut-out, bottom.thigh), a camo strip down the outside of the thigh with gold trim, white/gold bands at the knee, camo from the

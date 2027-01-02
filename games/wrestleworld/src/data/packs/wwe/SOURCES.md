@@ -123,6 +123,21 @@ tools/real-packs/wwe-logo-src/. Logos are trademarks of WWE; the pack is private
   https://www.theofficialwrestlingmuseum.com/sin-cara.html). Select-screen portrait = cut-out of IMG_2201 (portraits/sin-cara-wwe2011.webp); the
   mask is drawn for the game. Theme "Luz Sagrada" is an original track (his real theme is licensed). Accessed 2027-01-02.
 
+- Shawn Michaels (WWE 2008): owner photos sources/wwe-roster/shawn-michaels-wwe2008/IMG_2210 (WrestleMania XXIV, standing), IMG_2211 (Sweet Chin Music
+  to Ric Flair, WM XXIV), IMG_2212 (diving elbow drop onto Flair, WM XXIV). Billed 6 ft 1 in / 225 lb, San Antonio, Texas (WWE). WM XXIV gear: red-and-
+  black leather pants ("Scales", first worn that night) + a red-and-black sparkly entrance top and a cream cowboy hat
+  (https://www.thesportster.com/wwe-shawn-michaels-best-wrestlemania-attires-ranked, http://crazytights.ovh/wrestler/3/shawn-michaels). The crotch chop
+  is left out on purpose. Theme "Heartbreak Strut" is an original 80s-synth strut (his real theme is licensed). Select-screen portrait = cut-out of IMG_2210.
+- Ric Flair (WWE 2008): owner photos sources/wwe-roster/ric-flair-wwe2008/IMG_2214 (the WM XXIV robe), IMG_2215 (in the ring vs Michaels: blue trunks,
+  pads, boots), IMG_2216 (close-up). Billed 6 ft 1 in / 243 lb, Charlotte, North Carolina (WWE). 2008 storyline: from November 2007 any loss would end
+  his career; he lost the Career Threatening Match to Shawn Michaels at WrestleMania XXIV, Sunday March 30 2008, Florida Citrus Bowl, Orlando
+  (https://www.wwe.com/shows/wrestlemania/24/matches/6464438, https://en.wikipedia.org/wiki/WrestleMania_XXIV, https://www.cagematch.net/?id=1&nr=19853:
+  20:23). Select-screen portrait = cut-out of IMG_2214. Low blow: only the engine's heel CPU cheat (he is a face in 2008, so only if a player makes him a heel).
+- Ric Flair's theme: the opening ("Sonnenaufgang") of Richard Strauss's "Also sprach Zarathustra", Op. 30 (1896; Strauss died 1949 — public domain in the
+  US), self-rendered from the score by the game's own synthesis (no recording of any performance is used; nothing from the 1972 Deodato "2001" arrangement).
+  The Charlotte Flair theme renders the same public-domain fanfare on its own; no shared file was on main when this landed.
+  Accessed 2027-01-02.
+
 ## WWE Royal Rumble 2026 (Riyadh) ring + venue
 - Event: Royal Rumble, Saturday January 31, 2026, Riyadh Season Stadium at King Abdullah Financial District (KAFD), Riyadh, Saudi Arabia —
   a purpose-built temporary outdoor stadium; aired 10:00 p.m. AST; attendance 25,000 (https://en.wikipedia.org/wiki/Royal_Rumble_(2026),

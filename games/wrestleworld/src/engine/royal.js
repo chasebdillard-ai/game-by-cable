@@ -51,7 +51,7 @@ export function tossChance(m, att, def, kind) { if (m.ry.tries) m.ry.tries[kind]
 }
 /** chance that a man going over catches the rope / lands on the apron (then the skin-the-cat mini-game) */
 export function catchChance(m, def, kind, bonus = 0) { const dr = def.dmgRatio();
-  let p = 0.36 + (def.S.speed || 60) / 420 + (def.S.tech || 60) / 520 - dr * 0.45 + (def.stam - 50) / 320 + (kind === 'clothes' ? 0.1 : kind === 'dump' ? -0.05 : -0.08) + bonus;
+  let p = 0.36 + (def.S.speed || 60) / 420 + (def.S.tech || 60) / 520 - dr * 0.45 + (def.stam - 50) / 320 + (kind === 'clothes' ? 0.1 : kind === 'dump' ? -0.05 : -0.08) + bonus + (def.d && def.d.skinCat ? 0.12 : 0); // skinCat: a battle-royal specialist (Shawn Michaels)
   if (m.ry.noRopes) p *= 0.7; p *= 1 - m.urgency() * 0.4; return clamp(p, 0.04, 0.85); }
 
 // ---------------- starting a toss ----------------

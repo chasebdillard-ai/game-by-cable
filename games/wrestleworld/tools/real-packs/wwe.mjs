@@ -11,6 +11,7 @@ const SD = LG + 'smackdown-word.png', SDMAT = LG + 'smackdown-white.png', SDLOCK
 import { CENA, CARDONA, HOGAN93, CODY, CHARLOTTE, ROSTER_SOURCES } from './wwe-roster.mjs'; // wrestlers live in their own file (wwe-roster.mjs)
 import { UMAGA, UMAGA_SOURCES } from './wwe-umaga.mjs'; // Umaga (WWE 2009) — own file (wwe-umaga.mjs)
 import { SINCARA, SINCARA_SOURCES } from './wwe-sincara.mjs'; // Sin Cara (WWE 2011) — own file (wwe-sincara.mjs)
+import { HBK08, FLAIR08, LEGENDS08_SOURCES } from './wwe-legends08.mjs'; // Shawn Michaels + Ric Flair (WWE 2008) — own file (wwe-legends08.mjs)
 // Royal Rumble 2026 (Riyadh): the OFFICIAL event logo (owner 2027-01-02: actual logos), cut into pieces — see SOURCES
 const RR = 'data/packs/wwe/rumble26/', RRLOCK = LG + 'royal-rumble.png', RRWORD = RR + 'rr-word.png', RRSKIRT = RR + 'rr-skirt.png', RRW = RR + 'rr-w.png', RRMAT = RR + 'rr-mat.png';
 const K = '#101012';
@@ -107,7 +108,7 @@ const P = {
     crowd: 0.82, crowdRows: 7, signs: 0.06, crowdColors: ['#141416', '#1c1c20', '#0e0e10', '#26262c', '#d8d8dc', '#3a4a66', '#2a3650', '#7a1a1e', '#b02428', '#4a4a52', '#5a4030', '#e0dcd2', '#18181c'],
     stage: '#0a0a0c', stageAccent: '#c8ccd4', stageLogo: ECWLOGO, towerLogo: ECWLOGO, stageText: '', deskLogo: ECWLOGO, stepsLogo: 'none', stepsColor: '#b9bcc2', stepsPad: '#a9acb2',
     light: 0.9, lightColor: '#fff4ea', venue: 'ecw07', timeOfDay: 'night', houseLights: 0.08, wash: '', strobe: false, haze: 0.05, sway: false }],
-  wrestlers: [CENA, CARDONA, UMAGA, HOGAN93, CODY, CHARLOTTE, SINCARA],
+  wrestlers: [CENA, CARDONA, UMAGA, HOGAN93, CODY, CHARLOTTE, SINCARA, HBK08, FLAIR08],
   belts: BELTS, beltSources,
   sources: () => `# WWE Pack — sources (DLC; owner decision 2027-01-02)
 
@@ -157,7 +158,7 @@ tools/real-packs/wwe-logo-src/. Logos are trademarks of WWE; the pack is private
   bleachers, light, CO2) is drawn in code (src/render/nxt-arena.js); wrestler graphics on the LED walls are generated from each wrestler's
   own name, entrance colour and in-game sprite.
 - Left out / simplified: sponsor boards, the real wrestler video packages, the exact truss plot and seat count (the real room seats ~300-1,200).
-` + ROSTER_SOURCES + UMAGA_SOURCES + SINCARA_SOURCES + `
+` + ROSTER_SOURCES + UMAGA_SOURCES + SINCARA_SOURCES + LEGENDS08_SOURCES + `
 ## WWE Royal Rumble 2026 (Riyadh) ring + venue
 - Event: Royal Rumble, Saturday January 31, 2026, Riyadh Season Stadium at King Abdullah Financial District (KAFD), Riyadh, Saudi Arabia —
   a purpose-built temporary outdoor stadium; aired 10:00 p.m. AST; attendance 25,000 (https://en.wikipedia.org/wiki/Royal_Rumble_(2026),
