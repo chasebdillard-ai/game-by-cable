@@ -75,7 +75,7 @@ export function drawFaceHD(ctx, look, rx, ry, shape, skin, expr) {
   else fillP(ctx, browC, [ex - 1.3, ey + 1.2, ex + 0.2, ey + 1.5, ex + 1.4, ey + 1.18, ex + 1.35, ey + 0.72, ex + 0.2, ey + 0.95, ex - 1.3, ey + 0.82]);
   if (!painted) { ctx.globalAlpha = 0.5; stroke(ctx, sD, 0.25, [ex + 0.2, ey + 1.6, ex + 1.2, ey + 1.5]); ctx.globalAlpha = 1; } // brow ridge
   // ---- mouth: lips at the front of the face, corner crease (per-wrestler grins: see likeness() below)
-  const own = v === 'cena' || v === 'cardona' || v === 'umaga' || v === 'hogan' || v === 'cody';
+  const own = v === 'cena' || v === 'cardona' || v === 'umaga' || v === 'hogan' || v === 'cody' || v === 'charlotte';
   if (own) likenessUnder(ctx, v, look, rx, ry, skin, expr);
   if (!painted && !own) { const my = -2.55; fillP(ctx, lip, [nx - 1.55, my + 0.1, nx - 0.3, my + 0.45, nx + 0.15, my + 0.25, nx + 0.1, my - 0.35, nx - 0.5, my - 0.55, nx - 1.55, my - 0.05]); stroke(ctx, shade(lip, -0.35), 0.22, [nx - 1.6, my + 0.02, nx - 0.4, my + 0.12, nx + 0.15, my + 0.05]); stroke(ctx, sD, 0.2, [nx - 1.75, my + 0.35, nx - 1.65, my - 0.25]); ctx.globalAlpha = 0.45; stroke(ctx, sD, 0.2, [nx - 0.8, -1.3, nx - 1.55, my + 0.55]); ctx.globalAlpha = 1; } // nasolabial fold
   // chin point
@@ -92,6 +92,15 @@ export function drawFaceHD(ctx, look, rx, ry, shape, skin, expr) {
 // toothy grin through the beard; expr 'taunt' = eyes squeezed shut, mouth wide open, tongue out (his studio-photo / "woo woo woo" face).
 function likenessUnder(ctx, v, look, rx, ry, skin, expr) {
   const sD = shade(skin, -0.16), sDD = shade(skin, -0.32), sL = shade(skin, 0.12), nx = rx, my = -2.55;
+  if (v === 'charlotte') { // Charlotte Flair (2026, owner's photos IMG_2195-2198): long straight nose, high sculpted cheekbones, defined jaw,
+    // full glossy pink lips in a wide confident smile (teeth showing; 'taunt' = mouth open wide, the "WOOO!")
+    const pal = (look.face && look.face.pal) || [], lipC = hex(pal[1] || '#c9687a'), open = expr === 'taunt';
+    ctx.save(); headPath(ctx, look.head || 'long', rx, ry); ctx.clip(); ctx.globalAlpha = 0.4; fillP(ctx, sD, [-1.0, -1.0, 0.9, -1.9, nx * 0.5, -ry + 0.2, -rx * 0.3, -ry * 0.85]); ctx.globalAlpha = 0.5; ell(ctx, sL, 2.2, -0.2, 1.1, 0.4, -0.35); ctx.globalAlpha = 1; ctx.restore(); // jaw shadow + high cheekbone light
+    if (open) { fillP(ctx, '#3a1016', [nx - 1.5, my + 0.55, nx + 0.2, my + 0.5, nx + 0.25, my - 1.2, nx - 1.2, my - 1.0]); fillP(ctx, '#f4efe8', [nx - 1.35, my + 0.5, nx + 0.2, my + 0.45, nx + 0.18, my + 0.12, nx - 1.3, my + 0.18]); }
+    else { fillP(ctx, '#3a1016', [nx - 1.75, my + 0.5, nx + 0.2, my + 0.42, nx + 0.15, my - 0.4, nx - 1.6, my - 0.1]); fillP(ctx, '#f4efe8', [nx - 1.5, my + 0.45, nx + 0.18, my + 0.38, nx + 0.15, my - 0.02, nx - 1.45, my + 0.1]); } // smile, top teeth
+    fillP(ctx, lipC, [nx - 1.8, my + 0.5, nx - 0.9, my + 0.85, nx - 0.3, my + 0.72, nx + 0.3, my + 0.62, nx + 0.22, my + 0.42, nx - 1.6, my + 0.45]); // upper lip (full, defined bow)
+    const lo = open ? -1.25 : -0.4; fillP(ctx, lipC, [nx - 1.55, my + lo + 0.25, nx + 0.15, my + lo + 0.2, nx + 0.05, my + lo - 0.35, nx - 0.9, my + lo - 0.5]); ctx.globalAlpha = 0.6; ell(ctx, '#ffd6de', nx - 0.55, my + lo - 0.15, 0.35, 0.1); ctx.globalAlpha = 1; // lower lip + gloss
+    ctx.globalAlpha = 0.5; stroke(ctx, sDD, 0.15, [nx - 0.7, -1.3, nx - 1.75, my + 0.5, nx - 2.0, my + 0.75]); ctx.globalAlpha = 1; return; }
   if (v === 'umaga') { // Umaga (IMG_2181): a snarling grimace, lips drawn back off gold teeth; heavy cheeks
     fillP(ctx, '#2a0c0e', [nx - 1.7, my + 0.55, nx - 0.6, my + 0.75, nx + 0.2, my + 0.5, nx + 0.25, my - 0.45, nx - 0.6, my - 0.55, nx - 1.6, my - 0.15]); // open mouth
     fillP(ctx, '#d6a83a', [nx - 1.4, my + 0.58, nx - 0.5, my + 0.72, nx + 0.15, my + 0.48, nx + 0.14, my + 0.12, nx - 0.5, my + 0.22, nx - 1.35, my + 0.2]); // gold upper teeth
@@ -144,6 +153,11 @@ function likenessUnder(ctx, v, look, rx, ry, skin, expr) {
 }
 function likenessOver(ctx, v, look, rx, ry, skin, expr) {
   const sD = shade(skin, -0.16), sDD = shade(skin, -0.32), nx = rx, my = -2.55, ex = 2.75, ey = 0.78;
+  if (v === 'charlotte') { const pal = (look.face && look.face.pal) || [], shadow = hex(pal[0] || '#d46ac8'), shadow2 = hex(pal[2] || '#f2a6e0');
+    ctx.globalAlpha = 0.85; fillP(ctx, shadow, [ex - 1.2, ey + 0.35, ex - 0.2, ey + 1.0, ex + 0.9, ey + 0.95, ex + 1.35, ey + 0.35, ex + 0.9, ey + 0.5, ex - 0.1, ey + 0.55]); ctx.globalAlpha = 0.7; fillP(ctx, shadow2, [ex - 0.6, ey + 0.55, ex + 0.2, ey + 0.95, ex + 0.9, ey + 0.88, ex + 0.9, ey + 0.55]); ctx.globalAlpha = 1; // bold eyeshadow up to the brow (pink/violet with the QUEEN gear)
+    stroke(ctx, '#140a0e', 0.34, [ex - 0.8, ey + 0.14, ex - 0.05, ey + 0.52, ex + 0.7, ey + 0.46, ex + 1.05, ey + 0.2]); stroke(ctx, '#140a0e', 0.22, [ex + 0.65, ey + 0.46, ex + 1.25, ey + 0.78]); stroke(ctx, '#140a0e', 0.18, [ex + 0.35, ey + 0.52, ex + 0.75, ey + 0.86]); // lashes + winged liner
+    fillP(ctx, hex(look.brow || '#9a7a52'), [ex - 1.0, ey + 1.05, ex + 0.3, ey + 1.5, ex + 1.35, ey + 1.32, ex + 1.3, ey + 1.12, ex + 0.3, ey + 1.22, ex - 1.0, ey + 0.86]); // arched, groomed brow
+    ctx.globalAlpha = 0.35; ell(ctx, '#e88a90', 2.0, -0.7, 1.0, 0.55, -0.3); ctx.globalAlpha = 1; return; } // blush
   if (v === 'umaga') { const K = hex((look.face && look.face.c1) || '#0f0f11'); // over the features: paint stripes on the nose bridge, thin moustache, the wide-open glare
     ctx.save(); ctx.beginPath(); ctx.moveTo(nx - 0.9, 1.25); ctx.lineTo(nx + 0.1, 0.35); ctx.lineTo(nx + 0.85, -0.95); ctx.lineTo(nx - 0.9, -1.1); ctx.closePath(); ctx.clip();
     for (const y of [0.9, 0.15, -0.55]) fillP(ctx, K, [nx - 1.0, y, nx + 1.0, y - 0.55, nx + 1.0, y - 0.85, nx - 1.0, y - 0.3]); ctx.restore(); // nose-bridge stripes

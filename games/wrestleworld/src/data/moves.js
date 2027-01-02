@@ -517,6 +517,19 @@ add('invDoubleLegSlam', 'Inverted Double Leg Slam', 'grapple', 4, ['powerbomb', 
 // arms spread wide, chin up (entrance / taunt)
 TAUNTS.armsout = [L(0, 'idle'), L(0.35, { $: 'idle', t: -6, n: 16, fs: 84, fe: 8, bs: -70, be: -8 }), L(1.45, { $: 'idle', t: -8, n: 20, fs: 88, fe: 4, bs: -76, be: -4 }), L(1.8, 'idle')]; // in profile: near arm out front, far arm swept back, chest out, chin up
 add('tArmsOut', 'Arms Spread Wide', 'taunt', 0, ['taunt', 'armsout'], 0, 'body');
+// ---- DLC wrestler: Charlotte Flair (2026) (owner 2027-01-02) ----
+// Figure-Eight Leglock: the figure-four applied, then she bridges up off the mat (hips high, shoulders on the mat, arms back over her head)
+SUB.figure8 = { a: up({ r: -64, y: 11, t: -28, fh: 66, fk: -44, bh: 48, bk: -70, fs: 196, fe: 6, bs: 188, be: 10 }), d: up({ fh: 34, fk: -36, n: 12 }), dx: 10, ay: 6 };
+add('figureEight', 'Figure-Eight Leglock', 'sub', 4, ['sub', 'figure8'], 3, 'legs', { side: 'legs', sub: 'figure8' });
+// Natural Selection: from the front she leaps into a forward somersault with the opponent's head caught, lands seated and drives them face-first
+G.naturalSel = () => ({ dur: 1.6, hits: [0.74], aDown: 0.3, frames: [L(0, 'lock', 'lockD', 11), L(0.2, { $: 'squat', t: 10 }, 'dazed', 8), L(0.42, { $: 'tuck', r: 130 }, { $: 'dazed', t: 20 }, 4, 0, { ay: 22 }),
+  L(0.6, { $: 'tuck', r: 260 }, { $: 'reel', t: 45, n: 30 }, -2, 0, { ay: 12 }), L(0.74, { $: 'sitting', t: -6 }, { $: 'fallFwd', r: 60 }, -6, 0, { ay: 0 }), L(1.1, 'sitting', dn(), -8, 0), L(1.6, 'getup1', dn(), -10, 0, { af: 1 })], aEnd: 'stand', dEnd: 'down' });
+add('naturalSelection', 'Somersault Cutter', 'grapple', 4, ['naturalSel'], 17, 'head', { pin: 1 });
+// turnbuckle pose: arms spread wide, chin up, then one arm raised high ("WOOO!")
+TAUNTS.queen = [L(0, 'idle'), L(0.3, { $: 'taunt1', t: -8, n: 10, fs: 100, fe: 0, bs: 95, be: 0 }), L(1.0, { $: 'taunt1', t: -10, n: 14, fs: 100, fe: 0, bs: 95, be: 0 }), L(1.3, { $: 'taunt1', t: -10, n: 14, fs: 175, fe: 5, bs: 95, be: 0 }), L(1.8, 'idle')];
+// hair toss: head dipped then thrown back, one hand up through the hair
+TAUNTS.hairtoss = [L(0, 'idle'), L(0.25, { $: 'idle', n: -24, t: 8, fs: 150, fe: 140 }), L(0.6, { $: 'idle', n: 22, t: -12, fs: 165, fe: 120 }), L(1.2, { $: 'idle', n: 14, t: -8, fs: 120, fe: 80 }), L(1.6, 'idle')];
+for (const [id, name, k, say] of [['tQueen', 'Turnbuckle Pose + "WOOO!"', 'queen', 'WOOOOO!'], ['tHairToss', 'Hair Toss', 'hairtoss', '']]) add(id, name, 'taunt', 0, ['taunt', k], 0, 'body', say ? { say } : {});
 MOVES_PATCH();
 function MOVES_PATCH() { const f = id => M.find(m => m.id === id);
   // Rolling Thunder gets the real roll; Air Sabu is a springboard off the top rope to the floor; Van Daminator spins for real

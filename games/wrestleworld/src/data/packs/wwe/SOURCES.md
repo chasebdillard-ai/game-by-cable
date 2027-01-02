@@ -88,6 +88,21 @@ tools/real-packs/wwe-logo-src/. Logos are trademarks of WWE; the pack is private
   figure-four / Alabama Slam in his offence (https://swnscotland.com/2017/12/02/wrestler-spotlight-cody-rhodes, https://pro-wrestling-record.com/en/wrestlers/3025).
   Select-screen portrait = cut-out of IMG_2183 (portraits/cody-rhodes.webp); eagle thigh print = cut-out of IMG_2184 (gear/cody-eagle-thigh.webp).
   Theme "Dream Walk" is an original arena-rock track with a synthesised crowd "whoa-oh" chant, its own melody (his real theme is licensed).
+- Charlotte Flair (WWE 2026): owner photos sources/wwe-roster/charlotte-flair-wwe2026/IMG_2195-IMG_2198. Default gear = IMG_2198 (front) + IMG_2197 (back):
+  her neon airbrushed "QUEEN" graffiti gear, debuted Jan 20 2026 (https://nationalenquirer.com/wwe-bombshell-charlotte-flair-flaunts-insane-figure-in-playful-new-ring-gear:
+  halter crossover neckline, hearts, crowns, rhinestones, knee-high glitter boots). IMG_2195 / IMG_2196 are other 2026 gear sets, not used. Billed 5 ft 10 in
+  (https://en.wikipedia.org/wiki/Charlotte_Flair, citing wwe.com; WWE bills no weight — 65 kg / 143 lb from https://www.thesmackdownhotel.com/wrestlers/charlotte-flair, an estimate).
+  Finishers Figure-Eight (bridging figure-four) + Natural Selection (forward somersault cutter) (thesmackdownhotel); big boot, crossbodies on Dec 18 2026
+  (https://www.wrestlinginc.com/2351305/wwe-smackdown-charlotte-flair-tatum-paxley-womens-tag-titles-nia-jax-lash-legend); apron moonsault + Natural Selection to win the
+  Women's US title on the Jan 1 2027 SmackDown (https://www.wrestlezone.com/news/1682293-charlotte-flair-wwe-womens-us-champion-smackdown-jacy-jayne,
+  https://www.f4wonline.com/news/wwe/charlotte-flair-wins-womens-united-states-title-on-wwe-smackdown); also Women's Tag Team champion with Tatum Paxley since Dec 2026.
+  Those women's titles are not in the WWE Pack yet, so she is not a champion in the game. Gear prints = cut-outs of the owner's photos: gear/charlotte-top.webp (top, IMG_2198),
+  charlotte-trunks-side.webp (back of the briefs with QUEEN from IMG_2197 + front from IMG_2198), charlotte-sleeve-near/-far.webp (the two leg sleeves, IMG_2198,
+  straightened), charlotte-gauntlet.webp (IMG_2198); select-screen portrait = cut-out of IMG_2198 (portraits/charlotte-flair.webp).
+  Theme "The Queen's Dawn" (owner's call, Jan 2 2027: "use the Ric Flair theme ... put our own female spin on it"): opens with the sunrise fanfare of Richard Strauss's
+  "Also sprach Zarathustra", Op. 30 (1896) — public domain (Strauss d. 1949; US publication 1896) — rendered for the game from the score by our own synthesis (no
+  recording of any performance used; not the Deodato "2001" arrangement, not WWE's recordings), then an original regal rock/pop section written for the game
+  (own progression, melody and arrangement; nothing from "Recognition" or "All Hail the Queen").
 - All accessed 2027-01-02.
 
 - Umaga (WWE 2009): owner photos sources/wwe-roster/umaga-wwe2009/IMG_2178–IMG_2182 (IMG_2182 = vs CM Punk, 2009; IMG_2180's red tights are another

@@ -60,3 +60,8 @@ nothing copied). The DLC stomach lettering gear/umaga-samoa-belly*.webp is drawn
 Main Event Thunder (2027-01-02, Hulk Hogan WWF 1993): original 80s/90s arena hard-rock hero anthem, E, 126 bpm, own riff + lead melody, same self-made
 synth tools (no samples; nothing from his licensed theme). gear/hogan-tee-print.webp (red HULKAMANIA lettering) is drawn for the game (FreeSans Bold Oblique, GPL font, rendered to an image).
 Dream Walk (WWE Pack, Cody Rhodes (WWE 2026) slot, 2027-01-02): original arena-rock track with a synthesised crowd "whoa-oh" chant, own melody, self-synthesised (no samples); audio/music/dream-walk.mp3. Cody's select portrait (data/packs/wwe/portraits/cody-rhodes.webp) and eagle thigh print (data/packs/wwe/gear/cody-eagle-thigh.webp) are cut-outs of the owner's photos (see data/packs/wwe/SOURCES.md).
+
+The Queen's Dawn (Charlotte Flair, WWE Pack, 2027-01-02, owner's call): opens with the sunrise fanfare of Richard Strauss's "Also sprach Zarathustra" (1896) —
+a public-domain composition — rendered for the game from the score with the same self-made synthesis (no recording of any performance, not the
+Deodato arrangement, not WWE's), then an original regal rock/pop section (own progression, melody and arrangement). Generator: Hark workspace
+ww-wwe-charlotte26/music/gen_charlotte.py.

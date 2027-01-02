@@ -45,6 +45,15 @@ await t('wrestler: Umaga (WWE 2009): size, Samoan Spike + Samoan Splash, gear, o
   assert.ok(fs.existsSync('src/' + U.portrait)); for (const d of U.look.decals) { assert.ok(fs.existsSync('src/' + d.src), d.src); if (d.lo) assert.ok(fs.existsSync('src/' + d.lo), d.lo); }
   assert.equal(U.look.gloves.style, 'spike'); assert.equal(U.look.face.style, 'tribalpaint'); assert.equal(U.look.face.hd, 'umaga'); assert.equal(U.look.boots.style, 'bare');
   assert.ok(!/(died|death|passed away|\bRIP\b|memoriam|1973|heart attack)/i.test(JSON.stringify(U)), 'no in-game text about his passing'); });
+// Charlotte Flair (WWE 2026), owner 2027-01-02: woman (gender 'f'), billed 5'10", Figure-Eight + Natural Selection, photo gear prints, Strauss-into-original theme
+await t('wrestler: Charlotte Flair (WWE 2026): gender f, 178 cm, finishers, moves real, gear + portrait files, theme file + PD credit, not a champion', () => {
+  const W = P.roster.find(w => w.name === 'Charlotte Flair (WWE 2026)'); assert.ok(W); assert.equal(W.id, 'wwe-charlotte-flair'); assert.equal(W.gender, 'f'); assert.equal(W.heightCm, 178);
+  for (const [k, id] of Object.entries(W.moves)) assert.ok(MOVES[id], k + ' ' + id); for (const f of W.finMoves) assert.ok(Object.values(W.moves).includes(f) && W.moveNames[f], f);
+  assert.equal(W.moveNames.figureEight, 'Figure-Eight'); assert.equal(W.moveNames.naturalSelection, 'Natural Selection'); assert.equal(W.moves.fin, 'naturalSelection'); assert.equal(W.moves.gLegC, 'figureEight');
+  for (const id of ['bigBoot', 'spear', 'moonsault', 'chop', 'figureFour', 'diveCrossbody', 'fallaway']) assert.ok(Object.values(W.moves).includes(id), id);
+  const L = W.look; for (const f of [L.top.art, L.bottom.side, L.arms.art, L.knees.art, L.knees.artFar, W.portrait]) assert.ok(f && fs.existsSync('src/' + f), f);
+  const tr = TRACKS[W.music]; assert.equal(W.music, "The Queen's Dawn"); assert.ok(tr && tr.file && fs.existsSync('src/' + tr.file) && /Strauss/.test(tr.credit) && /public.domain/.test(tr.pd)); assert.equal(W.entrance.theme, W.music); assert.ok(tr.hitAt <= 3.2);
+  assert.ok(!(P.belts || []).some(b => (b.holders || []).includes(W.id)), 'not a champion by default'); });
 console.log(`wwe pack tests: ${n} checks PASS`);
 await t('SmackDown (2026) ring: blue canvas, white ropes, silver round posts, black felt pads, LED block in the blue palette', () => { const A = normArena(rings.find(a => a.id === 'wwe-smackdown-2026')); assert.equal(A.name, 'WWE SmackDown (2026)');
   for (const k of ['matLogo', 'apronLogo', 'apronLogoSide', 'padLogo', 'stageLogo']) assert.ok(A[k] && fs.existsSync('src/' + A[k]), k); assert.ok(A.ropes.every(c => c === '#f2f2f2')); assert.equal(A.postStyle, 'round'); assert.equal(A.padStyle, 'felt');

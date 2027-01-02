@@ -164,6 +164,41 @@ export const CODY = { name: 'Cody Rhodes (WWE 2026)', nick: 'The American Nightm
     powerslam: 'Powerslam', runPowerslam: 'Powerslam', tope: 'Tope Suicida', tArmsOut: 'Arms Out' },
   finMoves: ['rollCutter', 'runCutter'],
   bio: 'Cody Rhodes on SmackDown, 2026: the American Nightmare started the year as Undisputed WWE Champion, lost it to Drew McIntyre in Berlin (Jan 9), won it back (Mar 6) and held it until Sami Zayn pinned him at Night of Champions (Jun 27); he ends 2026 chasing it again. Three-time Undisputed WWE Champion. Finishers: Cross Rhodes (rolling cutter), Cody Cutter. Signatures: Bionic Elbow, Disaster Kick, figure-four, Alabama Slam.' };
+export const CHARLOTTE = { name: 'Charlotte Flair (WWE 2026)', nick: 'The Queen', gender: 'f', heightCm: 178, weightKg: 65, align: 'face', style: 'Technician', music: "The Queen's Dawn",
+  logic: { aggression: 64, strikes: 56, highfly: 40, submission: 66, weapons: 8, outside: 42, pinEager: 58, finisher: 84, taunt: 66, tag: 52 },
+  // record 14-time women's world champion (19 titles in all by Jan 2027), two-time Royal Rumble winner: elite technique, submissions, stamina and charisma
+  stats: { power: 76, tech: 90, speed: 80, strike: 80, sub: 90, aerial: 74, tough: 86, stamina: 92, recovery: 86, charisma: 97 },
+  finishers: ['Figure-Eight (bridging figure-four leglock)', 'Natural Selection (forward somersault cutter)'],
+  signatures: ['Big Boot', 'Spear', 'Moonsault (incl. off the apron to the floor)', 'Knife-edge chops ("WOOO!")', 'Figure-four leglock', 'Flying crossbody', 'Fallaway slam', 'Running knee drop'],
+  // owner photos sources/wwe-roster/charlotte-flair-wwe2026/: IMG_2198 (front) + IMG_2197 (back) = the neon airbrushed "QUEEN" graffiti gear she debuted on
+  // Jan 20 2026 (National Enquirer/Instagram: halter crossover neckline, hearts + crowns, glitter knee-high boots) — the game's default look, the only 2026 gear
+  // with full head-to-toe photos. IMG_2195 (black rhinestone sacred-heart set + fishnets, in the arena) and IMG_2196 (pink rhinestone set) are other 2026
+  // looks, not used (no alternate-attire system; each would be its own roster entry). Tall athletic build, tanned, long straight platinum-blonde hair in a
+  // high ponytail, pink/violet eyeshadow; cream/white top + briefs covered in neon airbrush art (teal halter straps crossing to a neck band, pink heart on
+  // the front, "QUEEN" across the back of the briefs); airbrushed wrist-to-forearm gauntlets; thigh-high printed leg sleeves with a white folded band;
+  // silver glitter lace-up boots to mid-shin. No entrance robe in these photos (none shown or reported for this gear), so none is drawn.
+  look: base({ build: 'athletic', skin: '#cf9670', head: 'long', eyes: '#5a7e8c', brow: '#8e6e48', hair: { style: 'hipony', c1: '#ecdcb0', c2: '#c8a66e' },
+    face: { style: 'none', hd: 'charlotte', pal: ['#cf68c6', '#c8607a', '#f4a6dc'] },
+    top: { style: 'top', c1: '#f3e4c4', c2: '#56d0c2', art: GEAR('charlotte-top.webp'), halter: '#5ad0c2' },
+    bottom: { style: 'briefs', cut: 'side', c1: '#f2e2c8', c2: '#f4f2ee', pattern: 'solid', side: GEAR('charlotte-trunks-side.webp') },
+    arms: { style: 'gauntlet', c1: '#f2ece0', art: GEAR('charlotte-gauntlet.webp') },
+    knees: { style: 'legsleeve', c1: '#f4ece0', c2: '#f7f7f4', top: 0.45, art: GEAR('charlotte-sleeve-near.webp'), artFar: GEAR('charlotte-sleeve-far.webp') },
+    boots: { style: 'tall', c1: '#c2c5cc', c2: '', c3: '#eeeef2', pattern: 'glitter', h: 0.5, sole: '#d6d6da' },
+    robe: { style: 'none', c1: K, c2: K },
+    decals: [] }),
+  portrait: 'data/packs/wwe/portraits/charlotte-flair.webp',
+  entrance: { style: 'strut', pose: 'taunt1', light: '#ff5cc8', pyro: 'both', theme: "The Queen's Dawn",
+    beats: [{ at: 'stage', taunt: 'tHairToss' }, { at: 'corner', taunt: 'tQueen', fx: 'pyro' }, { at: 'corner', taunt: 'tStrut' }] },
+  moves: { strA: 'chop', strA2: 'punch', strB: 'forearm', strB2: 'elbowStrike', strC: 'bigBoot', strC2: 'kneeStrike',
+    grA: 'headlock', grA2: 'chopChain', grB: 'fallaway', grB2: 'suplex', grC: 'naturalSelection', grC2: 'powerbomb', fin: 'naturalSelection', fin2: 'bigBoot',
+    bkA: 'schoolboy', bkB: 'backSuplex', bkC: 'german', runA: 'runBoot', runB: 'runCrossbody', runC: 'spear', ctrRun: 'backBodyDrop',
+    cnA: 'cornerPunches', cnC: 'cornerChops', cnRun: 'cornerSpear', topGr: 'superplex',
+    gHeadA: 'kneeDropFlair', gHeadB: 'liftUp', gHeadC: 'figureEight', gLegA: 'legStomp', gLegB: 'figureFour', gLegC: 'figureEight', topDown: 'moonsault', topStand: 'diveCrossbody', outDive: 'outMoonsault', spring: 'springCrossbody', taunt: 'tQueen' },
+  moveNames: { naturalSelection: 'Natural Selection', figureEight: 'Figure-Eight', bigBoot: 'Big Boot', runBoot: 'Running Big Boot', spear: 'Spear', cornerSpear: 'Spear in the Corner', moonsault: 'Moonsault',
+    chop: 'Knife-Edge Chop ("WOOO!")', cornerChops: 'Corner Chops ("WOOO!")', figureFour: 'Figure-Four Leglock', diveCrossbody: 'Flying Crossbody', runCrossbody: 'Running Crossbody', fallaway: 'Fallaway Slam',
+    outMoonsault: 'Moonsault to the Floor', kneeDropFlair: 'Knee Drop', powerbomb: 'Powerbomb', tQueen: 'WOOO!', tStrut: 'Strut + "WOOO!"' },
+  finMoves: ['naturalSelection', 'figureEight'],
+  bio: 'Charlotte Flair in 2026, on SmackDown: "The Queen", a record 14-time women\'s world champion and two-time Royal Rumble winner (2020, 2025), a babyface since July 2025. Won the WWE Women\'s Tag Team titles (with Tatum Paxley, taking the injured Alexa Bliss\'s place in Dec 2026) and then the Women\'s United States title from Jacy Jayne on the Jan 1 2027 SmackDown with Natural Selection. Finishers: Figure-Eight, Natural Selection. Default gear: her neon "QUEEN" graffiti set from January 2026.' };
 
 export const ROSTER_SOURCES = `
 ## Wrestlers (original pixel sprites set by eye from the owner's photos; printed gear art = cut-outs of the owner's photos)
@@ -207,5 +242,20 @@ export const ROSTER_SOURCES = `
   figure-four / Alabama Slam in his offence (https://swnscotland.com/2017/12/02/wrestler-spotlight-cody-rhodes, https://pro-wrestling-record.com/en/wrestlers/3025).
   Select-screen portrait = cut-out of IMG_2183 (portraits/cody-rhodes.webp); eagle thigh print = cut-out of IMG_2184 (gear/cody-eagle-thigh.webp).
   Theme "Dream Walk" is an original arena-rock track with a synthesised crowd "whoa-oh" chant, its own melody (his real theme is licensed).
+- Charlotte Flair (WWE 2026): owner photos sources/wwe-roster/charlotte-flair-wwe2026/IMG_2195-IMG_2198. Default gear = IMG_2198 (front) + IMG_2197 (back):
+  her neon airbrushed "QUEEN" graffiti gear, debuted Jan 20 2026 (https://nationalenquirer.com/wwe-bombshell-charlotte-flair-flaunts-insane-figure-in-playful-new-ring-gear:
+  halter crossover neckline, hearts, crowns, rhinestones, knee-high glitter boots). IMG_2195 / IMG_2196 are other 2026 gear sets, not used. Billed 5 ft 10 in
+  (https://en.wikipedia.org/wiki/Charlotte_Flair, citing wwe.com; WWE bills no weight — 65 kg / 143 lb from https://www.thesmackdownhotel.com/wrestlers/charlotte-flair, an estimate).
+  Finishers Figure-Eight (bridging figure-four) + Natural Selection (forward somersault cutter) (thesmackdownhotel); big boot, crossbodies on Dec 18 2026
+  (https://www.wrestlinginc.com/2351305/wwe-smackdown-charlotte-flair-tatum-paxley-womens-tag-titles-nia-jax-lash-legend); apron moonsault + Natural Selection to win the
+  Women's US title on the Jan 1 2027 SmackDown (https://www.wrestlezone.com/news/1682293-charlotte-flair-wwe-womens-us-champion-smackdown-jacy-jayne,
+  https://www.f4wonline.com/news/wwe/charlotte-flair-wins-womens-united-states-title-on-wwe-smackdown); also Women's Tag Team champion with Tatum Paxley since Dec 2026.
+  Those women's titles are not in the WWE Pack yet, so she is not a champion in the game. Gear prints = cut-outs of the owner's photos: gear/charlotte-top.webp (top, IMG_2198),
+  charlotte-trunks-side.webp (back of the briefs with QUEEN from IMG_2197 + front from IMG_2198), charlotte-sleeve-near/-far.webp (the two leg sleeves, IMG_2198,
+  straightened), charlotte-gauntlet.webp (IMG_2198); select-screen portrait = cut-out of IMG_2198 (portraits/charlotte-flair.webp).
+  Theme "The Queen's Dawn" (owner's call, Jan 2 2027: "use the Ric Flair theme ... put our own female spin on it"): opens with the sunrise fanfare of Richard Strauss's
+  "Also sprach Zarathustra", Op. 30 (1896) — public domain (Strauss d. 1949; US publication 1896) — rendered for the game from the score by our own synthesis (no
+  recording of any performance used; not the Deodato "2001" arrangement, not WWE's recordings), then an original regal rock/pop section written for the game
+  (own progression, melody and arrangement; nothing from "Recognition" or "All Hail the Queen").
 - All accessed 2027-01-02.
 `;
