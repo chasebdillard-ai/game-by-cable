@@ -94,7 +94,7 @@ export function deleteTitle(id) { ls.set(K.titles, ls.get(K.titles, []).filter(a
 export function setTitleState(id, holders, history) { const s = ls.get(K.titleState, {}); s[id] = { holders, history: (history || []).slice(-200) }; ls.set(K.titleState, s); rebuild(); }
 export function deletePromo(id) { ls.set(K.promos, ls.get(K.promos, []).filter(a => a.id !== id)); rebuild(); }
 export function savePromo(p) { p = JSON.parse(JSON.stringify(p)); for (const k of ['custom', 'pack', 'override', 'logoUrl']) delete p[k]; const list = ls.get(K.promos, []); const i = list.findIndex(x => x.id === p.id); if (i >= 0) list[i] = p; else list.push(p); ls.set(K.promos, list); rebuild(); }
-export function settings() { return Object.assign({ bars: false, tags: 'name', entrances: true, gfx: 'auto', sfx: 0.8, music: 0.55, crowd: 0.6, difficulty: 'normal', touch: 'auto' }, ls.get(K.settings, {})); }
+export function settings() { return Object.assign({ bars: false, tags: 'name', entrances: true, gfx: 'auto', camera: 'broadcast', replays: true, sfx: 0.8, music: 0.55, crowd: 0.6, difficulty: 'normal', touch: 'auto' }, ls.get(K.settings, {})); }
 export function saveSettings(s) { ls.set(K.settings, s); }
 export function lastSetup() { return ls.get(K.last, null); }
 export function saveLastSetup(s) { ls.set(K.last, s); }

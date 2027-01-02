@@ -126,6 +126,8 @@ export class Match {
   mvName(w, id) { const n = w && w.d && w.d.moveNames && w.d.moveNames[id]; return n || (MOVES[id] && MOVES[id].name) || ''; }
   /** a wrestler's real finisher that sits outside the FINISHER slots (a 450, a running spear, a superkick, a submission): banner + crowd pop,
    *  and it uses up SPECIAL when they have it */
+  /** one of his finishers (FINISHER slots or his real finishers) */
+  isFin(w, id) { return !!(w && w.set && (w.set.fin === id || w.set.fin2 === id)) || !!(w && w.d && w.d.finMoves && w.d.finMoves.includes(id)); }
   sigFinisher(w, id) { const f = w && w.d && w.d.finMoves; if (!f || !f.includes(id)) return; this.banner(this.mvName(w, id).toUpperCase() + '!!', '#ffd23c'); this.heat = clamp(this.heat + 0.15, 0, 1); this.emit({ type: 'crowd', kind: 'cheer' }); if (w.special > 0) { w.special = 0; w.spirit = 45; w.stats.finishers++; } }
   sfx(n, v) { if (n === 'rope' && this.rope && this.rope.none) return; this.emit({ type: 'sfx', name: n, v }); }
   /** a body hits a surface: canvas (boomy, rattles; scaled by impact × body weight) or the floor mats outside */
@@ -533,13 +535,15 @@ export class Match {
   startLockup(a, b, type) {
     const L = { a, b, t: 0, type, early: { a: false, b: false }, win: null }; this.lockups.push(L);
     a.setState('lockup'); b.setState('lockup'); const ang = Math.atan2(b.y - a.y, b.x - a.x); a.dir = ang; b.dir = type === 'back' ? ang : ang + Math.PI;
-    const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2; const sep = type === 'back' ? 0.4 : 0.56; /* collar-and-elbow: hips apart, heads in (no sprite pile-up) */ a.x = mx - Math.cos(ang) * sep; a.y = my - Math.sin(ang) * sep; b.x = mx + Math.cos(ang) * sep; b.y = my + Math.sin(ang) * sep;
+    const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2; const sep = type === 'back' ? 0.4 : 0.56; /* collar-and-elbow: hips apart, heads in (no sprite pile-up) */ const a0 = { x: a.x, y: a.y }, b0 = { x: b.x, y: b.y }; a.x = mx - Math.cos(ang) * sep; a.y = my - Math.sin(ang) * sep; b.x = mx + Math.cos(ang) * sep; b.y = my + Math.sin(ang) * sep;
+    if (Math.hypot(a0.x - a.x, a0.y - a.y) < 1.2 && Math.hypot(b0.x - b.x, b0.y - b.y) < 1.2) L.bl = { a: { x: a.x, y: a.y, ox: a0.x - a.x, oy: a0.y - a.y }, b: { x: b.x, y: b.y, ox: b0.x - b.x, oy: b0.y - b.y } }; // sprint #7: step into the tie-up (0.15 s) instead of a snap
     a.pressT = {}; b.pressT = {}; this.sfx('hit', 0.3);
     if (a.brain) a.brain.onLockup(L, 'a'); if (b.brain) b.brain.onLockup(L, 'b');
   }
   updLockup(L) {
     L.t += DT; const { a, b } = L; a.pose = getPose('lock'); b.pose = L.type === 'back' ? getPose({ $: 'dazed', t: 14 }) : getPose('lockD');
     const sway = Math.sin(L.t * 9) * 1.2; a.pose.t += sway; b.pose.t -= sway;
+    if (L.bl) { const u = Math.min(1, L.t / 0.15), e = 1 - u * u * (3 - 2 * u); for (const [w, o] of [[a, L.bl.a], [b, L.bl.b]]) { w.x = o.x + o.ox * e; w.y = o.y + o.oy * e; } if (u >= 1) L.bl = null; }
     const check = (w, key) => { const p = w.inp.pressed; const b3 = p.strong ? 3 : p.med ? 2 : p.weak ? 1 : 0; const whip = p.run;
       // online guest: lagT = how far behind the host the guest was seeing the match when they pressed (modes/online.js; capped 0.4 s), so the timing is judged on what they saw
       const lt = w.lagT > 0 ? L.t - Math.min(w.lagT, 0.4) : L.t;
@@ -604,6 +608,7 @@ export class Match {
     if (!opt.fin) this.sigFinisher(att, id);
     if (a.kind === 'taunt') return this.taunt(att);
     const ground = !!a.ground; let dir = att.dir; if (!ground && def.onTable) def.onTable = null;
+    const ax0 = att.x, ay0 = att.y; // where the attacker really stood (ground moves re-place him): blended away in updPair
     if (ground) { // position attacker next to the downed opponent
       const hd = this.headDir(def); const side = ((att.x - def.x) * hd.x + (att.y - def.y) * hd.y) > 0 ? 1 : -1; const off = (a.frames[0].dx || 10) / PXU;
       const px = def.x + hd.x * side * 0.25, py = def.y + hd.y * side * 0.25; const ang = Math.atan2(def.y - att.y, def.x - att.x); dir = ang;
@@ -613,6 +618,11 @@ export class Match {
     att.dir = dir;
     const P = { att, def, id, m, a, t: 0, x0: att.x, y0: att.y, dir, hits: 0, ground, opt, area: att.area, defDir0: def.dir, defFace: def.downFace, surf0: att.surf, defSurf: def.surf, defZ0: def.z };
     if (opt.fromTop) { P.surf0 = def.z; }
+    // enhancement sprint #7 (2027-01-02): blend-in instead of a snap — both men start the move from where they actually stood and
+    // ease onto the move's own contact positions over the first 0.15 s (the receiver is pulled into the hold, never teleported)
+    { const s0 = sample(a.frames, 0), f0 = v2(dir); const bl = { ax: ax0 - (P.x0 + f0.x * (s0.ax || 0) / PXU), ay: ay0 - (P.y0 + f0.y * (s0.ax || 0) / PXU), dx: ground ? 0 : def.x - (P.x0 + f0.x * s0.dx / PXU), dy: ground ? 0 : def.y - (P.y0 + f0.y * s0.dx / PXU) };
+      if (Math.hypot(bl.ax, bl.ay) < 1.5 && Math.hypot(bl.dx, bl.dy) < 1.5 && (bl.ax || bl.ay || bl.dx || bl.dy)) P.bl = bl; }
+    P.fin = !!opt.fin || this.isFin(att, id);
     this.pairs.push(P); att.setState('pairA'); def.setState('pairD'); att.stats.grapples++; att.stats.moves.add(id); att.stam -= 1 + m.tier * 1.3;
   }
   groundMove(w, o, b) {
@@ -624,11 +634,12 @@ export class Match {
   }
   headDir(w) { const f = w.fv(); return w.downFace === 'down' ? f : { x: -f.x, y: -f.y }; }
   updPair(P) {
-    P.t += DT; const { att, def, a, m } = P; const s = sample(a.frames, P.t); const f = v2(P.dir);
+    P.t += DT; const { att, def, a, m } = P; const s = sample(a.frames, P.t, a.hits || [a.dur * 0.6]); const f = v2(P.dir);
     att.pose = s.a; att.x = P.x0 + f.x * (s.ax || 0) / PXU; att.y = P.y0 + f.y * (s.ax || 0) / PXU; att.z = P.surf0 + (s.ay || 0); att.dir = s.af === -1 ? P.dir + Math.PI : P.dir;
     if (P.ground) { def.pose = getPose(def.downFace === 'down' ? 'lyingDown' : def.downFace === 'sit' ? 'sitting' : 'lyingUp'); def.dir = P.defDir0; def.z = def.surf; }
     else { def.pose = s.d; def.x = P.x0 + f.x * s.dx / PXU; def.y = P.y0 + f.y * s.dx / PXU; def.z = (P.opt.fromTop ? P.surf0 : P.surf0) + s.dy; def.dir = s.df === 1 ? P.dir : P.dir + Math.PI;
       if (P.opt.fromTop) { const k = clamp(P.t / a.dur, 0, 1); def.z = lerp(P.surf0, def.surf, Math.min(1, k * 1.2)) + s.dy; att.z = lerp(P.surf0 - 8, att.surf, Math.min(1, k * 1.4)) + (s.ay || 0); } }
+    if (P.bl && P.t < 0.15) { const u = P.t / 0.15, e = 1 - u * u * (3 - 2 * u); att.x += P.bl.ax * e; att.y += P.bl.ay * e; if (!P.ground) { def.x += P.bl.dx * e; def.y += P.bl.dy * e; } }
     const hits = a.hits || [a.dur * 0.6];
     while (P.hits < hits.length && P.t >= hits[P.hits]) { P.hits++; const last = P.hits === hits.length;
       let dmg = m.dmg / hits.length; if (P.opt.fin) dmg *= 1.3; if (P.opt.fromTop) dmg *= 1.25;
@@ -643,6 +654,7 @@ export class Match {
     }
     if (P.t >= a.dur) {
       this.pairs.splice(this.pairs.indexOf(P), 1); if (this.phase !== 'fight') return;
+      if (P.fin && !P.ground) this.emit({ type: 'finisher', x: def.x, y: def.y, z: def.surf, t0: this.time - a.dur, id: P.id }); // broadcast camera: instant replay (render-only)
       const endDef = a.dEnd || 'up'; const dT = this.downTime(def, m.tier) * (P.opt.fin ? 1.4 : 1);
       if (P.ground && def.onTable && def.onTable.state === 'setup' && m.tier >= 2) this.breakTable(def.onTable, def, att);
       if (P.ground) { def.setState('down', { downT: Math.max(def.downT || 0, 1.2 + m.tier * 0.4 + def.dmgRatio() * 2), downFace: def.downFace }); }
@@ -729,6 +741,7 @@ export class Match {
     w.z = lerp(D.z0, D.z1 + 4, k * k * 0.55 + k * 0.45) + 4 * peak * k * (1 - k); const p = mixPose(getPose(D.dv.pose[0]), getPose(D.dv.pose[1]), clamp(k * 1.3 - 0.2, 0, 1)); p.r += (D.dv.spin || 0) * (k * 0.35 + 0.65 * k * k * (3 - 2 * k)); /* the flip starts off the launch */ w.pose = p; // ballistic: rises off the launch, falls faster
     if (k >= 1 && !D.done) { D.done = true; const t = D.tgt; const m = D.m;
       const hit = t && dist(w.x, w.y, t.x, t.y) < 1.25 && !['pairA', 'pairD', 'dive', 'trans'].includes(t.state) && (D.dv.standing && !D.dv.any ? t.state !== 'down' || D.fromRun : true);
+      if (hit && this.isFin(w, m.id)) this.emit({ type: 'finisher', x: t.x, y: t.y, z: t.surf, t0: this.time - (D.pre || 0) - D.dur - 0.15, id: m.id, dive: true }); // broadcast camera: instant replay
       if (hit) { this.hurt(t, w, m.part, m.dmg * (0.75 + w.S.aerial / 200) * (this.ring.area(t.x, t.y) === 'floor' ? 1.1 : 1)); this.thud(t, 1.4); this.emit({ type: 'shake', amt: 2.5 }); this.heat = clamp(this.heat + 0.15, 0, 1); this.emit({ type: 'crowd', kind: 'cheer' }); this.highSpots += 1; this.momentumTo(w.team, m.dmg);
         if (t.state !== 'down') { t.setState('down', { downT: this.downTime(t, 3), downFace: 'up', fall: 0.3 }); } else t.downT += 1.2; this.checkLand(t, w);
         if (D.dv.selfDmg) this.hurt(w, null, 'head', D.dv.selfDmg); }

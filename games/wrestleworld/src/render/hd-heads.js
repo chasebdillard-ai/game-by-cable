@@ -100,6 +100,6 @@ export function drawHeads(r, h) {
     if (light.length) { let R = 0, G = 0, B = 0, A = 0; for (const [c, a0] of light) { const a = Math.min(1, a0), n = parseInt(c.slice(1, 7), 16); const A2 = a + A * (1 - a); if (A2 <= 0) continue; R = (((n >> 16) & 255) * a + R * A * (1 - a)) / A2; G = (((n >> 8) & 255) * a + G * A * (1 - a)) / A2; B = ((n & 255) * a + B * A * (1 - a)) / A2; A = A2; } // all the over-fills composed into one
       if (A > 0.003) { g.globalCompositeOperation = 'source-atop'; g.globalAlpha = A; g.fillStyle = `rgb(${R | 0},${G | 0},${B | 0})`; g.fillRect(0, 0, W, H); g.globalAlpha = 1; } }
     g.globalCompositeOperation = 'source-over';
-    h.save(); h.setTransform(1, 0, 0, 1, 0, 0); h.imageSmoothingEnabled = true; h.drawImage(sc, 0, 0, W, H, bx * KH, by * KH, bw * KH, bh * KH); h.restore();
+    h.save(); h.setTransform(1, 0, 0, 1, 0, 0); h.imageSmoothingEnabled = true; const vz = r.vz; h.drawImage(sc, 0, 0, W, H, r.vx(bx) * KH, r.vy(by) * KH, bw * KH * vz, bh * KH * vz); h.restore(); // through the broadcast camera's zoom
   }
 }
