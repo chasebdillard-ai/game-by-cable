@@ -98,7 +98,7 @@ function updTop(m, w) { const G = asyGeo(m.ring); const p = at(G, w.asyTh, w.asy
 function updFall(m, w) { w.vz = (w.vz || 0) - GRAV / 60; w.z += w.vz / 60; const k = clamp(w.t / 0.5, 0, 1); w.x = lerp(w.fx0, w.fx1, k); w.y = lerp(w.fy0, w.fy1, k);
   w.pose = getPose({ $: 'reel', r: -30 - k * 50, fs: 150, bs: 120, fh: 40, bh: -30 });
   if (w.z <= RING_Z) { const h = w.fallH || 30; w.z = RING_Z; w.x = w.fx1; w.y = w.fy1; w.vz = 0; w.asyAbove = false;
-    m.hurt(w, w.fallBy || null, 'body', 3 + h * 0.11); m.thud(w, 1 + h / 55); if (h > 40) m.emit({ type: 'shake', amt: Math.min(4, h / 30) }); m.heat = clamp(m.heat + h / 900, 0, 1); m.highSpots += h / 90; m.asy.falls++;
+    m.hurt(w, w.fallBy || null, 'body', 3 + h * 0.11); m.impact(w, 1, { h, src: 'asylum-fall' }); if (h > 40) m.emit({ type: 'shake', amt: Math.min(4, h / 30) }); m.heat = clamp(m.heat + h / 900, 0, 1); m.highSpots += h / 90; m.asy.falls++;
     if (h > 50) m.emit({ type: 'crowd', kind: 'ooh' }); w.setState('down', { downT: 1.1 + h / 55 + w.dmgRatio(), downFace: 'up', fall: 0.4 }); w.fallBy = null; m.progress(); } }
 
 /** knock / pull a climber off: he drops to the mat inside the ring */
@@ -114,7 +114,7 @@ function climberInReach(m, w, maxD = 1.5, maxDz = 34) { let best = null, bd = ma
 function asyFight(m, w) { const b = btn(w), use = w.inp && w.inp.pressed && w.inp.pressed.use; if (!b && !use) return false;
   if (b) { const t = climberInReach(m, w, 1.45, 30); if (!t) return false; hitClimber(m, w, t, b); return true; }
   // USE: yank the legs of a man hanging above me (I'm below on the wall / dome)
-  const t = climberInReach(m, w, 1.5, 70); if (t && t.z > w.z + 10) { t.stunT = 0; m.pop(w, 'PULLS HIS LEGS!', '#ffd23c'); m.sfx('slam', 0.6); m.heat = clamp(m.heat + 0.08, 0, 1); asyDrop(m, t, w, 'DRAGGED DOWN!'); return true; } return false; }
+  const t = climberInReach(m, w, 1.5, 70); if (t && t.z > w.z + 10) { t.stunT = 0; m.pop(w, 'PULLS HIS LEGS!', '#ffd23c'); m.sfx('hit', 0.6); m.heat = clamp(m.heat + 0.08, 0, 1); asyDrop(m, t, w, 'DRAGGED DOWN!'); return true; } return false; }
 /** a strike landing on a climber. From the mat only a low climber can be hit; up on the structure a hit can break his grip. */
 function hitClimber(m, w, t, b) { m.hurt(t, w, b >= 2 ? 'head' : 'body', 3 + b * 1.6); m.sfx(b >= 3 ? 'kick' : 'hit', 0.9); m.emit({ type: 'spark', x: t.x, y: t.y, z: t.z + 34 }); w.stats.strikes++;
   if (w.state === 'asyWall' || w.state === 'asyDome') w.pose = getPose({ $: 'celebrate', fs: 90, fe: 0 });

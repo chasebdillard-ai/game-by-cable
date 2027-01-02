@@ -168,7 +168,7 @@ function updDownIn(m, w) { const e = m.ring.edges[w.pjE]; w.x = w.dx; w.y = w.dy
   if (w.z > 30) { w.z -= (26 + w.S.speed / 8) / 60 + (pressedClimb(w) ? 2 : 0); w.pose = climbPose(w, 1.2); return; }
   // drop to the floor
   w.vz = (w.vz || 0) - GRAV / 60; w.z = Math.max(0, w.z + w.vz / 60); w.pose = getPose({ $: 'crouch', t: 10 });
-  if (w.z <= 0) { w.z = 0; w.vz = 0; const p = { x: w.x + e.n.x * 0.35, y: w.y + e.n.y * 0.35 }; w.x = p.x; w.y = p.y; m.thud(w, 0.5); outOfInner(m, w, 'top'); w.setState('stand'); } }
+  if (w.z <= 0) { w.z = 0; w.vz = 0; const p = { x: w.x + e.n.x * 0.35, y: w.y + e.n.y * 0.35 }; w.x = p.x; w.y = p.y; m.impact(w, 0.5, { src: 'pj-jump' }); outOfInner(m, w, 'top'); w.setState('stand'); } }
 /** up the inside face of the outer wall */
 function updOut(m, w) { const P = PUNJABI, S = pjGeo(m.ring).sides[w.pjS];
   if (w.t < 0.35) { const k = w.t / 0.35; w.x = lerp(w.wx0, w.wx1, k); w.y = lerp(w.wy0, w.wy1, k); w.z = Math.sin(k * Math.PI) * 6 + k * 5; w.pose = getPose('climb'); return; }
@@ -189,14 +189,14 @@ function updSpikes(m, w) { const P = PUNJABI, S = pjGeo(m.ring).sides[w.pjS], D 
 function updDownOut(m, w) { const S = pjGeo(m.ring).sides[w.pjS]; w.x = w.dx; w.y = w.dy; w.dir = Math.atan2(-S.n.y, -S.n.x);
   if (w.z > 46) { w.z -= (30 + w.S.speed / 8) / 60 + (pressedClimb(w) ? 2 : 0); w.pose = climbPose(w, 1.2); return; }
   w.vz = (w.vz || 0) - GRAV / 60; w.z = Math.max(0, w.z + w.vz / 60); w.pose = getPose({ $: 'crouch', t: 8, fs: 40, bs: 40 });
-  if (w.z <= 0) { w.z = 0; w.vz = 0; w.x += S.n.x * 0.5; w.y += S.n.y * 0.5; w.pjOut = true; m.thud(w, 0.6); m.highSpots += 2.5; m.sfx('cage'); m.emit({ type: 'shake', amt: 1.2 });
+  if (w.z <= 0) { w.z = 0; w.vz = 0; w.x += S.n.x * 0.5; w.y += S.n.y * 0.5; w.pjOut = true; m.impact(w, 0.6, { src: 'pj-escape' }); m.highSpots += 2.5; m.sfx('cage'); m.emit({ type: 'shake', amt: 1.2 });
     const losers = m.all.filter(o => o.team !== w.team); m.pj.winBy = w.id; m.endMatch(w.team, PJ_METHOD, losers, w); w.setState('pjWin'); updWin(m, w); } }
 function updWin(m, w) { w.z = 0; w.pjOut = true; w.pose = breathe(getPose(w.t % 2 < 1.2 ? 'celebrate' : 'taunt1'), w.t); }
 /** a fall off a wall: lands inside the ring (inner cage, inside face), on the floor between the cages, or outside */
 function updFall(m, w) { w.vz = (w.vz || 0) - GRAV / 60; w.z += w.vz / 60; const k = clamp(w.t / 0.5, 0, 1); w.x = lerp(w.fx0, w.fx1, k); w.y = lerp(w.fy0, w.fy1, k);
   w.pose = getPose({ $: 'reel', r: -30 - k * 50, fs: 150, bs: 120, fh: 40, bh: -30 }); const base = w.fallZone === 'in' ? RING_Z : 0;
   if (w.z <= base) { const h = Math.max(0, w.fallH || 30); w.z = base; w.x = w.fx1; w.y = w.fy1; w.vz = 0;
-    m.hurt(w, w.fallBy || null, 'body', 3 + h * 0.1 + (w.fallSpikes ? 5 : 0)); m.thud(w, 1 + h / 60); if (h > 40) m.emit({ type: 'shake', amt: Math.min(4, h / 30) }); m.heat = clamp(m.heat + h / 900, 0, 1); m.highSpots += h / 90; m.pj.falls++;
+    m.hurt(w, w.fallBy || null, 'body', 3 + h * 0.1 + (w.fallSpikes ? 5 : 0)); m.impact(w, 1, { h, src: 'pj-fall' }); if (h > 40) m.emit({ type: 'shake', amt: Math.min(4, h / 30) }); m.heat = clamp(m.heat + h / 900, 0, 1); m.highSpots += h / 90; m.pj.falls++;
     if (h > 50) m.emit({ type: 'crowd', kind: 'ooh' }); if (w.fallZone === 'mid' && !w.pjMid) outOfInner(m, w, 'top'); w.fallSpikes = false; w.setState('down', { downT: 1.0 + h / 60 + w.dmgRatio(), downFace: 'up', fall: 0.4 }); w.fallBy = null; m.progress && m.progress(); } }
 /** knock / pull a climber off (or drag a man back through a door) */
 export function pjDrop(m, w, by, text) { const R = m.ring, G = pjGeo(R), st = w.state; let zone = 'mid', tx = w.x, ty = w.y, base = 0;
@@ -213,7 +213,7 @@ function climberInReach(m, w, maxD = 1.5, maxDz = 34) { const mine = INNER.inclu
 /** strike / leg-pull from up on a wall. Returns true if w spent the frame on it. */
 function fight(m, w) { const b = btn(w), use = w.inp && w.inp.pressed && w.inp.pressed.use; if (!b && !use) return false;
   if (b) { const t = climberInReach(m, w, 1.45, 30); if (!t) return false; hitClimber(m, w, t, b); return true; }
-  const t = climberInReach(m, w, 1.5, 70); if (t && t.z > w.z + 10) { m.pop(w, 'PULLS HIS LEGS!', '#ffd23c'); m.sfx('slam', 0.6); m.heat = clamp(m.heat + 0.08, 0, 1); pjDrop(m, t, w, 'DRAGGED DOWN!'); return true; } return false; }
+  const t = climberInReach(m, w, 1.5, 70); if (t && t.z > w.z + 10) { m.pop(w, 'PULLS HIS LEGS!', '#ffd23c'); m.sfx('hit', 0.6); m.heat = clamp(m.heat + 0.08, 0, 1); pjDrop(m, t, w, 'DRAGGED DOWN!'); return true; } return false; }
 function hitClimber(m, w, t, b) { const held = w.held; m.hurt(t, w, b >= 2 ? 'head' : 'body', 3 + b * 1.6); m.sfx(b >= 3 ? 'kick' : 'hit', 0.9); m.emit({ type: 'spark', x: t.x, y: t.y, z: t.z + 34 }); w.stats.strikes++; void held;
   if (PJ_STATES.includes(w.state)) w.pose = getPose({ $: 'climb', fs: 90, fe: 0, bs: 160 });
   const p = clamp(0.2 + b * 0.09 + t.dmgRatio() * 0.3 + (w.S.power - t.S.power) / 400 + m.urgency() * 0.1 + (t.state === 'pjSpikes' || t.state === 'pjOverIn' ? 0.12 : 0), 0.15, 0.85);
@@ -236,7 +236,7 @@ export function pjUse(m, w, wv) { if (!m.pj) return false; const R = m.ring, G =
   if (area === 'floor' && pjZone(m, w) === 'mid' && G.octSd(w.x, w.y) > -1.35) return startClimbOut(m, w);
   return false; }
 /** a man going through a door is dragged back into the ring */
-function dragBack(m, t, by) { const R = m.ring, p = R.clampTo(t.x, t.y, -0.9); t.x = p.x; t.y = p.y; t.z = RING_Z; t.setState('stun', { stunT: 0.9, stunPose: 'reel' }); m.pop(by, 'DRAGS HIM BACK IN!', '#ffd23c'); m.sfx('slam', 0.6); m.heat = clamp(m.heat + 0.1, 0, 1); m.emit({ type: 'crowd', kind: 'ooh' }); }
+function dragBack(m, t, by) { const R = m.ring, p = R.clampTo(t.x, t.y, -0.9); t.x = p.x; t.y = p.y; t.z = RING_Z; t.setState('stun', { stunT: 0.9, stunPose: 'reel' }); m.pop(by, 'DRAGS HIM BACK IN!', '#ffd23c'); m.impact(t, 0.8, { h: 0, src: 'pj-dragback' }); m.heat = clamp(m.heat + 0.1, 0, 1); m.emit({ type: 'crowd', kind: 'ooh' }); }
 /** Match.strikeHit: a strike from the ground at a low climber knocks him off; a man in the doorway is knocked back in. */
 export function pjStrike(m, w, k) { if (!m.pj) return false; const f = w.fv(), reach = (k.a && k.a.reach) || 1.2, zone = pjZone(m, w); let tgt = null, bd = reach + 0.6;
   for (const o of m.oppsOf(w)) { if (!(lowClimber(o) || (o.state === 'pjDoor' && o.t < 1.0)) || pjZone(m, o) !== zone && o.state !== 'pjDoor') continue; const dx = o.x - w.x, dy = o.y - w.y, d = Math.hypot(dx, dy); if (d < bd && (dx * f.x + dy * f.y) / (d || 1) > 0.3) { bd = d; tgt = o; } }

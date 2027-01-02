@@ -26,4 +26,13 @@ bed_low: "Crowd Talking Quietly Stadium.mp3" by FunWithSound — https://freesou
 bed_mid: "R02-08-Applause and Cheering.wav" by craigsmith — https://freesound.org/people/craigsmith/sounds/480684/ — CC0 1.0 — crowd bed: reacting crowd (mid heat)
 bed_hot: "applause cheer ext medium crowd enthusiastic whistling for outdoor show nice if take out close claps.flac" by kyles — https://freesound.org/people/kyles/sounds/455659/ — CC0 1.0 — crowd bed: hot crowd (high heat, near-falls)
 
+# ring-impact model (enhancement sprint #8, Jan 2 2027; licenses checked on each sound page that day)
+buckle1, buckle2: "punch on a heavy bag 2 edit" by Luisa_Sanchez — https://freesound.org/people/Luisa_Sanchez/sounds/816825/ — CC0 1.0 — padded turnbuckle hit (a body whipped into / driven into the corner pad)
+buckle3: "11) Punching bag.WAV" by 16FPanskaLipovska_Katerina — https://freesound.org/people/16FPanskaLipovska_Katerina/sounds/497918/ — CC0 1.0 — padded turnbuckle hit
+springs1: "metal thing scaffolding spring open rattle ext.flac" by kyles — https://freesound.org/people/kyles/sounds/637681/ — CC0 1.0 — ring spring / turnbuckle-chain rattle under every ring bump and corner hit
+springs2: "Official Bedspring Test O.O" by DeqstersLab — https://freesound.org/people/DeqstersLab/sounds/767354/ — CC0 1.0 — ring spring rattle under every ring bump
+squeak1, squeak2: "Rubber squeeze 7.wav" by deleted_user_2104797 — https://freesound.org/people/deleted_user_2104797/sounds/330248/ — CC0 1.0 — rope squeak on rope runs, whips, springboards, leans
+squeak3: "26.07.04- Creaky Playground Swing - Rope Friction 1" by Valerie-Vivegnis — https://freesound.org/people/Valerie-Vivegnis/sounds/862995/ — CC0 1.0 — rope friction creak on rope contacts
+squeak4: "Leather - Creak, soft" by Vrymaa — https://freesound.org/people/Vrymaa/sounds/734598/ — CC0 1.0 — padded rope / turnbuckle cover creak
+
 All other sounds are original synthesis (WebAudio) by Game by Cable.

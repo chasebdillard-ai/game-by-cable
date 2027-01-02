@@ -333,7 +333,7 @@ export function ringRopes(r, g, A, R, X, which, ropeFx) {
       if (st.wire && padStyle === 'classic') return; // bare wire strands: no covers in the classic look
       const [pw, ph] = padDims(R, i, padStyle, st.pad, Z);
       const sp = padSprite(r, st.pad, pc, A.padStitch, pi === 0 || padStyle === 'long' ? ((A.padLogos && A.padLogos[i]) || A.padLogo) : null, padStyle, pw, ph, A.padLogoOutline || ''); g.drawImage(sp, Math.round(q.x - sp.width / 2), Math.round(q.y - sp.height / 2)); }); if (front) stand(); };
-  const drawEdge = e => { if (st.none) return; let wob = 0; const fx = ropeFx && ropeFx[e.i]; if (fx) { fx.t += 1 / 60; wob = Math.sin(fx.t * 40) * Math.max(0, 1 - fx.t * 2.5) * 2.2 * st.wobble; if (fx.t > 0.6) delete ropeFx[e.i]; }
+  const drawEdge = e => { if (st.none) return; let wob = 0; const fx = ropeFx && ropeFx[e.i]; if (fx) { fx.t += 1 / 60; wob = Math.sin(fx.t * 40) * Math.max(0, 1 - fx.t * 2.5) * 2.2 * st.wobble * (fx.shiver || 1); if (fx.t > 0.6) delete ropeFx[e.i]; }
     const lean = ropeFx && !st.wire && r.ropeLean ? r.ropeLean[e.i] : null; const ia = R.verts.indexOf(e.a), ib = R.verts.indexOf(e.b); const pa = ia >= 0 ? R.padPos(ia, 0.04) : e.a, pb = ib >= 0 ? R.padPos(ib, 0.04) : e.b;
     // Phase 5: a body hitting the ropes stretches them outward at the contact point (u along the edge), then they twang back
     const str = fx && fx.u !== undefined ? Math.max(0, Math.sin(Math.min(1, fx.t * 7) * Math.PI * 0.5)) * Math.exp(-Math.max(0, fx.t - 0.14) * 9) * Math.cos(Math.max(0, fx.t - 0.14) * 38) * 0.42 * (fx.amp || 1) * (st.bounce || 1) : 0;
