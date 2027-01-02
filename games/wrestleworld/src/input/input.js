@@ -72,35 +72,53 @@ function refreshPads() {
   for (let i = 0; i < 2; i++) if (pads.assign[i] !== null && !idx.includes(pads.assign[i])) pads.assign[i] = null;
   for (const gi of idx) if (!pads.assign.includes(gi)) { const free = pads.assign.indexOf(null); if (free >= 0) pads.assign[free] = gi; }
 }
-window.addEventListener('gamepadconnected', e => { refreshPads(); onPadChange && onPadChange('connected', e.gamepad); });
+window.addEventListener('gamepadconnected', e => { refreshPads(); startSampler(); onPadChange && onPadChange('connected', e.gamepad); });
 window.addEventListener('gamepaddisconnected', e => { refreshPads(); onPadChange && onPadChange('disconnected', e.gamepad); });
 let onPadChange = null; export function setPadListener(f) { onPadChange = f; }
-export function setSimulatedPads(arr) { simulatedPads = arr; refreshPads(); }
+export function setSimulatedPads(arr) { simulatedPads = arr; refreshPads(); if (arr && arr.length) startSampler(); }
 function getPad(i) { return pads.list.find(p => p.index === i) || null; }
 const prevPadBtn = new Map(); const prevMenuAxis = new Map();
-const players = [0, 1].map(() => ({ held: {}, pressed: {}, prevHeld: {}, dx: 0, dy: 0, lastPress: {} }));
-export let kb2Active = false; export function setKb2(v) { kb2Active = v; }
-let clock = 0;
-export function poll(dt = 1 / 60) {
-  clock += dt; refreshPads();
-  // menu navigation from any pad
-  for (const gp of pads.list) {
-    const prev = prevPadBtn.get(gp.index) || []; const cur = padState(gp);
+// Quick taps on slow frames (owner 2027-01-02, TV/Xbox browser at 1080p): pads used to be read only once per animation frame, so a tap that went
+// down and up inside one long frame (100–600 ms while the HD attract match renders behind a menu) was lost — d-pad steps and A presses vanished.
+// Menus also waited for the next frame to react, so the d-pad lagged (and the player overshot) whenever the canvas was slow. A light sampler now
+// reads the pads every 8 ms while one is connected: it turns button edges into menu events straight away (main.js handles them between frames
+// on menu screens) and latches each button that went down; poll() counts a latched button as down for that frame, so every in-match tap
+// registers exactly once however long the frame was.
+const padLatch = new Map(), padSample = new Map(); let samplerT = 0;
+function samplePads() { refreshPads(); const raw = simulatedPads || (navigator.getGamepads ? Array.from(navigator.getGamepads()) : []); let any = false;
+  for (const gp of raw) { if (!gp) continue; any = true; const cur = padState(gp), prev = padSample.get(gp.index) || [];
+    for (let k = 0; k < cur.length; k++) if (cur[k] && !prev[k]) { let L = padLatch.get(gp.index); if (!L) padLatch.set(gp.index, L = new Set()); L.add(k); }
+    padSample.set(gp.index, cur); if (pads.list.some(p => p.index === gp.index)) padMenu(gp, cur); }
+  if (!any && samplerT) { clearInterval(samplerT); samplerT = 0; padLatch.clear(); padSample.clear(); } }
+function startSampler() { if (!samplerT) samplerT = setInterval(samplePads, 8); }
+/** this frame's button state: live buttons + taps latched since the last frame */
+function frameState(gp) { const cur = padState(gp); const L = padLatch.get(gp.index); if (L) for (const k of L) cur[k] = true; return cur; }
+/** menu events from one pad's live buttons (edges against the last reading, whoever read it: the 8 ms sampler or the frame's poll) */
+const nowS = () => performance.now() / 1000;
+function padMenu(gp, cur) { const prev = prevPadBtn.get(gp.index) || [];
     const edge = k => cur[k] && !prev[k]; if (cur.some((v, i) => v && !prev[i]) || Math.hypot(gp.axes[0] || 0, gp.axes[1] || 0) > 0.5) setSource('pad', gp);
     if (edge(12)) emitMenu('up', 'pad'); if (edge(13)) emitMenu('down', 'pad'); if (edge(14)) emitMenu('left', 'pad'); if (edge(15)) emitMenu('right', 'pad');
     if (edge(0)) emitMenu('ok', 'pad'); if (edge(1)) emitMenu('back', 'pad'); if (edge(9)) emitMenu('start', 'pad'); if (edge(4)) emitMenu('prevTab', 'pad'); if (edge(5)) emitMenu('nextTab', 'pad'); if (edge(2)) emitMenu('x', 'pad'); if (edge(3)) emitMenu('y', 'pad'); if (edge(8)) emitMenu('select', 'pad');
     if (capture) { const k = cur.findIndex((v, i) => v && !prev[i]); if (k >= 0) { const c = capture; capture = null; c({ type: 'pad', button: k }); } }
     const ax = gp.axes[0] || 0, ay = gp.axes[1] || 0, pa = prevMenuAxis.get(gp.index) || { x: 0, y: 0, t: 0 };
     const dirx = Math.abs(ax) > 0.6 ? Math.sign(ax) : 0, diry = Math.abs(ay) > 0.6 ? Math.sign(ay) : 0;
-    if ((dirx !== pa.x || diry !== pa.y) || (clock - pa.t > 0.35 && (dirx || diry))) { if (diry < 0) emitMenu('up', 'pad'); else if (diry > 0) emitMenu('down', 'pad'); else if (dirx < 0) emitMenu('left', 'pad'); else if (dirx > 0) emitMenu('right', 'pad'); prevMenuAxis.set(gp.index, { x: dirx, y: diry, t: clock }); }
+    if ((dirx !== pa.x || diry !== pa.y) || (nowS() - pa.t > 0.35 && (dirx || diry))) { if (diry < 0) emitMenu('up', 'pad'); else if (diry > 0) emitMenu('down', 'pad'); else if (dirx < 0) emitMenu('left', 'pad'); else if (dirx > 0) emitMenu('right', 'pad'); prevMenuAxis.set(gp.index, { x: dirx, y: diry, t: nowS() }); }
     prevPadBtn.set(gp.index, cur);
-  }
+}
+const players = [0, 1].map(() => ({ held: {}, pressed: {}, prevHeld: {}, dx: 0, dy: 0, lastPress: {} }));
+export let kb2Active = false; export function setKb2(v) { kb2Active = v; }
+let clock = 0;
+export function poll(dt = 1 / 60) {
+  clock += dt; refreshPads(); if (pads.list.length) startSampler(); // (pads already connected at page load never fire gamepadconnected in some browsers)
+  const fs = new Map(); for (const gp of pads.list) fs.set(gp.index, frameState(gp)); padLatch.clear();
+  // menu navigation from any pad (the sampler usually got there first; an edge is only emitted once)
+  for (const gp of pads.list) padMenu(gp, padState(gp));
   for (let p = 0; p < 2; p++) {
     const st = players[p]; const held = {};
     const km = cfg.kb[p]; for (const a of ACTIONS) held[a] = (km[a] || []).some(c => keys.has(c));
     if (p === 0 && !kb2Active) { const k2 = cfg.kb[1]; for (const a of ['up', 'down', 'left', 'right']) held[a] = held[a] || (k2[a] || []).some(c => keys.has(c)); }
     let ax = 0, ay = 0; const gp = pads.assign[p] !== null ? getPad(pads.assign[p]) : null;
-    if (gp) { const pm = cfg.pad[p]; const cur = padState(gp); for (const a of ACTIONS) { if (cur[pm[a]]) held[a] = true; }
+    if (gp) { const pm = cfg.pad[p]; const cur = fs.get(gp.index) || padState(gp); for (const a of ACTIONS) { if (cur[pm[a]]) held[a] = true; }
       const [x, y] = stick(gp.axes[0] || 0, gp.axes[1] || 0); if (x || y) { ax = x; ay = y; } }
     if (p === touchPlayer()) { for (const a in touch.btn) if (touch.btn[a]) held[a] = true; if (touch.dx || touch.dy) { ax = touch.dx; ay = touch.dy; } }
     let dx = (held.right ? 1 : 0) - (held.left ? 1 : 0), dy = (held.down ? 1 : 0) - (held.up ? 1 : 0);

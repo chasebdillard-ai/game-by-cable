@@ -48,6 +48,9 @@ const game = {
     window.addEventListener('pointerdown', () => initAudio(), { once: true }); window.addEventListener('keydown', () => initAudio(), { once: true });
     this.attract(); ui.show(menus.Title);
     let last = performance.now(); const loop = t => { const dt = Math.min(0.1, (t - last) / 1000); last = t; this.tick(dt); this.watchGfx(dt); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
+    // menu screens answer the pad/keys between frames too (input.js samples pads every 8 ms): on a TV browser the HD canvas behind a menu can run
+    // at 5–10 fps, and menus that only moved on a frame lagged, so presses landed late and the d-pad overshot. Matches still read input per frame.
+    setInterval(() => { if (this.mode === 'match' || this.mode === 'online' || !input.menuEvents.length) return; for (const e of input.drainMenu()) ui.handleMenu(e); }, 16);
     window.WW = this; // handy for tests and console debugging
     this.watchReleases();
   },

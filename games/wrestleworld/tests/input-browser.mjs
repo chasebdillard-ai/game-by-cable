@@ -16,7 +16,7 @@ const FULL = !!process.env.WW_INPUT_FULL; const QUICK_T = ['iphone-portrait', 'a
 const MODES = ['exh', 'online', 'watch', 'tourney', 'champs', 'roster', 'edit', 'dlc', 'opt'];
 const EDITORS = ['wr', 'belt', 'trophy', 'ring', 'promo', 'cc'];
 // ---- in-page audit of the screen that's up: pad reachability (BFS over ui.navigate in 4 directions) + finger hit-test of every control
-const AUDIT = async ({ minTap }) => { const ui = await import('./modes/ui.js'); const sc = ui.scope(); const navs = ui.navsIn(sc);
+const AUDIT = async ({ minTap }) => { const ui = await import('./modes/ui.js'); const sc = ui.scope(); const navs = ui.navsIn(sc); const had = document.activeElement; // focus is put back where the player had it
   const name = (sc.querySelector('.hdr') && sc.querySelector('.hdr').textContent.trim().replace(/\s+/g, ' ').slice(0, 40)) || (sc.id === 'acct' ? 'ACCOUNT' : sc.classList.contains('osk') ? 'KEYBOARD' : sc.classList.contains('picker') ? 'PICKER' : document.querySelector('#ui .pause') ? 'PAUSE' : 'SCREEN');
   const lab = x => (x.dataset.key || x.id || x.textContent.trim().slice(0, 24) || x.tagName);
   const reached = new Set(); if (navs.length) { const q = [navs[0]]; reached.add(navs[0]);
@@ -29,7 +29,7 @@ const AUDIT = async ({ minTap }) => { const ui = await import('./modes/ui.js'); 
     const cx = Math.min(innerWidth - 1, Math.max(0, r.left + r.width / 2)), cy = Math.min(innerHeight - 1, Math.max(0, r.top + r.height / 2)); const at = document.elementFromPoint(cx, cy);
     if (!at || !(at === x || x.contains(at) || at.contains(x) || (x.tagName === 'INPUT' && at.tagName === 'LABEL' && at.contains(x)))) covered.push(lab(x) + '→' + (at ? (at.className || at.tagName) : 'none'));
     if (Math.min(r.width, r.height) < minTap && x.type !== 'checkbox') small.push(lab(x) + ' ' + Math.round(r.width) + '×' + Math.round(r.height)); }
-  if (navs[0]) { navs[0].scrollIntoView({ block: 'nearest' }); navs[0].focus({ preventScroll: true }); }
+  { const f = navs.includes(had) ? had : navs[0]; if (f) { f.scrollIntoView({ block: 'nearest' }); f.focus({ preventScroll: true }); } }
   const backOK = !!document.querySelector('.backbtn') || !!document.querySelector('.picker') || sc.id === 'acct' || sc.classList.contains('osk') || !ui.canGoBack();
   return { name, count: navs.length, unreach, covered, small, backOK }; };
 async function audit(pg, where, opts = {}) { const minTap = opts.minTap ?? 44; const r = await pg.evaluate(AUDIT, { minTap });
@@ -66,6 +66,8 @@ async function touchRun(name, viewport) { const { ctx, pg, errs } = await boot({
   ok(types.length >= 10 && types.some(t => /Rumble/i.test(t)), `${name}: cycled ${types.length} match types by tap incl. Royal Rumble (${types.join(', ')})`);
   while (!/Normal/.test(await pg.evaluate(() => document.querySelector('[data-key=type] .val').textContent))) await tapKey('type');
   { const t0 = await pg.evaluate(() => document.querySelector('[data-key=title] .val').textContent); await tapKey('title'); const t1 = await pg.evaluate(() => document.querySelector('[data-key=title] .val').textContent); ok(t0 !== t1, `${name}: Championship picked by tap (${t0} → ${t1})`); while (!/Non-title/.test(await pg.evaluate(() => document.querySelector('[data-key=title] .val').textContent))) await tapKey('title'); }
+  // referee row (gbc 6e467b9: Default / Random / Tony S. / Earl Hebner / Charles Robinson) — a tap cycles it; set back to where it was
+  { const rv = () => pg.evaluate(() => document.querySelector('[data-key=referee] .val').textContent); const r0 = await rv(); await tapKey('referee'); const r1 = await rv(); ok(r0 !== r1, `${name}: Referee picked by tap (${r0} → ${r1})`); for (let i = 0; i < 8 && (await rv()) !== r0; i++) await tapKey('referee'); }
   await tapKey('s00'); await audit(pg, `${name} wrestler picker`, { touch: true }); await shot(pg, `touch-${name}-picker`); await pg.tap('.picker .grid .card'); await wait(250); ok((await screenName(pg)) !== 'PICKER', `${name}: picking a wrestler by tap closes the picker`);
   // ---- the match: entrance skip by tap, touch overlay, every action button, stick, multi-touch, slide, pause, results
   await tapKey('go'); await wait(600); ok(await pg.evaluate(() => WW.mode === 'match' && WW.play.inEntrance()), `${name}: START MATCH by tap → entrance`); await shot(pg, `touch-${name}-entrance`);
@@ -153,7 +155,8 @@ async function padRun(name, ctxOpts, padId) { const { ctx, pg, errs } = await bo
     ok(r.unreach.length === 0, `${name}: "${t}" setup — all ${r.count} controls reachable by d-pad` + (r.unreach.length ? ' — ' + r.unreach.join(',') : '')); await goTo('[data-key="type"]'); await press(R); await wait(120); }
   ok(types.some(t => /Rumble/i.test(t)) && types.length >= 10, `${name}: cycled ${types.length} match types with → incl. Royal Rumble`);
   while (!/Normal/.test(await pg.evaluate(() => document.querySelector('[data-key=type] .val').textContent))) { await goTo('[data-key="type"]'); await press(R); }
-  ok(await goTo('[data-key="title"]'), `${name}: d-pad to Championship`); { const t0 = await pg.evaluate(() => document.querySelector('[data-key=title] .val').textContent); await press(R); const t1 = await pg.evaluate(() => document.querySelector('[data-key=title] .val').textContent); ok(t0 !== t1, `${name}: title chosen with →`); await press(L); }
+  { const okT = await goTo('[data-key="title"]'); ok(okT, `${name}: d-pad to Championship`); } { const t0 = await pg.evaluate(() => document.querySelector('[data-key=title] .val').textContent); await press(R); const t1 = await pg.evaluate(() => document.querySelector('[data-key=title] .val').textContent); ok(t0 !== t1, `${name}: title chosen with →`); await press(L); }
+  ok(await goTo('[data-key="referee"]'), `${name}: d-pad to Referee`); { const rv = () => pg.evaluate(() => document.querySelector('[data-key=referee] .val').textContent); const r0 = await rv(); await press(R); const r1 = await rv(); ok(r0 !== r1, `${name}: referee chosen with → (${r0} → ${r1})`); await press(L); ok((await rv()) === r0, `${name}: ← puts the referee back`); }
   ok(await goTo('[data-key="s00"]'), `${name}: d-pad to wrestler slot`); await press(A); await wait(250); ok((await screenName(pg)) === 'PICKER', `${name}: A opens the wrestler picker`); await audit(pg, `${name} picker`);
   await press(5); await wait(120); await press(D); await press(A); await wait(250); ok((await screenName(pg)) !== 'PICKER', `${name}: RB = next promotion, A picks a wrestler`);
   // set P2 to the second pad for the local two-player check (ctrl cycle on slot 1 via the setup object — the picker's P1/P2/CPU tag is covered by its button)
@@ -174,8 +177,8 @@ async function padRun(name, ctxOpts, padId) { const { ctx, pg, errs } = await bo
   await pg.waitForFunction(() => WW.mode === 'results', null, { timeout: 30000 }); await wait(300); await audit(pg, `${name} results`); await shot(pg, `pad-${name}-results`); await pg.evaluate(() => { const bt = [...document.querySelectorAll('#ui button')].filter(x => /MAIN MENU/.test(x.textContent)).pop(); bt.dataset.key = 'tomenu'; });
   ok(await goTo('[data-key=tomenu]'), `${name}: d-pad to MAIN MENU on results`); await press(A); await wait(400); ok(/MODE SELECT/.test(await screenName(pg)), `${name}: A → main menu from results (${await screenName(pg)})`);
   // confirm dialogs answerable by pad (Edit → a custom wrestler → DELETE → CANCEL)
-  await pg.evaluate(async () => { const ui = await import('./modes/ui.js'); ui.ask('Delete test?', () => { window.__asked = 'yes'; }); }); await wait(120); ok((await screenName(pg)) === 'PICKER', `${name}: yes/no dialog up`); await audit(pg, `${name} yes/no`);
-  await press(L); await press(A); await wait(150); ok(await pg.evaluate(() => window.__asked === 'yes'), `${name}: YES chosen with d-pad + A`);
+  await pg.evaluate(async () => { const ui = await import('./modes/ui.js'); ui.ask('Delete test?', () => { window.__asked = 'yes'; }); }); await wait(120); ok((await screenName(pg)) === 'PICKER', `${name}: yes/no dialog up`); ok((await focusKey()) === 'ask-no', `${name}: yes/no opens on CANCEL (safe default) (${await focusKey()})`); await audit(pg, `${name} yes/no`);
+  { await press(L); await press(A); await wait(150); const y = await pg.evaluate(() => window.__asked === 'yes'); ok(y, `${name}: YES chosen with d-pad + A`); }
   // sign-in screens with the pad: focus, on-screen keyboard into the username box
   await pg.evaluate(async () => { const A = await import('./modes/account-ui.js'); A.authScreens({}); }); await wait(300); await press(D); await wait(80); await audit(pg, `${name} sign-in`);
   ok(await goTo('#si-login'), `${name}: d-pad to the username box`); await press(A); await wait(120); await typeOsk('pad1'); await press(START); await wait(120);
