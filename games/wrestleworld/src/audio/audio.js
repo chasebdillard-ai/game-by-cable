@@ -19,11 +19,12 @@ const BANK = {
   punch: ['punch1', 'punch2', 'punch3', 'punch4'], chop: ['chop1', 'chop2'],
   steel: ['steel1'], post: ['post1'], chair: ['chair1'], cage: ['cage1', 'cage2'], barricade: ['barricade1'], table: ['table1', 'table2'],
   bell: ['bell'], pyroL: ['pyro_launch'], pyroB: ['pyro_boom'],
+  buckle: ['buckle1', 'buckle2', 'buckle3'], springs: ['springs1', 'springs2'], squeak: ['squeak1', 'squeak2', 'squeak3', 'squeak4'], // #8 ring-impact model (CC0)
   cheer: ['cheer'], pop: ['pop'], boo: ['boo'], gasp: ['gasp'], nearfall: ['nearfall'],
   bed_low: ['bed_low'], bed_mid: ['bed_mid'], bed_hot: ['bed_hot'],
 };
 // load order: what a match needs first (impacts, bell, crowd beds), the rest after
-const LOAD_ORDER = ['bell', 'ring', 'punch', 'bed_low', 'bed_mid', 'chop', 'floor', 'pop', 'cheer', 'boo', 'bed_hot', 'gasp', 'nearfall', 'steel', 'post', 'chair', 'table', 'cage', 'barricade', 'pyroL', 'pyroB'];
+const LOAD_ORDER = ['bell', 'ring', 'punch', 'bed_low', 'bed_mid', 'chop', 'floor', 'springs', 'squeak', 'buckle', 'pop', 'cheer', 'boo', 'bed_hot', 'gasp', 'nearfall', 'steel', 'post', 'chair', 'table', 'cage', 'barricade', 'pyroL', 'pyroB'];
 const buf = {}; let loading = false; const lastPick = {};
 function sfxURL(f) { try { return new URL('./sfx/' + f + '.mp3', import.meta.url).href; } catch (e) { return 'audio/sfx/' + f + '.mp3'; } }
 function decode(ab) { return new Promise((res, rej) => { try { const p = ctx.decodeAudioData(ab, res, rej); if (p && p.then) p.then(res, rej); } catch (e) { rej(e); } }); } // callback form for old Safari / TV browsers
@@ -108,12 +109,15 @@ function ringBoom(t, w, k = 1) {
   tone(t + 0.015, 0.3 + big * 0.2, 74, 'triangle', 0.16 * w, 58);
 }
 /** springs + turnbuckle chains after a bump (the rattle you hear in a real ring), original synthesis */
-function springs(t, w) { const n = 2 + Math.round(Math.min(1, w) * 5); for (let i = 0; i < n; i++) noise(t + 0.03 + i * (0.03 + Math.random() * 0.025), 0.05, 2600 + Math.random() * 3400, 11, 'bandpass', 0.11 * w * (1 - i / (n + 1))); }
+function springs(t, w) { if (w > 0.35) samp('springs', { vol: Math.min(0.75, 0.18 + 0.28 * w), rate: 1.15 - Math.min(0.3, w * 0.12), at: 0.012 }); // #8: the recorded spring/chain rattle under every ring bump
+  const n = 2 + Math.round(Math.min(1, w) * 4); for (let i = 0; i < n; i++) noise(t + 0.03 + i * (0.03 + Math.random() * 0.025), 0.05, 2600 + Math.random() * 3400, 11, 'bandpass', 0.11 * w * (1 - i / (n + 1))); }
 /** rope creak: a short friction squeak (bowed, slightly detuned partials) + the low thrum of the rope swinging back */
 function creak(t, v, base = 380) { const f = base * (0.9 + Math.random() * 0.2);
   tone(t + 0.02, 0.22, f, 'sawtooth', 0.035 * v, f * 1.35, sfxBus, 0.03); tone(t + 0.025, 0.2, f * 1.51, 'sawtooth', 0.02 * v, f * 1.9, sfxBus, 0.03);
   noise(t + 0.02, 0.18, f * 3, 7, 'bandpass', 0.07 * v, sfxBus, f * 4); tone(t, 0.45, 58, 'sine', 0.35 * v, 46, sfxBus, 0.01); }
 const clamp01 = x => Math.max(0, Math.min(1, x));
+/** #8: the rope squeak (recorded rubber / rope friction, CC0) layered on every rope contact; higher + shorter for steel cable */
+function squeak(v, rate = 1) { return samp('squeak', { vol: Math.min(0.7, 0.2 + 0.35 * v), rate: rate * (0.92 + Math.random() * 0.16), at: 0.015 }); }
 export function sfx(name, v = 1) {
   if (!ctx || settings.muted) return; const t = now(); PV = /^(menu|select|back|bell|bells|special)$/.test(name) ? 1 : 0.94 + Math.random() * 0.12;
   switch (name) {
@@ -122,11 +126,11 @@ export function sfx(name, v = 1) {
     case 'chop': if (samp('chop', { vol: 1.0 * v, rate: 0.92 })) { samp('punch', { vol: 0.25 * v, rate: 0.8 }); break; } noise(t, 0.07, 3500, 2, 'highpass', 1.1 * v); tone(t, 0.05, 900, 'triangle', 0.25 * v, 500); break;
     case 'kick': if (samp('punch', { vol: 0.95 * v, rate: 0.82 })) { samp('chop', { vol: 0.3 * v, rate: 0.75 }); tone(t, 0.14, 100, 'sine', 0.5 * v, 45); break; } noise(t, 0.1, 1100, 1, 'bandpass', 0.9 * v); tone(t, 0.16, 110, 'sine', 0.9 * v, 45); break;
     // ---- bodies on the ring (slam / bigslam are generic "two bodies down" spots) ----
-    case 'slam': if (samp('ring', { vol: 0.75 * v, rate: 0.98 })) { ringBoom(t, 0.8 * v, 0.3); break; } tone(t, 0.45, 90, 'sine', 1.0 * v, 35); noise(t, 0.35, 600, 0.7, 'lowpass', 1.0 * v, sfxBus, 120); noise(t + 0.02, 0.25, 2400, 3, 'bandpass', 0.3 * v); break;
-    case 'bigslam': if (samp('ring', { vol: 1.0 * v, rate: 0.9 })) { ringBoom(t, 1.4 * v, 0.35); springs(t, v); break; } tone(t, 0.7, 80, 'sine', 1.2 * v, 28); noise(t, 0.6, 900, 0.6, 'lowpass', 1.2 * v, sfxBus, 90); noise(t + 0.03, 0.4, 2600, 4, 'bandpass', 0.4 * v); break;
+    case 'slam': if (has('ring')) { sfx('canvas', 0.9 * v); return; } if (samp('ring', { vol: 0.75 * v, rate: 0.98 })) { ringBoom(t, 0.8 * v, 0.3); break; } tone(t, 0.45, 90, 'sine', 1.0 * v, 35); noise(t, 0.35, 600, 0.7, 'lowpass', 1.0 * v, sfxBus, 120); noise(t + 0.02, 0.25, 2400, 3, 'bandpass', 0.3 * v); break;
+    case 'bigslam': if (has('ring')) { sfx('canvas', 1.6 * v); return; } if (samp('ring', { vol: 1.0 * v, rate: 0.9 })) { ringBoom(t, 1.4 * v, 0.35); springs(t, v); break; } tone(t, 0.7, 80, 'sine', 1.2 * v, 28); noise(t, 0.6, 900, 0.6, 'lowpass', 1.2 * v, sfxBus, 90); noise(t + 0.03, 0.4, 2600, 4, 'bandpass', 0.4 * v); break;
     case 'whoosh': noise(t, 0.25, 600, 1, 'bandpass', 0.3 * v, sfxBus, 2400); break;
     case 'step': noise(t, 0.05, 420, 1, 'lowpass', 0.32 * v); tone(t, 0.05, 110, 'sine', 0.18 * v, 70); noise(t, 0.02, 2400, 3, 'bandpass', 0.05 * v); break; // boot on the floor mats (a little scuff on top)
-    case 'rope': tone(t, 0.25, 70, 'triangle', 0.5 * v, 50); noise(t, 0.2, 300, 2, 'bandpass', 0.3 * v); creak(t, 0.6 * v); break;
+    case 'rope': squeak(v, 0.95); tone(t, 0.25, 70, 'triangle', 0.5 * v, 50); noise(t, 0.2, 300, 2, 'bandpass', 0.3 * v); creak(t, 0.6 * v); break;
     // ---- the ring bell (recorded boxing-style bell); 'bells' = the timekeeper hammering it at the finish ----
     case 'bell': if (samp('bell', { vol: 0.9 * v, noPV: true })) break; for (const [f, a] of [[880, 0.5], [1325, 0.3], [2120, 0.2], [2960, 0.12]]) tone(t, 1.8, f, 'sine', a * v, null, sfxBus, 0.001); break;
     case 'bells': if (has('bell')) { for (let i = 0; i < 3; i++) samp('bell', { vol: (0.85 - i * 0.08) * v, at: i * 0.27, noPV: true, must: true }); break; } for (let i = 0; i < 3; i++) for (const [f, a] of [[880, 0.4], [1325, 0.25], [2120, 0.15]]) tone(t + i * 0.28, 1.2, f, 'sine', a * v, null, sfxBus, 0.001); break;
@@ -160,13 +164,14 @@ export function sfx(name, v = 1) {
       noise(t, 0.02, 1500, 2, 'bandpass', 0.08 * w); // mat scuff — the part a phone speaker carries
       if (w > 0.45 && Math.random() < 0.45) noise(t + 0.02, 0.05, 3600 + Math.random() * 1800, 9, 'bandpass', 0.06 * w); break; } // and a faint spring tick
     case 'floor': if (samp('floor', { vol: Math.min(1.1, 0.55 + 0.35 * v) })) { tone(t, 0.18, 85, 'sine', 0.4 * v, 45); break; } tone(t, 0.25, 95, 'sine', 0.9 * v, 50); noise(t, 0.18, 700, 0.8, 'lowpass', 0.9 * v, sfxBus, 200); noise(t, 0.08, 1800, 1, 'bandpass', 0.3 * v); break; // padded mat on concrete — dead, short
-    case 'rope_padded': tone(t, 0.3, 62, 'triangle', 0.55 * v, 44); noise(t, 0.25, 260, 2, 'bandpass', 0.35 * v); noise(t + 0.05, 0.2, 900, 4, 'bandpass', 0.12 * v); creak(t, 0.7 * v, 320); break; // soft creak, thick rubber
-    case 'rope_cable': tone(t, 0.25, 85, 'triangle', 0.4 * v, 60); for (const f of [1180, 1760, 2650]) tone(t, 0.55, f, 'sine', 0.06 * v, f * 0.985); noise(t, 0.12, 3000, 6, 'bandpass', 0.2 * v); creak(t, 0.4 * v, 520); break; // metallic ring of the steel cable
-    case 'rope_taped': tone(t, 0.28, 66, 'triangle', 0.55 * v, 46); noise(t, 0.24, 320, 2.5, 'bandpass', 0.33 * v); noise(t + 0.04, 0.12, 1400, 5, 'bandpass', 0.08 * v); creak(t, 0.8 * v, 360); break; // taped bullrope: thick thump with a little tape squeak
-    case 'rope_barbwrap': tone(t, 0.25, 70, 'triangle', 0.45 * v, 50); noise(t, 0.28, 420, 3, 'bandpass', 0.3 * v, sfxBus, 260); for (const f of [2400, 3300]) tone(t, 0.18, f, 'sine', 0.04 * v, f * 0.97); creak(t, 0.5 * v, 400); break; // rope twang + wire jingle
+    case 'rope_padded': squeak(v, 0.9); tone(t, 0.3, 62, 'triangle', 0.55 * v, 44); noise(t, 0.25, 260, 2, 'bandpass', 0.35 * v); noise(t + 0.05, 0.2, 900, 4, 'bandpass', 0.12 * v); creak(t, 0.7 * v, 320); break; // soft creak, thick rubber
+    case 'rope_cable': squeak(v, 1.35); tone(t, 0.25, 85, 'triangle', 0.4 * v, 60); for (const f of [1180, 1760, 2650]) tone(t, 0.55, f, 'sine', 0.06 * v, f * 0.985); noise(t, 0.12, 3000, 6, 'bandpass', 0.2 * v); creak(t, 0.4 * v, 520); break; // metallic ring of the steel cable
+    case 'rope_taped': squeak(v, 1.0); tone(t, 0.28, 66, 'triangle', 0.55 * v, 46); noise(t, 0.24, 320, 2.5, 'bandpass', 0.33 * v); noise(t + 0.04, 0.12, 1400, 5, 'bandpass', 0.08 * v); creak(t, 0.8 * v, 360); break; // taped bullrope: thick thump with a little tape squeak
+    case 'rope_barbwrap': squeak(v, 1.1); tone(t, 0.25, 70, 'triangle', 0.45 * v, 50); noise(t, 0.28, 420, 3, 'bandpass', 0.3 * v, sfxBus, 260); for (const f of [2400, 3300]) tone(t, 0.18, f, 'sine', 0.04 * v, f * 0.97); creak(t, 0.5 * v, 400); break; // rope twang + wire jingle
     case 'rope_barbed': for (const f of [1900, 2700, 3600]) tone(t, 0.35, f, 'sine', 0.06 * v, f * 0.96); noise(t, 0.2, 2600, 5, 'bandpass', 0.3 * v); tone(t, 0.15, 110, 'triangle', 0.25 * v, 80); break; // taut wire snag
-    case 'rope_twisted': tone(t, 0.25, 70, 'triangle', 0.5 * v, 50); noise(t, 0.28, 420, 3, 'bandpass', 0.35 * v, sfxBus, 260); creak(t, 0.7 * v, 300); break; // fibrous twang
-    case 'buckle': if (samp('ring', { vol: 0.5 * v, rate: 1.2, lp: 1400 })) { samp('post', { vol: 0.12 * v, rate: 0.7 }); springs(t, 0.8 * v); creak(t + 0.03, 0.5 * v, 300); break; } tone(t, 0.3, 110, 'sine', 0.8 * v, 60); noise(t, 0.2, 500, 1, 'lowpass', 0.8 * v); tone(t + 0.02, 0.4, 70, 'triangle', 0.3 * v, 50); break; // padded turnbuckle thump + chains + rope shake
+    case 'rope_twisted': squeak(v, 0.85); tone(t, 0.25, 70, 'triangle', 0.5 * v, 50); noise(t, 0.28, 420, 3, 'bandpass', 0.35 * v, sfxBus, 260); creak(t, 0.7 * v, 300); break; // fibrous twang
+    case 'buckle': if (samp('buckle', { vol: Math.min(1.5, 0.85 + 0.55 * v), rate: 1.02 - Math.min(0.15, v * 0.08) })) { samp('ring', { vol: 0.22 * v, rate: 1.18, lp: 1200, pick: 1 }); samp('springs', { vol: 0.45 * v, rate: 1.05, at: 0.02 }); samp('post', { vol: 0.1 * v, rate: 0.62, lp: 2200, at: 0.01 }); squeak(0.7 * v, 0.9); tone(t, 0.24, 76, 'sine', 0.6 * v, 50); break; } // #8: recorded padded buckle thump + hardware rattle + rope squeak
+      if (samp('ring', { vol: 0.5 * v, rate: 1.2, lp: 1400 })) { samp('post', { vol: 0.12 * v, rate: 0.7 }); springs(t, 0.8 * v); creak(t + 0.03, 0.5 * v, 300); break; } tone(t, 0.3, 110, 'sine', 0.8 * v, 60); noise(t, 0.2, 500, 1, 'lowpass', 0.8 * v); tone(t + 0.02, 0.4, 70, 'triangle', 0.3 * v, 50); break; // padded turnbuckle thump + chains + rope shake
     case 'steel': if (samp('post', { vol: 0.9 * v })) { samp('ring', { vol: 0.25 * v, rate: 1.1, lp: 1500 }); break; } for (const f of [520, 1310, 2210, 3400]) tone(t, 0.9, f, 'sine', 0.12 * v, f * 0.99); noise(t, 0.08, 4000, 1, 'highpass', 0.7 * v); break; // exposed steel / ring post clang
     case 'barricade': if (samp('barricade', { vol: 0.9 * v })) { samp('floor', { vol: 0.6 * v }); break; } for (const f of [260, 410, 690]) tone(t, 0.5, f, 'square', 0.07 * v, f * 0.95); tone(t, 0.3, 90, 'sine', 0.8 * v, 45); noise(t, 0.3, 1500, 0.8, 'bandpass', 0.9 * v); break;
     case 'tableset': tone(t, 0.12, 210, 'triangle', 0.4 * v, 140); noise(t, 0.06, 1400, 2, 'bandpass', 0.35 * v); tone(t + 0.07, 0.1, 180, 'triangle', 0.25 * v, 120); break; // legs unfold / body laid on the wood (no break)

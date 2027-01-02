@@ -125,18 +125,19 @@ export function updRoyalW(m, w) { const s = w.state, T = w.ry, R = m.ring; const
     // arc: up and over the top rope (peak near the rope line), then down to the apron or the floor
     const k1 = 0.45; w.z = ft < k1 ? lerp(T.fz, Math.max(peak, T.fz), Math.sin(ft / k1 * Math.PI / 2)) : lerp(Math.max(peak, T.fz), zEnd, Math.pow((ft - k1) / (1 - k1), 1.6));
     const spin = T.kind === 'clothes' ? 200 * ft : 120 * ft; w.pose = T.caught && ft > 0.7 ? getPose('reach') : getPose({ $: 'fallBack', r: -45 - spin });
+    if (!T.roped && ft > 0.38 && !m.ry.noRopes) { T.roped = true; m.ropeHit(w, edgeOf(m, w), 1.0, { v: 0.5, src: 'royal-over' }); } // #8: the top rope takes his weight as he goes over
     if (!T.wire && ft > 0.4 && m.rules.barbed && !m.ry.noRopes) { T.wire = true; m.hurt(w, null, 'body', 8); m.sfx('wire'); m.pop(w, 'BARBED WIRE!', '#f66'); if (m.rules.blood && chance(0.55)) m.bleed(w); }
-    if (ft >= 1) { if (T.caught) startHang(m, w); else { w.z = 0; w.setState('down', { downT: 2.6, downFace: 'up', fall: 0.3 }); m.thud(w, 1.6); m.emit({ type: 'shake', amt: 2.5 }); w.overTop = true; } }
+    if (ft >= 1) { if (T.caught) startHang(m, w); else { w.z = 0; w.setState('down', { downT: 2.6, downFace: 'up', fall: 0.3 }); m.impact(w, 1.3, { src: 'royal-over-top' }); m.emit({ type: 'shake', amt: 2.5 }); w.overTop = true; } }
     return; }
   if (s === 'drive') { if (!T.lead) { w.pose = getPose('lockD'); if (T.o.state !== 'drive' || w.t > 2) w.setState('stun', { stunT: 0.5, stunPose: 'reel' }); return; } const o = T.o; w.pose = getPose('lock'); const sp = 2.7 * DTs; w.x += T.d.x * sp; w.y += T.d.y * sp; o.x = w.x + T.d.x * 0.42; o.y = w.y + T.d.y * 0.42; o.z = w.z = RING_Z; w.walkPh += DTs * 10;
-    const hit = R.sd(o.x, o.y) > -0.42 || R.sd(w.x, w.y) > -0.5; if (o.state !== 'drive' || hit || w.t > 1.4) { if (o.state === 'drive') { const p = R.clampTo(o.x, o.y, -0.4); o.x = p.x; o.y = p.y; o.setState('stun', { stunT: 1.0 + o.dmgRatio(), stunPose: 'reel' }); if (hit) { m.sfx('rope_' + ((m.arena && m.arena.ropeType) || 'padded'), 0.5); m.emit({ type: 'rope', edge: R.nearestEdge(o.x, o.y).i, t: m.time }); if (m.rules.barbed && !m.ry.noRopes) { m.hurt(o, w, 'body', 3); m.sfx('wire'); if (m.rules.blood && chance(0.3)) m.bleed(o); } } } const q = R.clampTo(w.x, w.y, -0.5); w.x = q.x; w.y = q.y; w.setState('stand'); } return; }
+    const hit = R.sd(o.x, o.y) > -0.42 || R.sd(w.x, w.y) > -0.5; if (o.state !== 'drive' || hit || w.t > 1.4) { if (o.state === 'drive') { const p = R.clampTo(o.x, o.y, -0.4); o.x = p.x; o.y = p.y; o.setState('stun', { stunT: 1.0 + o.dmgRatio(), stunPose: 'reel' }); if (hit) { m.ropeHit(o, R.nearestEdge(o.x, o.y), 1.1, { src: 'royal-drive' }); if (m.rules.barbed && !m.ry.noRopes) { m.hurt(o, w, 'body', 3); m.sfx('wire'); if (m.rules.blood && chance(0.3)) m.bleed(o); } } } const q = R.clampTo(w.x, w.y, -0.5); w.x = q.x; w.y = q.y; w.setState('stand'); } return; }
   if (s === 'hang') { const H = w.hang; H.t += DTs; H.flash = Math.max(0, H.flash - DTs); w.z = RING_Z; w.stam = Math.max(0, w.stam - DTs * 3);
     const e = edgeOf(m, w); w.dir = Math.atan2(-e.n.y, -e.n.x); w.pose = breathe(getPose({ $: 'reach', fs: 150, fe: 10, bs: 140, be: 10, t: -6 }), m.time * 3);
     H.pos += H.v * H.sgn * DTs; if (H.pos > 1) { H.pos = 2 - H.pos; H.sgn = -1; } else if (H.pos < 0) { H.pos = -H.pos; H.sgn = 1; }
     if (m.rules.barbed && !m.ry.noRopes) { H.wireT = (H.wireT || 0) + DTs; if (H.wireT > 1) { H.wireT = 0; m.hurt(w, null, 'arms', 1.5); if (m.rules.blood && chance(0.2)) m.bleed(w); } }
     const p = w.inp && w.inp.pressed || {}; const press = w.brain ? w.brain.hangPress(H) : !!(p.weak || p.med || p.strong || p.use || p.pin || p.run);
     if (press && H.lock <= 0) { const z = H.zone; if (H.pos >= z.a && H.pos <= z.a + z.w) { H.hit = 'good'; H.flash = 0.25; return startSkin(m, w); }
-      H.misses++; H.hit = 'miss'; H.flash = 0.3; H.lock = 0.25; m.sfx('rope', 0.3); z.w = Math.max(0.09, z.w * 0.72); z.a = rnd(0.08, 0.92 - z.w); if (H.misses >= 2) return fallOff(m, w, w.tossedBy, ELIM.fell); }
+      H.misses++; H.hit = 'miss'; H.flash = 0.3; H.lock = 0.25; m.ropeHit(w, edgeOf(m, w), 0.5, { v: 0.35, noBob: true, src: 'royal-hang' }); z.w = Math.max(0.09, z.w * 0.72); z.a = rnd(0.08, 0.92 - z.w); if (H.misses >= 2) return fallOff(m, w, w.tossedBy, ELIM.fell); }
     H.lock -= DTs; if (H.t > H.max) return fallOff(m, w, w.tossedBy, ELIM.fell);
     return; }
   if (s === 'skin') { const S = w.skin, k = clamp(w.t / S.dur, 0, 1); w.x = lerp(S.x0, S.x1, k); w.y = lerp(S.y0, S.y1, k); w.z = RING_Z + Math.sin(k * Math.PI) * (m.ry.noRopes ? 6 : ROPE_Z[2] + 6); w.pose = k < 0.5 ? getPose('climb') : mixPose(getPose('tuck'), getPose('stance'), (k - 0.5) * 2);
@@ -150,9 +151,9 @@ function startHang(m, w) { const dr = w.dmgRatio(); w.overTop = true; // over th
   if (w.brain) w.brain.onHang && w.brain.onHang(w.hang);
   m.pop(w, m.ry.noRopes ? 'TEETERING ON THE EDGE!' : 'HANGS ON!', '#fff'); m.heat = clamp(m.heat + 0.08, 0, 1); m.emit({ type: 'crowd', kind: 'ooh' }); }
 function startSkin(m, w) { const e = edgeOf(m, w), sd = m.ring.sd(w.x, w.y); w.setState('skin'); w.skin = { x0: w.x, y0: w.y, x1: w.x - e.n.x * (sd + 0.75), y1: w.y - e.n.y * (sd + 0.75), dur: 0.85 };
-  m.pop(w, m.ry.noRopes ? 'BACK IN!' : 'SKINS THE CAT!', '#ffd23c'); m.heat = clamp(m.heat + 0.15, 0, 1); m.emit({ type: 'crowd', kind: 'pop' }); m.sfx('rope_' + ((m.arena && m.arena.ropeType) || 'padded'), 0.6); m.highSpots += 0.8; m.progress(); w.stats.reversals++; }
+  m.pop(w, m.ry.noRopes ? 'BACK IN!' : 'SKINS THE CAT!', '#ffd23c'); m.heat = clamp(m.heat + 0.15, 0, 1); m.emit({ type: 'crowd', kind: 'pop' }); m.ropeHit(w, edgeOf(m, w), 0.8, { v: 0.6, src: 'royal-skin-cat' }); m.highSpots += 0.8; m.progress(); w.stats.reversals++; }
 /** from the apron (or a lost grip) down to the floor: the floor touch eliminates him (updRoyal) */
-function fallOff(m, w, by, how) { const e = edgeOf(m, w); w.tossedBy = by || w.tossedBy; w.overTop = true; w.ryHow = how; w.x += e.n.x * 1.0; w.y += e.n.y * 1.0; w.z = 0; w.setState('down', { downT: 2.6, downFace: 'up', fall: 0.3 }); m.thud(w, 1.3); m.sfx('slam', 0.6); if (by) m.pop(by, how === ELIM.apron ? 'KNOCKS HIM OFF!' : 'GONE!', '#ffd23c'); }
+function fallOff(m, w, by, how) { const e = edgeOf(m, w); w.tossedBy = by || w.tossedBy; w.overTop = true; w.ryHow = how; w.x += e.n.x * 1.0; w.y += e.n.y * 1.0; w.z = 0; w.setState('down', { downT: 2.6, downFace: 'up', fall: 0.3 }); m.impact(w, 1.15, { h: Math.max(w._fz || 0, 30), src: 'royal-elim' }); if (by) m.pop(by, how === ELIM.apron ? 'KNOCKS HIM OFF!' : 'GONE!', '#ffd23c'); }
 
 /** every step: floor touches after going over the top, the gang-up AI, eliminated men walking to the back */
 export function updRoyal(m) { const Y = m.ry; if (!Y || m.phase !== 'fight') return; const R = m.ring;

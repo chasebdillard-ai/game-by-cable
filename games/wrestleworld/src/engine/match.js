@@ -16,6 +16,7 @@ import { asylumCfg, setupAsylum, asyUpdW, asyUse, asyStrike, ASY_STATES } from '
 import { punjabiCfg, setupPunjabi, updPunjabi, pjUpdW, pjUse, pjStrike, pjZone, pjProp, PJ_STATES } from './punjabi.js';
 
 export const DT = 1 / 60;
+const LEAN_ST = new Set(['stand', 'stun', 'atk', 'taunt', 'tacks']); // #8 rope leans
 const ROPE_BREAKS_SUB = 5;
 const TEAM_COL = ['#ff6b6b', '#6bb5ff', '#6be08a', '#ffd23c', '#c27bff', '#ff8a3d'];
 export const SAFETY_CAP = 75; // game-minutes; internal bug guard only
@@ -130,15 +131,46 @@ export class Match {
   isFin(w, id) { return !!(w && w.set && (w.set.fin === id || w.set.fin2 === id)) || !!(w && w.d && w.d.finMoves && w.d.finMoves.includes(id)); }
   sigFinisher(w, id) { const f = w && w.d && w.d.finMoves; if (!f || !f.includes(id)) return; this.banner(this.mvName(w, id).toUpperCase() + '!!', '#ffd23c'); this.heat = clamp(this.heat + 0.15, 0, 1); this.emit({ type: 'crowd', kind: 'cheer' }); if (w.special > 0) { w.special = 0; w.spirit = 45; w.stats.finishers++; } }
   sfx(n, v) { if (n === 'rope' && this.rope && this.rope.none) return; this.emit({ type: 'sfx', name: n, v }); }
-  /** a body hits a surface: canvas (boomy, rattles; scaled by impact × body weight) or the floor mats outside */
-  thud(w, impact = 1) { const kg = (w.d && w.d.weightKg) || 100; const v = impact * (0.7 + kg / 330); const onRing = w.area !== 'floor' && !(w.onTable && w.onTable.state === 'setup'); this.sfx(onRing ? 'canvas' : 'floor', v);
-    // Phase 5 ring give: the canvas dips at the impact point and the whole ring (apron, ropes, posts) bounces ∝ impact × weight;
-    // the body bounces a little off the mat (w.bz, drawn by the renderer); big slams nudge the camera
-    if (onRing) { this.ringHit(w.x, w.y, v); w.bumpT = 0; w.bumpA = clamp(v * 2.2, 0.8, 4.5); if (v > 1.25) this.emit({ type: 'shake', amt: Math.min(3.5, (v - 1) * 2.4) }); } else { w.bumpT = 0; w.bumpA = clamp(v * 0.9, 0.3, 1.6); } }
+  /** enhancement sprint #8 — THE ring-impact model. Every body meeting a surface (slams, bumps, dives, ladder / cage / bamboo falls,
+   *  battle-royal eliminations, tope landings, the cover) goes through here, so the look and the sound are the same for the same hit:
+   *  v = k (how hard the move drives him down) × weight (0.7 + kg/330) × fall (0.85 + 0.075·√h, h = how far his body dropped in the last
+   *  ~1 s, tracked for every wrestler as w._fz, or o.h when the caller knows it). On the ring: canvas dip at the impact point sized by v
+   *  (renderer), ring bob (apron, posts, ropes), rope shiver on every rope of that ring and a real recoil on the nearest side when the
+   *  body lands by the ropes, camera shake on big ones, body bounce; the layered sound = recorded bump + board boom + spring/chain rattle
+   *  ('canvas'). Outside: the dead floor-mat thud ('floor'). Every impact is logged in m.impacts (tests/ring-impact.mjs). */
+  impact(w, k = 1, o = {}) { const kg = o.kg || (w && w.d && w.d.weightKg) || 100; const x = o.x !== undefined ? o.x : w.x, y = o.y !== undefined ? o.y : w.y;
+    const h = Math.max(0, o.h !== undefined ? o.h : (w && w._fz) || 0); if (w) w._fz = 0; const fall = clamp(0.85 + 0.075 * Math.sqrt(h) + h / 250, 0.85, 2.4);
+    const v = clamp(k * (0.7 + kg / 330) * fall, 0.05, 2.6); const onTable = w && w.onTable && w.onTable.state === 'setup'; const area = o.surf || (onTable ? 'table' : this.ring.area(x, y)); const onRing = area === 'ring' || area === 'apron';
+    if (!o.silent) this.sfx(onRing ? 'canvas' : 'floor', area === 'apron' ? v * 1.1 : v);
+    if (onRing) { this.ringHit(x, y, area === 'apron' ? v * 0.55 : v, kg); const R = this.ring, rg = R.multi ? R.ringAt(x, y) || R : R, sd = rg.sd(x, y); if (sd > -0.95 && !this.rope.none) { const e = rg.nearestEdge(x, y); this.emit({ type: 'rope', edge: e.i, t: this.time, u: this.edgeU(e, x, y), amp: clamp(v * 0.55 * (1 - Math.max(0, -sd - 0.2) / 0.75), 0.2, 1.3), ring: R.multi ? R.rings.indexOf(rg) : 0 }); }
+      if (w) { w.bumpT = 0; w.bumpA = clamp(v * 2.2, 0.8, 4.5); } if (v > 1.25) this.emit({ type: 'shake', amt: Math.min(3.5, (v - 1) * 2.4) }); }
+    else { if (w) { w.bumpT = 0; w.bumpA = clamp(v * 0.9, 0.3, 1.6); } if (v > 1.7) this.emit({ type: 'shake', amt: Math.min(2, (v - 1.5) * 2) }); }
+    const L = this.impacts || (this.impacts = []); L.push({ t: this.time, src: o.src || 'body', area, kg, h: Math.round(h), v: Math.round(v * 100) / 100, dip: onRing, snd: o.silent ? null : onRing ? 'canvas' : 'floor' }); if (L.length > 400) L.splice(0, 100);
+    return v; }
+  /** a body hits a surface (older name, kept for every caller): the unified impact model above */
+  thud(w, impact = 1, o) { return this.impact(w, impact, o); }
+  /** a body hits the ropes (rope runs, Irish whips, springboards, stepping through / over, a battle-royal man hung over the top, leaning in):
+   *  the side stretches at the contact point and twangs back (amp ∝ speed × weight), the rope sound of this ring's rope type with the
+   *  recorded squeak on top, the ring answers with a light bob. Logged like every impact. */
+  ropeHit(w, e, amp = 1, o = {}) { if (!e) return; const kg = (w && w.d && w.d.weightKg) || 100; const a = clamp(amp * (0.7 + kg / 330), 0.15, 1.8); const x = w ? w.x : (e.a.x + e.b.x) / 2, y = w ? w.y : (e.a.y + e.b.y) / 2;
+    this.emit({ type: 'rope', edge: e.i, t: this.time, u: o.u !== undefined ? o.u : this.edgeU(e, x, y), amp: a, ring: this.ring.multi ? this.ring.rings.indexOf(this.ring.ringAt(x, y)) : 0 });
+    if (!o.silent) this.sfx(this.rope && this.rope.hurts ? 'rope_barbed' : 'rope_' + ((this.arena && this.arena.ropeType) || 'padded'), o.v !== undefined ? o.v : clamp(0.35 + a * 0.45, 0.3, 1.2)); if (!o.noBob) this.ringHit(x, y, 0.1 + a * 0.1);
+    const L = this.impacts || (this.impacts = []); L.push({ t: this.time, src: o.src || 'rope', area: 'rope', kg, h: 0, v: Math.round(a * 100) / 100, dip: false, rope: true, snd: o.silent ? null : 'rope' }); if (L.length > 400) L.splice(0, 100); }
+  /** #8: leaning on / backed into the ropes (standing, stunned, striking, taunting): the side takes his weight with a quiet squeak when he
+   *  settles in, and springs back with a wobble when he comes off it. Hysteresis (on past -0.45, off inside -0.6) + 0.6 s between squeaks. */
+  ropeLean(w) { if (this.rope.none || w.area !== 'ring' || !LEAN_ST.has(w.state)) { w._onR = null; return; } const sd = this.ring.sd(w.x, w.y);
+    if (!w._onR && sd > -0.45) { w._onR = this.ring.nearestEdge(w.x, w.y); if (this.time - (w._leanT || -9) > 1.2) { w._leanT = this.time; this.ropeHit(w, w._onR, 0.4, { v: 0.22, noBob: true, src: 'lean' }); } }
+    else if (w._onR && sd < -0.6) { const e = w._onR; w._onR = null; this.ropeHit(w, e, 0.45, { silent: true, noBob: true, src: 'lean-off' }); } }
+  /** a body driven into a turnbuckle (whip to the corner, a corner splash / running knee landing, a back into the buckles): the padded
+   *  buckle thump (recorded) + the hardware rattle, both sides of that corner recoil, the ring bobs. Exposed steel = the steel clang. */
+  buckleHit(w, ci, amp = 1, o = {}) { const R = this.ring; if (ci === undefined || ci < 0) { const c = R.nearestCorner(w.x, w.y); ci = c.i; } const n = R.edges.length; const kg = (w && w.d && w.d.weightKg) || 100; const a = clamp(amp * (0.7 + kg / 330), 0.2, 1.8);
+    for (const e of [R.edges[ci], R.edges[(ci - 1 + n) % n]]) if (e && !this.rope.none) this.emit({ type: 'rope', edge: e.i, t: this.time, u: e.a === R.verts[ci] ? 0.06 : 0.94, amp: a * 0.8 });
+    if (!o.silent) this.sfx(this.arena && this.arena.exposedBuckles ? 'steel' : 'buckle', clamp(0.5 + a * 0.35, 0.4, 1.2)); this.ringHit(w.x, w.y, 0.15 + a * 0.2); if (a > 1.2) this.emit({ type: 'shake', amt: 1 });
+    const L = this.impacts || (this.impacts = []); L.push({ t: this.time, src: o.src || 'buckle', area: 'buckle', kg, h: 0, v: Math.round(a * 100) / 100, dip: false, rope: true, snd: o.silent ? null : 'buckle' }); if (L.length > 400) L.splice(0, 100); }
   /** 0..1 position of (x,y) along edge e (where a body hits the ropes) */
   edgeU(e, x, y) { const dx = e.b.x - e.a.x, dy = e.b.y - e.a.y; return clamp(((x - e.a.x) * dx + (y - e.a.y) * dy) / (dx * dx + dy * dy || 1), 0.08, 0.92); }
   /** canvas dip + ring bounce at (x,y); amp ~0.1 (a running step) … 2 (a heavyweight off the top). Renderer-only effect (event). */
-  ringHit(x, y, amp) { this.emit({ type: 'ring', x, y, amp }); }
+  ringHit(x, y, amp, kg) { this.emit({ type: 'ring', x, y, amp, kg }); }
   /** footsteps: one per stride half (walk/run phase crosses π); running in the ring thumps the boards and shakes the ring lightly */
   footstep(w, run) { const ph = Math.floor(w.walkPh / Math.PI); if (ph === w.stepPh) return; w.stepPh = ph; const kg = (w.d && w.d.weightKg) || 100; const onRing = w.area !== 'floor';
     const v = (run ? 0.55 : 0.22) * (0.55 + kg / 220); this.sfx(onRing ? 'step_canvas' : 'step', v); if (onRing && run) this.ringHit(w.x, w.y, 0.09 + kg / 1400); }
@@ -167,7 +199,7 @@ export class Match {
     for (const L of this.lockups.slice()) this.updLockup(L);
     for (const P of this.pairs.slice()) this.updPair(P);
     if (this.pins) this.updPin(); if (this.subs) this.updSub();
-    for (const w of this.all) if (!(this.rm && w.hidden && w.state === 'waiting')) this.updW(w);
+    for (const w of this.all) if (!(this.rm && w.hidden && w.state === 'waiting')) { const hz0 = w.z - w.surf; this.updW(w); this.ropeLean(w); const hz = Math.max(hz0, w.z - w.surf); w._fz = hz > (w._fz || 0) ? hz : Math.max(0, (w._fz || 0) - DT * 45); } // #8: how far each body has dropped lately (impact model)
     this.separate(); for (const rf of this.refs) this.updRef(rf); this.updObjects(); this.updDoor(); this.updWarCage(); updChamber(this); updReaper(this); updPunjabi(this); if (this.ry) updRoyal(this); if (this.rm) updRumble(this); this.updElims(); this.updRules(); this.updFx();
     this.heat = clamp(this.heat - DT * 0.012, 0.12, 1);
     this.updFlow();
@@ -348,13 +380,13 @@ export class Match {
   startRunClimb(w, ci) { const R = this.ring; const p1 = R.cornerInside(ci, 0.95), p2 = R.cornerInside(ci, 0.42); w.setState('runClimb', { rc: { ci, x0: w.x, y0: w.y, p1, p2 } }); w.cornerI = ci; w.dir = Math.atan2(p2.y - w.y, p2.x - w.x); this.sfx('rope', 0.5); w.stats.moves.add('runClimb'); this.heat = clamp(this.heat + 0.04, 0, 1); }
   updRunClimb(w) { const C = w.rc, R = this.ring; const t = w.t; const A = 0.17, B = 0.36;
     if (t < A) { const k = t / A; w.x = lerp(C.x0, C.p1.x, k); w.y = lerp(C.y0, C.p1.y, k); w.z = RING_Z + Math.sin(k * Math.PI * 0.5) * 12; w.pose = getPose('ropeStep'); }
-    else { const k = clamp((t - A) / (B - A), 0, 1); if (!C.s2) { C.s2 = true; for (const e of [R.edges[C.ci], R.edges[(C.ci - 1 + R.edges.length) % R.edges.length]]) if (e) this.emit({ type: 'rope', edge: e.i, t: this.time, u: e.a === R.verts[C.ci] ? 0.1 : 0.9, amp: 0.6 }); this.sfx('rope', 0.6); }
+    else { const k = clamp((t - A) / (B - A), 0, 1); if (!C.s2) { C.s2 = true; for (const e of [R.edges[C.ci], R.edges[(C.ci - 1 + R.edges.length) % R.edges.length]]) if (e) this.ropeHit(w, e, 0.55, { u: e.a === R.verts[C.ci] ? 0.1 : 0.9, silent: e !== R.edges[C.ci], src: 'run-climb' }); }
       w.x = lerp(C.p1.x, C.p2.x, k); w.y = lerp(C.p1.y, C.p2.y, k); w.z = RING_Z + 12 + (TOP_Z - 12) * k + Math.sin(k * Math.PI) * 4; w.pose = mixPose(getPose('ropeStep'), getPose('perch'), k); }
     if (t >= B) { w.z = RING_Z + TOP_Z; const o = this.nearestOpp(w); if (o) w.dir = Math.atan2(o.y - w.y, o.x - w.x); w.setState('top', { quick: true }); } }
   /** springboard: step onto the ropes (they sag under him), then launch — over the top to a man on the floor (outside dive) or back
    *  into the ring at the nearest opponent (Springboard slot). From the apron (fromApron) it is a slingshot into the ring. */
   startSpring(w, e, tgt, fromApron) { const sd = this.ring.sd(w.x, w.y); w.setState('spring', { sp: { e, tgt, fromApron, x0: w.x, y0: w.y, z0: w.z, x1: w.x + e.n.x * (-0.12 - sd), y1: w.y + e.n.y * (-0.12 - sd) } }); w.dir = Math.atan2(e.n.y, e.n.x); w.stats.moves.add('springboard');
-    this.emit({ type: 'rope', edge: e.i, t: this.time, u: this.edgeU(e, w.x, w.y), amp: 1.3 }); this.sfx('rope_' + ((this.arena && this.arena.ropeType) || 'padded'), 0.7); this.heat = clamp(this.heat + 0.05, 0, 1); }
+    this.ropeHit(w, e, 1.15, { v: 0.75, src: 'springboard' }); this.heat = clamp(this.heat + 0.05, 0, 1); }
   updSpring(w) { const S = w.sp, k = clamp(w.t / 0.24, 0, 1); w.x = lerp(S.x0, S.x1, k); w.y = lerp(S.y0, S.y1, k); w.z = lerp(S.z0, RING_Z + 17, Math.sin(k * Math.PI * 0.5)) - Math.sin(k * Math.PI) * 3; w.pose = mixPose(getPose('squat'), getPose('ropeStep'), k);
     if (k < 1) return; const e = S.e, R = this.ring; let tgt = S.tgt; let id;
     const out = !S.fromApron && (tgt && tgt.area === 'floor' || (!tgt && this.oppsOf(w).some(o => o.area === 'floor' && ((o.x - w.x) * e.n.x + (o.y - w.y) * e.n.y) > 0.4 && dist(o.x, o.y, w.x, w.y) < 6.5)));
@@ -362,7 +394,7 @@ export class Match {
     else { if (!tgt || tgt.area === 'floor') { let bd = 7; tgt = null; for (const o of this.oppsOf(w)) { const d = dist(w.x, w.y, o.x, o.y); if (o.area === 'ring' && d < bd && !o.busy()) { bd = d; tgt = o; } } } id = MOVES[w.set.spring] ? w.set.spring : 'springCrossbody'; }
     this.startDive(w, tgt, id, true, { from: 'spring' }); }
   /** WarCage: climb over the ropes between the two rings */
-  crossOver(w, e) { const R = this.ring, sd = R.sd(w.x, w.y); const d = 2 * R.apronW - sd + 0.75; const p = { x: w.x + e.n.x * d, y: w.y + e.n.y * d }; this.startTrans(w, p, 0.85, 'climb', 'stand'); w.tr.cross = true; this.sfx('rope', 0.4); }
+  crossOver(w, e) { const R = this.ring, sd = R.sd(w.x, w.y); const d = 2 * R.apronW - sd + 0.75; const p = { x: w.x + e.n.x * d, y: w.y + e.n.y * d }; this.startTrans(w, p, 0.85, 'climb', 'stand'); w.tr.cross = true; this.ropeHit(w, e, 0.35, { v: 0.4, noBob: true, src: 'cross-over' }); }
   useAction(w, wv) {
     const R = this.ring;
     if (this.ry && royalUse(this, w)) return; // battle royal: dump a downed man over the top
@@ -404,7 +436,7 @@ export class Match {
     if (mate.ctrl === 'cpu' && w.ctrl !== 'cpu' && this.cfg.followLegal !== false) { mate.ctrl = w.ctrl; mate.brain = null; w.ctrl = 'cpu'; w.brain = new (w.brainClass || Brain)(w); }
     else if (w.ctrl !== 'cpu' && mate.ctrl === 'cpu' && !mate.brain) mate.brain = new Brain(mate);
     const ip = R.cornerInside(ci, 1.2); this.startTrans(mate, ip, 0.7, 'enter', 'stand');
-    this.startTrans(w, spot, 0.8, 'apron', 'apron'); this.sfx('rope', 0.4); this.heat = clamp(this.heat + 0.05, 0, 1);
+    this.startTrans(w, spot, 0.8, 'apron', 'apron'); this.ropeHit(w, this.ring.nearestEdge(w.x, w.y), 0.35, { v: 0.4, noBob: true, src: 'to-apron' }); this.heat = clamp(this.heat + 0.05, 0, 1);
   }
   // ---------------- running / whips ----------------
   ctrlRun(w, wv) {
@@ -429,19 +461,19 @@ export class Match {
   /** running / whipped into a side with nothing to bounce off: barbed wire snags and cuts you; no ropes = you pull up at
    *  the edge when running, or get sent tumbling out to the floor when whipped (inside a cage/structure you crash at the edge) */
   ropeless(w, e) { const rs = this.rope, R = this.ring, whipped = w.state === 'whipped'; const sd = R.sd(w.x, w.y); w.x -= e.n.x * (sd + 0.35); w.y -= e.n.y * (sd + 0.35); w.rebounds = 0;
-    if (rs.hurts) { this.sfx('rope_barbed', 0.9); this.sfx('wire'); this.emit({ type: 'rope', edge: e.i, t: this.time }); this.hurt(w, null, 'body', whipped ? 6 : 4); this.bleedMaybe(w, whipped ? 0.4 : 0.25); this.pop(w, 'CAUGHT IN THE WIRE!', '#f66'); this.heat = clamp(this.heat + 0.06, 0, 1);
+    if (rs.hurts) { this.ropeHit(w, e, 0.8, { v: 0.9, src: 'barbed-rope' }); this.sfx('wire'); this.hurt(w, null, 'body', whipped ? 6 : 4); this.bleedMaybe(w, whipped ? 0.4 : 0.25); this.pop(w, 'CAUGHT IN THE WIRE!', '#f66'); this.heat = clamp(this.heat + 0.06, 0, 1);
       if (whipped) w.setState('down', { downT: 1.5, downFace: 'up', fall: 0.3 }); else w.setState('stun', { stunT: 0.7, stunPose: 'reel' }); return; }
     const boxed = this.cage || this.asy || this.rules.warcage || this.ch || (e.inner && R.multi);
     if (!whipped || boxed) { if (whipped) { this.hurt(w, null, 'body', 3); this.thud(w, 0.8); w.setState('down', { downT: 1.2, downFace: 'down', fall: 0.3 }); } else w.setState('stun', { stunT: 0.35, stunPose: 'reel' }); return; }
     const out = R.apronW + 0.95; const p = { x: w.x + e.n.x * (out - R.sd(w.x, w.y)), y: w.y + e.n.y * (out - R.sd(w.x, w.y)) }; this.startTrans(w, p, 0.55, 'roll', 'down');
     w.tr.after = () => { w.downT = 1.8; w.downFace = 'up'; this.hurt(w, null, 'body', 5); this.thud(w, 1.4); this.emit({ type: 'shake', amt: 2 }); };
     this.pop(w, 'OUT TO THE FLOOR!', '#ffd23c'); this.emit({ type: 'crowd', kind: 'ooh' }); this.heat = clamp(this.heat + 0.05, 0, 1); }
-  rebound(w, e) { if (this.rope.noRebound) return this.ropeless(w, e); const f = w.fv(); const d = f.x * e.n.x + f.y * e.n.y; const rx = f.x - 2 * d * e.n.x, ry = f.y - 2 * d * e.n.y; w.dir = Math.atan2(ry, rx); w.rebounds++; const rs = this.rope; w.ropeK = rs.bounce; this.sfx('rope_' + ((this.arena && this.arena.ropeType) || 'padded'), rs.sfx + 0.2); if (this.cage || this.asy) this.sfx('cage', 0.4); this.emit({ type: 'rope', edge: e.i, t: this.time, u: this.edgeU(e, w.x, w.y), amp: 1 + ((w.d && w.d.weightKg) || 100) / 250, ring: this.ring.multi ? this.ring.rings.indexOf(this.ring.ringAt(w.x, w.y)) : 0 }); this.ringHit(w.x, w.y, 0.18);
+  rebound(w, e) { if (this.rope.noRebound) return this.ropeless(w, e); const f = w.fv(); const d = f.x * e.n.x + f.y * e.n.y; const rx = f.x - 2 * d * e.n.x, ry = f.y - 2 * d * e.n.y; w.dir = Math.atan2(ry, rx); w.rebounds++; const rs = this.rope; w.ropeK = rs.bounce; this.ropeHit(w, e, w.state === 'whipped' ? 1.5 : 1.35, { v: rs.sfx + 0.2, src: w.state === 'whipped' ? 'whip-ropes' : 'rope-run' }); if (this.cage || this.asy) this.sfx('cage', 0.4);
     const sd = this.ring.sd(w.x, w.y); w.x -= e.n.x * (sd + rs.push); w.y -= e.n.y * (sd + rs.push);
     if (this.rules.barbed) { this.hurt(w, null, 'body', 4); this.sfx(this.rope.hurts ? 'rope_barbwrap' : 'wire'); if (this.rules.blood && chance(0.25)) this.bleed(w); this.pop(w, 'BARBED WIRE!', '#f66'); this.heat = clamp(this.heat + 0.04, 0, 1); } }
   ctrlWhipped(w) {
     const R = this.ring, f = w.fv(), sp = RUN * 0.95 * (w.rebounds ? (w.ropeK || 1) : 1); w.x += f.x * sp * DT; w.y += f.y * sp * DT; w.walkPh += DT * 14; w.pose = walkPose(w.walkPh, 1); this.footstep(w, true);
-    if (w.whipCorner !== undefined) { const p = R.cornerInside(w.whipCorner, 0.55); if (dist(w.x, w.y, p.x, p.y) < 0.35 || R.sd(w.x, w.y) > -0.3) { w.x = p.x; w.y = p.y; w.dir = Math.atan2(-p.y, -p.x); w.setState('cornered', { stunT: 2.2 - w.S.recovery / 100 }); this.sfx(this.arena && this.arena.exposedBuckles ? 'steel' : 'buckle', 0.9); if (this.rules.barbed) { this.hurt(w, null, 'body', 4); this.bleedMaybe(w, 0.2); } return; } }
+    if (w.whipCorner !== undefined) { const p = R.cornerInside(w.whipCorner, 0.55); if (dist(w.x, w.y, p.x, p.y) < 0.35 || R.sd(w.x, w.y) > -0.3) { w.x = p.x; w.y = p.y; w.dir = Math.atan2(-p.y, -p.x); w.setState('cornered', { stunT: 2.2 - w.S.recovery / 100 }); this.buckleHit(w, w.whipCorner, 1, { src: 'whip-corner' }); if (this.rules.barbed) { this.hurt(w, null, 'body', 4); this.bleedMaybe(w, 0.2); } return; } }
     else if (R.sd(w.x, w.y) > -0.42) { const e = R.nearestEdge(w.x, w.y); if (f.x * e.n.x + f.y * e.n.y > 0) { this.rebound(w, e); if (w.state !== 'whipped') return; if (w.rebounds > 1) return w.setState('stand'); } }
     if (w.t > 3.5) return w.setState('stand');
     this.keepIn(w); this.checkRunContact(w, true);
@@ -459,12 +491,12 @@ export class Match {
       const ot = Math.max(o.pressT.weak ?? -9, o.pressT.med ?? -9, o.pressT.strong ?? -9), wt = Math.max(w.pressT.weak ?? -9, w.pressT.med ?? -9, w.pressT.strong ?? -9);
       if (op && oFacing && o.state !== 'run' && (!rp || ot < wt)) { o.dir = Math.atan2(w.y - o.y, w.x - o.x); this.startPair(o, w, o.set.ctrRun, { counter: true }); o.stats.reversals++; return; }
       if (rp) { const id = rp === 3 ? w.set.runC : rp === 2 ? w.set.runB : w.set.runA; return this.runMove(w, o, id); }
-      if (o.state === 'run' || o.state === 'whipped') { w.setState('down', { downT: 0.8, downFace: 'up' }); o.setState('down', { downT: 0.8, downFace: 'up' }); this.sfx('slam', 0.6); return; }
+      if (o.state === 'run' || o.state === 'whipped') { w.setState('down', { downT: 0.8, downFace: 'up' }); o.setState('down', { downT: 0.8, downFace: 'up' }); this.impact(w, 0.55, { kg: ((w.d && w.d.weightKg) || 100) + ((o.d && o.d.weightKg) || 100), x: (w.x + o.x) / 2, y: (w.y + o.y) / 2, src: 'collide' }); return; }
       // bump
       w.setState('stun', { stunT: 0.45, stunPose: 'reel' }); o.setState('stun', { stunT: 0.55, stunPose: 'reel', vx: f.x * 2, vy: f.y * 2 }); this.sfx('hit', 0.5); return;
     }
     // ref bump
-    const r = this.ref; if (r.state !== 'down' && dist(w.x, w.y, r.x, r.y) < 0.45 && chance(0.15)) { r.state = 'down'; r.downT = 6; this.pop(r, 'REF DOWN!', '#ff8'); this.sfx('slam', 0.6); this.heat = clamp(this.heat + 0.06, 0, 1); }
+    const r = this.ref; if (r.state !== 'down' && dist(w.x, w.y, r.x, r.y) < 0.45 && chance(0.15)) { r.state = 'down'; r.downT = 6; this.pop(r, 'REF DOWN!', '#ff8'); this.impact(r, 0.6, { h: 0, kg: 113, src: 'ref' }); this.heat = clamp(this.heat + 0.06, 0, 1); }
   }
   runMove(w, o, id) { const m = MOVES[id]; if (!m) return; const a = anim(id); if (a.kind === 'strike') { w.setState('atk', { atk: { id, a, hit: false, run: true } }); w.dir = Math.atan2(o.y - w.y, o.x - w.x); } else this.startPair(w, o, id, { running: true }); }
   // ---------------- strikes ----------------
@@ -512,7 +544,9 @@ export class Match {
     if (tgt.state === 'doorExit') return this.pullBack(tgt, w);
     if (tgt.lad && ['climbLadder', 'onLadder', 'grab', 'ladderBrawl'].includes(tgt.state)) { if (tgt.state === 'climbLadder' && (tgt.climbZ || 0) < 14) { this.leaveLadder(tgt); tgt.z = tgt.base; tgt.setState('stun', { stunT: 0.6, stunPose: 'reel' }); return; } if (this.shakeLadder(tgt.lad, w, 0.35 * this.lateK())) return; if (chance(0.45 * this.lateK())) { this.leaveLadder(tgt); return this.knockOff(tgt); } this.pop(tgt, 'HANGS ON!', '#fff'); return; }
     if (['top', 'climbCage', 'cageTop'].includes(tgt.state)) return this.knockOff(tgt);
-    if (tgt.state === 'apron') { const R = this.ring, e = R.nearestEdge(tgt.x, tgt.y); tgt.setState('down', { downT: 2, downFace: 'up' }); tgt.x += e.n.x * 1.3; tgt.y += e.n.y * 1.3; tgt.z = 0; this.keepIn(tgt); this.sfx('slam'); return; }
+    if (tgt.state === 'apron') { const R = this.ring, e = R.nearestEdge(tgt.x, tgt.y); tgt.setState('down', { downT: 2, downFace: 'up' }); tgt.x += e.n.x * 1.3; tgt.y += e.n.y * 1.3; tgt.z = 0; this.keepIn(tgt); this.impact(tgt, 0.9, { h: RING_Z, src: 'apron-knock' }); return; }
+    if (tgt.state === 'cornered') this.buckleHit(tgt, undefined, k.run ? 1.1 : 0.5, { src: k.run ? 'corner-run' : 'corner-strike' }); // #8: driven into the buckles
+    else if (tgt.area === 'ring' && !this.rope.none && this.ring.sd(tgt.x, tgt.y) > -0.5) this.ropeHit(tgt, this.ring.nearestEdge(tgt.x, tgt.y), 0.55, { v: 0.35, noBob: true, src: 'strike-ropes' }); // knocked back into the ropes
     const knock = m.knock || isW || k.run || tgt.state === 'run' || tgt.state === 'whipped' || chance(tgt.dmgRatio() * 0.35 + (m.tier >= 3 ? 0.2 : 0));
     tgt.dir = Math.atan2(w.y - tgt.y, w.x - tgt.x);
     if (knock && !isW && tgt.area === 'ring' && w.area === 'ring' && !this.ry && !this.rules.cage && !this.rules.warcage && !this.ring.multi && w.brain && w.brain.flyer && w.brain.flyer() && this.ring.sd(tgt.x, tgt.y) > -0.95 && chance(0.55)) { const e = this.ring.nearestEdge(tgt.x, tgt.y);
@@ -646,7 +680,8 @@ export class Match {
       const stat = ['powerbomb', 'slam', 'chokeslam', 'spinebuster', 'backbreaker', 'giantSwing'].includes(m.tpl[0]) ? att.S.power : att.S.tech;
       this.hurt(def, att, m.part, dmg * (0.75 + stat / 200)); this.momentumTo(att.team, dmg);
       const slammy = SLAMMY.has(m.tpl[0]) && last;
-      if (slammy) this.thud(def, m.tier >= 3 ? 1.35 : 0.95); else this.sfx(m.tpl[0] === 'whipChain' ? 'chop' : 'hit', 1); if (slammy) { this.emit({ type: 'shake', amt: m.tier >= 3 ? 3 : 1.5 }); this.emit({ type: 'dust', x: def.x, y: def.y, z: def.surf }); }
+      if (P.opt.corner && def.area === 'ring') this.buckleHit(def, undefined, last ? 0.8 : 0.45, { src: 'corner-move', silent: !last && P.hits > 1 }); // #8: corner moves rattle the buckles
+      if (slammy) this.impact(def, m.tier >= 3 ? 1.2 : 0.85, { kg: ((def.d && def.d.weightKg) || 100) + (a.aEnd === 'down' || a.aDown ? ((att.d && att.d.weightKg) || 100) * 0.45 : 0), h: Math.max(def._fz || 0, P.opt.fromTop ? 40 : 0), src: 'move' }); else this.sfx(m.tpl[0] === 'whipChain' ? 'chop' : 'hit', 1); if (slammy) { this.emit({ type: 'shake', amt: m.tier >= 3 ? 3 : 1.5 }); this.emit({ type: 'dust', x: def.x, y: def.y, z: def.surf }); }
       if (m.tier >= 3 && last) { this.heat = clamp(this.heat + 0.03 * m.tier, 0, 1); this.emit({ type: 'crowd', kind: 'ooh' }); }
       if (last && slammy) this.checkLand(def, att, true);
       if (m.part === 'head' && m.tier >= 3 && last) this.bleedMaybe(def, 0.06 + def.dmg.head / this.maxH(def) * 0.25);
@@ -742,10 +777,10 @@ export class Match {
     if (k >= 1 && !D.done) { D.done = true; const t = D.tgt; const m = D.m;
       const hit = t && dist(w.x, w.y, t.x, t.y) < 1.25 && !['pairA', 'pairD', 'dive', 'trans'].includes(t.state) && (D.dv.standing && !D.dv.any ? t.state !== 'down' || D.fromRun : true);
       if (hit && this.isFin(w, m.id)) this.emit({ type: 'finisher', x: t.x, y: t.y, z: t.surf, t0: this.time - (D.pre || 0) - D.dur - 0.15, id: m.id, dive: true }); // broadcast camera: instant replay
-      if (hit) { this.hurt(t, w, m.part, m.dmg * (0.75 + w.S.aerial / 200) * (this.ring.area(t.x, t.y) === 'floor' ? 1.1 : 1)); this.thud(t, 1.4); this.emit({ type: 'shake', amt: 2.5 }); this.heat = clamp(this.heat + 0.15, 0, 1); this.emit({ type: 'crowd', kind: 'cheer' }); this.highSpots += 1; this.momentumTo(w.team, m.dmg);
+      if (hit) { this.hurt(t, w, m.part, m.dmg * (0.75 + w.S.aerial / 200) * (this.ring.area(t.x, t.y) === 'floor' ? 1.1 : 1)); this.impact(t, 1.05, { h: Math.max(w._fz || 0, t._fz || 0), kg: ((t.d && t.d.weightKg) || 100) + ((w.d && w.d.weightKg) || 100) * 0.45, src: 'dive' }); w._fz = 0; this.emit({ type: 'shake', amt: 2.5 }); this.heat = clamp(this.heat + 0.15, 0, 1); this.emit({ type: 'crowd', kind: 'cheer' }); this.highSpots += 1; this.momentumTo(w.team, m.dmg);
         if (t.state !== 'down') { t.setState('down', { downT: this.downTime(t, 3), downFace: 'up', fall: 0.3 }); } else t.downT += 1.2; this.checkLand(t, w);
         if (D.dv.selfDmg) this.hurt(w, null, 'head', D.dv.selfDmg); }
-      else { this.hurt(w, null, 'body', 7); this.thud(w, 1.1); this.pop(w, 'MISSED!', '#f88'); this.heat = clamp(this.heat + 0.08, 0, 1); this.emit({ type: 'crowd', kind: 'ooh' }); this.checkLand(w, null); }
+      else { this.hurt(w, null, 'body', 7); this.impact(w, 1.0, { src: 'dive-miss' }); this.pop(w, 'MISSED!', '#f88'); this.heat = clamp(this.heat + 0.08, 0, 1); this.emit({ type: 'crowd', kind: 'ooh' }); this.checkLand(w, null); }
       const ad = hit ? (D.dv.aDown || 0) : 2.2; w.z = D.z1; this.keepIn(w);
       if (ad > 0) w.setState('down', { downT: ad, downFace: (w.pose.r % 360 + 360) % 360 > 180 ? 'up' : 'down' }); else w.setState('stand'); }
   }
@@ -759,7 +794,7 @@ export class Match {
     const dr = def.dmgRatio(); this.pins.need = (18 + dr * dr * 130 + (att.special > 0 ? 10 : 0)) * (1 - this.urgency() * 0.45); this.progress();
     if (att.d.align === 'heel' && att.ctrl === 'cpu' && def.area === 'ring' && this.ring.sd(def.x, def.y) > -1.4 && chance(0.35 + att.L.aggression / 300)) { this.pins.feet = true; this.pins.need *= 1.35; this.pop(att, 'FEET ON THE ROPES!', '#f88'); this.sfx('boo', 0.6); } // heel leverage
     if (def.brain) def.brain.onPinned(this.pins);
-    att.setState('pin'); def.setState('pinned'); def.downFace = 'up'; this.sfx('slam', 0.5);
+    att.setState('pin'); def.setState('pinned'); def.downFace = 'up'; this.impact(att, 0.32, { h: 0, kg: ((att.d && att.d.weightKg) || 100) * 0.8, x: (att.x + def.x) / 2, y: (att.y + def.y) / 2, src: 'cover' });
   }
   updPin() {
     const P = this.pins, { att, def } = P; P.t += DT; att.pose = getPose(P.quick ? 'bridge' : 'pinCover'); def.pose = getPose({ $: 'lyingUp', fs: 40, bs: -40 }); def.z = def.surf;
@@ -849,7 +884,7 @@ export class Match {
     if (k >= 1) { this.highSpots += 1; this.sfx('cage'); return this.endMatch(w.team, 'Escaped through the Door', this.oppsOf(w), w); } }
   pullBack(t, by) { // stop an escape (door, cage climb) — dragged back in
     if (t.state === 'doorExit') { const d = this.door; t.x = d.x - d.e.n.x * 0.8; t.y = d.y - d.e.n.y * 0.8; t.z = d.z0 ?? RING_Z; }
-    t.z = Math.min(t.z, RING_Z + 6); t.setState('down', { downT: 1.2, downFace: 'down', fall: 0.3 }); this.hurt(t, by, 'body', 3); this.pop(t, 'PULLED BACK IN!', '#ffd23c'); this.sfx('slam'); this.heat = clamp(this.heat + 0.1, 0, 1); this.emit({ type: 'crowd', kind: 'ooh' }); }
+    t.z = Math.min(t.z, RING_Z + 6); t.setState('down', { downT: 1.2, downFace: 'down', fall: 0.3 }); this.hurt(t, by, 'body', 3); this.pop(t, 'PULLED BACK IN!', '#ffd23c'); this.impact(t, 0.9, { src: 'pulled-back' }); this.heat = clamp(this.heat + 0.1, 0, 1); this.emit({ type: 'crowd', kind: 'ooh' }); }
   // ---------------- cage climbing ----------------
   updCage(w) {
     const e = w.cageE; w.pose = getPose({ $: 'climb', t: 0 }); w.dir = Math.atan2(e.n.y, e.n.x); const rg = this.ring.ringAt(w.x, w.y); const sd = rg.sd(w.x, w.y); w.x += e.n.x * (-0.25 - sd); w.y += e.n.y * (-0.25 - sd);
@@ -903,7 +938,7 @@ export class Match {
     L.wobble = Math.max(0, (L.wobble || 0) - DT * 0.35); if (L.wobble >= 1.15) this.tipLadder(L, null); }
   /** shake (strike on a climber) — returns true if the climber fell */
   shakeLadder(L, by, amt = 0.45) { L.wobble = Math.min(1.3, (L.wobble || 0) + amt); this.sfx('ladder', 0.6); for (const c of [L.climber, L.climber2]) if (c && c.grab) { c.grab.grips = Math.max(0, c.grab.grips - 1); c.grab.zone = this.newZone(c.grab.grips); } if (L.wobble >= 1.15) { this.tipLadder(L, by); return true; } return false; }
-  tipLadder(L, by) { const cl = [L.climber, L.climber2].filter(Boolean); L.climber = null; L.climber2 = null; L.state = 'floor'; L.wobble = 0; L.tipT = 0.6; this.sfx('bigslam'); this.emit({ type: 'shake', amt: 3 });
+  tipLadder(L, by) { const cl = [L.climber, L.climber2].filter(Boolean); L.climber = null; L.climber2 = null; L.state = 'floor'; L.wobble = 0; L.tipT = 0.6; this.sfx('ladder', 0.9); this.impact(null, 0.9, { x: L.x, y: L.y, kg: 60, h: 40, src: 'ladder' }); this.emit({ type: 'shake', amt: 3 });
     if (by) { by.stats.moves.add('ladderTip'); this.pop(by, 'TIPS THE LADDER!', '#ffd23c'); }
     for (const c of cl) { c.lad = null; c.grab = null; c.z = Math.max(c.z, RING_Z + 20); this.knockOff(c); c.downT += 1.6 + c.dmgRatio() * 2.5; this.hurt(c, by, 'body', 6); this.checkLand(c, by, true); }
     this.banner(cl.length ? 'THE LADDER GOES OVER!' : 'LADDER KNOCKED DOWN!', '#ffd23c'); this.heat = clamp(this.heat + 0.15 * (cl.length ? 1 : 0.3), 0, 1); this.highSpots += cl.length ? 1.2 : 0; }

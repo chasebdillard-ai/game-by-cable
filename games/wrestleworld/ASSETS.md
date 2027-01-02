@@ -38,6 +38,13 @@ The files in `src/audio/sfx/` are short mono MP3 cuts (trimmed, filtered, level-
 | `bed_low` | crowd bed: murmur (low heat) | [Crowd Talking Quietly Stadium.mp3](https://freesound.org/people/FunWithSound/sounds/381373/) (#381373) | FunWithSound | CC0 1.0 |
 | `bed_mid` | crowd bed: reacting crowd (mid heat) | [R02-08-Applause and Cheering.wav](https://freesound.org/people/craigsmith/sounds/480684/) (#480684) | craigsmith | CC0 1.0 |
 | `bed_hot` | crowd bed: hot crowd (high heat, near-falls) | [applause cheer ext medium crowd enthusiastic whistling for outdoor show nice if take out close claps.flac](https://freesound.org/people/kyles/sounds/455659/) (#455659) | kyles | CC0 1.0 |
+| `buckle1, buckle2` | padded turnbuckle hit (a body whipped into / driven into the corner pad) | [punch on a heavy bag 2 edit](https://freesound.org/people/Luisa_Sanchez/sounds/816825/) (#816825) | Luisa_Sanchez | CC0 1.0 |
+| `buckle3` | padded turnbuckle hit | [11) Punching bag.WAV](https://freesound.org/people/16FPanskaLipovska_Katerina/sounds/497918/) (#497918) | 16FPanskaLipovska_Katerina | CC0 1.0 |
+| `springs1` | ring spring / turnbuckle-chain rattle under every ring bump and corner hit | [metal thing scaffolding spring open rattle ext.flac](https://freesound.org/people/kyles/sounds/637681/) (#637681) | kyles | CC0 1.0 |
+| `springs2` | ring spring rattle under every ring bump | [Official Bedspring Test O.O](https://freesound.org/people/DeqstersLab/sounds/767354/) (#767354) | DeqstersLab | CC0 1.0 |
+| `squeak1, squeak2` | rope squeak on rope runs, whips, springboards, leans | [Rubber squeeze 7.wav](https://freesound.org/people/deleted_user_2104797/sounds/330248/) (#330248) | deleted_user_2104797 | CC0 1.0 |
+| `squeak3` | rope friction creak on rope contacts | [26.07.04- Creaky Playground Swing - Rope Friction 1](https://freesound.org/people/Valerie-Vivegnis/sounds/862995/) (#862995) | Valerie-Vivegnis | CC0 1.0 |
+| `squeak4` | padded rope / turnbuckle cover creak | [Leather - Creak, soft](https://freesound.org/people/Vrymaa/sounds/734598/) (#734598) | Vrymaa | CC0 1.0 |
 
 ## Entrance music (2027-01-02)
 `src/audio/music/*.mp3` — original entrance themes written and synthesised for WrestleWorld 2027 (no samples, no copied melodies,
