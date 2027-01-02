@@ -64,8 +64,11 @@ const P = {
     posts: '#141416', postAccent: '', postLogo: '', postStyle: 'round', pads: [K, K, K], padLogo: WW, padStyle: 'felt', ringHeight: 'tall',
     apron: '#0b0b0d', apronFx: null, apronText: '', apronLogo: NXT, apronLogoSide: WR, apronTrim: '', apronSides: null, skirtFolds: true,
     floor: '#8e9096', mats: '#9a9ca2',
-    barricade: '#0b0b0d', barricadeTop: '#1d1d21', barricadeStyle: 'padded', barricadeLogo: '', barricadeText: '',
-    crowd: 0.93, crowdRows: 10, signs: 0.02, crowdColors: ['#111114', '#18181d', '#0d0d10', '#24242b', '#dcdce2', '#1f2f6a', '#8c1a24', '#2d4f9a', '#3a3a42', '#141418'],
+    barricade: '#0b0b0d', barricadeTop: '#3a3c44', barricadeStyle: 'padded', barricadeLogo: '', barricadeText: '',
+    // NXT Arena v2 (2027-01-02, gbc 30b5b0c): ~300-fan bleacher crowd (crowd 0.5 over 8 rows, gaps + standing fans), crew table/camera ops,
+    // detailed padded barricade — these were first hand-set in pack.json; kept here so a pack rebuild reproduces them exactly.
+    crowd: 0.5, crowdRows: 8, signs: 0.05, crowdGap: 0.7, crowdStand: 0.09, crew: true, barricadeDetail: true,
+    crowdColors: ['#111114', '#1a1a1f', '#0d0d10', '#2a2a31', '#e4e4ea', '#c9cbd2', '#1f3f8a', '#2d5fc0', '#8c1a24', '#c0262e', '#2f7a3a', '#d8b02a', '#5a2a7a', '#3a3a42', '#7a4a2a', '#e06a9a'],
     stage: '#0a0a0d', stageAccent: '#e8eaf0', stageLogo: NXT, towerLogo: NXT, stageText: '', deskLogo: NXTLOCK, stepsLogo: 'none', stepsColor: '#b9bcc2', stepsPad: '#a9acb2',
     light: 0.95, lightColor: '#f2f2ff', venue: 'nxt', timeOfDay: 'night', houseLights: 0.06, wash: '', strobe: true, haze: 0.12, sway: false },
   { id: 'wwe-royal-rumble-2026', name: 'WWE Royal Rumble 2026 (Riyadh)', sides: 4, rumbleDefault: true,

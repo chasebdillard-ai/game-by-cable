@@ -716,18 +716,19 @@
     "Corner back elbow"
    ],
    "look": {
-    "head": "square",
+    "head": "jaw",
     "hair": {
-     "style": "crew",
+     "style": "fade",
      "c1": "#3a2a1e",
-     "c2": "#4a3626"
+     "c2": "#7a5e4c"
     },
     "facial": {
      "style": "none",
      "c1": "#2a1a10"
     },
     "face": {
-     "style": "none"
+     "style": "none",
+     "hd": "cena"
     },
     "top": {
      "style": "bare",
@@ -751,8 +752,14 @@
     },
     "boots": {
      "style": "sneakers",
-     "c1": "#6c7076",
-     "c2": "#e8e8e8"
+     "c1": "#4e5258",
+     "c2": "",
+     "c3": "#8c9098",
+     "pattern": "knit",
+     "sole": "#ececea",
+     "sock": "#2350b8",
+     "sockBand": "#1a2a5e",
+     "sockText": "#f2f2f2"
     },
     "tattoo": {
      "style": "none",
@@ -769,13 +776,14 @@
     "decals": [
      {
       "src": "data/packs/wwe/gear/cena-tee-print.webp",
+      "lo": "data/packs/wwe/gear/cena-tee-print-lo.webp",
       "slot": "chest",
       "robe": true,
       "size": 1,
-      "w": 1.15,
-      "h": 1.15,
-      "at": 0.6,
-      "off": 2.8,
+      "w": 1.72,
+      "h": 1.72,
+      "at": 0.56,
+      "off": 1.5,
       "kind": "print"
      }
     ],
@@ -786,7 +794,7 @@
      "style": "jorts",
      "c1": "#56789c",
      "c2": "#1d2f6a",
-     "c3": "#7d9ab8",
+     "c3": "#8eaac6",
      "pattern": "denim",
      "beltStripes": [
       "#1d2f6a",
@@ -803,6 +811,7 @@
      "c2": "#1f50b4"
     }
    },
+   "portrait": "data/packs/wwe/portraits/john-cena.webp",
    "entrance": {
     "style": "run",
     "pose": "taunt1",
@@ -930,18 +939,19 @@
     "Clothesline"
    ],
    "look": {
-    "head": "square",
+    "head": "jaw",
     "hair": {
-     "style": "short",
-     "c1": "#3a2a1e",
-     "c2": "#5a4230"
+     "style": "fadetop",
+     "c1": "#33241a",
+     "c2": "#6e5442"
     },
     "facial": {
      "style": "fullbeard",
      "c1": "#24180f"
     },
     "face": {
-     "style": "none"
+     "style": "none",
+     "hd": "cardona"
     },
     "top": {
      "style": "bare",
@@ -950,7 +960,8 @@
     },
     "arms": {
      "style": "armband",
-     "c1": "#c9a848"
+     "c1": "#c9a848",
+     "flat": true
     },
     "gloves": {
      "style": "longtape",
@@ -959,15 +970,23 @@
     "knees": {
      "style": "bigpads",
      "c1": "#141416",
-     "c2": "#46b4d8"
+     "c2": "#46b4d8",
+     "c3": "#f2f2f2",
+     "c4": "#e8c83a",
+     "c5": "#e8c83a",
+     "c6": "#7a4cc8",
+     "print": "cardona"
     },
     "boots": {
      "style": "tall",
      "c1": "#c4c8ce",
      "c2": "#141416",
+     "c3": "#1a1a1c",
+     "logo": "zv",
      "far": {
       "c1": "#141416",
-      "c2": "#c4c8ce"
+      "c2": "#c4c8ce",
+      "c3": "#f2f2f2"
      }
     },
     "tattoo": {
@@ -987,22 +1006,26 @@
       "src": "data/packs/wwe/gear/cardona-trunks-front.webp",
       "slot": "waist",
       "size": 1,
-      "w": 0.8,
-      "h": 0.55,
-      "at": 0.02,
-      "off": 1.9,
-      "kind": "print"
+      "w": 1,
+      "h": 0.68,
+      "at": 0,
+      "off": 1.7,
+      "kind": "print",
+      "hdOnly": true
      }
     ],
     "build": "muscle",
+    "bulk": 1.15,
     "skin": "#c8875e",
     "eyes": "#3a2818",
     "bottom": {
      "style": "briefs",
-     "c1": "#5d87a6",
-     "c2": "#4a3e86",
-     "c3": "#c9a848",
-     "pattern": "solid"
+     "c1": "#34495c",
+     "c2": "#1c1f28",
+     "c3": "#d8b03a",
+     "c4": "#6a3aa8",
+     "pattern": "cardona26",
+     "art": "data/packs/wwe/gear/cardona-trunks-art.webp"
     },
     "robe": {
      "style": "vest",
@@ -1012,6 +1035,7 @@
      "pattern": "zigzag"
     }
    },
+   "portrait": "data/packs/wwe/portraits/matt-cardona.webp",
    "entrance": {
     "style": "strut",
     "pose": "taunt1",

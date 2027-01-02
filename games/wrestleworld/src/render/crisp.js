@@ -3,7 +3,7 @@
 // wrestler's own palette (no blended/blurry in-between colours) and (3) adds a 1-pixel dark outline around the
 // silhouette. The result is blitted at integer pixel positions, so it stays sharp at any device pixel ratio.
 import { drawWrestler, lookTones, TONE_D, TONE_L } from './sprite.js';
-import { shade } from '../engine/util.js';
+import { shade, cachedImg } from '../engine/util.js';
 export const OUTLINE = '#140c12';
 const FIXED = [OUTLINE, '#ffffff', '#f2f2ee', '#f4f4f4', '#1b1016', '#eef3f8', '#e8eef4', '#b3001b', '#9e0016', '#111111', '#101014', '#e7c14a', '#c8102e', '#6a7078'];
 const HEX = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
@@ -52,9 +52,14 @@ export const blitLog = { on: false, list: [] };
 export function spriteSway(px) { return Math.round(Math.sin((typeof performance !== 'undefined' ? performance.now() : 0) / 380 + px * 0.03) * 3) / 3; }
 /** soft = HD graphics: keep sprite.js's own shading/anti-aliasing inside the silhouette instead of snapping every pixel to the look's palette */
 export const crispMode = { soft: false };
+/** how many of a look's picture parts (decals, printed trunks art) have loaded: part of the frame-cache key, so a frame drawn before its
+ *  print arrived is never reused after (WWE Pack 2027-01-02: Cena's entrance tee showed blank when its first frames were cached early) */
+const imgReady = new WeakMap();
+function imgTok(look) { if (imgReady.get(look) === 'all') return ''; const L = [...(look.decals || []).map(d => d && (d.lo || d.src)), look.bottom && look.bottom.art].filter(Boolean); if (!L.length) { imgReady.set(look, 'all'); return ''; }
+  let n = 0; for (const s of L) if (cachedImg(s)) n++; if (n === L.length) { imgReady.set(look, 'all'); return ''; } return 'i' + n; }
 export function drawCrisp(g, look, pose, px, py, face, pxScale, o = {}) {
   const sway = o.sway ?? Math.round(Math.sin((typeof performance !== 'undefined' ? performance.now() : 0) / 380 + px * 0.03) * 3) / 3;
-  const key = (crispMode.soft ? 's' : '') + face + '|' + pxScale.toFixed(3) + '|' + (o.flash ? 1 : 0) + (o.robe ? 1 : 0) + (o.outline === false ? 1 : 0) + '|' + Math.round((o.blood || 0) * 10) + '|' + (o.tacks ? (o.tacks.skin > 0 ? 1 : 0) + (o.tacks.soles > 0 ? 2 : 0) : 0) + '|' + sway + '|' + poseKey(pose);
+  const key = imgTok(look) + (crispMode.soft ? 's' : '') + face + '|' + pxScale.toFixed(3) + '|' + (o.flash ? 1 : 0) + (o.robe ? 1 : 0) + (o.outline === false ? 1 : 0) + '|' + Math.round((o.blood || 0) * 10) + '|' + (o.tacks ? (o.tacks.skin > 0 ? 1 : 0) + (o.tacks.soles > 0 ? 2 : 0) : 0) + '|' + sway + '|' + poseKey(pose);
   let M = fcache.get(look); if (!M) { M = new Map(); fcache.set(look, M); } let E = M.get(key);
   if (E) { crispStats.hit++; } else { crispStats.miss++; E = renderCrisp(look, pose, face, pxScale, Object.assign({}, o, { sway })); if (!E) return; M.set(key, E); fring.push([M, key]); fcount++;
     while (fcount > CACHE_MAX) { const [m0, k0] = fring.shift(); if (m0.delete(k0)) fcount--; else fcount--; } }

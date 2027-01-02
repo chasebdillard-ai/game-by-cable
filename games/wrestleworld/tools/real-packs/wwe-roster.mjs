@@ -21,12 +21,18 @@ export const CENA = { name: 'John Cena (RR 2025)', nick: 'The Greatest of All Ti
   // striped belt; white armband on the upper left arm (blue "THE LAST TIME IS NOW" lettering); blue wristband on the right wrist, white on the
   // left; black knee pads; grey sneakers (shoes not visible in the Rumble photos — from the Dec 2025 photo). Entrance: royal-blue tee, the
   // farewell-tour print (photo cut-out).
-  look: base({ build: 'muscle', skin: '#e0a585', head: 'square', eyes: '#4e6a7a', hair: { style: 'crew', c1: '#3a2a1e', c2: '#4a3626' },
-    bottom: { style: 'jorts', c1: '#56789c', c2: '#1d2f6a', c3: '#7d9ab8', pattern: 'denim', beltStripes: ['#1d2f6a', '#f2f2f2', '#c8202e', '#f2f2f2', '#1d2f6a'], buckle: '#9aa0a8' },
+  // v2 likeness pass (owner 2027-01-02 "keep upgrading them"): skull-and-jaw head ('jaw') with the HD-face likeness face.hd 'cena' (square jaw +
+  // chin, heavy brow, big ears, grin); faded back + sides under a short swept-back top ('fade'); shoes confirmed for THIS night from WWE's own
+  // Royal Rumble 2025 photo (wwe.com gallery 182_RR_02012025RF_28412): charcoal knit APL runners, white soles, royal-blue NEVER GIVE UP crew
+  // socks; tee print bigger, with a simplified pixel version (gear/cena-tee-print-lo) that keeps CENA + the horseshoe readable at sprite size;
+  // the HD pass draws the full photo print.
+  look: base({ build: 'muscle', skin: '#e0a585', head: 'jaw', eyes: '#4e6a7a', hair: { style: 'fade', c1: '#3a2a1e', c2: '#7a5e4c' }, face: { style: 'none', hd: 'cena' },
+    bottom: { style: 'jorts', c1: '#56789c', c2: '#1d2f6a', c3: '#8eaac6', pattern: 'denim', beltStripes: ['#1d2f6a', '#f2f2f2', '#c8202e', '#f2f2f2', '#1d2f6a'], buckle: '#9aa0a8' },
     arms: { style: 'onearmband', c1: '#f4f4f2', c2: '#2a4a9a' }, gloves: { style: 'wrist', c1: '#2350b8', far: '#f2f2f0' },
-    knees: { style: 'pads', c1: K, c2: K }, boots: { style: 'sneakers', c1: '#6c7076', c2: '#e8e8e8' },
+    knees: { style: 'pads', c1: K, c2: K }, boots: { style: 'sneakers', c1: '#4e5258', c2: '', c3: '#8c9098', pattern: 'knit', sole: '#ececea', sock: '#2350b8', sockBand: '#1a2a5e', sockText: '#f2f2f2' },
     robe: { style: 'tee', c1: '#1f50b4', c2: '#1f50b4' },
-    decals: [{ src: GEAR('cena-tee-print.webp'), slot: 'chest', robe: true, size: 1, w: 1.15, h: 1.15, at: 0.6, off: 2.8, kind: 'print' }] }),
+    decals: [{ src: GEAR('cena-tee-print.webp'), lo: GEAR('cena-tee-print-lo.webp'), slot: 'chest', robe: true, size: 1, w: 1.72, h: 1.72, at: 0.56, off: 1.5, kind: 'print' }] }),
+  portrait: 'data/packs/wwe/portraits/john-cena.webp',
   entrance: { style: 'run', pose: 'taunt1', light: '#2a6cff', pyro: 'none', theme: 'Last Salute',
     beats: [{ at: 'stage', taunt: 'tSalute' }, { at: 'corner', taunt: 'tSalute', fx: 'shirttoss' }, { at: 'corner', taunt: 'tWave' }] },
   moves: { strA: 'punch', strA2: 'jab', strB: 'forearm', strB2: 'elbowStrike', strC: 'lariatS', strC2: 'kneeStrike',
@@ -50,13 +56,20 @@ export const CARDONA = { name: 'Matt Cardona (WWE 2026)', nick: 'Alwayz Ready', 
   // (blue-grey skull/brick/lightning art with gold zigzags and a purple check panel — photo cut-out); black knee pads with a cyan print;
   // mismatched boots: one silver with black trim, the other black with silver trim; tattoos on the lower leg. Entrance: black leather vest
   // with zigzag stitching and gold trim (return night), left open.
-  look: base({ build: 'muscle', skin: '#c8875e', head: 'square', eyes: '#3a2818', hair: { style: 'short', c1: '#3a2a1e', c2: '#5a4230' }, facial: { style: 'fullbeard', c1: '#24180f' },
-    bottom: { style: 'briefs', c1: '#5d87a6', c2: '#4a3e86', c3: '#c9a848', pattern: 'solid' },
-    arms: { style: 'armband', c1: '#c9a848' }, gloves: { style: 'longtape', c1: '#f2f2ee' },
-    knees: { style: 'bigpads', c1: K, c2: '#46b4d8' }, boots: { style: 'tall', c1: '#c4c8ce', c2: K, far: { c1: K, c2: '#c4c8ce' } },
+  // v2 likeness pass (owner 2027-01-02): SHORT hair — faded sides with a textured top ('fadetop'), not long; thick full beard; much bigger
+  // chest/shoulders/arms with a narrow waist (look.bulk over the lean billed weight, IMG_2168); trunks = the real art as the fabric (bottom.art,
+  // cut from IMG_2168: blue-grey skull/brick art, gold + silver zigzags, purple check on one hip, teal check on the other) + the centre graphic
+  // as an HD print; black knee pads with white logo band, web lines, the cyan/yellow ALWAYZ READY splash (near) and purple star (far);
+  // silver boot + black boot each with the zigzag monogram; HD face 'cardona' (wide grin; tongue out + eyes shut on taunts).
+  look: base({ build: 'muscle', bulk: 1.15, skin: '#c8875e', head: 'jaw', eyes: '#3a2818', hair: { style: 'fadetop', c1: '#33241a', c2: '#6e5442' }, facial: { style: 'fullbeard', c1: '#24180f' }, face: { style: 'none', hd: 'cardona' },
+    bottom: { style: 'briefs', c1: '#34495c', c2: '#1c1f28', c3: '#d8b03a', c4: '#6a3aa8', pattern: 'cardona26', art: GEAR('cardona-trunks-art.webp') },
+    arms: { style: 'armband', c1: '#c9a848', flat: true }, gloves: { style: 'longtape', c1: '#f2f2ee' },
+    knees: { style: 'bigpads', c1: K, c2: '#46b4d8', c3: '#f2f2f2', c4: '#e8c83a', c5: '#e8c83a', c6: '#7a4cc8', print: 'cardona' },
+    boots: { style: 'tall', c1: '#c4c8ce', c2: K, c3: '#1a1a1c', logo: 'zv', far: { c1: K, c2: '#c4c8ce', c3: '#f2f2f2' } },
     tattoo: { style: 'leg', c1: '#2a2a2e' },
     robe: { style: 'vest', c1: '#18181b', c2: '#c9a848', c3: '#3c3c44', pattern: 'zigzag' },
-    decals: [{ src: GEAR('cardona-trunks-front.webp'), slot: 'waist', size: 1, w: 0.8, h: 0.55, at: 0.02, off: 1.9, kind: 'print' }] }),
+    decals: [{ src: GEAR('cardona-trunks-front.webp'), slot: 'waist', size: 1, w: 1.0, h: 0.68, at: 0.0, off: 1.7, kind: 'print', hdOnly: true }] }),
+  portrait: 'data/packs/wwe/portraits/matt-cardona.webp',
   entrance: { style: 'strut', pose: 'taunt1', light: '#8a5cff', pyro: 'sparks', theme: 'Long Island Loud',
     beats: [{ at: 'stage', taunt: 'tWooWoo' }, { at: 'corner', pose: 'taunt1' }, { at: 'corner', taunt: 'tWooWoo' }] },
   moves: { strA: 'punch', strA2: 'forearm', strB: 'dropkickS', strB2: 'chop', strC: 'legLariat', strC2: 'enzuigiri',
@@ -79,6 +92,10 @@ export const ROSTER_SOURCES = `
   Five Moves of Doom = two shoulder blocks, protobomb (spin-out powerbomb), Five Knuckle Shuffle, AA (Wikipedia); top-rope leg drop (cagematch.net ?id=2&nr=691).
   No springboard stunner: Cena said in July 2025 he would not bring it back on the farewell tour
   (https://www.ringsidenews.com/john-cena-names-signature-move-fans-wont-see-during-his-wwe-retirement-tour).
+  Shoes for this night (v2): WWE's own Royal Rumble 2025 gallery photo (https://www.wwe.com/f/styles/gallery_img_l/public/all/2025/02/182_RR_02012025RF_28412--ddba67e267c81a761a0ae1640eca94ba.jpg,
+  viewed only, not stored): charcoal knit APL TechLoom Pro runners, white soles, royal-blue NEVER GIVE UP crew socks
+  (https://www.soleretriever.com/news/articles/john-cena-turns-heel-elimination-chamber-2025-apl-techloom-pro-sneakers-march-2025: "black/white colorway of the APL TechLoom Pro" at the Rumble).
+  Select-screen portrait = cut-out of IMG_2158 (portraits/john-cena.webp); gear/cena-tee-print-lo.webp = simplified print for the pixel sprite (drawn for the game).
   Tee print = cut-out of IMG_2159 (gear/cena-tee-print.webp). Theme "Last Salute" is an original brassy hip-hop track (his real theme is licensed).
 - Matt Cardona (WWE 2026): owner photos sources/wwe-roster/matt-cardona-2026/IMG_2166, IMG_2168, IMG_2169 (IMG_2165 = older look, not used for the gear).
   Returned to WWE on SmackDown Jan 2 2026, beat Kit Wilson, signed to SmackDown (https://www.fightful.com/wrestling/matt-cardona-joins-wwe-smackdown-roster,
@@ -86,6 +103,6 @@ export const ROSTER_SOURCES = `
   (https://wrestlingnewsblog.com/2026/01/03/matt-cardona-is-officially-back-in-wwe-on-the-smackdown-roster/). Billed 6 ft 2 in / 224 lb; signature moves Rough Ryder,
   Broski Boot (https://www.wwe.com/superstars/matt-cardona). Elbro Drop, missile dropkick, double underhook powerbomb
   (https://www.thesmackdownhotel.com/wrestlers/zack-ryder-matt-cardona, https://www.wrestlinginc.com/2066463/wwe-smackdown-zack-ryder-returns-matt-cardona-member-roster).
-  Trunks art = cut-out of IMG_2168 (gear/cardona-trunks-front.webp). Theme "Long Island Loud" is an original pop-punk party-rock track (his real 2026 theme is licensed).
+  Trunks art = cut-outs of IMG_2168 (gear/cardona-trunks-front.webp = centre graphic, HD print; gear/cardona-trunks-art.webp = the fabric). Select-screen portrait = cut-out of IMG_2168 (portraits/matt-cardona.webp). Theme "Long Island Loud" is an original pop-punk party-rock track (his real 2026 theme is licensed).
 - All accessed 2027-01-02.
 `;

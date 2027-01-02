@@ -56,6 +56,10 @@ tools/real-packs/wwe-logo-src/. Logos are trademarks of WWE; the pack is private
   Five Moves of Doom = two shoulder blocks, protobomb (spin-out powerbomb), Five Knuckle Shuffle, AA (Wikipedia); top-rope leg drop (cagematch.net ?id=2&nr=691).
   No springboard stunner: Cena said in July 2025 he would not bring it back on the farewell tour
   (https://www.ringsidenews.com/john-cena-names-signature-move-fans-wont-see-during-his-wwe-retirement-tour).
+  Shoes for this night (v2): WWE's own Royal Rumble 2025 gallery photo (https://www.wwe.com/f/styles/gallery_img_l/public/all/2025/02/182_RR_02012025RF_28412--ddba67e267c81a761a0ae1640eca94ba.jpg,
+  viewed only, not stored): charcoal knit APL TechLoom Pro runners, white soles, royal-blue NEVER GIVE UP crew socks
+  (https://www.soleretriever.com/news/articles/john-cena-turns-heel-elimination-chamber-2025-apl-techloom-pro-sneakers-march-2025: "black/white colorway of the APL TechLoom Pro" at the Rumble).
+  Select-screen portrait = cut-out of IMG_2158 (portraits/john-cena.webp); gear/cena-tee-print-lo.webp = simplified print for the pixel sprite (drawn for the game).
   Tee print = cut-out of IMG_2159 (gear/cena-tee-print.webp). Theme "Last Salute" is an original brassy hip-hop track (his real theme is licensed).
 - Matt Cardona (WWE 2026): owner photos sources/wwe-roster/matt-cardona-2026/IMG_2166, IMG_2168, IMG_2169 (IMG_2165 = older look, not used for the gear).
   Returned to WWE on SmackDown Jan 2 2026, beat Kit Wilson, signed to SmackDown (https://www.fightful.com/wrestling/matt-cardona-joins-wwe-smackdown-roster,
@@ -63,7 +67,7 @@ tools/real-packs/wwe-logo-src/. Logos are trademarks of WWE; the pack is private
   (https://wrestlingnewsblog.com/2026/01/03/matt-cardona-is-officially-back-in-wwe-on-the-smackdown-roster/). Billed 6 ft 2 in / 224 lb; signature moves Rough Ryder,
   Broski Boot (https://www.wwe.com/superstars/matt-cardona). Elbro Drop, missile dropkick, double underhook powerbomb
   (https://www.thesmackdownhotel.com/wrestlers/zack-ryder-matt-cardona, https://www.wrestlinginc.com/2066463/wwe-smackdown-zack-ryder-returns-matt-cardona-member-roster).
-  Trunks art = cut-out of IMG_2168 (gear/cardona-trunks-front.webp). Theme "Long Island Loud" is an original pop-punk party-rock track (his real 2026 theme is licensed).
+  Trunks art = cut-outs of IMG_2168 (gear/cardona-trunks-front.webp = centre graphic, HD print; gear/cardona-trunks-art.webp = the fabric). Select-screen portrait = cut-out of IMG_2168 (portraits/matt-cardona.webp). Theme "Long Island Loud" is an original pop-punk party-rock track (his real 2026 theme is licensed).
 - All accessed 2027-01-02.
 
 ## WWE Royal Rumble 2026 (Riyadh) ring + venue
