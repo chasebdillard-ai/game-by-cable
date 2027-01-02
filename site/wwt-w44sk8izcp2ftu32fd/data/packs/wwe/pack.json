@@ -664,6 +664,47 @@
    "gems": {
     "count": 0
    }
+  },
+  {
+   "id": "wwe-wwf-world-heavyweight-championship-1988",
+   "name": "WWF World Heavyweight Championship (1988–1998)",
+   "short": "WWF World Heavyweight (Winged Eagle)",
+   "division": "Singles",
+   "teamSize": 1,
+   "women": false,
+   "holders": [],
+   "photo": "data/packs/wwe/belts/wwe-wwf-world-heavyweight-championship-1988.webp",
+   "photoSmall": "data/packs/wwe/belts/wwe-wwf-world-heavyweight-championship-1988-s.webp",
+   "photoAspect": 2.798,
+   "photoPlate": 0.4,
+   "photoNote": "owner photo IMG_2173 (Winged Eagle on a grey-blue cloth backdrop): cut out by colour (cloth is blue-grey, strap neutral black) + a hand-read bottom/left edge so the black drop shadow under the strap is removed; nothing redrawn",
+   "brand": "WWF",
+   "world": true,
+   "legacy": true,
+   "years": "1988–1998",
+   "aired": "Winged Eagle design, introduced by Hulk Hogan on The Main Event (Feb 5, 1988), retired on Raw (Mar 30, 1998) — legacy title, no current champion",
+   "strap": "#040302",
+   "strapTex": "leather",
+   "stitch": "#c9a64a",
+   "plate": {
+    "shape": "oval",
+    "w": 1.1,
+    "h": 1,
+    "color": "#d3c89a",
+    "edge": "#5a4a2a",
+    "inner": "#d3c89a"
+   },
+   "layers": [],
+   "sides": {
+    "count": 2,
+    "shape": "rect",
+    "color": "#d3c89a",
+    "edge": "#5a4a2a",
+    "inner": "#d3c89a"
+   },
+   "gems": {
+    "count": 0
+   }
   }
  ],
  "teams": [],
