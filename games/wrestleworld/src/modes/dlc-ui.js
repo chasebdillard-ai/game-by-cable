@@ -10,7 +10,7 @@
 // The DLC screen (ModeSelect → DLC, also Options → DLC → OPEN DLC SCREEN) lists both packs with a preview of what is inside.
 // Ownership logic lives in data/dlc.js; locked items are DB.locked / DB.lockedTitles / DB.lockedArenas (never in the usable lists).
 import { el } from '../engine/util.js';
-import { btn, toast, root, refresh, show, back, foot } from './ui.js';
+import { confirmBox, btn, toast, root, refresh, show, back, foot } from './ui.js';
 import { DB, rebuild, DLC } from '../data/store.js';
 import { lazyPortrait } from '../render/crisp.js';
 import { getPose } from '../render/sprite.js';
@@ -78,10 +78,10 @@ export function dlcPanel() { const owned = DLC.owned('omr'); const code = DLC.ow
     el('p', { class: 'keys', 'data-dlc-status-dlc3': htl ? 'owned' : hlOut ? 'locked' : 'soon' }, htl ? '🔓 ' + HL.name + ': UNLOCKED' + (DLC.ownedCode('dlc3') ? ' (test code)' : ' (free)') : '🔒 ' + HL.name + ': ' + (hlOut ? 'locked — free' : soonText(HL) + ' · free')),
     htl || !hlOut ? null : freeButton('dlc3', () => refresh()),
     DLC.owned('wwe') ? el('p', { class: 'keys', 'data-dlc-status-wwe': 'owned' }, el('img', { src: 'data/packs/wwe/logos/wwe-w.png', alt: 'WWE', style: { height: '1.3em', verticalAlign: 'middle', marginRight: '0.35em' } }), '🔓 ' + DLC.PACKS.wwe.name + ': UNLOCKED (owner test code) · not announced, not on sale') : null, // hidden pack: nothing shows until owned
-    htl && DLC.ownedCode('dlc3') ? btn('REMOVE ' + HL.name.toUpperCase() + ' TEST CODE FROM THIS DEVICE', () => { if (!confirm('Remove the ' + HL.name + ' test code from every save slot on this device?')) return; DLC.forget('dlc3'); rebuild(); refresh(); }, { 'data-key': 'dlc-forget-dlc3' }) : null,
-    DLC.hasCode('passport') ? btn('REMOVE ' + PS.name.toUpperCase() + ' CODE FROM THIS DEVICE', () => { if (!confirm('Remove the ' + PS.name + ' code from every save slot on this device?')) return; DLC.forget('passport'); rebuild(); refresh(); }, { 'data-key': 'dlc-forget-passport' }) : null,
+    htl && DLC.ownedCode('dlc3') ? btn('REMOVE ' + HL.name.toUpperCase() + ' TEST CODE FROM THIS DEVICE', async () => { if (!await confirmBox('Remove the ' + HL.name + ' test code from every save slot on this device?')) return; DLC.forget('dlc3'); rebuild(); refresh(); }, { 'data-key': 'dlc-forget-dlc3' }) : null,
+    DLC.hasCode('passport') ? btn('REMOVE ' + PS.name.toUpperCase() + ' CODE FROM THIS DEVICE', async () => { if (!await confirmBox('Remove the ' + PS.name + ' code from every save slot on this device?')) return; DLC.forget('passport'); rebuild(); refresh(); }, { 'data-key': 'dlc-forget-passport' }) : null,
     btn('GET MY CODE (purchase page)', () => window.open(DLC.storeConfig().purchase_url || './purchase/', '_blank', 'noopener')),
-    owned ? btn('REMOVE CODE FROM THIS DEVICE', () => { if (!confirm('Remove the One More Run code from every save slot on this device? You can enter it again any time.')) return; DLC.forget('omr'); rebuild(); refresh(); }, { 'data-key': 'dlc-forget' }) : null);
+    owned ? btn('REMOVE CODE FROM THIS DEVICE', async () => { if (!await confirmBox('Remove the One More Run code from every save slot on this device? You can enter it again any time.')) return; DLC.forget('omr'); rebuild(); refresh(); }, { 'data-key': 'dlc-forget' }) : null);
 }
 // ---------------- DLC screen ----------------
 const packOf = id => DB.allPacks.find(p => p.id === id);

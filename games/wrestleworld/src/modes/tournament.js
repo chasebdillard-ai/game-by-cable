@@ -1,7 +1,7 @@
 // Tournament mode UI: hub (saved tournaments), creator (purpose, format, seeding, entrants, per-round match types)
 // and the bracket / blocks screen (play, watch CPU vs CPU or sim each match; winners advance). Logic: data/tournament.js.
 import { el, pick } from '../engine/util.js';
-import { show, back, btn, opt, foot, toast, refresh, root } from './ui.js';
+import { confirmBox, show, back, btn, opt, foot, toast, refresh, root } from './ui.js';
 import { DB, wrestler, lockedWrestler, promo, recordOf, tournaments, tournament as getT, saveTournament, deleteTournament, vacateForTournament, completeTournament, trophy as getTrophy } from '../data/store.js';
 import * as TZ from '../data/tournament.js';
 import { RULE_TYPES, defaultRules } from '../data/data.js';
@@ -68,7 +68,7 @@ export function Creator(id) { let T = getT(id); const save = () => { TZ.fitRound
     const right = el('div', { class: 'panel', style: { flex: '2 1 420px' } }, el('h3', {}, `ENTRANTS ${T.entrants.length}/${max}` + (T.teamSize > 1 ? ' — pick ' + T.teamSize + ' wrestlers per team' : '')),
       el('div', { class: 'row' }, btn('＋ ADD', () => addEntrant(T, save), { 'data-key': 'add' }), btn('FILL RANDOM', () => { fillRandom(T, max); save(); refresh(); }, { 'data-key': 'fill' }), btn('CLEAR', () => { T.entrants = []; save(); refresh(); })),
       el('div', { class: 'tz-ents' }, ...T.entrants.map(card)),
-      el('div', { class: 'row', style: { marginTop: '10px' } }, btn('▶ START TOURNAMENT', () => start(T), { 'data-key': 'start', disabled: T.entrants.length < (T.format === 'royal' ? 3 : 2) ? true : null }), btn('DELETE', () => { if (confirm('Delete ' + T.name + '?')) { deleteTournament(T.id); back(); } })));
+      el('div', { class: 'row', style: { marginTop: '10px' } }, btn('▶ START TOURNAMENT', () => start(T), { 'data-key': 'start', disabled: T.entrants.length < (T.format === 'royal' ? 3 : 2) ? true : null }), btn('DELETE', async () => { if (await confirmBox('Delete ' + T.name + '?')) { deleteTournament(T.id); back(); } })));
     return el('div', { class: 'screen' }, el('div', { class: 'hdr' }, 'TOURNAMENT', el('small', {}, 'CREATE · ' + purposeLine(T).toUpperCase())), el('div', { class: 'body' }, left, right), foot(['A', 'Change'], ['←→', 'Option'], ['B', 'Back'])); },
     onBack() { back(); } };
 }

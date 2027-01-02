@@ -1,6 +1,6 @@
 // Trophy / cup builder: name, promotion, style, metal, engraving, ribbon, optional picture (swappable art) and the roll of honour.
 import { el, deepCopy } from '../../engine/util.js';
-import { back, btn, toast, refresh, foot } from '../ui.js';
+import { confirmBox, back, btn, toast, refresh, foot } from '../ui.js';
 import { DB, saveTrophy, deleteTrophy, setTrophyHistory, promo as promoOf } from '../../data/store.js';
 import { defaultTrophy, TROPHY_STYLES, METALS } from '../../data/trophy.js';
 import { drawTrophy } from '../../render/trophy.js';
@@ -28,7 +28,7 @@ export function TrophyEditor(startId) {
         actions(btn('💾 SAVE', () => save(false), { 'data-key': 'save' }), btn('SAVE AS NEW', () => save(true)), btn('LOAD…', () => listPicker('LOAD TROPHY', DB.trophies.map(t => ({ id: t.id, label: t.name, sub: (promoOf(t.promo)?.short || 'CUSTOM') + ' · ' + (t.history || []).length + ' winners' })), it => { B = deepCopy(DB.trophies.find(t => t.id === it.id)); refresh(); }), { 'data-key': 'load' }),
           btn('NEW', () => { B = Object.assign(defaultTrophy(), { name: 'New Cup' }); refresh(); }), btn('EXPORT JSON', () => exportJSON({ format: 'ww27-trophy', version: 1, trophy: B }, (B.id || 'trophy') + '.json')),
           btn('IMPORT', () => importDialog('trophy JSON', o => { const t = o.trophy || o; if (!t || !t.name) return 'No trophy found in that file'; B = Object.assign(defaultTrophy(), t, { id: '' }); refresh(); })),
-          B.custom ? btn('DELETE / REVERT', () => { if (confirm('Delete your version of ' + B.name + '?')) { deleteTrophy(B.id); toast('Deleted'); B = Object.assign(defaultTrophy(), { name: 'New Cup' }); refresh(); } }) : null));
+          B.custom ? btn('DELETE / REVERT', async () => { if (await confirmBox('Delete your version of ' + B.name + '?')) { deleteTrophy(B.id); toast('Deleted'); B = Object.assign(defaultTrophy(), { name: 'New Cup' }); refresh(); } }) : null));
       return el('div', { class: 'screen editor' }, el('div', { class: 'hdr' }, 'TROPHIES', el('small', {}, 'CUPS · ROLL OF HONOUR')), el('div', { class: 'body ebody' }, left, right), foot(['A', 'Change'], ['←→', 'Adjust'], ['LB/RB', 'Tabs'], ['B', 'Back'])); },
     onBack() { back(); }, get B() { return B; },
   };

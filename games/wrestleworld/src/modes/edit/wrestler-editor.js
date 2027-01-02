@@ -1,7 +1,7 @@
 // Wrestler editor: build anyone from scratch. Left: tabs of parts/colours/stats/moves. Right: live pixel preview
 // with a turntable, pose picker and animated move previews against a sparring dummy.
 import { el, deepCopy, pick } from '../../engine/util.js';
-import { show, back, btn, toast, refresh, foot } from '../ui.js';
+import { confirmBox, show, back, btn, toast, refresh, foot } from '../ui.js';
 import { DB, saveWrestler, deleteWrestler, promo as promoOf } from '../../data/store.js';
 import { defaultWrestler, normWrestler, STAT_KEYS, STAT_NAMES, LOGIC_KEYS, LOGIC_NAMES, STYLES } from '../../data/data.js';
 import { SLOTS, MOVES, movesFor, anim, CATEGORY_NAMES, PXU, DIVES } from '../../data/moves.js';
@@ -89,7 +89,7 @@ export function WrestlerEditor(startId) {
         actions(btn('💾 SAVE', () => save(false), { 'data-key': 'save' }), shareBtn('wrestler', () => W), btn('SAVE AS NEW', () => save(true)), btn('LOAD…', load, { 'data-key': 'load' }), btn('NEW', () => { W = fresh(); refresh(); }),
           btn('EXPORT JSON', () => exportJSON({ format: 'ww27-wrestler', version: 1, wrestler: W }, (W.id || 'wrestler') + '.json')),
           btn('IMPORT', () => importDialog('wrestler JSON', o => { const w = o.wrestler || o; if (!w || !w.look) return 'No wrestler found in that file'; W = Object.assign(normWrestler(w), { entrance: Object.assign(defaultEntrance(), w.entrance || {}) }); W.id = ''; refresh(); })),
-          W.custom ? btn('DELETE', () => { if (confirm('Delete ' + W.name + '?')) { deleteWrestler(W.id); toast('Deleted'); W = fresh(); refresh(); } }) : null));
+          W.custom ? btn('DELETE', async () => { if (await confirmBox('Delete ' + W.name + '?')) { deleteWrestler(W.id); toast('Deleted'); W = fresh(); refresh(); } }) : null));
       return el('div', { class: 'screen editor' }, el('div', { class: 'hdr' }, 'EDIT WRESTLER', el('small', {}, 'BUILD ANYONE FROM SCRATCH')), el('div', { class: 'body ebody' }, left, right), foot(['A', 'Change'], ['←→', 'Adjust'], ['LB/RB', 'Tabs'], ['B', 'Back']));
     },
     onBack() { cancelAnimationFrame(raf); stopMusic(); back(); }, get W() { return W; }, set W(v) { W = v; }, setTab(t) { tab = t; refresh(); }, setMove(id) { tab = 'moves'; moveId = id; moveT = 0.5; refresh(); },

@@ -12,7 +12,7 @@ import { bindUniverse } from './modes/universe.js';
 import { bindOnline } from './modes/online.js';
 import { bindTournament, recordTournamentMatch, TournamentHub, Bracket } from './modes/tournament.js';
 import * as input from './input/input.js';
-import { mountTouch, showTouch, isTouch } from './input/touch.js';
+import { mountTouch, showTouch, isTouch, applyCfg as touchApply, releaseAll as touchRelease } from './input/touch.js';
 import { initAudio, settings as aset, applyVolumes, stopMusic, playTheme, crowd } from './audio/audio.js';
 import { defaultRules } from './data/data.js';
 import { pick } from './engine/util.js';
@@ -25,9 +25,11 @@ const game = {
   async boot() {
     // Accounts (owner 2026-12-30): sign in before anything reads the save — the save then lives in this account's copy on the device and
     // follows the account to every device (src/data/accounts.js; flag src/accounts.json). Local-only when the flag is off.
+    // gamepad / keyboard work on the sign-in screens too (the main loop only starts after them): d-pad moves, A types via the on-screen keyboard
+    const preLoop = setInterval(() => { try { input.poll(1 / 60); for (const e of input.drainMenu()) ui.handleMenu(e); } catch (e) { } }, 16);
     this.account = await accountGate({ toast: (t, ms) => ui.toast(t, ms) }).catch(e => { console.warn('accounts', e); return { off: true }; });
     ACCT.setHooks({ applied: what => this.cloudApplied(what), signedOut: () => { if (!this.reauthing) { this.reauthing = true; ui.toast('Signed out — sign in again to keep backing up your progress', 3200); reauth().finally(() => { this.reauthing = false; }); } } });
-    input.loadCfg(); await Promise.all([loadAll('./data/packs/'), DLC.loadStoreConfig('./store.json'), COM.loadConfig('./community.json')]); COM.checkGone().then(n => { if (n) ui.toast(n + ' downloaded community item' + (n > 1 ? 's were' : ' was') + ' removed by moderation', 3500); }).catch(() => {}); /* Community Creations (flag: community.json) */ DLC.recheck().then(ch => { if (ch) rebuildDB(); }); // paid DLC: store switch + re-check online codes (refund = locked again) import('./render/belt.js').then(B => setTimeout(() => B.preloadBelts(DB.titles), 1500)); import('./render/trophy.js').then(T => setTimeout(() => T.preloadTrophies(DB.trophies), 1600)); // belt photo cut-outs, after first paint
+    clearInterval(preLoop); input.loadCfg(); await Promise.all([loadAll('./data/packs/'), DLC.loadStoreConfig('./store.json'), COM.loadConfig('./community.json')]); COM.checkGone().then(n => { if (n) ui.toast(n + ' downloaded community item' + (n > 1 ? 's were' : ' was') + ' removed by moderation', 3500); }).catch(() => {}); /* Community Creations (flag: community.json) */ DLC.recheck().then(ch => { if (ch) rebuildDB(); }); // paid DLC: store switch + re-check online codes (refund = locked again) import('./render/belt.js').then(B => setTimeout(() => B.preloadBelts(DB.titles), 1500)); import('./render/trophy.js').then(T => setTimeout(() => T.preloadTrophies(DB.trophies), 1600)); // belt photo cut-outs, after first paint
     const canvas = document.getElementById('game'), hud = document.getElementById('hud');
     this.r = new Renderer(canvas, hud); this.play = new Play(this.r); menus.bind(this); bindTournament(this); bindUniverse(this); bindOnline(this); mountTouch(); this.applySettings(settings());
     const view = document.getElementById('view');
@@ -41,7 +43,8 @@ const game = {
       hud.width = f.pw * f.n; hud.height = f.ph * f.n; this.r.resize(f.pw, f.ph); this.pxScale = f.n; };
     fit(); addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 120)); this.fit = fit;
     this.play.onEnd = m => this.onMatchEnd(m); this.play.onPause = () => this.pause();
-    input.setPadListener((k, gp) => ui.toast(`Gamepad ${k}: ${gp.id.slice(0, 32)}`));
+    input.setPadListener((k, gp) => { ui.toast(`🎮 ${k === 'connected' ? 'Controller connected' : 'Controller disconnected'}: ${input.padType(gp) === 'ps' ? 'PlayStation' : 'Xbox'} buttons · ${gp.id.replace(/\s*\(.*$/, '').slice(0, 28)}`); if (k === 'connected') input.setSource('pad', gp); ui.refreshFoot(); });
+    input.onSource(() => { ui.refreshFoot(); const p = document.querySelector('.title .press'); if (p) p.textContent = menus.pressText(); });
     window.addEventListener('pointerdown', () => initAudio(), { once: true }); window.addEventListener('keydown', () => initAudio(), { once: true });
     this.attract(); ui.show(menus.Title);
     let last = performance.now(); const loop = t => { const dt = Math.min(0.1, (t - last) / 1000); last = t; this.tick(dt); this.watchGfx(dt); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
@@ -64,7 +67,7 @@ const game = {
   watchGfx(dt) { if (!this.gfxHD || ((this.settings && this.settings.gfx) || 'auto') !== 'auto' || this.mode !== 'match' || !(dt > 0)) { this.gfxAcc = null; return; }
     const a = this.gfxAcc || (this.gfxAcc = { t: 0, n: 0, skip: 60 }); if (a.skip > 0) { a.skip--; return; } a.t += dt; a.n++;
     if (a.t >= 3) { const fps = a.n / a.t; this.gfxAcc = null; if (fps < 40) { try { localStorage.setItem('ww27.gfxLow', '1'); } catch (e) { } this.fit && this.fit(); } } },
-  applySettings(s) { const prevG = this.settings && this.settings.gfx; this.settings = s; if (this.fit && prevG !== undefined && prevG !== s.gfx) { if (s.gfx === 'hd') try { localStorage.removeItem('ww27.gfxLow'); } catch (e) { } this.fit(); } this.r.opts.bars = s.bars; this.r.opts.hdHeads = this.facesOn(); this.r.opts.tags = s.tags || 'name'; this.r.bcam.on = s.camera !== 'fixed'; this.r.bcam.replays = s.replays !== false; aset.sfx = s.sfx; aset.music = s.music; aset.crowd = s.crowd; applyVolumes(); },
+  applySettings(s) { const prevG = this.settings && this.settings.gfx; this.settings = s; if (this.fit && prevG !== undefined && prevG !== s.gfx) { if (s.gfx === 'hd') try { localStorage.removeItem('ww27.gfxLow'); } catch (e) { } this.fit(); } this.r.opts.bars = s.bars; this.r.opts.hdHeads = this.facesOn(); this.r.opts.tags = s.tags || 'name'; this.r.bcam.on = s.camera !== 'fixed'; this.r.bcam.replays = s.replays !== false; aset.sfx = s.sfx; aset.music = s.music; aset.crowd = s.crowd; applyVolumes(); touchApply({ size: s.touchSize || 'm', opacity: s.touchOpacity ?? 0.8, haptics: s.haptics !== false }); input.feel.rumble = s.rumble !== false; },
   attract() { const ws = DB.wrestlers; if (ws.length < 2) return; const a = pick(ws), b = pick(ws.filter(x => x !== a)); const r = defaultRules(); this.play.start({ teams: [[a.id], [b.id]], ctrl: [['cpu'], ['cpu']], rules: r, arenaId: (DB.arenas.find(x => x.promo === a.promo) || DB.arenas[0]).id }, { attract: true }); this.mode = 'attract'; this.play.onEnd = () => this.attract(); },
   tick(dt) {
     input.poll(dt); const evs = input.drainMenu();
@@ -93,7 +96,7 @@ const game = {
     setTitleState(t.id, out.title.holders, out.title.history); const cn = contenderFor(t.id); if (cn && cn.ids.some(id => m.all.some(w => w.d.id === id))) setContender(t.id, null); /* the #1 contender got the title shot */ this.play.titleOutcome = Object.assign({ belt: DB.titles.find(x => x.id === t.id) || t, rules: titleRules(r.type, { sides: m.teams.length }) }, out);
     return out.outcome === 'new' || out.outcome === 'vacant-filled' ? { titleId: t.id, titleName: t.name, newHolders: out.title.holders, oldHolders: old } : null; },
   recordResult(m, titleChange) { const r = m.result; if (!r || this.play.opts.attract) return; recordMatch({ date: localDate(), type: r.type, method: r.method, title: this.play.title ? this.play.title.name : null, teams: m.teams.map(tm => tm.map(w => w.d.id)), names: Object.fromEntries(m.all.map(w => [w.d.id, w.name])), winTeam: r.winTeam, titleChange }); },
-  pause() { if (this.mode !== 'match') return; this.mode = 'paused'; showTouch(false); ui.show(menus.Pause(this.play)); },
+  pause() { if (this.mode !== 'match') return; this.mode = 'paused'; showTouch(false); touchRelease(); ui.show(menus.Pause(this.play)); },
   resume() { ui.root().innerHTML = ''; this.mode = 'match'; const humans = this.play.humanCount(); const st = this.settings; showTouch(humans && (st.touch === 'on' || (st.touch === 'auto' && isTouch()))); input.clearPressed(); },
   toTournaments() { ui.show(menus.ModeSelect); ui.show(TournamentHub, true); },
   toBracket(id) { this.quit(); ui.show(menus.ModeSelect); ui.show(TournamentHub, true); ui.show(Bracket(id), true); },

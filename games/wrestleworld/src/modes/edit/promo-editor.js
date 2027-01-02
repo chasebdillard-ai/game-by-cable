@@ -1,7 +1,7 @@
 // Promotion editor: name, colours, logo upload (local), events, home ring and roster; export/import a whole
 // promotion as a pack JSON (promo + wrestlers + titles + rings). Pack logos still drop in at data/packs/<id>/logo.png.
 import { el, deepCopy } from '../../engine/util.js';
-import { back, btn, toast, refresh, foot } from '../ui.js';
+import { confirmBox, back, btn, toast, refresh, foot } from '../ui.js';
 import { DB, savePromo, deletePromo, saveWrestler, saveTitle, saveArena, signWrestler } from '../../data/store.js';
 import { shareBtn, row, color, text, choice, upload, tabs, actions, exportJSON, importDialog, listPicker, newId } from './common.js';
 import { portrait } from '../menus.js';
@@ -38,7 +38,7 @@ export function PromoEditor(startId) {
     render() { const left = el('div', { class: 'panel epanel' }, el('h3', {}, 'PROMOTION — ' + (P.name || '').toUpperCase()), tabs(TABS, tab, t => { tab = t; refresh(); }), el('div', { class: 'fields' }, ...panel()));
       const right = el('div', { class: 'panel eprev' }, el('h3', {}, 'ALL PROMOTIONS'), el('div', { class: 'elist' }, ...DB.promos.filter(p => !p.freeAgents && !p.locked).map(p => el('button', { class: 'eitem nav' + (p.id === P.id ? ' on' : ''), onclick: () => { P = deepCopy(p); tab = 'info'; refresh(); } }, p.logoUrl ? el('img', { src: p.logoUrl, class: 'plogo' }) : el('span', { class: 'wm', style: { background: (p.colors || [])[0] || '#333', color: (p.colors || [])[1] || '#fff' } }, p.short || '?'), el('span', {}, p.name), el('small', {}, (p.pack ? 'pack' : 'custom') + ' · ' + DB.wrestlers.filter(w => w.promo === p.id).length + ' wrestlers')))),
         actions(btn('💾 SAVE', () => save(false), { 'data-key': 'save' }), shareBtn('promo', () => P), btn('NEW', () => { P = blank(); refresh(); }), btn('EXPORT PACK', exportPack), btn('IMPORT PACK', () => importDialog('promotion pack JSON', importPack)),
-          P.id && (P.custom || P.override) ? btn(isPack() ? 'REVERT TO PACK' : 'DELETE', () => { if (confirm('Remove ' + P.name + '?')) { deletePromo(P.id); toast('Removed'); P = blank(); refresh(); } }) : null));
+          P.id && (P.custom || P.override) ? btn(isPack() ? 'REVERT TO PACK' : 'DELETE', async () => { if (await confirmBox('Remove ' + P.name + '?')) { deletePromo(P.id); toast('Removed'); P = blank(); refresh(); } }) : null));
       return el('div', { class: 'screen editor' }, el('div', { class: 'hdr' }, 'PROMOTIONS', el('small', {}, 'LOGOS · ROSTERS · PACKS')), el('div', { class: 'body ebody' }, left, right), foot(['A', 'Change'], ['LB/RB', 'Tabs'], ['B', 'Back'])); },
     onBack() { back(); }, get P() { return P; }, setTab(t) { tab = t; refresh(); },
   };
