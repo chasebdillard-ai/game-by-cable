@@ -146,6 +146,11 @@ export const VENUES = {
   // DLC like nxt (data/venues-dlc.js); never online. extremeProps: kendo sticks + barbed-wire bats under the ring. Art: render/ecw-arena.js.
   ecw07: { name: 'WWE ECW Arena (2007)', dlc: 'wwe', set: { crowdRows: 7, crowd: 0.82, ramp: true, floor: '#121214', mats: '#2a2a2e', barricadeStyle: 'padded', barricade: '#0b0b0d', barricadeTop: '#1c1c20', barricadeLogo: '', barricadeText: '', timeOfDay: 'night', houseLights: 0.08, wash: '', strobe: false, haze: 0.05, sway: false, extremeProps: true,
     signs: 0.06, crowdColors: ['#141416', '#1c1c20', '#0e0e10', '#26262c', '#d8d8dc', '#3a4a66', '#2a3650', '#7a1a1e', '#b02428', '#4a4a52', '#5a4030', '#e0dcd2', '#18181c'] } },
+  // WrestleMania XXIV (Florida Citrus Bowl, now Camping World Stadium, Orlando, Mar 30 2008): the open-air stadium at dusk — the white/blue
+  // tower set with the vertical WRESTLEMANIA signs + sunburst, palms, the long purple ramp, the canopy over the ring, fireworks. No LED (2008).
+  // DLC like nxt (data/venues-dlc.js); never online. Art: render/stadium-orlando.js.
+  wm24: { name: 'WrestleMania XXIV — Camping World Stadium (2008)', dlc: 'wwe', set: { crowdRows: 12, crowd: 0.97, ramp: true, floor: '#34343a', mats: '#26262e', barricadeStyle: 'padded', barricade: '#0b0b0d', barricadeTop: '#1d1d21', barricadeLogo: '', barricadeText: '', timeOfDay: 'dusk', houseLights: 0.35, wash: '', strobe: false, haze: 0, sway: false,
+    crowdColors: ['#f2f0ea', '#e6e4de', '#d02a2a', '#1c1c22', '#2a2a32', '#3a62c0', '#f2d24a', '#8a8c94', '#e87a2a', '#1a3a7a', '#3a8a4a'] } },
   // <<< WWE PACK
   outdoor: { name: 'Outdoor music venue', set: { crowdRows: 7, crowd: 0.8, ramp: true, floor: '#3a6a2c', mats: '#3a3446', barricadeStyle: 'steel', timeOfDay: 'dusk', houseLights: 0.5, wash: '#ff8a3c', haze: 0.2 } },
 };
