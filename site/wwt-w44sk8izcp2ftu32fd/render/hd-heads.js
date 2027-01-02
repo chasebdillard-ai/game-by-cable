@@ -6,7 +6,7 @@
 // then the frame's full-screen light (vignette, venue light, entrance tint, flash) is laid over it, then it is copied to the HUD
 // canvas under the HUD text. Skipped (pixel head stays) in cage/structure matches, mid-turn squash, flashes and fades.
 // Options → Faces: HD (default) / Classic. Cost: ~0.05–0.15 ms per head (vector face + a few mask blits), no getImageData.
-import { drawWrestler, joints, HEAD_K, getPose, hasPrints } from './sprite.js';
+import { drawWrestler, joints, HEAD_K, getPose, hasPrints, hasLegPrints } from './sprite.js';
 import { blitLog } from './crisp.js';
 import * as T from './arena-tex.js';
 import { RING_Z, POST_Z } from '../engine/ring.js';
@@ -81,7 +81,8 @@ export function drawHeads(r, h) {
     const hx = j.px + j.face * S * J.head.x, hy = j.py - S * J.head.y; const E = cachedHead(j.look, j.pose, J, j.face, j.pxScale * K, hs, j);
     const Rm = E.R / K; let bx = Math.floor(hx - Rm), by = Math.floor(hy - Rm), bw = Math.ceil(Rm * 2) + 1, bh = bw;
     // HD gear prints (WWE Pack 2027-01-02: Cena's tee print, Cardona's trunks art): the box grows to take in the torso (hip → shoulders ± chest)
-    const pr = hasPrints(j.look); if (pr) { const tr = 11 * S; const x0 = Math.min(bx, Math.floor(j.px + j.face * S * J.hip.x - tr), Math.floor(j.px + j.face * S * J.sh.x - tr)), y0 = Math.min(by, Math.floor(j.py - S * J.sh.y - tr), Math.floor(j.py - S * J.hip.y - tr)); const x1 = Math.max(bx + bw, Math.ceil(j.px + j.face * S * J.hip.x + tr), Math.ceil(j.px + j.face * S * J.sh.x + tr)), y1 = Math.max(by + bh, Math.ceil(j.py - S * J.hip.y + tr), Math.ceil(j.py - S * J.sh.y + tr)); bx = x0; by = y0; bw = x1 - x0; bh = y1 - y0; }
+    const pr = hasPrints(j.look); if (pr) { const tr = 11 * S; const x0 = Math.min(bx, Math.floor(j.px + j.face * S * J.hip.x - tr), Math.floor(j.px + j.face * S * J.sh.x - tr)), y0 = Math.min(by, Math.floor(j.py - S * J.sh.y - tr), Math.floor(j.py - S * J.hip.y - tr)); const x1 = Math.max(bx + bw, Math.ceil(j.px + j.face * S * J.hip.x + tr), Math.ceil(j.px + j.face * S * J.sh.x + tr)), y1 = Math.max(by + bh, Math.ceil(j.py - S * J.hip.y + tr), Math.ceil(j.py - S * J.sh.y + tr)); bx = x0; by = y0; bw = x1 - x0; bh = y1 - y0;
+      if (hasLegPrints(j.look)) { const ky = Math.ceil(j.py - S * Math.min(J.fl[1].y, J.bl[1].y) + 8 * S); if (ky > by + bh) bh = ky - by; const kx0 = Math.floor(j.px + j.face * S * J.fl[1].x - 8 * S), kx1 = Math.ceil(j.px + j.face * S * J.fl[1].x + 8 * S); if (kx0 < bx) { bw += bx - kx0; bx = kx0; } if (kx1 > bx + bw) bw = kx1 - bx; } } // + the knee pads
     if (bx > r.c.width || by > r.c.height || bx + bw < 0 || by + bh < 0) continue;
     // what was drawn over this head on the pixel canvas
     const fa = J.fa; let ax0 = 1e9, ay0 = 1e9, ax1 = -1e9, ay1 = -1e9; for (const q of fa) { const X = j.px + j.face * S * q.x, Y = j.py - S * q.y; if (X < ax0) ax0 = X; if (X > ax1) ax1 = X; if (Y < ay0) ay0 = Y; if (Y > ay1) ay1 = Y; }
@@ -95,6 +96,8 @@ export function drawHeads(r, h) {
     g.globalCompositeOperation = 'destination-out';
     if (arm) drawWrestler(g, j.look, j.pose, j.px * K - X0, j.py * K - Y0, j.face, { scale: j.pxScale * K, part: 'farm', sway: j.sway, robe: j.robe }); // his own front arm over his head (and over his print)
     if (pr) drawWrestler(g, j.look, j.pose, j.px * K - X0, j.py * K - Y0, j.face, { scale: j.pxScale * K, part: 'fleg', robe: j.robe }); // front leg over a trunks print
+    if (pr && hasLegPrints(j.look)) { g.globalCompositeOperation = 'source-over'; drawWrestler(g, j.look, j.pose, j.px * K - X0, j.py * K - Y0, j.face, { scale: j.pxScale * K, part: 'fprints', robe: j.robe }); // the front leg's own prints (side-cut trunks, printed pad) at full resolution
+      g.globalCompositeOperation = 'destination-out'; if (arm) drawWrestler(g, j.look, j.pose, j.px * K - X0, j.py * K - Y0, j.face, { scale: j.pxScale * K, part: 'farm', sway: j.sway, robe: j.robe }); }
     g.setTransform(K, 0, 0, K, -X0, -Y0); g.imageSmoothingEnabled = false;
     for (const b of later) g.drawImage(b.c, b.x, b.y, b.w, b.h); // sprites drawn after him
     const sub = (img, ix, iy) => { const sx = bx - ix, sy = by - iy; const x0 = Math.max(0, sx), y0 = Math.max(0, sy), x1 = Math.min(img.width, sx + bw), y1 = Math.min(img.height, sy + bh); if (x1 > x0 && y1 > y0) g.drawImage(img, x0, y0, x1 - x0, y1 - y0, ix + x0, iy + y0, x1 - x0, y1 - y0); };

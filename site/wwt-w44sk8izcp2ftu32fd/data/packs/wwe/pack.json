@@ -759,9 +759,9 @@
    "look": {
     "head": "jaw",
     "hair": {
-     "style": "fade",
+     "style": "buzzfade",
      "c1": "#3a2a1e",
-     "c2": "#7a5e4c"
+     "c2": "#4e3e32"
     },
     "facial": {
      "style": "none",
@@ -855,7 +855,7 @@
    "portrait": "data/packs/wwe/portraits/john-cena.webp",
    "entrance": {
     "style": "run",
-    "pose": "taunt1",
+    "pose": "salute",
     "light": "#2a6cff",
     "pyro": "none",
     "theme": "Last Salute",
@@ -992,7 +992,12 @@
     },
     "face": {
      "style": "none",
-     "hd": "cardona"
+     "hd": "cardona",
+     "pal": [
+      "#d8707a",
+      "#b04a58",
+      "#2a1014"
+     ]
     },
     "top": {
      "style": "bare",
@@ -1002,7 +1007,8 @@
     "arms": {
      "style": "armband",
      "c1": "#c9a848",
-     "flat": true
+     "flat": true,
+     "elbow": "#141416"
     },
     "gloves": {
      "style": "longtape",
@@ -1016,7 +1022,14 @@
      "c4": "#e8c83a",
      "c5": "#e8c83a",
      "c6": "#7a4cc8",
-     "print": "cardona"
+     "art": "data/packs/wwe/gear/cardona-pad-ready.webp",
+     "artFar": "data/packs/wwe/gear/cardona-pad-star.webp",
+     "pal": [
+      "#3ec0e0",
+      "#6a44b0",
+      "#c8ccd6",
+      "#2a2a30"
+     ]
     },
     "boots": {
      "style": "tall",
@@ -1042,44 +1055,44 @@
      "style": "none",
      "c1": "#c9ced6"
     },
-    "decals": [
-     {
-      "src": "data/packs/wwe/gear/cardona-trunks-front.webp",
-      "slot": "waist",
-      "size": 1,
-      "w": 1,
-      "h": 0.68,
-      "at": 0,
-      "off": 1.7,
-      "kind": "print",
-      "hdOnly": true
-     }
-    ],
+    "decals": [],
     "build": "muscle",
     "bulk": 1.15,
     "skin": "#c8875e",
     "eyes": "#3a2818",
     "bottom": {
      "style": "briefs",
-     "c1": "#34495c",
+     "cut": "side",
+     "c1": "#5aa6b8",
      "c2": "#1c1f28",
      "c3": "#d8b03a",
      "c4": "#6a3aa8",
-     "pattern": "cardona26",
-     "art": "data/packs/wwe/gear/cardona-trunks-art.webp"
+     "side": "data/packs/wwe/gear/cardona-trunks-side.webp",
+     "pal": [
+      "#4a2468",
+      "#966abb",
+      "#e2e2e6",
+      "#f0ce60",
+      "#8fd0dc",
+      "#3f8ea0",
+      "#16232c",
+      "#e8983a",
+      "#c7e6ee"
+     ]
     },
     "robe": {
      "style": "vest",
      "c1": "#18181b",
      "c2": "#c9a848",
-     "c3": "#3c3c44",
-     "pattern": "zigzag"
+     "c3": "#34343c",
+     "c4": "#7a4cc8",
+     "open": true
     }
    },
    "portrait": "data/packs/wwe/portraits/matt-cardona.webp",
    "entrance": {
     "style": "strut",
-    "pose": "taunt1",
+    "pose": "vestgrab",
     "light": "#8a5cff",
     "pyro": "sparks",
     "theme": "Long Island Loud",
@@ -1090,7 +1103,7 @@
      },
      {
       "at": "corner",
-      "pose": "taunt1"
+      "taunt": "tTongue"
      },
      {
       "at": "corner",
