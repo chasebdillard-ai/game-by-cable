@@ -29,7 +29,7 @@ export function normWrestler(w) {
   o.entrance = Object.assign(entranceFor(o), w && w.entrance);
   return o;
 }
-export const RULE_TYPES = [['normal', 'Normal'], ['nodq', 'No Disqualification'], ['submission', 'Submission Only'], ['fca', 'Falls Count Anywhere'], ['cage', 'Steel Cage'], ['ladder', 'Ladder Match'], ['warcage', 'WarCage (double ring, roofed cage)'], ['chamber', 'Chamber of Elimination'], ['tables', 'Tables Match'], ['royal', 'Battle Royal (Over the Top Rope)'], ['asylum', 'Steel Asylum']];
+export const RULE_TYPES = [['normal', 'Normal'], ['nodq', 'No Disqualification'], ['submission', 'Submission Only'], ['fca', 'Falls Count Anywhere'], ['cage', 'Steel Cage'], ['ladder', 'Ladder Match'], ['warcage', 'WarCage (double ring, roofed cage)'], ['chamber', 'Chamber of Elimination'], ['tables', 'Tables Match'], ['royal', 'Battle Royal (Over the Top Rope)'], ['asylum', 'Steel Asylum'], ['punjabi', 'Punjabi Prison']];
 // Cage escape: 'both' = through the door or over the top, 'door', 'top', 'off' (old saves used true/false).
 export const CAGE_ESCAPES = [['both', 'Door or over the top'], ['door', 'Door only'], ['top', 'Over the top only'], ['off', 'Off (pin/submission only)']];
 export const LADDER_ITEMS = [['briefcase', 'Briefcase'], ['trophy', 'Trophy']];
@@ -51,13 +51,17 @@ export function defaultRules() { return { type: 'normal', barbed: false, blood: 
 /** saves from before 2026-12-28 23:45 used the id 'wargames' (renamed WarCage) */
 export function migrateRuleType(t) { return t === 'wargames' ? 'warcage' : t; }
 export function effectiveRules(r, sides = 2) { if (r && r.type === 'wargames') r = Object.assign({}, r, { type: 'warcage' });
-  const o = Object.assign({}, r); const hardcore = ['nodq', 'fca', 'cage', 'ladder', 'warcage', 'chamber', 'tables', 'royal', 'asylum'].includes(r.type) || r.barbed || sides > 2;
-  if (hardcore) o.dq = false; if (['fca', 'cage', 'ladder', 'warcage', 'chamber', 'tables', 'royal', 'asylum'].includes(r.type) || sides > 2) o.countout = false; if (r.type === 'fca' || r.type === 'warcage') o.ropeBreaks = false;
+  const o = Object.assign({}, r); const hardcore = ['nodq', 'fca', 'cage', 'ladder', 'warcage', 'chamber', 'tables', 'royal', 'asylum', 'punjabi'].includes(r.type) || r.barbed || sides > 2;
+  if (hardcore) o.dq = false; if (['fca', 'cage', 'ladder', 'warcage', 'chamber', 'tables', 'royal', 'asylum', 'punjabi'].includes(r.type) || sides > 2) o.countout = false; if (r.type === 'fca' || r.type === 'warcage') o.ropeBreaks = false;
   o.pins = !['submission', 'ladder', 'tables', 'royal'].includes(r.type); o.subs = !['ladder', 'tables', 'royal'].includes(r.type); o.fca = r.type === 'fca'; o.cage = r.type === 'cage'; o.ladder = r.type === 'ladder'; o.warcage = r.type === 'warcage'; o.chamber = r.type === 'chamber'; o.tables = r.type === 'tables'; o.royal = r.type === 'royal'; if (o.royal) { o.ropeBreaks = false; o.weapons = false; } // Battle Royal: only over the top rope eliminates (engine/royal.js)
   o.escape = o.cage ? cageEscapeMode(r.cageEscape) : 'off'; o.cageStyle = o.cage ? cageStyleId(r.cageStyle) : 'steel'; o.multi = sides > 2;
   if (o.cageStyle === 'reaper') { o.cage = false; o.reaper = true; o.fca = true; o.escape = reaperEscape(r.cageEscape); } // round floor cage: no ring cage, the floor is inside
   // Steel Asylum (engine/asylum.js): enclosed like a cage (nobody leaves the ring) but escape-only — out through the hole in the dome.
   o.asylum = r.type === 'asylum'; if (o.asylum) { o.cage = true; o.escape = 'off'; o.cageStyle = 'steel'; o.pins = false; o.subs = false; o.ropeBreaks = false; o.weapons = false; }
+  // Punjabi Prison (engine/punjabi.js): the inner bamboo cage keeps everyone in the ring (no leaving through the ropes) and the
+  // outer bamboo wall keeps the floor fight between the cages. Escape only — no pins, submissions, DQ or count-outs; weapons and
+  // straps between the cages.
+  o.punjabi = r.type === 'punjabi'; if (o.punjabi) { o.cage = true; o.escape = 'off'; o.cageStyle = 'steel'; o.pins = false; o.subs = false; o.ropeBreaks = false; o.dq = false; o.countout = false; o.weapons = true; o.fca = false; }
   return o;
 }
 export function defaultArena() {

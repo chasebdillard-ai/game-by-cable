@@ -20,6 +20,7 @@ import { drawTrophy, trophyCanvas } from './trophy.js';
 import { drawBlueCage as drawBlueCageSides } from './blue-cage.js';
 import { drawAsylum, asylumCam } from './steel-asylum.js';
 import { drawReaper } from './reapers-room.js';
+import { drawPunjabiInner, drawPunjabiOuter, pjOutside, punjabiCam, drawPunjabiHud } from './punjabi-prison.js';
 // real-world scale (Chase, 2026-12-28): a 185 cm wrestler is ~64 design units tall, so 1 m ≈ 34.6 du.
 // A belt's centre plate is ~30 cm (≈10 du), the whole strap ~1.2 m; a cup trophy ~60–70 cm (≈23 du).
 export const DU_PER_M = 34.6;
@@ -102,18 +103,18 @@ export class Renderer {
    *  Placed on the floor along the back-right side of the ring, between the apron and the barricade. */
   placeProps() { const m = this.m, R = m.ring, A = this.arena; const G = R.multi ? R.outline : R; const d = { x: 0.28, y: -0.96 };
     let e = G.edges[0]; for (const q of G.edges) if (q.n.x * d.x + q.n.y * d.y > e.n.x * d.x + e.n.y * d.y) e = q;
-    const mx = (e.a.x + e.b.x) / 2, my = (e.a.y + e.b.y) / 2; const off = m.rr ? m.rr.Rw + 1.7 - (R.apothem || 6) : R.apronW + 2.5; /* Reaper's Room: the desk sits outside the round wall */ const t = { x: e.tx, y: e.ty }; const side = (t.x - t.y) > 0 ? 1 : -1; // +1 = towards screen right
+    const mx = (e.a.x + e.b.x) / 2, my = (e.a.y + e.b.y) / 2; const off = m.rr ? m.rr.Rw + 1.7 - (R.apothem || 6) : m.pj ? m.pj.deskOff || (R.apronW + 2.5) : R.apronW + 2.5; /* Punjabi Prison: outside the octagon */ /* Reaper's Room: the desk sits outside the round wall */ const t = { x: e.tx, y: e.ty }; const side = (t.x - t.y) > 0 ? 1 : -1; // +1 = towards screen right
     const desk = { k: 'desk', x: mx + e.n.x * off + t.x * side * 1.0, y: my + e.n.y * off + t.y * side * 1.0, n: e.n, t: { x: t.x * side, y: t.y * side }, len: 3.6 };
     // the prize podium (owner 2026-12-29: title/tournament prizes sit at ringside, visible all match, in every venue and structure):
     // on the floor by the FRONT-left side of the ring, towards the left corner, so the ring never hides it (the desk stays back-right)
     const fd = { x: -0.28, y: 0.96 }; let f = G.edges[0]; for (const q of G.edges) if (q.n.x * fd.x + q.n.y * fd.y > f.n.x * fd.x + f.n.y * fd.y) f = q;
     const fx = (f.a.x + f.b.x) / 2, fy = (f.a.y + f.b.y) / 2; const ft = { x: f.tx, y: f.ty }; const fs = (ft.x - ft.y) < 0 ? 1 : -1; // towards screen left
-    const fo = m.ch ? R.apronW + 2.2 : R.apronW + 1.7; const flen = Math.hypot(f.b.x - f.a.x, f.b.y - f.a.y);
+    const fo = m.ch ? R.apronW + 2.2 : m.pj ? m.pj.podOff || (R.apronW + 1.7) : R.apronW + 1.7; const flen = Math.hypot(f.b.x - f.a.x, f.b.y - f.a.y);
     const pod = { k: 'podium', x: fx + f.n.x * fo + ft.x * fs * flen * (A.steps === false || R.multi || m.ch ? 0.28 : 0.04), y: fy + f.n.y * fo + ft.y * fs * flen * (A.steps === false || R.multi || m.ch ? 0.28 : 0.04), n: f.n };
     // steel ring steps (2026-12-29 realism pass): against the apron by the two side corners, on the camera-facing sides (right corner
     // on the front-right side, left corner on the front-left side; the podium stands further along that side). Visual only.
     const steps = [];
-    if (!R.multi && !m.ch && A.steps !== false) for (const [dx, dy, pick] of [[1, 0, 1], [0, 1, -1]]) { let s = G.edges[0]; for (const q of G.edges) if (q.n.x * dx + q.n.y * dy > s.n.x * dx + s.n.y * dy) s = q;
+    if (!R.multi && !m.ch && !m.pj && A.steps !== false) for (const [dx, dy, pick] of [[1, 0, 1], [0, 1, -1]]) { let s = G.edges[0]; for (const q of G.edges) if (q.n.x * dx + q.n.y * dy > s.n.x * dx + s.n.y * dy) s = q;
       const ca = (s.a.x - s.a.y) * pick > (s.b.x - s.b.y) * pick ? s.a : s.b, cb = ca === s.a ? s.b : s.a; const L = Math.hypot(cb.x - ca.x, cb.y - ca.y); const tx = (cb.x - ca.x) / L, ty = (cb.y - ca.y) / L;
       const D = 1.4, u0 = 1.15, off = R.apronW + D / 2 + 0.04; steps.push({ k: 'steps', x: ca.x + tx * u0 + s.n.x * off, y: ca.y + ty * u0 + s.n.y * off, t: { x: tx, y: ty }, n: s.n, W: 1.3, D }); }
     if (m.ch || A.announce === false) return [pod, ...steps]; // no announce desk inside the round Chamber, or when the arena turns it off
@@ -131,7 +132,7 @@ export class Renderer {
     const m = this.m, g = this.g, R = m && m.ring, Z = this.ZM; if (!m) return; const A0 = this.arena;
     this.fdt = Math.min(dt || 0, 0.1); this.podHud = null; this.handleEvents(dt); this.paintDecals(); this.stepRing(dt || 1 / 60); const rb = Math.round((this.ringBob || 0) * Z);
     let act = m.all.filter(w => (w.legal || m.tornado) && !w.out && !w.hidden && w.state !== 'waiting'); if (!act.length) act = m.all.filter(w => !w.hidden); let cx = 0, cy = 0; act.forEach(w => { const p = this.P(w.x, w.y, w.z); cx += p.x; cy += p.y; }); cx /= act.length || 1; cy /= act.length || 1;
-    let tx = clamp(cx - OX, -230, 230), ty = clamp(cy - 22 - OY - (m.item && m.all.some(w => w.lad && (w.climbZ || 0) > 20) ? 52 : 0), -210, 140); /* ladder climbs: frame the hanging prize too */ if (m.asy) ty = asylumCam(this, tx, ty, OY).y; /* Steel Asylum: keep climbers on the dome in frame */ if (this.camLock) { tx = this.camLock.x; ty = this.camLock.y; }
+    let tx = clamp(cx - OX, -230, 230), ty = clamp(cy - 22 - OY - (m.item && m.all.some(w => w.lad && (w.climbZ || 0) > 20) ? 52 : 0), -210, 140); /* ladder climbs: frame the hanging prize too */ if (m.asy) ty = asylumCam(this, tx, ty, OY).y; /* Steel Asylum: keep climbers on the dome in frame */ if (m.pj) ty = punjabiCam(this, tx, ty, OY).y; /* Punjabi Prison: keep climbers on the bamboo in frame */ if (this.camLock) { tx = this.camLock.x; ty = this.camLock.y; }
     const k = this.camLock && this.camLock.snap ? 1 : 0.06; this.cam.x = lerp(this.cam.x, tx, k); this.cam.y = lerp(this.cam.y, ty, k);
     let sx = this.cam.shake > 0 ? (Math.random() - 0.5) * this.cam.shake * 2 : 0, sy = this.cam.shake > 0 ? (Math.random() - 0.5) * this.cam.shake : 0; this.cam.shake = Math.max(0, this.cam.shake - dt * 12); const sw = T.venueSway(this.arena, m.time || 0); if (sw) { sx += sw.x; sy += sw.y; }
     this.ox = Math.round((DW / 2 - OX - this.cam.x + sx) * Z); this.oy = Math.round((this.DHv / 2 - OY - this.cam.y + sy) * Z);
@@ -147,6 +148,7 @@ export class Renderer {
     for (const w of m.all) if (!w.hidden) ents.push({ k: 'w', w, x: w.x, y: w.y });
     for (const rf of (m.refs || [m.ref])) if (!rf.hidden) ents.push({ k: 'ref', r: rf, x: rf.x, y: rf.y });
     for (const mg of (m.managers || [])) if (!mg.hidden) ents.push({ k: 'mgr', mg, x: mg.x, y: mg.y });
+    if (m.pj) for (const d of m.pj.doors) ents.push({ k: 'ref', r: d.ref, x: d.ref.x, y: d.ref.y }); // Punjabi Prison: a referee outside every door
     for (const o of m.objects) if (o.state !== 'held') ents.push({ k: 'o', o, x: o.x, y: o.y });
     for (const pr of this.props || []) if (pr.k === 'desk' || pr.k === 'steps' || (pr.k === 'podium' && this.podium)) ents.push(pr);
     if (m.ch) for (const p of m.ch.pods) { ents.push({ k: 'pod', half: 'back', p, x: p.x - 1.2, y: p.y - 1.2 }); ents.push({ k: 'pod', half: 'front', p, x: p.x + 1.2, y: p.y + 1.2 }); }
@@ -155,9 +157,12 @@ export class Renderer {
     this.world(); if (m.ch) { drawChamber(this, false); this.world(); }
     if (m.rr) { const out = buckets[0].filter(e => Math.hypot(e.x, e.y) > m.rr.Rw); for (const e of out) this.drawEnt(e); buckets[0] = buckets[0].filter(e => !out.includes(e)); // Reaper's Room: what stands outside the far wall (the desk) goes behind it,
       this.world(); drawReaper(this, false); this.world(); } // then the far half of the round floor cage
+    let pjFront = []; if (m.pj) { const back = []; for (let bi = 0; bi < buckets.length; bi++) buckets[bi] = buckets[bi].filter(e => { const o = pjOutside(m, e.x, e.y); if (o === 'back') back.push(e); else if (o === 'front') pjFront.push(e); return !o; });
+      back.sort((a, b) => (a.x + a.y) - (b.x + b.y)); pjFront.sort((a, b) => (a.x + a.y) - (b.x + b.y)); this.world(); for (const e of back) this.drawEnt(e); this.world(); drawPunjabiOuter(this, false); this.world(); } // Punjabi Prison: outside the far outer wall, then the far half of the octagon
     this.world(); for (const e of buckets[0]) this.drawEnt(e);
     g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(this.ringL, ox, oy + rb); this.world(); this.drawDips();
     this.drawTacks(); this.entBob = this.ringBob || 0;
+    if (m.pj) { this.world(); drawPunjabiInner(this, 'back'); this.world(); } // Punjabi Prison: inner cage back walls + doors
     if (m.asy) { this.world(); drawAsylum(this, 'back'); this.world(); } // Steel Asylum back walls: before the back-apron sprites (a man climbing the back wall stands in front of it)
     for (const e of buckets[1]) this.drawEnt(e);
     if (m.cage || m.rules.warcage) this.drawCage(false);
@@ -167,9 +172,11 @@ export class Renderer {
     this.world(); for (const e of buckets[3]) this.drawEnt(e);
     if (m.cage || m.rules.warcage) this.drawCage(true);
     if (m.asy) { this.world(); drawAsylum(this, 'front'); this.world(); } // Steel Asylum front walls + dome (see-through)
+    if (m.pj) { this.world(); drawPunjabiInner(this, 'front'); this.world(); } // Punjabi Prison: inner cage front walls + doors (see-through)
     if (m.item) this.drawItem();
     this.entBob = 0; const rrOut = m.rr ? buckets[4].filter(e => Math.hypot(e.x, e.y) > m.rr.Rw) : []; for (const e of buckets[4]) if (!rrOut.includes(e)) this.drawEnt(e);
     if (m.ch) { this.world(); drawChamber(this, true); this.world(); }
+    if (m.pj) { this.world(); drawPunjabiOuter(this, true); this.world(); for (const e of pjFront) this.drawEnt(e); this.world(); } // Punjabi Prison: near half of the octagon (see-through), then anyone outside it
     if (m.rr) { this.world(); drawReaper(this, true); this.world(); for (const e of rrOut) this.drawEnt(e); this.world(); } // Reaper's Room: near half (see-through) in front of the floor fight; anyone already out the door in front of it
     if (this.present) this.drawPresent();
     g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(this.fg[0], ox, oy);
@@ -342,6 +349,11 @@ export class Renderer {
   drawObj(o, x, y, held, face) {
     const g = this.g; x = Math.round(x); y = Math.round(y);
     if (o.type === 'chair') { g.fillStyle = '#6a7078'; if (held) { g.fillRect(x - 5, y - 6, 10, 8); g.fillStyle = '#9aa2ac'; g.fillRect(x - 4, y - 5, 8, 2); return; } g.fillRect(x - 4, y - 12, 8, 7); g.fillStyle = '#8b939c'; g.fillRect(x - 5, y - 6, 10, 2); g.fillStyle = '#50565e'; g.fillRect(x - 4, y - 4, 1, 4); g.fillRect(x + 3, y - 4, 1, 4); return; }
+    if (o.type === 'tube' && o.skin === 'bamboo') { // Punjabi Prison: a bamboo stick (nodes, lit edge)
+      g.fillStyle = '#8d7a33'; g.fillRect(x - 10, y - 3, 20, 3); g.fillStyle = '#c9b65a'; g.fillRect(x - 10, y - 3, 20, 2); g.fillStyle = '#eadc8e'; g.fillRect(x - 10, y - 3, 20, 1); g.fillStyle = '#6f6026'; for (const dx of [-6, 0, 6]) g.fillRect(x + dx, y - 3, 1, 3); return; }
+    if (o.type === 'tube' && o.skin === 'strap') { // Punjabi Prison: a leather strap (coiled on the floor, hanging when held)
+      if (held) { g.fillStyle = '#4a2e1c'; g.fillRect(x - 1, y - 4, 2, 14); g.fillStyle = '#6e4a2c'; g.fillRect(x - 1, y - 4, 1, 14); g.fillStyle = '#c8b27a'; g.fillRect(x - 1.5, y - 5, 3, 2); return; }
+      g.strokeStyle = '#4a2e1c'; g.lineWidth = 1.6; g.beginPath(); g.ellipse(x, y - 1, 5, 2, 0, 0, 7); g.stroke(); g.strokeStyle = '#6e4a2c'; g.lineWidth = 0.8; g.beginPath(); g.ellipse(x + 1, y - 1.5, 3, 1.2, 0, 0, 7); g.stroke(); g.fillStyle = '#c8b27a'; g.fillRect(x + 4, y - 2, 2, 1.5); return; }
     if (o.type === 'tube' && o.skin === 'janice') { // Janice (Abyss 2010): a wooden 2x4 studded with nails
       g.fillStyle = '#6e4a26'; g.fillRect(x - 9, y - 3, 18, 3); g.fillStyle = '#9a6c3a'; g.fillRect(x - 9, y - 3, 18, 1); g.fillStyle = '#3e2a16'; g.fillRect(x + (held ? -9 : 6), y - 3, 3, 3);
       g.fillStyle = '#d8dde4'; for (const dx of [-6, -3, 0, 3]) { g.fillRect(x + dx, y - 5, 1, 2); g.fillRect(x + dx + 1, y, 1, 1); } return; }
@@ -533,6 +545,7 @@ export class Renderer {
       const T = 0.85, X = t => x0 + bw * Math.min(1, t / T); h.fillStyle = 'rgba(0,0,0,0.7)'; h.fillRect(x0 - 3, y0 - 3, bw + 6, bh + 6); h.fillStyle = '#3a4260'; h.fillRect(x0, y0, bw, bh); h.fillStyle = '#7a8cff'; h.fillRect(X(0.1), y0, X(0.42) - X(0.1), bh); h.fillStyle = '#ffd23c'; h.fillRect(X(0.165), y0, X(0.275) - X(0.165), bh);
       const early = (L.early.a && hw0 === L.a) || (L.early.b && hw0 === L.b); h.fillStyle = early ? '#ff4040' : '#fff'; h.fillRect(X(L.t) - 2, y0 - 4, 4, bh + 8); }
     if (m.ry) drawRoyalHud(this, h, Wd, Hd, fs, toS); // battle royal: left counter, elimination feed, skin-the-cat meter
+    if (m.pj) drawPunjabiHud(this, h, Wd, Hd, fs, toS); // Punjabi Prison: door countdowns, door strip, USE hint
     // WarCage: next-entrant countdown
     if (m.ch && m.ch.queue.length) { const C = m.ch, p = C.pods[C.queue[0]]; const t = Math.max(0, Math.ceil(C.next)); const cd = C.cd; const s2 = cd ? `POD ${p.id + 1} OPENS IN ${t}` : `NEXT POD IN ${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; h.font = `900 ${Math.round(fs * (cd ? 1.15 : 0.8))}px "Arial Black", Impact, sans-serif`; h.lineWidth = 3; h.strokeStyle = '#000'; h.strokeText(s2, Wd / 2, pad * (cd ? 3 : 2.4)); h.fillStyle = cd ? (Math.floor(m.time * 7) % 2 ? '#ffd23c' : '#fff') : '#c9ccd4'; h.fillText(s2, Wd / 2, pad * (cd ? 3 : 2.4)); }
     if (m.wg && m.wg.stag && m.wg.queue.length) { const t = Math.max(0, Math.ceil(m.wg.next)); const nx = m.wg.queue[0]; const s2 = `NEXT IN ${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')} · ${nx.name.toUpperCase()}`; h.font = `900 ${Math.round(fs * 0.8)}px "Arial Black", Impact, sans-serif`; h.lineWidth = 3; h.strokeStyle = '#000'; h.strokeText(s2, Wd / 2, pad * 2.4); h.fillStyle = TEAM_COLORS[nx.team] || '#fff'; h.fillText(s2, Wd / 2, pad * 2.4); }
