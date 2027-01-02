@@ -1,4 +1,5 @@
 // Title, Mode Select, Exhibition setup, roster picker, Options, Pause and Results screens.
+import { musicCredits } from '../audio/music/tracks.js';
 import { el, pick, uid } from '../engine/util.js';
 import { show, back, btn, opt, foot, toast, refresh, focusFirst, root } from './ui.js';
 import { DB, wrestler, promo, settings, saveSettings, lastSetup, saveLastSetup, rebuild as rebuildDB } from '../data/store.js';
@@ -145,6 +146,7 @@ export function aboutPanel() { const c = el('canvas', { width: 128, height: 176,
   refPortraitLook = refPortraitLook || normLook(REFEREE.look); setTimeout(() => crispPortrait(c, refPortraitLook, getPose('idle'), 1, 0.92), 0);
   return el('div', { class: 'about', 'data-key': 'about' }, el('h3', { style: { marginTop: '12px' } }, 'ABOUT'),
     el('div', { class: 'keys' }, 'WrestleWorld 2027 — a GAME by Cable original.'),
+    el('div', { class: 'keys musiccredits', 'data-key': 'music-credits' }, 'Music: original entrance themes made for WrestleWorld 2027' + (musicCredits().length ? ' · Licensed: ' + musicCredits().join(' · ') : '') + '. Sound effects: CC0 Freesound recordings (see credits file).'),
     el('div', { class: 'refcredit', style: { display: 'flex', gap: '10px', alignItems: 'center', marginTop: '6px' } }, c,
       el('div', {}, el('div', {}, el('b', {}, 'Referee: '), REFEREE.short), el('div', {}, 'Follow him on X ', el('a', { href: REFEREE.url, target: '_blank', rel: 'noopener noreferrer', class: 'nav', 'data-key': 'ref-x', style: { color: '#ffd23c' } }, REFEREE.handle))))); }
 function remap(b, kind, p, a) { b.textContent = '…press…'; input.captureNext(ev => { if (kind === 'kb' && ev.type === 'key') input.cfg.kb[p][a] = [ev.code]; else if (kind === 'pad' && ev.type === 'pad') input.cfg.pad[0][a] = input.cfg.pad[1][a] = ev.button; else if (ev.type === 'key' && kind === 'pad') { } input.saveCfg(); refresh(); }); }

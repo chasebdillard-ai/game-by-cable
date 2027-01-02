@@ -8,6 +8,7 @@
 // Mix for phone speakers: high-pass under what a phone can play, a little low-mid "thump" + presence lift, then a compressor and a
 // limiter so big spots are loud without clipping. Desktop / TV keep the full low end.
 import { seeded, hashStr } from '../engine/util.js';
+import { TRACKS } from './music/tracks.js';
 let ctx = null, master, sfxBus, musBus, crowdBus, noiseBuf, crowdSrc, crowdFilt, crowdGain;
 export const settings = { sfx: 0.8, music: 0.55, crowd: 0.6, muted: false };
 const HAS_WIN = typeof window !== 'undefined';
@@ -224,9 +225,11 @@ export const THEMES = ['Neon Rush', 'Iron Will', 'Rising Sun Riot', 'Southern St
   'Bernard Driver Stomp', 'Enigma Spiral', 'Last Dragon Rising', 'Diamond Bang', 'Kong Quake',
   // Honor the Legacy Pack (free DLC, April 2, 2027): original tunes, names are ours (never the wrestlers' real music)
   'Rafters Crow', 'El Paso Lowrider', 'Sandy Fork Stomp', 'Mr. Wrestling Riot', 'Prototype Protocol', 'Grafton Hero',
-  'Hitman Excellence', 'Robe & Wooo', 'Captain Charisma March', 'Beast Breakdown', 'Suicidal Dive', 'Five-Star Groove', 'Straight Edge Walkout', 'Animal Unleashed', 'Union Jack Jam', 'Blue-Chip Strut', 'Beer Money Boogie', 'Cowboy Last Call', 'Medal Stand Fanfare', 'Ninth Wonder Stomp', 'Ceiling Mic Drop', 'Streak Walk', 'Feed Me Riff'];
+  'Hitman Excellence', 'Robe & Wooo', 'Captain Charisma March', 'Beast Breakdown', 'Suicidal Dive', 'Five-Star Groove', 'Straight Edge Walkout', 'Animal Unleashed', 'Union Jack Jam', 'Blue-Chip Strut', 'Beer Money Boogie', 'Cowboy Last Call', 'Medal Stand Fanfare', 'Ninth Wonder Stomp', 'Ceiling Mic Drop', 'Streak Walk', 'Feed Me Riff',
+  // entrance music slots (2027-01-02): original recorded themes (audio/music/tracks.js) + MJF's royalty-free 'Dig Deep' slot
+  'Cameron Rooftops', 'Gage Riot', 'Allin Uprising', 'Slater Overdrive', 'Riddle Last Call', 'Latimer Heatwave', 'Athena Run', 'Dig Deep'];
 // per-theme feel for the legends' tunes (tempo / scale); everything else comes from the seeded generator
-const THEME_FEEL = { 'Get The Tables': { tempo: 140, scale: 'harm' }, 'Rafters Crow': { tempo: 84, scale: 'phryg' }, 'El Paso Lowrider': { tempo: 98, scale: 'harm' }, 'Sandy Fork Stomp': { tempo: 132, scale: 'minor' }, 'Mr. Wrestling Riot': { tempo: 144, scale: 'dorian' }, 'Prototype Protocol': { tempo: 126, scale: 'phryg' }, 'Grafton Hero': { tempo: 138, scale: 'major' }, 'Bernard Driver Stomp': { tempo: 104, scale: 'phryg' }, 'Enigma Spiral': { tempo: 128, scale: 'dorian' }, 'Last Dragon Rising': { tempo: 150, scale: 'harm' }, 'Diamond Bang': { tempo: 120, scale: 'minor' }, 'Kong Quake': { tempo: 96, scale: 'phryg' }, 'Rampage Howl': { tempo: 148, scale: 'phryg' }, 'Black Hole Dirge': { tempo: 84, scale: 'phryg' }, 'Monster Unchained': { tempo: 112, scale: 'harm' }, 'Robe & Wooo': { tempo: 96, scale: 'major' }, 'Streak Walk': { tempo: 168, scale: 'phryg' }, 'Beast Breakdown': { tempo: 150, scale: 'harm' }, 'Hitman Excellence': { tempo: 132, scale: 'dorian' }, 'Medal Stand Fanfare': { tempo: 124, scale: 'major' }, 'Cowboy Last Call': { tempo: 118, scale: 'dorian' }, 'Feed Me Riff': { tempo: 140, scale: 'minor' }, 'Animal Unleashed': { tempo: 112, scale: 'phryg' } };
+const THEME_FEEL = { 'Dig Deep': { tempo: 124, scale: 'minor' }, 'Cameron Rooftops': { tempo: 100, scale: 'phryg' }, 'Get The Tables': { tempo: 140, scale: 'harm' }, 'Rafters Crow': { tempo: 84, scale: 'phryg' }, 'El Paso Lowrider': { tempo: 98, scale: 'harm' }, 'Sandy Fork Stomp': { tempo: 132, scale: 'minor' }, 'Mr. Wrestling Riot': { tempo: 144, scale: 'dorian' }, 'Prototype Protocol': { tempo: 126, scale: 'phryg' }, 'Grafton Hero': { tempo: 138, scale: 'major' }, 'Bernard Driver Stomp': { tempo: 104, scale: 'phryg' }, 'Enigma Spiral': { tempo: 128, scale: 'dorian' }, 'Last Dragon Rising': { tempo: 150, scale: 'harm' }, 'Diamond Bang': { tempo: 120, scale: 'minor' }, 'Kong Quake': { tempo: 96, scale: 'phryg' }, 'Rampage Howl': { tempo: 148, scale: 'phryg' }, 'Black Hole Dirge': { tempo: 84, scale: 'phryg' }, 'Monster Unchained': { tempo: 112, scale: 'harm' }, 'Robe & Wooo': { tempo: 96, scale: 'major' }, 'Streak Walk': { tempo: 168, scale: 'phryg' }, 'Beast Breakdown': { tempo: 150, scale: 'harm' }, 'Hitman Excellence': { tempo: 132, scale: 'dorian' }, 'Medal Stand Fanfare': { tempo: 124, scale: 'major' }, 'Cowboy Last Call': { tempo: 118, scale: 'dorian' }, 'Feed Me Riff': { tempo: 140, scale: 'minor' }, 'Animal Unleashed': { tempo: 112, scale: 'phryg' } };
 const SCALES = { minor: [0, 2, 3, 5, 7, 8, 10], major: [0, 2, 4, 5, 7, 9, 11], dorian: [0, 2, 3, 5, 7, 9, 10], phryg: [0, 1, 3, 5, 7, 8, 10], harm: [0, 2, 3, 5, 7, 8, 11] };
 function makeTheme(name) {
   const r = seeded(hashStr(name)); const sk = Object.keys(SCALES); const scale = SCALES[sk[Math.floor(r() * sk.length)]];
@@ -238,11 +241,24 @@ function makeTheme(name) {
 }
 const midi = n => 440 * Math.pow(2, (n - 69) / 12);
 let musTimer = null, musStep = 0, musNext = 0, musTheme = null;
+// ---------- entrance music slots (audio/music/tracks.js, 2027-01-02): a theme with a recording plays the file, looped; the chiptune
+// covers the gap while it loads (and any failure). Decoded buffers are kept per file (a few per match).
+const musBuf = {}, musLoad = {}; let musSrc = null, musGain = null, musName = null, musStartAt = 0;
+function loadTrack(file) { if (musBuf[file]) return Promise.resolve(musBuf[file]); if (!musLoad[file]) musLoad[file] = fetch(new URL('../' + file, import.meta.url)).then(r => { if (!r.ok) throw new Error('music ' + r.status); return r.arrayBuffer(); }).then(a => new Promise((ok, no) => ctx.decodeAudioData(a, ok, no))).then(b => (musBuf[file] = b)).catch(e => { delete musLoad[file]; throw e; }); return musLoad[file]; }
+function startFile(b, T, fadeIn) { const s = ctx.createBufferSource(); s.buffer = b; if (T.loopEnd && T.loopEnd > (T.loopStart || 0)) { s.loop = true; s.loopStart = T.loopStart || 0; s.loopEnd = Math.min(T.loopEnd, b.duration); }
+  const g = ctx.createGain(); g.gain.value = fadeIn ? 0 : (T.gain || 1); if (fadeIn) g.gain.setTargetAtTime(T.gain || 1, now(), 0.08); s.connect(g); g.connect(musBus); s.start(); musSrc = s; musGain = g; musStartAt = now(); }
+/** the stop-start hit of the theme now playing, in seconds from its start (entrance pyro), or null */
+export function themeHitAt(name) { const T = TRACKS[name]; return T && T.file && T.hitAt ? T.hitAt : null; }
+/** what is playing: { name, file: true when the recording (not the chiptune) is playing } */
+export function musicState() { return { name: musName, file: !!musSrc, chip: !!musTimer }; }
 export function playTheme(name) {
-  if (!ctx) return; stopMusic(); musTheme = makeTheme(name || THEMES[0]); musStep = 0; musNext = now() + 0.05;
-  musTimer = setInterval(schedule, 40);
+  if (!ctx) return; stopMusic(); name = name || THEMES[0]; musName = name; const T = TRACKS[name];
+  if (T && T.file) { if (musBuf[T.file]) { startFile(musBuf[T.file], T, false); return; }
+    loadTrack(T.file).then(b => { if (musName !== name || !ctx) return; stopChip(); startFile(b, T, true); }).catch(() => {}); }
+  musTheme = makeTheme(name); musStep = 0; musNext = now() + 0.05; musTimer = setInterval(schedule, 40);
 }
-export function stopMusic() { if (musTimer) clearInterval(musTimer); musTimer = null; }
+function stopChip() { if (musTimer) clearInterval(musTimer); musTimer = null; }
+export function stopMusic() { stopChip(); if (musSrc) { const s = musSrc, g = musGain; try { g.gain.setTargetAtTime(0, now(), 0.05); s.stop(now() + 0.3); } catch (e) { } } musSrc = null; musGain = null; musName = null; }
 function schedule() {
   const th = musTheme, spb = 60 / th.tempo / 4;
   while (musNext < now() + 0.15) {
