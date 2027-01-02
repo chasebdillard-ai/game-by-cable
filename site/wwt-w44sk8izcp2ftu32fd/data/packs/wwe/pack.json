@@ -2020,6 +2020,226 @@
    "bio": "Cody Rhodes on SmackDown, 2026: the American Nightmare started the year as Undisputed WWE Champion, lost it to Drew McIntyre in Berlin (Jan 9), won it back (Mar 6) and held it until Sami Zayn pinned him at Night of Champions (Jun 27); he ends 2026 chasing it again. Three-time Undisputed WWE Champion. Finishers: Cross Rhodes (rolling cutter), Cody Cutter. Signatures: Bionic Elbow, Disaster Kick, figure-four, Alabama Slam.",
    "id": "wwe-cody-rhodes",
    "promo": "wwe"
+  },
+  {
+   "name": "Charlotte Flair (WWE 2026)",
+   "nick": "The Queen",
+   "gender": "f",
+   "heightCm": 178,
+   "weightKg": 65,
+   "align": "face",
+   "style": "Technician",
+   "music": "The Queen's Dawn",
+   "logic": {
+    "aggression": 64,
+    "strikes": 56,
+    "highfly": 40,
+    "submission": 66,
+    "weapons": 8,
+    "outside": 42,
+    "pinEager": 58,
+    "finisher": 84,
+    "taunt": 66,
+    "tag": 52
+   },
+   "stats": {
+    "power": 76,
+    "tech": 90,
+    "speed": 80,
+    "strike": 80,
+    "sub": 90,
+    "aerial": 74,
+    "tough": 86,
+    "stamina": 92,
+    "recovery": 86,
+    "charisma": 97
+   },
+   "finishers": [
+    "Figure-Eight (bridging figure-four leglock)",
+    "Natural Selection (forward somersault cutter)"
+   ],
+   "signatures": [
+    "Big Boot",
+    "Spear",
+    "Moonsault (incl. off the apron to the floor)",
+    "Knife-edge chops (\"WOOO!\")",
+    "Figure-four leglock",
+    "Flying crossbody",
+    "Fallaway slam",
+    "Running knee drop"
+   ],
+   "look": {
+    "head": "long",
+    "hair": {
+     "style": "hipony",
+     "c1": "#ecdcb0",
+     "c2": "#c8a66e"
+    },
+    "facial": {
+     "style": "none",
+     "c1": "#2a1a10"
+    },
+    "face": {
+     "style": "none",
+     "hd": "charlotte",
+     "pal": [
+      "#cf68c6",
+      "#c8607a",
+      "#f4a6dc"
+     ]
+    },
+    "top": {
+     "style": "top",
+     "c1": "#f3e4c4",
+     "c2": "#56d0c2",
+     "art": "data/packs/wwe/gear/charlotte-top.webp",
+     "halter": "#5ad0c2"
+    },
+    "arms": {
+     "style": "gauntlet",
+     "c1": "#f2ece0",
+     "art": "data/packs/wwe/gear/charlotte-gauntlet.webp"
+    },
+    "gloves": {
+     "style": "none",
+     "c1": "#f0f0f0"
+    },
+    "knees": {
+     "style": "legsleeve",
+     "c1": "#f4ece0",
+     "c2": "#f7f7f4",
+     "top": 0.45,
+     "art": "data/packs/wwe/gear/charlotte-sleeve-near.webp",
+     "artFar": "data/packs/wwe/gear/charlotte-sleeve-far.webp"
+    },
+    "boots": {
+     "style": "tall",
+     "c1": "#c2c5cc",
+     "c2": "",
+     "c3": "#eeeef2",
+     "pattern": "glitter",
+     "h": 0.5,
+     "sole": "#d6d6da"
+    },
+    "tattoo": {
+     "style": "none",
+     "c1": "#203050"
+    },
+    "legs": {
+     "style": "none",
+     "c1": "#101010"
+    },
+    "neck": {
+     "style": "none",
+     "c1": "#c9ced6"
+    },
+    "decals": [],
+    "build": "athletic",
+    "skin": "#cf9670",
+    "eyes": "#5a7e8c",
+    "brow": "#8e6e48",
+    "bottom": {
+     "style": "briefs",
+     "cut": "side",
+     "c1": "#f2e2c8",
+     "c2": "#f4f2ee",
+     "pattern": "solid",
+     "side": "data/packs/wwe/gear/charlotte-trunks-side.webp"
+    },
+    "robe": {
+     "style": "none",
+     "c1": "#141416",
+     "c2": "#141416"
+    }
+   },
+   "portrait": "data/packs/wwe/portraits/charlotte-flair.webp",
+   "entrance": {
+    "style": "strut",
+    "pose": "taunt1",
+    "light": "#ff5cc8",
+    "pyro": "both",
+    "theme": "The Queen's Dawn",
+    "beats": [
+     {
+      "at": "stage",
+      "taunt": "tHairToss"
+     },
+     {
+      "at": "corner",
+      "taunt": "tQueen",
+      "fx": "pyro"
+     },
+     {
+      "at": "corner",
+      "taunt": "tStrut"
+     }
+    ]
+   },
+   "moves": {
+    "strA": "chop",
+    "strA2": "punch",
+    "strB": "forearm",
+    "strB2": "elbowStrike",
+    "strC": "bigBoot",
+    "strC2": "kneeStrike",
+    "grA": "headlock",
+    "grA2": "chopChain",
+    "grB": "fallaway",
+    "grB2": "suplex",
+    "grC": "naturalSelection",
+    "grC2": "powerbomb",
+    "fin": "naturalSelection",
+    "fin2": "bigBoot",
+    "bkA": "schoolboy",
+    "bkB": "backSuplex",
+    "bkC": "german",
+    "runA": "runBoot",
+    "runB": "runCrossbody",
+    "runC": "spear",
+    "ctrRun": "backBodyDrop",
+    "cnA": "cornerPunches",
+    "cnC": "cornerChops",
+    "cnRun": "cornerSpear",
+    "topGr": "superplex",
+    "gHeadA": "kneeDropFlair",
+    "gHeadB": "liftUp",
+    "gHeadC": "figureEight",
+    "gLegA": "legStomp",
+    "gLegB": "figureFour",
+    "gLegC": "figureEight",
+    "topDown": "moonsault",
+    "topStand": "diveCrossbody",
+    "outDive": "outMoonsault",
+    "spring": "springCrossbody",
+    "taunt": "tQueen"
+   },
+   "moveNames": {
+    "naturalSelection": "Natural Selection",
+    "figureEight": "Figure-Eight",
+    "bigBoot": "Big Boot",
+    "runBoot": "Running Big Boot",
+    "spear": "Spear",
+    "cornerSpear": "Spear in the Corner",
+    "moonsault": "Moonsault",
+    "chop": "Knife-Edge Chop (\"WOOO!\")",
+    "cornerChops": "Corner Chops (\"WOOO!\")",
+    "figureFour": "Figure-Four Leglock",
+    "diveCrossbody": "Flying Crossbody",
+    "runCrossbody": "Running Crossbody",
+    "fallaway": "Fallaway Slam",
+    "outMoonsault": "Moonsault to the Floor",
+    "kneeDropFlair": "Knee Drop",
+    "powerbomb": "Powerbomb",
+    "tQueen": "WOOO!",
+    "tStrut": "Strut + \"WOOO!\""
+   },
+   "finMoves": [
+    "naturalSelection",
+    "figureEight"
+   ],
+   "bio": "Charlotte Flair in 2026, on SmackDown: \"The Queen\", a record 14-time women's world champion and two-time Royal Rumble winner (2020, 2025), a babyface since July 2025. Won the WWE Women's Tag Team titles (with Tatum Paxley, taking the injured Alexa Bliss's place in Dec 2026) and then the Women's United States title from Jacy Jayne on the Jan 1 2027 SmackDown with Natural Selection. Finishers: Figure-Eight, Natural Selection. Default gear: her neon \"QUEEN\" graffiti set from January 2026.",
+   "id": "wwe-charlotte-flair",
+   "promo": "wwe"
   }
  ]
 }
