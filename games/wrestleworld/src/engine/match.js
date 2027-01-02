@@ -5,7 +5,7 @@ import { MOVES, anim, PXU, DIVES } from '../data/moves.js';
 import { getPose, mixPose, walkPose, breathe } from '../render/sprite.js';
 import { sample } from './frames.js';
 import { effectiveRules, weightClassOf, ropeStyle } from '../data/data.js';
-import { REFEREE } from '../data/referee.js';
+import { REFEREE, REFEREES, refById } from '../data/referee.js';
 import { Brain } from '../ai/ai.js';
 import { setupChamber, updChamber, chamberElim } from './chamber.js';
 import { blueDoorGeo } from './blue-door.js';
@@ -105,6 +105,7 @@ export class Match {
     if (this.rules.rumble) setupRumble(this); // Royal Rumble: #1 and #2 start, the rest wait backstage (engine/rumble.js)
     if (this.rules.asylum) setupAsylum(this);
     if (this.rules.punjabi) setupPunjabi(this); // Punjabi Prison: two bamboo cages (engine/punjabi.js)
+    this.setupRefs();
     if (this.rules.tables) { const n = Math.min(6, 2 + Math.floor(this.all.length / 2)); for (let i = 0; i < n; i++) { const e = R.edges[(i * 2) % R.edges.length]; const k = 0.3 + 0.4 * (Math.floor(i / R.edges.length) % 2); const mx = e.a.x + (e.b.x - e.a.x) * k, my = e.a.y + (e.b.y - e.a.y) * k; const o = this.addObj('table', mx + e.n.x * (R.apronW + 1.5), my + e.n.y * (R.apronW + 1.5)); o.dir = Math.atan2(e.b.y - e.a.y, e.b.x - e.a.x); } this.banner('TABLES MATCH — PUT THEM THROUGH A TABLE TO WIN', '#ffd23c'); }
     this.emit({ type: 'sfx', name: 'bell' }); this.banner('FIGHT!');
   }
@@ -816,7 +817,7 @@ export class Match {
     const p = def.inp.pressed; if (p.weak || p.med || p.strong || p.pin || p.run) P.meter += 9 + def.S.tough / 12 + (def.spirit > 80 ? 4 : 0);
     P.meter = Math.max(0, P.meter - DT * 18);
     if (def.ctrl === 'cpu' && def.brain) P.meter += def.brain.kickMash(P) * DT;
-    if (near) { P.countT = (P.countT || 0) + DT; if (P.countT >= 0.8) { P.countT = 0; // check rope break before each count
+    if (near) { P.countT = (P.countT || 0) + DT; if (P.countT >= this.countGap(ref, P)) { P.countT = 0; // check rope break before each count (the gap is the referee's own count pace)
         if (this.rules.ropeBreaks && def.area === 'ring' && this.ring.sd(def.x, def.y) > -0.8) { this.pop(def, 'ROPE BREAK!', '#8cf'); ref.say = 'ROPES!'; ref.sayT = 1; return this.breakPin(); }
         if (P.feet && P.count === 1 && chance(0.35)) { this.pop(att, 'REF SEES THE FEET!', '#8cf'); ref.say = 'NO!'; ref.sayT = 1; this.sfx('cheer', 0.5); return this.breakPin(); }
         P.count++; if (P.count >= 2) this.progress(); this.emit({ type: 'count', n: P.count }); this.sfx('count'); ref.say = String(P.count); ref.sayT = 0.7; P.ref = ref;
@@ -985,6 +986,21 @@ export class Match {
     for (let i = 0; i < ws.length; i++) for (let j = i + 1; j < ws.length; j++) { const a = ws[i], b = ws[j]; if (a.area !== b.area) continue; let dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
       if (d <= 0.001) { const t = (a.dir || 0) + Math.PI / 2 + (a.team - b.team) * 0.7; dx = Math.cos(t) * 0.01; dy = Math.sin(t) * 0.01; d = 0.01; } /* stacked on the exact same spot (strikes whiff forever): split them */ if (d < 0.55 && d > 0.001) { const p = (0.55 - d) / 2; a.x -= dx / d * p; a.y -= dy / d * p; b.x += dx / d * p; b.y += dy / d * p; } }
   }
+  /** referees (owner 2027-01-02): cfg.referee = the chosen one's id (data/referee.js; Play.start resolves Default / Random). Extra referees
+   *  (WarCage's second ring, the Punjabi Prison door refs) are the other referees in turn. r.rid = whose look + style (copied online). */
+  setupRefs() { this.refD = refById(this.cfg.referee); const others = REFEREES.filter(x => x !== this.refD); let k = 0; const nx = () => others.length ? others[k++ % others.length].id : this.refD.id;
+    this.ref.rid = this.refD.id; for (const r of this.refs) if (r !== this.ref) r.rid = nx(); if (this.pj) for (const d of this.pj.doors) if (d.ref) d.ref.rid = nx(); }
+  /** seconds between the slaps: the referee's pace. Earl Hebner's rare easter egg: a storyline fast count on the three (never online / in title matches) */
+  countGap(ref, P) { const st = refById(ref.rid).style; if (P.count === 2 && P.fast === undefined) P.fast = !!st.fastEgg && !this.cfg.noEgg && !this.cfg.rules.title && chance(st.fastEgg);
+    if (P.fast && P.count === 2) { if (!P.fastSaid) { P.fastSaid = true; ref.say = 'FAST!'; ref.sayT = 0.4; } return st.count * 0.3; } return st.count; }
+  /** the count: arm up, then the slap (Tony S.: as before · Earl Hebner: a big full-arm swing from straight up · Charles Robinson: down flat on the mat) */
+  countPose(st, t) { const slap = t < 0.25 * st.count / 0.8; if (st.low) return getPose({ $: 'kneel', y: 7.5, t: 62, n: -14, fs: slap ? 40 : st.slap, fe: slap ? 0 : 20, bs: 60, be: 30 });
+    if (st.slap > 140) return getPose({ $: 'kneel', t: 34, fs: slap ? 12 : st.slap, fe: slap ? 0 : 6 }); return getPose({ $: 'kneel', fs: slap ? 20 : st.slap, t: 30 }); }
+  /** idle stance between the action (Hebner: leaning in, hands together at the belt · Robinson: light on his toes) */
+  refIdle(st) { const p = breathe(getPose('idle'), this.time); if (st.idle === 'hebner') Object.assign(p, { t: p.t + 9, n: p.n - 4, fs: 34, fe: 78, bs: 30, be: 82 }); else if (st.idle === 'robinson') { const b = Math.max(0, Math.sin(this.time * 7)); p.y += b * 0.7; p.fk -= b * 8; p.bk -= b * 8; p.fs = 24; p.bs = 18; p.fe = 40; p.be = 44; } return p; }
+  /** Robinson's strut: every ~9 s of quiet a 2.4 s walk a metre and a half sideways, chest out, arms swinging — then back to work */
+  refStrut(r) { r.strutN = (r.strutN ?? 6) - DT; if (r.strutN > 0) return null; if (r.strutN < -2.4) { r.strutN = 8 + (r.t % 3); return null; }
+    if (!r.strutP) r.strutP = { x: r.x, y: r.y, a: r.dir + Math.PI / 2 }; const a = r.strutP.a; const k = r.strutN > -1.2 ? 1 : -1; const RG = this.ring.rings[r.ring || 0]; const p = RG.clampTo(r.strutP.x + Math.cos(a) * 1.5 * k, r.strutP.y + Math.sin(a) * 1.5 * k, -0.8); if (r.strutN < -2.35) r.strutP = null; return p; }
   updRef(r = this.ref) {
     const R = this.ring, RG = R.rings[r.ring || 0]; r.t += DT; if (r.sayT > 0) r.sayT -= DT;
     if (r.state === 'down') { r.downT -= DT; r.pose = getPose('lyingUp'); if (r.downT <= 0) { r.state = 'walk'; } return; }
@@ -995,9 +1011,10 @@ export class Match {
       const a = Math.atan2(cy - RG.cy, cx - RG.cx) + Math.PI * 0.75; tx = RG.cx + (cx - RG.cx) * 0.6 + Math.cos(a) * 2.6; ty = RG.cy + (cy - RG.cy) * 0.6 + Math.sin(a) * 2.6; }
     // falls count anywhere: the referee follows the cover to the apron / floor (otherwise he stays inside the ropes)
     const outPin = P && this.ring.area(P.def.x, P.def.y) !== 'ring'; const p = outPin ? { x: tx, y: ty } : RG.clampTo(tx, ty, -0.6); tx = p.x; ty = p.y;
-    const d = dist(r.x, r.y, tx, ty); const sp = P ? 4.2 : 2.0;
-    if (d > 0.15) { r.x += (tx - r.x) / d * Math.min(d, sp * DT); r.y += (ty - r.y) / d * Math.min(d, sp * DT); r.dir = Math.atan2(ty - r.y, tx - r.x); r.ph += DT * 9; r.pose = walkPose(r.ph); }
-    else { r.pose = P && this.pins ? getPose({ $: 'kneel', fs: (this.pins.countT || 0) < 0.25 ? 20 : 130, t: 30 }) : breathe(getPose('idle'), this.time); const o = this.all.find(w => w.legal && w.state !== 'waiting'); if (o) r.dir = Math.atan2(o.y - r.y, o.x - r.x); }
+    const st = refById(r.rid).style; const strut = !P && st.idle === 'robinson' ? this.refStrut(r) : null; if (strut) { tx = strut.x; ty = strut.y; } // Charles Robinson: a Flair strut now and then
+    const d = dist(r.x, r.y, tx, ty); const sp = P ? st.run : strut ? 1.5 : 2.0, sprint = P && st.run > 4.5 && d > 0.6; // Robinson sprints to every cover
+    if (d > 0.15) { r.x += (tx - r.x) / d * Math.min(d, sp * DT); r.y += (ty - r.y) / d * Math.min(d, sp * DT); r.dir = Math.atan2(ty - r.y, tx - r.x); r.ph += DT * (sprint ? 13 : 9); r.pose = walkPose(r.ph, sprint ? 1 : 0); if (strut) Object.assign(r.pose, { t: -10, n: -12, fs: 60 + Math.sin(r.ph) * 45, bs: 60 - Math.sin(r.ph) * 45, fe: 70, be: 70 }); }
+    else { r.pose = P && this.pins ? this.countPose(st, this.pins.countT || 0) : this.refIdle(st); const o = this.all.find(w => w.legal && w.state !== 'waiting'); if (o) r.dir = Math.atan2(o.y - r.y, o.x - r.x); }
     const s = Math.cos(r.dir) - Math.sin(r.dir); if (Math.abs(s) > 0.2) r.face = s > 0 ? 1 : -1; r.z = this.ring.area(r.x, r.y) === 'floor' ? 0 : RING_Z;
   }
   updObjects() { for (const o of this.objects) if (o.state === 'held' && o.holder) { const w = o.holder; const f = w.fv(); o.x = w.x + f.x * 0.2; o.y = w.y + f.y * 0.2; o.z = w.z + 22; o.dir = w.dir; } }
@@ -1036,7 +1053,7 @@ export class Match {
   leaderTeam() { let best = 0, bv = -1; this.teams.forEach((tm, ti) => { const v = tm.reduce((s, w) => s + w.stats.dealt, 0); if (v > bv) { bv = v; best = ti; } }); return best; }
   /** No draws: a double count-out (or any finish without a winner) makes the referee restart the match as No DQ / no count-out. */
   restartMatch(why) { this.restarts = (this.restarts || 0) + 1; this.rules.dq = false; this.rules.countout = false; this.cfg.rules = Object.assign({}, this.cfg.rules, { restarted: true }); this.countout = 0; this.progress();
-    this.banner(REFEREE.name.toUpperCase() + ' ORDERS IT RESTARTED — NO DQ, NO COUNT-OUT!', '#ffd23c'); this.emit({ type: 'crowd', kind: 'pop' }); this.ref.say = 'RESTART!'; this.ref.sayT = 1.5; this.restartNote = why; }
+    this.banner((this.refD || REFEREE).name.toUpperCase() + ' ORDERS IT RESTARTED — NO DQ, NO COUNT-OUT!', '#ffd23c'); this.emit({ type: 'crowd', kind: 'pop' }); this.ref.say = 'RESTART!'; this.ref.sayT = 1.5; this.restartNote = why; }
   endMatch(winTeam, method, losers, winner) {
     if (this.phase !== 'fight') return;
     if (this.ch && winTeam >= 0) { if (chamberElim(this, winTeam, method, losers, winner)) return; losers = this.all.filter(w => w.team !== winTeam); }

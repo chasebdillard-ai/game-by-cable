@@ -113,6 +113,10 @@
       "managers": {
        "type": "array",
        "description": "per corner: id of a wrestler accompanying that corner as a ringside manager (or null)"
+      },
+      "referee": {
+       "type": "string",
+       "description": "match setup → Referee: 'default' (Tony S.), 'random' or a referee id from src/data/referee.js REFEREES (also kept in settings.referee)"
       }
      }
     },

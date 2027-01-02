@@ -8,6 +8,7 @@ import * as input from '../input/input.js';
 import { sfx, crowd, stopMusic } from '../audio/audio.js';
 import { Entrance } from './entrance.js';
 import { settings } from '../data/store.js';
+import { refereeFor, refChoice } from '../data/referee.js';
 import { titlesOf, applyTitleResult, newHolders, holderCount } from '../data/titles.js';
 /** a phone-sized touch screen (the Royal Rumble keeps fewer wrestlers in the ring there) */
 function phoneish() { try { return matchMedia('(pointer: coarse)').matches && Math.min(innerWidth, innerHeight) < 600; } catch (e) { return false; } }
@@ -21,7 +22,9 @@ export class Play {
     this.setup = setup; this.opts = opts; this.presented = false; this.speed = 1; this.paused = false; this.acc = 0; this.endT = 0; this.skipping = false;
     let rules = setup.rules; { const pk = PACK_RULE_TYPES.find(t => t[0] === (rules && rules.type)); if (pk && !dlcOwned(pk[2])) rules = Object.assign({}, rules, { type: 'royal' }); } // a DLC match type (Royal Rumble) needs its pack
     if (rules && rules.type === 'rumble' && !(+rules.rumbleCap)) rules = Object.assign({}, rules, { rumbleCap: phoneish() ? 8 : 10 }); // Royal Rumble 'Auto' cap: 8 in the ring on phones, 10 elsewhere
-    this.m = new Match({ teams, ctrl: setup.ctrl, rules, arena, followLegal: true, managers: (setup.managers || []).map(id => (id && wrestler(id)) || null) });
+    // the referee (match setup → Referee, remembered in settings; tournaments / random matches use the remembered choice). Online and the attract loop: always the default (Tony S.), no easter eggs
+    const refPick = opts.online || opts.attract ? 'default' : refChoice(setup.referee || settings().referee); const referee = refereeFor(refPick).id;
+    this.m = new Match({ teams, ctrl: setup.ctrl, rules, arena, followLegal: true, referee, noEgg: !!(opts.online || opts.attract), managers: (setup.managers || []).map(id => (id && wrestler(id)) || null) });
     this.r.belt = setup.rules && setup.rules.title ? DB.titles.find(t => t.id === setup.rules.title) || null : null;
     this.r.setMatch(this.m); this.r.bcam.allowReplay = !opts.online && !opts.attract; this.r.replaySfx = (n, v) => sfx(n, v); // broadcast camera instant replays (render/broadcast-cam.js): never online / in the attract loop input.setKb2(setup.ctrl.flat().includes(1)); input.clearPressed();
     this.titleOutcome = null; this.entr = null;
