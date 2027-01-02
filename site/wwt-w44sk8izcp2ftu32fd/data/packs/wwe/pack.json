@@ -271,7 +271,7 @@
    "stageLogo": "data/packs/wwe/nxt/nxt-logo.png",
    "towerLogo": "data/packs/wwe/nxt/nxt-logo.png",
    "stageText": "",
-   "deskLogo": "data/packs/wwe/nxt/nxt-logo.png",
+   "deskLogo": "data/packs/wwe/nxt/nxt-lockup.png",
    "stepsLogo": "none",
    "stepsColor": "#b9bcc2",
    "stepsPad": "#a9acb2",
@@ -283,23 +283,7 @@
    "wash": "",
    "strobe": true,
    "haze": 0.12,
-   "sway": false,
-   "led": {
-    "apron": false,
-    "posts": true,
-    "barricade": false,
-    "tron": false,
-    "ribbon": false,
-    "logo": "data/packs/wwe/nxt/nxt-logo-white.png",
-    "mark": "data/packs/wwe/ring/wwe-white.png",
-    "word": "NXT",
-    "colors": {
-     "bg": "#050506",
-     "main": "#d6d9e0",
-     "hi": "#ffffff",
-     "dim": "#2a2c33"
-    }
-   }
+   "sway": false
   }
  ],
  "belts": [
