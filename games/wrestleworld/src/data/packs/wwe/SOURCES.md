@@ -29,3 +29,26 @@ The base game's six promotions stay WWE-free; WWE content exists only in this se
   venue (set, screens, truss, bleachers, light, CO2) is drawn in code (src/render/nxt-arena.js). Wrestler graphics on the LED walls are generated
   from each wrestler's own name, entrance colour and in-game sprite. No WWE image files are used.
 - Left out / simplified: sponsor boards, the real wrestler video packages, the exact truss plot and seat count (the real room seats ~300-1,200).
+
+## Championships (belts)
+Belt art = cut-outs of the owner's photos (Hark workspace sources/wwe-belts/IMG_2140-2151; not committed), made with the WWE belt cut-out
+tool (alpha of the clean PNGs; white backdrops flood-filled from the border) + tools/belt-cutout/edgeclean.py. Nothing redrawn.
+Champions as AIRED, checked 2027-01-02 (after the Jan 1, 2027 SmackDown). None of them is on the pack roster yet, so every title is
+VACANT in the game (pendingChampion names the TV champion):
+- Undisputed WWE Championship: Sami Zayn (2nd reign, won Sep 11, 2026, SmackDown, Mexico City) — https://en.wikipedia.org/wiki/List_of_current_champions_in_WWE ,
+  https://www.wwe.com/titlehistory/wwe-championship , https://www.wwe.com/shows/smackdown/2027-01-01/results
+- World Heavyweight Championship: Roman Reigns (won Apr 19, 2026, WrestleMania 42 Night 2) — https://en.wikipedia.org/wiki/World_Heavyweight_Championship_(WWE) ,
+  https://www.wwe.com/classics/titlehistory/world-heavyweight-championship
+- NXT Championship: Grayson Waller (won Aug 30, 2026, Heatwave; retained Dec 22, 2026 NXT) — https://www.wwe.com/titlehistory/nxt-championship ,
+  https://en.wikipedia.org/wiki/List_of_NXT_Champions
+- WWE Tag Team Championship: The MFTs, Tama Tonga & Talla Tonga (won Aug 14, 2026, SmackDown; defend Jan 8, 2027) — https://en.wikipedia.org/wiki/Tag_team_championships_in_WWE ,
+  https://www.f4wonline.com/news/wwe/tag-team-title-match-shiloh-hill-kevin-owens-to-team-up-on-next-wwe-smackdown
+- World Tag Team Championship: The 946, Carmelo Hayes & Cruz Montana (won Dec 28, 2026, Raw) — https://www.wwe.com/titlehistory/raw-tag-team-championship ,
+  https://en.wikipedia.org/wiki/Tag_team_championships_in_WWE
+- NXT Tag Team Championship: Ultranueva, Noam Dar & Romeo Moreno (won Dec 12, 2026, NXT TLC; retained Dec 29, 2026) — https://en.wikipedia.org/wiki/NXT_Tag_Team_Championship ,
+  https://www.wwe.com/shows/wwenxt/2026-12-29/results
+- John Cena Classic Championship (men's): Zilla Fatu, awarded by Club WWE fan vote at The John Cena Classic (Raw special, Dec 14, 2026,
+  Kissimmee FL); the women's belt went to Kelani Jordan. Commemorative: John Cena said the belts are never defended and the winners keep them
+  — https://www.wwe.com/shows/the-john-cena-classic/2026 , https://en.wikipedia.org/wiki/John_Cena_Classic ,
+  https://www.wrestlinginc.com/2350172/wwe-john-cena-classic-confirms-title-not-defended
+Accessed 2027-01-02.

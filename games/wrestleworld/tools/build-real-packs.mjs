@@ -108,6 +108,9 @@ function buildDlcPack(id, P) { const base = w => slug(w.name.replace(/\s*\([^)]*
   const belts = (P.belts || []).map(t => { const meta = JSON.parse(fs.readFileSync(path.join(OUT, id, 'belts', t.id + '.json'), 'utf8')); if (!fs.existsSync(path.join(OUT, id, 'belts', t.id + '.webp'))) throw new Error(id + ': missing belt photo ' + t.id);
     const b = { id: t.id, name: t.name, short: t.short || '', division: t.teamSize === 2 ? 'Tag' : 'Singles', teamSize: t.teamSize || 1, women: !!t.women, holders: [], photo: t.photo, photoSmall: t.photoSmall, photoAspect: meta.aspect };
     if (t.photoPlate) b.photoPlate = t.photoPlate; if (t.photoNote) b.photoNote = t.photoNote; if (t.artFlag) b.artFlag = t.artFlag;
+    // WWE Pack belts (2027-01-02): brand / world flag, tag-title pair on the podium, and the TV champion(s) — mapped to holders only once every one of them is on this pack's roster, else the title stays VACANT and pendingChampion says who holds it on TV
+    for (const k of ['brand', 'world', 'podiumPair', 'pendingTeam', 'commemorative']) if (t[k] != null) b[k] = t[k];
+    if (t.pendingChampion) { const ids = t.pendingChampion.map(n => (out.find(w => base(w) === slug(n)) || {}).id); if (ids.every(Boolean) && ids.length === b.teamSize) b.holders = ids; else b.pendingChampion = t.pendingChampion; }
     // procedural fallback colours only (no pixel-art belt: owner rule — every belt is the real photo)
     Object.assign(b, { strap: meta.strap, strapTex: 'leather', stitch: '#c9a64a', plate: { shape: 'oval', w: 1.1, h: 1, color: meta.plate, edge: '#5a4a2a', inner: meta.plate }, layers: [], sides: { count: 2, shape: 'rect', color: meta.plate, edge: '#5a4a2a', inner: meta.plate }, gems: { count: 0 } });
     return b; });
@@ -115,7 +118,7 @@ function buildDlcPack(id, P) { const base = w => slug(w.name.replace(/\s*\([^)]*
     ...(P.paid ? { paid: true } : {}), ...(P.freeAgents ? { freeAgents: true, label: P.label, labelShort: P.labelShort } : {}), ...(P.logoPending ? { logoPending: true } : {}), ...(P.hidden ? { hidden: true } : {}), // hidden: not listed anywhere until owned (WWE Pack, unannounced)
     shows: [], events: [], arena: P.arenas[0], arenas: P.arenas.slice(1), belts, teams, trophies: [], roster: out };
   fs.mkdirSync(path.join(OUT, id), { recursive: true }); fs.writeFileSync(path.join(OUT, id, 'pack.json'), JSON.stringify(pack, null, 1));
-  fs.writeFileSync(path.join(OUT, id, 'SOURCES.md'), P.sources());
+  fs.writeFileSync(path.join(OUT, id, 'SOURCES.md'), P.sources() + (P.beltSources ? P.beltSources() : '')); // beltSources: WWE Pack belts file
   const idx = JSON.parse(fs.readFileSync(path.join(OUT, 'index.json'), 'utf8')); if (!idx.packs.includes(id)) { idx.packs.push(id); fs.writeFileSync(path.join(OUT, 'index.json'), JSON.stringify(idx, null, 1)); }
   return pack; }
 export function buildPack(id) { const def = (awaitImport(id)); if (def.dlcPack) return buildDlcPack(id, def); if (def.legends) return buildLegends(id, def); const R = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/real-packs', id + '.roster.json'), 'utf8'));

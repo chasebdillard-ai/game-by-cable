@@ -1,0 +1,55 @@
+// WWE Pack belts (owner, Chase 2027-01-02). Kept in their own file so more WWE titles can be added without touching the ring work in
+// wwe.mjs. TO ADD A TITLE (owner sends a front photo):
+//   1. cut it out with the Hark workspace tool work/ww-wwe-belts/tools/wwe_belt.py <photo> <id> games/wrestleworld/src/data/packs/wwe/belts
+//      [--white for a photo on a white backdrop] — writes <id>.webp (512 px), <id>-s.webp (160 px), <id>.json; check it by eye
+//   2. add one entry below (id = 'wwe-' + slug of the title), champion(s) as AIRED with a source in BELT_SOURCES
+//   3. npm run packs:real wwe && node tests/wwe-belts.mjs
+// Belts are cut-outs of the owner's photos (never redrawn, never pixel art) and are never worn in matches: podium at ringside, carried /
+// raised in the entrance, held aloft by the winner. Tag titles carry `podiumPair`: two belts on the podium, one raised by each partner.
+// Champions are the real ones as of the date in BELT_SOURCES; while a champion is not on the pack's roster yet the title stays VACANT in
+// the game and `pendingChampion` names who holds it on TV (the builder maps it to holders once that wrestler is added).
+const B = id => ({ photo: `data/packs/wwe/belts/${id}.webp`, photoSmall: `data/packs/wwe/belts/${id}-s.webp` });
+const BELTS = [
+  { id: 'wwe-undisputed-wwe-championship', name: 'Undisputed WWE Championship', short: 'Undisputed WWE', brand: 'SmackDown', world: true, photoPlate: 0.44,
+    pendingChampion: ['Sami Zayn'], photoNote: 'owner PNG IMG_2141 (clean front cut-out, current design: black strap, gold centre plate, silver W, red swoosh, UNDISPUTED CHAMPION nameplate, red-W round side plates); IMG_2140 used for detail only' },
+  { id: 'wwe-world-heavyweight-championship', name: 'World Heavyweight Championship', short: 'World Heavyweight', brand: 'Raw', world: true, photoPlate: 0.46,
+    pendingChampion: ['Roman Reigns'], photoNote: 'owner PNG IMG_2143 (clean front cut-out, current design); IMG_2142 used for detail only' },
+  { id: 'wwe-nxt-championship', name: 'NXT Championship', short: 'NXT', brand: 'NXT', world: true, photoPlate: 0.46,
+    pendingChampion: ['Grayson Waller'], photoNote: 'owner JPEG IMG_2144 on a white backdrop, cut out (backdrop flood-filled from the border); IMG_2145 (3/4 view) used for detail only' },
+  { id: 'wwe-tag-team-championship', name: 'WWE Tag Team Championship', short: 'WWE Tag Team', brand: 'SmackDown', teamSize: 2, podiumPair: true, photoPlate: 0.36,
+    pendingChampion: ['Tama Tonga', 'Talla Tonga'], pendingTeam: 'The MFTs', photoNote: 'owner JPEG IMG_2146 on a white backdrop, cut out; IMG_2147 used for detail only' },
+  { id: 'wwe-world-tag-team-championship', name: 'World Tag Team Championship', short: 'World Tag Team', brand: 'Raw', teamSize: 2, podiumPair: true, photoPlate: 0.4,
+    pendingChampion: ['Carmelo Hayes', 'Cruz Montana'], pendingTeam: 'The 946', photoNote: 'owner JPEG IMG_2148 on a white backdrop, cut out; IMG_2149 used for detail only' },
+  { id: 'wwe-nxt-tag-team-championship', name: 'NXT Tag Team Championship', short: 'NXT Tag Team', brand: 'NXT', teamSize: 2, podiumPair: true, photoPlate: 0.44,
+    pendingChampion: ['Noam Dar', 'Romeo Moreno'], pendingTeam: 'Ultranueva', photoNote: 'owner PNG IMG_2150 (front render; its soft drop shadow removed); IMG_2151 used for detail only' },
+  // John Cena Classic (Dec 14, 2026 Raw special): a fan-voted award belt, NOT a defended title (Cena: the winners keep it for good). Not a
+  // spinner — the centre plate is fixed (Cena salute, 'Classic' script). Men's belt = Zilla Fatu; the women's version went to Kelani Jordan.
+  { id: 'wwe-john-cena-classic-championship', name: 'John Cena Classic Championship', short: 'John Cena Classic', brand: 'Raw', commemorative: true, photoPlate: 0.24,
+    pendingChampion: ['Zilla Fatu'], photoNote: 'owner photo IMG_2164 on a white backdrop (full belt incl. long strap ends), cut out; IMG_2163 used for detail only. Commemorative: awarded by Club WWE fan vote, never defended' }
+].map(b => Object.assign(b, B(b.id)));
+export default BELTS;
+
+export const beltSources = () => `
+## Championships (belts)
+Belt art = cut-outs of the owner's photos (Hark workspace sources/wwe-belts/IMG_2140-2151; not committed), made with the WWE belt cut-out
+tool (alpha of the clean PNGs; white backdrops flood-filled from the border) + tools/belt-cutout/edgeclean.py. Nothing redrawn.
+Champions as AIRED, checked 2027-01-02 (after the Jan 1, 2027 SmackDown). None of them is on the pack roster yet, so every title is
+VACANT in the game (pendingChampion names the TV champion):
+- Undisputed WWE Championship: Sami Zayn (2nd reign, won Sep 11, 2026, SmackDown, Mexico City) — https://en.wikipedia.org/wiki/List_of_current_champions_in_WWE ,
+  https://www.wwe.com/titlehistory/wwe-championship , https://www.wwe.com/shows/smackdown/2027-01-01/results
+- World Heavyweight Championship: Roman Reigns (won Apr 19, 2026, WrestleMania 42 Night 2) — https://en.wikipedia.org/wiki/World_Heavyweight_Championship_(WWE) ,
+  https://www.wwe.com/classics/titlehistory/world-heavyweight-championship
+- NXT Championship: Grayson Waller (won Aug 30, 2026, Heatwave; retained Dec 22, 2026 NXT) — https://www.wwe.com/titlehistory/nxt-championship ,
+  https://en.wikipedia.org/wiki/List_of_NXT_Champions
+- WWE Tag Team Championship: The MFTs, Tama Tonga & Talla Tonga (won Aug 14, 2026, SmackDown; defend Jan 8, 2027) — https://en.wikipedia.org/wiki/Tag_team_championships_in_WWE ,
+  https://www.f4wonline.com/news/wwe/tag-team-title-match-shiloh-hill-kevin-owens-to-team-up-on-next-wwe-smackdown
+- World Tag Team Championship: The 946, Carmelo Hayes & Cruz Montana (won Dec 28, 2026, Raw) — https://www.wwe.com/titlehistory/raw-tag-team-championship ,
+  https://en.wikipedia.org/wiki/Tag_team_championships_in_WWE
+- NXT Tag Team Championship: Ultranueva, Noam Dar & Romeo Moreno (won Dec 12, 2026, NXT TLC; retained Dec 29, 2026) — https://en.wikipedia.org/wiki/NXT_Tag_Team_Championship ,
+  https://www.wwe.com/shows/wwenxt/2026-12-29/results
+- John Cena Classic Championship (men's): Zilla Fatu, awarded by Club WWE fan vote at The John Cena Classic (Raw special, Dec 14, 2026,
+  Kissimmee FL); the women's belt went to Kelani Jordan. Commemorative: John Cena said the belts are never defended and the winners keep them
+  — https://www.wwe.com/shows/the-john-cena-classic/2026 , https://en.wikipedia.org/wiki/John_Cena_Classic ,
+  https://www.wrestlinginc.com/2350172/wwe-john-cena-classic-confirms-title-not-defended
+Accessed 2027-01-02.
+`;

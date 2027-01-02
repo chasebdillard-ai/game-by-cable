@@ -18,6 +18,7 @@ import * as T from './arena-tex.js';
 import { LedBoard, ledOn } from './led.js';
 import { NxtFx, nxtCam } from './nxt-arena.js';
 import { beltThumb, plateThumb, drawBeltLit, shinePhase, photoBox } from './belt.js';
+import { drawBeltPhys, beltRigsGC } from './belt-physics.js'; // belts move like real belts (floppy strap, rigid plates), owner 2027-01-02
 import { drawTrophy, trophyCanvas } from './trophy.js';
 import { drawBlueCage as drawBlueCageSides } from './blue-cage.js';
 import { drawAsylum, asylumCam } from './steel-asylum.js';
@@ -46,6 +47,10 @@ export function fitCanvas(cssW, cssH, dpr, hd = false) {
   const n = hd ? Math.max(1, Math.ceil(devW / 1100)) : Math.max(1, Math.round(devW / 640)); const pw = Math.floor(devW / n), ph = Math.floor(devH / n);
   return { n, pw, ph, cssW: pw * n / dpr, cssH: ph * n / dpr };
 }
+/** where the belt(s) stand on the ringside podium: one belt, or for a tag title with `podiumPair` (owner 2027-01-02) the pair — one
+ *  for each partner — leaned on the easel one in front of the other (back belt up and to the left, front belt lower and to the right) */
+export function podiumBelts(belt, x, y, w, h) { if (!belt || !belt.podiumPair) return [{ x, y, w, ph: 0 }]; const bw = w * 0.9, bh = h * 0.9;
+  return [{ x: x - w * 0.1, y: y - bh * 0.42, w: bw, ph: 0.5 }, { x: x + w * 0.08, y: y + bh * 0.2, w: bw, ph: 0 }]; }
 export class Renderer {
   constructor(canvas, hud) {
     this.c = canvas; this.g = canvas.getContext('2d'); this.hud = hud; this.h = hud ? hud.getContext('2d') : null;
@@ -152,7 +157,7 @@ export class Renderer {
   // ---------------- frame ----------------
   draw(dt) {
     const m = this.m, g = this.g, R = m && m.ring, Z = this.ZM; if (!m) return; const A0 = this.arena;
-    this.fdt = Math.min(dt || 0, 0.1); this.podHud = null; this.handleEvents(dt); this.paintDecals(); this.stepRing(dt || 1 / 60); const rb = Math.round((this.ringBob || 0) * Z);
+    this.fdt = Math.min(dt || 0, 0.1); this.podHud = null; beltRigsGC(); this.handleEvents(dt); this.paintDecals(); this.stepRing(dt || 1 / 60); const rb = Math.round((this.ringBob || 0) * Z);
     let act = m.all.filter(w => (w.legal || m.tornado) && !w.out && !w.hidden && w.state !== 'waiting'); if (!act.length) act = m.all.filter(w => !w.hidden); let cx = 0, cy = 0; act.forEach(w => { const p = this.P(w.x, w.y, w.z); cx += p.x; cy += p.y; }); cx /= act.length || 1; cy /= act.length || 1;
     let tx = clamp(cx - OX, -230, 230), ty = clamp(cy - 22 - OY - (m.item && m.all.some(w => w.lad && (w.climbZ || 0) > 20) ? 52 : 0), -210, 140); /* ladder climbs: frame the hanging prize too */ if (m.asy) ty = asylumCam(this, tx, ty, OY).y; /* Steel Asylum: keep climbers on the dome in frame */ if (m.pj) ty = punjabiCam(this, tx, ty, OY).y; /* Punjabi Prison: keep climbers on the bamboo in frame */ if (this.camLock) { tx = this.camLock.x; ty = this.camLock.y; } else if (A0.venue === 'nxt') { const vc = nxtCam(this); if (vc) { tx = vc.x; ty = vc.y; if (vc.snap) { this.cam.x = tx; this.cam.y = ty; } } } /* NXT Arena venue: entrance camera (stage shot, then down the ramp) */
     const k = this.camLock && this.camLock.snap ? 1 : 0.06; this.cam.x = lerp(this.cam.x, tx, k); this.cam.y = lerp(this.cam.y, ty, k);
@@ -266,7 +271,8 @@ export class Renderer {
     g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = true;
     if (layer === 0) { const bt = beltThumb(belt, 128); const bw = 0.8 * DU_PER_M * Z, bh = bw * bt.height / bt.width;
       const back = sc(J.sh.x - 6.5 - Math.sin(ta) * 4, J.sh.y - 8.5); const ang = Math.atan2(back.y - T.y, back.x - T.x); // shoulder → down the back
-      g.translate(T.x, T.y); g.rotate(ang); g.drawImage(bt, bw * 0.06, -bh * 0.6, bw, bh); }
+      // slung over the shoulder: hangs from its strap end (physics: swings with the stride and the turns, plate weighs it down the back)
+      if (!drawBeltPhys(g, belt, 'carry:' + w.d.id + ':' + belt.id, T.x + Math.cos(ang) * bw * 0.06, T.y + Math.sin(ang) * bw * 0.06 - bh * 0.1, bw, { mode: 'end', ang })) { g.translate(T.x, T.y); g.rotate(ang); g.drawImage(bt, bw * 0.06, -bh * 0.6, bw, bh); } }
     else { const C = sc(J.sh.x + 2.4 + Math.sin(ta) * 3, J.sh.y - 5.2), wd = Math.max(1.5, 2.3 * S); // strap end across the chest
       g.lineCap = 'round'; g.strokeStyle = '#140c12'; g.lineWidth = wd + 2; g.beginPath(); g.moveTo(T.x, T.y); g.lineTo(C.x, C.y); g.stroke();
       g.strokeStyle = '#2b1c14'; g.lineWidth = wd; g.beginPath(); g.moveTo(T.x, T.y); g.lineTo(C.x, C.y); g.stroke();
@@ -316,7 +322,7 @@ export class Renderer {
       g.transform(tr.x - tl.x, tr.y - tl.y, bl.x - tl.x, bl.y - tl.y, tl.x, tl.y); g.imageSmoothingEnabled = true; g.globalAlpha = 0.92; g.drawImage(logo, (1 - lw) / 2, (1 - lh) / 2, lw, lh); g.restore(); g.imageSmoothingEnabled = false; }
   }
   /** prize podium beside the commentary desk: the vacant title's belt or the tournament trophy, until it is presented */
-  drawPodium(e) { const g = this.g, Z = this.ZM; const pd = this.podium; if (!pd) return; const A = this.arena;
+  drawPodium(e) { const g = this.g, Z = this.ZM; const pd = this.podium; if (!pd) return; const A = this.arena; this.podE = e; // drawPresent picks the belt up from here
     // display podium (2026-12-29 realism pass): plinth + velvet column with the promotion's logo on both camera faces, gold trim,
     // a soft spotlight pool on the floor and a beam from the rig; the real belt photo stands on a display easel on top and the
     // metal catches the light (glossBelt: a shine band sweeps the plates every few seconds). Trophies stand on the same podium.
@@ -354,15 +360,21 @@ export class Renderer {
       // nobody standing in front of the podium: the belt is drawn on the full-resolution HUD canvas (crisp real photo, not pixelated);
       // when a wrestler is in front of it, it is drawn here in the world so he covers it
       const front = this.m.all.some(w => !w.hidden && (w.x + w.y) > (e.x + e.y) && Math.abs((w.x - w.y) - (e.x - e.y)) < 2.2 && (w.x + w.y) - (e.x + e.y) < 4);
-      if (ph && this.h && !this.hideHud && !front) this.podHud = { belt: pd.belt, x: sx, y: by, w: bwid };
-      else if (ph) drawBeltLit(g, pd.belt, sx, by, bwid, { maxH: bwid * 0.5, phase: shinePhase(undefined, 3.6, 0), light: 0.08, shine: 0.85 });
+      if (ph && this.h && !this.hideHud && !front) this.podHud = { belt: pd.belt, x: sx, y: by, w: bwid, h: bh };
+      else if (ph) for (const q of podiumBelts(pd.belt, sx, by, bwid, bh)) drawBeltLit(g, pd.belt, q.x, q.y, q.w, { maxH: q.w * 0.5, phase: shinePhase(undefined, 3.6, q.ph), light: 0.08, shine: 0.85 });
       else { const bt = beltThumb(pd.belt, bwid); g.drawImage(bt, sx - Math.round(bt.width / 2), Math.round(by - bt.height / 2)); } }
     this.world(); }
   /** the winner holds the prize above the head in the victory pose */
   drawPresent() { const pr = this.present; if (!pr) return; const g = this.g, Z = this.ZM, m = this.m; g.setTransform(1, 0, 0, 1, 0, 0);
     for (const w of m.all) { if (!pr.ids.includes(w.d.id) || w.hidden) continue; const hs = (w.look.height || 185) / 185; const p = this.P(w.x, w.y, (w.z || 0) + 70 * hs); const sx = Math.round(p.x * Z + this.ox), sy = Math.round(p.y * Z + this.oy);
       if (pr.kind === 'trophy') drawTrophy(g, pr.trophy, sx, sy + Math.round(4 * Z), Math.round(0.66 * DU_PER_M * Z));
-      else if (pr.belt) { const bw = Math.round(0.7 * DU_PER_M * Z); if (photoBox(pr.belt, bw)) drawBeltLit(g, pr.belt, sx, sy, bw, { maxH: bw * 0.5, phase: shinePhase(undefined, 2.4), shine: 0.9, shadow: false }); else { const bt = beltThumb(pr.belt, bw); g.drawImage(bt, sx - Math.round(bt.width / 2), sy - Math.round(bt.height / 2)); } }
+      else if (pr.belt) { const bw = Math.round(0.7 * DU_PER_M * Z); const key = 'present:' + w.d.id + ':' + pr.belt.id;
+        // podium pick-up (owner 2027-01-02): the belt leaves the stand, swings up into the winner's hands and is held aloft by the centre
+        // plate (strap sagging and swinging, pumped up and down); tag titles with a podium pair: each partner takes one of the two belts
+        const t = performance.now() / 1000; if (!pr.t0) pr.t0 = t; const u = Math.min(1, (t - pr.t0) / 0.85), e = u * u * (3 - 2 * u); let hx = sx, hy = sy - Math.abs(Math.sin(Math.max(0, t - pr.t0 - 0.85) * 3.2)) * bw * 0.07, hw = bw;
+        if (u < 1 && this.podE) { const c0 = this.P(this.podE.x, this.podE.y, 26); const bw0 = Math.round(1.1 * DU_PER_M * Z), bh0 = bw0 * 0.42; const q = podiumBelts(pr.belt, c0.x * Z + this.ox, c0.y * Z + this.oy - 4 * Z - bh0 / 2, bw0, bh0)[Math.min(pr.ids.indexOf(w.d.id), pr.belt.podiumPair ? 1 : 0)] || { x: sx, y: sy, w: bw };
+          hx = lerp(q.x, hx, e); hy = lerp(q.y, hy, e) - Math.sin(u * Math.PI) * bw * 0.35; hw = lerp(q.w, bw, e); }
+        if (!drawBeltPhys(g, pr.belt, key, hx, hy, hw, { mode: 'centre', phase: shinePhase(undefined, 2.4), shine: 0.9 })) { if (photoBox(pr.belt, bw)) drawBeltLit(g, pr.belt, sx, sy, bw, { maxH: bw * 0.5, phase: shinePhase(undefined, 2.4), shine: 0.9, shadow: false }); else { const bt = beltThumb(pr.belt, bw); g.drawImage(bt, sx - Math.round(bt.width / 2), sy - Math.round(bt.height / 2)); } } }
       if (pr.one) break; }
     this.world(); }
   /** rope tension (2026-12-29 realism pass): a wrestler standing against / leaning on the ropes pushes them out a little where he
@@ -529,12 +541,12 @@ export class Renderer {
   drawHud(dt) {
     const h = this.h, m = this.m, cv = this.hud; const Wd = cv.width, Hd = cv.height; h.clearRect(0, 0, Wd, Hd); const k = Wd / this.c.width, Z = this.ZM; const fs = Math.max(11, Math.round(Hd / 26));
     const toS = (x, y, z) => { const p = this.P(x, y, z); return { x: (p.x * Z + this.ox) * k, y: (p.y * Z + this.oy) * k }; };
-    if (this.podHud) { const P0 = this.podHud; drawBeltLit(h, P0.belt, P0.x * k, P0.y * k, P0.w * k, { maxH: P0.w * k * 0.5, phase: shinePhase(undefined, 3.6, 0), light: 0.08, shine: 0.85 }); } // ringside podium belt (see drawPodium)
+    if (this.podHud) { const P0 = this.podHud; for (const q of podiumBelts(P0.belt, P0.x * k, P0.y * k, P0.w * k, (P0.h || P0.w * 0.42) * k)) drawBeltLit(h, P0.belt, q.x, q.y, q.w, { maxH: q.w * 0.5, phase: shinePhase(undefined, 3.6, q.ph), light: 0.08, shine: 0.85 }); } // ringside podium belt (see drawPodium)
     this.drawTags(h, toS, fs);
     // entrance only: champions raise their belt (stage + corner) or carry it at shoulder height on the walk — never worn in the match
     // Phase 5 (owner 05:16): carried = slung over the shoulder (photo cut-out, tilted, resting behind the neck, bobbing with the stride); raised = held high above the head
     for (const w of m.all) if (w.beltRaise && (w.entBelt || (this.plate && this.plate.belt)) && !w.hidden) { const bt = beltThumb(w.entBelt || this.plate.belt, 96); const hs = (w.look.height || 185) / 185; const fc = w.face || 1;
-      if (w.beltRaise) { const p = toS(w.x, w.y, (w.z || 0) + 68 * hs); const bw = 0.78 * DU_PER_M * Z * k, bh = bw * bt.height / bt.width; h.imageSmoothingEnabled = true; const eb = w.entBelt || this.plate.belt; if (photoBox(eb, bw)) drawBeltLit(h, eb, p.x, p.y, bw, { maxH: bh, phase: shinePhase(undefined, 2.2), shine: 0.9, shadow: false }); else h.drawImage(bt, p.x - bw / 2, p.y - bh / 2, bw, bh); continue; }
+      if (w.beltRaise) { const p = toS(w.x, w.y, (w.z || 0) + 68 * hs); const bw = 0.78 * DU_PER_M * Z * k, bh = bw * bt.height / bt.width; h.imageSmoothingEnabled = true; const eb = w.entBelt || this.plate.belt; if (drawBeltPhys(h, eb, 'raise:' + w.d.id + ':' + eb.id, p.x, p.y, bw, { mode: 'centre', phase: shinePhase(undefined, 2.2), shine: 0.9 })) { /* physics belt: held aloft by the plate, strap swinging */ } else if (photoBox(eb, bw)) drawBeltLit(h, eb, p.x, p.y, bw, { maxH: bh, phase: shinePhase(undefined, 2.2), shine: 0.9, shadow: false }); else h.drawImage(bt, p.x - bw / 2, p.y - bh / 2, bw, bh); continue; }
       /* carried over the shoulder: drawn in the world pass (drawBeltCarry), layered behind/over the body */ }
     if (this.plate) this.drawPlate(h, Wd, Hd, fs);
     else if (this.refIntro !== null && this.refIntro !== undefined && m.phase === 'fight') { this.refIntro += dt; if (this.refIntro < 4.2) this.drawRefPlate(h, Wd, Hd, fs, this.refIntro); else this.refIntro = null; } // match intro: who the referee is

@@ -8,6 +8,7 @@ const RAW = 'data/packs/wwe/ring/raw-logo.png', RAWMAT = 'data/packs/wwe/ring/ra
 const SD = 'data/packs/wwe/ring/smackdown-logo.png', SDMAT = 'data/packs/wwe/ring/smackdown-mat.png', WSD = 'data/packs/wwe/ring/wwe-sd.png';
 const K = '#101012';
 const NXT = 'data/packs/wwe/nxt/nxt-logo.png', NXTMAT = 'data/packs/wwe/nxt/nxt-logo-mat.png', NXTW = 'data/packs/wwe/nxt/nxt-logo-white.png'; // self-drawn (tools/real-packs/wwe-nxt-art.mjs)
+import BELTS, { beltSources } from './wwe-belts.mjs'; // WWE titles (photo belts) live in their own file
 
 const P = {
   dlcPack: true, hidden: true, name: 'WWE Pack', short: 'WWE Pack', asOf: '2027-01-02', paid: true,
@@ -65,6 +66,7 @@ const P = {
     led: { apron: false, posts: true, barricade: false, tron: false, ribbon: false, logo: NXTW, mark: WW, word: 'NXT',
       colors: { bg: '#050506', main: '#d6d9e0', hi: '#ffffff', dim: '#2a2c33' } } }],
   wrestlers: [],
+  belts: BELTS, beltSources,
   sources: () => `# WWE Pack — sources (DLC; owner decision 2027-01-02)
 
 The base game's six promotions stay WWE-free; WWE content exists only in this separate DLC pack, on the owner's own decision (Jan 2, 2027).
