@@ -38,3 +38,9 @@ The files in `src/audio/sfx/` are short mono MP3 cuts (trimmed, filtered, level-
 | `bed_low` | crowd bed: murmur (low heat) | [Crowd Talking Quietly Stadium.mp3](https://freesound.org/people/FunWithSound/sounds/381373/) (#381373) | FunWithSound | CC0 1.0 |
 | `bed_mid` | crowd bed: reacting crowd (mid heat) | [R02-08-Applause and Cheering.wav](https://freesound.org/people/craigsmith/sounds/480684/) (#480684) | craigsmith | CC0 1.0 |
 | `bed_hot` | crowd bed: hot crowd (high heat, near-falls) | [applause cheer ext medium crowd enthusiastic whistling for outdoor show nice if take out close claps.flac](https://freesound.org/people/kyles/sounds/455659/) (#455659) | kyles | CC0 1.0 |
+
+## Entrance music (2027-01-02)
+`src/audio/music/*.mp3` — original entrance themes written and synthesised for WrestleWorld 2027 (no samples, no copied melodies,
+riffs, progressions or arrangements): Cameron Rooftops (the Hardys), Streak Walk, Five-Star Groove, Straight Edge Walkout, Gage Riot,
+Allin Uprising, Slater Overdrive, Riddle Last Call, Latimer Heatwave, Athena Run. © a GAME by Cable. MJF's slot "Dig Deep" (RW Smith,
+YouTube Audio Library, royalty-free) waits for the owner's official file; credit "Dig Deep - RW Smith (YouTube Audio Library)".

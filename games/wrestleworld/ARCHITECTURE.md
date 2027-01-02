@@ -75,3 +75,11 @@ sprite.js's shading/anti-aliasing inside the silhouette instead of palette-snapp
 ≥ 1600 device px wide; `main.watchGfx` drops a device to classic resolution for good (`ww27.gfxLow`) if HD averages < 40 fps over 3 s
 of a match (choosing HD in Options clears it). Every mode but `classic` gets `Renderer.bakeLight()`: house falloff with distance
 from the ring, cool haze over the far crowd and a warm key light on the ring, baked into the static layers (no per-frame cost).
+
+## Entrance music slots (2027-01-02)
+`audio/music/tracks.js` maps a theme name to a recording `{file, credit, license, bpm, hitAt, loopStart, loopEnd}`; `playTheme(name)`
+plays the file looped (chiptune covers the load and any failure), `themeHitAt(name)` gives the stop-start hit the entrance fires its
+pyro on (the stage pose holds until just after it). Per-wrestler overrides (music slot + entrance fields) live in
+`data/presentation.js` and are merged over pack data in `store.rebuild()`. Recordings are not pre-cached by the service worker
+(cached on first play). Policy: originals only, except verified royalty-free tracks the owner supplies (credited in Options → About).
+Originals are synthesised by the sprint tool (`/workspace/work/ww-enhance/music/gen.py` + `tracks.py`, not in the repo).

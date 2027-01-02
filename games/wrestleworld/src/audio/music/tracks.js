@@ -1,0 +1,24 @@
+// Entrance music slots (enhancement sprint, owner 2027-01-02). A wrestler's `music` (or entrance.theme) names a theme; when the name is
+// listed here with a file, that recording plays (looped from loopStart to loopEnd; hitAt = the stop-start hit, when the entrance fires
+// its pyro); otherwise — or until the file has loaded, or if it fails — the seeded chiptune generator in audio.js plays, as before.
+// POLICY (owner 2027-01-02): this is a public game — no real copyrighted entrance themes. A real theme only when it is verified
+// royalty-free / CC0 AND the owner supplies an official copy (never ripped from videos), credited below and in Options → About.
+// Everything else is an original track written for the game in the wrestler's style (tempo, genre, signature hit), self-made
+// (synthesised by /workspace tools, no samples), no melodies, riffs, progressions or arrangements copied.
+export const TRACKS = {
+  "Allin Uprising": { file: 'audio/music/allin-uprising.mp3', credit: "Allin Uprising \u2014 original WrestleWorld theme (a GAME by Cable)", license: 'original', style: "grunge skate punk", bpm: 128, hitAt: 1.875, loopStart: 3.75, loopEnd: 18.75 },
+  "Athena Run": { file: 'audio/music/athena-run.mp3', credit: "Athena Run \u2014 original WrestleWorld theme (a GAME by Cable)", license: 'original', style: "nu-metal", bpm: 95, hitAt: 2.526, loopStart: 5.053, loopEnd: 25.263 },
+  "Cameron Rooftops": { file: 'audio/music/cameron-rooftops.mp3', credit: "Cameron Rooftops \u2014 original WrestleWorld theme (a GAME by Cable)", license: 'original', style: "late-90s alt-metal / hard rock instrumental", bpm: 100, hitAt: 2.4, loopStart: 4.8, loopEnd: 28.8 },
+  "Five-Star Groove": { file: 'audio/music/five-star-groove.mp3', credit: "Five-Star Groove \u2014 original WrestleWorld theme (a GAME by Cable)", license: 'original', style: "funk rock", bpm: 104, hitAt: 2.308, loopStart: 4.615, loopEnd: 23.077 },
+  "Gage Riot": { file: 'audio/music/gage-riot.mp3', credit: "Gage Riot \u2014 original WrestleWorld theme (a GAME by Cable)", license: 'original', style: "hardcore punk / d-beat", bpm: 172, hitAt: 1.395, loopStart: 2.791, loopEnd: 16.744 },
+  "Latimer Heatwave": { file: 'audio/music/latimer-heatwave.mp3', credit: "Latimer Heatwave \u2014 original WrestleWorld theme (a GAME by Cable)", license: 'original', style: "glam rock stomp", bpm: 120, hitAt: 2.0, loopStart: 4.0, loopEnd: 20.0 },
+  "Riddle Last Call": { file: 'audio/music/riddle-last-call.mp3', credit: "Riddle Last Call \u2014 original WrestleWorld theme (a GAME by Cable)", license: 'original', style: "stoner rock", bpm: 84, hitAt: 2.857, loopStart: 5.714, loopEnd: 28.571 },
+  "Slater Overdrive": { file: 'audio/music/slater-overdrive.mp3', credit: "Slater Overdrive \u2014 original WrestleWorld theme (a GAME by Cable)", license: 'original', style: "electro rock", bpm: 140, hitAt: 1.714, loopStart: 3.429, loopEnd: 17.143 },
+  "Straight Edge Walkout": { file: 'audio/music/straight-edge-walkout.mp3', credit: "Straight Edge Walkout \u2014 original WrestleWorld theme (a GAME by Cable)", license: 'original', style: "punk metal", bpm: 150, hitAt: 1.6, loopStart: 3.2, loopEnd: 19.2 },
+  "Streak Walk": { file: 'audio/music/streak-walk.mp3', credit: "Streak Walk \u2014 original WrestleWorld theme (a GAME by Cable)", license: 'original', style: "industrial metal stomp", bpm: 92, hitAt: 2.609, loopStart: 5.217, loopEnd: 26.087 },
+  // MJF (AEW): his real theme "Dig Deep" by RW Smith is a royalty-free YouTube Audio Library track (2014). The owner supplies the official
+  // file (YouTube Studio → Audio Library download); until it is added here (file: 'audio/music/dig-deep.mp3'), the chiptune plays.
+  'Dig Deep': { file: null, credit: 'Dig Deep - RW Smith (YouTube Audio Library)', license: 'YouTube Audio Library (royalty-free)', style: 'hard rock', bpm: 0, hitAt: null, pendingFile: true },
+};
+/** credits lines for Options → About (only tracks that actually ship a file) */
+export function musicCredits() { return Object.entries(TRACKS).filter(([, t]) => t.file && t.license !== 'original').map(([, t]) => t.credit); }
