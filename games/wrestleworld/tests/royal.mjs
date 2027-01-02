@@ -65,4 +65,6 @@ for (const n of [3, 6]) { const mins = []; let bad = 0; for (let i = 0; i < N; i
     const m = new Match({ teams, rules: Object.assign(defaultRules(), { type: 'royal' }), arena: defaultArena() }); let s = 0; while (m.phase === 'fight' && s < 60 * 60 * 25) { m.step([]); m.events.length = 0; s++; }
     const r = m.result; if (!r || r.winTeam < 0 || m.capped || r.method !== 'Battle Royal' || r.elims.length !== n - 1) bad++; mins.push(r ? r.clock / 60 : 999); }
   mins.sort((a, b) => a - b); const med = mins[mins.length >> 1]; ok(bad === 0 && med >= 3 && med <= 25 && mins[mins.length - 1] < 45, `CPU ${n}-man battle royal: ${N - bad}/${N} won by the last man in · median ${med.toFixed(1)} · max ${mins[mins.length - 1].toFixed(1)} game-min`); }
+{ const m = mk(4); const [a, b] = m.all; m.ry.gang = { target: a, members: [b], until: m.time + 5 }; m.ry.gang.members = []; // every ally eliminated mid-alliance
+  let err = null; try { run(m, 0.2); } catch (e) { err = e; } ok(!err && !m.ry.gang, 'an alliance whose members were all eliminated just ends (was the rare sim crash: pop() on members[0] of an empty list)'); }
 console.log(`battle royal tests: PASS (${pass})`);

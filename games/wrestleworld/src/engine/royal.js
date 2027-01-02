@@ -164,7 +164,7 @@ export function updRoyal(m) { const Y = m.ry; if (!Y || m.phase !== 'fight') ret
     if (w.overTop && a === 'floor' && w.z < 3 && !['tossed', 'trans', 'dive', 'skin'].includes(w.state)) eliminate(m, w, w.tossedBy, w.ryHow || (Y.noRopes ? ELIM.edge : w.tossedBy ? ELIM.top : ELIM.self));
     if (m.phase !== 'fight') return; }
   // CPU alliance: every so often the others team up on the biggest man left for a few seconds
-  Y.gangT -= 1 / 60; if (Y.gang && (m.time > Y.gang.until || Y.gang.target.out)) { if (!Y.gang.target.out && chance(0.5)) m.pop(Y.gang.members[0], 'ALLIANCE OVER!', '#cdd'); Y.gang = null; Y.gangT = rnd(9, 16); }
+  Y.gangT -= 1 / 60; if (Y.gang && (m.time > Y.gang.until || Y.gang.target.out || Y.gang.members.length < 2)) { /* members drop out as they are eliminated (line below); an alliance of 0-1 is over — popping on members[0] of an empty list was the rare battle royal sim crash */ if (!Y.gang.target.out && chance(0.5)) m.pop(Y.gang.members[0] || Y.gang.target, 'ALLIANCE OVER!', '#cdd'); Y.gang = null; Y.gangT = rnd(9, 16); }
   if (!Y.gang && Y.gangT <= 0) { Y.gangT = rnd(6, 10); const al = aliveOf(m).filter(w => w.area === 'ring'); if (al.length >= 3) {
     const size = w => (w.d.weightKg || 100) * (1.15 - w.dmgRatio()); const big = al.slice().sort((p, q) => size(q) - size(p))[0]; const others = al.filter(w => w !== big);
     const avg = others.reduce((s, w) => s + size(w), 0) / others.length; const mem = others.filter(w => w.brain).sort((p, q) => dist(p.x, p.y, big.x, big.y) - dist(q.x, q.y, big.x, big.y)).slice(0, Math.min(3, others.length));
