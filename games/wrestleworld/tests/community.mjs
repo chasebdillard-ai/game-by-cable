@@ -137,7 +137,7 @@ try {
     await rej('arena', { arena: { name: 'Ring', apronLogo: 'data/packs/ctna/logo.png' } }, 'DLC: a DLC pack logo is refused');
     ok((await call(c, '/list')).total === 0, 'DLC: nothing was stored');
     // no false positives: every base-game (non-DLC) pack wrestler can be copied into a custom one and shared
-    const ids = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/packs/index.json'), 'utf8')).packs.filter(id => !CC.DLC_PACKS.includes(id)); let cnt = 0, fp = [];
+    const ids = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/packs/index.json'), 'utf8')).packs.filter(id => !CC.DLC_PACKS.includes(id) && !read(id).dlc); let cnt = 0, fp = []; // a hidden pack marked dlc (WWE Pack) is DLC too, not base game
     for (const id of ids) for (const w of read(id).roster || []) { cnt++; const x = Object.assign(normWrestler(Object.assign({ promo: id }, w)), { id: 'custom-x' }); if (CC.dlcHit('wrestler', { wrestler: x }, GUARD)) fp.push(w.name); }
     ok(!fp.length && cnt > 300, `DLC guard: none of the ${cnt} base-game wrestlers is mistaken for DLC${fp.length ? ' (' + fp.join(', ') + ')' : ''}`);
     ok(guardSource() === fs.readFileSync(path.join(ROOT, 'online/community-guard.js'), 'utf8'), 'online/community-guard.js is current (tools/community-guard.mjs)');
