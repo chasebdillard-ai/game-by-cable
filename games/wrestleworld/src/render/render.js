@@ -18,7 +18,7 @@ import { ropeStyle, normArena } from '../data/data.js';
 import { REFEREE } from '../data/referee.js';
 import * as T from './arena-tex.js';
 import { LedBoard, ledOn } from './led.js';
-import { NxtFx, nxtCam } from './nxt-arena.js';
+import { NxtFx, nxtCam, crewProps, drawCrew } from './nxt-arena.js';
 import { Rumble26Fx, rumble26Cam } from './stadium-riyadh.js';
 import { beltThumb, plateThumb, drawBeltLit, shinePhase, photoBox } from './belt.js';
 import { drawBeltPhys, beltRigsGC } from './belt-physics.js'; // belts move like real belts (floppy strap, rigid plates), owner 2027-01-02
@@ -131,8 +131,9 @@ export class Renderer {
     if (!R.multi && !m.ch && !m.pj && A.steps !== false) for (const [dx, dy, pick] of [[1, 0, 1], [0, 1, -1]]) { let s = G.edges[0]; for (const q of G.edges) if (q.n.x * dx + q.n.y * dy > s.n.x * dx + s.n.y * dy) s = q;
       const ca = (s.a.x - s.a.y) * pick > (s.b.x - s.b.y) * pick ? s.a : s.b, cb = ca === s.a ? s.b : s.a; const L = Math.hypot(cb.x - ca.x, cb.y - ca.y); const tx = (cb.x - ca.x) / L, ty = (cb.y - ca.y) / L;
       const D = 1.4, u0 = 1.15, off = R.apronW + D / 2 + 0.04; steps.push({ k: 'steps', x: ca.x + tx * u0 + s.n.x * off, y: ca.y + ty * u0 + s.n.y * off, t: { x: tx, y: ty }, n: s.n, W: 1.3, D }); }
-    if (m.ch || A.announce === false) return [pod, ...steps]; // no announce desk inside the round Chamber, or when the arena turns it off
-    return [desk, pod, ...steps]; }
+    const crew = A.crew && !R.multi && !m.ch && !m.pj && !m.rr ? crewProps(R, G, A.announce === false ? null : desk) : []; // ringside production crew (NXT Arena venue, render/nxt-arena.js)
+    if (m.ch || A.announce === false) return [pod, ...steps, ...crew]; // no announce desk inside the round Chamber, or when the arena turns it off
+    return [desk, pod, ...steps, ...crew]; }
   nearStage(x, y) { const s = this.stageGeo; if (this.arena.ramp === false) return false; if (Math.abs(x - s.x) < 4 && Math.abs(y - s.y) < 4) return true; const v = this.m.ring.verts[0]; const t = ((x - s.x) * (v.x - s.x) + (y - s.y) * (v.y - s.y)) / ((v.x - s.x) ** 2 + (v.y - s.y) ** 2); if (t > 0 && t < 1) { const px = s.x + (v.x - s.x) * t, py = s.y + (v.y - s.y) * t; if (Math.hypot(x - px, y - py) < 1.4) return true; } return false; }
   // persistent decals painted straight into the floor / ring layers
   paintDecals() { const m = this.m; const total = m.decalN || m.decals.length; if (this.decalCount < total - m.decals.length) this.decalCount = total - m.decals.length; while (this.decalCount < total) { const d = m.decals[m.decals.length - (total - this.decalCount++)]; if (!d) continue; const onMat = d.z > 0; const g = onMat ? this.ringG : this.bgG; const p = this.P(d.x, d.y, d.z);
@@ -187,7 +188,7 @@ export class Renderer {
     for (const mg of (m.managers || [])) if (!mg.hidden) ents.push({ k: 'mgr', mg, x: mg.x, y: mg.y });
     if (m.pj) for (const d of m.pj.doors) ents.push({ k: 'ref', r: d.ref, x: d.ref.x, y: d.ref.y }); // Punjabi Prison: a referee outside every door
     for (const o of m.objects) if (o.state !== 'held') ents.push({ k: 'o', o, x: o.x, y: o.y });
-    for (const pr of this.props || []) if (pr.k === 'desk' || pr.k === 'steps' || (pr.k === 'podium' && this.podium)) ents.push(pr);
+    for (const pr of this.props || []) if (pr.k === 'desk' || pr.k === 'steps' || pr.k === 'crew' || (pr.k === 'podium' && this.podium)) ents.push(pr);
     if (m.ch) for (const p of m.ch.pods) { ents.push({ k: 'pod', half: 'back', p, x: p.x - 1.2, y: p.y - 1.2 }); ents.push({ k: 'pod', half: 'front', p, x: p.x + 1.2, y: p.y + 1.2 }); }
     const reg = e => { const sd = R.sd(e.x, e.y); if (sd <= 0.05) return 2; const ed = R.nearestEdge(e.x, e.y); const ap = sd <= R.apronW + 0.05; return ed.front ? (ap ? 3 : 4) : (ap ? 1 : 0); };
     const buckets = [[], [], [], [], []]; for (const e of ents) buckets[reg(e)].push(e); for (const bk of buckets) bk.sort((a, b) => (a.x + a.y) - (b.x + b.y) || a.y - b.y);
@@ -267,6 +268,7 @@ export class Renderer {
     if (e.k === 'ref') { const r = e.r || m.ref; const p = this.P(r.x, r.y, r.z - (r.z > 0 ? (this.entBob || 0) : 0)); g.fillStyle = 'rgba(0,0,0,0.25)'; g.beginPath(); g.ellipse(p.x, p.y, 8, 3, 0, 0, 7); g.fill(); const ro = { sway: spriteSway(p.x * Z + this.ox) }; drawCrisp(g, REF_LOOK, r.pose, p.x * Z + this.ox, p.y * Z + this.oy, r.face, SPRITE_SCALE * Z, ro); if (this.hdOn) queueHead(this, REF_LOOK, r.pose, p.x * Z + this.ox, p.y * Z + this.oy, r.face, SPRITE_SCALE * Z, ro); this.world(); return; }
     if (e.k === 'mgr') { const mg = e.mg; const p = this.P(mg.x, mg.y, mg.z || 0); g.fillStyle = 'rgba(0,0,0,0.25)'; g.beginPath(); g.ellipse(p.x, p.y, 8, 3, 0, 0, 7); g.fill(); drawCrisp(g, mg.look, mg.pose, p.x * Z + this.ox, p.y * Z + this.oy, mg.face, SPRITE_SCALE * Z, {}); this.world(); return; }
     if (e.k === 'desk') return this.drawDesk(e);
+    if (e.k === 'crew') { drawCrew(this, e, SPRITE_SCALE); return this.world(); }
     if (e.k === 'podium') return this.drawPodium(e);
     if (e.k === 'steps') return this.drawSteps(e);
     if (e.k === 'pod') { drawPod(this, e.p, e.half); return this.world(); }
@@ -561,7 +563,7 @@ export class Renderer {
     for (const w of m.all) if (w.beltRaise && (w.entBelt || (this.plate && this.plate.belt)) && !w.hidden) { const bt = beltThumb(w.entBelt || this.plate.belt, 96); const hs = (w.look.height || 185) / 185; const fc = w.face || 1;
       if (w.beltRaise) { const p = toS(w.x, w.y, (w.z || 0) + 68 * hs); const bw = 0.78 * DU_PER_M * Z * k, bh = bw * bt.height / bt.width; h.imageSmoothingEnabled = true; const eb = w.entBelt || this.plate.belt; if (drawBeltPhys(h, eb, 'raise:' + w.d.id + ':' + eb.id, p.x, p.y, bw, { mode: 'centre', phase: shinePhase(undefined, 2.2), shine: 0.9 })) { /* physics belt: held aloft by the plate, strap swinging */ } else if (photoBox(eb, bw)) drawBeltLit(h, eb, p.x, p.y, bw, { maxH: bh, phase: shinePhase(undefined, 2.2), shine: 0.9, shadow: false }); else h.drawImage(bt, p.x - bw / 2, p.y - bh / 2, bw, bh); continue; }
       /* carried over the shoulder: drawn in the world pass (drawBeltCarry), layered behind/over the body */ }
-    if (this.plate) this.drawPlate(h, Wd, Hd, fs);
+    if (this.plate && !this.nxtPlateHold) this.drawPlate(h, Wd, Hd, fs); // NXT Arena: held during the opening wide shot of the set
     else if (this.refIntro !== null && this.refIntro !== undefined && m.phase === 'fight') { this.refIntro += dt; if (this.refIntro < 4.2) this.drawRefPlate(h, Wd, Hd, fs, this.refIntro); else this.refIntro = null; } // match intro: who the referee is
     // popups
     h.textAlign = 'center'; h.textBaseline = 'middle';
