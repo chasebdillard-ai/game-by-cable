@@ -66,6 +66,21 @@ tools/real-packs/wwe-logo-src/. Logos are trademarks of WWE; the pack is private
   Trunks art = cut-out of IMG_2168 (gear/cardona-trunks-front.webp). Theme "Long Island Loud" is an original pop-punk party-rock track (his real 2026 theme is licensed).
 - All accessed 2027-01-02.
 
+## WWE Royal Rumble 2026 (Riyadh) ring + venue
+- Event: Royal Rumble, Saturday January 31, 2026, Riyadh Season Stadium at King Abdullah Financial District (KAFD), Riyadh, Saudi Arabia —
+  a purpose-built temporary outdoor stadium; aired 10:00 p.m. AST; attendance 25,000 (https://en.wikipedia.org/wiki/Royal_Rumble_(2026),
+  https://www.wwe.com/article/tickets-for-royal-rumble-2026-in-riyadh-on-sale-now). Accessed 2027-01-02.
+- Owner reference photos (Hark workspace sources/wwe-royal-rumble-2026/IMG_2152-2157; not committed): stadium wide shot from ringside (gold
+  stage, ROYAL RUMBLE header LED with palms, RIYADH centre wall, four gold lattice LED pillars, truss rigs, open stadium bowl at night), set
+  from behind the ring (KAFD towers behind, side LED screens, arch doorway, ramp), ring close-ups (pale canvas, white ropes, silver posts,
+  black skirts W ROYAL / RIYADH, LED skirt), the Countdown set (orange Najdi-style towers, green lasers).
+- The whole lockup (stage, tower, desk) is the shared logos/royal-rumble.png; turnbuckle pads use the shared logos/wwe-w-white.png.
+- rumble26/rr-word.png, rr-skirt.png, rr-w.png, rr-mat.png: cut from the OFFICIAL Royal Rumble Riyadh 2026 logo
+  (https://www.wwe.com/f/2025/12/Royal_Rumble_Riyadh_Logo_2026.png, 2412x1000 RGBA, used on WWE's event page
+  https://www.wwe.com/event/royal-rumble-riyadh) on the owner's decision (2027-01-02: the WWE Pack uses the actual official logos):
+  ROYAL + RUMBLE joined on one line, the W + ROYAL + RIYADH top part, the W mark alone, and a half-transparent lockup
+  for the canvas. Nothing redrawn. The stage set, pillars, palms, stadium and fireworks are drawn in code.
+
 ## Championships (belts)
 Belt art = cut-outs of the owner's photos (Hark workspace sources/wwe-belts/IMG_2140-2151; not committed), made with the WWE belt cut-out
 tool (alpha of the clean PNGs; white backdrops flood-filled from the border) + tools/belt-cutout/edgeclean.py. Nothing redrawn.

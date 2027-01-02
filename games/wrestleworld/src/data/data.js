@@ -29,6 +29,11 @@ export function normWrestler(w) {
   o.entrance = Object.assign(entranceFor(o), w && w.entrance);
   return o;
 }
+/** match types that come with a DLC pack: listed (menus.js) only once that pack is owned; never in RANDOM MATCH, tournaments or online.
+ *  [id, name, pack id]. Royal Rumble = 30-person timed-entry battle royal (engine/rumble.js). */
+// >>> WWE PACK
+export const PACK_RULE_TYPES = [['rumble', 'Royal Rumble (30-person)', 'wwe']];
+// <<< WWE PACK
 export const RULE_TYPES = [['normal', 'Normal'], ['nodq', 'No Disqualification'], ['submission', 'Submission Only'], ['fca', 'Falls Count Anywhere'], ['cage', 'Steel Cage'], ['ladder', 'Ladder Match'], ['warcage', 'WarCage (double ring, roofed cage)'], ['chamber', 'Chamber of Elimination'], ['tables', 'Tables Match'], ['royal', 'Battle Royal (Over the Top Rope)'], ['asylum', 'Steel Asylum'], ['punjabi', 'Punjabi Prison']];
 // Cage escape: 'both' = through the door or over the top, 'door', 'top', 'off' (old saves used true/false).
 export const CAGE_ESCAPES = [['both', 'Door or over the top'], ['door', 'Door only'], ['top', 'Over the top only'], ['off', 'Off (pin/submission only)']];
@@ -51,9 +56,9 @@ export function defaultRules() { return { type: 'normal', barbed: false, blood: 
 /** saves from before 2026-12-28 23:45 used the id 'wargames' (renamed WarCage) */
 export function migrateRuleType(t) { return t === 'wargames' ? 'warcage' : t; }
 export function effectiveRules(r, sides = 2) { if (r && r.type === 'wargames') r = Object.assign({}, r, { type: 'warcage' });
-  const o = Object.assign({}, r); const hardcore = ['nodq', 'fca', 'cage', 'ladder', 'warcage', 'chamber', 'tables', 'royal', 'asylum', 'punjabi'].includes(r.type) || r.barbed || sides > 2;
-  if (hardcore) o.dq = false; if (['fca', 'cage', 'ladder', 'warcage', 'chamber', 'tables', 'royal', 'asylum', 'punjabi'].includes(r.type) || sides > 2) o.countout = false; if (r.type === 'fca' || r.type === 'warcage') o.ropeBreaks = false;
-  o.pins = !['submission', 'ladder', 'tables', 'royal'].includes(r.type); o.subs = !['ladder', 'tables', 'royal'].includes(r.type); o.fca = r.type === 'fca'; o.cage = r.type === 'cage'; o.ladder = r.type === 'ladder'; o.warcage = r.type === 'warcage'; o.chamber = r.type === 'chamber'; o.tables = r.type === 'tables'; o.royal = r.type === 'royal'; if (o.royal) { o.ropeBreaks = false; o.weapons = false; } // Battle Royal: only over the top rope eliminates (engine/royal.js)
+  const o = Object.assign({}, r); const hardcore = ['nodq', 'fca', 'cage', 'ladder', 'warcage', 'chamber', 'tables', 'royal', 'rumble', 'asylum', 'punjabi'].includes(r.type) || r.barbed || sides > 2;
+  if (hardcore) o.dq = false; if (['fca', 'cage', 'ladder', 'warcage', 'chamber', 'tables', 'royal', 'rumble', 'asylum', 'punjabi'].includes(r.type) || sides > 2) o.countout = false; if (r.type === 'fca' || r.type === 'warcage') o.ropeBreaks = false;
+  o.pins = !['submission', 'ladder', 'tables', 'royal', 'rumble'].includes(r.type); o.subs = !['ladder', 'tables', 'royal', 'rumble'].includes(r.type); o.fca = r.type === 'fca'; o.cage = r.type === 'cage'; o.ladder = r.type === 'ladder'; o.warcage = r.type === 'warcage'; o.chamber = r.type === 'chamber'; o.tables = r.type === 'tables'; o.royal = r.type === 'royal' || r.type === 'rumble'; o.rumble = r.type === 'rumble'; /* Royal Rumble = the battle royal + timed entries (engine/rumble.js) */ if (o.royal) { o.ropeBreaks = false; o.weapons = false; } // Battle Royal: only over the top rope eliminates (engine/royal.js)
   o.escape = o.cage ? cageEscapeMode(r.cageEscape) : 'off'; o.cageStyle = o.cage ? cageStyleId(r.cageStyle) : 'steel'; o.multi = sides > 2;
   if (o.cageStyle === 'reaper') { o.cage = false; o.reaper = true; o.fca = true; o.escape = reaperEscape(r.cageEscape); } // round floor cage: no ring cage, the floor is inside
   // Steel Asylum (engine/asylum.js): enclosed like a cage (nobody leaves the ring) but escape-only — out through the hole in the dome.
@@ -132,6 +137,10 @@ export const VENUES = {
   // pack is owned (data/venues-dlc.js); never online. Art: render/nxt-arena.js.
   nxt: { name: 'WWE NXT Arena (2026)', dlc: 'wwe', set: { crowdRows: 10, crowd: 0.93, ramp: true, floor: '#8e9096', mats: '#9a9ca2', barricadeStyle: 'padded', barricade: '#0b0b0d', barricadeTop: '#1d1d21', barricadeLogo: '', barricadeText: '', timeOfDay: 'night', houseLights: 0.06, wash: '', strobe: true, haze: 0.12, sway: false,
     signs: 0.02, crowdColors: ['#111114', '#18181d', '#0d0d10', '#24242b', '#dcdce2', '#1f2f6a', '#8c1a24', '#2d4f9a', '#3a3a42', '#141418'] } },
+  // Royal Rumble 2026 (Riyadh Season Stadium at KAFD, Jan 31 2026): the open-air night stadium — sky, KAFD towers, the bowl, the gold stage
+  // set with four lattice LED pillars, LED walls, fireworks. DLC like nxt (data/venues-dlc.js); never online. Art: render/stadium-riyadh.js.
+  rumble26: { name: 'WWE Royal Rumble 2026 Stadium (Riyadh)', dlc: 'wwe', set: { crowdRows: 12, crowd: 0.97, ramp: true, floor: '#17161a', mats: '#0f0f12', barricadeStyle: 'padded', barricade: '#0a0a0c', barricadeTop: '#2a2a2e', barricadeLogo: '', barricadeText: '', timeOfDay: 'night', houseLights: 0.12, wash: '', strobe: false, haze: 0, sway: false,
+    crowdColors: ['#f2f0ea', '#e6e2da', '#c8283a', '#18181c', '#2a2a30', '#dcd8d0', '#3a4a6a', '#b8b4ac', '#101014'] } },
   // <<< WWE PACK
   outdoor: { name: 'Outdoor music venue', set: { crowdRows: 7, crowd: 0.8, ramp: true, floor: '#3a6a2c', mats: '#3a3446', barricadeStyle: 'steel', timeOfDay: 'dusk', houseLights: 0.5, wash: '#ff8a3c', haze: 0.2 } },
 };

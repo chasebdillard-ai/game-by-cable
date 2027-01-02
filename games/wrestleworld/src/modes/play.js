@@ -1,13 +1,16 @@
 // Match controller: fixed-step simulation, rendering, audio events, pause / watch-mode speed / skip.
 import { Match, DT } from '../engine/match.js';
 import { DB, wrestler } from '../data/store.js';
-import { normArena, matchArena } from '../data/data.js';
 import { venueUsable } from '../data/venues-dlc.js';
+import { normArena, matchArena, PACK_RULE_TYPES } from '../data/data.js';
+import { owned as dlcOwned } from '../data/dlc.js';
 import * as input from '../input/input.js';
 import { sfx, crowd, stopMusic } from '../audio/audio.js';
 import { Entrance } from './entrance.js';
 import { settings } from '../data/store.js';
 import { titlesOf, applyTitleResult, newHolders, holderCount } from '../data/titles.js';
+/** a phone-sized touch screen (the Royal Rumble keeps fewer wrestlers in the ring there) */
+function phoneish() { try { return matchMedia('(pointer: coarse)').matches && Math.min(innerWidth, innerHeight) < 600; } catch (e) { return false; } }
 export class Play {
   constructor(renderer) { this.r = renderer; this.m = null; this.speed = 1; this.paused = false; this.acc = 0; this.skipping = false; }
   start(setup, opts = {}) {
@@ -16,7 +19,9 @@ export class Play {
     let arena = matchArena(normArena(opts.arena || DB.arenas.find(a => a.id === setup.arenaId) || DB.arenas[0]), venueUsable(setup.venue) ? setup.venue : 'arena', setup.arenaSize); if (!venueUsable(arena.venue)) arena = matchArena(arena, 'arena', setup.arenaSize); // a DLC venue (the NXT Arena) needs its pack // nothing locked: any ring, any venue, any size
     const show = setup.show ? (DB.shows || []).find(x => x.name === setup.show) : null; if (show && show.logo) arena.stageLogo = show.logo; // weekly-show branding on the big screen
     this.setup = setup; this.opts = opts; this.presented = false; this.speed = 1; this.paused = false; this.acc = 0; this.endT = 0; this.skipping = false;
-    this.m = new Match({ teams, ctrl: setup.ctrl, rules: setup.rules, arena, followLegal: true, managers: (setup.managers || []).map(id => (id && wrestler(id)) || null) });
+    let rules = setup.rules; { const pk = PACK_RULE_TYPES.find(t => t[0] === (rules && rules.type)); if (pk && !dlcOwned(pk[2])) rules = Object.assign({}, rules, { type: 'royal' }); } // a DLC match type (Royal Rumble) needs its pack
+    if (rules && rules.type === 'rumble' && !(+rules.rumbleCap)) rules = Object.assign({}, rules, { rumbleCap: phoneish() ? 8 : 10 }); // Royal Rumble 'Auto' cap: 8 in the ring on phones, 10 elsewhere
+    this.m = new Match({ teams, ctrl: setup.ctrl, rules, arena, followLegal: true, managers: (setup.managers || []).map(id => (id && wrestler(id)) || null) });
     this.r.belt = setup.rules && setup.rules.title ? DB.titles.find(t => t.id === setup.rules.title) || null : null;
     this.r.setMatch(this.m); input.setKb2(setup.ctrl.flat().includes(1)); input.clearPressed();
     this.titleOutcome = null; this.entr = null;
@@ -55,7 +60,7 @@ export class Play {
     if (m.phase === 'end') { this.endT += dt; if (this.endT > (this.opts.attract ? 2.5 : this.r.present ? 6.5 : 3.2) && !this.ended) { this.ended = true; this.onEnd && this.onEnd(m); } } else this.ended = false;
   }
   events() { const m = this.m; const quiet = this.opts.attract;
-    for (const e of m.events) { if (quiet) continue; if (e.type === 'sfx') { sfx(e.name, e.v ?? 1); if (e.name === 'kickout') this.kickPop(); } else if (e.type === 'crowd') sfx(e.kind); else if (e.type === 'count') { this.cnt = e.n; if (e.n === 2) sfx('nearfall'); } }
+    for (const e of m.events) { if (quiet) continue; if (e.type === 'sfx') { sfx(e.name, e.v ?? 1); if (e.name === 'kickout') this.kickPop(); } else if (e.type === 'crowd') sfx(e.kind); else if (e.type === 'count') { this.cnt = e.n; if (e.n === 2) sfx('nearfall'); } else if (e.type === 'rumble' && e.kind === 'tick' && e.sec <= 5) sfx('menu', 0.6); else if (e.type === 'rumble' && e.kind === 'entry') sfx('bells', 0.35); }
     if (!quiet) crowd(true, m.heat);
     // renderer consumes events too; keep them for this frame then clear in renderer.draw
     this.r.handleEvents(0); m.events.length = 0; }

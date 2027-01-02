@@ -7,6 +7,8 @@
 // DOM-free (tests/royal.mjs runs it in Node).
 import { clamp, lerp, rnd, chance, dist } from './util.js';
 import { RING_Z, ROPE_Z } from './ring.js';
+import { rumbleMins, inMatch } from './rumble.js';
+export const RM_CROWD = 0.035;
 import { getPose, mixPose, walkPose, breathe } from '../render/sprite.js';
 
 /** wrestler states owned by the battle royal (Match.updW routes them to updRoyalW) */
@@ -23,7 +25,7 @@ export function setupRoyal(m) {
   // everybody starts inside, spread around the ring facing the middle
   const n = m.all.length, rad = Math.min(...R.verts.map(v => Math.hypot(v.x - (R.cx || 0), v.y - (R.cy || 0)))) * 0.48;
   m.all.forEach((w, i) => { const a = -Math.PI * 0.75 + i / n * Math.PI * 2; w.x = (R.cx || 0) + Math.cos(a) * rad; w.y = (R.cy || 0) + Math.sin(a) * rad; w.z = RING_Z; w.dir = a + Math.PI; w.legal = true; w.overTop = false; w.setState('stand'); });
-  m.banner(m.ry.noRopes ? 'BATTLE ROYAL — OFF THE EDGE TO THE FLOOR AND YOU\'RE OUT' : 'OVER THE TOP ROPE BATTLE ROYAL — LAST ONE IN THE RING WINS', '#ffd23c');
+  if (!m.rules.rumble) m.banner(m.ry.noRopes ? 'BATTLE ROYAL — OFF THE EDGE TO THE FLOOR AND YOU\'RE OUT' : 'OVER THE TOP ROPE BATTLE ROYAL — LAST ONE IN THE RING WINS', '#ffd23c');
 }
 export const aliveOf = m => m.all.filter(w => !w.out);
 const edgeOf = (m, w) => m.ring.nearestEdge(w.x, w.y);
@@ -41,7 +43,8 @@ export function tossChance(m, att, def, kind) { if (m.ry.tries) m.ry.tries[kind]
   if (def.wclass - att.wclass >= 2 && (att.S.power || 60) < 85) p *= 0.45; // a junior can't press a super heavyweight alone
   if (att.stam < 20) p *= 0.6;
   p += helpers(m, att, def).length * 0.3;                       // teaming up on the big man
-  const mins = m.clock / 60; p += clamp((mins - 7) * 0.03, 0, 0.35) + m.urgency() * 0.25;
+  const mins = m.rm ? rumbleMins(m, def) : m.clock / 60; p += clamp((mins - 7) * 0.03, 0, 0.35) + m.urgency() * 0.25; // Royal Rumble: per entrant (time since HE came in)
+  if (m.rm) p += clamp((inMatch(m).length - 5) * RM_CROWD, 0, 0.3); // a crowded Rumble ring: easier to go over
   if (m.ry.noRopes) p += 0.12;                                  // no top rope to clear
   p *= clamp(0.1 + mins / 18, 0.1, 1);                         // everyone is fresh early on: the first minutes are a brawl
   return clamp(p, 0.03, 0.95);
@@ -176,8 +179,8 @@ export function eliminate(m, w, by, how) { const Y = m.ry; if (w.out || m.phase 
   m.sfx('bell', 0.45); m.heat = clamp(m.heat + 0.18, 0, 1); m.emit({ type: 'crowd', kind: 'cheer' }); m.highSpots += 1;
   const left = m.teams.map((_, i) => i).filter(i => m.teams[i].some(x => !x.out));
   if (left.length <= 1) { const wt = left.length ? left[0] : (by ? by.team : -1); const win = wt >= 0 ? m.teams[wt].find(x => !x.out) || m.teams[wt][0] : null;
-    m.endMatch(wt, 'Battle Royal', m.all.filter(x => x.team !== wt), win); if (win) m.banner(win.name.toUpperCase() + ' WINS THE BATTLE ROYAL!', '#ffd23c'); return; }
-  m.banner(w.name.toUpperCase() + ' IS ELIMINATED! · ' + left.length + ' LEFT', '#ff6b6b');
+    m.endMatch(wt, m.rm ? 'Royal Rumble' : 'Battle Royal', m.all.filter(x => x.team !== wt), win); if (win) m.banner(win.name.toUpperCase() + (m.rm ? ' WINS THE ROYAL RUMBLE!' : ' WINS THE BATTLE ROYAL!'), '#ffd23c'); if (m.rm) m.emit({ type: 'rumble', kind: 'win', name: win ? win.name : '' }); return; }
+  e.left = m.rm ? m.all.filter(x => !x.out).length : left.length; if (m.rm) e.no = w.rmNo; // the HUD shows a compact ELIMINATED plate from the feed (render/royal-hud.js elimPlate) — the old full-width banner ran off 1920 px screens
 }
 /** eliminated: get up and walk around the ringside floor to the entrance ramp at the back (corner 0 side), then gone */
 function startLeave(m, w) { const R = m.ring, cx = R.cx || 0, cy = R.cy || 0; const v = R.verts[0]; const rr = Math.max(...R.verts.map(q => Math.hypot(q.x - cx, q.y - cy))) + 1.7;

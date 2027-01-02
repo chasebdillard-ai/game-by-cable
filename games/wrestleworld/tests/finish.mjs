@@ -14,7 +14,8 @@ export const FINISH_CASES = [
   ['Chamber of Elimination', { type: 'chamber', entryEvery: 1 }, 1, 6], ['Chamber tag', { type: 'chamber', entryEvery: 1 }, 2, 6], ['Tables', { type: 'tables' }], ['Tables tag', { type: 'tables' }, 2],
   ['Battle Royal 3-man', { type: 'royal' }, 1, 3], ['Battle Royal 6-man', { type: 'royal' }, 1, 6],
   ['Steel Asylum 1v1', { type: 'asylum' }, 1, 2], ['Steel Asylum 6-man', { type: 'asylum' }, 1, 6],
-  ['Punjabi Prison 1v1', { type: 'punjabi' }, 1, 2], ['Punjabi Prison Triple Threat', { type: 'punjabi' }, 1, 3]];
+  ['Punjabi Prison 1v1', { type: 'punjabi' }, 1, 2], ['Punjabi Prison Triple Threat', { type: 'punjabi' }, 1, 3],
+  ['Royal Rumble 10-man', { type: 'rumble', rumbleEvery: 10 }, 1, 10]];
 export function simOne(rules, size = 1, sides = 2) {
   const teams = Array.from({ length: sides }, (_, ti) => Array.from({ length: size }, (_, k) => normWrestler({ id: 'W' + ti + k, name: 'W' + ti + k, logic: { highfly: R(), weapons: R(), submission: R(), aggression: R(), pinEager: R() } })));
   const m = new Match({ teams, rules: Object.assign(defaultRules(), rules), arena: defaultArena() });

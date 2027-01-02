@@ -9,6 +9,8 @@ const LG = 'data/packs/wwe/logos/'; // official logos (see logos.js)
 const RAW = LG + 'raw-word.png', RAWMAT = LG + 'raw-word.png', RAWLOCK = LG + 'raw.png', WR = LG + 'wwe-w.png', WW = LG + 'wwe-w-white.png';
 const SD = LG + 'smackdown-word.png', SDMAT = LG + 'smackdown-white.png', SDLOCK = LG + 'smackdown.png', WSD = LG + 'wwe-w-blue.png';
 import { CENA, CARDONA, ROSTER_SOURCES } from './wwe-roster.mjs'; // wrestlers live in their own file (wwe-roster.mjs)
+// Royal Rumble 2026 (Riyadh): the OFFICIAL event logo (owner 2027-01-02: actual logos), cut into pieces — see SOURCES
+const RR = 'data/packs/wwe/rumble26/', RRLOCK = LG + 'royal-rumble.png', RRWORD = RR + 'rr-word.png', RRSKIRT = RR + 'rr-skirt.png', RRW = RR + 'rr-w.png', RRMAT = RR + 'rr-mat.png';
 const K = '#101012';
 const NXT = 'data/packs/wwe/nxt/nxt-logo.png', NXTMAT = 'data/packs/wwe/nxt/nxt-logo-mat.png', NXTW = 'data/packs/wwe/nxt/nxt-logo-white.png', NXTLOCK = 'data/packs/wwe/nxt/nxt-lockup.png'; // the official 2024 NXT logo (Wikimedia Commons, see SOURCES)
 import BELTS, { beltSources } from './wwe-belts.mjs'; // WWE titles (photo belts) live in their own file
@@ -65,7 +67,24 @@ const P = {
     barricade: '#0b0b0d', barricadeTop: '#1d1d21', barricadeStyle: 'padded', barricadeLogo: '', barricadeText: '',
     crowd: 0.93, crowdRows: 10, signs: 0.02, crowdColors: ['#111114', '#18181d', '#0d0d10', '#24242b', '#dcdce2', '#1f2f6a', '#8c1a24', '#2d4f9a', '#3a3a42', '#141418'],
     stage: '#0a0a0d', stageAccent: '#e8eaf0', stageLogo: NXT, towerLogo: NXT, stageText: '', deskLogo: NXTLOCK, stepsLogo: 'none', stepsColor: '#b9bcc2', stepsPad: '#a9acb2',
-    light: 0.95, lightColor: '#f2f2ff', venue: 'nxt', timeOfDay: 'night', houseLights: 0.06, wash: '', strobe: true, haze: 0.12, sway: false }],
+    light: 0.95, lightColor: '#f2f2ff', venue: 'nxt', timeOfDay: 'night', houseLights: 0.06, wash: '', strobe: true, haze: 0.12, sway: false },
+  { id: 'wwe-royal-rumble-2026', name: 'WWE Royal Rumble 2026 (Riyadh)', sides: 4, rumbleDefault: true,
+    // Royal Rumble, Sat Jan 31 2026, Riyadh Season Stadium at KAFD, Riyadh — a purpose-built temporary OUTDOOR stadium, night show (owner photos
+    // IMG_2152-2157 + Wikipedia/WWE.com, see SOURCES). Ring: pale blue-white canvas (the real one carries sponsor marks — left off; the official
+    // logo printed faintly instead), white taped ropes, round silver posts, black felt pads with the W, black skirts with the official
+    // W · ROYAL / RIYADH logo (printed on two sides, LED on the other two), black barricades with an orange LED ribbon, steel steps.
+    // The venue 'rumble26' (render/stadium-riyadh.js) draws the stadium bowl, the gold stage set, pillars, LED walls and fireworks.
+    mat: '#c9d6e2', matLogo: RRMAT, matLogoSize: 1.2, matText: '', matWeave: true, matWear: 0.15,
+    ropes: ['#f4f4f4', '#f4f4f4', '#f4f4f4'], tapes: ['#e8e8e8', '#e8e8e8', '#e8e8e8'], ropeType: 'taped',
+    posts: '#c2c6ce', postAccent: '', postLogo: '', postStyle: 'round', pads: [K, K, K], padLogo: WW, padStyle: 'felt', ringHeight: 'tall',
+    apron: '#0b0b0d', apronFx: null, apronText: '', apronLogo: RRSKIRT, apronLogoSide: RRSKIRT, apronTrim: '', apronSides: null, skirtFolds: true,
+    floor: '#17161a', mats: '#0f0f12',
+    barricade: '#0a0a0c', barricadeTop: '#2a2a2e', barricadeStyle: 'padded', barricadeLogo: '', barricadeText: '',
+    crowd: 0.97, crowdRows: 12, crowdColors: ['#f2f0ea', '#e6e2da', '#c8283a', '#18181c', '#2a2a30', '#dcd8d0', '#3a4a6a', '#b8b4ac', '#101014'],
+    stage: '#0a0806', stageAccent: '#f2a01e', stageLogo: RRLOCK, towerLogo: RRLOCK, stageText: '', deskLogo: RRLOCK, stepsLogo: RRW,
+    light: 0.9, lightColor: '#fff0d8', venue: 'rumble26', timeOfDay: 'night', houseLights: 0.12, wash: '', haze: 0,
+    led: { apronSide: 2, posts: false, barricade: true, tron: false, ribbon: false, logo: RRWORD, mark: RRW, word: 'ROYAL RUMBLE',
+      colors: { bg: '#0a0503', main: '#f08a1c', hi: '#ffffff', dim: '#3a1606' } } }],
   wrestlers: [CENA, CARDONA],
   belts: BELTS, beltSources,
   sources: () => `# WWE Pack — sources (DLC; owner decision 2027-01-02)
@@ -116,6 +135,21 @@ tools/real-packs/wwe-logo-src/. Logos are trademarks of WWE; the pack is private
   bleachers, light, CO2) is drawn in code (src/render/nxt-arena.js); wrestler graphics on the LED walls are generated from each wrestler's
   own name, entrance colour and in-game sprite.
 - Left out / simplified: sponsor boards, the real wrestler video packages, the exact truss plot and seat count (the real room seats ~300-1,200).
-` + ROSTER_SOURCES
+` + ROSTER_SOURCES + `
+## WWE Royal Rumble 2026 (Riyadh) ring + venue
+- Event: Royal Rumble, Saturday January 31, 2026, Riyadh Season Stadium at King Abdullah Financial District (KAFD), Riyadh, Saudi Arabia —
+  a purpose-built temporary outdoor stadium; aired 10:00 p.m. AST; attendance 25,000 (https://en.wikipedia.org/wiki/Royal_Rumble_(2026),
+  https://www.wwe.com/article/tickets-for-royal-rumble-2026-in-riyadh-on-sale-now). Accessed 2027-01-02.
+- Owner reference photos (Hark workspace sources/wwe-royal-rumble-2026/IMG_2152-2157; not committed): stadium wide shot from ringside (gold
+  stage, ROYAL RUMBLE header LED with palms, RIYADH centre wall, four gold lattice LED pillars, truss rigs, open stadium bowl at night), set
+  from behind the ring (KAFD towers behind, side LED screens, arch doorway, ramp), ring close-ups (pale canvas, white ropes, silver posts,
+  black skirts W ROYAL / RIYADH, LED skirt), the Countdown set (orange Najdi-style towers, green lasers).
+- The whole lockup (stage, tower, desk) is the shared logos/royal-rumble.png; turnbuckle pads use the shared logos/wwe-w-white.png.
+- rumble26/rr-word.png, rr-skirt.png, rr-w.png, rr-mat.png: cut from the OFFICIAL Royal Rumble Riyadh 2026 logo
+  (https://www.wwe.com/f/2025/12/Royal_Rumble_Riyadh_Logo_2026.png, 2412x1000 RGBA, used on WWE's event page
+  https://www.wwe.com/event/royal-rumble-riyadh) on the owner's decision (2027-01-02: the WWE Pack uses the actual official logos):
+  ROYAL + RUMBLE joined on one line, the W + ROYAL + RIYADH top part, the W mark alone, and a half-transparent lockup
+  for the canvas. Nothing redrawn. The stage set, pillars, palms, stadium and fireworks are drawn in code.
+`
 };
 export default P;
