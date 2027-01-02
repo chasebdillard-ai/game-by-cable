@@ -24,7 +24,7 @@ const P = {
     barricade: '#0a0a0c', barricadeTop: '#2a2a30', barricadeStyle: 'padded', barricadeLogo: '', barricadeText: '',
     crowd: 0.95, crowdRows: 14, crowdColors: ['#141418', '#e8e8ec', '#b81828', '#2a2a34', '#3a4a8a', '#e0b080', '#101014'],
     stage: '#08080a', stageAccent: '#e3122c', stageLogo: RAW, towerLogo: RAW, stageText: '', deskLogo: WR, stepsLogo: WR,
-    light: 0.9, lightColor: '#ffe6e6', venue: 'arena', timeOfDay: 'night', houseLights: 0.1, wash: '', haze: 0.05,
+    light: 0.9, lightColor: '#ffe6e6', venue: 'arena', timeOfDay: 'night', houseLights: 0.15, wash: '', haze: 0 /* no haze: the haze pass costs ~8 ms/frame in software GL; the LEDs + bake light carry the mood */,
     led: { apronSide: 2, posts: true, barricade: true, tron: true, ribbon: true, logo: RAW, mark: WR, word: 'RAW',
       colors: { bg: '#060608', main: '#e3122c', hi: '#ffffff', dim: '#3c0610' } } }],
   wrestlers: [],

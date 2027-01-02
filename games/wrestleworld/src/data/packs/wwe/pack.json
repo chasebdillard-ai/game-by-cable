@@ -90,9 +90,9 @@
   "lightColor": "#ffe6e6",
   "venue": "arena",
   "timeOfDay": "night",
-  "houseLights": 0.1,
+  "houseLights": 0.15,
   "wash": "",
-  "haze": 0.05,
+  "haze": 0,
   "led": {
    "apronSide": 2,
    "posts": true,
