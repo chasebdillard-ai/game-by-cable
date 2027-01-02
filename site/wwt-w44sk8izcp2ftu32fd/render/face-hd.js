@@ -86,7 +86,7 @@ export function drawFaceHD(ctx, look, rx, ry, shape, skin, expr) {
   return true;
 }
 
-// ---- WWE Pack likenesses (2027-01-02, by eye vs the owner's photos): John Cena (RR 2025) and Matt Cardona (WWE 2026).
+// ---- premium DLC pack likenesses (2027-01-02, by eye vs the owner's photos): John Cena (RR 2025) and Matt Cardona (2026).
 // Cena: broad square jaw + square chin with a faint cleft, heavy straight brow over deep-set blue-grey eyes, strong straight nose, big
 // ears set well back, tight-lipped grin with deep smile lines. Cardona: thick dark full beard up to the fade, heavy dark brows, a wide
 // toothy grin through the beard; expr 'taunt' = eyes squeezed shut, mouth wide open, tongue out (his studio-photo / "woo woo woo" face).

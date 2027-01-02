@@ -80,7 +80,7 @@ export function drawHeads(r, h) {
     const hs = (j.look.height || 185) / 185, S = j.pxScale * hs; const J = joints(Object.assign({}, getPose(null), j.pose), LIMBS);
     const hx = j.px + j.face * S * J.head.x, hy = j.py - S * J.head.y; const E = cachedHead(j.look, j.pose, J, j.face, j.pxScale * K, hs, j);
     const Rm = E.R / K; let bx = Math.floor(hx - Rm), by = Math.floor(hy - Rm), bw = Math.ceil(Rm * 2) + 1, bh = bw;
-    // HD gear prints (WWE Pack 2027-01-02: Cena's tee print, Cardona's trunks art): the box grows to take in the torso (hip → shoulders ± chest)
+    // HD gear prints (premium DLC pack 2027-01-02: Cena's tee print, Cardona's trunks art): the box grows to take in the torso (hip → shoulders ± chest)
     const pr = hasPrints(j.look); if (pr) { const tr = 11 * S; const x0 = Math.min(bx, Math.floor(j.px + j.face * S * J.hip.x - tr), Math.floor(j.px + j.face * S * J.sh.x - tr)), y0 = Math.min(by, Math.floor(j.py - S * J.sh.y - tr), Math.floor(j.py - S * J.hip.y - tr)); const x1 = Math.max(bx + bw, Math.ceil(j.px + j.face * S * J.hip.x + tr), Math.ceil(j.px + j.face * S * J.sh.x + tr)), y1 = Math.max(by + bh, Math.ceil(j.py - S * J.hip.y + tr), Math.ceil(j.py - S * J.sh.y + tr)); bx = x0; by = y0; bw = x1 - x0; bh = y1 - y0;
       if (hasLegPrints(j.look)) { const ky = Math.ceil(j.py - S * Math.min(J.fl[1].y, J.bl[1].y) + 8 * S); if (ky > by + bh) bh = ky - by; const kx0 = Math.floor(j.px + j.face * S * J.fl[1].x - 8 * S), kx1 = Math.ceil(j.px + j.face * S * J.fl[1].x + 8 * S); if (kx0 < bx) { bw += bx - kx0; bx = kx0; } if (kx1 > bx + bw) bw = kx1 - bx; } } // + the knee pads
     if (bx > r.c.width || by > r.c.height || bx + bw < 0 || by + bh < 0) continue;
