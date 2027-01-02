@@ -354,7 +354,7 @@
    "wash": "",
    "haze": 0,
    "led": {
-    "apronSide": 2,
+    "apronSide": 1,
     "posts": false,
     "barricade": true,
     "tron": false,

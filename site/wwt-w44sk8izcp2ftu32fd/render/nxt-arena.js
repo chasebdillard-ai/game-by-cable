@@ -26,6 +26,10 @@
 //     cam()       entrance camera: opens on the whole set (arch top in frame), then tilts down so he stands above the name plate, and
 //                 follows him down the ramp
 //   ringside production (props): camera operators, the timekeeper's table with the bell, a floor producer — drawCrew()
+// v3 (owner 2027-01-02: walls dull/washed-out vs IMG_2137/2138): saturated per-wrestler wall art (vivid() colours, colour grid, themed motif
+//   from his colour family, stylised extruded name logo, duotone at 2 px/texel), LED walls + hung screens cut out of the dark-house pass
+//   and given a cached shrink/grow bloom (off on phones), no grey haze (render.bakeLight skips it for 'nxt'), arch = square blinders with
+//   four big warm bulbs + warm glow above the darkening, stronger saturated beams with white cores, brighter deck reflections/ray fan.
 import { cachedImg, seeded, shade } from '../engine/util.js';
 import { drawCrisp } from './crisp.js';
 import { getPose, normLook } from './sprite.js';
@@ -44,6 +48,22 @@ const hsl = hex => { const c = shade(hex || '#888888', 0).slice(1); let r = pars
 /** the wrestler's second colour for his graphics: his entrance colour turned 225° round the wheel, kept bright (pink → cyan, gold → violet) */
 export function partner(hex) { const [h0, s0] = hsl(hex); const h = (h0 + 225) % 360, S = Math.max(0.65, s0), L = 0.66; const k = n => (n + h / 30) % 12, a = S * Math.min(L, 1 - L);
   const f = n => Math.round(255 * (L - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1)))).toString(16).padStart(2, '0'); return '#' + f(0) + f(8) + f(4); }
+const BULB4 = [[-1.35, -1.35], [1.35, -1.35], [-1.35, 1.35], [1.35, 1.35]];
+const AS = 2; // wall art stored at 2 px per texel (sharp name logos on TV)
+/** the colour at full saturation and lightness L (0..1), same hue: LED walls are lit, never muddy */
+const vivid = (hex, L) => { const [h, s0] = hsl(hex); const S = s0 < 0.12 ? 0 : Math.max(0.85, s0); const k = n => (n + h / 30) % 12, a = S * Math.min(L, 1 - L); const f = n => Math.round(255 * (L - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1)))).toString(16).padStart(2, '0'); return '#' + f(0) + f(8) + f(4); };
+/** each wrestler's wall motif, from his colour family (greys fall back to a fixed pick from his name) */
+export function motifOf(hex, key = '') { const [h, s] = hsl(hex); if (s < 0.15) { let n = 0; for (const ch of String(key)) n = (n * 31 + ch.charCodeAt(0)) >>> 0; return ['shards', 'rays', 'chevrons'][n % 3]; }
+  return h < 18 || h >= 345 ? 'flames' : h < 40 ? 'flames' : h < 68 ? 'rays' : h < 165 ? 'lightning' : h < 250 ? 'shards' : h < 290 ? 'chevrons' : 'triangle'; }
+function drawMotif(g, motif, ox, W, H, c1, c2, front) { g.save(); const cx = ox + W / 2; g.lineJoin = 'round';
+  if (motif === 'triangle') { g.fillStyle = rgba(c2, front ? 0.9 : 0.35); g.beginPath(); g.moveTo(cx - 34, H * 0.44); g.lineTo(cx + 34, H * 0.44); g.lineTo(cx, H * 0.82); g.closePath(); g.fill(); g.strokeStyle = '#ffffff'; g.lineWidth = 1.4; g.stroke(); g.fillStyle = 'rgba(0,0,0,0.18)'; g.beginPath(); g.moveTo(cx, H * 0.44); g.lineTo(cx + 34, H * 0.44); g.lineTo(cx, H * 0.82); g.closePath(); g.fill(); }
+  else if (motif === 'lightning') { for (const [x0, s, a] of [[cx - 30, 1, 0.9], [cx + 22, -0.8, 0.7], [cx - 6, 0.6, 0.55]]) { let x = x0, y = 0; g.beginPath(); g.moveTo(x, y); while (y < H * 0.9) { x += (Math.sin(y * 1.7 + x0) * 9) * s; y += 9; g.lineTo(x, y); }
+      g.strokeStyle = rgba(c1, a * 0.45); g.lineWidth = 5; g.stroke(); g.strokeStyle = rgba('#ffffff', a); g.lineWidth = 1.2; g.stroke(); } }
+  else if (motif === 'flames') { for (let k = 0; k < 9; k++) { const x = ox + k * W / 8, h = H * (0.3 + ((k * 37) % 10) / 30); g.fillStyle = rgba(k % 2 ? c1 : c2, front ? 0.75 : 0.5); g.beginPath(); g.moveTo(x - 9, H); g.quadraticCurveTo(x - 7, H - h * 0.5, x + 2, H - h); g.quadraticCurveTo(x + 1, H - h * 0.45, x + 9, H); g.closePath(); g.fill(); } g.fillStyle = rgba('#fff3c0', 0.5); g.fillRect(ox, H - 6, W, 6); }
+  else if (motif === 'rays') { g.globalCompositeOperation = 'lighter'; for (let k = 0; k < 14; k++) { const a0 = k / 14 * Math.PI * 2; g.fillStyle = rgba(k % 2 ? c1 : '#ffffff', front ? 0.22 : 0.16); g.beginPath(); g.moveTo(cx, H * 0.45); g.lineTo(cx + Math.cos(a0) * 140, H * 0.45 + Math.sin(a0) * 140); g.lineTo(cx + Math.cos(a0 + 0.2) * 140, H * 0.45 + Math.sin(a0 + 0.2) * 140); g.closePath(); g.fill(); } }
+  else if (motif === 'shards') { for (let k = 0; k < 7; k++) { const x = ox + ((k * 29) % W), y = H * 0.3 + ((k * 47) % 60), s = 8 + (k % 3) * 6; g.fillStyle = rgba(k % 2 ? c2 : c1, front ? 0.6 : 0.45); g.beginPath(); g.moveTo(x, y - s * 1.4); g.lineTo(x + s * 0.6, y); g.lineTo(x, y + s * 1.4); g.lineTo(x - s * 0.6, y); g.closePath(); g.fill(); g.strokeStyle = 'rgba(255,255,255,0.8)'; g.lineWidth = 0.6; g.stroke(); } }
+  else { for (let k = 0; k < 6; k++) { const y = H * 0.38 + k * 12; g.strokeStyle = rgba(k % 2 ? c2 : c1, front ? 0.85 : 0.5); g.lineWidth = 4; g.beginPath(); g.moveTo(ox + 6, y); g.lineTo(cx, y + 14); g.lineTo(ox + W - 6, y); g.stroke(); } }
+  g.restore(); }
 const MATCH_WASH = ['#6a3cff', '#2f7bff']; // the NXT house look in a match: cool violet from one side, blue from the other
 const teamColor = ws => { const w = ws && ws[0]; return (w && w.d && w.d.entrance && w.d.entrance.light) || '#b07cff'; };
 const teamName = ws => (ws || []).map(w => (ws.length > 1 ? String(w.name).split(' ').pop() : w.name)).join(' & ');
@@ -55,7 +75,7 @@ function setGeo(r) { const s = r.stageGeo || { x: -13.5, y: -13.5 }; const P = r
   const cx = c.x, base = c.y; // facade base line (deck top at the back)
   return { cx, base, tunnel: { x0: cx - 16, x1: cx + 16, y0: base - 44, y1: base },
     wallL: { x0: cx - 64, x1: cx - 19, y0: base - 92, y1: base - 2 }, wallR: { x0: cx + 19, x1: cx + 64, y0: base - 92, y1: base - 2 },
-    logo: { x0: cx - 56, x1: cx + 56, y0: base - 118, y1: base - 98 }, arch: { cx, cy: base - 2, rx: 92, ry: 120 }, towers: [cx - 98, cx + 98], racks: [cx - 114, cx + 114], top: base - 130 }; }
+    logo: { x0: cx - 56, x1: cx + 56, y0: base - 118, y1: base - 98 }, arch: { cx, cy: base - 2, rx: 94, ry: 128 }, towers: [cx - 98, cx + 98], racks: [cx - 114, cx + 114], top: base - 138 }; } // v3: arch clears the header screen
 /** the screens around the room, in design units, hung nearly square to the camera over the two far bleacher sides (big angled NXT screens
  *  over the middle of each side, smaller upper-wall screens further out) + the LED fascia along each upper back wall (world quads). */
 function roomScreens(r, G, A) { if (r._nxtRoom && r._nxtRoom.G === G && r._nxtRoom.A === A) return r._nxtRoom; const P = r.P.bind(r); const rows = Math.max(0, Math.min(16, A.crowdRows ?? 8));
@@ -174,43 +194,57 @@ export class NxtFx {
     const key = pl.names.join('&'); if (this.ent && this.ent.key === key) return this.ent;
     const c1 = (sp && sp.c) || (r.tint && r.tint.c) || pl.color || '#b07cff'; const c2 = partner(c1); const m = r.m; const w = m && m.all.find(x => !x.hidden && x.state === 'entering') || null;
     this.ent = { key, pl, c1, c2, w, art: null, t0: this.t }; this.ent.art = this.entArt(this.ent); this.hit = 0.9; this.co2Fired = false; return this.ent; }
-  /** per-entrant wall art, drawn once (2 × 96x144 texels): left = his name as logo art (chunky extruded retro italic + the inverted triangle
-   *  badge) over a neon perspective grid; right = photo-style art of him (posterised duotone with halftone + rim glow) over the grid — the
-   *  look of the wrestler graphics on the NXT walls (IMG_2137 'Vice' wall). */
-  entArt(E) { const a = document.createElement('canvas'); a.width = ART_W * 2; a.height = ART_H; const g = a.getContext('2d'); const { c1, c2 } = E; const W = ART_W, H = ART_H;
-    for (const ox of [0, W]) { g.save(); g.beginPath(); g.rect(ox, 0, W, H); g.clip(); const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, shade(c1, -0.35)); bg.addColorStop(0.55, shade(c2, -0.28)); bg.addColorStop(1, shade(c1, -0.55)); g.fillStyle = bg; g.fillRect(ox, 0, W, H);
-      // neon grid: square cells on the wall + a perspective floor grid at the bottom, lines in the partner colour
-      g.strokeStyle = rgba(shade(c2, 0.3), 0.7); g.lineWidth = 0.9; for (let x = 4; x < W; x += 9) { g.beginPath(); g.moveTo(ox + x, 0); g.lineTo(ox + x, H * 0.66); g.stroke(); } for (let y = 4; y < H * 0.66; y += 9) { g.beginPath(); g.moveTo(ox, y); g.lineTo(ox + W, y); g.stroke(); }
-      g.strokeStyle = rgba(c1, 0.95); for (let k = -12; k <= 12; k++) { g.beginPath(); g.moveTo(ox + W / 2 + k * 3, H * 0.66); g.lineTo(ox + W / 2 + k * 16, H); g.stroke(); } for (let k = 0; k < 7; k++) { const y = H * 0.66 + Math.pow(k / 6, 1.8) * H * 0.34; g.beginPath(); g.moveTo(ox, y); g.lineTo(ox + W, y); g.stroke(); }
-      const hz = g.createLinearGradient(0, H * 0.5, 0, H * 0.67); hz.addColorStop(0, rgba(c1, 0)); hz.addColorStop(1, rgba(c1, 0.8)); g.fillStyle = hz; g.fillRect(ox, H * 0.5, W, H * 0.17); g.restore(); }
-    // LEFT: inverted triangle badge + the name stacked in extruded heavy italic caps
-    g.save(); g.beginPath(); g.rect(0, 0, W, H); g.clip(); g.fillStyle = rgba(c2, 0.75); g.beginPath(); g.moveTo(14, 62); g.lineTo(82, 62); g.lineTo(48, 116); g.closePath(); g.fill(); g.strokeStyle = shade(c2, 0.4); g.lineWidth = 1.6; g.stroke(); g.fillStyle = rgba(shade(c2, -0.4), 0.55); g.beginPath(); g.moveTo(48, 62); g.lineTo(82, 62); g.lineTo(48, 116); g.closePath(); g.fill();
-    const words = E.pl.names.length > 1 ? E.pl.names.map(n => n.split(' ').pop()) : E.pl.names[0].split(' '); const lines = words.slice(-3).map(x => x.toUpperCase()); const fs = Math.min(26, 66 / lines.length);
-    lines.forEach((t, i) => { const y = 10 + i * (fs + 2) + (3 - lines.length) * 5; g.font = `italic 900 ${fs}px "Arial Black", Impact, sans-serif`; const tw = g.measureText(t).width; const sx = Math.min(1.15, 86 / tw); g.save(); g.translate(48, y); g.scale(sx, 1); g.rotate(-0.08); g.textAlign = 'center'; g.textBaseline = 'top';
-      for (let k = 4; k > 0; k--) { g.fillStyle = shade(c1, -0.5 + k * 0.05); g.fillText(t, k * 0.9, k * 0.9); } // extrusion
-      g.lineWidth = 3; g.strokeStyle = '#0a0610'; g.strokeText(t, 0, 0); const tf = g.createLinearGradient(0, 0, 0, fs); tf.addColorStop(0, shade(c2, 0.55)); tf.addColorStop(0.5, c2); tf.addColorStop(1, shade(c2, -0.25)); g.fillStyle = tf; g.fillText(t, 0, 0);
-      g.fillStyle = 'rgba(255,255,255,0.55)'; g.fillRect(-tw / 2, fs * 0.2, tw, 1.2); g.restore(); });
+  /** per-entrant wall art, drawn once (2 × 96x144 texels, stored at AS px per texel so the text stays sharp on TV). v3 (owner 2027-01-02:
+   *  "walls are dull/washed-out vs real"): built like the real NXT wrestler graphics (IMG_2137 'Vice' wall, IMG_2138 lightning wall) —
+   *  LEFT = bright saturated neon backdrop (his colour into the partner colour), a glowing colour grid, his themed motif, and his name as a
+   *  bold stylised logo (heavy italic caps, deep extrusion, dark outline, highlight, retro slice lines); RIGHT = deep black with a neon grid
+   *  and a big posterised duotone of him in his colour with a rim glow + his motif behind. Motif = his colour's family (green lightning,
+   *  red/orange flames, gold rays, blue shards, pink triangle, violet chevrons), so each wrestler's walls read differently. */
+  entArt(E) { const a = document.createElement('canvas'); a.width = ART_W * 2 * AS; a.height = ART_H * AS; const g = a.getContext('2d'); g.setTransform(AS, 0, 0, AS, 0, 0); const { c1, c2 } = E; const W = ART_W, H = ART_H;
+    const motif = E.motif = motifOf(c1, E.key); const hi1 = vivid(c1, 0.62), hi2 = vivid(c2, 0.62), dk1 = vivid(c1, 0.16);
+    const neonGrid = (ox, col, y1, cell, aWide, aThin) => { for (const [lw, al] of [[2.2, aWide], [0.7, aThin]]) { g.strokeStyle = rgba(col, al); g.lineWidth = lw; g.beginPath(); for (let x = ox + 3; x < ox + W; x += cell) { g.moveTo(x, 0); g.lineTo(x, y1); } for (let y = 3; y < y1; y += cell) { g.moveTo(ox, y); g.lineTo(ox + W, y); } g.stroke(); } };
+    const floorGrid = (ox, col) => { g.strokeStyle = rgba(col, 0.95); g.lineWidth = 0.9; g.beginPath(); for (let k = -12; k <= 12; k++) { g.moveTo(ox + W / 2 + k * 3, H * 0.7); g.lineTo(ox + W / 2 + k * 17, H); } for (let k = 0; k < 7; k++) { const y = H * 0.7 + Math.pow(k / 6, 1.8) * H * 0.3; g.moveTo(ox, y); g.lineTo(ox + W, y); } g.stroke();
+      const hz = g.createLinearGradient(0, H * 0.56, 0, H * 0.71); hz.addColorStop(0, rgba(col, 0)); hz.addColorStop(1, rgba(col, 0.9)); g.fillStyle = hz; g.fillRect(ox, H * 0.56, W, H * 0.15); };
+    // ---- LEFT: bright neon backdrop + colour grid + motif + name logo
+    g.save(); g.beginPath(); g.rect(0, 0, W, H); g.clip();
+    { const bg = g.createLinearGradient(0, 0, W * 0.3, H); bg.addColorStop(0, hi2); bg.addColorStop(0.5, vivid(c2, 0.45)); bg.addColorStop(0.75, vivid(c1, 0.42)); bg.addColorStop(1, dk1); g.fillStyle = bg; g.fillRect(0, 0, W, H); }
+    // colour grid: square LED cells in a checker of his two colours, brightest up top (the "grid wall" look)
+    for (let y = 0, r0 = 0; y < H * 0.7; y += 8, r0++) for (let x = 0, q = 0; x < W; x += 8, q++) { const k = (q * 7 + r0 * 13) % 5; if (k > 1) continue; g.fillStyle = rgba(k ? hi1 : '#ffffff', k ? 0.35 : 0.16); g.fillRect(x + 1, y + 1, 6, 6); }
+    neonGrid(0, hi1, H * 0.7, 8, 0.35, 0.95); floorGrid(0, hi1);
+    drawMotif(g, motif, 0, W, H, hi1, hi2, true);
+    const words = E.pl.names.length > 1 ? E.pl.names.map(n => n.split(' ').pop()) : E.pl.names[0].split(' '); const lines = words.slice(-3).map(x => x.toUpperCase()); const fs = Math.min(30, 74 / lines.length);
+    lines.forEach((t, i) => { const y = 8 + i * (fs + 1) + (3 - lines.length) * 6; g.font = `italic 900 ${fs}px "Arial Black", Impact, sans-serif`; const tw = g.measureText(t).width; const sx = Math.min(1.2, 90 / tw); g.save(); g.translate(48, y); g.scale(sx, 1); g.rotate(-0.09); g.textAlign = 'center'; g.textBaseline = 'top';
+      g.fillStyle = 'rgba(0,0,0,0.55)'; g.fillText(t, 5, 6); // drop shadow onto the wall
+      for (let k = 6; k > 0; k--) { g.fillStyle = vivid(c1, 0.16 + k * 0.03); g.fillText(t, k * 0.8, k * 0.8); } // deep extrusion in his dark colour
+      g.lineJoin = 'round'; g.lineWidth = 3.4; g.strokeStyle = '#0a0410'; g.strokeText(t, 0, 0);
+      const tf = g.createLinearGradient(0, 0, 0, fs); tf.addColorStop(0, '#ffffff'); tf.addColorStop(0.28, vivid(c1, 0.78)); tf.addColorStop(0.6, vivid(c1, 0.55)); tf.addColorStop(1, vivid(c1, 0.4)); g.fillStyle = tf; g.fillText(t, 0, 0);
+      g.lineWidth = 0.8; g.strokeStyle = rgba('#ffffff', 0.85); g.strokeText(t, -0.4, -0.4); // light catch on the top-left edge
+      g.restore(); });
+    // retro slice lines through the lower half of the name block (cut with the wall colour so the letters read as a printed logo)
+    { const yb = 8 + lines.length * (fs + 1) + (3 - lines.length) * 6; for (let k = 0; k < 3; k++) { const y = yb - fs * 0.42 + k * 3.2; g.fillStyle = rgba(vivid(c2, 0.5), 0.9); g.fillRect(0, y, W, 0.9 - k * 0.15); } }
     g.restore();
-    // RIGHT: photo-style art — his sprite big (head to thighs), posterised 4-tone duotone, halftone in the shadows, rim glow, name down the side
-    g.save(); g.beginPath(); g.rect(W, 0, W, H); g.clip(); const gl = g.createRadialGradient(W * 1.5, H * 0.38, 3, W * 1.5, H * 0.38, 66); gl.addColorStop(0, rgba(c1, 0.9)); gl.addColorStop(1, rgba(c1, 0)); g.fillStyle = gl; g.fillRect(W, 0, W, H);
-    if (E.w && E.w.look) { try { const t = document.createElement('canvas'); t.width = W; t.height = H; const tg = t.getContext('2d'); tg.imageSmoothingEnabled = false; drawCrisp(tg, E.w.look, getPose('taunt1'), W / 2, H + 62, 1, 4.0, {});
-      const id = tg.getImageData(0, 0, W, H), d = id.data; const k0 = hexRgb(shade(c1, -0.6)), k1 = hexRgb(shade(c1, -0.15)), k2 = hexRgb(c2), k3 = hexRgb(shade(c2, 0.55));
-      for (let i = 0; i < d.length; i += 4) { if (d[i + 3] < 40) continue; const L = (d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11) / 255; const px = (i >> 2) % W, py = (i >> 2) / W | 0;
-        const c = L < 0.16 ? k0 : L < 0.34 ? ((px + py) % 3 === 0 ? k1 : k0) : L < 0.56 ? k1 : L < 0.75 ? k2 : k3; d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = 255; }
-      tg.putImageData(id, 0, 0); g.save(); g.shadowColor = c2; g.shadowBlur = 6; g.drawImage(t, W, 0); g.restore(); } catch (e) { } }
-    g.save(); g.translate(W + 9, H - 6); g.rotate(-Math.PI / 2); g.font = 'italic 900 11px "Arial Black", Impact, sans-serif'; g.textBaseline = 'middle'; g.fillStyle = rgba(c2, 0.9); g.fillText(E.pl.names.join(' & ').toUpperCase(), 0, 0); g.restore();
+    // ---- RIGHT: black, neon grid, motif, big duotone of him with a rim glow, name down the side
+    g.save(); g.beginPath(); g.rect(W, 0, W, H); g.clip(); g.fillStyle = '#05030a'; g.fillRect(W, 0, W, H); neonGrid(W, hi1, H * 0.7, 10, 0.25, 0.75); floorGrid(W, hi1);
+    const gl = g.createRadialGradient(W * 1.5, H * 0.4, 3, W * 1.5, H * 0.4, 70); gl.addColorStop(0, rgba(hi1, 0.55)); gl.addColorStop(1, rgba(hi1, 0)); g.fillStyle = gl; g.fillRect(W, 0, W, H);
+    drawMotif(g, motif, W, W, H, hi1, hi2, false);
+    if (E.w && E.w.look) { try { const t = document.createElement('canvas'); t.width = W * AS; t.height = H * AS; const tg = t.getContext('2d'); tg.imageSmoothingEnabled = false; drawCrisp(tg, E.w.look, getPose('taunt1'), W * AS / 2, (H + 62) * AS, 1, 4.0 * AS, {});
+      const id = tg.getImageData(0, 0, t.width, t.height), d = id.data; const k0 = hexRgb(vivid(c1, 0.08)), k1 = hexRgb(vivid(c1, 0.3)), k2 = hexRgb(vivid(c1, 0.52)), k3 = hexRgb(vivid(c2, 0.72)); const TW = t.width;
+      for (let i = 0; i < d.length; i += 4) { if (d[i + 3] < 40) continue; const L = (d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11) / 255; const px = (i >> 2) % TW, py = (i >> 2) / TW | 0;
+        const c = L < 0.16 ? k0 : L < 0.32 ? (((px >> 1) + (py >> 1)) % 3 === 0 ? k1 : k0) : L < 0.52 ? k1 : L < 0.72 ? k2 : k3; d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = 255; }
+      tg.putImageData(id, 0, 0); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.shadowColor = hi1; g.shadowBlur = 10 * AS; g.drawImage(t, W * AS, 0); g.shadowColor = hi2; g.shadowBlur = 3 * AS; g.globalAlpha = 0.6; g.drawImage(t, W * AS, 0); g.restore(); } catch (e) { } }
+    g.save(); g.translate(W + 10, H - 6); g.rotate(-Math.PI / 2); g.font = 'italic 900 12px "Arial Black", Impact, sans-serif'; g.textBaseline = 'middle'; g.lineWidth = 2; g.strokeStyle = '#05030a'; const nm = E.pl.names.join(' & ').toUpperCase(); g.strokeText(nm, 0, 0); g.fillStyle = hi2; g.fillText(nm, 0, 0); g.restore();
     g.restore(); return a; }
   /** cached 128x72 graphic cards for the screens: 'vs' (match graphic), 'title' (title match), 'ent:<name>' */
   card(kind, r, E) { const key = kind + '|' + (E ? E.key : '') + '|' + (kind === 'vs' || kind === 'title' ? (r.m && r.m.teams || []).map(teamName).join('/') : ''); let c = this.cards.get(key); if (c) return c;
     c = document.createElement('canvas'); c.width = 128; c.height = 72; const g = c.getContext('2d'); const white = cachedImg(NXT_WHITE); const font = (px) => `italic 900 ${px}px "Arial Black", Impact, sans-serif`;
     const text = (t, x, y, px, fill, maxW, al = 'center') => { g.font = font(px); const tw = g.measureText(t).width, sx = Math.min(1, maxW / tw); g.save(); g.translate(x, y); g.scale(sx, 1); g.textAlign = al; g.textBaseline = 'middle'; g.lineWidth = 2.4; g.strokeStyle = '#05030a'; g.strokeText(t, 0, 0); g.fillStyle = fill; g.fillText(t, 0, 0); g.restore(); };
-    if (kind === 'ent' && E) { const { c1, c2 } = E; const bg = g.createLinearGradient(0, 0, 128, 0); bg.addColorStop(0, shade(c1, -0.75)); bg.addColorStop(0.5, shade(c1, -0.4)); bg.addColorStop(1, shade(c1, -0.75)); g.fillStyle = bg; g.fillRect(0, 0, 128, 72);
-      if (E.art) { g.globalAlpha = 0.9; g.drawImage(E.art, ART_W, 0, ART_W, ART_H * 0.75, 80, 0, 48, 72); g.globalAlpha = 1; }
+    if (kind === 'ent' && E) { const { c1, c2 } = E; const bg = g.createLinearGradient(0, 0, 128, 0); bg.addColorStop(0, vivid(c1, 0.12)); bg.addColorStop(0.5, vivid(c1, 0.34)); bg.addColorStop(1, vivid(c1, 0.12)); g.fillStyle = bg; g.fillRect(0, 0, 128, 72);
+      if (E.art) { g.globalAlpha = 0.9; g.drawImage(E.art, ART_W * AS, 0, ART_W * AS, ART_H * 0.75 * AS, 80, 0, 48, 72); g.globalAlpha = 1; }
       text(E.pl.names.join(' & ').toUpperCase(), 52, 40, 17, c2, 96); if (white) g.drawImage(white, 6, 6, 26, 26 * white.height / white.width); g.fillStyle = c2; g.fillRect(6, 58, 90, 2); }
     else if (kind === 'vs') { const T = (r.m && r.m.teams) || []; const ca = teamColor(T[0]), cb = teamColor(T[1]);
-      g.fillStyle = shade(ca, -0.55); g.beginPath(); g.moveTo(0, 0); g.lineTo(72, 0); g.lineTo(56, 72); g.lineTo(0, 72); g.closePath(); g.fill(); g.fillStyle = shade(cb, -0.55); g.beginPath(); g.moveTo(72, 0); g.lineTo(128, 0); g.lineTo(128, 72); g.lineTo(56, 72); g.closePath(); g.fill();
+      g.fillStyle = vivid(ca, 0.3); g.beginPath(); g.moveTo(0, 0); g.lineTo(72, 0); g.lineTo(56, 72); g.lineTo(0, 72); g.closePath(); g.fill(); g.fillStyle = vivid(cb, 0.3); g.beginPath(); g.moveTo(72, 0); g.lineTo(128, 0); g.lineTo(128, 72); g.lineTo(56, 72); g.closePath(); g.fill();
       g.strokeStyle = 'rgba(255,255,255,0.75)'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(72, 0); g.lineTo(56, 72); g.stroke();
-      text(teamName(T[0]).toUpperCase(), 32, 44, 12, shade(ca, 0.35), 56); text(teamName(T[1]).toUpperCase(), 96, 44, 12, shade(cb, 0.35), 56); text('VS', 64, 30, 20, '#ffffff', 40);
+      text(teamName(T[0]).toUpperCase(), 32, 44, 12, vivid(ca, 0.8), 56); text(teamName(T[1]).toUpperCase(), 96, 44, 12, vivid(cb, 0.8), 56); text('VS', 64, 30, 20, '#ffffff', 40);
       if (white) g.drawImage(white, 52, 3, 24, 24 * white.height / white.width); g.fillStyle = 'rgba(255,255,255,0.8)'; g.fillRect(8, 60, 112, 1); if (T.length > 2) text('+' + (T.length - 2) + ' MORE', 64, 66, 7, '#fff', 60); }
     else if (kind === 'title') { const bt = r.belt; const bg = g.createLinearGradient(0, 0, 0, 72); bg.addColorStop(0, '#1a1408'); bg.addColorStop(1, '#050403'); g.fillStyle = bg; g.fillRect(0, 0, 128, 72);
       g.strokeStyle = 'rgba(230,190,90,0.35)'; g.lineWidth = 0.6; for (let k = 0; k < 16; k++) { const a0 = k / 16 * Math.PI * 2; g.beginPath(); g.moveTo(64, 30); g.lineTo(64 + Math.cos(a0) * 90, 30 + Math.sin(a0) * 90); g.stroke(); }
@@ -239,9 +273,9 @@ export class NxtFx {
     const cardIn = (R, cv, k) => { g.save(); g.beginPath(); g.rect(R.x, R.y, R.w, R.h); g.clip(); g.drawImage(cv, R.x, R.y, R.w, R.h); const sw = ((k * 60) % (R.w + 60)) - 30; const sh = g.createLinearGradient(R.x + sw - 12, 0, R.x + sw + 12, 0); sh.addColorStop(0, 'rgba(255,255,255,0)'); sh.addColorStop(0.5, 'rgba(255,255,255,0.18)'); sh.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = sh; g.fillRect(R.x, R.y, R.w, R.h); g.restore(); };
     if (E) { const c1 = E.c1, c2 = E.c2, k = T - E.t0;
       // set walls (drawn from his art straight to the walls in drawSet); header: his name wide, NXT small, a colour bar racing under it
-      g.save(); g.beginPath(); g.rect(LG.x, LG.y, LG.w, LG.h); g.clip(); g.translate(LG.x, LG.y); const bg = g.createLinearGradient(0, 0, LG.w, 0); bg.addColorStop(0, shade(c1, -0.75)); bg.addColorStop(0.5, shade(c1, -0.4)); bg.addColorStop(1, shade(c1, -0.75)); g.fillStyle = bg; g.fillRect(0, 0, LG.w, LG.h);
-      g.strokeStyle = rgba(c1, 0.6); g.lineWidth = 0.6; for (let x = -LG.h + ((k * 30) % 12); x < LG.w; x += 12) { g.beginPath(); g.moveTo(x, LG.h); g.lineTo(x + LG.h * 0.6, 0); g.stroke(); }
-      const nm = E.pl.names.join(' & ').toUpperCase(); g.font = `italic 900 15px "Arial Black", Impact, sans-serif`; const tw = g.measureText(nm).width, sx = Math.min(1, (LG.w - 40) / tw); g.save(); g.translate(LG.w / 2 + 12, LG.h * 0.54); g.scale(sx, 1); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = shade(c1, -0.1); g.fillText(nm, 1.5, 1.5); g.lineWidth = 2; g.strokeStyle = '#05030a'; g.strokeText(nm, 0, 0); g.fillStyle = c2; g.fillText(nm, 0, 0); g.restore();
+      g.save(); g.beginPath(); g.rect(LG.x, LG.y, LG.w, LG.h); g.clip(); g.translate(LG.x, LG.y); const bg = g.createLinearGradient(0, 0, LG.w, 0); bg.addColorStop(0, vivid(c1, 0.14)); bg.addColorStop(0.5, vivid(c1, 0.36)); bg.addColorStop(1, vivid(c1, 0.14)); g.fillStyle = bg; g.fillRect(0, 0, LG.w, LG.h);
+      g.strokeStyle = rgba(vivid(c2, 0.6), 0.7); g.lineWidth = 0.6; for (let x = -LG.h + ((k * 30) % 12); x < LG.w; x += 12) { g.beginPath(); g.moveTo(x, LG.h); g.lineTo(x + LG.h * 0.6, 0); g.stroke(); }
+      const nm = E.pl.names.join(' & ').toUpperCase(); g.font = `italic 900 15px "Arial Black", Impact, sans-serif`; const tw = g.measureText(nm).width, sx = Math.min(1, (LG.w - 40) / tw); g.save(); g.translate(LG.w / 2 + 12, LG.h * 0.54); g.scale(sx, 1); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = vivid(c1, 0.2); g.fillText(nm, 1.5, 1.5); g.lineWidth = 2; g.strokeStyle = '#05030a'; g.strokeText(nm, 0, 0); g.fillStyle = vivid(c2, 0.7); g.fillText(nm, 0, 0); g.restore();
       if (white) g.drawImage(white, 4, 3, 26, 26 * white.height / white.width); const bx = (k * 90) % (LG.w + 40) - 40; g.fillStyle = c2; g.fillRect(bx, LG.h - 2.5, 40, 1.5); g.restore();
       cardIn(HG, this.card('ent', r, E), k); cardIn(TS, this.card('ent', r, E), k + 0.5);
     } else { for (const R of [WL, WR, LG]) idle(R);
@@ -256,9 +290,9 @@ export class NxtFx {
   /** LED pixel grid for one screen size at this zoom (cached): fine pixel pitch + darker module seams; drawn over the picture */
   grid(wd, hd, Z, pitch = 1, mod = 8) { const W = Math.max(1, Math.round(wd * Z)), H = Math.max(1, Math.round(hd * Z)); const key = W + 'x' + H + ':' + pitch; let c = this.grids.get(key); if (c) return c;
     c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); const p = pitch * Z;
-    if (p >= 2) { g.fillStyle = 'rgba(0,0,0,0.26)'; for (let x = p - 1; x < W; x += p) g.fillRect(Math.round(x), 0, 1, H); for (let y = p - 1; y < H; y += p) g.fillRect(0, Math.round(y), W, 1); }
-    else { g.fillStyle = 'rgba(0,0,0,0.22)'; for (let y = 1; y < H; y += 2) g.fillRect(0, y, W, 1); }
-    g.fillStyle = 'rgba(0,0,0,0.55)'; const M = mod * Z; for (let x = M; x < W - 1; x += M) g.fillRect(Math.round(x), 0, Math.max(1, Math.round(Z * 0.35)), H); for (let y = M; y < H - 1; y += M) g.fillRect(0, Math.round(y), W, Math.max(1, Math.round(Z * 0.35)));
+    if (p >= 2) { g.fillStyle = 'rgba(0,0,0,0.16)'; for (let x = p - 1; x < W; x += p) g.fillRect(Math.round(x), 0, 1, H); for (let y = p - 1; y < H; y += p) g.fillRect(0, Math.round(y), W, 1); }
+    else { g.fillStyle = 'rgba(0,0,0,0.13)'; for (let y = 1; y < H; y += 2) g.fillRect(0, y, W, 1); }
+    g.fillStyle = 'rgba(0,0,0,0.34)'; const M = mod * Z; for (let x = M; x < W - 1; x += M) g.fillRect(Math.round(x), 0, Math.max(1, Math.round(Z * 0.35)), H); for (let y = M; y < H - 1; y += M) g.fillRect(0, Math.round(y), W, Math.max(1, Math.round(Z * 0.35)));
     const gl = g.createLinearGradient(0, 0, W, H); gl.addColorStop(0, 'rgba(255,255,255,0.07)'); gl.addColorStop(0.4, 'rgba(255,255,255,0)'); gl.addColorStop(1, 'rgba(255,255,255,0.03)'); g.fillStyle = gl; g.fillRect(0, 0, W, H); // faint glass sheen
     if (this.grids.size > 16) this.grids.clear(); this.grids.set(key, c); return c; }
   // ---------------------------------------------------------------- draw the live surfaces (after the crowd layer, before the wrestlers)
@@ -268,26 +302,31 @@ export class NxtFx {
     if (S) { const put = (R, W) => g.drawImage(this.c, R.x, R.y, R.w, R.h, W.x0, W.y0, W.x1 - W.x0, W.y1 - W.y0);
       const L = r.nxtSetL; if (L) { g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(L.c, Math.round(L.x0 * Z + ox), Math.round(L.y0 * Z + oy)); r.world(); } // the set itself (towers, arch truss, walls' cabinets, racks)
       // walls: his art (smoothly scaled from the hi-res art) or the idle board, a scrolling shimmer, then the LED pixel grid on top
-      if (E && E.art) { g.imageSmoothingEnabled = true; g.drawImage(E.art, 0, 0, ART_W, ART_H, S.wallL.x0, S.wallL.y0, S.wallL.x1 - S.wallL.x0, S.wallL.y1 - S.wallL.y0); g.drawImage(E.art, ART_W, 0, ART_W, ART_H, S.wallR.x0, S.wallR.y0, S.wallR.x1 - S.wallR.x0, S.wallR.y1 - S.wallR.y0); g.imageSmoothingEnabled = false;
-        const k = T - E.t0, sw = ((k * 55) % 150) - 30; for (const W of [S.wallL, S.wallR]) { g.fillStyle = 'rgba(255,255,255,0.13)'; g.fillRect(W.x0, W.y0 + sw, W.x1 - W.x0, 7); } }
+      if (E && E.art) { g.imageSmoothingEnabled = true; g.drawImage(E.art, 0, 0, ART_W * AS, ART_H * AS, S.wallL.x0, S.wallL.y0, S.wallL.x1 - S.wallL.x0, S.wallL.y1 - S.wallL.y0); g.drawImage(E.art, ART_W * AS, 0, ART_W * AS, ART_H * AS, S.wallR.x0, S.wallR.y0, S.wallR.x1 - S.wallR.x0, S.wallR.y1 - S.wallR.y0); g.imageSmoothingEnabled = false;
+        const k = T - E.t0, sw = ((k * 55) % 150) - 30; for (const W of [S.wallL, S.wallR]) { g.fillStyle = 'rgba(255,255,255,0.08)'; g.fillRect(W.x0, W.y0 + sw, W.x1 - W.x0, 7); } }
       else { put(WL, S.wallL); put(WR, S.wallR); }
       put(LG, S.logo); for (const W of [S.wallL, S.wallR, S.logo]) gridOn(W);
-      // arch: two rows of bulbs (IMG_2138) — chase in white (idle) or his colours (entrance); lit bulbs get a glow, everything pulses on the hit
-      const Ar = S.arch, n = 30; g.globalCompositeOperation = 'source-over';
-      for (const [row, dr] of [[0, 2.2], [1, -2.2]]) for (let k = 0; k < n; k++) { const a = Math.PI + (k + 0.5) / n * Math.PI; const x = Ar.cx + Math.cos(a) * (Ar.rx + dr), y = Ar.cy + Math.sin(a) * (Ar.ry + dr); const ph = (T * 2.2 - k * 0.17 + row * 0.5) % 1, on = E ? ph < 0.55 || this.hit > 0.2 : ph < 0.35 || (k + row) % 5 === 0;
-        g.fillStyle = '#0b0c10'; g.fillRect(x - 1.7, y - 1.7, 3.4, 3.4); const col = on ? (E ? (k % 2 ? E.c1 : E.c2) : '#fff6e6') : (E ? shade(E.c1, -0.65) : '#2a2c36'); g.fillStyle = col; g.fillRect(x - 1.1, y - 1.1, 2.2, 2.2);
-        if (on && !lite && (k + row) % 2 === 0) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5; g.drawImage(this.sprite('pool', col), x - 4, y - 4, 8, 8); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; } }
+      // arch (IMG_2138): two rows of square blinder fixtures, each with four big warm bulbs (tungsten amber-white, never tinted); a chase
+      // dims a few at a time, the whole arch punches to full on the entrance hit. Lit fixtures get a warm glow sprite (every other one on phones).
+      const Ar = S.arch, n = 21; g.globalCompositeOperation = 'source-over'; (this.bulbs || (this.bulbs = [])).length = 0; const hot = this.hit > 0.2 || this.flash > 0.3;
+      for (const [row, dr] of [[0, 3.1], [1, -3.1]]) for (let k = 0; k < n; k++) { const a = Math.PI + (k + 0.5) / n * Math.PI; const x = Ar.cx + Math.cos(a) * (Ar.rx + dr), y = Ar.cy + Math.sin(a) * (Ar.ry + dr);
+        const ph = (((T * (E ? 1.6 : 0.9) - k * 0.11 + row * 0.5) % 1) + 1) % 1, lvl = hot ? 1 : ph < 0.16 ? 0.35 : 0.88 + 0.12 * Math.sin(T * 7 + k);
+        g.fillStyle = '#060608'; g.fillRect(x - 2.9, y - 2.9, 5.8, 5.8); g.fillStyle = '#1c1d22'; g.fillRect(x - 2.9, y - 2.9, 5.8, 0.5);
+        const core = lvl > 0.6 ? '#fff4dc' : '#a8672a', rim = lvl > 0.6 ? '#ffb654' : '#5a3214';
+        if (lite) { g.fillStyle = rim; g.fillRect(x - 2.4, y - 2.4, 4.8, 4.8); g.fillStyle = core; g.fillRect(x - 2.1, y - 2.1, 1.6, 1.6); g.fillRect(x + 0.5, y - 2.1, 1.6, 1.6); g.fillRect(x - 2.1, y + 0.5, 1.6, 1.6); g.fillRect(x + 0.5, y + 0.5, 1.6, 1.6); } // phones: squares, no arcs
+        else { g.fillStyle = rim; g.beginPath(); for (const [bx, by] of BULB4) { g.moveTo(x + bx + 1.15, y + by); g.arc(x + bx, y + by, 1.15, 0, 6.3); } g.fill(); g.fillStyle = core; g.beginPath(); for (const [bx, by] of BULB4) { g.moveTo(x + bx + 0.47, y + by - 0.15); g.arc(x + bx - 0.15, y + by - 0.15, 0.62, 0, 6.3); } g.fill(); }
+        if (lvl > 0.6 && (!lite || (k + row) % 2 === 0)) this.bulbs.push(x, y, lvl); } // their glow is added in light(), above the dark-house pass
       // the glossy deck: the walls + header reflected in it (mirrored about the facade base, squashed, faded), clipped to the deck
       const s = r.stageGeo; const d = [P(s.x - 3, s.y - 3, 10), P(s.x + 3.2, s.y - 3, 10), P(s.x + 3.2, s.y + 3.2, 10), P(s.x - 3, s.y + 3.2, 10)];
       g.save(); g.beginPath(); d.forEach((p, i) => i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y)); g.closePath(); g.clip(); const base = S.base;
       g.setTransform(Z, 0, 0, -Z * 0.42, ox, (base + base * 0.42) * Z + oy); g.globalCompositeOperation = 'lighter'; g.imageSmoothingEnabled = true;
-      for (const [f0, f1, al] of lite ? [[0.7, 1, 0.16]] : [[0.78, 1, 0.2], [0.5, 0.78, 0.09]]) { g.globalAlpha = al; // the lower part of each wall, fading with distance from the wall
+      for (const [f0, f1, al] of lite ? [[0.62, 1, 0.34]] : [[0.74, 1, 0.46], [0.42, 0.74, 0.2]]) { g.globalAlpha = al; // the lower part of each wall, fading with distance from the wall
         for (const [W, sx0, R] of [[S.wallL, 0, WL], [S.wallR, ART_W, WR]]) { const h = W.y1 - W.y0, y = W.y0 + h * f0, hh = h * (f1 - f0);
-          if (E && E.art) g.drawImage(E.art, sx0, ART_H * f0, ART_W, ART_H * (f1 - f0), W.x0, y, W.x1 - W.x0, hh); else g.drawImage(this.c, R.x, R.y + R.h * f0, R.w, R.h * (f1 - f0), W.x0, y, W.x1 - W.x0, hh); } }
+          if (E && E.art) g.drawImage(E.art, sx0 * AS, ART_H * f0 * AS, ART_W * AS, ART_H * (f1 - f0) * AS, W.x0, y, W.x1 - W.x0, hh); else g.drawImage(this.c, R.x, R.y + R.h * f0, R.w, R.h * (f1 - f0), W.x0, y, W.x1 - W.x0, hh); } }
       g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.imageSmoothingEnabled = false; g.restore(); r.world();
       // LED deck: the ray fan, mapped onto the deck diamond (affine: tunnel edge -> front corner)
       const p1 = d[0], p2 = d[1], p4 = d[3];
-      g.save(); g.setTransform((p2.x - p1.x) / FL.w * Z, (p2.y - p1.y) / FL.w * Z, (p4.x - p1.x) / FL.h * Z, (p4.y - p1.y) / FL.h * Z, p1.x * Z + ox, p1.y * Z + oy); g.globalAlpha = 0.45; g.globalCompositeOperation = 'lighter'; g.drawImage(this.c, FL.x, FL.y, FL.w, FL.h, 0, 0, FL.w, FL.h); g.restore(); r.world();
+      g.save(); g.setTransform((p2.x - p1.x) / FL.w * Z, (p2.y - p1.y) / FL.w * Z, (p4.x - p1.x) / FL.h * Z, (p4.y - p1.y) / FL.h * Z, p1.x * Z + ox, p1.y * Z + oy); g.globalAlpha = 0.72; g.globalCompositeOperation = 'lighter'; g.drawImage(this.c, FL.x, FL.y, FL.w, FL.h, 0, 0, FL.w, FL.h); g.restore(); r.world();
       // rack LED bars (pink/colour strips between the movers) + tower mover lenses
       const rc = E ? E.c2 : '#c9b8ff'; for (const x of S.racks) for (let k = 0; k < 4; k++) { const y = S.base - 58 + 14 + k * 16 - 7; const on = E ? ((T * 4 + k) % 2) < 1.3 : ((T * 1.5 + k) % 4) < 1; g.fillStyle = on ? rc : shade(rc, -0.7); g.fillRect(x - 6.5, y, 13, 1.3); }
       for (const x of S.towers) for (const f of [0.18, 0.5, 0.82]) { const y0 = S.top + 14, y = y0 + (S.base - y0) * f + 6 - 5, o = x < S.cx ? 6 : -6; g.fillStyle = E ? E.c2 : '#f0eeff'; g.fillRect(x + o - 0.9, y - 0.6, 1.8, 1.2); }
@@ -304,23 +343,38 @@ export class NxtFx {
   // ---------------------------------------------------------------- light pass (after the vignette; replaces the generic venue light)
   light(r, g, A, m, cheer, W, H) { const E = this.ent, T = this.t < 0 ? 0 : this.t, dt = r.fdt || 1 / 60; g.setTransform(1, 0, 0, 1, 0, 0);
     // dark house
-    const house = A.houseLights ?? 0.06; const dark = Math.max(0, 0.3 * (1 - house) - 0.04); if (dark > 0) { g.fillStyle = `rgba(2,2,10,${dark.toFixed(3)})`; g.fillRect(0, 0, W, H); }
+    // v3: deeper blacks round the set, but the LED walls + header are emissive, so they are cut out of the darkening (evenodd holes) and
+    // keep their full saturation; their glow is added back below as a cheap bloom (no per-frame blur)
+    const Sg = r.nxtSet, ZZ = r.ZM; const rectPx = Wl => [Wl.x0 * ZZ + r.ox, Wl.y0 * ZZ + r.oy, (Wl.x1 - Wl.x0) * ZZ, (Wl.y1 - Wl.y0) * ZZ];
+    const house = A.houseLights ?? 0.06; const dark = Math.max(0, 0.3 * (1 - house) - 0.04); if (dark > 0) { g.fillStyle = `rgba(1,1,6,${dark.toFixed(3)})`; g.beginPath(); g.rect(0, 0, W, H); if (Sg) for (const Wl of [Sg.wallL, Sg.wallR, Sg.logo]) { const [x, y, w, h] = rectPx(Wl); g.rect(x + w, y, -w, h); }
+      const RS = r._nxtRoom; if (RS && !(r.c.width < 800)) for (const Sc of RS.screens) { const x0 = Sc.x0 * ZZ + r.ox, y0 = Sc.y0 * ZZ + r.oy - Sc.tilt * Sc.w / 2 * ZZ, w = Sc.w * ZZ, h = Sc.h * ZZ, dy = Sc.tilt * w; // the hung screens are emissive too
+        g.moveTo(x0, y0); g.lineTo(x0, y0 + h); g.lineTo(x0 + w, y0 + dy + h); g.lineTo(x0 + w, y0 + dy); g.closePath(); }
+      g.fill('evenodd'); }
     // coloured side washes: two big soft pools from the left and right truss (match = violet/blue; entrance = his colours)
     const c1 = E ? E.c1 : MATCH_WASH[0], c2 = E ? E.c2 : MATCH_WASH[1]; const wob = Math.sin(T * 0.35) * 0.08;
-    g.globalCompositeOperation = 'lighter'; this.pool(g, W * (0.08 + wob), H * 0.3, W * 0.55, c1, E ? 0.13 : 0.12); this.pool(g, W * (0.92 - wob), H * 0.35, W * 0.55, c2, E ? 0.11 : 0.1);
+    g.globalCompositeOperation = 'lighter'; this.pool(g, W * (0.02 + wob), H * 0.42, W * 0.36, vivid(c1, 0.5), E ? 0.09 : 0.08); this.pool(g, W * (0.98 - wob), H * 0.45, W * 0.36, vivid(c2, 0.5), E ? 0.08 : 0.07);
     if (E && r.spot) { const p = r.PX(r.spot.x, r.spot.y, (r.spot.z || 0) + 14); this.pool(g, p.x, p.y, W * 0.2, c1, 0.14 + this.hit * 0.25); }
-    // the LED walls + header glow into the haze (they are the brightest thing in the room; the dark-house pass above would dull them)
-    { const S = r.nxtSet, Z = r.ZM; if (S) for (const [Wl, col] of [[S.wallL, E ? c2 : '#cfd3ff'], [S.wallR, E ? c1 : '#cfd3ff'], [S.logo, E ? c2 : '#ffffff']]) { const x = ((Wl.x0 + Wl.x1) / 2) * Z + r.ox, y = ((Wl.y0 + Wl.y1) / 2) * Z + r.oy, rad = (Wl.y1 - Wl.y0 + Wl.x1 - Wl.x0) * 0.62 * Z; if (x < -rad || x > W + rad || y < -rad || y > H + rad) continue; this.pool(g, x, y, rad, col, E ? 0.16 : 0.07); } }
+    // bloom: each LED wall's own picture, shrunk to a few texels (cached per entrant; the idle board is re-shrunk each frame) and drawn
+    // back enlarged + smoothed with 'lighter' round the wall, so the glow carries the wall's real colours into the haze. Off on phones.
+    if (Sg && !(r.c.width < 800)) { const b = this.bloomSrc(); if (b) { g.imageSmoothingEnabled = true; const amt = (E ? 0.34 : 0.2) + this.hit * 0.3 + this.flash * 0.2;
+      [[Sg.wallL, 0], [Sg.wallR, 1], [Sg.logo, 2]].forEach(([Wl, i]) => { const [x, y, w, h] = rectPx(Wl); if (x > W || y > H || x + w < 0 || y + h < 0) return; const sx = w / 12, sy = h / (i === 2 ? 10 : 18); // the cell is 24x30 round a 12x18 picture
+        g.globalAlpha = amt * (i === 2 ? 0.7 : 1); g.drawImage(b, i * 24, 0, 24, 30, x - 6 * sx, y - (i === 2 ? 10 : 6) * sy, 24 * sx, 30 * sy); });
+      g.globalAlpha = 1; g.imageSmoothingEnabled = false; } }
+    // arch bulbs (IMG_2138): big warm glow per lit fixture + a hot white core, above the darkening so they read as real tungsten
+    const lite = r.c.width < 800; if (this.bulbs && this.bulbs.length) { const B = this.bulbs, s1 = this.sprite('pool', '#ff9a2a'), s2 = this.sprite('pool', '#fff2d8'); g.imageSmoothingEnabled = true;
+      for (let i = 0; i < B.length; i += 3) { const x = B[i] * ZZ + r.ox, y = B[i + 1] * ZZ + r.oy, l = B[i + 2]; if (x < -40 || x > W + 40 || y < -40 || y > H + 40) continue; const R1 = 9 * ZZ, R2 = 3.4 * ZZ;
+        g.globalAlpha = 0.34 * l; g.drawImage(s1, x - R1, y - R1, R1 * 2, R1 * 2); if (!lite) { g.globalAlpha = 0.75 * l; g.drawImage(s2, x - R2, y - R2, R2 * 2, R2 * 2); } }
+      g.globalAlpha = 1; g.imageSmoothingEnabled = false; }
     // moving-head beams from the overhead truss (screen top), sweeping slowly; during the entrance they converge on him
     const tgt = E && r.spot ? r.PX(r.spot.x, r.spot.y, (r.spot.z || 0) + 10) : r.PX(0, 0, 20); const n = W < 900 ? 4 : 6; const Z = r.ZM;
     for (let i = 0; i < n; i++) { const sx = W * (0.12 + i / (n - 1) * 0.76), sy = -H * 0.05; const sweep = Math.sin(T * 0.5 + i * 1.7) * W * (E ? 0.04 : 0.22); const tx = tgt.x + sweep + (i - (n - 1) / 2) * W * (E ? 0.02 : 0.09), ty = tgt.y + (E ? 0 : H * 0.15);
-      this.beam(g, sx, sy, tx, ty, W * (E ? 0.03 : 0.045), i % 2 ? c2 : (E ? '#ffffff' : c1), (E ? 0.07 : 0.035) + this.hit * 0.06); }
+      const bc = i % 2 ? c2 : (E && i % 3 === 0 ? '#ffffff' : c1); this.beam(g, sx, sy, tx, ty, W * (E ? 0.03 : 0.042), vivid(bc, 0.55), (E ? 0.13 : 0.08) + this.hit * 0.08); this.beam(g, sx, sy, tx, ty, W * 0.008, '#ffffff', (E ? 0.08 : 0.05)); }
     // set beams: the movers on the arch towers + racks fan out over the crowd, then snap onto him on the hit (with a haze glow where they cross)
     const S = r.nxtSet; if (S) { const scr = (x, y) => ({ x: x * Z + r.ox, y: y * Z + r.oy }); const y0 = S.top + 14; let k = 0;
       for (const x of S.towers) for (const f of [0.18, 0.5, 0.82]) { const o = x < S.cx ? 6 : -6; const p = scr(x + o, y0 + (S.base - y0) * f + 1); if (p.x < -W * 0.3 || p.x > W * 1.3 || p.y > H * 1.2) { k++; continue; }
         const side = x < S.cx ? -1 : 1; const sw = Math.sin(T * 0.7 + k * 1.3); const lock = E && this.hit > 0.15; const tx = lock ? tgt.x : p.x + side * W * (0.15 + 0.25 * (0.5 + 0.5 * sw)), ty = lock ? tgt.y : p.y + H * (0.35 + 0.25 * Math.cos(T * 0.5 + k));
-        this.beam(g, p.x, p.y, tx, ty, W * 0.028, k % 2 ? c1 : c2, (E ? 0.06 : 0.04) + this.hit * 0.05); if (k % 2 === 0) this.pool(g, (p.x + tx) / 2, (p.y + ty) / 2, W * 0.06, k % 4 ? c1 : c2, 0.025); k++; }
-      for (const x of S.racks) { const p = scr(x, S.base - 50); if (p.x < -W * 0.2 || p.x > W * 1.2) continue; this.beam(g, p.x, p.y, p.x + (x < S.cx ? -1 : 1) * W * 0.08, p.y - H * 0.6, W * 0.02, E ? E.c2 : c2, 0.035 + this.hit * 0.05); } }
+        this.beam(g, p.x, p.y, tx, ty, W * 0.026, vivid(k % 2 ? c1 : c2, 0.55), (E ? 0.12 : 0.08) + this.hit * 0.07); this.beam(g, p.x, p.y, tx, ty, W * 0.006, '#ffffff', 0.05); this.pool(g, p.x, p.y, W * 0.018, '#ffffff', 0.35); k++; }
+      for (const x of S.racks) { const p = scr(x, S.base - 50); if (p.x < -W * 0.2 || p.x > W * 1.2) continue; this.beam(g, p.x, p.y, p.x + (x < S.cx ? -1 : 1) * W * 0.08, p.y - H * 0.6, W * 0.02, vivid(E ? E.c2 : c2, 0.55), 0.08 + this.hit * 0.06); } }
     g.globalCompositeOperation = 'source-over';
     // strobe on the hit / big pops
     if ((this.hit > 0.35 && Math.floor(T * 30) % 3 === 0) || (cheer && A.strobe && Math.floor(m.time * 14) % 3 === 0)) { g.fillStyle = 'rgba(255,255,255,0.13)'; g.fillRect(0, 0, W, H); }
@@ -330,7 +384,15 @@ export class NxtFx {
     if (this.co2.length) { g.imageSmoothingEnabled = true; for (const c of this.co2) { c.t += dt; if (c.t < 0) continue; const z = c.z + c.vz * c.t - 70 * c.t * c.t; const p = r.PX(c.x, c.y, z); const a = Math.max(0, 0.22 - c.t * 0.18) * Math.min(1, c.t * 3), rad = (2.4 + c.t * 12) * Z; if (a <= 0) continue;
         g.globalAlpha = a; g.drawImage(this.sprite('pool', '#eef2fa'), p.x + c.sp * c.t * Z - rad * 1.4, p.y - rad * 1.9, rad * 2.8, rad * 3.8); } g.globalAlpha = 1; g.imageSmoothingEnabled = false; this.co2 = this.co2.filter(c => c.t < 1.3); }
     // haze: slow drifting fog, a touch heavier around the set
-    const hz = A.haze || 0; if (hz > 0) { for (let i = 0; i < 3; i++) { const x = ((i * 233 + T * (5 + i * 2) * r.ZM) % (W + 300)) - 150, y = H * (0.16 + i * 0.2); this.pool(g, x, y, W * 0.25, '#9aa0b4', Math.min(0.2, hz * 0.9)); } } }
+    const hz = A.haze || 0; if (hz > 0) { for (let i = 0; i < 2; i++) { const x = ((i * 233 + T * (5 + i * 2) * r.ZM) % (W + 300)) - 150, y = H * (0.2 + i * 0.25); this.pool(g, x, y, W * 0.22, vivid(i ? c2 : c1, 0.5), Math.min(0.05, hz * 0.3)); } } } // v3: coloured, faint (the grey haze milked out the blacks)
+  /** bloom source: each wall + the header shrunk to 12x18 texels in the middle of a transparent 24x30 cell, then blurred by two
+   *  shrink/grow passes (soft edges all round, no ctx.filter so it works on every browser); per entrant it is built once */
+  bloomSrc() { const E = this.ent; if (E && E.bloom) return E.bloom; const c = E ? document.createElement('canvas') : (this.bl || (this.bl = document.createElement('canvas'))); c.width = 72; c.height = 30; const g = c.getContext('2d'); g.imageSmoothingEnabled = true; g.clearRect(0, 0, 72, 30);
+    if (E && E.art) { g.drawImage(E.art, 0, 0, ART_W * AS, ART_H * AS, 6, 6, 12, 18); g.drawImage(E.art, ART_W * AS, 0, ART_W * AS, ART_H * AS, 30, 6, 12, 18); } else { g.drawImage(this.c, WL.x, WL.y, WL.w, WL.h, 6, 6, 12, 18); g.drawImage(this.c, WR.x, WR.y, WR.w, WR.h, 30, 6, 12, 18); }
+    g.drawImage(this.c, LG.x, LG.y, LG.w, LG.h, 54, 10, 12, 10);
+    const t = this.blT || (this.blT = document.createElement('canvas')); t.width = 18; t.height = 8; const tg = t.getContext('2d'); tg.imageSmoothingEnabled = true;
+    for (let k = 0; k < 2; k++) { tg.clearRect(0, 0, 18, 8); tg.drawImage(c, 0, 0, 72, 30, 0, 0, 18, 8); g.clearRect(0, 0, 72, 30); g.drawImage(t, 0, 0, 18, 8, 0, 0, 72, 30); }
+    if (E) E.bloom = c; return c; }
   // light sprites (cached per colour, drawn scaled with smoothing): a soft radial pool and a beam cone — no per-frame gradients
   sprite(kind, col) { const key = kind + col; let c = this.glow.get(key); if (c) return c; c = document.createElement('canvas'); const g = c.getContext('2d');
     if (kind === 'pool') { c.width = c.height = 64; const gr = g.createRadialGradient(32, 32, 0.5, 32, 32, 32); gr.addColorStop(0, rgba(col, 1)); gr.addColorStop(0.45, rgba(col, 0.42)); gr.addColorStop(1, rgba(col, 0)); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); }
