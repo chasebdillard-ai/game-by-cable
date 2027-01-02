@@ -107,6 +107,7 @@ export class Entrance {
         w.pose = getPose(k < 0.85 ? (Math.floor(k * 6) % 2 ? 'climb' : 'ropeStep') : { $: 'sitting', y: 2, n: 14, fs: 94, fe: 6, bs: 94, be: 6 }); }); }
     const R = this.r; if (b.fx === 'sparks' && first) { const s = this.path.stage; for (let i = 0; i < 4; i++) setTimeout(() => { if (!this.done) { R.pyro(s.x - 1.6 + i * 1.1, s.y + 1.6 - i * 1.1, 10, '#ffb040'); R.pyro(s.x, s.y, 8, '#cfd4dc', 'smoke'); } }, i * 260); sfx('sparks', 0.8); }
     if (b.fx === 'pyro' && first) { const s = this.path.stage; R.pyro(s.x - 1.2, s.y + 1.2, 12, gp.e.light); R.pyro(s.x + 1.2, s.y - 1.2, 12, gp.e.light); R.pyro(s.x, s.y, 8, '#cfd4dc', 'smoke'); sfx('pyro', 0.9); }
+    if (b.fx === 'rain' && first) { const s = this.path.stage; for (let i = 0; i < 90; i++) { const u = (Math.random() - 0.5) * 4.6; R.sparks.push({ kind: 'pyro', x: s.x + u + (Math.random() - 0.5) * 0.4, y: s.y - u + (Math.random() - 0.5) * 0.4, z: 58 + Math.random() * 34, vx: 0, vy: 0, vz: -4 - Math.random() * 18, g: 55, t: 0, life: 1.6 + Math.random() * 0.9, c: i % 3 ? '#ffd070' : '#fff2c0' }); } sfx('sparks', 0.9); } // a curtain of sparks raining down over the stage (Shawn Michaels' kneeling pose)
     if (b.fx === 'micdrop' && first) { R.sparks.push({ kind: 'mic', x: lead.x + 0.35, y: lead.y - 0.35, z: (lead.z || 0) + 150, vz: -95, g: 0, t: 0, life: 1.0 }); }
     if (b.fx === 'micdrop' && bt > 1.0) lead.pose = getPose('taunt3');
     if (b.fx === 'shirttoss' && first) { // the entrance shirt comes off and is thrown to a fan at the barricade; he wrestles without it

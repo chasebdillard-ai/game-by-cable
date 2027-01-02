@@ -481,6 +481,33 @@ TAUNTS.stompshake = [L(0, 'idle'), L(0.2, { $: 'stance', t: 10, n: 14, fh: 30, f
 // thumb raised high (the taped thumb), then pointed at the opponent
 TAUNTS.thumbup = [L(0, 'idle'), L(0.3, { $: 'stance', t: -6, n: 10, fs: 165, fe: 15, bs: 40, be: 30 }), L(1.0, { $: 'stance', t: -6, n: 12, fs: 168, fe: 12, bs: 40, be: 30 }), L(1.3, { $: 'stance', t: 4, fs: 95, fe: 0, bs: 30 }), L(1.8, 'idle')];
 for (const [id, name, k] of [['tStompShake', 'Stomp + Head Shakes', 'stompshake'], ['tThumbUp', 'Raised Thumb', 'thumbup']]) add(id, name, 'taunt', 0, ['taunt', k], 0, 'body', {});
+// ---- DLC wrestlers Shawn Michaels (2008) + Ric Flair (2008) (owner 2027-01-02) — generic names here, real names via moveNames ----
+// "tuning up the band" into the superkick: the foot stomps on the canvas, faster and faster, then the superkick to the jaw (Sweet Chin Music)
+const tuneStomp = (t, s, up) => L(t * s, up ? { $: 'stance', t: 8, n: 10, fs: 40, fe: 70, bs: 30, be: 80, fh: 34, fk: -52 } : { $: 'stance', t: 10, n: 12, fs: 38, fe: 72, bs: 28, be: 82, fh: 6, fk: -8 });
+STRIKE.tuneKick = s => ({ dur: 1.75 * s, hit: 1.34 * s, reach: 1.55, frames: [L(0, 'stance'), tuneStomp(0.16, s, 1), tuneStomp(0.34, s), tuneStomp(0.5, s, 1), tuneStomp(0.66, s), tuneStomp(0.78, s, 1), tuneStomp(0.9, s), tuneStomp(0.98, s, 1), tuneStomp(1.06, s),
+  L(1.18 * s, { $: 'kickWind', t: -10 }), L(1.34 * s, { $: 'highKick', t: -40, fh: 138 }), L(1.5 * s, { $: 'highKick', t: -34, fh: 128 }), L(1.75 * s, 'stance')] });
+add('tuneKick', 'Superkick (after tuning up the band)', 'strike', 4, ['tuneKick', 1], 19, 'head', { knock: 1, snap: 1 });
+// flying forearm: a leap at the running man, the forearm across his face, both go down; he lands on his front, rolls over and kips up
+STRIKE.flyForearm = s => ({ dur: 1.75 * s, hit: 0.3 * s, reach: 1.55, frames: [L(0, 'squat'), L(0.16 * s, { $: 'spread', r: 70, fs: 100, fe: 80 }, null, 0, 0, { ay: 14 }), L(0.3 * s, { $: 'spread', r: 85, fs: 95, fe: 85 }, null, 0, 0, { ay: 8 }),
+  L(0.5 * s, dn(), null, 0, 0, { ay: 0 }), L(0.85 * s, dn()), L(1.05 * s, up({ fh: 30, bh: 30 })), L(1.22 * s, up({ fh: 120, fk: -140, bh: 120, bk: -140, fs: 160, bs: 160 })), L(1.4 * s, { $: 'squat', t: 10 }, null, 0, 0, { ay: 7 }), L(1.75 * s, 'stance', null, 0, 0, { ay: 0 })] });
+add('flyForearm', 'Flying Forearm + Kip-Up', 'runStrike', 3, ['flyForearm', 1], 11, 'head', { knock: 1 });
+// crotch drop onto the knee (inverted atomic drop / Manhattan drop): lifted from the front, dropped tailbone/crotch-first on the bent knee, he staggers away holding himself
+G.kneeDrop08 = (o = {}) => ({ dur: 1.55, hits: [0.72], frames: [L(0, 'lock', 'lockD', 11), L(0.3, { $: 'liftChest', t: -4 }, { $: 'idle', t: 10 }, 7, o.high ? 20 : 16), L(0.55, { $: 'liftHigh', t: -2 }, { $: 'sitting', y: 14, t: 10 }, 7, o.high ? 28 : 22),
+  L(0.72, { $: 'kneel', fh: 92, fk: -92 }, { $: 'sitting', y: 12, t: 16 }, 7, 12), L(1.05, 'stance', { $: 'hurtBody', t: 34 }, 12, 0), L(1.55, 'stance', { $: 'hurtBody', t: 28 }, 14, 0)], aEnd: 'stand', dEnd: 'stun' });
+add('invAtomicDrop', 'Inverted Atomic Drop', 'grapple', 2, ['kneeDrop08'], 8, 'body');
+add('manhattanDrop', 'Manhattan Drop', 'grapple', 2, ['kneeDrop08', { high: 1 }], 9, 'body');
+// pulled off the top turnbuckle and slammed (the man on top gets caught — Ric Flair's top-rope climb that never ends well)
+add('slamOffTop', 'Slammed Off the Top', 'topGrapple', 3, ['slam'], 12, 'body');
+// knife-edge chop with the "WOOO!" (hitSay: the line pops as the chop lands)
+add('wooChop', 'Knife-Edge Chop', 'strike', 2, ['chop', 1.1], 7, 'body', { hitSay: 'WOOO!' });
+// taunts: tuning up the band (stomping the beat, the crowd stomps with him) / arms spread, then pointing to the crowd (tasteful stand-in for his crotch chop) /
+// Flair's robe flare (arms out wide, holding the robe open like wings) — the strut + "WOOO!" is the library's tStrut
+TAUNTS.tuneup = [L(0, 'idle'), ...Array.from({ length: 8 }, (_, i) => L(0.18 + i * 0.16, i % 2 ? { $: 'stance', t: 10, n: 12, fs: 38, fe: 72, bs: 28, be: 82, fh: 6, fk: -8 } : { $: 'stance', t: 8, n: 10, fs: 40, fe: 70, bs: 30, be: 80, fh: 34, fk: -52 })), L(1.6, 'stance'), L(1.8, 'idle')];
+TAUNTS.hbkpoint = [L(0, 'idle'), L(0.3, { $: 'idle', t: -6, n: 16, fs: 84, fe: 8, bs: -70, be: -8 }), L(0.9, { $: 'idle', t: -8, n: 18, fs: 88, fe: 4, bs: -76, be: -4 }), L(1.15, { $: 'taunt3', fs: 120, fe: 0, n: 10 }), L(1.7, { $: 'taunt3', fs: 125, fe: 0, n: 12 }), L(2.0, 'idle')];
+TAUNTS.kneelrain = [L(0, { $: 'kneel', t: 4, n: -16, fs: 30, fe: 40, bs: 20, be: 40 }), L(0.6, { $: 'kneel', t: 0, n: -22, fs: 20, fe: 30, bs: 15, be: 30 }), L(1.3, { $: 'kneel', t: -4, n: 18, fs: 150, fe: 10, bs: 60, be: 10 }), L(1.9, { $: 'kneel', t: -6, n: 22, fs: 160, fe: 6, bs: 70, be: 6 })];
+TAUNTS.robeflare = [L(0, 'idle'), L(0.35, { $: 'idle', t: -8, n: 18, fs: 100, fe: 10, bs: -95, be: -10 }), L(1.5, { $: 'idle', t: -10, n: 22, fs: 104, fe: 6, bs: -100, be: -6 }), L(1.85, 'idle')];
+for (const [id, name, k, say] of [['tTuneUp', 'Tuning Up the Band', 'tuneup', 'TUNING UP THE BAND!'], ['tHbkPoint', 'Arms Out + Point', 'hbkpoint', ''], ['tKneelRain', 'Kneel (pyro rain)', 'kneelrain', ''], ['tRobeFlare', 'Robe Flare + "WOOO!"', 'robeflare', 'WOOOOO!']])
+  add(id, name, 'taunt', 0, ['taunt', k], 0, 'body', say ? { say } : {});
 // ---- DLC wrestler (owner 2027-01-02): Hulk Hogan, 1993 ----
 // running ("atomic") leg drop: two quick steps in, leap, the near leg swung high and dropped across the throat/chest, land sitting
 GS.atomicLegDrop = () => ({ dur: 1.75, hits: [0.78], aDown: 0.62, frames: [L(0, 'stance', up(), 30), L(0.16, { $: 'stance', t: 8, fh: 30, bh: -20 }, null, 24), L(0.32, { $: 'stance', t: 8, fh: -20, bh: 30 }, null, 16),

@@ -9,6 +9,7 @@
 import { shade } from '../engine/util.js';
 import { headPathS } from './sprite.js';
 import { sinCaraMask } from './mask-sincara.js';
+import { L08_FACES, l08Under, l08Over } from './legends08-face.js'; // premium DLC pack: Shawn Michaels + Ric Flair (2008)
 
 const OWN = new Set(['none', 'skull', 'eyepaint', 'halfpaint', 'stitchmask', 'nosemask']);
 const mix = (a, b, k) => { const A = parseInt(a.slice(1), 16), B = parseInt(b.slice(1), 16); const c = s => Math.round(((A >> s) & 255) * (1 - k) + ((B >> s) & 255) * k); return '#' + [16, 8, 0].map(s => c(s).toString(16).padStart(2, '0')).join(''); };
@@ -77,14 +78,14 @@ export function drawFaceHD(ctx, look, rx, ry, shape, skin, expr) {
   else fillP(ctx, browC, [ex - 1.3, ey + 1.2, ex + 0.2, ey + 1.5, ex + 1.4, ey + 1.18, ex + 1.35, ey + 0.72, ex + 0.2, ey + 0.95, ex - 1.3, ey + 0.82]);
   if (!painted) { ctx.globalAlpha = 0.5; stroke(ctx, sD, 0.25, [ex + 0.2, ey + 1.6, ex + 1.2, ey + 1.5]); ctx.globalAlpha = 1; } // brow ridge
   // ---- mouth: lips at the front of the face, corner crease (per-wrestler grins: see likeness() below)
-  const own = v === 'cena' || v === 'cardona' || v === 'umaga' || v === 'hogan' || v === 'cody' || v === 'charlotte';
-  if (own) likenessUnder(ctx, v, look, rx, ry, skin, expr);
-  if (!painted && !own) { const my = -2.55; fillP(ctx, lip, [nx - 1.55, my + 0.1, nx - 0.3, my + 0.45, nx + 0.15, my + 0.25, nx + 0.1, my - 0.35, nx - 0.5, my - 0.55, nx - 1.55, my - 0.05]); stroke(ctx, shade(lip, -0.35), 0.22, [nx - 1.6, my + 0.02, nx - 0.4, my + 0.12, nx + 0.15, my + 0.05]); stroke(ctx, sD, 0.2, [nx - 1.75, my + 0.35, nx - 1.65, my - 0.25]); ctx.globalAlpha = 0.45; stroke(ctx, sD, 0.2, [nx - 0.8, -1.3, nx - 1.55, my + 0.55]); ctx.globalAlpha = 1; } // nasolabial fold
+  const own = v === 'cena' || v === 'cardona' || v === 'umaga' || v === 'hogan' || v === 'cody' || v === 'charlotte'; const own08 = L08_FACES.has(v);
+  if (own || own08) likenessUnder(ctx, v, look, rx, ry, skin, expr);
+  if (!painted && !own && !own08) { const my = -2.55; fillP(ctx, lip, [nx - 1.55, my + 0.1, nx - 0.3, my + 0.45, nx + 0.15, my + 0.25, nx + 0.1, my - 0.35, nx - 0.5, my - 0.55, nx - 1.55, my - 0.05]); stroke(ctx, shade(lip, -0.35), 0.22, [nx - 1.6, my + 0.02, nx - 0.4, my + 0.12, nx + 0.15, my + 0.05]); stroke(ctx, sD, 0.2, [nx - 1.75, my + 0.35, nx - 1.65, my - 0.25]); ctx.globalAlpha = 0.45; stroke(ctx, sD, 0.2, [nx - 0.8, -1.3, nx - 1.55, my + 0.55]); ctx.globalAlpha = 1; } // nasolabial fold
   // chin point
   if (!painted) { ctx.globalAlpha = 0.5; curve(ctx, sD, 0.25, nx - 1.6, -ry + 0.6, nx - 0.7, -ry + 0.1, nx - 0.2, -ry + 0.9); ctx.globalAlpha = 1; }
   if (paint === 'darby' || painted) paintTop(ctx, paint, f, rx, ry, ex, ey); // socket/teeth over the features
   if (fc.style && fc.style !== 'none' && !painted && v !== 'hogan') facialHD(ctx, fc, skin, rx, ry, shape); // Hogan draws his own horseshoe (likenessOver)
-  if (own) likenessOver(ctx, v, look, rx, ry, skin, expr);
+  if (own || own08) likenessOver(ctx, v, look, rx, ry, skin, expr);
   return true;
 }
 
@@ -93,6 +94,7 @@ export function drawFaceHD(ctx, look, rx, ry, shape, skin, expr) {
 // ears set well back, tight-lipped grin with deep smile lines. Cardona: thick dark full beard up to the fade, heavy dark brows, a wide
 // toothy grin through the beard; expr 'taunt' = eyes squeezed shut, mouth wide open, tongue out (his studio-photo / "woo woo woo" face).
 function likenessUnder(ctx, v, look, rx, ry, skin, expr) {
+  if (L08_FACES.has(v)) return l08Under(ctx, v, look, rx, ry, skin, expr);
   const sD = shade(skin, -0.16), sDD = shade(skin, -0.32), sL = shade(skin, 0.12), nx = rx, my = -2.55;
   if (v === 'charlotte') { // Charlotte Flair (2026, owner's photos IMG_2195-2198): long straight nose, high sculpted cheekbones, defined jaw,
     // full glossy pink lips in a wide confident smile (teeth showing; 'taunt' = mouth open wide, the "WOOO!")
@@ -154,6 +156,7 @@ function likenessUnder(ctx, v, look, rx, ry, skin, expr) {
   }
 }
 function likenessOver(ctx, v, look, rx, ry, skin, expr) {
+  if (L08_FACES.has(v)) return l08Over(ctx, v, look, rx, ry, skin, expr);
   const sD = shade(skin, -0.16), sDD = shade(skin, -0.32), nx = rx, my = -2.55, ex = 2.75, ey = 0.78;
   if (v === 'charlotte') { const pal = (look.face && look.face.pal) || [], shadow = hex(pal[0] || '#d46ac8'), shadow2 = hex(pal[2] || '#f2a6e0');
     ctx.globalAlpha = 0.85; fillP(ctx, shadow, [ex - 1.2, ey + 0.35, ex - 0.2, ey + 1.0, ex + 0.9, ey + 0.95, ex + 1.35, ey + 0.35, ex + 0.9, ey + 0.5, ex - 0.1, ey + 0.55]); ctx.globalAlpha = 0.7; fillP(ctx, shadow2, [ex - 0.6, ey + 0.55, ex + 0.2, ey + 0.95, ex + 0.9, ey + 0.88, ex + 0.9, ey + 0.55]); ctx.globalAlpha = 1; // bold eyeshadow up to the brow (pink/violet with the QUEEN gear)
