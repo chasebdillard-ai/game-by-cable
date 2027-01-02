@@ -15,7 +15,7 @@ import { drawTron } from './tron.js';
 import { hdHeadsAllowed, queueHead, drawHeads, ropeLayer } from './hd-heads.js';
 import { shade, cachedImg, whenImg, seeded, clamp, lerp } from '../engine/util.js';
 import { ropeStyle, normArena } from '../data/data.js';
-import { REFEREE } from '../data/referee.js';
+import { REFEREE, REFEREES } from '../data/referee.js';
 import * as T from './arena-tex.js';
 import { LedBoard, ledOn } from './led.js';
 import { NxtFx, nxtCam, crewProps, drawCrew } from './nxt-arena.js';
@@ -39,6 +39,8 @@ export const SPRITE_SCALE = 1.22;
 // the game's referee is Tony S. (owner 2026-12-30; src/data/referee.js): his own look, drawn at the roster's sprite scale so his height/build read
 // true next to the wrestlers (the old generic ref was drawn at 1.0 instead of SPRITE_SCALE, i.e. ~18% small)
 const REF_LOOK = normLook(REFEREE.look);
+// the referee you picked in match setup (owner 2027-01-02): r.rid names him (engine/match.js setupRefs); Tony S. when unset
+const REF_LOOKS = new Map(REFEREES.map(x => [x.id, x.id === REFEREE.id ? REF_LOOK : normLook(x.look)])); const refLook = r => (r && REF_LOOKS.get(r.rid)) || REF_LOOK;
 const CAGE_H = 74;
 export const TEAM_COLORS = ['#ff4b4b', '#3d9bff', '#3fd06a', '#ffcc33', '#c27bff', '#ff8a3d'];
 import { GRIPS as GRIPS_N } from '../engine/match.js';
@@ -279,7 +281,7 @@ export class Renderer {
       if (bc) this.drawBeltCarry(g, w, dp, bc, p.x * Z + this.ox, p.y * Z + this.oy, 1); // the end of the strap over the shoulder, across the chest
       this.world(); if (w.held) this.drawObj(w.held, p.x + w.face * 6, p.y - 26, true, w.face);
       return; }
-    if (e.k === 'ref') { const r = e.r || m.ref; const p = this.P(r.x, r.y, r.z - (r.z > 0 ? (this.entBob || 0) : 0)); g.fillStyle = 'rgba(0,0,0,0.25)'; g.beginPath(); g.ellipse(p.x, p.y, 8, 3, 0, 0, 7); g.fill(); const ro = { sway: spriteSway(p.x * Z + this.ox) }; drawCrisp(g, REF_LOOK, r.pose, p.x * Z + this.ox, p.y * Z + this.oy, r.face, SPRITE_SCALE * Z, ro); if (this.hdOn) queueHead(this, REF_LOOK, r.pose, p.x * Z + this.ox, p.y * Z + this.oy, r.face, SPRITE_SCALE * Z, ro); this.world(); return; }
+    if (e.k === 'ref') { const r = e.r || m.ref; const p = this.P(r.x, r.y, r.z - (r.z > 0 ? (this.entBob || 0) : 0)); g.fillStyle = 'rgba(0,0,0,0.25)'; g.beginPath(); g.ellipse(p.x, p.y, 8, 3, 0, 0, 7); g.fill(); const ro = { sway: spriteSway(p.x * Z + this.ox) }; const RL = refLook(r); drawCrisp(g, RL, r.pose, p.x * Z + this.ox, p.y * Z + this.oy, r.face, SPRITE_SCALE * Z, ro); if (this.hdOn) queueHead(this, RL, r.pose, p.x * Z + this.ox, p.y * Z + this.oy, r.face, SPRITE_SCALE * Z, ro); this.world(); return; }
     if (e.k === 'mgr') { const mg = e.mg; const p = this.P(mg.x, mg.y, mg.z || 0); g.fillStyle = 'rgba(0,0,0,0.25)'; g.beginPath(); g.ellipse(p.x, p.y, 8, 3, 0, 0, 7); g.fill(); drawCrisp(g, mg.look, mg.pose, p.x * Z + this.ox, p.y * Z + this.oy, mg.face, SPRITE_SCALE * Z, {}); this.world(); return; }
     if (e.k === 'desk') return this.drawDesk(e);
     if (e.k === 'crew') { drawCrew(this, e, SPRITE_SCALE); return this.world(); }
@@ -561,7 +563,7 @@ export class Renderer {
     h.save(); h.globalAlpha = 0.92 * a; h.fillStyle = 'rgba(5,8,18,0.85)'; h.beginPath(); h.moveTo(x0, y); h.lineTo(x0 + w, y); h.lineTo(x0 + w - fs * 0.6, y + hgt); h.lineTo(x0, y + hgt); h.closePath(); h.fill();
     h.fillStyle = '#e8e8e8'; for (let i = 0; i < 6; i++) h.fillRect(x0 + i * fs * 0.32, y, fs * 0.16, hgt); h.fillStyle = '#ffd23c'; h.fillRect(x0, y, w, Math.max(2, fs * 0.12));
     h.globalAlpha = a; h.textAlign = 'left'; h.textBaseline = 'top'; const tx = x0 + fs * 2.3; h.font = `800 ${Math.round(fs * 0.6)}px system-ui, sans-serif`; h.fillStyle = '#ffd23c'; h.fillText('OFFICIATING', tx, y + fs * 0.2, w - fs * 2.8);
-    h.font = `900 italic ${Math.round(fs * 0.9)}px "Arial Black", Impact, sans-serif`; h.fillStyle = '#fff'; h.strokeStyle = '#000'; h.lineWidth = 3; const nm = REFEREE.name.toUpperCase(); h.strokeText(nm, tx, y + fs * 0.85, w - fs * 2.8); h.fillText(nm, tx, y + fs * 0.85, w - fs * 2.8); h.restore(); }
+    h.font = `900 italic ${Math.round(fs * 0.9)}px "Arial Black", Impact, sans-serif`; h.fillStyle = '#fff'; h.strokeStyle = '#000'; h.lineWidth = 3; const nm = ((this.m && this.m.refD) || REFEREE).name.toUpperCase(); h.strokeText(nm, tx, y + fs * 0.85, w - fs * 2.8); h.fillText(nm, tx, y + fs * 0.85, w - fs * 2.8); h.restore(); }
   /** Ladder grab mini-game (stop the meter): shown for whoever is reaching for the prize; big + hinted for a human player. */
   drawGrab(h, Wd, Hd, fs, toS) { const m = this.m; const gr = m.all.filter(w => w.state === 'grab' && w.grab); const human = m.all.find(w => w.ctrl !== 'cpu' && w.state === 'onLadder' && w.lad && m.ladderUnderItem && m.ladderUnderItem(w.lad));
     if (human) { h.font = `900 ${Math.round(fs * 0.85)}px "Arial Black", Impact, sans-serif`; h.lineWidth = 4; h.strokeStyle = '#000'; const s2 = 'PRESS ANY BUTTON / TAP TO REACH FOR IT!'; h.strokeText(s2, Wd / 2, Hd * 0.2); h.fillStyle = '#ffd23c'; h.fillText(s2, Wd / 2, Hd * 0.2); }
@@ -591,7 +593,7 @@ export class Renderer {
     const pbox = this.prizeBox(toS); for (const t of m.texts) { const p = toS(t.x, t.y, t.z); h.globalAlpha = Math.min(1, t.life * 2); h.font = `900 italic ${Math.round(fs * 0.95)}px "Arial Black", Impact, system-ui, sans-serif`; if (pbox) this.dodgePrize(pbox, p, h.measureText(t.text).width / 2 + 4, fs * 0.6); h.lineWidth = Math.max(3, fs / 4); h.strokeStyle = '#000'; h.strokeText(t.text, p.x, p.y); h.fillStyle = t.c; h.fillText(t.text, p.x, p.y); }
     h.globalAlpha = 1;
     // ref count bubble
-    const r = m.ref; if (r.sayT > 0 && r.say) { const p = toS(r.x, r.y, r.z + 58 * SPRITE_SCALE * (REF_LOOK.height || 185) / 185); h.font = `900 ${Math.round(fs * 1.6)}px "Arial Black", Impact, sans-serif`; h.lineWidth = 5; h.strokeStyle = '#000'; h.strokeText(r.say, p.x, p.y); h.fillStyle = '#fff'; h.fillText(r.say, p.x, p.y); }
+    const r = m.ref; if (r.sayT > 0 && r.say) { const p = toS(r.x, r.y, r.z + 58 * SPRITE_SCALE * (refLook(r).height || 185) / 185); h.font = `900 ${Math.round(fs * 1.6)}px "Arial Black", Impact, sans-serif`; h.lineWidth = 5; h.strokeStyle = '#000'; h.strokeText(r.say, p.x, p.y); h.fillStyle = '#fff'; h.fillText(r.say, p.x, p.y); }
     if (m.countout > 0.5 && m.rules.countout) { h.font = `900 ${Math.round(fs * 1.1)}px "Arial Black", Impact, sans-serif`; h.fillStyle = '#ffd23c'; h.strokeStyle = '#000'; h.lineWidth = 4; const s = 'COUNT ' + Math.floor(m.countout); h.strokeText(s, Wd / 2, Hd * 0.14); h.fillText(s, Wd / 2, Hd * 0.14); }
     // banners (critical / finisher flashes)
     for (const b of this.banners) { b.t += dt; const ht = 1.6 + (b.hold || 0); const a = b.t < 0.15 ? b.t / 0.15 : b.t > ht ? Math.max(0, 1 - (b.t - ht) / 0.4) : 1; h.globalAlpha = a; h.fillStyle = 'rgba(0,0,0,0.55)'; const y = Hd * (b.low ? 0.8 : 0.32); h.fillRect(0, y - fs * 1.4, Wd, fs * 2.8);

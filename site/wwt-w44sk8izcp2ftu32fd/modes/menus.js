@@ -13,7 +13,7 @@ import { TournamentHub } from './tournament.js';
 import { drawBelt, paintBelt, paintBeltLit } from '../render/belt.js';
 import { EditMenu } from './edit/edit-menu.js';
 import { drawWrestler, getPose, normLook } from '../render/sprite.js';
-import { REFEREE } from '../data/referee.js';
+import { REFEREE, REF_CHOICES, refChoice } from '../data/referee.js';
 import { crispPortrait, lazyPortrait } from '../render/crisp.js';
 import * as input from '../input/input.js';
 import { sfx, playTheme, stopMusic, settings as aset, applyVolumes, initAudio, THEMES } from '../audio/audio.js';
@@ -119,6 +119,7 @@ export const Exhibition = { render() {
     R.type === 'cage' ? opt('Cage style', CAGE_STYLES, () => cageStyleId(R.cageStyle), v => { const was = cageStyleId(R.cageStyle); /* Reaper's Room: pin/submission only by default (like the real round cage match); leaving it restores the escape picked before */
       if (v === 'reaper' && was !== 'reaper') { S.escPrev = R.cageEscape; R.cageEscape = 'off'; } else if (v !== 'reaper' && was === 'reaper' && S.escPrev !== undefined) { R.cageEscape = S.escPrev; S.escPrev = undefined; } R.cageStyle = v; refresh(); }, 'cagestyle') : null,
     opt('CPU difficulty', [['easy', 'Easy'], ['normal', 'Normal'], ['hard', 'Hard'], ['expert', 'Expert']], () => R.difficulty, v => R.difficulty = v),
+    opt('Referee', REF_CHOICES, () => refChoice(S.referee || settings().referee), v => { S.referee = v; const st = settings(); st.referee = v; saveSettings(st); }, 'referee'), // every match type; remembered in settings (tournaments / random matches use it too)
     opt('Ring', (ffa(R.type) ? DB.arenas.filter(a => !a.double) : DB.arenas).map(a => [a.id, a.name + (R.type === 'punjabi' ? ' (4-sided)' : a.sides === 6 || R.type === 'asylum' ? ' (6-sided)' : '') + (a.ropeType === 'none' || a.noRopes ? ' (no ropes)' : '') + ccTag(a)]), () => S.arenaId, v => { S.arenaId = v; const a = DB.arenas.find(x => x.id === v); if (a && a.extremeDefault && R.type === 'normal') { R.type = 'fca'; R.weapons = true; toast('ECW: Extreme Rules — no DQ, no count-outs, falls count anywhere (change it anytime)'); refresh(); } }), /* ECW (2007) ring: Extreme Rules by default */
     opt('Venue', [[null, "Ring's own venue"], ...venueList()], () => S.venue || null, v => S.venue = v, 'venue'), // nothing locked: any ring in any venue, any match type
     opt('Arena size', [[null, "Ring's own"], ...ARENA_SIZES.map(z => [z[0], z[1]])], () => S.arenaSize || null, v => S.arenaSize = v, 'asize'),

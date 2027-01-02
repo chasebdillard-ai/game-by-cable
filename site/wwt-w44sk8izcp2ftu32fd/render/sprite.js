@@ -441,7 +441,7 @@ export function drawWrestler(ctx, look, pose, sx, sy, face, o = {}) {
     const h = J.head; const hr = 4.3; const shape = look.head;
     ctx.save(); ctx.translate(h.x, h.y); ctx.rotate(-J.ang); ctx.scale(HEAD_K, HEAD_K); // slightly big heads read better at pixel sizes
     const rx = shape === 'wide' ? 4.8 : shape === 'long' ? 3.9 : shape === 'jaw' ? 4.35 : 4.2, ry = shape === 'long' ? 5.2 : shape === 'wide' ? 4.4 : 4.7;
-    if (pass === 0) { const oe = o.hd ? (o.hdOut || 0.9) : 0.9; ctx.fillStyle = OUT; if (shape === 'jaw') headPathS(ctx, shape, rx, ry, oe); else { ctx.beginPath(); ctx.ellipse(0, 0, rx + oe, ry + oe, 0, 0, 7); } ctx.fill(); hairShape(ctx, look.hair.style, rx, ry, oe, null, null, look.face.style === 'mask' || look.face.style === 'luchamask', J.ang, hairSway); hatShape(ctx, look.hat, rx, ry, oe); ctx.restore(); return; }
+    if (pass === 0) { const oe = o.hd ? (o.hdOut || 0.9) : 0.9; ctx.fillStyle = OUT; if (shape === 'jaw') headPathS(ctx, shape, rx, ry, oe); else { ctx.beginPath(); ctx.ellipse(0, 0, rx + oe, ry + oe, 0, 0, 7); } ctx.fill(); hairShape(ctx, look.hair.style, rx, ry, oe, null, null, look.face.style === 'mask' || look.face.style === 'luchamask', J.ang, hairSway, false, look.hair); hatShape(ctx, look.hat, rx, ry, oe); ctx.restore(); return; }
     ctx.fillStyle = sk || skin; headPathS(ctx, shape, rx, ry); ctx.fill();
     // neck
     if (!sk) {
@@ -513,7 +513,7 @@ export function drawWrestler(ctx, look, pose, sx, sy, face, o = {}) {
       if (f.style === 'sincaramask') sinCaraMask(ctx, f, rx, ry, false); // Sin Cara 2011: the whole hood, drawn over the face (render/mask-sincara.js)
       }
       if (!hdF && o.expr === 'taunt' && f.hd === 'cardona') { ctx.fillStyle = '#2a1014'; ctx.fillRect(2.4, -2.95, 1.6, 0.9); ctx.fillStyle = '#d8707a'; ctx.fillRect(2.75, -4.3, 0.95, 1.9); ctx.fillStyle = '#b04a58'; ctx.fillRect(3.1, -4.1, 0.25, 1.4); ctx.fillStyle = skin; ctx.fillRect(1.9, 0.0, 2.3, 1.85); ctx.fillStyle = '#1b1016'; ctx.fillRect(2.2, 0.7, 1.8, 0.4); } // pixel face: Cardona's tongue-out taunt (mouth open, tongue down over the beard, eyes squeezed)
-      hairShape(ctx, look.hair.style, rx, ry, 0, look.hair.c1, look.hair.c2, f.style === 'mask' || f.style === 'luchamask', J.ang, hairSway, !!o.hd);
+      hairShape(ctx, look.hair.style, rx, ry, 0, look.hair.c1, look.hair.c2, f.style === 'mask' || f.style === 'luchamask', J.ang, hairSway, !!o.hd, look.hair);
       hatShape(ctx, look.hat, rx, ry, 0);
       if (o.hd) hairHD(ctx, look, rx, ry);
       if (o.blood > 0) { ctx.fillStyle = '#b3001b'; ctx.globalAlpha = Math.min(1, 0.4 + o.blood); ctx.fillRect(0.5, 1.8, 3.6, 1.6); if (o.blood > 0.35) { ctx.fillRect(2.8, -3.5, 1.2, 5); ctx.fillRect(1.0, -4, 0.9, 5); } if (o.blood > 0.7) ctx.fillRect(-1.2, -3, 1, 6); ctx.globalAlpha = o.alpha ?? 1; }
@@ -538,8 +538,10 @@ export function drawWrestler(ctx, look, pose, sx, sy, face, o = {}) {
 }
 // referee shirt (top.pattern 'referee', the game's referee Tony S.): vertical stripes c2 on c1 parallel to the spine, clipped to the
 // shirt; black V collar (c3) with the neck showing inside it; stripes stay at least ~1 screen pixel wide at any camera zoom (S = px per unit)
-function refShirt(ctx, top, hip, sh, cw, fx, fy, skin, S, clip) { const sw = Math.max(0.95, 1.05 / (S || 1)), per = sw * 2.1;
-  ctx.save(); clip(); ctx.fillStyle = top.c2; const half = cw / 2 + 3; for (let d = -half + per * 0.35; d < half; d += per) { const a = part(hip, sh, -0.25), b = part(hip, sh, 1.35); const o = { x: fx * d, y: fy * d }; quad(ctx, { x: a.x + o.x, y: a.y + o.y }, { x: b.x + o.x, y: b.y + o.y }, sw, sw); }
+function refShirt(ctx, top, hip, sh, cw, fx, fy, skin, S, clip) { const sw = Math.max(0.95, 1.05 / (S || 1)) * (+top.stripeW || 1), per = sw * 2.1;
+  // top.stripes 'pair' (Charles Robinson's polo): only two stripes, down the front of the chest; otherwise stripes all over (top.stripeW = width factor)
+  const pair = top.stripes === 'pair', D = pair ? [cw / 2 - 2.2, cw / 2 - 3.9] : null;
+  ctx.save(); clip(); ctx.fillStyle = top.c2; const half = cw / 2 + 3; for (let k = 0, d = pair ? D[0] : -half + per * 0.35; pair ? k < 2 : d < half; k++, d = pair ? D[k] : d + per) { const a = part(hip, sh, -0.25), b = part(hip, sh, 1.35); const o = { x: fx * d, y: fy * d }; quad(ctx, { x: a.x + o.x, y: a.y + o.y }, { x: b.x + o.x, y: b.y + o.y }, sw, sw); }
   ctx.restore();
   const t0 = part(hip, sh, 1.0), ap = part(hip, sh, 0.84), F = d => ({ x: fx * d, y: fy * d }); const a = F(cw / 2 + 0.3), b = F(cw / 2 - 3.8), c = F(cw / 2 - 0.9);
   ctx.fillStyle = top.c3 || top.c2; ctx.beginPath(); ctx.moveTo(t0.x + a.x, t0.y + a.y + 0.2); ctx.lineTo(t0.x + b.x - fx * 0.3, t0.y + b.y + 0.2); ctx.lineTo(ap.x + c.x - fx * 0.2, ap.y + c.y - 0.9); ctx.closePath(); ctx.fill(); // black collar band
@@ -548,7 +550,7 @@ function refShirt(ctx, top, hip, sh, cw, fx, fy, skin, S, clip) { const sw = Mat
 // referee sleeve: a stripe down the short sleeve, black cuff at its end, small US flag patch on the near sleeve
 function refSleeve(ctx, top, A, back, w, S) { const c2 = back ? shade(top.c2, -0.2) : top.c2, c3 = top.c3 || top.c2; const sw = Math.max(0.9, 1.0 / (S || 1)), s0 = A[0], s1 = part(A[0], A[1], 0.5);
   ctx.save(); capPath(ctx, s0, part(A[0], A[1], 0.2), w + 0.3); quadPath(ctx, s0, s1, w + 0.3, w + 0.3); ctx.clip(); const dx = s1.x - s0.x, dy = s1.y - s0.y, L = Math.hypot(dx, dy) || 1, n = { x: -dy / L, y: dx / L }, ext = { x: dx / L * (w / 2 + 1), y: dy / L * (w / 2 + 1) };
-  ctx.fillStyle = c2; for (const d of [-0.3, 0.3]) { const o = { x: n.x * d * w, y: n.y * d * w }; quad(ctx, { x: s0.x - ext.x + o.x, y: s0.y - ext.y + o.y }, { x: s1.x + ext.x + o.x, y: s1.y + ext.y + o.y }, sw, sw); } // stripes down the sleeve
+  ctx.fillStyle = c2; if (top.stripes !== 'pair') for (const d of [-0.3, 0.3]) { const o = { x: n.x * d * w, y: n.y * d * w }; quad(ctx, { x: s0.x - ext.x + o.x, y: s0.y - ext.y + o.y }, { x: s1.x + ext.x + o.x, y: s1.y + ext.y + o.y }, sw, sw); } // stripes down the sleeve
   ctx.fillStyle = c3; quad(ctx, part(A[0], A[1], 0.435), part(A[0], A[1], 0.51), w + 1, w + 1); ctx.restore(); // black cuff (hem of the sleeve)
   if (!back && top.flag) { const q = part(A[0], A[1], 0.2), fl = top.flag; ctx.fillStyle = fl[0]; ctx.fillRect(q.x - 0.9, q.y - 0.7, 1.8, 1.4); ctx.fillStyle = fl[2] || '#f4f4f4'; ctx.fillRect(q.x - 0.9, q.y - 0.12, 1.8, 0.3); ctx.fillStyle = fl[1]; ctx.fillRect(q.x - 0.9, q.y - 0.05, 0.85, 0.75); } }
 // printed art on a covered top (top.pattern): tie-dye bands, stars & stripes, dark scale print, skull tee, hem stripe
@@ -722,7 +724,8 @@ function hatShape(ctx, h, rx, ry, e) { const st = h && h.style; if (!st || st ==
 // Short / medium styles leave a forehead under the hairline, a sideburn and the ear showing (no skull-cap); long styles add
 // volume on top, a side lock over the ear and a mass hanging past the neck with darker strands and a c2 highlight.
 export const HAIR_HANG = ['long', 'shoulder', 'halfshave', 'wild', 'dreads', 'braids', 'locs', 'mane', 'twistbraids'];
-function hairShape(ctx, st, rx, ry, e, c1, c2, masked, ang = 0, sw = 0, hd = false) {
+function hairShape(ctx, st, rx, ry, e, c1, c2, masked, ang = 0, sw = 0, hd = false, hx = null) { // hx = the hair object: hair.recede = receding hairline (the front hairline sits that much higher), hair.len = length factor for 'swept' (referees Earl Hebner / Charles Robinson)
+  const rec = (hx && +hx.recede) || 0, hlen = (hx && +hx.len) || 1;
   if (!st || st === 'bald') return;
   const out = e > 0, hangOk = st === 'ponytail' || st === 'hipony' || st === 'mohawk' || HAIR_HANG.includes(st) || st === 'mullet' || st === 'swept' || st === 'medium';
   if (masked && !['ponytail', 'hipony', 'long', 'mohawk', 'shoulder', 'dreads', 'braids', 'locs', 'halfshave', 'wild', 'mane'].includes(st)) return;
@@ -758,7 +761,7 @@ function hairShape(ctx, st, rx, ry, e, c1, c2, masked, ang = 0, sw = 0, hd = fal
   const sideLock = (bot = -3.8) => poly([1.15, 2.6, 1.25, bot + 0.4, 0.4, bot, -1.7, bot + 0.5, -1.7, 1.9]); // falls over the ear to the jaw
   switch (st) {
     case 'buzz': if (!out) { ctx.globalAlpha *= 0.7; top(0, 3.45, -2.8, 0.2); ctx.globalAlpha /= 0.7; } break;
-    case 'crew': top(0.2, 3.45, -2.9, -0.2); break;
+    case 'crew': top(0.2, 3.45 + rec, -2.9, -0.2); break;
     case 'fade': case 'fadetop': case 'buzzfade': { // short faded back + sides (c2 = the faded tone) under longer hair on top (c1): John Cena 2025 ('fade', swept back), Matt Cardona 2026 ('fadetop', textured messy top)
       const tall = st === 'fadetop', tight = st === 'buzzfade', vol = tall ? 0.7 : tight ? 0.06 : 0.3; if (out) { top(vol, 3.45, -2.9, -0.2); if (tall) poly([-2.6, ry + 0.1, -1.9, ry + 1.35, -0.6, ry + 1.1, 0.4, ry + 1.55, 1.6, ry + 1.2, 2.6, ry + 1.25, 2.9, ry - 0.3]); break; }
       if (!hd) { ctx.fillStyle = c2 && c2 !== c1 ? c2 : shade(c1, 0.3); top(vol, 3.45, -2.9, -0.2, true, true); } // HD: face-hd.js hairHD paints a soft clipper fade instead of the flat tone
@@ -767,7 +770,7 @@ function hairShape(ctx, st, rx, ry, e, c1, c2, masked, ang = 0, sw = 0, hd = fal
       if (tall) { ctx.fillStyle = c1; poly([-2.6, ry + 0.1, -1.9, ry + 1.35, -0.6, ry + 1.1, 0.4, ry + 1.55, 1.6, ry + 1.2, 2.6, ry + 1.25, 2.9, ry - 0.3]); }
       line(dark, 0.4, [2.4, ry + (tall ? 0.9 : 0.35), 0.2, ry + (tall ? 1.3 : 0.5), -2.4, ry * 0.62]); if (hi) line(hi, 0.5, [2.8, ry + (tall ? 1.2 : 0.55), 0.6, ry + (tall ? 1.55 : 0.75), -1.6, ry * 0.8 + 0.4]);
       break; }
-    case 'short': top(0.45, 3.35, -3.0, -0.5); break;
+    case 'short': top(0.45, 3.35 + rec, -3.0, -0.5); break;
     case 'slick': top(0.25, 3.50, -3.2, -0.3); if (!out) line(hi || dark, 0.5, [2.6, 3.6, -0.5, 4.0, -3.3, 2.0]); break;
     case 'spiky': top(0.3, 3.35, -2.9, -0.3); for (let i = 0; i < 4; i++) poly([-3 + i * 2, ry - 0.3, -1.6 + i * 2.1, ry + 2.6 - (i === 0 ? 0.6 : 0), -0.8 + i * 2, ry - 0.4]); break;
     case 'quiff': top(0.4, 3.45, -2.9, -0.3); ctx.beginPath(); ctx.ellipse(1.4, ry + 0.4, 3.4, 1.9, -0.2, 0, 7); fin(); if (!out && hi) line(hi, 0.55, [3.4, ry + 0.9, 0.4, ry + 1.6]); break;
@@ -778,7 +781,7 @@ function hairShape(ctx, st, rx, ry, e, c1, c2, masked, ang = 0, sw = 0, hd = fal
     case 'curly': case 'afro': { const R = st === 'afro' ? 2.4 : 1.3; ctx.beginPath(); ctx.moveTo(rx * 0.7, 2.9); ctx.ellipse(-0.6, 1.2, rx + R, ry + R * 0.8, 0, 0.55, Math.PI + 0.85, false); ctx.lineTo(-1.35, -1.2); ctx.lineTo(-1.35, 1.4); ctx.lineTo(0.3, 1.6); ctx.lineTo(0.4, -0.3); ctx.lineTo(1.0, -0.3); ctx.lineTo(1.1, 2.4); ctx.closePath(); fin();
       if (!out) for (let i = 0; i < 6; i++) { const a = 0.9 + i * 0.42; ctx.fillStyle = dark; ctx.beginPath(); ctx.arc(-0.6 + Math.cos(a) * (rx + R - 1.1), 1.2 + Math.sin(a) * (ry + R * 0.8 - 1.1), 0.45, 0, 7); ctx.fill(); } break; }
     case 'medium': hang(6.4, 1.0, 1.4, 0.5); top(0.55, 3.35, -3.1, -0.6); break; // collar length, ears showing
-    case 'swept': hang(6.6, 1.3, 1.9, 0.9); top(1.05, 3.40, -3.1, -0.4); if (!masked) { ctx.beginPath(); ctx.ellipse(1.0, ry + 0.5, 3.2, 1.5, -0.12, 0, 7); fin(); if (!out) { line(dark, 0.45, [3.4, ry + 0.8, 0.6, ry + 1.6, -2.4, ry + 0.6]); if (hi) line(hi, 0.65, [3.0, ry + 1.15, 0.2, ry + 1.75, -2.0, ry + 1.0]); } } break; // feathered, swept back with volume, ends at the collar (Ric Flair)
+    case 'swept': hang(6.6 * hlen, 1.3, 1.9, 0.9 * hlen); top(1.05, 3.40, -3.1, -0.4); if (!masked) { ctx.beginPath(); ctx.ellipse(1.0, ry + 0.5, 3.2, 1.5, -0.12, 0, 7); fin(); if (!out) { line(dark, 0.45, [3.4, ry + 0.8, 0.6, ry + 1.6, -2.4, ry + 0.6]); if (hi) line(hi, 0.65, [3.0, ry + 1.15, 0.2, ry + 1.75, -2.0, ry + 1.0]); } } break; // feathered, swept back with volume, ends at the collar (Ric Flair)
     case 'mullet': hang(7.4, 0.9, 1.3, 0.6); top(0.4, 3.35, -3.0, -0.5); break;
     case 'shoulder': hang(9.2, 1.2, 1.8, 0.6); top(0.6, 3.25, -3.2, -0.5, false); if (!masked) sideLock(-3.6); break;
     case 'long': case 'halfshave': case 'wild': hang(12.4, 1.4, 2.4, 0.8); top(st === 'wild' ? 1.0 : 0.75, 2.85, -3.2, -0.5, false); if (!masked) { if (st !== 'halfshave') sideLock(-4.4); else if (!out) { ctx.fillStyle = shade(c1, -0.2); ctx.globalAlpha *= 0.5; ctx.fillRect(-1.3, -1.6, 2.6, 3.2); ctx.globalAlpha /= 0.5; } }
