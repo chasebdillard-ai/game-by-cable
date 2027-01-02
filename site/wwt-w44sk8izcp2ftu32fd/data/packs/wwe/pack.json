@@ -722,6 +722,89 @@
    "gems": {
     "count": 0
    }
+  },
+  {
+   "id": "wwe-ecw-world-championship-2006",
+   "name": "ECW World Championship (2006–2008)",
+   "short": "ECW World (2006–2008)",
+   "division": "Singles",
+   "teamSize": 1,
+   "women": false,
+   "holders": [],
+   "photo": "data/packs/wwe/belts/wwe-ecw-world-championship-2006.webp",
+   "photoSmall": "data/packs/wwe/belts/wwe-ecw-world-championship-2006-s.webp",
+   "photoAspect": 2.296,
+   "photoPlate": 0.4,
+   "photoNote": "owner photo IMG_2192 (dark purple cloth backdrop): cut out by hue (cloth purple, strap leather neutral black) + hand-read straight strap edges; the strap runs off both sides of the photo, so both ends are the photo's own crop; nothing redrawn",
+   "brand": "ECW",
+   "world": true,
+   "legacy": true,
+   "years": "2006–2008",
+   "aired": "WWE's revived ECW world title belt (gold, red ECW logos, blue globes, 'HARDCORE ECW WRESTLING' side plates), used from the ECW brand's launch (Jun 13, 2006, Rob Van Dam) until the new design of Jul 22, 2008 — legacy title, no current champion",
+   "strap": "#3a1f25",
+   "strapTex": "leather",
+   "stitch": "#c9a64a",
+   "plate": {
+    "shape": "oval",
+    "w": 1.1,
+    "h": 1,
+    "color": "#d9a482",
+    "edge": "#5a4a2a",
+    "inner": "#d9a482"
+   },
+   "layers": [],
+   "sides": {
+    "count": 2,
+    "shape": "rect",
+    "color": "#d9a482",
+    "edge": "#5a4a2a",
+    "inner": "#d9a482"
+   },
+   "gems": {
+    "count": 0
+   }
+  },
+  {
+   "id": "wwe-ecw-championship-2008-unused",
+   "name": "ECW Championship (2008 – Unused)",
+   "short": "ECW (2008 Unused)",
+   "division": "Singles",
+   "teamSize": 1,
+   "women": false,
+   "holders": [],
+   "photo": "data/packs/wwe/belts/wwe-ecw-championship-2008-unused.webp",
+   "photoSmall": "data/packs/wwe/belts/wwe-ecw-championship-2008-unused-s.webp",
+   "photoAspect": 2.133,
+   "photoPlate": 0.6,
+   "photoNote": "owner photo IMG_2193 (lower, near-frontal panel; belt held against a grey shirt): hand-read outline (top snapped to the leather edge), strap ends = the photo's crop; the 'C.M. PUNK' nameplate text blanked with the plate's own clean pixels (vacant legacy title); nothing else redrawn",
+   "brand": "ECW",
+   "world": true,
+   "legacy": true,
+   "years": "2008",
+   "legacyNote": "Unused 2008 redesign — never defended on TV",
+   "aired": "Silver diamond-plate ECW Championship made late in CM Punk's reign (ended Jan 22, 2008), then shelved in the WWE warehouse — never seen or defended on TV; first shown by WWE Vault in Dec 2024. Legacy title, no current champion",
+   "strap": "#161c1d",
+   "strapTex": "leather",
+   "stitch": "#c9a64a",
+   "plate": {
+    "shape": "oval",
+    "w": 1.1,
+    "h": 1,
+    "color": "#b0adb2",
+    "edge": "#5a4a2a",
+    "inner": "#b0adb2"
+   },
+   "layers": [],
+   "sides": {
+    "count": 2,
+    "shape": "rect",
+    "color": "#b0adb2",
+    "edge": "#5a4a2a",
+    "inner": "#b0adb2"
+   },
+   "gems": {
+    "count": 0
+   }
   }
  ],
  "teams": [],
