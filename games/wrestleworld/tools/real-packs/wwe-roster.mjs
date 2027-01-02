@@ -89,6 +89,44 @@ export const CARDONA = { name: 'Matt Cardona (WWE 2026)', nick: 'Alwayz Ready', 
   finMoves: ['legLariat', 'diveElbow'],
   bio: 'Matt Cardona back in WWE, 2026: returned on SmackDown on Jan 2 2026 in Buffalo (Zack Ryder\'s music hit, then switched to his own), beat Kit Wilson with the Rough Ryder and signed to SmackDown. "Alwayz Ready", "Woo woo woo, you know it!" Finishers: Rough Ryder (jumping leg lariat), Elbro Drop. Signatures: Broski Boot, double underhook powerbomb, missile dropkick.' };
 
+export const HOGAN93 = { name: 'Hulk Hogan (WWF 1993)', nick: 'The Hulkster', gender: 'm', heightCm: 201, weightKg: 137, align: 'face', style: 'Powerhouse', music: 'Main Event Thunder',
+  logic: { aggression: 64, strikes: 62, highfly: 2, submission: 12, weapons: 12, outside: 28, pinEager: 58, finisher: 88, taunt: 74, tag: 45 },
+  // icon level: power + toughness + the comeback (recovery) + charisma at the top; slow, no aerial game, few holds
+  stats: { power: 93, tech: 58, speed: 56, strike: 80, sub: 40, aerial: 18, tough: 95, stamina: 86, recovery: 97, charisma: 100 },
+  finishers: ['Leg Drop (running "atomic" leg drop)'],
+  signatures: ['Hulking up (shakes off the damage, finger point, no-sells, crowd behind him)', 'Big boot', 'Body slam', 'Clothesline', 'Axe Bomber (crooked-arm lariat)', 'Atomic drop', 'Eye rake', 'Bear hug', 'Big right hands', 'Back rake'],
+  // owner photos IMG_2174 (1993 studio portrait: yellow HULKAMANIA bandana with red side stripes, platinum-blond hair hanging straight to the
+  // shoulders under it, thick blond horseshoe moustache to the jaw, deep orange tan, gold rope chain with a cross, yellow wristbands with a
+  // red/white triangle patch, bright yellow trunks, very big arms/chest but a leaner waist than his 80s build), IMG_2175 (1993 interview with
+  // Jimmy Hart: red bandana, same chain + cross), IMG_2176 + IMG_2177 (WrestleMania IX / King of the Ring 1993 vs Yokozuna: yellow trunks,
+  // red knee pads worn high over the knee, tall yellow-gold boots with white laces, yellow wristbands). The title belt in IMG_2174 is never
+  // worn in the game (belts are carried or on the podium only).
+  look: base({ build: 'muscle', bulk: 1.08, skin: '#c8693c', head: 'jaw', eyes: '#5c84a0', brow: '#d8c48e',
+    hair: { style: 'mullet', c1: '#efe2b4', c2: '#fff6d6' }, hat: { style: 'bandana', c1: '#f5c20e', c2: '#d4161e', print: 'hulkamania' },
+    facial: { style: 'horseshoe', c1: '#e6d29a', thick: true }, face: { style: 'none', hd: 'hogan' },
+    neck: { style: 'chain', c1: '#e0b64a', cross: true },
+    bottom: { style: 'briefs', c1: '#f4c20c', c2: '#e2ae08', pattern: 'solid', slim: true },
+    gloves: { style: 'wrist', c1: '#f5c218', band: true },
+    knees: { style: 'pads', c1: '#cf1c22', c2: '#cf1c22', high: true },
+    boots: { style: 'tall', c1: '#e8c234', c2: '#e8c234', c3: '#f4f1e6', pattern: 'lace' },
+    robe: { style: 'tee', c1: '#f5c20e', c2: '#f5c20e' },
+    decals: [{ src: GEAR('hogan-tee-print.webp'), slot: 'chest', robe: true, size: 1, w: 1.6, h: 1.0, at: 0.62, off: 1.5, kind: 'print' }] }),
+  portrait: 'data/packs/wwe/portraits/hulk-hogan-wwf1993.webp',
+  // entrance (WWF 1993): cups his ear to the crowd and flexes on the stage, walks down fast, then in the corner rips the shirt off, cups the
+  // ear again and points out at the fans / his opponent
+  entrance: { style: 'walk', pose: 'cupEar', light: '#ffc21a', pyro: 'none', theme: 'Main Event Thunder',
+    beats: [{ at: 'stage', taunt: 'tCrowd' }, { at: 'stage', taunt: 'tHulkFlex' }, { at: 'corner', taunt: 'tShirtRip', fx: 'shirtrip' }, { at: 'corner', taunt: 'tCrowd' }, { at: 'corner', taunt: 'tHulkPoint' }] },
+  hulkUp: true, // signature comeback: engine/match.js fireUp plays the shake-and-point hulk-up and makes the leg drop ready
+  moves: { strA: 'punch', strA2: 'eyePoke', strB: 'forearm', strB2: 'elbowStrike', strC: 'bigBoot', strC2: 'lariatS',
+    grA: 'headlock', grA2: 'bearhug', grB: 'bodySlam', grB2: 'suplex', grC: 'backbreaker', grC2: 'scoopSlam', fin: 'bodySlam', fin2: 'bigBoot',
+    bkA: 'backRake', bkB: 'atomicDrop', bkC: 'backSuplex', runA: 'shoulderTackle', runB: 'runBoot', runC: 'axeBomber', ctrRun: 'backBodyDrop',
+    cnA: 'cornerPunches', cnC: 'cornerSuplex', cnRun: 'cornerLariat', topGr: 'superplex',
+    gHeadA: 'atomicLegDrop', gHeadB: 'liftUp', gHeadC: 'sleeperG', gLegA: 'atomicLegDrop', gLegB: 'liftUp', gLegC: 'bostonCrab', topDown: 'diveElbow', topStand: 'diveCrossbody', outDive: 'plancha', taunt: 'tHulkPoint' },
+  moveNames: { atomicLegDrop: 'Leg Drop', bigBoot: 'Big Boot', runBoot: 'Running Big Boot', lariatS: 'Clothesline', axeBomber: 'Axe Bomber', eyePoke: 'Eye Rake',
+    bodySlam: 'Body Slam', atomicDrop: 'Atomic Drop', bearhug: 'Bear Hug', punch: 'Big Right Hand', backRake: 'Back Rake', cornerLariat: 'Corner Clothesline', tHulkPoint: 'Finger Point' },
+  finMoves: ['atomicLegDrop'],
+  bio: 'Hulk Hogan in his last WWF run of the era, 1993: back in February, won the WWF Championship from Yokozuna in an impromptu 21-second match at WrestleMania IX (Caesars Palace, April 4 1993) — big boot/clothesline and the leg drop after Mr. Fuji\'s salt hit Yokozuna — then lost it back to Yokozuna at the first King of the Ring (June 13 1993) after a fireball from a "photographer". He left the WWF that year and signed with WCW in 1994. Finisher: the leg drop, after hulking up (shake it off, finger point, big boot).' };
+
 export const ROSTER_SOURCES = `
 ## Wrestlers (original pixel sprites set by eye from the owner's photos; printed gear art = cut-outs of the owner's photos)
 - John Cena (RR 2025): owner photos sources/wwe-roster/john-cena-rr2025/IMG_2158, IMG_2159, IMG_2161 (Royal Rumble, Lucas Oil Stadium, Indianapolis,
@@ -114,5 +152,14 @@ export const ROSTER_SOURCES = `
   v3: gear/cardona-trunks-side.webp = the side view of the trunks for the game's side camera: drawn purple check panel (colours sampled from IMG_2169) +
   gold/silver zigzag + the skull art cropped from gear/cardona-trunks-art.webp (IMG_2168); gear/cardona-pad-ready.webp, cardona-pad-star.webp = cut-outs of
   the two knee pads in IMG_2168 (logo band + ALWAYZ READY / purple star). Vest trim, purple zigzag stitching and the elbow pad follow IMG_2166 (drawn in code).
+- Hulk Hogan (WWF 1993): owner photos sources/wwe-roster/hulk-hogan-wwf1993/IMG_2174 (1993 studio portrait), IMG_2175 (1993 interview with Jimmy Hart),
+  IMG_2176 + IMG_2177 (vs Yokozuna, 1993). Back in the WWF Feb 1993; won the WWF title from Yokozuna in an impromptu match at WrestleMania IX, Apr 4 1993,
+  Caesars Palace (https://en.wikipedia.org/wiki/WrestleMania_IX, https://www.cagematch.net/?id=87&nr=221&page=2: 0:21); lost it to Yokozuna at King of the Ring,
+  Jun 13 1993, Nutter Center (https://en.wikipedia.org/wiki/King_of_the_Ring_(1993), https://www.pwtorch.com/artman2/publish/Torch_Today_2/article_78995.shtml);
+  WWF until 1993, WCW from Jun 1994 (https://www.thesmackdownhotel.com/wrestlers/hulk-hogan). Billed 6 ft 7 in / 302 lb (https://en.wikipedia.org/wiki/Hulk_Hogan,
+  thesmackdownhotel). Finisher running (atomic) leg drop; Axe Bomber crooked-arm lariat (thesmackdownhotel; he used it in Japan, incl. NJPW 1993).
+  Select-screen portrait = cut-out of IMG_2174 cropped above the belt (portraits/hulk-hogan-wwf1993.webp). Entrance tee print (gear/hogan-tee-print.webp) is drawn
+  for the game (red HULKAMANIA lettering on yellow; no photo of the 1993 shirt was supplied). Theme "Main Event Thunder" is an original 80s/90s arena hard-rock
+  anthem with its own riff and melody (his real theme is licensed; nothing from it is used).
 - All accessed 2027-01-02.
 `;

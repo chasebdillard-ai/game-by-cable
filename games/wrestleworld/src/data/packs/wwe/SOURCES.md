@@ -71,6 +71,15 @@ tools/real-packs/wwe-logo-src/. Logos are trademarks of WWE; the pack is private
   v3: gear/cardona-trunks-side.webp = the side view of the trunks for the game's side camera: drawn purple check panel (colours sampled from IMG_2169) +
   gold/silver zigzag + the skull art cropped from gear/cardona-trunks-art.webp (IMG_2168); gear/cardona-pad-ready.webp, cardona-pad-star.webp = cut-outs of
   the two knee pads in IMG_2168 (logo band + ALWAYZ READY / purple star). Vest trim, purple zigzag stitching and the elbow pad follow IMG_2166 (drawn in code).
+- Hulk Hogan (WWF 1993): owner photos sources/wwe-roster/hulk-hogan-wwf1993/IMG_2174 (1993 studio portrait), IMG_2175 (1993 interview with Jimmy Hart),
+  IMG_2176 + IMG_2177 (vs Yokozuna, 1993). Back in the WWF Feb 1993; won the WWF title from Yokozuna in an impromptu match at WrestleMania IX, Apr 4 1993,
+  Caesars Palace (https://en.wikipedia.org/wiki/WrestleMania_IX, https://www.cagematch.net/?id=87&nr=221&page=2: 0:21); lost it to Yokozuna at King of the Ring,
+  Jun 13 1993, Nutter Center (https://en.wikipedia.org/wiki/King_of_the_Ring_(1993), https://www.pwtorch.com/artman2/publish/Torch_Today_2/article_78995.shtml);
+  WWF until 1993, WCW from Jun 1994 (https://www.thesmackdownhotel.com/wrestlers/hulk-hogan). Billed 6 ft 7 in / 302 lb (https://en.wikipedia.org/wiki/Hulk_Hogan,
+  thesmackdownhotel). Finisher running (atomic) leg drop; Axe Bomber crooked-arm lariat (thesmackdownhotel; he used it in Japan, incl. NJPW 1993).
+  Select-screen portrait = cut-out of IMG_2174 cropped above the belt (portraits/hulk-hogan-wwf1993.webp). Entrance tee print (gear/hogan-tee-print.webp) is drawn
+  for the game (red HULKAMANIA lettering on yellow; no photo of the 1993 shirt was supplied). Theme "Main Event Thunder" is an original 80s/90s arena hard-rock
+  anthem with its own riff and melody (his real theme is licensed; nothing from it is used).
 - All accessed 2027-01-02.
 
 - Umaga (WWE 2009): owner photos sources/wwe-roster/umaga-wwe2009/IMG_2178–IMG_2182 (IMG_2182 = vs CM Punk, 2009; IMG_2180's red tights are another

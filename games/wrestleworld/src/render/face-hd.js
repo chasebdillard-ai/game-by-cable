@@ -75,13 +75,13 @@ export function drawFaceHD(ctx, look, rx, ry, shape, skin, expr) {
   else fillP(ctx, browC, [ex - 1.3, ey + 1.2, ex + 0.2, ey + 1.5, ex + 1.4, ey + 1.18, ex + 1.35, ey + 0.72, ex + 0.2, ey + 0.95, ex - 1.3, ey + 0.82]);
   if (!painted) { ctx.globalAlpha = 0.5; stroke(ctx, sD, 0.25, [ex + 0.2, ey + 1.6, ex + 1.2, ey + 1.5]); ctx.globalAlpha = 1; } // brow ridge
   // ---- mouth: lips at the front of the face, corner crease (per-wrestler grins: see likeness() below)
-  const own = v === 'cena' || v === 'cardona' || v === 'umaga';
+  const own = v === 'cena' || v === 'cardona' || v === 'umaga' || v === 'hogan';
   if (own) likenessUnder(ctx, v, look, rx, ry, skin, expr);
   if (!painted && !own) { const my = -2.55; fillP(ctx, lip, [nx - 1.55, my + 0.1, nx - 0.3, my + 0.45, nx + 0.15, my + 0.25, nx + 0.1, my - 0.35, nx - 0.5, my - 0.55, nx - 1.55, my - 0.05]); stroke(ctx, shade(lip, -0.35), 0.22, [nx - 1.6, my + 0.02, nx - 0.4, my + 0.12, nx + 0.15, my + 0.05]); stroke(ctx, sD, 0.2, [nx - 1.75, my + 0.35, nx - 1.65, my - 0.25]); ctx.globalAlpha = 0.45; stroke(ctx, sD, 0.2, [nx - 0.8, -1.3, nx - 1.55, my + 0.55]); ctx.globalAlpha = 1; } // nasolabial fold
   // chin point
   if (!painted) { ctx.globalAlpha = 0.5; curve(ctx, sD, 0.25, nx - 1.6, -ry + 0.6, nx - 0.7, -ry + 0.1, nx - 0.2, -ry + 0.9); ctx.globalAlpha = 1; }
   if (paint === 'darby' || painted) paintTop(ctx, paint, f, rx, ry, ex, ey); // socket/teeth over the features
-  if (fc.style && fc.style !== 'none' && !painted) facialHD(ctx, fc, skin, rx, ry, shape);
+  if (fc.style && fc.style !== 'none' && !painted && v !== 'hogan') facialHD(ctx, fc, skin, rx, ry, shape); // Hogan draws his own horseshoe (likenessOver)
   if (own) likenessOver(ctx, v, look, rx, ry, skin, expr);
   return true;
 }
@@ -112,6 +112,17 @@ function likenessUnder(ctx, v, look, rx, ry, skin, expr) {
     fillP(ctx, mix(skin, '#9a4a44', 0.3), [nx - 1.2, my - 0.06, nx - 0.02, my - 0.03, nx - 0.12, my - 0.42, nx - 0.85, my - 0.5]); // lower lip
     ctx.globalAlpha = 0.55; stroke(ctx, sDD, 0.16, [nx - 0.7, -1.3, nx - 1.6, my + 0.4, nx - 1.95, my + 0.75]); ctx.globalAlpha = 1; // smile line
     ctx.globalAlpha = 0.5; stroke(ctx, sD, 0.2, [nx - 2.2, my + 0.9, nx - 2.35, my - 0.2]); ctx.globalAlpha = 1; // cheek crease
+  } else if (v === 'hogan') {
+    // Hulk Hogan (1993, IMG_2174): long straight nose, deep tan, wide open grin (top teeth) under the moustache, deep smile folds,
+    // crow's feet; expr 'taunt' = mouth open wide, yelling (hulking up / cupping the ear)
+    const yell = expr === 'taunt';
+    fillP(ctx, skin, [nx - 0.9, 1.3, nx + 0.25, 0.3, nx + 1.05, -1.15, nx + 0.7, -1.5, nx - 0.15, -1.55, nx - 0.9, -1.2]); stroke(ctx, sD, 0.2, [nx + 1.05, -1.15, nx + 0.7, -1.5, nx - 0.15, -1.55]); ell(ctx, sDD, nx - 0.3, -1.15, 0.45, 0.28, 0.3); // longer, straight nose
+    if (yell) { fillP(ctx, '#2a0c0e', [nx - 1.8, my + 0.5, nx + 0.15, my + 0.5, nx + 0.1, my - 1.45, nx - 1.5, my - 1.2]); fillP(ctx, '#efe8dc', [nx - 1.65, my + 0.45, nx + 0.1, my + 0.45, nx + 0.08, my + 0.12, nx - 1.6, my + 0.15]); fillP(ctx, '#b24a52', [nx - 1.3, my - 1.2, nx - 0.1, my - 1.25, nx - 0.3, my - 0.75, nx - 1.2, my - 0.7]); }
+    else { fillP(ctx, '#2a0c0e', [nx - 1.95, my + 0.42, nx + 0.15, my + 0.42, nx + 0.05, my - 0.55, nx - 1.7, my - 0.25]); fillP(ctx, '#efe8dc', [nx - 1.75, my + 0.38, nx + 0.1, my + 0.38, nx + 0.06, my - 0.02, nx - 1.65, my + 0.05]); } // big grin, top teeth
+    fillP(ctx, mix(skin, '#9a4a44', 0.3), [nx - 1.6, my - (yell ? 1.35 : 0.5), nx + 0.0, my - (yell ? 1.5 : 0.58), nx - 0.15, my - (yell ? 1.9 : 0.95), nx - 1.2, my - (yell ? 1.75 : 0.85)]); // lower lip
+    ctx.globalAlpha = 0.6; stroke(ctx, sDD, 0.2, [nx - 0.75, -1.35, nx - 1.9, my + 0.3, nx - 2.25, my - 0.6]); ctx.globalAlpha = 1; // deep smile fold
+    ctx.globalAlpha = 0.45; stroke(ctx, sDD, 0.14, [nx - 1.95, 1.0, nx - 2.55, 0.75]); stroke(ctx, sDD, 0.14, [nx - 1.95, 0.6, nx - 2.6, 0.35]); stroke(ctx, sDD, 0.14, [nx - 2.0, 1.35, nx - 2.5, 1.35]); ctx.globalAlpha = 1; // crow's feet (squinting smile)
+    ctx.globalAlpha = 0.4; ell(ctx, sL, nx - 1.6, -0.55, 0.85, 0.45, -0.2); ctx.globalAlpha = 1; // cheek lifted by the grin
   } else if (v === 'cardona') {
     const open = expr === 'taunt';
     if (open) { fillP(ctx, '#2a0c10', [nx - 1.6, my + 0.55, nx + 0.35, my + 0.45, nx + 0.45, my - 1.35, nx - 1.3, my - 1.1]); fillP(ctx, '#f1ece4', [nx - 1.4, my + 0.5, nx + 0.35, my + 0.42, nx + 0.33, my + 0.08, nx - 1.35, my + 0.15]); }
@@ -133,6 +144,16 @@ function likenessOver(ctx, v, look, rx, ry, skin, expr) {
     ctx.globalAlpha = 0.5; fillP(ctx, sDD, [ex - 1.3, ey + 0.55, ex + 1.45, ey + 0.6, ex + 1.5, ey + 0.95, ex - 1.3, ey + 1.05]); ctx.globalAlpha = 1;
     fillP(ctx, hex(look.brow || look.hair.c1), [ex - 1.45, ey + 1.0, ex + 0.3, ey + 1.32, ex + 1.5, ey + 1.18, ex + 1.5, ey + 0.82, ex + 0.3, ey + 0.92, ex - 1.45, ey + 0.72]);
     ctx.globalAlpha = 0.35; stroke(ctx, sDD, 0.2, [ex - 0.6, ey - 0.55, ex + 0.7, ey - 0.62]); ctx.globalAlpha = 1; // under-eye line
+  } else if (v === 'hogan') {
+    // smiling lower lid (eye narrowed), pale blond brow; thick blond walrus horseshoe from under the nose over the top lip, the ends hanging
+    // past the mouth corner down to the jaw line, strand texture + a light top edge
+    fillP(ctx, skin, [ex - 0.55, ey - 0.32, ex + 0.9, ey - 0.38, ex + 0.95, ey - 0.02, ex - 0.5, ey - 0.1]); stroke(ctx, shade(skin, -0.2), 0.18, [ex - 0.5, ey - 0.1, ex + 0.4, ey - 0.02, ex + 0.95, ey + 0.05]);
+    const c = hex((look.facial && look.facial.c1) || '#e6d29a'), cD = shade(c, -0.22), cL = shade(c, 0.25);
+    fillP(ctx, c, [nx - 2.15, -1.45, nx - 0.4, -1.35, nx + 0.35, -1.6, nx + 0.55, -2.15, nx + 0.2, -2.45, nx - 0.25, my + 0.15, nx - 1.1, my + 0.2, nx - 1.5, -ry + 0.55, nx - 2.05, -ry + 0.45, nx - 2.3, my - 0.4, nx - 2.35, -2.0]);
+    ctx.globalAlpha = 0.45; ctx.strokeStyle = cD; ctx.lineWidth = 0.09; ctx.lineCap = 'round'; ctx.beginPath(); for (let i = 0; i < 5; i++) { const x = nx - 1.9 + i * 0.5; ctx.moveTo(x, -1.75); ctx.lineTo(x - 0.15, -2.3); } for (let i = 0; i < 2; i++) { const x = nx - 2.0 + i * 0.3; ctx.moveTo(x, my - 0.2); ctx.lineTo(x + 0.05, -ry + 0.9); } ctx.stroke(); ctx.globalAlpha = 1;
+    ctx.globalAlpha = 0.5; fillP(ctx, cD, [nx - 2.05, -ry + 0.45, nx - 1.5, -ry + 0.55, nx - 1.55, -ry + 0.9, nx - 2.1, -ry + 0.85]); ctx.globalAlpha = 1; // tips
+    stroke(ctx, cL, 0.16, [nx - 2.0, -1.5, nx - 0.4, -1.42, nx + 0.3, -1.65]);
+    fillP(ctx, hex(look.brow || '#d8c48e'), [ex - 1.3, ey + 1.18, ex + 0.2, ey + 1.45, ex + 1.4, ey + 1.2, ex + 1.35, ey + 0.86, ex + 0.2, ey + 1.02, ex - 1.3, ey + 0.86]);
   } else if (v === 'cardona') {
     const c = hex((look.facial && look.facial.c1) || '#24180f'), open = expr === 'taunt';
     // thicker beard up the cheek to the fade (sideburn), moustache over the grin, darker brows
@@ -209,6 +230,16 @@ export function hairHD(ctx, look, rx, ry) {
     for (let i = 0; i < 6; i++) { const x = -rx + 0.4 + i * 1.5, y = 2.5 + (i % 2) * 0.75; ctx.fillStyle = c2; ctx.beginPath(); ctx.ellipse(x, y, 0.42, 0.3, 0.6, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.moveTo(x + 0.25, y + 0.2); ctx.quadraticCurveTo(x + 0.75, y + 0.55, x + 0.55, y + 0.05); ctx.lineWidth = 0.14; ctx.strokeStyle = c2; ctx.stroke(); ctx.fillStyle = c1; ctx.fillRect(x - 0.1, y - 0.05, 0.16, 0.12); }
     ctx.fillStyle = c1; P(ctx, [-rx - 0.4, 2.6, -rx - 2.2, 3.3, -rx - 2.5, 1.9, -rx - 0.5, 1.9]); ctx.fill(); P(ctx, [-rx - 0.6, 2.2, -rx - 1.6, 0.2, -rx - 0.8, 0.0, -rx - 0.1, 1.9]); ctx.fill(); // knot + tails
     ctx.fillStyle = c2; ctx.fillRect(-rx - 1.8, 2.4, 0.3, 0.3); ctx.fillRect(-rx - 1.1, 0.8, 0.3, 0.3);
+  }
+  if (hat.style === 'bandana' && hat.print === 'hulkamania') { // Hulk Hogan's yellow HULKAMANIA bandana (IMG_2174): red diagonal stripes round the sides + back, the word in red on the front
+    const c1 = hex(hat.c1), c2 = hex(hat.c2 || '#d4161e');
+    ctx.save(); ctx.beginPath(); ctx.ellipse(-0.3, 2.0, rx + 0.5, ry - 2.0 + 0.7, 0, 0, Math.PI); ctx.closePath(); ctx.clip();
+    ctx.fillStyle = c1; ctx.fillRect(-rx - 1, 2.0, rx * 2 + 2, ry + 1); ctx.fillStyle = shade(c1, -0.22); ctx.fillRect(-rx - 1, 2.0, rx * 2 + 2, 0.32); // lower hem shadow
+    ctx.fillStyle = c2; for (let i = 0; i < 7; i++) { const x = -rx - 0.6 + i * 0.8; P(ctx, [x, 2.0, x + 0.16, 2.0, x + 1.35, ry + 0.8, x + 1.19, ry + 0.8]); ctx.fill(); }
+    ctx.fillStyle = c1; ctx.fillRect(0.9, 2.3, rx + 1, 1.5); ctx.restore();
+    ctx.save(); const flip = ctx.getTransform().a < 0; ctx.translate(rx * 0.45 + 0.5, 2.75); ctx.scale(flip ? -1 : 1, -1); ctx.fillStyle = c2; ctx.font = 'bold 1px Impact, Arial Black, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.save(); ctx.scale(0.4, 1.0); ctx.fillText('HULKAMANIA', 0, 0); ctx.restore(); ctx.restore(); // front band lettering (reads the right way round whichever way he faces)
+    ctx.fillStyle = c1; P(ctx, [-rx - 0.4, 2.5, -rx - 2.3, 3.2, -rx - 2.5, 1.5, -rx - 0.5, 1.6]); ctx.fill(); ctx.fillStyle = c2; ctx.fillRect(-rx - 2.0, 2.0, 0.25, 1.0); ctx.fillRect(-rx - 1.4, 1.9, 0.25, 1.0); // knot at the back
   }
   if (st === 'fade' || st === 'fadetop' || st === 'buzzfade') { const tall = st === 'fadetop', tight = st === 'buzzfade', c1 = hex(h.c1), c2 = hex(h.c2 || h.c1); // buzzfade: tight clipper fade + a short combed top (Cena 2025, owner v3)
     const y0 = tall ? 1.3 : tight ? 0.9 : 1.7, y1 = tall ? 2.6 : tight ? 2.3 : 2.8; // the fade line (back → front), as sprite.js hairShape draws the top

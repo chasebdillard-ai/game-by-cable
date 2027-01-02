@@ -51,3 +51,4 @@ await t('SmackDown (2026) ring: blue canvas, white ropes, silver round posts, bl
   assert.ok(A.led.posts && A.led.barricade && A.led.tron && A.led.ribbon && A.led.word === 'SMACKDOWN'); assert.ok(/^#[0-3]/.test(A.led.colors.main) && parseInt(A.led.colors.main.slice(5, 7), 16) > 0xc0, 'blue LEDs'); });
 console.log(`wwe pack tests (incl. SmackDown): ${n} checks PASS`);
 await import('./wwe-nxt.mjs'); // the 2026 NXT Arena ring + venue
+await import('./wwe-hogan.mjs'); // Hulk Hogan (WWF 1993)

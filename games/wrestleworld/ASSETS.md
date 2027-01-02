@@ -57,3 +57,5 @@ style of two DLC wrestlers' real (licensed) themes, own melodies, synthesised wi
 Printed gear art of DLC wrestlers (data/packs/<pack>/gear/*.webp) is cut out of the owner's own reference photos on his decision (2027-01-02).
 Island Warpath (tribal war drums, 2027-01-02) — original track for a DLC wrestler's slot, own melody, synthesised with the same self-made tools (no samples,
 nothing copied). The DLC stomach lettering gear/umaga-samoa-belly*.webp is drawn for the game; portraits/umaga-wwe2009.webp is a cut-out of the owner's photo.
+Main Event Thunder (2027-01-02, Hulk Hogan WWF 1993): original 80s/90s arena hard-rock hero anthem, E, 126 bpm, own riff + lead melody, same self-made
+synth tools (no samples; nothing from his licensed theme). gear/hogan-tee-print.webp (red HULKAMANIA lettering) is drawn for the game (FreeSans Bold Oblique, GPL font, rendered to an image).

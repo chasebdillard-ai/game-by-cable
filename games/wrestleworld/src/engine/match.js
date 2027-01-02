@@ -210,9 +210,18 @@ export class Match {
    *  strikes, hits harder, gets up fast, big moves come off easier. At most twice a match each, never in the first 3 game-min. */
   updFlow() { for (const w of this.all) { if (w.fired > 0) { w.fired -= DT; if (w.fired <= 0) { w.fired = 0; } continue; }
       if ((w.firedN || 0) >= 2 || this.clock < 180 || w.out || !['stand', 'getup', 'stun'].includes(w.state)) continue; const dr = w.dmgRatio();
-      if (this.heat > 0.5 && dr > 0.45 && w.spirit > 35 && chance(DT * (0.025 + this.heat * 0.06) * (w.d.align === 'heel' ? 0.6 : 1) * (0.6 + w.S.charisma / 120))) this.fireUp(w); } }
-  fireUp(w) { w.fired = 7; w.firedN = (w.firedN || 0) + 1; w.spirit = Math.min(100, w.spirit + 25); w.stam = Math.min(100, w.stam + 30); if (w.state !== 'stand') w.setState('stand');
+      if (this.heat > 0.5 && dr > 0.45 && w.spirit > 35 && chance(DT * (0.025 + this.heat * 0.06) * (w.d.align === 'heel' ? 0.6 : 1) * (0.6 + w.S.charisma / 120))) this.fireUp(w); }
+    // DLC: Hulk Hogan's hulk-up (w.d.hulkUp) — crowd-driven: when he is beaten down (also while lying there) and the crowd is behind him
+    for (const w of this.all) { if (!w.d.hulkUp || w.fired > 0 || (w.firedN || 0) >= 2 || this.clock < 120 || w.out || !['down', 'getup', 'stun'].includes(w.state)) continue;
+      if (this.heat > 0.4 && w.dmgRatio() > 0.5 && chance(DT * (0.05 + this.heat * 0.12))) this.fireUp(w); } }
+  fireUp(w) { if (w.d.hulkUp) return this.hulkUp(w); w.fired = 7; w.firedN = (w.firedN || 0) + 1; w.spirit = Math.min(100, w.spirit + 25); w.stam = Math.min(100, w.stam + 30); if (w.state !== 'stand') w.setState('stand');
     this.pop(w, w.d.align === 'heel' ? 'HULKING UP!' : 'FIRED UP!', '#ffd23c'); this.banner(w.name.toUpperCase() + (w.d.align === 'heel' ? ' WON\'T STAY DOWN!' : ' IS FIRED UP!'), '#ffd23c'); this.heat = clamp(this.heat + 0.15, 0, 1); this.emit({ type: 'crowd', kind: 'cheer' }); this.sfx('special', 0.7); this.progress(); }
+  /** DLC, Hulk Hogan (1993): the hulk-up — he gets up shaking, no-sells (fired), points at the opponent, then the big boot + leg
+   *  drop are there for him (spirit to 100 = SPECIAL). Longer than a normal fire-up (9 s); taunting when beaten down with a hot crowd starts it too. */
+  hulkUp(w) { w.fired = 9; w.firedN = (w.firedN || 0) + 1; w.spirit = 100; w.stam = Math.min(100, w.stam + 40); w.dmg.head = Math.max(0, w.dmg.head * 0.85); w.dmg.body = Math.max(0, w.dmg.body * 0.85);
+    const o = this.all.find(q => q.team !== w.team && !q.out && !q.hidden); if (o) w.dir = Math.atan2(o.y - w.y, o.x - w.x);
+    w.tauntMove = 'tHulkUp'; w.tauntDone = false; w.setState('taunt'); this.pop(w, 'HULKING UP!', '#ffd23c'); this.banner('HULK UP!', '#ffd23c');
+    this.heat = clamp(this.heat + 0.25, 0, 1); this.emit({ type: 'crowd', kind: 'cheer' }); this.sfx('special', 0.8); this.sfx('cheer', 1.0); this.progress(); }
   /** Phase 5 heel tactics behind the referee's back: eye rake / low blow (stuns), the ref only warns if he sees it */
   cheat(w, o) { const r = this.refs.find(q => q.state !== 'down' && dist(q.x, q.y, w.x, w.y) < 3.2); const kind = chance(0.5) ? 'LOW BLOW!' : 'EYE RAKE!'; w.setState('atk', { atk: { id: kind === 'LOW BLOW!' ? 'lowBlow' : 'eyePoke', a: anim(kind === 'LOW BLOW!' ? 'lowBlow' : 'eyePoke'), hit: true } }); w.dir = Math.atan2(o.y - w.y, o.x - w.x);
     if (r && chance(0.6)) { this.pop(w, kind, '#f88'); r.say = 'HEY!'; r.sayT = 1.2; this.sfx('boo', 0.7); return false; }
@@ -429,7 +438,8 @@ export class Match {
   dropHeld(w) { const h = w.held; if (!h) return; h.state = 'floor'; h.holder = null; const f = w.fv(); h.x = w.x + f.x * 0.6; h.y = w.y + f.y * 0.6; h.z = w.surf; w.held = null; }
   setupObj(w) { const h = w.held; const f = w.fv(); h.state = 'setup'; h.holder = null; h.x = w.x + f.x * 0.95; h.y = w.y + f.y * 0.95; h.z = this.ring.area(h.x, h.y) === 'floor' ? 0 : RING_Z; h.dir = w.dir; w.held = null; if (h.z === 0) { const q = this.ring.clampTo(h.x, h.y, this.ring.floorLimit() - 0.4); h.x = q.x; h.y = q.y; } /* never stood up out past the barricade */ this.sfx(h.type === 'ladder' ? 'ladder' : 'tableset', 0.6); if (this.ring.area(h.x, h.y) === 'apron') { const e = this.ring.nearestEdge(h.x, h.y); h.x -= e.n.x * 1.2; h.y -= e.n.y * 1.2; h.z = RING_Z; } }
   spillTacks(w) { const h = w.held; const f = w.fv(); const x = w.x + f.x * 1.2, y = w.y + f.y * 1.2; this.tackAreas.push({ x, y, r: 0.85, n: 60, seed: Math.random() * 1000, z: this.ring.area(x, y) === 'floor' ? 0 : RING_Z }); this.objects.splice(this.objects.indexOf(h), 1); w.held = null; this.sfx('tacks'); this.pop(w, 'THUMBTACKS!', '#e8eef4'); this.heat = clamp(this.heat + 0.12, 0, 1); this.emit({ type: 'crowd', kind: 'ooh' }); }
-  taunt(w) { const id = w.set.taunt || 'tRaise'; w.tauntMove = MOVES[id] ? id : 'tRaise'; w.tauntDone = false; w.setState('taunt'); }
+  taunt(w) { if (w.d.hulkUp && !(w.fired > 0) && (w.firedN || 0) < 2 && this.heat > 0.4 && w.dmgRatio() > 0.45 && this.clock >= 60) return this.hulkUp(w); // Hogan: a taunt while beaten down with the crowd hot = hulk up
+    const id = w.set.taunt || 'tRaise'; w.tauntMove = MOVES[id] ? id : 'tRaise'; w.tauntDone = false; w.setState('taunt'); }
   tag(w, mate) {
     const R = this.ring, ci = w.team === 0 ? R.cornerA : R.cornerB; const spot = mate.apronSpot; mate.apronSpot = null;
     mate.legal = true; w.legal = false; w.apronSpot = spot; this.pop(w, 'TAG!', '#7cf');

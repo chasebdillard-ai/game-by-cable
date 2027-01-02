@@ -9,7 +9,7 @@ import { anim } from '../data/moves.js';
 import { sample } from '../engine/frames.js';
 // Signature entrances (One More Run, 2026-12-29): a wrestler's `entrance` may carry
 //   look:  partial look worn only for the walk (robe, leather jacket + shades …), taken off once the corner pose ends
-//   beats: [{ at: 'stage' | 'corner', taunt: <taunt move id> | pose: <pose>, say: 'text', fx: 'shades' | 'micdrop' | 'sparks' | 'pyro' | 'shirttoss' }]
+//   beats: [{ at: 'stage' | 'corner', taunt: <taunt move id> | pose: <pose>, say: 'text', fx: 'shades' | 'micdrop' | 'sparks' | 'pyro' | 'shirttoss' | 'shirtrip' }]
 //          each beat holds ~1.4 s (stage beats before the walk, corner beats after it); `say` pops above the wrestler
 // Ringside managers (Match.managers) walk out with their team and peel off to their floor spot.
 const BEAT = 1.4;
@@ -99,6 +99,9 @@ export class Entrance {
     if (b.fx === 'micdrop' && bt > 1.0) lead.pose = getPose('taunt3');
     if (b.fx === 'shirttoss' && first) { // the entrance shirt comes off and is thrown to a fan at the barricade; he wrestles without it
       const L = Math.hypot(lead.x, lead.y) || 1, out = 5.2; gp.ws.forEach(w => { const rb = (w.look && w.look.robe) || {}; if (!rb.style || rb.style === 'none') return; w.robeOff = true; R.sparks.push({ kind: 'shirt', c: rb.c1 || '#2050b0', x: w.x, y: w.y, z: (w.z || 0) + 50, vx: w.x / L * out, vy: w.y / L * out, vz: 80, t: 0, life: 1.2 }); }); sfx('pop', 0.9); }
+    if (b.fx === 'shirtrip' && bt > 0.72 && !gp.fired.has(key + 'rip')) { gp.fired.add(key + 'rip'); // the tee is torn off down the front (Hulk Hogan); shreds fall round him, he wrestles without it
+      gp.ws.forEach(w => { const rb = (w.look && w.look.robe) || {}; if (!rb.style || rb.style === 'none') return; w.robeOff = true;
+        for (let i = 0; i < 9; i++) { const a = (i / 9) * Math.PI * 2; R.sparks.push({ kind: 'shred', c: i % 3 ? (rb.c1 || '#f5c20e') : '#d4161e', x: w.x, y: w.y, z: (w.z || 0) + 40 + (i % 3) * 6, vx: Math.cos(a) * 1.6, vy: Math.sin(a) * 1.6, vz: 40 + (i % 4) * 14, g: 140, r: i, t: 0, life: 1.3 }); } }); sfx('pop', 1.0); sfx('cheer', 0.8); }
     if (b.fx === 'shades' && first) { // the shades come off and go to a fan in the front row (never a child; a fan at the barricade)
       const L = Math.hypot(lead.x, lead.y) || 1; const out = 5.6; R.sparks.push({ kind: 'shades', x: lead.x, y: lead.y, z: (lead.z || 0) + 44, vx: lead.x / L * out, vy: lead.y / L * out, vz: 70, t: 0, life: 1.1 }); sfx('pop', 0.8);
       gp.ws.forEach(w => { if (w.look && w.look.face && w.look.face.style === 'sunglasses') w.look = Object.assign({}, w.look, { face: (w._ringLook || w.look).face.style === 'sunglasses' ? { style: 'none' } : (w._ringLook || w.look).face }); }); }

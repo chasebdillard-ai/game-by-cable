@@ -21,6 +21,7 @@ export const TRACKS = {
   "Last Salute": { file: 'audio/music/last-salute.mp3', credit: "Last Salute \u2014 original WrestleWorld theme (a GAME by Cable)", license: 'original', about: true, style: "brassy hip-hop hype", bpm: 90, hitAt: 2.667, loopStart: 5.333, loopEnd: 26.667 },
   "Long Island Loud": { file: 'audio/music/long-island-loud.mp3', credit: "Long Island Loud \u2014 original WrestleWorld theme (a GAME by Cable)", license: 'original', about: true, style: "pop-punk party rock", bpm: 164, hitAt: 2.927, loopStart: 4.39, loopEnd: 16.098 },
   "Island Warpath": { file: 'audio/music/island-warpath.mp3', credit: "Island Warpath \u2014 original WrestleWorld theme (a GAME by Cable)", license: 'original', about: true, style: "tribal war drums", bpm: 96, hitAt: 5.0, loopStart: 7.5, loopEnd: 27.5 },
+  "Main Event Thunder": { file: 'audio/music/main-event-thunder.mp3', credit: "Main Event Thunder \u2014 original WrestleWorld theme (a GAME by Cable)", license: 'original', about: true, style: "80s/90s arena hard-rock hero anthem", bpm: 126, hitAt: 3.81, loopStart: 5.714, loopEnd: 28.571 },
   // MJF (AEW): his real theme "Dig Deep" by RW Smith is a royalty-free YouTube Audio Library track (2014). The owner supplies the official
   // file (YouTube Studio → Audio Library download); until it is added here (file: 'audio/music/dig-deep.mp3'), the chiptune plays.
   'Dig Deep': { file: null, credit: 'Dig Deep - RW Smith (YouTube Audio Library)', license: 'YouTube Audio Library (royalty-free)', style: 'hard rock', bpm: 0, hitAt: null, pendingFile: true },

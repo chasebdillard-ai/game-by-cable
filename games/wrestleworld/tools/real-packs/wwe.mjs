@@ -8,7 +8,7 @@
 const LG = 'data/packs/wwe/logos/'; // official logos (see logos.js)
 const RAW = LG + 'raw-word.png', RAWMAT = LG + 'raw-word.png', RAWLOCK = LG + 'raw.png', WR = LG + 'wwe-w.png', WW = LG + 'wwe-w-white.png';
 const SD = LG + 'smackdown-word.png', SDMAT = LG + 'smackdown-white.png', SDLOCK = LG + 'smackdown.png', WSD = LG + 'wwe-w-blue.png';
-import { CENA, CARDONA, ROSTER_SOURCES } from './wwe-roster.mjs'; // wrestlers live in their own file (wwe-roster.mjs)
+import { CENA, CARDONA, HOGAN93, ROSTER_SOURCES } from './wwe-roster.mjs'; // wrestlers live in their own file (wwe-roster.mjs)
 import { UMAGA, UMAGA_SOURCES } from './wwe-umaga.mjs'; // Umaga (WWE 2009) — own file (wwe-umaga.mjs)
 // Royal Rumble 2026 (Riyadh): the OFFICIAL event logo (owner 2027-01-02: actual logos), cut into pieces — see SOURCES
 const RR = 'data/packs/wwe/rumble26/', RRLOCK = LG + 'royal-rumble.png', RRWORD = RR + 'rr-word.png', RRSKIRT = RR + 'rr-skirt.png', RRW = RR + 'rr-w.png', RRMAT = RR + 'rr-mat.png';
@@ -89,7 +89,7 @@ const P = {
     light: 0.9, lightColor: '#fff0d8', venue: 'rumble26', timeOfDay: 'night', houseLights: 0.12, wash: '', haze: 0,
     led: { apronSide: 1, posts: false, barricade: true, tron: false, ribbon: false, logo: RRWORD, mark: RRW, word: 'ROYAL RUMBLE',
       colors: { bg: '#0a0503', main: '#f08a1c', hi: '#ffffff', dim: '#3a1606' } } }],
-  wrestlers: [CENA, CARDONA, UMAGA],
+  wrestlers: [CENA, CARDONA, UMAGA, HOGAN93],
   belts: BELTS, beltSources,
   sources: () => `# WWE Pack — sources (DLC; owner decision 2027-01-02)
 

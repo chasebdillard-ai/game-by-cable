@@ -1481,6 +1481,238 @@
    "bio": "Umaga on SmackDown, 2009: back from a knee injury in January with a new entrance theme, then a spring feud with CM Punk — beat him at Judgment Day, lost a Samoan Strap match at Extreme Rules. \"The Samoan Bulldozer\", billed from the Isle of Samoa at 6 ft 4 in / 350 lb; two-time Intercontinental Champion. Finisher: the Samoan Spike. Signatures: the running hip attack in the corner, Samoan drop, superkick, savate kick, diving splash.",
    "id": "wwe-umaga",
    "promo": "wwe"
+  },
+  {
+   "name": "Hulk Hogan (WWF 1993)",
+   "nick": "The Hulkster",
+   "gender": "m",
+   "heightCm": 201,
+   "weightKg": 137,
+   "align": "face",
+   "style": "Powerhouse",
+   "music": "Main Event Thunder",
+   "logic": {
+    "aggression": 64,
+    "strikes": 62,
+    "highfly": 2,
+    "submission": 12,
+    "weapons": 12,
+    "outside": 28,
+    "pinEager": 58,
+    "finisher": 88,
+    "taunt": 74,
+    "tag": 45
+   },
+   "stats": {
+    "power": 93,
+    "tech": 58,
+    "speed": 56,
+    "strike": 80,
+    "sub": 40,
+    "aerial": 18,
+    "tough": 95,
+    "stamina": 86,
+    "recovery": 97,
+    "charisma": 100
+   },
+   "finishers": [
+    "Leg Drop (running \"atomic\" leg drop)"
+   ],
+   "signatures": [
+    "Hulking up (shakes off the damage, finger point, no-sells, crowd behind him)",
+    "Big boot",
+    "Body slam",
+    "Clothesline",
+    "Axe Bomber (crooked-arm lariat)",
+    "Atomic drop",
+    "Eye rake",
+    "Bear hug",
+    "Big right hands",
+    "Back rake"
+   ],
+   "look": {
+    "head": "jaw",
+    "hair": {
+     "style": "mullet",
+     "c1": "#efe2b4",
+     "c2": "#fff6d6"
+    },
+    "facial": {
+     "style": "horseshoe",
+     "c1": "#e6d29a",
+     "thick": true
+    },
+    "face": {
+     "style": "none",
+     "hd": "hogan"
+    },
+    "top": {
+     "style": "bare",
+     "c1": "#141416",
+     "c2": "#141416"
+    },
+    "arms": {
+     "style": "bare",
+     "c1": "#141416"
+    },
+    "gloves": {
+     "style": "wrist",
+     "c1": "#f5c218",
+     "band": true
+    },
+    "knees": {
+     "style": "pads",
+     "c1": "#cf1c22",
+     "c2": "#cf1c22",
+     "high": true
+    },
+    "boots": {
+     "style": "tall",
+     "c1": "#e8c234",
+     "c2": "#e8c234",
+     "c3": "#f4f1e6",
+     "pattern": "lace"
+    },
+    "tattoo": {
+     "style": "none",
+     "c1": "#203050"
+    },
+    "legs": {
+     "style": "none",
+     "c1": "#101010"
+    },
+    "neck": {
+     "style": "chain",
+     "c1": "#e0b64a",
+     "cross": true
+    },
+    "decals": [
+     {
+      "src": "data/packs/wwe/gear/hogan-tee-print.webp",
+      "slot": "chest",
+      "robe": true,
+      "size": 1,
+      "w": 1.6,
+      "h": 1,
+      "at": 0.62,
+      "off": 1.5,
+      "kind": "print"
+     }
+    ],
+    "build": "muscle",
+    "bulk": 1.08,
+    "skin": "#c8693c",
+    "eyes": "#5c84a0",
+    "brow": "#d8c48e",
+    "hat": {
+     "style": "bandana",
+     "c1": "#f5c20e",
+     "c2": "#d4161e",
+     "print": "hulkamania"
+    },
+    "bottom": {
+     "style": "briefs",
+     "c1": "#f4c20c",
+     "c2": "#e2ae08",
+     "pattern": "solid",
+     "slim": true
+    },
+    "robe": {
+     "style": "tee",
+     "c1": "#f5c20e",
+     "c2": "#f5c20e"
+    }
+   },
+   "portrait": "data/packs/wwe/portraits/hulk-hogan-wwf1993.webp",
+   "entrance": {
+    "style": "walk",
+    "pose": "cupEar",
+    "light": "#ffc21a",
+    "pyro": "none",
+    "theme": "Main Event Thunder",
+    "beats": [
+     {
+      "at": "stage",
+      "taunt": "tCrowd"
+     },
+     {
+      "at": "stage",
+      "taunt": "tHulkFlex"
+     },
+     {
+      "at": "corner",
+      "taunt": "tShirtRip",
+      "fx": "shirtrip"
+     },
+     {
+      "at": "corner",
+      "taunt": "tCrowd"
+     },
+     {
+      "at": "corner",
+      "taunt": "tHulkPoint"
+     }
+    ]
+   },
+   "hulkUp": true,
+   "moves": {
+    "strA": "punch",
+    "strA2": "eyePoke",
+    "strB": "forearm",
+    "strB2": "elbowStrike",
+    "strC": "bigBoot",
+    "strC2": "lariatS",
+    "grA": "headlock",
+    "grA2": "bearhug",
+    "grB": "bodySlam",
+    "grB2": "suplex",
+    "grC": "backbreaker",
+    "grC2": "scoopSlam",
+    "fin": "bodySlam",
+    "fin2": "bigBoot",
+    "bkA": "backRake",
+    "bkB": "atomicDrop",
+    "bkC": "backSuplex",
+    "runA": "shoulderTackle",
+    "runB": "runBoot",
+    "runC": "axeBomber",
+    "ctrRun": "backBodyDrop",
+    "cnA": "cornerPunches",
+    "cnC": "cornerSuplex",
+    "cnRun": "cornerLariat",
+    "topGr": "superplex",
+    "gHeadA": "atomicLegDrop",
+    "gHeadB": "liftUp",
+    "gHeadC": "sleeperG",
+    "gLegA": "atomicLegDrop",
+    "gLegB": "liftUp",
+    "gLegC": "bostonCrab",
+    "topDown": "diveElbow",
+    "topStand": "diveCrossbody",
+    "outDive": "plancha",
+    "taunt": "tHulkPoint"
+   },
+   "moveNames": {
+    "atomicLegDrop": "Leg Drop",
+    "bigBoot": "Big Boot",
+    "runBoot": "Running Big Boot",
+    "lariatS": "Clothesline",
+    "axeBomber": "Axe Bomber",
+    "eyePoke": "Eye Rake",
+    "bodySlam": "Body Slam",
+    "atomicDrop": "Atomic Drop",
+    "bearhug": "Bear Hug",
+    "punch": "Big Right Hand",
+    "backRake": "Back Rake",
+    "cornerLariat": "Corner Clothesline",
+    "tHulkPoint": "Finger Point"
+   },
+   "finMoves": [
+    "atomicLegDrop"
+   ],
+   "bio": "Hulk Hogan in his last WWF run of the era, 1993: back in February, won the WWF Championship from Yokozuna in an impromptu 21-second match at WrestleMania IX (Caesars Palace, April 4 1993) — big boot/clothesline and the leg drop after Mr. Fuji's salt hit Yokozuna — then lost it back to Yokozuna at the first King of the Ring (June 13 1993) after a fireball from a \"photographer\". He left the WWF that year and signed with WCW in 1994. Finisher: the leg drop, after hulking up (shake it off, finger point, big boot).",
+   "id": "wwe-hulk-hogan",
+   "promo": "wwe"
   }
  ]
 }
