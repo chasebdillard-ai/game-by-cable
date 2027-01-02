@@ -142,7 +142,7 @@ export const CODY = { name: 'Cody Rhodes (WWE 2026)', nick: 'The American Nightm
   stats: { power: 78, tech: 88, speed: 76, strike: 80, sub: 70, aerial: 64, tough: 92, stamina: 92, recovery: 94, charisma: 98 },
   finishers: ['Cross Rhodes (rolling cutter)', 'Cody Cutter (cutter off the ropes)'],
   signatures: ['Bionic Elbow', 'Disaster Kick (spinning heel kick)', 'Figure-four leglock', 'Powerslam', 'Alabama Slam (inverted double leg slam)', 'Tope suicida', 'Vertical suplex'],
-  look: base({ build: 'muscle', bulk: 1.04, skin: '#d4936a', head: 'jaw', eyes: '#5a8ab0', brow: '#9a7a4e', hair: { style: 'fadetop', c1: '#efe7cc', c2: '#cfc19a' }, face: { style: 'none', hd: 'cody' },
+  look: base({ build: 'muscle', bulk: 1.04, skin: '#d4936a', head: 'jaw', eyes: '#5a8ab0', brow: '#9a7a4e', hair: { style: 'fadetop', c1: '#f1ead2', c2: '#e6dcbc' }, face: { style: 'none', hd: 'cody' },
     bottom: { style: 'tights', c1: '#f4f3ef', c2: '#4f5a34', c3: '#c9a848', c4: '#25251c', c5: '#9c8758', pattern: 'cody26', thigh: GEAR('cody-eagle-thigh.webp'),
       beltStripes: ['#c9a848', '#4f5a34', '#25251c', '#4f5a34', '#c9a848'] },
     arms: { style: 'bare', c1: K }, gloves: { style: 'tape', c1: '#f2f2ee' },
