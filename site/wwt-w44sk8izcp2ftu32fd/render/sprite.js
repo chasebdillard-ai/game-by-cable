@@ -1,5 +1,6 @@
 // Procedural layered pixel wrestlers. Every part is drawn from data so the editor can swap/recolor it.
 import { shade, cachedImg, lerp } from '../engine/util.js';
+import { drawFaceHD, hairHD } from './face-hd.js';
 const D2R = Math.PI / 180;
 export const BASE = { x: 0, y: 20, t: 4, n: 0, fs: 10, fe: 16, bs: -8, be: 16, fh: 5, fk: -4, bh: -5, bk: -4, r: 0, j: 0, sp: 0 }; // sp = turn about the vertical axis (deg): drawn as a facing flip + horizontal squash (cos sp)
 // Pose library (facing right, y up). Unspecified fields come from BASE.
@@ -105,12 +106,12 @@ export const FACE = ['none', 'paint', 'halfpaint', 'eyepaint', 'mask', 'halfmask
 export const HATS = ['none', 'cap', 'backcap', 'beanie', 'headband', 'bandana', 'bucket', 'cowboy', 'beret', 'wrap'];
 export const TOPS = ['bare', 'tank', 'tee', 'singlet', 'jacket', 'vest', 'rashguard', 'top', 'hoodie', 'gi', 'jersey', 'suit', 'robe', 'corset'];
 // top.pattern (printed gear art on covered tops) and lower-leg wear (hosiery); added for the One More Run legends looks
-export const TOP_PATTERNS = ['solid', 'tiedye', 'usa', 'scales', 'skull', 'hem', 'chestprint', 'boxprint', 'vneck', 'abyss10', 'zigzag'];
+export const TOP_PATTERNS = ['solid', 'tiedye', 'usa', 'scales', 'skull', 'hem', 'chestprint', 'boxprint', 'vneck', 'abyss10', 'zigzag', 'mdkprint'];
 // vneck (Abyss TNA 2005): shirt open in a deep V to mid-chest (skin) with a lace strip (c2) below it and studs (c3) round the armholes;
 // abyss10 (Abyss TNA 2010): white piping (c2) round the V collar + armholes and a small white symbol (c3) on the chest
 export const LEGWEAR = ['none', 'fishnet'];
 export const BOTTOMS = ['briefs', 'trunks', 'shorts', 'tights', 'pants', 'mma', 'jeans', 'kilt', 'skirt', 'gladiator', 'jorts'];
-export const PATTERNS = ['solid', 'stripe', 'side', 'flame', 'stars', 'split', 'check', 'camo', 'lace', 'cross', 'emblem', 'usa', 'trim', 'longflame', 'piping', 'denim']; // piping: thin side-seam stripe in c3 (c2 stays the waistband) — Abyss 2010's leather pants
+export const PATTERNS = ['solid', 'stripe', 'side', 'flame', 'stars', 'split', 'check', 'camo', 'lace', 'cross', 'emblem', 'usa', 'trim', 'longflame', 'piping', 'denim', 'woodland']; // piping: thin side-seam stripe in c3 (c2 stays the waistband) — Abyss 2010's leather pants
 export const ARMS = ['bare', 'elbowpad', 'sleeve', 'tape', 'gauntlet', 'armband', 'longsleeve', 'cutsleeve', 'onesleeve', 'onearmband'];
 export const GLOVES = ['none', 'wrist', 'fingerless', 'mma', 'boxing', 'tape', 'stripes', 'longtape'];
 // neckwear (Total Nonstop Pack, 2026-12-29: Brother Devon's chain): look.neck = { style, c1 }
@@ -200,6 +201,11 @@ function patternOver(ctx, kind, a, b, w, c2, c3, t) {
   else if (kind === 'stars') { for (let i = 0; i < 2; i++) { const p0 = part(a, b, 0.3 + i * 0.35); ctx.fillRect(p0.x - 0.8, p0.y - 0.8, 1.6, 1.6); } }
   else if (kind === 'split') { const dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy) || 1; const off = { x: -dy / L * w * 0.25, y: dx / L * w * 0.25 }; quad(ctx, { x: a.x + off.x, y: a.y + off.y }, { x: b.x + off.x, y: b.y + off.y }, w * 0.5, w * 0.5); }
   else if (kind === 'check') { for (let i = 0; i < 3; i++) { const p0 = part(a, b, 0.2 + i * 0.3); ctx.fillRect(p0.x - 1, p0.y - 1, 1.4, 1.4); } }
+  else if (kind === 'woodland') { // woodland camo (Nick Gage's cargo pants): light base, irregular dark + light blotches and small black spots all down the leg
+    const dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy) || 1, n = { x: -dy / L, y: dx / L }; const at = (k, o) => { const q = part(a, b, k); return { x: q.x + n.x * o * w, y: q.y + n.y * o * w }; };
+    const blot = (k, o, rx, ry, c) => { const q = at(k, o); ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(q.x, q.y, rx * w, ry * w, Math.atan2(dy, dx), 0, 7); ctx.fill(); };
+    blot(0.12, -0.2, 0.34, 0.2, c2); blot(0.34, 0.22, 0.3, 0.22, c2); blot(0.58, -0.18, 0.36, 0.2, c2); blot(0.82, 0.2, 0.3, 0.18, c2);
+    blot(0.24, 0.18, 0.2, 0.14, c3 || c2); blot(0.7, 0.05, 0.22, 0.14, c3 || c2); blot(0.46, -0.3, 0.14, 0.1, shade(c2, -0.35)); blot(0.9, -0.22, 0.12, 0.1, shade(c2, -0.35)); }
   else if (kind === 'camo') { ctx.fillStyle = c2; let p0 = part(a, b, 0.3); ctx.beginPath(); ctx.arc(p0.x, p0.y, w * 0.25, 0, 7); ctx.fill(); ctx.fillStyle = c3; p0 = part(a, b, 0.7); ctx.beginPath(); ctx.arc(p0.x + 0.5, p0.y, w * 0.22, 0, 7); ctx.fill(); }
   else if (kind === 'cross') { const m = part(a, b, 0.28); const dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy) || 1; const n = { x: -dy / L, y: dx / L };
     if (c3) { ctx.fillStyle = c3; cap(ctx, part(a, b, 0.08), part(a, b, 0.55), w * 0.42); cap(ctx, { x: m.x - n.x * w * 0.42, y: m.y - n.y * w * 0.42 }, { x: m.x + n.x * w * 0.42, y: m.y + n.y * w * 0.42 }, w * 0.36); ctx.fillStyle = c2; }
@@ -362,11 +368,13 @@ export function drawWrestler(ctx, look, pose, sx, sy, face, o = {}) {
     const h = J.head; const hr = 4.3; const shape = look.head;
     ctx.save(); ctx.translate(h.x, h.y); ctx.rotate(-J.ang); ctx.scale(HEAD_K, HEAD_K); // slightly big heads read better at pixel sizes
     const rx = shape === 'wide' ? 4.8 : shape === 'long' ? 3.9 : 4.2, ry = shape === 'long' ? 5.2 : shape === 'wide' ? 4.4 : 4.7;
-    if (pass === 0) { ctx.fillStyle = OUT; ctx.beginPath(); ctx.ellipse(0, 0, rx + 0.9, ry + 0.9, 0, 0, 7); ctx.fill(); hairShape(ctx, look.hair.style, rx, ry, 0.9, null, null, look.face.style === 'mask' || look.face.style === 'luchamask', J.ang, hairSway); hatShape(ctx, look.hat, rx, ry, 0.9); ctx.restore(); return; }
+    if (pass === 0) { const oe = o.hd ? (o.hdOut || 0.9) : 0.9; ctx.fillStyle = OUT; ctx.beginPath(); ctx.ellipse(0, 0, rx + oe, ry + oe, 0, 0, 7); ctx.fill(); hairShape(ctx, look.hair.style, rx, ry, oe, null, null, look.face.style === 'mask' || look.face.style === 'luchamask', J.ang, hairSway); hatShape(ctx, look.hat, rx, ry, oe); ctx.restore(); return; }
     ctx.fillStyle = sk || skin; ctx.beginPath(); if (shape === 'square') { ctx.rect(-rx, -ry, rx * 2, ry * 2); } else ctx.ellipse(0, 0, rx, ry, 0, 0, 7); ctx.fill();
     // neck
     if (!sk) {
       const f = look.face, fc = look.facial;
+      const hdF = o.hd && drawFaceHD(ctx, look, rx, ry, shape, skin); // HD faces: the full-resolution face pass (render/face-hd.js); false = style left to the code below
+      if (!hdF) {
       if (!['paint', 'skull', 'mask', 'luchamask', 'crowpaint'].includes(f.style)) { // form shading: shadow crescent on the back / underside of the skull + jaw, cheekbone highlight
         ctx.save(); ctx.beginPath(); if (shape === 'square') ctx.rect(-rx, -ry, rx * 2, ry * 2); else ctx.ellipse(0, 0, rx, ry, 0, 0, 7); ctx.clip();
         ctx.fillStyle = dk(skin); ctx.fillRect(-rx - 1, -ry - 1, rx * 2 + 2, ry * 2 + 2); ctx.fillStyle = skin; ctx.beginPath(); if (shape === 'square') ctx.rect(-rx + 0.8, -ry + 0.7, rx * 2, ry * 2); else ctx.ellipse(0.8, 0.65, rx, ry, 0, 0, 7); ctx.fill();
@@ -422,12 +430,17 @@ export function drawWrestler(ctx, look, pose, sx, sy, face, o = {}) {
         if (fc.c2 && fc.c2 !== fc.c1 && ['beard', 'fullbeard', 'longbeard', 'goatee'].includes(fc.style)) { ctx.fillStyle = fc.c2; const bot = fc.style === 'longbeard' ? -7.6 : -ry - (fc.style === 'fullbeard' ? 1.0 : 0.4); ctx.fillRect(2.2, bot, 1.1, -2.8 - bot); } // facial.c2: a dark centre stripe down the chin (Sting's painted beard)
         if (fc.style !== 'stubble') { ctx.fillStyle = shade(skin, -0.4); ctx.fillRect(2.7, -2.6, 1.1, 0.45); } // mouth stays readable through the beard
       }
+      }
       hairShape(ctx, look.hair.style, rx, ry, 0, look.hair.c1, look.hair.c2, f.style === 'mask' || f.style === 'luchamask', J.ang, hairSway);
       hatShape(ctx, look.hat, rx, ry, 0);
+      if (o.hd) hairHD(ctx, look, rx, ry);
       if (o.blood > 0) { ctx.fillStyle = '#b3001b'; ctx.globalAlpha = Math.min(1, 0.4 + o.blood); ctx.fillRect(0.5, 1.8, 3.6, 1.6); if (o.blood > 0.35) { ctx.fillRect(2.8, -3.5, 1.2, 5); ctx.fillRect(1.0, -4, 0.9, 5); } if (o.blood > 0.7) ctx.fillRect(-1.2, -3, 1, 6); ctx.globalAlpha = o.alpha ?? 1; }
     }
     ctx.restore();
   };
+  // HD faces (render.js hdHeads): o.part = 'head' draws only the head (outline + fill) at the overlay's resolution; 'farm' only the front arm (its silhouette masks the head)
+  if (o.part === 'head') { if (!o.hd) drawHead(0); drawHead(1); ctx.restore(); return J; } // HD: no outline of its own, the pixel sprite's 1-px outline frames it
+  if (o.part === 'farm') { drawLimbArm(J.fa, false, 0); drawLimbArm(J.fa, false, 1); ctx.restore(); return J; }
   // shadow-free; order: back arm, back leg, torso, front leg, head, front arm
   for (let pass = 0; pass < 2; pass++) {
     if (pass === 1) { drawLimbArm(J.ba, true, 1); drawLeg(J.bl, true, 1); drawTorso(1); drawLeg(J.fl, false, 1); drawHead(1); drawLimbArm(J.fa, false, 1); }
@@ -464,6 +477,10 @@ function topPattern(ctx, top, hip, sh, ww, cw, J, skin) { const fx = Math.cos(J.
   else if (P === 'boxprint') { const c0 = part(hip, sh, 0.62), ox = fx * (cw / 2 - 2.4), oy = fy * (cw / 2 - 2.4); // big box-frame chest print (c2 frame + letters, c3 splatter); generic, no words
     ctx.fillStyle = top.c2; ctx.fillRect(c0.x + ox - 2.6, c0.y + oy - 1.9, 5.2, 3.8); ctx.fillStyle = top.c1; ctx.fillRect(c0.x + ox - 2.0, c0.y + oy - 1.3, 4.0, 2.6); ctx.fillStyle = top.c2; for (const dx of [-1.6, -0.3, 1.0]) ctx.fillRect(c0.x + ox + dx - 0.05, c0.y + oy - 1.0, 0.75, 2.0);
     if (top.c3 && top.c3 !== top.c1) { ctx.fillStyle = top.c3; ctx.fillRect(c0.x + ox - 2.6, c0.y + oy + 0.9, 1.0, 0.7); ctx.fillRect(c0.x + ox + 1.7, c0.y + oy - 1.9, 0.9, 0.6); } }
+  else if (P === 'mdkprint') { const c0 = part(hip, sh, 0.62), ox = fx * (cw / 2 - 2.4), oy = fy * (cw / 2 - 2.4); // Nick Gage's MDK tee: white box frame, three red block letters (M D K) with white edges
+    const X = c0.x + ox, Y = c0.y + oy; ctx.fillStyle = top.c2; ctx.fillRect(X - 2.8, Y - 1.9, 5.6, 3.8); ctx.fillStyle = top.c1; ctx.fillRect(X - 2.25, Y - 1.35, 4.5, 2.7);
+    ctx.fillStyle = top.c3 || '#c8282a'; ctx.fillRect(X - 1.95, Y - 1.05, 1.25, 2.1); ctx.fillRect(X - 0.55, Y - 1.05, 1.15, 2.1); ctx.fillRect(X + 0.75, Y - 1.05, 1.1, 2.1);
+    ctx.fillStyle = top.c1; ctx.fillRect(X - 1.5, Y - 1.05, 0.35, 1.1); ctx.fillRect(X - 0.2, Y - 0.6, 0.35, 1.2); ctx.fillRect(X + 1.2, Y - 0.2, 0.65, 0.4); } // the letters' counters
   else if (P === 'vneck' || P === 'abyss10') { const t0 = part(hip, sh, 0.99), ap = part(hip, sh, P === 'vneck' ? 0.56 : 0.8), F = d => ({ x: fx * d, y: fy * d });
     const a = F(cw / 2 + 0.2), b = F(cw / 2 - (P === 'vneck' ? 3.6 : 3.0)), c = F(cw / 2 - (P === 'vneck' ? 1.3 : 1.2));
     const vee = (inset) => { ctx.beginPath(); ctx.moveTo(t0.x + a.x, t0.y + a.y); ctx.lineTo(t0.x + b.x, t0.y + b.y + inset); ctx.lineTo(ap.x + c.x, ap.y + c.y + inset * 0.6); ctx.closePath(); ctx.fill(); };

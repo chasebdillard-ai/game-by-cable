@@ -10,7 +10,9 @@ import { KX, KY, RING_Z, ROPE_Z, POST_Z, RingGeo } from '../engine/ring.js';
 import { LADDER_SIZES } from '../engine/match.js';
 import { drawChamber, drawPod, chamberLights, paintChamberFloor } from './chamber-draw.js';
 import { getPose, normLook, joints } from './sprite.js';
-import { drawCrisp } from './crisp.js';
+import { drawCrisp, blitLog, spriteSway } from './crisp.js';
+import { drawTron } from './tron.js';
+import { hdHeadsAllowed, queueHead, drawHeads, ropeLayer } from './hd-heads.js';
 import { shade, cachedImg, whenImg, seeded, clamp, lerp } from '../engine/util.js';
 import { ropeStyle, normArena } from '../data/data.js';
 import { REFEREE } from '../data/referee.js';
@@ -54,7 +56,7 @@ export function podiumBelts(belt, x, y, w, h) { if (!belt || !belt.podiumPair) r
 export class Renderer {
   constructor(canvas, hud) {
     this.c = canvas; this.g = canvas.getContext('2d'); this.hud = hud; this.h = hud ? hud.getContext('2d') : null;
-    this.cam = { x: 0, y: 0, shake: 0 }; this.banners = []; this.sparks = []; this.ropeFx = {}; this.opts = { bars: false, names: true, tags: 'name' };
+    this.cam = { x: 0, y: 0, shake: 0 }; this.banners = []; this.sparks = []; this.ropeFx = {}; this.opts = { bars: false, names: true, tags: 'name', hdHeads: true };
     this.tint = null; this.camLock = null; this.spot = null; this.resize(DW, DH);
   }
   resize(pw, ph) {
@@ -74,7 +76,7 @@ export class Renderer {
   poly(g, pts, z, P = this.P.bind(this)) { g.beginPath(); pts.forEach((v, i) => { const p = P(v.x, v.y, z); i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y); }); g.closePath(); g.fill(); }
   buildLayers() { this.led = ledOn(this.arena) ? (this.led && this.led.A === this.arena ? this.led : new LedBoard(this.arena)) : null; this.buildLayers0(); if (this.light && this.m) this.bakeLight(); }
   buildLayers0() {
-    const A = this.arena, R = this.m.ring, Z = this.ZM, P = this.P.bind(this);
+    const A = this.arena, R = this.m.ring, Z = this.ZM, P = this.P.bind(this); this.ledRect = null;
     this.postSprite = T.postSprite(this, A); this.padCache = new Map();
     // ---- background: floor, stage, padded mats (+ optional second ring)
     const [bg, b] = this.mk(); this.bg = bg; this.bgG = b;
@@ -106,7 +108,7 @@ export class Renderer {
     fgc.setTransform(1, 0, 0, 1, 0, 0); for (const s of seats) if (s.front) T.fan(fgc, s, 0, Z, P(s.x, s.y, 0), true);
     fgc.setTransform(Z, 0, 0, Z, 0, 0);
     // lighting vignette (drawn per frame in world space; no extra full-size layer)
-    const cp = P(0, 0, RING_Z); const grd = this.g.createRadialGradient(cp.x, cp.y, 40, cp.x, cp.y, 330);
+    const cp = P(0, 0, RING_Z); const grd = this.g.createRadialGradient(cp.x, cp.y, 40, cp.x, cp.y, 330); this.vigAt = { x: cp.x, y: cp.y, a: 0.55 * (A.light ?? 0.85) }; // hd-heads.js reads the vignette at a head's centre
     grd.addColorStop(0, 'rgba(0,0,0,0)'); grd.addColorStop(0.55, 'rgba(0,0,0,0.06)'); grd.addColorStop(1, `rgba(0,0,0,${0.55 * (A.light ?? 0.85)})`); this.vignette = grd;
   }
   /** commentary desk (always, unless the arena turns it off) + a podium beside it for tournament prizes.
@@ -159,17 +161,20 @@ export class Renderer {
     const m = this.m, g = this.g, R = m && m.ring, Z = this.ZM; if (!m) return; const A0 = this.arena;
     this.fdt = Math.min(dt || 0, 0.1); this.podHud = null; beltRigsGC(); this.handleEvents(dt); this.paintDecals(); this.stepRing(dt || 1 / 60); const rb = Math.round((this.ringBob || 0) * Z);
     let act = m.all.filter(w => (w.legal || m.tornado) && !w.out && !w.hidden && w.state !== 'waiting'); if (!act.length) act = m.all.filter(w => !w.hidden); let cx = 0, cy = 0; act.forEach(w => { const p = this.P(w.x, w.y, w.z); cx += p.x; cy += p.y; }); cx /= act.length || 1; cy /= act.length || 1;
-    let tx = clamp(cx - OX, -230, 230), ty = clamp(cy - 22 - OY - (m.item && m.all.some(w => w.lad && (w.climbZ || 0) > 20) ? 52 : 0), -210, 140); /* ladder climbs: frame the hanging prize too */ if (m.asy) ty = asylumCam(this, tx, ty, OY).y; /* Steel Asylum: keep climbers on the dome in frame */ if (m.pj) ty = punjabiCam(this, tx, ty, OY).y; /* Punjabi Prison: keep climbers on the bamboo in frame */ if (this.camLock) { tx = this.camLock.x; ty = this.camLock.y; } else if (A0.venue === 'nxt') { const vc = nxtCam(this); if (vc) { tx = vc.x; ty = vc.y; if (vc.snap) { this.cam.x = tx; this.cam.y = ty; } } } /* NXT Arena venue: entrance camera (stage shot, then down the ramp) */
-    const k = this.camLock && this.camLock.snap ? 1 : 0.06; this.cam.x = lerp(this.cam.x, tx, k); this.cam.y = lerp(this.cam.y, ty, k);
+    if (this.entFocus) { const f = this.entFocus, p = this.P(f.x, f.y, f.z || 0); cx = p.x; cy = p.y - (f.up || 0); } // entrance camera (modes/entrance.js): follows the entrant from the stage down the ramp, the tron in frame on the stage
+    let tx = clamp(cx - OX, -230, 230), ty = clamp(cy - 22 - OY - (m.item && m.all.some(w => w.lad && (w.climbZ || 0) > 20) ? 52 : 0), -210, 140); /* ladder climbs: frame the hanging prize too */ if (m.asy) ty = asylumCam(this, tx, ty, OY).y; /* Steel Asylum: keep climbers on the dome in frame */ if (m.pj) ty = punjabiCam(this, tx, ty, OY).y; /* Punjabi Prison: keep climbers on the bamboo in frame */ if (this.entFocus) { tx = clamp(cx - OX, -300, 300); ty = clamp(cy - 22 - OY, -340, 160); } if (this.camLock) { tx = this.camLock.x; ty = this.camLock.y; } else if (A0.venue === 'nxt') { const vc = nxtCam(this); if (vc) { tx = vc.x; ty = vc.y; if (vc.snap) { this.cam.x = tx; this.cam.y = ty; } } } /* NXT Arena venue: entrance camera (stage shot, then down the ramp) */
+    const k = this.camLock && this.camLock.snap ? 1 : this.entFocus ? 1 - Math.pow(1 - 0.09, (this.fdt || 1 / 60) * 60) : 0.06; this.cam.x = lerp(this.cam.x, tx, k); this.cam.y = lerp(this.cam.y, ty, k);
     let sx = this.cam.shake > 0 ? (Math.random() - 0.5) * this.cam.shake * 2 : 0, sy = this.cam.shake > 0 ? (Math.random() - 0.5) * this.cam.shake : 0; this.cam.shake = Math.max(0, this.cam.shake - dt * 12); const sw = T.venueSway(this.arena, m.time || 0); if (sw) { sx += sw.x; sy += sw.y; }
     this.ox = Math.round((DW / 2 - OX - this.cam.x + sx) * Z); this.oy = Math.round((this.DHv / 2 - OY - this.cam.y + sy) * Z);
     const ox = this.ox, oy = this.oy;
+    this.headJobs = []; this._hdFrame = (this._hdFrame || 0) + 1; this.hdOn = hdHeadsAllowed(this); blitLog.on = this.hdOn; blitLog.list.length = 0; this._stage = 0; // HD faces (render/hd-heads.js)
     g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; g.fillStyle = '#07070c'; g.fillRect(0, 0, this.c.width, this.c.height);
     g.drawImage(this.bg, ox, oy);
     const heat = m.heat || 0, cheer = (this.cheerT || 0) > 0; this.cheerT = Math.max(0, (this.cheerT || 0) - dt);
     const fr = cheer ? (Math.floor(m.time * 8) % 2 ? 2 : 1) : heat > 0.6 ? (Math.floor(m.time * 5) % 2 ? 2 : 0) : (Math.floor(m.time * (2 + heat * 6)) % 2);
     g.drawImage(this.crowd[fr][0], ox, oy);
     const Gl = R.multi ? R.outline : R; if (this.led) { this.led.update(dt, m.time || 0, cheer, this.plate); this.led.drawSet(this, g, Gl); this.led.drawBarricades(this, g, Gl, Gl.offset(R.apronW + R.floorW), 'back'); } // LED arenas (render/led.js): big screen, ribbon boards, back barricades
+    if (this.tron && this.ledRect) { this.world(); drawTron(this, g, this.tron, m.time); g.setTransform(1, 0, 0, 1, 0, 0); } // entrance: the entrant's own graphic on the stage screen (render/tron.js)
     if (this.spot) { this.world(); const p = this.P(this.spot.x, this.spot.y, this.spot.z || 0); const gr = g.createRadialGradient(p.x, p.y, 1, p.x, p.y, 22); gr.addColorStop(0, this.spot.c + '88'); gr.addColorStop(1, this.spot.c + '00'); g.fillStyle = gr; g.beginPath(); g.ellipse(p.x, p.y, 24, 10, 0, 0, 7); g.fill();
       const bm = g.createLinearGradient(p.x, p.y - 120, p.x, p.y); bm.addColorStop(0, this.spot.c + '00'); bm.addColorStop(1, this.spot.c + '30'); g.fillStyle = bm; g.beginPath(); g.moveTo(p.x - 6, p.y - 120); g.lineTo(p.x + 6, p.y - 120); g.lineTo(p.x + 20, p.y); g.lineTo(p.x - 20, p.y); g.closePath(); g.fill(); g.setTransform(1, 0, 0, 1, 0, 0); }
     if (A0.venue === 'nxt') { const fx = this.nxtFx && this.nxtFx.A === A0 ? this.nxtFx : (this.nxtFx = new NxtFx(A0)); fx.update(this, dt, m.time || 0, cheer); fx.drawSet(this, g, R.multi ? R.outline : R, dt); } // NXT Arena venue: live LED walls, arch, screens (render/nxt-arena.js)
@@ -193,17 +198,17 @@ export class Renderer {
     this.drawTacks(); this.entBob = this.ringBob || 0;
     if (m.pj) { this.world(); drawPunjabiInner(this, 'back'); this.world(); } // Punjabi Prison: inner cage back walls + doors
     if (m.asy) { this.world(); drawAsylum(this, 'back'); this.world(); } // Steel Asylum back walls: before the back-apron sprites (a man climbing the back wall stands in front of it)
-    for (const e of buckets[1]) this.drawEnt(e);
+    this._stage = 1; for (const e of buckets[1]) this.drawEnt(e);
     if (m.cage || m.rules.warcage) this.drawCage(false);
     this.drawPostsRopes('back');
-    this.world(); for (const e of buckets[2]) this.drawEnt(e);
+    this._stage = 2; this.world(); for (const e of buckets[2]) this.drawEnt(e);
     this.drawPostsRopes('front');
-    this.world(); for (const e of buckets[3]) this.drawEnt(e);
+    this._stage = 3; this.world(); for (const e of buckets[3]) this.drawEnt(e);
     if (m.cage || m.rules.warcage) this.drawCage(true);
     if (m.asy) { this.world(); drawAsylum(this, 'front'); this.world(); } // Steel Asylum front walls + dome (see-through)
     if (m.pj) { this.world(); drawPunjabiInner(this, 'front'); this.world(); } // Punjabi Prison: inner cage front walls + doors (see-through)
     if (m.item) this.drawItem();
-    this.entBob = 0; const rrOut = m.rr ? buckets[4].filter(e => Math.hypot(e.x, e.y) > m.rr.Rw) : []; for (const e of buckets[4]) if (!rrOut.includes(e)) this.drawEnt(e);
+    this._stage = 4; this.entBob = 0; const rrOut = m.rr ? buckets[4].filter(e => Math.hypot(e.x, e.y) > m.rr.Rw) : []; for (const e of buckets[4]) if (!rrOut.includes(e)) this.drawEnt(e);
     if (m.ch) { this.world(); drawChamber(this, true); this.world(); }
     if (m.pj) { this.world(); drawPunjabiOuter(this, true); this.world(); for (const e of pjFront) this.drawEnt(e); this.world(); } // Punjabi Prison: near half of the octagon (see-through), then anyone outside it
     if (m.rr) { this.world(); drawReaper(this, true); this.world(); for (const e of rrOut) this.drawEnt(e); this.world(); } // Reaper's Room: near half (see-through) in front of the floor fight; anyone already out the door in front of it
@@ -213,10 +218,11 @@ export class Renderer {
     this.world(); g.fillStyle = this.vignette; g.fillRect(-ox / Z, -oy / Z, this.c.width / Z, this.c.height / Z);
     if (A0.venue && A0.venue !== 'arena' || A0.wash || A0.haze || A0.strobe || (A0.houseLights ?? 0.15) !== 0.15) T.venueLight(this, g, A0, m, cheer, this.c.width, this.c.height);
     if (m.ch) chamberLights(this, g, this.c.width, this.c.height);
-    if (this.flashA > 0.01) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = this.flashA; g.fillStyle = '#fff'; g.fillRect(0, 0, this.c.width, this.c.height); g.globalAlpha = 1; this.flashA *= Math.pow(0.02, this.fdt || 1 / 60); }
+    this._flashA = this.flashA; if (this.flashA > 0.01) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = this.flashA; g.fillStyle = '#fff'; g.fillRect(0, 0, this.c.width, this.c.height); g.globalAlpha = 1; this.flashA *= Math.pow(0.02, this.fdt || 1 / 60); }
     if (this.tint) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = this.tint.a; g.fillStyle = this.tint.c; g.fillRect(0, 0, this.c.width, this.c.height); g.globalAlpha = 1; }
     this.drawSparks(dt);
-    if (this.h) { if (this.hideHud) this.h.clearRect(0, 0, this.hud.width, this.hud.height); else this.drawHud(dt); }
+    if (this.h) { if (this.hideHud) { this.h.clearRect(0, 0, this.hud.width, this.hud.height); if (this.hdOn) drawHeads(this, this.h); } else this.drawHud(dt); }
+    blitLog.on = false;
   }
   /** banner text always fits the screen width (1920 px TVs, phone portrait): split at ' · ' / ' — ' onto two lines, then shrink. Cached per banner. */
   fitBanner(h, b, Wd, fs) { if (b.fitW === Wd && b.fitFs === fs) return; const max = Wd * 0.92, f = sz => `900 italic ${Math.round(sz)}px "Arial Black", Impact, sans-serif`;
@@ -250,11 +256,12 @@ export class Renderer {
       if (w.special > 0 && Math.floor(m.time * 8) % 2) { g.fillStyle = 'rgba(255,210,60,0.35)'; g.beginPath(); g.ellipse(gp.x, gp.y, 12, 4.6, 0, 0, 7); g.fill(); }
       const dp = this.smoothPose(w); const spc = dp.sp ? Math.cos(dp.sp * Math.PI / 180) : 1; // airborne turns: mirror past 90°, squash toward edge-on
       const bc = w.beltCarry && !w.hidden ? (w.entBelt || (this.plate && this.plate.belt)) : null; if (bc) this.drawBeltCarry(g, w, dp, bc, p.x * Z + this.ox, p.y * Z + this.oy, 0); // strap + plate behind the body
-      drawCrisp(g, w.look, dp, p.x * Z + this.ox, p.y * Z + this.oy, spc < 0 ? -w.face : w.face, SPRITE_SCALE * Z, { blood: m.rules.blood ? w.blood : 0, tacks: w.tacks, flash: w.flashT > 0, robe: w.state === 'entering' && !w.robeOff, sqx: Math.max(0.3, Math.abs(spc)) });
+      const wo = { blood: m.rules.blood ? w.blood : 0, tacks: w.tacks, flash: w.flashT > 0, robe: w.state === 'entering' && !w.robeOff, sqx: Math.max(0.3, Math.abs(spc)), sway: spriteSway(p.x * Z + this.ox) };
+      drawCrisp(g, w.look, dp, p.x * Z + this.ox, p.y * Z + this.oy, spc < 0 ? -w.face : w.face, SPRITE_SCALE * Z, wo); if (this.hdOn) queueHead(this, w.look, dp, p.x * Z + this.ox, p.y * Z + this.oy, spc < 0 ? -w.face : w.face, SPRITE_SCALE * Z, wo);
       if (bc) this.drawBeltCarry(g, w, dp, bc, p.x * Z + this.ox, p.y * Z + this.oy, 1); // the end of the strap over the shoulder, across the chest
       this.world(); if (w.held) this.drawObj(w.held, p.x + w.face * 6, p.y - 26, true, w.face);
       return; }
-    if (e.k === 'ref') { const r = e.r || m.ref; const p = this.P(r.x, r.y, r.z - (r.z > 0 ? (this.entBob || 0) : 0)); g.fillStyle = 'rgba(0,0,0,0.25)'; g.beginPath(); g.ellipse(p.x, p.y, 8, 3, 0, 0, 7); g.fill(); drawCrisp(g, REF_LOOK, r.pose, p.x * Z + this.ox, p.y * Z + this.oy, r.face, SPRITE_SCALE * Z, {}); this.world(); return; }
+    if (e.k === 'ref') { const r = e.r || m.ref; const p = this.P(r.x, r.y, r.z - (r.z > 0 ? (this.entBob || 0) : 0)); g.fillStyle = 'rgba(0,0,0,0.25)'; g.beginPath(); g.ellipse(p.x, p.y, 8, 3, 0, 0, 7); g.fill(); const ro = { sway: spriteSway(p.x * Z + this.ox) }; drawCrisp(g, REF_LOOK, r.pose, p.x * Z + this.ox, p.y * Z + this.oy, r.face, SPRITE_SCALE * Z, ro); if (this.hdOn) queueHead(this, REF_LOOK, r.pose, p.x * Z + this.ox, p.y * Z + this.oy, r.face, SPRITE_SCALE * Z, ro); this.world(); return; }
     if (e.k === 'mgr') { const mg = e.mg; const p = this.P(mg.x, mg.y, mg.z || 0); g.fillStyle = 'rgba(0,0,0,0.25)'; g.beginPath(); g.ellipse(p.x, p.y, 8, 3, 0, 0, 7); g.fill(); drawCrisp(g, mg.look, mg.pose, p.x * Z + this.ox, p.y * Z + this.oy, mg.face, SPRITE_SCALE * Z, {}); this.world(); return; }
     if (e.k === 'desk') return this.drawDesk(e);
     if (e.k === 'podium') return this.drawPodium(e);
@@ -382,7 +389,8 @@ export class Renderer {
   ropeLeans() { const m = this.m, out = {}; for (const w of m.all) { if (w.hidden || w.out) continue; for (const rg of m.ring.rings) { const sd = rg.sd(w.x, w.y); if (sd < -0.62 || sd > 0.4) continue; const e = rg.nearestEdge(w.x, w.y);
       const u = clamp(((w.x - e.a.x) * e.tx + (w.y - e.a.y) * e.ty) / e.len, 0.06, 0.94); const kg = clamp(((w.d && w.d.weightKg) || 100) / 110, 0.7, 1.5); const amt = clamp((sd + 0.62) / 0.8, 0, 1) * 0.26 * kg;
       if (!out[e.i] || out[e.i].amt < amt) out[e.i] = { u, amt }; } } this.ropeLean = out; }
-  drawPostsRopes(which) { if (which === 'back') this.ropeLeans(); const g = this.g; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); for (const rg of this.m.ring.rings) T.ringRopes(this, g, this.arena, rg, (x, y, z) => this.PX(x, y, z - (this.ringBob || 0)), which, this.ropeFx); g.restore(); }
+  drawPostsRopes(which) { if (which === 'back') this.ropeLeans(); const g = this.hdOn && this.headJobs.length ? ropeLayer(this, which) : this.g; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); for (const rg of this.m.ring.rings) T.ringRopes(this, g, this.arena, rg, (x, y, z) => this.PX(x, y, z - (this.ringBob || 0)), which, this.ropeFx); g.restore();
+    if (g !== this.g) { this.g.save(); this.g.setTransform(1, 0, 0, 1, 0, 0); this.g.drawImage(g.canvas, 0, 0); this.g.restore(); } } // HD faces: ropes via a layer the head masks reuse
   drawObj(o, x, y, held, face) {
     const g = this.g; x = Math.round(x); y = Math.round(y);
     if (o.type === 'chair') { g.fillStyle = '#6a7078'; if (held) { g.fillRect(x - 5, y - 6, 10, 8); g.fillStyle = '#9aa2ac'; g.fillRect(x - 4, y - 5, 8, 2); return; } g.fillRect(x - 4, y - 12, 8, 7); g.fillStyle = '#8b939c'; g.fillRect(x - 5, y - 6, 10, 2); g.fillStyle = '#50565e'; g.fillRect(x - 4, y - 4, 1, 4); g.fillRect(x + 3, y - 4, 1, 4); return; }
@@ -541,6 +549,7 @@ export class Renderer {
   // crisp HUD on the high-res overlay canvas
   drawHud(dt) {
     const h = this.h, m = this.m, cv = this.hud; const Wd = cv.width, Hd = cv.height; h.clearRect(0, 0, Wd, Hd); const k = Wd / this.c.width, Z = this.ZM; const fs = Math.max(11, Math.round(Hd / 26));
+    if (this.hdOn) drawHeads(this, h); // HD faces under the HUD text
     const toS = (x, y, z) => { const p = this.P(x, y, z); return { x: (p.x * Z + this.ox) * k, y: (p.y * Z + this.oy) * k }; };
     if (this.podHud) { const P0 = this.podHud; for (const q of podiumBelts(P0.belt, P0.x * k, P0.y * k, P0.w * k, (P0.h || P0.w * 0.42) * k)) drawBeltLit(h, P0.belt, q.x, q.y, q.w, { maxH: q.w * 0.5, phase: shinePhase(undefined, 3.6, q.ph), light: 0.08, shine: 0.85 }); } // ringside podium belt (see drawPodium)
     this.drawTags(h, toS, fs);

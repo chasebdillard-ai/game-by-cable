@@ -54,10 +54,15 @@ export class Entrance {
     const P = this.path; const mid = { x: lerp(P.rampTop.x, P.rampEnd.x, 0.55), y: lerp(P.rampTop.y, P.rampEnd.y, 0.55), z: lerp(P.rampTop.z, P.rampEnd.z, 0.55) };
     gp.legs = [[P.stage, P.rampTop], [P.rampTop, mid], [mid, mid, 'pose'], [mid, P.rampEnd], [P.rampEnd, P.floor], [P.floor, P.apron, 'climb'], [P.apron, { x: P.inside.x, y: P.inside.y, z: RING_Z }, 'through']];
     gp.pyroDone = false;
+    // his own graphic on the stage screen (render/tron.js; spec in data/presentation.js entrance.tron, else a name card in his light colour)
+    this.r.tron = Object.assign({ text: gp.ws.map(w => w.name.replace(/\s+['’]\d{2}$/, '')).join(' & '), light: e.light || '#ffd23c', motif: 'pulse' }, e.tron || {}, { t: 0, hit: gp.hitAt });
+    this.r.entFocus = { x: this.path.stage.x, y: this.path.stage.y, z: 10, up: 44 };
   }
+  /** entrance camera: on the entrant, framed high on the stage (the tron in shot), settling to the normal framing as he reaches the ring */
+  focus(gp) { const w = gp.ws[0]; if (!w) return; const k = Math.max(0, Math.min(1, (w.x - this.path.stage.x) / ((this.path.floor.x - this.path.stage.x) || 1))); this.r.entFocus = { x: w.x, y: w.y, z: w.z || 0, up: 44 * (1 - k) + 18 * k }; if (this.r.tron) this.r.tron.t = this.gt; }
   place(w, p, side) { const nx = 0.7071, ny = -0.7071; w.x = p.x + nx * (w.entOff || 0); w.y = p.y + ny * (w.entOff || 0); w.z = p.z ?? 0; }
   update(dt) {
-    if (this.done) return; this.t += dt; this.gt += dt; const gp = this.groups[this.gi]; const e = gp.e; this.r.plate && (this.r.plate.t += dt);
+    if (this.done) return; this.t += dt; this.gt += dt; const gp = this.groups[this.gi]; const e = gp.e; this.r.plate && (this.r.plate.t += dt); this.focus(gp);
     for (const tx of this.m.texts) tx.life -= dt; this.m.texts = this.m.texts.filter(tx => tx.life > 0);
     if (this.gt >= gp.s0 && this.gt < gp.stageT) { const i = Math.floor((this.gt - gp.s0) / BEAT), bt = (this.gt - gp.s0) - i * BEAT, b = gp.stageBeats[i]; this.beat(gp, b, 'stage' + i, bt); gp.mgrs.forEach(mg => { mg.pose = breathe(getPose('stance'), this.t); }); return; }
     if (this.gt < gp.s0) { gp.ws.forEach(w => { w.pose = breathe(getPose(w.entBelt ? 'taunt1' : e.pose), this.t); w.face = 1; w.beltRaise = !!w.entBelt; w.beltCarry = false; }); gp.mgrs.forEach(mg => { mg.pose = breathe(getPose('stance'), this.t); }); if (!gp.pyroDone && this.gt > gp.hitAt) { gp.pyroDone = true; const s = this.path.stage; if (e.pyro === 'sparks' || e.pyro === 'both') { this.r.pyro(s.x - 1.2, s.y + 1.2, 12, e.light); this.r.pyro(s.x + 1.2, s.y - 1.2, 12, e.light); sfx(e.pyro === 'both' ? 'pyro' : 'sparks', 0.8); } if (e.pyro === 'smoke' || e.pyro === 'both') this.r.pyro(s.x, s.y, 8, '#cfd4dc', 'smoke'); } return; }
@@ -101,6 +106,6 @@ export class Entrance {
   finish() {
     this.done = true; const m = this.m; for (const f of this.final) { const w = f.w; w.hidden = false; w.x = f.x; w.y = f.y; w.dir = f.dir; w.face = f.face; w.z = w.surf; w.beltRaise = false; w.beltCarry = false; w.entBelt = null; w.state = f.state === 'entering' ? 'stand' : f.state; w.t = 0; w.pose = getPose(f.state === 'apron' ? 'apron' : 'stance'); }
     for (const w of m.all) w.robeOff = false; for (const w of m.all) if (w._ringLook) { w.look = w._ringLook; w._ringLook = null; } for (const mg of (m.managers || [])) { mg.hidden = false; mg.x = mg.home.x; mg.y = mg.home.y; mg.z = 0; mg.pose = getPose('stance'); }
-    this.r.tint = null; this.r.spot = null; this.r.plate = null; m.events.push(...this.savedEvents); this.onDone && this.onDone();
+    this.r.tint = null; this.r.spot = null; this.r.plate = null; this.r.tron = null; this.r.entFocus = null; m.events.push(...this.savedEvents); this.onDone && this.onDone();
   }
 }
