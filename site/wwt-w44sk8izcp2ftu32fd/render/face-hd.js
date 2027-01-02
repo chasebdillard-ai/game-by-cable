@@ -47,6 +47,7 @@ export function drawFaceHD(ctx, look, rx, ry, shape, skin, expr) {
   // ---- paint that sits on the skin (under the features' own drawing)
   const paint = v === 'darby' ? 'darby' : v === 'jeff' ? 'jeff' : st === 'skull' ? 'skull' : st === 'halfpaint' ? 'half' : null;
   if (paint) paintLayer(ctx, paint, f, rx, ry, shape);
+  if (v === 'umaga') umagaPaint(ctx, f, rx, ry, shape); // Umaga's black Samoan face paint (on the skin, under the eye/nose/mouth)
   const painted = paint === 'skull' || paint === 'jeff';
   // ---- ear (behind the cheek): C-shaped rim, inner fold, lobe; Jeff Hardy's ear gauges
   if ((!painted || paint === 'jeff') && v !== 'cena' && v !== 'cardona') {
@@ -74,7 +75,7 @@ export function drawFaceHD(ctx, look, rx, ry, shape, skin, expr) {
   else fillP(ctx, browC, [ex - 1.3, ey + 1.2, ex + 0.2, ey + 1.5, ex + 1.4, ey + 1.18, ex + 1.35, ey + 0.72, ex + 0.2, ey + 0.95, ex - 1.3, ey + 0.82]);
   if (!painted) { ctx.globalAlpha = 0.5; stroke(ctx, sD, 0.25, [ex + 0.2, ey + 1.6, ex + 1.2, ey + 1.5]); ctx.globalAlpha = 1; } // brow ridge
   // ---- mouth: lips at the front of the face, corner crease (per-wrestler grins: see likeness() below)
-  const own = v === 'cena' || v === 'cardona';
+  const own = v === 'cena' || v === 'cardona' || v === 'umaga';
   if (own) likenessUnder(ctx, v, look, rx, ry, skin, expr);
   if (!painted && !own) { const my = -2.55; fillP(ctx, lip, [nx - 1.55, my + 0.1, nx - 0.3, my + 0.45, nx + 0.15, my + 0.25, nx + 0.1, my - 0.35, nx - 0.5, my - 0.55, nx - 1.55, my - 0.05]); stroke(ctx, shade(lip, -0.35), 0.22, [nx - 1.6, my + 0.02, nx - 0.4, my + 0.12, nx + 0.15, my + 0.05]); stroke(ctx, sD, 0.2, [nx - 1.75, my + 0.35, nx - 1.65, my - 0.25]); ctx.globalAlpha = 0.45; stroke(ctx, sD, 0.2, [nx - 0.8, -1.3, nx - 1.55, my + 0.55]); ctx.globalAlpha = 1; } // nasolabial fold
   // chin point
@@ -91,6 +92,14 @@ export function drawFaceHD(ctx, look, rx, ry, shape, skin, expr) {
 // toothy grin through the beard; expr 'taunt' = eyes squeezed shut, mouth wide open, tongue out (his studio-photo / "woo woo woo" face).
 function likenessUnder(ctx, v, look, rx, ry, skin, expr) {
   const sD = shade(skin, -0.16), sDD = shade(skin, -0.32), sL = shade(skin, 0.12), nx = rx, my = -2.55;
+  if (v === 'umaga') { // Umaga (IMG_2181): a snarling grimace, lips drawn back off gold teeth; heavy cheeks
+    fillP(ctx, '#2a0c0e', [nx - 1.7, my + 0.55, nx - 0.6, my + 0.75, nx + 0.2, my + 0.5, nx + 0.25, my - 0.45, nx - 0.6, my - 0.55, nx - 1.6, my - 0.15]); // open mouth
+    fillP(ctx, '#d6a83a', [nx - 1.4, my + 0.58, nx - 0.5, my + 0.72, nx + 0.15, my + 0.48, nx + 0.14, my + 0.12, nx - 0.5, my + 0.22, nx - 1.35, my + 0.2]); // gold upper teeth
+    ctx.strokeStyle = '#8a6418'; ctx.lineWidth = 0.08; ctx.beginPath(); for (const x of [nx - 1.0, nx - 0.6, nx - 0.2]) { ctx.moveTo(x, my + 0.2); ctx.lineTo(x + 0.04, my + 0.66); } ctx.stroke(); ell(ctx, '#f3e2a0', nx - 0.55, my + 0.52, 0.18, 0.06);
+    fillP(ctx, '#e8dccb', [nx - 1.2, my - 0.2, nx - 0.2, my - 0.3, nx + 0.15, my - 0.2, nx + 0.1, my - 0.42, nx - 1.1, my - 0.38]); // lower teeth
+    fillP(ctx, mix(skin, '#7a3434', 0.35), [nx - 1.75, my + 0.6, nx - 0.6, my + 0.95, nx + 0.35, my + 0.62, nx + 0.3, my + 0.48, nx - 0.6, my + 0.72, nx - 1.65, my + 0.45]); // upper lip, curled
+    fillP(ctx, mix(skin, '#7a3434', 0.4), [nx - 1.5, my - 0.3, nx - 0.6, my - 0.6, nx + 0.3, my - 0.5, nx + 0.25, my - 0.75, nx - 0.6, my - 0.95, nx - 1.5, my - 0.55]); // lower lip, pushed out
+    ctx.globalAlpha = 0.6; stroke(ctx, sDD, 0.22, [nx - 0.7, -1.2, nx - 1.75, my + 0.55, nx - 2.1, my - 0.3]); ctx.globalAlpha = 1; return; } // deep snarl line
   if (v === 'cena') {
     ctx.save(); headPath(ctx, 'jaw', rx, ry); ctx.clip();
     ctx.globalAlpha = 0.55; fillP(ctx, sD, [-1.2, -1.2, 0.6, -2.2, nx * 0.42, -ry + 0.15, -rx * 0.4, -ry * 0.86]); ctx.globalAlpha = 1; // masseter / jaw-angle shadow
@@ -111,6 +120,13 @@ function likenessUnder(ctx, v, look, rx, ry, skin, expr) {
 }
 function likenessOver(ctx, v, look, rx, ry, skin, expr) {
   const sD = shade(skin, -0.16), sDD = shade(skin, -0.32), nx = rx, my = -2.55, ex = 2.75, ey = 0.78;
+  if (v === 'umaga') { const K = hex((look.face && look.face.c1) || '#0f0f11'); // over the features: paint stripes on the nose bridge, thin moustache, the wide-open glare
+    ctx.save(); ctx.beginPath(); ctx.moveTo(nx - 0.9, 1.25); ctx.lineTo(nx + 0.1, 0.35); ctx.lineTo(nx + 0.85, -0.95); ctx.lineTo(nx - 0.9, -1.1); ctx.closePath(); ctx.clip();
+    for (const y of [0.9, 0.15, -0.55]) fillP(ctx, K, [nx - 1.0, y, nx + 1.0, y - 0.55, nx + 1.0, y - 0.85, nx - 1.0, y - 0.3]); ctx.restore(); // nose-bridge stripes
+    fillP(ctx, '#141012', [nx - 1.7, my + 0.95, nx - 0.6, my + 1.15, nx + 0.35, my + 0.85, nx + 0.3, my + 0.7, nx - 0.6, my + 0.98, nx - 1.75, my + 0.75]); // thin moustache
+    fillP(ctx, '#141012', [nx - 1.8, my + 0.8, nx - 1.55, my + 0.8, nx - 1.45, my - 1.2, nx - 1.7, my - 1.2]); // down the corner of the mouth
+    ell(ctx, '#ece6de', ex + 0.2, ey + 0.08, 0.72, 0.36); ell(ctx, hex(look.eyes || '#2a1a10'), ex + 0.45, ey + 0.06, 0.3, 0.33); ell(ctx, '#0c0808', ex + 0.5, ey + 0.06, 0.15, 0.17); ell(ctx, '#ffffff', ex + 0.38, ey + 0.18, 0.07, 0.07); // wide glare: white shows round the iris
+    stroke(ctx, '#0e0a0c', 0.34, [ex - 0.55, ey + 0.2, ex + 0.2, ey + 0.5, ex + 0.95, ey + 0.32]); return; }
   if (v === 'cena') {
     // big ear set back, heavy straight brow + deep socket shadow
     fillP(ctx, shade(skin, -0.08), [ex - 0.85, ey + 0.55, ex + 0.95, ey + 0.5, ex + 1.0, ey + 0.2, ex + 0.2, ey + 0.28, ex - 0.8, ey + 0.2]); stroke(ctx, '#1a1012', 0.3, [ex - 0.75, ey + 0.2, ex + 0.2, ey + 0.28, ex + 0.98, ey + 0.2]); // heavy hooded upper lid (deep-set eyes)
@@ -206,4 +222,20 @@ export function hairHD(ctx, look, rx, ry) {
   }
   if (h.style === 'bald' || !st) { // scalp sheen on a bald head
     const sk = hex(look.skin); ctx.globalAlpha = 0.55; ctx.fillStyle = shade(sk, 0.2); ctx.beginPath(); ctx.ellipse(0.6, ry - 0.9, 1.6, 0.45, -0.15, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1; }
+}
+
+// Umaga (2009, owner photo IMG_2181): black paint in profile — nested chevrons + a centre stripe on the forehead, a thick band over the
+// brow sweeping back past the outer eye and down into a spiral (koru) on the cheek, and a hooked sweep along the jaw. Self-drawn shapes.
+function umagaPaint(ctx, f, rx, ry, shape) {
+  const K = hex(f.c1 || '#0f0f11'), ex = 2.75, ey = 0.78, nx = rx;
+  ctx.save(); headPath(ctx, shape, rx, ry); ctx.clip(); ctx.fillStyle = K; ctx.strokeStyle = K; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  for (const [y0, w] of [[2.55, 0.42], [3.3, 0.42], [4.05, 0.42]]) { ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(0.6, y0 + 1.25); ctx.lineTo(nx - 0.55, y0 - 0.05); ctx.stroke(); } // nested chevrons (the V's near arm)
+  fillP(ctx, K, [nx - 0.85, ry + 0.5, nx + 0.5, ry + 0.5, nx + 0.4, 1.55, nx - 0.3, 1.5]); // centre stripe down to the bridge
+  // band: from the front of the brow back over the eye to the temple, down behind the eye and forward into a spiral on the cheek
+  ctx.lineWidth = 0.95; ctx.beginPath(); ctx.moveTo(ex + 1.35, ey + 1.55); ctx.bezierCurveTo(ex + 0.3, ey + 2.2, ex - 1.2, ey + 2.0, ex - 1.7, ey + 0.9); ctx.bezierCurveTo(ex - 2.1, ey - 0.2, ex - 1.9, ey - 1.6, ex - 0.9, ey - 2.05);
+  ctx.bezierCurveTo(ex + 0.1, ey - 2.4, ex + 0.5, ey - 1.3, ex - 0.2, ey - 1.15); ctx.stroke(); ctx.beginPath(); ctx.arc(ex - 0.45, ey - 1.5, 0.38, 0, 7); ctx.fill(); // spiral eye of the koru
+  fillP(ctx, K, [ex + 1.5, ey + 1.2, ex + 1.5, ey + 1.9, ex + 0.9, ey + 1.95]); // point of the band at the brow
+  ctx.lineWidth = 0.55; ctx.beginPath(); ctx.moveTo(ex - 1.5, ey - 2.6); ctx.bezierCurveTo(ex - 1.0, -ry + 0.9, nx - 2.6, -ry + 0.1, nx - 1.9, -ry + 0.75); ctx.stroke(); // jaw sweep
+  fillP(ctx, K, [nx - 2.2, -ry + 0.45, nx - 1.5, -ry + 0.6, nx - 1.5, -ry + 1.5, nx - 1.9, -ry + 1.1]); // the hook turning up at the chin
+  ctx.restore();
 }
