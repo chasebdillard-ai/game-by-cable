@@ -23,7 +23,7 @@ export class Play {
     if (rules && rules.type === 'rumble' && !(+rules.rumbleCap)) rules = Object.assign({}, rules, { rumbleCap: phoneish() ? 8 : 10 }); // Royal Rumble 'Auto' cap: 8 in the ring on phones, 10 elsewhere
     this.m = new Match({ teams, ctrl: setup.ctrl, rules, arena, followLegal: true, managers: (setup.managers || []).map(id => (id && wrestler(id)) || null) });
     this.r.belt = setup.rules && setup.rules.title ? DB.titles.find(t => t.id === setup.rules.title) || null : null;
-    this.r.setMatch(this.m); input.setKb2(setup.ctrl.flat().includes(1)); input.clearPressed();
+    this.r.setMatch(this.m); this.r.bcam.allowReplay = !opts.online && !opts.attract; this.r.replaySfx = (n, v) => sfx(n, v); // broadcast camera instant replays (render/broadcast-cam.js): never online / in the attract loop input.setKb2(setup.ctrl.flat().includes(1)); input.clearPressed();
     this.titleOutcome = null; this.entr = null;
     // tournament prize on the podium by the commentary desk (vacant-title tournaments: the belt; cup tournaments: the trophy)
     const tz = setup.tournament; this.r.present = null; this.r.podium = null;
@@ -49,6 +49,7 @@ export class Play {
     const m = this.m; if (!m) return;
     if (this.entr && !this.entr.done) { const p0 = input.consume(0), p1 = input.consume(1); const any = o => Object.values(o.pressed || {}).some(Boolean);
       if (any(p0) || any(p1) || this.skipEntrance) { this.skipEntrance = false; this.entr.skip(); } else this.entr.update(Math.min(dt, 0.1) * (this.speed || 1)); this.r.draw(dt); return; }
+    if (this.r.bcam.replaying && !this.skipping) { const p0 = input.consume(0), p1 = input.consume(1); if ([p0, p1].some(o => Object.values(o.pressed || {}).some(Boolean))) this.r.bcam.skipReplay(); this.r.draw(dt); return; } // finisher replay: play waits, any button skips
     if (this.skipping) { const t0 = performance.now(); while (m.phase === 'fight' && performance.now() - t0 < 30) { m.step([]); m.events.length = 0; } if (m.phase !== 'fight') { this.skipping = false; } this.r.draw(dt); return; }
     if (!this.paused) {
       this.acc += Math.min(dt, 0.1) * this.speed; let first = true; const p0 = input.consume(0), p1 = input.consume(1);

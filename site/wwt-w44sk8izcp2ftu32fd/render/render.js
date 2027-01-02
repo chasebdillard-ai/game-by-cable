@@ -43,6 +43,7 @@ export const TEAM_COLORS = ['#ff4b4b', '#3d9bff', '#3fd06a', '#ffcc33', '#c27bff
 import { GRIPS as GRIPS_N } from '../engine/match.js';
 import { drawRoyalHud } from './royal-hud.js';
 import { drawRumbleHud, rumbleEvent } from './rumble-hud.js';
+import { BroadcastCam } from './broadcast-cam.js';
 /** Choose the canvas size for a CSS box: an integer number of device pixels per canvas pixel, ~640 canvas px wide. */
 // Graphics (enhancement sprint 2027-01-02): 'classic' = ~640 px wide pixel art (as before); 'hd' = whole-number scale to at most ~1100 px wide
 // (1920 TVs → 960×540, 4K → 960, 2560 → 853), i.e. 1.5–2.25× the detail, with soft-shaded sprites (crisp.js crispMode.soft).
@@ -59,8 +60,12 @@ export class Renderer {
   constructor(canvas, hud) {
     this.c = canvas; this.g = canvas.getContext('2d'); this.hud = hud; this.h = hud ? hud.getContext('2d') : null;
     this.cam = { x: 0, y: 0, shake: 0 }; this.banners = []; this.sparks = []; this.ropeFx = {}; this.opts = { bars: false, names: true, tags: 'name', hdHeads: true };
-    this.tint = null; this.camLock = null; this.spot = null; this.resize(DW, DH);
+    this.tint = null; this.camLock = null; this.spot = null; this.resize(DW, DH); this.bcam = new BroadcastCam(this);
   }
+  /** HUD-canvas helpers: a pixel-canvas x / y as it shows after the broadcast camera's zoom (render/broadcast-cam.js) */
+  vx(x) { const M = this.bcam ? this.bcam.M : null; return M ? x * M.z + M.tx : x; }
+  vy(y) { const M = this.bcam ? this.bcam.M : null; return M ? y * M.z + M.ty : y; }
+  get vz() { return this.bcam ? this.bcam.M.z : 1; }
   resize(pw, ph) {
     pw = Math.max(64, pw | 0); ph = Math.max(36, ph | 0); if (this.c.width === pw && this.c.height === ph && this.ZM) return;
     this.c.width = pw; this.c.height = ph; this.ZM = pw / DW; this.DHv = ph / this.ZM; this.g = this.c.getContext('2d'); this.g.imageSmoothingEnabled = false;
@@ -69,7 +74,7 @@ export class Renderer {
   /** logos on the ring (pack files load async): rebuild the static layers once each arrives */
   waitLogos(m) { const A = this.arena; const srcs = [A.matLogo, A.apronLogo, A.apronLogoSide, A.padLogo, A.postLogo, A.stageLogo, A.barricadeLogo, ...(A.apronLogos || []), ...(A.padLogos || [])].filter(s => s && !cachedImg(s));
     for (const s of new Set(srcs)) whenImg(s, () => { if (this.m === m) { clearTimeout(this._lt); this._lt = setTimeout(() => this.m === m && this.buildLayers(), 30); } }); }
-  setMatch(m) { this.m = m; this.rmHud = null; this.arena = normArena(m.arena); this.props = this.placeProps(); this.buildLayers(); this.waitLogos(m); this.decalCount = 0; this.cam.x = 0; this.cam.y = -10; this.sparks = []; this.banners = []; this.ropeFx = {}; this.tint = null; this.spot = null; }
+  setMatch(m) { this.m = m; this.rmHud = null; this.arena = normArena(m.arena); this.props = this.placeProps(); this.buildLayers(); this.waitLogos(m); this.decalCount = 0; this.cam.x = 0; this.cam.y = -10; if (this.bcam) this.bcam.reset(); this.sparks = []; this.banners = []; this.ropeFx = {}; this.tint = null; this.spot = null; }
   P(x, y, z = 0) { return { x: (x - y) * KX + OX, y: (x + y) * KY + OY - z }; }
   /** canvas-pixel position of a world point for the current frame */
   PX(x, y, z = 0) { const p = this.P(x, y, z); return { x: p.x * this.ZM + this.ox, y: p.y * this.ZM + this.oy }; }
@@ -162,6 +167,7 @@ export class Renderer {
   // ---------------- frame ----------------
   draw(dt) {
     const m = this.m, g = this.g, R = m && m.ring, Z = this.ZM; if (!m) return; const A0 = this.arena;
+    const rpl = this.bcam.rp ? this.bcam.apply(dt || 0) : false; // instant replay: recorded state on the real objects for this frame
     this.fdt = Math.min(dt || 0, 0.1); this.podHud = null; beltRigsGC(); this.handleEvents(dt); this.paintDecals(); this.stepRing(dt || 1 / 60); const rb = Math.round((this.ringBob || 0) * Z);
     let act = m.all.filter(w => (w.legal || m.tornado) && !w.out && !w.hidden && w.state !== 'waiting'); if (!act.length) act = m.all.filter(w => !w.hidden); let cx = 0, cy = 0; act.forEach(w => { const p = this.P(w.x, w.y, w.z); cx += p.x; cy += p.y; }); cx /= act.length || 1; cy /= act.length || 1;
     if (this.entFocus) { const f = this.entFocus, p = this.P(f.x, f.y, f.z || 0); cx = p.x; cy = p.y - (f.up || 0); } // entrance camera (modes/entrance.js): follows the entrant from the stage down the ramp, the tron in frame on the stage
@@ -169,7 +175,7 @@ export class Renderer {
     const k = this.camLock && this.camLock.snap ? 1 : this.entFocus ? 1 - Math.pow(1 - 0.09, (this.fdt || 1 / 60) * 60) : 0.06; this.cam.x = lerp(this.cam.x, tx, k); this.cam.y = lerp(this.cam.y, ty, k);
     let sx = this.cam.shake > 0 ? (Math.random() - 0.5) * this.cam.shake * 2 : 0, sy = this.cam.shake > 0 ? (Math.random() - 0.5) * this.cam.shake : 0; this.cam.shake = Math.max(0, this.cam.shake - dt * 12); const sw = T.venueSway(this.arena, m.time || 0); if (sw) { sx += sw.x; sy += sw.y; }
     this.ox = Math.round((DW / 2 - OX - this.cam.x + sx) * Z); this.oy = Math.round((this.DHv / 2 - OY - this.cam.y + sy) * Z);
-    const ox = this.ox, oy = this.oy;
+    const ox = this.ox, oy = this.oy; this.bcam.update(dt);
     this.headJobs = []; this._hdFrame = (this._hdFrame || 0) + 1; this.hdOn = hdHeadsAllowed(this); blitLog.on = this.hdOn; blitLog.list.length = 0; this._stage = 0; // HD faces (render/hd-heads.js)
     g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; g.fillStyle = '#07070c'; g.fillRect(0, 0, this.c.width, this.c.height);
     g.drawImage(this.bg, ox, oy);
@@ -225,7 +231,8 @@ export class Renderer {
     this._flashA = this.flashA; if (this.flashA > 0.01) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = this.flashA; g.fillStyle = '#fff'; g.fillRect(0, 0, this.c.width, this.c.height); g.globalAlpha = 1; this.flashA *= Math.pow(0.02, this.fdt || 1 / 60); }
     if (this.tint) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = this.tint.a; g.fillStyle = this.tint.c; g.fillRect(0, 0, this.c.width, this.c.height); g.globalAlpha = 1; }
     this.drawSparks(dt);
-    if (this.h) { if (this.hideHud) { this.h.clearRect(0, 0, this.hud.width, this.hud.height); if (this.hdOn) drawHeads(this, this.h); } else this.drawHud(dt); }
+    if (this.h) { if (this.hideHud || rpl) { this.h.clearRect(0, 0, this.hud.width, this.hud.height); if (this.hdOn) drawHeads(this, this.h); if (rpl) this.bcam.drawOverlay(this.h, this.hud.width, this.hud.height); } else this.drawHud(dt); }
+    if (rpl) this.bcam.unapply(); else this.bcam.record(m);
     blitLog.on = false;
   }
   /** banner text always fits the screen width (1920 px TVs, phone portrait): split at ' · ' / ' — ' onto two lines, then shrink. Cached per banner. */
@@ -236,7 +243,7 @@ export class Renderer {
     if (w > max) { size = Math.max(fs * 0.7, size * max / w); h.font = f(size); }
     if (lines.length > 1) size = Math.min(size, fs * 1.3); // two lines stay inside the dark band
     b.size = size; b.font = f(size); b.lines = lines; b.fitW = Wd; b.fitFs = fs; }
-  handleEvents(dt) { const m = this.m; for (const e of m.events) { if (e.type === 'shake') this.cam.shake = Math.max(this.cam.shake, e.amt); else if (e.type === 'banner') { for (const b0 of this.banners) b0.t = Math.max(b0.t, 1.6); this.banners.push({ text: e.text, c: e.color || '#fff', t: 0, low: !!e.low, hold: e.hold || 0 }); } else if (e.type === 'spark') this.sparks.push({ x: e.x, y: e.y, z: e.z, t: 0, kind: 'spark' }); else if (e.type === 'dust') for (let i = 0; i < 8; i++) this.sparks.push({ x: e.x + (Math.random() - 0.5), y: e.y + (Math.random() - 0.5), z: e.z + 2, t: 0, kind: 'dust', vz: 10 + Math.random() * 14 }); else if (e.type === 'glass') for (let i = 0; i < 18; i++) this.sparks.push({ x: e.x, y: e.y, z: e.z, t: 0, kind: 'glass', vx: (Math.random() - 0.5) * 3, vy: (Math.random() - 0.5) * 3, vz: 20 + Math.random() * 30 }); else if (e.type === 'debris') for (let i = 0; i < 16; i++) this.sparks.push({ x: e.x, y: e.y, z: e.z, t: 0, kind: 'wood', vx: (Math.random() - 0.5) * 4, vy: (Math.random() - 0.5) * 4, vz: 20 + Math.random() * 40 }); else if (e.type === 'rope') this.ropeFx[e.edge] = { t: 0, u: e.u, amp: e.amp || 1 }; else if (e.type === 'ring') this.ringImpact(e); else if (e.type === 'flash') this.flashA = Math.max(this.flashA || 0, e.a || 0.2); else if (e.type === 'crowd' && (e.kind === 'pop' || e.kind === 'cheer')) this.cheerT = 1.6; else if (e.type === 'pyro') this.pyro(e.x, e.y, e.z || 0, e.color, e.kind); else if (e.type === 'rumble') { rumbleEvent(this, e); if (this.venueFx && this.venueFx.onRumble) this.venueFx.onRumble(this, e); } } } // Royal Rumble: HUD cards + the venue's fireworks
+  handleEvents(dt) { const m = this.m; for (const e of m.events) { this.bcam.event(e); if (e.type === 'shake') this.cam.shake = Math.max(this.cam.shake, e.amt); else if (e.type === 'banner') { for (const b0 of this.banners) b0.t = Math.max(b0.t, 1.6); this.banners.push({ text: e.text, c: e.color || '#fff', t: 0, low: !!e.low, hold: e.hold || 0 }); } else if (e.type === 'spark') this.sparks.push({ x: e.x, y: e.y, z: e.z, t: 0, kind: 'spark' }); else if (e.type === 'dust') for (let i = 0; i < 8; i++) this.sparks.push({ x: e.x + (Math.random() - 0.5), y: e.y + (Math.random() - 0.5), z: e.z + 2, t: 0, kind: 'dust', vz: 10 + Math.random() * 14 }); else if (e.type === 'glass') for (let i = 0; i < 18; i++) this.sparks.push({ x: e.x, y: e.y, z: e.z, t: 0, kind: 'glass', vx: (Math.random() - 0.5) * 3, vy: (Math.random() - 0.5) * 3, vz: 20 + Math.random() * 30 }); else if (e.type === 'debris') for (let i = 0; i < 16; i++) this.sparks.push({ x: e.x, y: e.y, z: e.z, t: 0, kind: 'wood', vx: (Math.random() - 0.5) * 4, vy: (Math.random() - 0.5) * 4, vz: 20 + Math.random() * 40 }); else if (e.type === 'rope') this.ropeFx[e.edge] = { t: 0, u: e.u, amp: e.amp || 1 }; else if (e.type === 'ring') this.ringImpact(e); else if (e.type === 'flash') this.flashA = Math.max(this.flashA || 0, e.a || 0.2); else if (e.type === 'crowd' && (e.kind === 'pop' || e.kind === 'cheer')) this.cheerT = 1.6; else if (e.type === 'pyro') this.pyro(e.x, e.y, e.z || 0, e.color, e.kind); else if (e.type === 'rumble') { rumbleEvent(this, e); if (this.venueFx && this.venueFx.onRumble) this.venueFx.onRumble(this, e); } } } // Royal Rumble: HUD cards + the venue's fireworks
   pyro(x, y, z, c, kind) { const n = kind === 'smoke' ? 26 : 34; for (let i = 0; i < n; i++) this.sparks.push(kind === 'smoke' ? { x: x + (Math.random() - 0.5) * 3, y: y + (Math.random() - 0.5) * 3, z, t: 0, kind: 'smoke', vz: 8 + Math.random() * 12, c: c || '#cfd4dc' } : { x, y, z: z + 10, t: 0, kind: 'pyro', vx: (Math.random() - 0.5) * 4, vy: (Math.random() - 0.5) * 4, vz: 60 + Math.random() * 70, c: c || '#ffcc33' }); }
   /** Phase 5 ring give: an impact pushes the ring's spring (whole platform, apron, ropes and posts bob ∝ impact × weight) and leaves a
    *  canvas dip that springs back. Pure render state — the engine only emits {type:'ring', x, y, amp}. */
@@ -249,7 +256,10 @@ export class Renderer {
       g.fillStyle = gr; g.beginPath(); g.ellipse(p.x, p.y, r * 1.6, r * 0.75, 0, 0, 7); g.fill(); } }
   /** Phase 5 in-betweens: the drawn pose eases toward the engine pose (half the gap per 60 Hz frame), so state changes
    *  (strike → stance, getup → walk, lock-up → throw) blend over 2–3 frames instead of snapping. Spins and flips snap (r jumps). */
-  smoothPose(w) { const tp = w.pose; let dp = w._dp; const k = 1 - Math.pow(0.5, (this.fdt || 1 / 60) * 60);
+  smoothPose(w) { if (this.bcam.rpOn && w._rpPose) return w._rpPose; const tp = w.pose; let dp = w._dp;
+    // enhancement sprint #7: inside a move / lock-up the keyframes are already continuous, so after the 0.12 s blend-in the drawn pose IS
+    // the engine pose — no easing lag between the two bodies (hands stay on the receiver, the impact frame lands on the thud)
+    if (dp && w.face === w._dpf && (w.state === 'pairA' || w.state === 'pairD' || w.state === 'lockup') && (w.t || 0) > 0.12 && this.fdt !== 0) { for (const key in tp) dp[key] = tp[key]; return dp; } const k = 1 - Math.pow(0.5, (this.fdt || 1 / 60) * 60);
     if (!dp || w.face !== w._dpf || Math.abs((tp.r || 0) - (dp.r || 0)) > 100 || Math.abs((tp.sp || 0) - (dp.sp || 0)) > 100 || this.fdt === 0) { w._dp = Object.assign({}, tp); w._dpf = w.face; return w._dp; }
     for (const key in tp) { const a = dp[key] ?? tp[key]; dp[key] = a + (tp[key] - a) * k; } return dp; }
   drawEnt(e) {
@@ -555,8 +565,8 @@ export class Renderer {
   drawHud(dt) {
     const h = this.h, m = this.m, cv = this.hud; const Wd = cv.width, Hd = cv.height; h.clearRect(0, 0, Wd, Hd); const k = Wd / this.c.width, Z = this.ZM; const fs = Math.max(11, Math.round(Hd / 26));
     if (this.hdOn) drawHeads(this, h); // HD faces under the HUD text
-    const toS = (x, y, z) => { const p = this.P(x, y, z); return { x: (p.x * Z + this.ox) * k, y: (p.y * Z + this.oy) * k }; };
-    if (this.podHud) { const P0 = this.podHud; for (const q of podiumBelts(P0.belt, P0.x * k, P0.y * k, P0.w * k, (P0.h || P0.w * 0.42) * k)) drawBeltLit(h, P0.belt, q.x, q.y, q.w, { maxH: q.w * 0.5, phase: shinePhase(undefined, 3.6, q.ph), light: 0.08, shine: 0.85 }); } // ringside podium belt (see drawPodium)
+    const toS = (x, y, z) => { const p = this.P(x, y, z); return { x: this.vx(p.x * Z + this.ox) * k, y: this.vy(p.y * Z + this.oy) * k }; }; // through the broadcast camera's zoom
+    if (this.podHud) { const P0 = this.podHud; const vz = this.vz; for (const q of podiumBelts(P0.belt, this.vx(P0.x) * k, this.vy(P0.y) * k, P0.w * k * vz, (P0.h || P0.w * 0.42) * k * vz)) drawBeltLit(h, P0.belt, q.x, q.y, q.w, { maxH: q.w * 0.5, phase: shinePhase(undefined, 3.6, q.ph), light: 0.08, shine: 0.85 }); } // ringside podium belt (see drawPodium)
     this.drawTags(h, toS, fs);
     // entrance only: champions raise their belt (stage + corner) or carry it at shoulder height on the walk — never worn in the match
     // Phase 5 (owner 05:16): carried = slung over the shoulder (photo cut-out, tilted, resting behind the neck, bobbing with the stride); raised = held high above the head
