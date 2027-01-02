@@ -58,22 +58,22 @@ export function punjabiThink(B, o, dt) {
   }
   if (zone === 'mid') {
     // 1. a man low on the outer wall or coming down the inner cage: pull him down
-    let low = null, ld = 5.5; for (const x of opps) if (pjZone(m, x) === 'mid' && (lowClimber(x) || (x.state === 'pjOut' && x.t < 0.35))) { const d = dist(w.x, w.y, x.x, x.y); if (d < ld) { ld = d; low = x; } }
+    let low = null, ld = 7; for (const x of opps) if (pjZone(m, x) === 'mid' && (lowClimber(x) || (x.state === 'pjOut' && x.t < 0.35))) { const d = dist(w.x, w.y, x.x, x.y); if (d < ld) { ld = d; low = x; } }
     // (decided once per climb: sometimes he races up the wall himself instead — otherwise two men pull each other down forever)
-    if (low) { const key = low.id + ':' + Math.round((m.time - low.t) * 10); if (P.pullKey !== key) { P.pullKey = key; P.pull = ld < 3.4 && chance(0.62 - mins * 0.012 + (w.dmgRatio() < low.dmgRatio() ? 0.15 : 0)); }
+    if (low) { const key = low.id + ':' + Math.round((m.time - low.t) * 10); if (P.pullKey !== key) { P.pullKey = key; P.pull = ld < 4.4 && chance(0.62 - mins * 0.012 + (w.dmgRatio() < low.dmgRatio() ? 0.15 : 0)); }
       if (P.pull) { B.toward(o, low.x, low.y, 0.9); if (ld < 1.7) o.pressed.use = true; return o; }
-      if (!P.plan) { const S = G.octSide(w.x, w.y); P.plan = 'outer'; P.side = S.i; P.tx = w.x + S.n.x * 3; P.ty = w.y + S.n.y * 3; P.until = m.time + 6; } }
+      if (!P.plan) { const S = G.octSide(w.x, w.y); P.plan = 'outer'; P.side = S.i; const k = Math.max(1, 0.3 - G.octSd(w.x, w.y)); P.tx = w.x + S.n.x * k; P.ty = w.y + S.n.y * k; P.until = m.time + 6; } }
     // 2. someone high on the outer wall: climb after him (beside him)
     const high = opps.find(x => (x.state === 'pjOut' && !lowClimber(x)) || x.state === 'pjSpikes');
     if (high && P.plan !== 'chaseOut' && chance(dt * (1.2 + pjProgress(m, high) * 3))) { P.plan = 'chaseOut'; P.side = high.pjS; P.tx = high.x + rnd(-0.9, 0.9); P.ty = high.y + rnd(-0.9, 0.9); P.until = m.time + 6; }
     // 3. nobody in my way: up the outer wall (with a strap if one is close); a fight between the cages first when we're both here
     if (!P.plan) { const rate = !sameZone.length ? 6 : (0.08 + mins * 0.035 + U * 0.9) * (closeFoe && !foeDown ? 0.4 : 1) + (foeDown ? 0.35 : 0);
-      if (chance(dt * rate)) { const strap = !w.held && m.objects.find(x => x.skin === 'strap' && x.state === 'floor' && dist(w.x, w.y, x.x, x.y) < 4.2);
+      if (chance(dt * rate)) { const strap = !w.held && m.objects.find(x => x.skin === 'strap' && x.state === 'floor' && dist(w.x, w.y, x.x, x.y) < 5.6);
         if (strap && chance(0.75)) { P.plan = 'strap'; P.obj = strap; P.until = m.time + 4; }
-        else { const S = G.octSide(w.x, w.y); P.plan = 'outer'; P.side = S.i; P.tx = w.x + S.n.x * 3; P.ty = w.y + S.n.y * 3; P.until = m.time + 6; } }
+        else { const S = G.octSide(w.x, w.y); P.plan = 'outer'; P.side = S.i; const k = Math.max(1, 0.3 - G.octSd(w.x, w.y)); P.tx = w.x + S.n.x * k; P.ty = w.y + S.n.y * k; P.until = m.time + 6; } }
       // grab a bamboo stick when we're both here
-      else if (!w.held && sameZone.length && chance(dt * 0.6 * (0.4 + B.L('weapons')))) { const st2 = m.objects.find(x => x.skin === 'bamboo' && x.state === 'floor' && dist(w.x, w.y, x.x, x.y) < 3); if (st2) { P.plan = 'grab'; P.obj = st2; P.until = m.time + 3; } } }
-    if (P.plan === 'strap' || P.plan === 'grab') { const ob = P.obj; if (!ob || ob.state !== 'floor' || w.held) { const had = P.plan === 'strap' && w.held && w.held.skin === 'strap'; P.plan = had ? 'outer' : null; if (had) { const S = G.octSide(w.x, w.y); P.side = S.i; P.tx = w.x + S.n.x * 3; P.ty = w.y + S.n.y * 3; P.until = m.time + 6; } return had ? o : null; }
+      else if (!w.held && sameZone.length && chance(dt * 0.6 * (0.4 + B.L('weapons')))) { const st2 = m.objects.find(x => x.skin === 'bamboo' && x.state === 'floor' && dist(w.x, w.y, x.x, x.y) < 4); if (st2) { P.plan = 'grab'; P.obj = st2; P.until = m.time + 3; } } }
+    if (P.plan === 'strap' || P.plan === 'grab') { const ob = P.obj; if (!ob || ob.state !== 'floor' || w.held) { const had = P.plan === 'strap' && w.held && w.held.skin === 'strap'; P.plan = had ? 'outer' : null; if (had) { const S = G.octSide(w.x, w.y); P.side = S.i; const k = Math.max(1, 0.3 - G.octSd(w.x, w.y)); P.tx = w.x + S.n.x * k; P.ty = w.y + S.n.y * k; P.until = m.time + 6; } return had ? o : null; }
       const dd = B.toward(o, ob.x, ob.y, 0.3); if (dd < 0.85) o.pressed.use = true; return o; }
     if (P.plan === 'outer' || P.plan === 'chaseOut') { const S = G.sides[P.side]; B.toward(o, P.tx, P.ty, 0.1); if (G.octSd(w.x, w.y) > -1.3) { o.wx = S.n.x; o.wy = S.n.y; o.pressed.use = true; P.plan = null; } return o; }
     return null;

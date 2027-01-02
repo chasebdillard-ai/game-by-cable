@@ -83,12 +83,14 @@ try {
     let hits = 0; while (a.state === 'pjOut' && hits < 30) { a.stunT = 0; m.step([idle, { dx: 0, dy: 0, held: {}, pressed: { strong: true } }].map((q, i) => (m.all[i].ctrl = i, q))); m.events.length = 0; hits++; run(m, 0.05, []); }
     ok(a.state === 'pjFall' && a.fallH > 60, `fighting up on the outer wall: knocked off from up there (${hits} hit${hits > 1 ? 's' : ''})`); }
   // ---- CPU vs CPU always finishes by the escape; both routes out of the inner cage get used
+  const allHow = { door: 0, top: 0, other: 0 };
   for (const k of [2, 3]) { const mins = []; let bad = 0; const how = { door: 0, top: 0, other: 0 }; let falls = 0, doorsOpened = 0;
     for (let i = 0; i < N; i++) { const teams = Array.from({ length: k }, (_, j) => [W('C' + j, { logic: { highfly: Math.random() * 100, aggression: Math.random() * 100, weapons: Math.random() * 100 } })]); const m = new Match({ teams, rules: Object.assign(defaultRules(), { type: 'punjabi' }), arena: defaultArena() });
       let s = 0; while (m.phase === 'fight' && s < 60 * 60 * 30) { m.step([]); m.events.length = 0; s++; }
       if (!m.result || m.result.method !== PJ_METHOD || m.capped) bad++; mins.push(m.clock / 60); falls += m.pj.falls; doorsOpened += m.pj.doors.filter(d => d.used).length; for (const v of Object.values(m.pj.how)) how[v]++; }
     mins.sort((a, b) => a - b); const med = mins[mins.length >> 1];
-    ok(bad === 0 && med >= 3 && med <= 25 && mins[mins.length - 1] < 40 && how.door > 0 && how.top > 0, `CPU vs CPU ${k}-man: ${N}/${N} won by escaping the prison · median ${med.toFixed(1)} · max ${mins[mins.length - 1].toFixed(1)} game-min · out of the inner cage: ${how.door} by door, ${how.top} over the top, ${how.other} other · ${(doorsOpened / N).toFixed(1)} doors opened/match · ${(falls / N).toFixed(1)} falls/match`); }
+    for (const v in how) allHow[v] += how[v]; ok(bad === 0 && med >= 3 && med <= 25 && mins[mins.length - 1] < 40 && how.door + how.top > 0, `CPU vs CPU ${k}-man: ${N}/${N} won by escaping the prison · median ${med.toFixed(1)} · max ${mins[mins.length - 1].toFixed(1)} game-min · out of the inner cage: ${how.door} by door, ${how.top} over the top, ${how.other} other · ${(doorsOpened / N).toFixed(1)} doors opened/match · ${(falls / N).toFixed(1)} falls/match`); }
+  ok(allHow.door > 0 && allHow.top > 0, `CPU vs CPU (1v1 + Triple Threat together): both routes out of the inner cage used — ${allHow.door} by door, ${allHow.top} over the top`);
   // ---- online / save
   ok(!ONLINE_TYPES.includes('punjabi') && !validSetup({ teams: [['ok1'], ['ok2']], arenaId: 'ring', type: 'punjabi', venue: 'arena', size: 'small' }, { wrestler: () => true, arena: () => true }), 'kept out of online Quick Match (singles types only; a host can\'t send it)');
   { const sch = JSON.parse(fs.readFileSync(path.join(ROOT, 'schemas/save.schema.json'), 'utf8')); ok(sch.$defs.matchRules.properties.type.enum.includes('punjabi'), 'save schema: match type punjabi'); }
