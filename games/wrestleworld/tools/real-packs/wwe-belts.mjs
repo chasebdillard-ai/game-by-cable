@@ -31,7 +31,16 @@ const BELTS = [
   // the Champions screen (a winner holds it in that save only). Name carries the years so it never reads as a current WWE title.
   { id: 'wwe-wwf-world-heavyweight-championship-1988', name: 'WWF World Heavyweight Championship (1988\u20131998)', short: 'WWF World Heavyweight (Winged Eagle)', brand: 'WWF', world: true, legacy: true, years: '1988\u20131998', photoPlate: 0.4,
     aired: 'Winged Eagle design, introduced by Hulk Hogan on The Main Event (Feb 5, 1988), retired on Raw (Mar 30, 1998) \u2014 legacy title, no current champion',
-    photoNote: 'owner photo IMG_2173 (Winged Eagle on a grey-blue cloth backdrop): cut out by colour (cloth is blue-grey, strap neutral black) + a hand-read bottom/left edge so the black drop shadow under the strap is removed; nothing redrawn' }
+    photoNote: 'owner photo IMG_2173 (Winged Eagle on a grey-blue cloth backdrop): cut out by colour (cloth is blue-grey, strap neutral black) + a hand-read bottom/left edge so the black drop shadow under the strap is removed; nothing redrawn' },
+  // LEGACY titles (owner, Chase 2027-01-02): WWE's ECW world title belt as revived in 2006 (design used Jun 2006 – Jul 2008) and the
+  // silver 2008 ECW Championship prop that was made but never used on TV. Same rules as the Winged Eagle: no champion, VACANT / LEGACY.
+  { id: 'wwe-ecw-world-championship-2006', name: 'ECW World Championship (2006–2008)', short: 'ECW World (2006–2008)', brand: 'ECW', world: true, legacy: true, years: '2006–2008', photoPlate: 0.4,
+    aired: "WWE's revived ECW world title belt (gold, red ECW logos, blue globes, 'HARDCORE ECW WRESTLING' side plates), used from the ECW brand's launch (Jun 13, 2006, Rob Van Dam) until the new design of Jul 22, 2008 — legacy title, no current champion",
+    photoNote: "owner photo IMG_2192 (dark purple cloth backdrop): cut out by hue (cloth purple, strap leather neutral black) + hand-read straight strap edges; the strap runs off both sides of the photo, so both ends are the photo's own crop; nothing redrawn" },
+  { id: 'wwe-ecw-championship-2008-unused', name: 'ECW Championship (2008 – Unused)', short: 'ECW (2008 Unused)', brand: 'ECW', world: true, legacy: true, years: '2008', photoPlate: 0.6,
+    legacyNote: 'Unused 2008 redesign — never defended on TV',
+    aired: "Silver diamond-plate ECW Championship made late in CM Punk's reign (ended Jan 22, 2008), then shelved in the WWE warehouse — never seen or defended on TV; first shown by WWE Vault in Dec 2024. Legacy title, no current champion",
+    photoNote: "owner photo IMG_2193 (lower, near-frontal panel; belt held against a grey shirt): hand-read outline (top snapped to the leather edge), strap ends = the photo's crop; the 'C.M. PUNK' nameplate text blanked with the plate's own clean pixels (vacant legacy title); nothing else redrawn" }
 ].map(b => Object.assign(b, B(b.id)));
 export default BELTS;
 
@@ -61,5 +70,16 @@ VACANT in the game (pendingChampion names the TV champion):
   cut-out of the owner's photo IMG_2173. Design introduced Feb 5, 1988 (The Main Event, Hogan vs. Andr\u00e9) and retired Mar 30, 1998 (Raw,
   Austin got the new belt); the full name 'World Heavyweight' stayed on the belt until 1998 although the title was often called the WWF
   Championship \u2014 https://en.wikipedia.org/wiki/WWE_Championship , https://www.wwe.com/classics/history-wwe-championship
+- ECW World Championship (2006–2008) (LEGACY, no current champion, vacant in the game): belt art = cut-out of the owner's photo IMG_2192.
+  The WWE-era ECW World Heavyweight Championship belt, used from Jun 13, 2006 (awarded to Rob Van Dam on the ECW on Sci Fi premiere) until
+  the new silver design was unveiled Jul 22, 2008. Naming: ECW World Heavyweight Championship (Jun–Jul 2006), ECW World Championship
+  (Jul 2006 – Aug 2007), ECW Championship (Aug 2007 – Feb 16, 2010, when the brand ended) — the game uses the owner's label
+  'ECW World Championship (2006–2008)' for this belt design — https://en.wikipedia.org/wiki/ECW_World_Heavyweight_Championship ,
+  https://www.wwe.com/titlehistory/ecw-championship , https://www.thesportster.com/every-wwe-championship-belt-design-2000s-spinner-intercontinental-ecw/
+- ECW Championship (2008 – Unused) (LEGACY, no current champion, vacant in the game): belt art = cut-out of the owner's photo IMG_2193
+  (IMG_2194 used for checking only); the 'C.M. PUNK' nameplate is blanked. A silver diamond-plate ECW title made late in CM Punk's ECW
+  reign (which ended Jan 22, 2008), shelved in the WWE warehouse and never used on TV; WWE Vault first showed it in Dec 2024. A different
+  design debuted Jul 22, 2008 — https://www.wrestleview.com/wwe-news/336875-wwe-reveals-previously-unseen-ecw-championship/ ,
+  https://en.wikipedia.org/wiki/ECW_World_Heavyweight_Championship
 Accessed 2027-01-02.
 `;

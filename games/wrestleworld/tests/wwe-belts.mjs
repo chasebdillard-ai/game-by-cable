@@ -25,6 +25,16 @@ await t('legacy title: WWF World Heavyweight Championship (1988\u20131998) \u201
   assert.equal(titleTag(b), ' (legacy \u00b7 vacant)'); assert.equal(titleTag({ legacy: true, holders: ['x'] }), ' (legacy)'); assert.equal(titleTag({ holders: [] }), ' (vacant)'); assert.equal(titleTag({ holders: ['x'] }), '');
   assert.ok(eligibleTitles(P.belts, 1, 'normal').some(x => x.id === id), 'selectable for a singles title match');
   const un = fs.readFileSync('src/modes/universe.js', 'utf8'); assert.ok(un.includes('LEGACY TITLE') && un.includes('no current champion'), 'Champions screen says legacy / no current champion'); });
+await t('legacy titles: ECW World Championship (2006\u20132008) + ECW Championship (2008 \u2013 Unused) \u2014 photo cut-outs, singles, VACANT, no TV champion, legacy + years; the unused prop says so', async () => {
+  const { titleTag, eligibleTitles } = await import('../src/data/titles.js'); const src = fs.readFileSync('src/data/packs/wwe/SOURCES.md', 'utf8');
+  for (const [id, name, years, img] of [['wwe-ecw-world-championship-2006', 'ECW World Championship (2006\u20132008)', '2006\u20132008', 'IMG_2192'], ['wwe-ecw-championship-2008-unused', 'ECW Championship (2008 \u2013 Unused)', '2008', 'IMG_2193']]) {
+    const b = P.belts.find(x => x.id === id); assert.ok(b, id); assert.equal(b.name, name); assert.equal(b.teamSize, 1); assert.equal(b.division, 'Singles'); assert.ok(!b.podiumPair);
+    assert.equal(b.legacy, true); assert.equal(b.years, years); assert.deepEqual(b.holders, []); assert.ok(!b.pendingChampion, 'legacy: nobody holds it'); assert.ok(!b.pixel && !b.placeholder);
+    for (const f of [b.photo, b.photoSmall, `data/packs/wwe/belts/${id}.json`]) assert.ok(fs.existsSync('src/' + f), f);
+    assert.ok(src.includes(img), img + ' cited'); assert.equal(titleTag(b), ' (legacy \u00b7 vacant)'); assert.ok(eligibleTitles(P.belts, 1, 'normal').some(x => x.id === id), 'selectable');
+    assert.ok(!/punk/i.test(b.name + (b.short || '')), 'no champion name on the title'); }
+  const u = P.belts.find(x => x.id === 'wwe-ecw-championship-2008-unused'); assert.match(u.legacyNote, /Unused 2008 redesign/); assert.match(u.legacyNote, /never defended on TV/);
+  assert.ok(fs.readFileSync('src/modes/universe.js', 'utf8').includes('t.legacyNote'), 'Champions screen shows the legacy note'); });
 await t('podium pair: two belts, one above-left, one below-right; singles = one', () => { if (!podiumBelts) return; assert.equal(podiumBelts({}, 0, 0, 100, 40).length, 1); const q = podiumBelts({ podiumPair: true }, 0, 0, 100, 40); assert.equal(q.length, 2); assert.ok(q[0].y < q[1].y && q[0].x < q[1].x); });
 await t('physics: held by the centre plate the strap ends droop below the plate and stay the belt\'s length; slung from one end it hangs down', () => {
   for (const mode of ['centre', 'end']) { const r = BP.beltRig('t' + mode, { photoPlate: 0.44 }); let now = 10; r.update(1, 1, mode, 0.3, now); for (let i = 0; i < 240; i++) { now += 1 / 60; r.update(1 + Math.sin(i / 9) * 0.05, 1, mode, 0.3, now); }

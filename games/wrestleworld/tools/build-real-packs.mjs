@@ -109,7 +109,7 @@ function buildDlcPack(id, P) { const base = w => slug(w.name.replace(/\s*\([^)]*
     const b = { id: t.id, name: t.name, short: t.short || '', division: t.teamSize === 2 ? 'Tag' : 'Singles', teamSize: t.teamSize || 1, women: !!t.women, holders: [], photo: t.photo, photoSmall: t.photoSmall, photoAspect: meta.aspect };
     if (t.photoPlate) b.photoPlate = t.photoPlate; if (t.photoNote) b.photoNote = t.photoNote; if (t.artFlag) b.artFlag = t.artFlag;
     // WWE Pack belts (2027-01-02): brand / world flag, tag-title pair on the podium, and the TV champion(s) — mapped to holders only once every one of them is on this pack's roster, else the title stays VACANT and pendingChampion says who holds it on TV
-    for (const k of ['brand', 'world', 'podiumPair', 'pendingTeam', 'commemorative', 'legacy', 'years', 'aired']) if (t[k] != null) b[k] = t[k];
+    for (const k of ['brand', 'world', 'podiumPair', 'pendingTeam', 'commemorative', 'legacy', 'years', 'legacyNote', 'aired']) if (t[k] != null) b[k] = t[k];
     if (t.pendingChampion) { const ids = t.pendingChampion.map(n => (out.find(w => base(w) === slug(n)) || {}).id); if (ids.every(Boolean) && ids.length === b.teamSize) b.holders = ids; else b.pendingChampion = t.pendingChampion; }
     // procedural fallback colours only (no pixel-art belt: owner rule — every belt is the real photo)
     Object.assign(b, { strap: meta.strap, strapTex: 'leather', stitch: '#c9a64a', plate: { shape: 'oval', w: 1.1, h: 1, color: meta.plate, edge: '#5a4a2a', inner: meta.plate }, layers: [], sides: { count: 2, shape: 'rect', color: meta.plate, edge: '#5a4a2a', inner: meta.plate }, gems: { count: 0 } });

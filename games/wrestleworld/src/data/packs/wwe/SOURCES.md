@@ -121,4 +121,15 @@ VACANT in the game (pendingChampion names the TV champion):
   cut-out of the owner's photo IMG_2173. Design introduced Feb 5, 1988 (The Main Event, Hogan vs. André) and retired Mar 30, 1998 (Raw,
   Austin got the new belt); the full name 'World Heavyweight' stayed on the belt until 1998 although the title was often called the WWF
   Championship — https://en.wikipedia.org/wiki/WWE_Championship , https://www.wwe.com/classics/history-wwe-championship
+- ECW World Championship (2006–2008) (LEGACY, no current champion, vacant in the game): belt art = cut-out of the owner's photo IMG_2192.
+  The WWE-era ECW World Heavyweight Championship belt, used from Jun 13, 2006 (awarded to Rob Van Dam on the ECW on Sci Fi premiere) until
+  the new silver design was unveiled Jul 22, 2008. Naming: ECW World Heavyweight Championship (Jun–Jul 2006), ECW World Championship
+  (Jul 2006 – Aug 2007), ECW Championship (Aug 2007 – Feb 16, 2010, when the brand ended) — the game uses the owner's label
+  'ECW World Championship (2006–2008)' for this belt design — https://en.wikipedia.org/wiki/ECW_World_Heavyweight_Championship ,
+  https://www.wwe.com/titlehistory/ecw-championship , https://www.thesportster.com/every-wwe-championship-belt-design-2000s-spinner-intercontinental-ecw/
+- ECW Championship (2008 – Unused) (LEGACY, no current champion, vacant in the game): belt art = cut-out of the owner's photo IMG_2193
+  (IMG_2194 used for checking only); the 'C.M. PUNK' nameplate is blanked. A silver diamond-plate ECW title made late in CM Punk's ECW
+  reign (which ended Jan 22, 2008), shelved in the WWE warehouse and never used on TV; WWE Vault first showed it in Dec 2024. A different
+  design debuted Jul 22, 2008 — https://www.wrestleview.com/wwe-news/336875-wwe-reveals-previously-unseen-ecw-championship/ ,
+  https://en.wikipedia.org/wiki/ECW_World_Heavyweight_Championship
 Accessed 2027-01-02.
