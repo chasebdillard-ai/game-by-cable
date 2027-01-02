@@ -481,6 +481,27 @@ TAUNTS.stompshake = [L(0, 'idle'), L(0.2, { $: 'stance', t: 10, n: 14, fh: 30, f
 // thumb raised high (the taped thumb), then pointed at the opponent
 TAUNTS.thumbup = [L(0, 'idle'), L(0.3, { $: 'stance', t: -6, n: 10, fs: 165, fe: 15, bs: 40, be: 30 }), L(1.0, { $: 'stance', t: -6, n: 12, fs: 168, fe: 12, bs: 40, be: 30 }), L(1.3, { $: 'stance', t: 4, fs: 95, fe: 0, bs: 30 }), L(1.8, 'idle')];
 for (const [id, name, k] of [['tStompShake', 'Stomp + Head Shakes', 'stompshake'], ['tThumbUp', 'Raised Thumb', 'thumbup']]) add(id, name, 'taunt', 0, ['taunt', k], 0, 'body', {});
+// ---- DLC wrestler (owner 2027-01-02): Hulk Hogan, 1993 ----
+// running ("atomic") leg drop: two quick steps in, leap, the near leg swung high and dropped across the throat/chest, land sitting
+GS.atomicLegDrop = () => ({ dur: 1.75, hits: [0.78], aDown: 0.62, frames: [L(0, 'stance', up(), 30), L(0.16, { $: 'stance', t: 8, fh: 30, bh: -20 }, null, 24), L(0.32, { $: 'stance', t: 8, fh: -20, bh: 30 }, null, 16),
+  L(0.48, { $: 'airUp', t: -10, fh: 60, fk: -10, fs: 120, bs: 60 }, null, 8, 0, { ay: 22 }), L(0.62, { $: 'sitting', y: 16, t: -20, fh: 100, fk: 0, fs: 110, bs: 50 }, null, 2, 0, { ay: 30 }),
+  L(0.78, { $: 'sitting', y: 6, fh: 88, fk: 0, fs: 80, bs: 40 }, null, 0, 0, { ay: 0 }), L(1.25, { $: 'sitting', fh: 80 }, null, 0), L(1.75, 'getup1', null, 0)] });
+add('atomicLegDrop', 'Running Leg Drop', 'groundStrike', 4, ['atomicLegDrop'], 17, 'head', { side: 'any' });
+// axe bomber: running crooked-arm lariat — the forearm bent up at the elbow so the arm hits like an axe
+STRIKE.axeBomber = s => ({ dur: 0.62 * s, hit: 0.3 * s, reach: 1.45, frames: [L(0, 'stance'), L(0.15 * s, { $: 'lariat', fs: -40, fe: 80 }), L(0.3 * s, { $: 'lariat', fs: 100, fe: 80, t: 22 }), L(0.62 * s, 'stance')] });
+add('axeBomber', 'Crooked-Arm Lariat', 'runStrike', 3, ['axeBomber', 1], 13, 'head', { knock: 1 });
+// hulk up: shaking, arms bent in front, fists clenched (no-selling), then the finger point straight at the opponent
+TAUNTS.hulkup = [L(0, 'idle'), ...Array.from({ length: 14 }, (_, i) => L(0.1 + i * 0.09, { $: 'stance', t: 4 + (i % 2 ? 3 : -3), n: 4, fs: 55 + (i % 2 ? 10 : -6), fe: 105 + (i % 2 ? -10 : 8), bs: 50 + (i % 2 ? -8 : 10), be: 110, y: 20 })),
+  L(1.45, { $: 'taunt3', fs: 92, fe: 0, n: 2 }), L(2.2, { $: 'taunt3', fs: 92, fe: 0, n: 2 }), L(2.45, 'stance')];
+// finger point out at the opponent / the fans (arm straight out in front), wagging once
+TAUNTS.hulkpoint = [L(0, 'idle'), L(0.25, { $: 'taunt3', fs: 95, fe: 0 }), L(0.6, { $: 'taunt3', fs: 105, fe: 0 }), L(0.9, { $: 'taunt3', fs: 92, fe: 0 }), L(1.4, { $: 'taunt3', fs: 95, fe: 0 }), L(1.7, 'idle')];
+// 'most muscular'-style flex: both arms curled down and in, chest squeezed, then the double biceps
+TAUNTS.hulkflex = [L(0, 'idle'), L(0.3, { $: 'taunt2', fs: 40, fe: 120, bs: 40, be: 120, t: 10, n: 8 }), L(0.75, { $: 'taunt2', fs: 40, fe: 125, bs: 40, be: 125, t: 12, n: 10 }), L(1.0, 'taunt2'), L(1.4, { $: 'taunt2', t: 4 }), L(1.8, 'idle')];
+// shirt rip (entrance): both hands at the collar, pulling the tee apart down the front, arms thrown wide
+TAUNTS.shirtrip = [L(0, 'idle'), L(0.25, { $: 'stance', fs: 150, fe: 150, bs: 150, be: 150, t: -4 }), L(0.55, { $: 'stance', fs: 130, fe: 130, bs: 130, be: 130, t: 6, n: 8 }), L(0.75, { $: 'stance', fs: 70, fe: 30, bs: 70, be: 30, t: -8 }),
+  L(1.0, { $: 'taunt2', t: -6 }), L(1.4, 'taunt2')];
+for (const [id, name, k, say] of [['tHulkUp', 'Hulk Up (shake + finger point)', 'hulkup', ''], ['tHulkPoint', 'Finger Point', 'hulkpoint', ''], ['tHulkFlex', 'Most Muscular + Double Biceps', 'hulkflex', ''], ['tShirtRip', 'Shirt Rip', 'shirtrip', '']])
+  add(id, name, 'taunt', 0, ['taunt', k], 0, 'body', say ? { say } : {});
 MOVES_PATCH();
 function MOVES_PATCH() { const f = id => M.find(m => m.id === id);
   // Rolling Thunder gets the real roll; Air Sabu is a springboard off the top rope to the floor; Van Daminator spins for real

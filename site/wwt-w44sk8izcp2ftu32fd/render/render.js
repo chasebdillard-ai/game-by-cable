@@ -517,6 +517,7 @@ export class Renderer {
       else if (s.kind === 'pyro') { g.fillStyle = s.t < 0.5 ? '#fff6c0' : s.c; g.fillRect(Math.round(p.x), Math.round(p.y), 1.5, 1.5); }
       else if (s.kind === 'smoke') { g.fillStyle = `rgba(210,214,222,${Math.max(0, 0.45 - s.t * 0.3)})`; g.beginPath(); g.arc(p.x, p.y, 2 + s.t * 7, 0, 7); g.fill(); }
       else if (s.kind === 'shirt') { const x = Math.round(p.x), y = Math.round(p.y), f = Math.floor(s.t * 10) % 2; g.fillStyle = s.c; g.fillRect(x - 3, y - 2 + f, 6, 4 - f); g.fillRect(x - 5, y - 2, 2, 2); g.fillRect(x + 3, y - 2 + f, 2, 2); } // entrance shirt thrown into the crowd
+      else if (s.kind === 'shred') { const x = Math.round(p.x), y = Math.round(p.y), f = Math.floor(s.t * 12 + s.r) % 3; g.fillStyle = s.c; g.fillRect(x - 1, y - (f === 0 ? 2 : 1), f === 1 ? 3 : 2, f === 0 ? 3 : 2); } // torn shirt shreds (Hulk Hogan's shirt rip)
       else if (s.kind === 'shades') { g.fillStyle = '#0c0c10'; const x = Math.round(p.x), y = Math.round(p.y); g.fillRect(x - 3, y, 2, 1); g.fillRect(x + 1, y, 2, 1); g.fillRect(x - 1, y, 2, 1); }
       else if (s.kind === 'mic') { const x = Math.round(p.x), y = Math.round(p.y); g.fillStyle = '#b8bcc4'; g.fillRect(x, y - 30, 1, 30); g.fillStyle = '#1a1a1e'; g.fillRect(x - 1, y, 3, 4); g.fillStyle = '#9aa0aa'; g.fillRect(x - 1, y - 2, 3, 2); }
       else if (s.kind === 'wood') { g.fillStyle = '#7a5530'; g.fillRect(Math.round(p.x), Math.round(p.y), 3, 1); } }
