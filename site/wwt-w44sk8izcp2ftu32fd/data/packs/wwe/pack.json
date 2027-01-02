@@ -302,7 +302,301 @@
    }
   }
  ],
- "belts": [],
+ "belts": [
+  {
+   "id": "wwe-undisputed-wwe-championship",
+   "name": "Undisputed WWE Championship",
+   "short": "Undisputed WWE",
+   "division": "Singles",
+   "teamSize": 1,
+   "women": false,
+   "holders": [],
+   "photo": "data/packs/wwe/belts/wwe-undisputed-wwe-championship.webp",
+   "photoSmall": "data/packs/wwe/belts/wwe-undisputed-wwe-championship-s.webp",
+   "photoAspect": 2.142,
+   "photoPlate": 0.44,
+   "photoNote": "owner PNG IMG_2141 (clean front cut-out, current design: black strap, gold centre plate, silver W, red swoosh, UNDISPUTED CHAMPION nameplate, red-W round side plates); IMG_2140 used for detail only",
+   "brand": "SmackDown",
+   "world": true,
+   "pendingChampion": [
+    "Sami Zayn"
+   ],
+   "strap": "#292623",
+   "strapTex": "leather",
+   "stitch": "#c9a64a",
+   "plate": {
+    "shape": "oval",
+    "w": 1.1,
+    "h": 1,
+    "color": "#d3b68b",
+    "edge": "#5a4a2a",
+    "inner": "#d3b68b"
+   },
+   "layers": [],
+   "sides": {
+    "count": 2,
+    "shape": "rect",
+    "color": "#d3b68b",
+    "edge": "#5a4a2a",
+    "inner": "#d3b68b"
+   },
+   "gems": {
+    "count": 0
+   }
+  },
+  {
+   "id": "wwe-world-heavyweight-championship",
+   "name": "World Heavyweight Championship",
+   "short": "World Heavyweight",
+   "division": "Singles",
+   "teamSize": 1,
+   "women": false,
+   "holders": [],
+   "photo": "data/packs/wwe/belts/wwe-world-heavyweight-championship.webp",
+   "photoSmall": "data/packs/wwe/belts/wwe-world-heavyweight-championship-s.webp",
+   "photoAspect": 2.09,
+   "photoPlate": 0.46,
+   "photoNote": "owner PNG IMG_2143 (clean front cut-out, current design); IMG_2142 used for detail only",
+   "brand": "Raw",
+   "world": true,
+   "pendingChampion": [
+    "Roman Reigns"
+   ],
+   "strap": "#23221f",
+   "strapTex": "leather",
+   "stitch": "#c9a64a",
+   "plate": {
+    "shape": "oval",
+    "w": 1.1,
+    "h": 1,
+    "color": "#c8a88a",
+    "edge": "#5a4a2a",
+    "inner": "#c8a88a"
+   },
+   "layers": [],
+   "sides": {
+    "count": 2,
+    "shape": "rect",
+    "color": "#c8a88a",
+    "edge": "#5a4a2a",
+    "inner": "#c8a88a"
+   },
+   "gems": {
+    "count": 0
+   }
+  },
+  {
+   "id": "wwe-nxt-championship",
+   "name": "NXT Championship",
+   "short": "NXT",
+   "division": "Singles",
+   "teamSize": 1,
+   "women": false,
+   "holders": [],
+   "photo": "data/packs/wwe/belts/wwe-nxt-championship.webp",
+   "photoSmall": "data/packs/wwe/belts/wwe-nxt-championship-s.webp",
+   "photoAspect": 2.073,
+   "photoPlate": 0.46,
+   "photoNote": "owner JPEG IMG_2144 on a white backdrop, cut out (backdrop flood-filled from the border); IMG_2145 (3/4 view) used for detail only",
+   "brand": "NXT",
+   "world": true,
+   "pendingChampion": [
+    "Grayson Waller"
+   ],
+   "strap": "#242425",
+   "strapTex": "leather",
+   "stitch": "#c9a64a",
+   "plate": {
+    "shape": "oval",
+    "w": 1.1,
+    "h": 1,
+    "color": "#d5d2d0",
+    "edge": "#5a4a2a",
+    "inner": "#d5d2d0"
+   },
+   "layers": [],
+   "sides": {
+    "count": 2,
+    "shape": "rect",
+    "color": "#d5d2d0",
+    "edge": "#5a4a2a",
+    "inner": "#d5d2d0"
+   },
+   "gems": {
+    "count": 0
+   }
+  },
+  {
+   "id": "wwe-tag-team-championship",
+   "name": "WWE Tag Team Championship",
+   "short": "WWE Tag Team",
+   "division": "Tag",
+   "teamSize": 2,
+   "women": false,
+   "holders": [],
+   "photo": "data/packs/wwe/belts/wwe-tag-team-championship.webp",
+   "photoSmall": "data/packs/wwe/belts/wwe-tag-team-championship-s.webp",
+   "photoAspect": 2.893,
+   "photoPlate": 0.36,
+   "photoNote": "owner JPEG IMG_2146 on a white backdrop, cut out; IMG_2147 used for detail only",
+   "brand": "SmackDown",
+   "podiumPair": true,
+   "pendingTeam": "The MFTs",
+   "pendingChampion": [
+    "Tama Tonga",
+    "Talla Tonga"
+   ],
+   "strap": "#1e1a14",
+   "strapTex": "leather",
+   "stitch": "#c9a64a",
+   "plate": {
+    "shape": "oval",
+    "w": 1.1,
+    "h": 1,
+    "color": "#b7a986",
+    "edge": "#5a4a2a",
+    "inner": "#b7a986"
+   },
+   "layers": [],
+   "sides": {
+    "count": 2,
+    "shape": "rect",
+    "color": "#b7a986",
+    "edge": "#5a4a2a",
+    "inner": "#b7a986"
+   },
+   "gems": {
+    "count": 0
+   }
+  },
+  {
+   "id": "wwe-world-tag-team-championship",
+   "name": "World Tag Team Championship",
+   "short": "World Tag Team",
+   "division": "Tag",
+   "teamSize": 2,
+   "women": false,
+   "holders": [],
+   "photo": "data/packs/wwe/belts/wwe-world-tag-team-championship.webp",
+   "photoSmall": "data/packs/wwe/belts/wwe-world-tag-team-championship-s.webp",
+   "photoAspect": 2.256,
+   "photoPlate": 0.4,
+   "photoNote": "owner JPEG IMG_2148 on a white backdrop, cut out; IMG_2149 used for detail only",
+   "brand": "Raw",
+   "podiumPair": true,
+   "pendingTeam": "The 946",
+   "pendingChampion": [
+    "Carmelo Hayes",
+    "Cruz Montana"
+   ],
+   "strap": "#352c27",
+   "strapTex": "leather",
+   "stitch": "#c9a64a",
+   "plate": {
+    "shape": "oval",
+    "w": 1.1,
+    "h": 1,
+    "color": "#d8b87b",
+    "edge": "#5a4a2a",
+    "inner": "#d8b87b"
+   },
+   "layers": [],
+   "sides": {
+    "count": 2,
+    "shape": "rect",
+    "color": "#d8b87b",
+    "edge": "#5a4a2a",
+    "inner": "#d8b87b"
+   },
+   "gems": {
+    "count": 0
+   }
+  },
+  {
+   "id": "wwe-nxt-tag-team-championship",
+   "name": "NXT Tag Team Championship",
+   "short": "NXT Tag Team",
+   "division": "Tag",
+   "teamSize": 2,
+   "women": false,
+   "holders": [],
+   "photo": "data/packs/wwe/belts/wwe-nxt-tag-team-championship.webp",
+   "photoSmall": "data/packs/wwe/belts/wwe-nxt-tag-team-championship-s.webp",
+   "photoAspect": 2.048,
+   "photoPlate": 0.44,
+   "photoNote": "owner PNG IMG_2150 (front render; its soft drop shadow removed); IMG_2151 used for detail only",
+   "brand": "NXT",
+   "podiumPair": true,
+   "pendingTeam": "Ultranueva",
+   "pendingChampion": [
+    "Noam Dar",
+    "Romeo Moreno"
+   ],
+   "strap": "#252121",
+   "strapTex": "leather",
+   "stitch": "#c9a64a",
+   "plate": {
+    "shape": "oval",
+    "w": 1.1,
+    "h": 1,
+    "color": "#cab795",
+    "edge": "#5a4a2a",
+    "inner": "#cab795"
+   },
+   "layers": [],
+   "sides": {
+    "count": 2,
+    "shape": "rect",
+    "color": "#cab795",
+    "edge": "#5a4a2a",
+    "inner": "#cab795"
+   },
+   "gems": {
+    "count": 0
+   }
+  },
+  {
+   "id": "wwe-john-cena-classic-championship",
+   "name": "John Cena Classic Championship",
+   "short": "John Cena Classic",
+   "division": "Singles",
+   "teamSize": 1,
+   "women": false,
+   "holders": [],
+   "photo": "data/packs/wwe/belts/wwe-john-cena-classic-championship.webp",
+   "photoSmall": "data/packs/wwe/belts/wwe-john-cena-classic-championship-s.webp",
+   "photoAspect": 4.197,
+   "photoPlate": 0.24,
+   "photoNote": "owner photo IMG_2164 on a white backdrop (full belt incl. long strap ends), cut out; IMG_2163 used for detail only. Commemorative: awarded by Club WWE fan vote, never defended",
+   "brand": "Raw",
+   "commemorative": true,
+   "pendingChampion": [
+    "Zilla Fatu"
+   ],
+   "strap": "#16130f",
+   "strapTex": "leather",
+   "stitch": "#c9a64a",
+   "plate": {
+    "shape": "oval",
+    "w": 1.1,
+    "h": 1,
+    "color": "#dec48f",
+    "edge": "#5a4a2a",
+    "inner": "#dec48f"
+   },
+   "layers": [],
+   "sides": {
+    "count": 2,
+    "shape": "rect",
+    "color": "#dec48f",
+    "edge": "#5a4a2a",
+    "inner": "#dec48f"
+   },
+   "gems": {
+    "count": 0
+   }
+  }
+ ],
  "teams": [],
  "trophies": [],
  "roster": []
