@@ -86,7 +86,7 @@ const P = {
     crowd: 0.97, crowdRows: 12, crowdColors: ['#f2f0ea', '#e6e2da', '#c8283a', '#18181c', '#2a2a30', '#dcd8d0', '#3a4a6a', '#b8b4ac', '#101014'],
     stage: '#0a0806', stageAccent: '#f2a01e', stageLogo: RRLOCK, towerLogo: RRLOCK, stageText: '', deskLogo: RRLOCK, stepsLogo: RRW,
     light: 0.9, lightColor: '#fff0d8', venue: 'rumble26', timeOfDay: 'night', houseLights: 0.12, wash: '', haze: 0,
-    led: { apronSide: 2, posts: false, barricade: true, tron: false, ribbon: false, logo: RRWORD, mark: RRW, word: 'ROYAL RUMBLE',
+    led: { apronSide: 1, posts: false, barricade: true, tron: false, ribbon: false, logo: RRWORD, mark: RRW, word: 'ROYAL RUMBLE',
       colors: { bg: '#0a0503', main: '#f08a1c', hi: '#ffffff', dim: '#3a1606' } } }],
   wrestlers: [CENA, CARDONA],
   belts: BELTS, beltSources,

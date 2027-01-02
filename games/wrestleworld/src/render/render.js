@@ -157,7 +157,7 @@ export class Renderer {
     const dark = (g, amt) => { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-atop'; const W = g.canvas.width, H = g.canvas.height;
       g.translate(cx, cy); g.scale(1, 0.5); const d = g.createRadialGradient(0, 0, rr * 1.05, 0, 0, rr * 3.2); d.addColorStop(0, 'rgba(4,5,12,0)'); d.addColorStop(0.45, `rgba(4,5,12,${0.3 * amt * k})`); d.addColorStop(1, `rgba(3,3,8,${0.6 * amt * k})`);
       g.fillStyle = d; g.fillRect(-W * 2, -H * 4, W * 4, H * 8); g.setTransform(1, 0, 0, 1, 0, 0);
-      const top = Math.max(1, cy - rr * 0.45); const hz = g.createLinearGradient(0, top - H * 0.45, 0, top); hz.addColorStop(0, `rgba(80,92,125,${0.26 * amt * k})`); hz.addColorStop(1, 'rgba(80,92,125,0)'); g.fillStyle = hz; g.fillRect(0, 0, W, top);
+      const top = Math.max(1, cy - rr * 0.45); const hz = g.createLinearGradient(0, top - H * 0.45, 0, top); hz.addColorStop(0, `rgba(80,92,125,${0.26 * amt * k * (A.venue === 'nxt' ? 0 : 1)})`); /* NXT Arena v3: no grey haze over the black warehouse */ hz.addColorStop(1, 'rgba(80,92,125,0)'); g.fillStyle = hz; g.fillRect(0, 0, W, top);
       g.restore(); };
     dark(this.bgG, 1); for (const [, cg] of this.crowd) dark(cg, 1); dark(this.fg[1], 0.8);
     const r = this.ringG; r.save(); r.setTransform(1, 0, 0, 1, 0, 0); r.globalCompositeOperation = 'source-atop'; r.translate(cx, cy); r.scale(1, 0.5);

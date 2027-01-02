@@ -3,7 +3,10 @@
 // big screen (tron) and ribbon boards round the upper deck.
 //
 // Cheap on phones: ONE small shared canvas (the "board", 256x120 texels) is repainted at ~20 fps; every LED surface in the
-// arena is a window of that canvas drawn with one affine drawImage (nearest-neighbour, so the texels read as LED pixels).
+// arena is a window of that canvas drawn with one affine drawImage.
+// v3 (2027-01-02, "the barricade/ribbon text reads soft"): the board is kept at K device pixels per texel (K = 3 on TV/desktop,
+// 2 on phones), all content still authored in texels, so text and logos are rasterised at the size they land on screen and drawn
+// smoothed; the LED look comes from a cached pixel-pitch mask (one drawImage) instead of blocky nearest-neighbour texels.
 // ~12 drawImage calls per frame in total; nothing is allocated per frame. The static layers are untouched (the LED
 // surfaces are painted over them at the right moment of the draw order; see render.js / arena-tex.js hooks).
 //
@@ -31,23 +34,29 @@ export function ledOn(A) { return !!(A && A.led && typeof document !== 'undefine
 export function ledApronSides(A, n) { const L = A.led || {}; if (L.apron === false) return []; const k = ((L.apronSide ?? 2) % n + n) % n; return [k, (k + n / 2) % n]; }
 
 export class LedBoard {
-  constructor(A) { this.A = A; this.L = A.led; this.c = document.createElement('canvas'); this.c.width = LED_W; this.c.height = LED_H; this.g = this.c.getContext('2d'); this.g.imageSmoothingEnabled = true;
+  constructor(A) { this.A = A; this.L = A.led; this.c = document.createElement('canvas'); this.K = 0; this.wantK = 3; this.size(); this.mask = null;
     this.t = -1; this.acc = 1; this.col = Object.assign({ bg: '#060608', main: '#e3122c', hi: '#ffffff', dim: '#3a0610' }, this.L.colors || {}); }
+  /** (re)allocate the board at K px per texel; drawSet() picks K from the game canvas size (phones 2, everything else 3) */
+  size() { const K = this.wantK; if (K === this.K) return; this.K = K; this.c.width = LED_W * K; this.c.height = LED_H * K; this.g = this.c.getContext('2d'); this.g.imageSmoothingEnabled = true; this.mask = null; this.t = -1; this.acc = 1; }
+  /** the LED pixel-pitch mask for the whole board (built once per K): a dark gap between texel rows + a fainter one between columns */
+  pitch() { if (this.mask) return this.mask; const K = this.K, c = document.createElement('canvas'); c.width = this.c.width; c.height = this.c.height; const g = c.getContext('2d');
+    g.fillStyle = 'rgba(0,0,0,0.30)'; for (let y = K - 1; y < c.height; y += K) g.fillRect(0, y, c.width, 1); if (K >= 3) { g.fillStyle = 'rgba(0,0,0,0.14)'; for (let x = K - 1; x < c.width; x += K) g.fillRect(x, 0, 1, c.height); }
+    return (this.mask = c); }
   /** repaint the board when its ~20 fps tick is due; cheer = big crowd pop; plate = entrance name plate (or null) */
   update(dt, time, cheer, plate) { this.acc += dt || 0; if (this.acc < 1 / FPS && this.t >= 0) return; this.acc = 0; this.t = time || 0;
     const g = this.g, C = this.col, T = this.t; const logo = cachedImg(this.L.logo), mark = cachedImg(this.L.mark);
     const name = plate && plate.names && plate.names.length ? plate.names.join(' & ').toUpperCase() : '';
     const cyc = T % 18, mode = name ? 'name' : cheer && Math.floor(T * 6) % 2 ? 'flash' : cyc < 5 ? 'logo' : cyc < 9.5 ? 'scroll' : cyc < 13 ? 'chevron' : cyc < 16.4 ? 'logo' : 'sweep';
     const ec = name ? (plate.color || C.main) : C.main;
-    g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.fillStyle = C.bg; g.fillRect(0, 0, LED_W, LED_H);
+    this.size(); const K = this.K; g.setTransform(K, 0, 0, K, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.fillStyle = C.bg; g.fillRect(0, 0, LED_W, LED_H);
     // ---- apron panel + big screen (same scene, different window)
     for (const R of [AP, TR]) { g.save(); g.beginPath(); g.rect(R.x, R.y, R.w, R.h); g.clip(); g.translate(R.x, R.y); this.scene(g, R.w, R.h, mode, T, logo, mark, name, ec, R === TR); g.restore(); }
     // ---- ribbon: logo + mark repeating, scrolling left (name during an entrance)
     g.save(); g.beginPath(); g.rect(RB.x, RB.y, RB.w, RB.h); g.clip(); g.translate(RB.x, RB.y); this.ribbon(g, RB.w, RB.h, mode, T, logo, mark, name, ec); g.restore();
     // ---- post column: mark on top, show word / logo running vertically
     g.save(); g.beginPath(); g.rect(PO.x, PO.y, PO.w, PO.h); g.clip(); g.translate(PO.x, PO.y); this.column(g, PO.w, PO.h, mode, T, logo, mark, name, ec); g.restore();
-    // LED scanlines (every 3rd texel row dimmed) — one pass over the whole board
-    g.globalAlpha = 0.28; g.fillStyle = '#000'; for (let y = 2; y < LED_H; y += 3) g.fillRect(0, y, LED_W, 1); g.globalAlpha = 1; }
+    // LED pixel pitch — one cached mask over the whole board
+    g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(this.pitch(), 0, 0); }
 
   chevrons(g, w, h, T, col, speed = 60, gap = 14, a = 0.9) { g.fillStyle = col; g.globalAlpha = a; const off = (T * speed) % gap; for (let x = -gap * 2 + off; x < w + gap; x += gap) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 4, 0); g.lineTo(x + 4 + h * 0.45, h / 2); g.lineTo(x + 4, h); g.lineTo(x, h); g.lineTo(x + h * 0.45, h / 2); g.closePath(); g.fill(); } g.globalAlpha = 1; }
   put(g, img, cx, cy, maxW, maxH, a = 1) { if (!img) return 0; const s = Math.min(maxW / img.width, maxH / img.height); const w = img.width * s, h = img.height * s; g.globalAlpha = a; g.drawImage(img, cx - w / 2, cy - h / 2, w, h); g.globalAlpha = 1; return w; }
@@ -87,7 +96,8 @@ export class LedBoard {
 
   // ---------------- drawing the board onto the arena surfaces ----------------
   /** map board window (sx,sy,sw,sh) onto the parallelogram p1 (top-left), p2 (top-right), p4 (bottom-left), canvas-pixel points */
-  quad(g, sx, sy, sw, sh, p1, p2, p4, a = 1) { g.setTransform((p2.x - p1.x) / sw, (p2.y - p1.y) / sw, (p4.x - p1.x) / sh, (p4.y - p1.y) / sh, p1.x, p1.y); g.globalAlpha = a; g.drawImage(this.c, sx, sy, sw, sh, 0, 0, sw, sh); g.globalAlpha = 1; }
+  quad(g, sx, sy, sw, sh, p1, p2, p4, a = 1) { const K = this.K, sm = g.imageSmoothingEnabled; g.setTransform((p2.x - p1.x) / sw, (p2.y - p1.y) / sw, (p4.x - p1.x) / sh, (p4.y - p1.y) / sh, p1.x, p1.y); g.globalAlpha = a; g.imageSmoothingEnabled = true;
+    g.drawImage(this.c, sx * K, sy * K, sw * K, sh * K, 0, 0, sw, sh); g.globalAlpha = 1; g.imageSmoothingEnabled = sm; }
   /** LED skirt panels (the visible one of the two LED sides). dy = ring bob in canvas px */
   drawApron(r, g, R, dy = 0) { if (this.L.apron === false) return; const ap = R.apron, n = R.edges.length; const X = (x, y, z) => { const p = r.PX(x, y, z); p.y += dy; return p; };
     for (const i of ledApronSides(this.A, n)) { const e = R.edges[i]; if (!e || !e.front) continue; let a = ap[i], c2 = ap[(i + 1) % ap.length]; if ((a.x - a.y) > (c2.x - c2.y)) { const t = a; a = c2; c2 = t; }
@@ -117,7 +127,7 @@ export class LedBoard {
         poly([o1, o2, t2, t1], '#17171c'); poly([t1, t2, k2, k1], '#0d0d11'); const h1 = r.PX(a.x, a.y, H - 0.5), h2 = r.PX(c2.x, c2.y, H - 0.5), h3 = r.PX(c2.x, c2.y, H - 1.4), h4 = r.PX(a.x, a.y, H - 1.4); poly([h1, h2, h3, h4], 'rgba(255,255,255,0.14)');
         g.strokeStyle = 'rgba(255,255,255,0.22)'; g.lineWidth = Math.max(1, r.ZM * 0.5); g.beginPath(); g.moveTo(t1.x, t1.y); g.lineTo(t2.x, t2.y); g.stroke(); } }); g.setTransform(1, 0, 0, 1, 0, 0); }
   /** big screen over the stage + ribbon boards along the far upper deck */
-  drawSet(r, g, G) { const Z = r.ZM, ox = r.ox, oy = r.oy; const s = r.stageScreen;
+  drawSet(r, g, G) { const Z = r.ZM, ox = r.ox, oy = r.oy; const s = r.stageScreen; this.wantK = r.c.width < 800 ? 2 : 3;
     if (s && this.L.tron !== false) { const p1 = { x: s.X0 * Z + ox, y: s.Y0 * Z + oy }; this.quad(g, TR.x, TR.y, TR.w, TR.h, p1, { x: s.X1 * Z + ox, y: p1.y }, { x: p1.x, y: s.Y1 * Z + oy }); }
     if (this.L.ribbon !== false && (!this.A.venue || this.A.venue === 'arena')) { const rows = Math.max(0, Math.min(16, this.A.crowdRows ?? 9)); if (rows >= 4) { const off = G.offset((G.apronW || 0.95) + (G.floorW || 4.6) + 1.6 + rows * 0.85); const z0 = rows * 3.5 + 8, z1 = z0 + 4.5; let u = 0;
       G.edges.forEach((e, i) => { if (e.front) return; let a = off[i], c2 = off[(i + 1) % off.length]; // start 35 % along from the back corner (the stage sits there)
