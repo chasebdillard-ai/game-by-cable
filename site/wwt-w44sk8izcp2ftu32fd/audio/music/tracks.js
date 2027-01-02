@@ -16,9 +16,15 @@ export const TRACKS = {
   "Slater Overdrive": { file: 'audio/music/slater-overdrive.mp3', credit: "Slater Overdrive \u2014 original WrestleWorld theme (a GAME by Cable)", license: 'original', style: "electro rock", bpm: 140, hitAt: 1.714, loopStart: 3.429, loopEnd: 17.143 },
   "Straight Edge Walkout": { file: 'audio/music/straight-edge-walkout.mp3', credit: "Straight Edge Walkout \u2014 original WrestleWorld theme (a GAME by Cable)", license: 'original', style: "punk metal", bpm: 150, hitAt: 1.6, loopStart: 3.2, loopEnd: 19.2 },
   "Streak Walk": { file: 'audio/music/streak-walk.mp3', credit: "Streak Walk \u2014 original WrestleWorld theme (a GAME by Cable)", license: 'original', style: "industrial metal stomp", bpm: 92, hitAt: 2.609, loopStart: 5.217, loopEnd: 26.087 },
+  // DLC themes (2027-01-02), original tracks in the style of the wrestler's real entrance (their real themes are licensed); `about` = named in
+  // Options → About while a wrestler who uses it is in the player's roster
+  "Last Salute": { file: 'audio/music/last-salute.mp3', credit: "Last Salute \u2014 original WrestleWorld theme (a GAME by Cable)", license: 'original', about: true, style: "brassy hip-hop hype", bpm: 90, hitAt: 2.667, loopStart: 5.333, loopEnd: 26.667 },
+  "Long Island Loud": { file: 'audio/music/long-island-loud.mp3', credit: "Long Island Loud \u2014 original WrestleWorld theme (a GAME by Cable)", license: 'original', about: true, style: "pop-punk party rock", bpm: 164, hitAt: 2.927, loopStart: 4.39, loopEnd: 16.098 },
   // MJF (AEW): his real theme "Dig Deep" by RW Smith is a royalty-free YouTube Audio Library track (2014). The owner supplies the official
   // file (YouTube Studio → Audio Library download); until it is added here (file: 'audio/music/dig-deep.mp3'), the chiptune plays.
   'Dig Deep': { file: null, credit: 'Dig Deep - RW Smith (YouTube Audio Library)', license: 'YouTube Audio Library (royalty-free)', style: 'hard rock', bpm: 0, hitAt: null, pendingFile: true },
 };
 /** credits lines for Options → About (only tracks that actually ship a file) */
 export function musicCredits() { return Object.entries(TRACKS).filter(([, t]) => t.file && t.license !== 'original').map(([, t]) => t.credit); }
+/** named credits for original themes flagged `about`, only for themes used by a wrestler the player has (used = Set of theme names) */
+export function listedCredits(used) { return Object.entries(TRACKS).filter(([n, t]) => t.file && t.about && used && used.has(n)).map(([, t]) => t.credit); }

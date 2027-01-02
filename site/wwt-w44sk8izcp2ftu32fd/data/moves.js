@@ -92,6 +92,7 @@ const G = {
   fireman: (o = {}) => { const lift = [L(0, 'lock', 'lockD', 11), L(0.28, 'squat', 'bentOver', 8), L(0.62, { $: 'carry', t: 0 }, dn({ r: 92, fh: 20, bh: -20 }), -1, 40)];
     if (o.end === 'throw') return { dur: 1.75, hits: [1.12], frames: [...lift, L(0.88, { $: 'stance', t: -8, fs: 130, fe: 40, bs: 120 }, dn({ r: 130 }), 4, 36, { af: -1 }), L(1.12, 'squat', dn({ r: 90 }), 15, 2, { af: 1 }), L(1.75, 'stance', dn(), 16, 0)], aEnd: 'stand', dEnd: 'down' };
     if (o.end === 'knee') return { dur: 1.8, hits: [1.02], frames: [...lift, L(0.86, { $: 'stance', fs: 90, bs: 80 }, dn({ r: 70 }), 8, 24), L(1.02, 'knee', { $: 'reelF', t: 60 }, 9, 6), L(1.3, 'stance', { $: 'fallBack' }, 12, 0), L(1.8, 'stance', up(), 15, 0)], aEnd: 'stand', dEnd: 'up' };
+    if (o.end === 'takeover') return { dur: 1.9, hits: [1.14], aDown: 0.2, frames: [...lift, L(0.84, { $: 'stance', t: -8, fs: 155, fe: 30, bs: 130, be: 40 }, dn({ r: 160 }), 8, 46), L(0.98, { $: 'stance', t: 14, fs: 120, fe: 10, bs: 100, be: 20 }, { $: 'lyingDown', r: 225 }, 16, 30), L(1.14, { $: 'stance', t: 26, n: -10, fs: 70, fe: 10, bs: 60, be: 20 }, { $: 'lyingUp', r: 270 }, 22, 0), L(1.5, { $: 'stance', t: 18 }, { $: 'lyingUp', r: 270 }, 22, 0), L(1.9, 'stance', { $: 'lyingUp', r: 270 }, 22, 0)], aEnd: 'stand', dEnd: 'up' }; // legs swung up and over the front, he lands flat on his back
     if (o.end === 'roll') return { dur: 1.7, hits: [1.05], aDown: 0.45, frames: [...lift, L(0.85, { $: 'fallBack', r: -30 }, up({ r: -40 }), 2, 32), L(1.05, up(), up(), 8, 0), L(1.7, up(), up(), 10, 0)], aEnd: 'down', dEnd: 'up' };
     return { dur: 1.75, hits: [1.0], aDown: o.spin ? 0.5 : 0.35, frames: [...lift, ...(o.spin ? [L(0.82, { $: 'carry' }, dn({ r: 92 }), -1, 40, { af: -1 }), L(0.9, { $: 'carry' }, dn({ r: 92 }), -1, 40, { af: 1 })] : []), L(1.0, { $: 'fallFwd', r: 60 }, dn({ r: 90 }), 12, 3), L(1.75, dn(), dn(), 14, 0)], aEnd: 'down', dEnd: 'down' }; },
   // vertical suplex held upside-down, then driven down into a pinning powerslam (Jackhammer)
@@ -435,6 +436,26 @@ add('corkPlancha', 'Corkscrew Plancha', 'outsideDive', 3, ['dive', 'corkPlancha'
 add('springTope', 'Springboard Tope to the Floor', 'outsideDive', 3, ['dive', 'springTope'], 13, 'body', { dive: 'springTope', spring: 1 });
 add('shootingStar', 'Shooting Star Press', 'topDown', 4, ['dive', 'shootingStar'], 18, 'body', { dive: 'shootingStar' });
 add('rollingThunderR', 'Rolling Thunder (rolling senton)', 'groundStrike', 3, ['rollingThunder'], 12, 'body', { side: 'any' });
+// ---- DLC wrestlers (owner 2027-01-02): moves named generically here; each wrestler's moveNames gives the real name ----
+// fireman's carry takeover: legs swung up and over the front, he lands flat on his back in front (template fireman, end 'takeover')
+add('firemanTakeover', "Fireman's Carry Takeover Slam", 'grapple', 4, ['fireman', { end: 'takeover' }], 18, 'body', { pin: 1 });
+// taunting fist drop: hand waved in front of the face, dust off the shoulder, shuffle, drop the fist on the face of a man lying down
+GS.tauntFist = () => ({ dur: 3.1, hits: [2.62], frames: [L(0, 'stance', up(), 16), L(0.28, { $: 'stance', t: -4, fs: 150, fe: 150, bs: 30, be: 95 }, null, 16),
+  L(0.42, { $: 'stance', t: -4, fs: 150, fe: 120, bs: 30, be: 95 }, null, 16), L(0.56, { $: 'stance', t: -4, fs: 150, fe: 150, bs: 30, be: 95 }, null, 16), L(0.7, { $: 'stance', t: -4, fs: 150, fe: 120, bs: 30, be: 95 }, null, 16), L(0.84, { $: 'stance', t: -4, fs: 150, fe: 150, bs: 30, be: 95 }, null, 16),
+  L(1.05, { $: 'stance', t: 2, fs: 40, fe: 140, bs: 20, be: 90 }, null, 16), L(1.2, { $: 'stance', t: 2, fs: 70, fe: 150, bs: 20, be: 90 }, null, 16), L(1.35, { $: 'stance', t: 2, fs: 40, fe: 140, bs: 20, be: 90 }, null, 16), L(1.5, { $: 'stance', t: 2, fs: 70, fe: 150, bs: 20, be: 90 }, null, 16),
+  L(1.65, { $: 'stance', y: 21, fh: 34, fk: -30, bh: -8, fs: 60, fe: 90, bs: 40, be: 90 }, null, 14), L(1.8, { $: 'stance', y: 21, fh: -6, fk: -10, bh: 24, bk: -40, fs: 40, fe: 90, bs: 60, be: 90 }, null, 12), L(1.95, { $: 'stance', y: 21, fh: 34, fk: -30, bh: -8, fs: 60, fe: 90, bs: 40, be: 90 }, null, 10), L(2.1, { $: 'stance', y: 21, fh: -6, fk: -10, bh: 24, bk: -40, fs: 40, fe: 90, bs: 60, be: 90 }, null, 9),
+  L(2.35, { $: 'airUp', fs: 175, fe: 10, bs: 60, be: 40 }, null, 8, 0, { ay: 20 }), L(2.62, { $: 'kneel', t: 34, fs: 95, fe: 0, bs: -10 }, null, 7, 0, { ay: 0 }), L(2.85, { $: 'kneel', t: 20, fs: 60, fe: 10 }, null, 7), L(3.1, 'stance', null, 8)] });
+add('tauntFistDrop', 'Taunting Fist Drop', 'groundStrike', 3, ['tauntFist'], 11, 'head', { side: 'head' });
+// jumping leg lariat: leap, the near leg swung across the opponent's chest/neck, land sitting out
+STRIKE.legLariat = s => ({ dur: 1.0 * s, hit: 0.34 * s, reach: 1.45, aDown: 0.55, frames: [L(0, 'stance'), L(0.14 * s, 'squat'), L(0.34 * s, { $: 'kick', t: -30, r: -25, fh: 100, fk: 0, bh: -30, bk: -20, fs: 90, bs: 60 }, null, 0, 0, { ay: 16 }), L(0.56 * s, { $: 'sitting', y: 6 }, null, 0, 0, { ay: 0 }), L(1.0 * s, 'getup1')] });
+add('legLariat', 'Jumping Leg Lariat', 'strike', 3, ['legLariat', 1], 13, 'head', { knock: 1 });
+// running face wash in the corner: a running boot across the face of a man seated/slumped in the corner
+STRIKE.faceWash = s => ({ dur: 0.75 * s, hit: 0.32 * s, reach: 1.35, frames: [L(0, 'stance'), L(0.18 * s, { $: 'kickWind', fh: 70 }), L(0.32 * s, { $: 'bigBoot', fh: 112, t: -26 }, null, 0, 0, { ay: 4 }), L(0.75 * s, 'stance', null, 0, 0, { ay: 0 })] });
+add('cornerFaceWash', 'Corner Face Wash', 'cornerRun', 3, ['faceWash', 1], 11, 'head');
+TAUNTS.wave = [L(0, 'idle'), L(0.25, { $: 'stance', t: -4, fs: 150, fe: 150, bs: 20, be: 95 }), L(0.42, { $: 'stance', t: -4, fs: 150, fe: 120, bs: 20, be: 95 }), L(0.59, { $: 'stance', t: -4, fs: 150, fe: 150, bs: 20, be: 95 }), L(0.76, { $: 'stance', t: -4, fs: 150, fe: 120, bs: 20, be: 95 }), L(0.93, { $: 'stance', t: -4, fs: 150, fe: 150, bs: 20, be: 95 }), L(1.4, { $: 'taunt3', n: 8 }), L(1.8, 'idle')];
+TAUNTS.salute = [L(0, 'idle'), L(0.3, { $: 'idle', t: -4, n: 6, fs: 150, fe: 155, bs: -6, be: 10 }), L(1.3, { $: 'idle', t: -4, n: 6, fs: 150, fe: 155, bs: -6, be: 10 }), L(1.55, { $: 'idle', t: -4, n: 4, fs: 120, fe: 40, bs: -6, be: 10 }), L(1.9, 'idle')];
+for (const [id, name, k, say] of [['tWave', 'Hand Wave ("You Can\'t See Me")', 'wave', "YOU CAN'T SEE ME!"], ['tSalute', 'Salute', 'salute', ''], ['tWooWoo', 'Fist Pump + "Woo Woo Woo"', 'fistpump', 'WOO WOO WOO! YOU KNOW IT!']])
+  add(id, name, 'taunt', 0, ['taunt', k], 0, 'body', say ? { say } : {});
 MOVES_PATCH();
 function MOVES_PATCH() { const f = id => M.find(m => m.id === id);
   // Rolling Thunder gets the real roll; Air Sabu is a springboard off the top rope to the floor; Van Daminator spins for real
