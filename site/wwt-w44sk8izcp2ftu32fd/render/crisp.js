@@ -47,9 +47,11 @@ const CACHE_MAX = 700; const fcache = new WeakMap(); let fcount = 0; const fring
 const POSE_KEYS = ['x', 'y', 't', 'n', 'fs', 'fe', 'bs', 'be', 'fh', 'fk', 'bh', 'bk', 'r', 'j'];
 function poseKey(p) { let k = ''; for (const f of POSE_KEYS) { const v = p[f] || 0; k += (f === 'x' || f === 'y' ? Math.round(v * 2) : Math.round(v / 3)) + ','; } return k; }
 export const crispStats = { hit: 0, miss: 0 };
+/** soft = HD graphics: keep sprite.js's own shading/anti-aliasing inside the silhouette instead of snapping every pixel to the look's palette */
+export const crispMode = { soft: false };
 export function drawCrisp(g, look, pose, px, py, face, pxScale, o = {}) {
   const sway = o.sway ?? Math.round(Math.sin((typeof performance !== 'undefined' ? performance.now() : 0) / 380 + px * 0.03) * 3) / 3;
-  const key = face + '|' + pxScale.toFixed(3) + '|' + (o.flash ? 1 : 0) + (o.robe ? 1 : 0) + (o.outline === false ? 1 : 0) + '|' + Math.round((o.blood || 0) * 10) + '|' + (o.tacks ? (o.tacks.skin > 0 ? 1 : 0) + (o.tacks.soles > 0 ? 2 : 0) : 0) + '|' + sway + '|' + poseKey(pose);
+  const key = (crispMode.soft ? 's' : '') + face + '|' + pxScale.toFixed(3) + '|' + (o.flash ? 1 : 0) + (o.robe ? 1 : 0) + (o.outline === false ? 1 : 0) + '|' + Math.round((o.blood || 0) * 10) + '|' + (o.tacks ? (o.tacks.skin > 0 ? 1 : 0) + (o.tacks.soles > 0 ? 2 : 0) : 0) + '|' + sway + '|' + poseKey(pose);
   let M = fcache.get(look); if (!M) { M = new Map(); fcache.set(look, M); } let E = M.get(key);
   if (E) { crispStats.hit++; } else { crispStats.miss++; E = renderCrisp(look, pose, face, pxScale, Object.assign({}, o, { sway })); if (!E) return; M.set(key, E); fring.push([M, key]); fcount++;
     while (fcount > CACHE_MAX) { const [m0, k0] = fring.shift(); if (m0.delete(k0)) fcount--; else fcount--; } }
@@ -74,7 +76,7 @@ function renderCrisp(look, pose, face, pxScale, o) {
   let minX = bw, minY = bh, maxX = -1, maxY = -1; let lastRgb = -1, lastV = 0;
   for (let i = 0, j = 0; i < N; i++, j += 4) {
     if (dat[j + 3] < 120) { d32[i] = 0; mask[i] = 0; continue; }
-    mask[i] = 1; if (o.flash) d32[i] = 0xffffffff; else { const rgb = (dat[j] << 16) | (dat[j + 1] << 8) | dat[j + 2]; if (rgb !== lastRgb) { lastRgb = rgb; lastV = nearest(pal, dat[j], dat[j + 1], dat[j + 2]); } d32[i] = lastV; } // runs of one colour skip the lookup
+    mask[i] = 1; if (o.flash) d32[i] = 0xffffffff; else if (crispMode.soft) dat[j + 3] = 255; else { const rgb = (dat[j] << 16) | (dat[j + 1] << 8) | dat[j + 2]; if (rgb !== lastRgb) { lastRgb = rgb; lastV = nearest(pal, dat[j], dat[j + 1], dat[j + 2]); } d32[i] = lastV; } // runs of one colour skip the lookup
     const x = i % bw, y = (i / bw) | 0; if (x < minX) minX = x; if (x > maxX) maxX = x; if (y < minY) minY = y; if (y > maxY) maxY = y;
   }
   if (maxX < 0) return null;
