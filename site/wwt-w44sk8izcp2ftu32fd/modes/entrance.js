@@ -9,7 +9,7 @@ import { anim } from '../data/moves.js';
 import { sample } from '../engine/frames.js';
 // Signature entrances (One More Run, 2026-12-29): a wrestler's `entrance` may carry
 //   look:  partial look worn only for the walk (robe, leather jacket + shades …), taken off once the corner pose ends
-//   beats: [{ at: 'stage' | 'corner', taunt: <taunt move id> | pose: <pose>, say: 'text', fx: 'shades' | 'micdrop' | 'sparks' | 'pyro' | 'shirttoss' | 'shirtrip' }]
+//   beats: [{ at: 'stage' | 'corner', taunt: <taunt move id> | pose: <pose>, say: 'text', fx: 'shades' | 'micdrop' | 'sparks' | 'pyro' | 'shirttoss' | 'shirtrip' | 'buckle' | 'buckleDown' }]
 //          each beat holds ~1.4 s (stage beats before the walk, corner beats after it); `say` pops above the wrestler
 // Ringside managers (Match.managers) walk out with their team and peel off to their floor spot.
 const BEAT = 1.4;
@@ -93,6 +93,10 @@ export class Entrance {
   beat(gp, b, key, bt) { if (!b) return; const lead = gp.ws[0]; const first = !gp.fired.has(key); if (first) gp.fired.add(key);
     const a = b.taunt ? anim(b.taunt) : null; gp.ws.forEach(w => { w.pose = a && a.frames ? sample(a.frames, Math.min(bt, a.dur - 0.01)).a : breathe(getPose(b.pose || gp.e.pose), this.t); if (typeof w.pose === 'string' || (w.pose && w.pose.$)) w.pose = getPose(w.pose); if (b.taunt) w.entTaunt = performance.now(); }); // entTaunt: HD-face taunt expression while the beat plays
     if (first && b.say) this.m.pop(lead, b.say, '#ffd23c');
+    if (b.fx === 'buckle' || b.fx === 'buckleDown') { // up onto the top turnbuckle of his corner, sit on it arms spread to the crowd ('buckle'), then hop down ('buckleDown') — Cody Rhodes
+      const R = this.m.ring, up = b.fx === 'buckle', k = up ? Math.min(1, bt / 0.5) : 1 - Math.max(0, Math.min(1, (bt - (BEAT - 0.45)) / 0.4));
+      gp.ws.forEach(w => { const f = this.final.find(q => q.w === w); if (!f) return; const top = R.cornerInside(R.nearestCorner(f.x, f.y).i, 0.42); w.x = lerp(f.x, top.x, k); w.y = lerp(f.y, top.y, k); w.z = RING_Z + 26 * k;
+        w.pose = getPose(k < 0.85 ? (Math.floor(k * 6) % 2 ? 'climb' : 'ropeStep') : { $: 'sitting', y: 2, n: 14, fs: 94, fe: 6, bs: 94, be: 6 }); }); }
     const R = this.r; if (b.fx === 'sparks' && first) { const s = this.path.stage; for (let i = 0; i < 4; i++) setTimeout(() => { if (!this.done) { R.pyro(s.x - 1.6 + i * 1.1, s.y + 1.6 - i * 1.1, 10, '#ffb040'); R.pyro(s.x, s.y, 8, '#cfd4dc', 'smoke'); } }, i * 260); sfx('sparks', 0.8); }
     if (b.fx === 'pyro' && first) { const s = this.path.stage; R.pyro(s.x - 1.2, s.y + 1.2, 12, gp.e.light); R.pyro(s.x + 1.2, s.y - 1.2, 12, gp.e.light); R.pyro(s.x, s.y, 8, '#cfd4dc', 'smoke'); sfx('pyro', 0.9); }
     if (b.fx === 'micdrop' && first) { R.sparks.push({ kind: 'mic', x: lead.x + 0.35, y: lead.y - 0.35, z: (lead.z || 0) + 150, vz: -95, g: 0, t: 0, life: 1.0 }); }

@@ -50,7 +50,7 @@ export function drawFaceHD(ctx, look, rx, ry, shape, skin, expr) {
   if (v === 'umaga') umagaPaint(ctx, f, rx, ry, shape); // Umaga's black Samoan face paint (on the skin, under the eye/nose/mouth)
   const painted = paint === 'skull' || paint === 'jeff';
   // ---- ear (behind the cheek): C-shaped rim, inner fold, lobe; Jeff Hardy's ear gauges
-  if ((!painted || paint === 'jeff') && v !== 'cena' && v !== 'cardona') {
+  if ((!painted || paint === 'jeff') && v !== 'cena' && v !== 'cardona' && v !== 'cody') {
     ell(ctx, sD, -0.6, 0.15, 0.95, 1.35, -0.15); ell(ctx, skin, -0.5, 0.2, 0.62, 1.0, -0.15); curve(ctx, sDD, 0.28, -0.2, 0.95, -0.95, 0.5, -0.45, -0.7);
     if (v === 'jeff') { ell(ctx, '#0e0e10', -0.55, -0.95, 0.42, 0.42); ell(ctx, shade(skin, -0.35), -0.55, -0.95, 0.18, 0.18); }
   }
@@ -75,7 +75,7 @@ export function drawFaceHD(ctx, look, rx, ry, shape, skin, expr) {
   else fillP(ctx, browC, [ex - 1.3, ey + 1.2, ex + 0.2, ey + 1.5, ex + 1.4, ey + 1.18, ex + 1.35, ey + 0.72, ex + 0.2, ey + 0.95, ex - 1.3, ey + 0.82]);
   if (!painted) { ctx.globalAlpha = 0.5; stroke(ctx, sD, 0.25, [ex + 0.2, ey + 1.6, ex + 1.2, ey + 1.5]); ctx.globalAlpha = 1; } // brow ridge
   // ---- mouth: lips at the front of the face, corner crease (per-wrestler grins: see likeness() below)
-  const own = v === 'cena' || v === 'cardona' || v === 'umaga' || v === 'hogan';
+  const own = v === 'cena' || v === 'cardona' || v === 'umaga' || v === 'hogan' || v === 'cody';
   if (own) likenessUnder(ctx, v, look, rx, ry, skin, expr);
   if (!painted && !own) { const my = -2.55; fillP(ctx, lip, [nx - 1.55, my + 0.1, nx - 0.3, my + 0.45, nx + 0.15, my + 0.25, nx + 0.1, my - 0.35, nx - 0.5, my - 0.55, nx - 1.55, my - 0.05]); stroke(ctx, shade(lip, -0.35), 0.22, [nx - 1.6, my + 0.02, nx - 0.4, my + 0.12, nx + 0.15, my + 0.05]); stroke(ctx, sD, 0.2, [nx - 1.75, my + 0.35, nx - 1.65, my - 0.25]); ctx.globalAlpha = 0.45; stroke(ctx, sD, 0.2, [nx - 0.8, -1.3, nx - 1.55, my + 0.55]); ctx.globalAlpha = 1; } // nasolabial fold
   // chin point
@@ -123,6 +123,19 @@ function likenessUnder(ctx, v, look, rx, ry, skin, expr) {
     ctx.globalAlpha = 0.6; stroke(ctx, sDD, 0.2, [nx - 0.75, -1.35, nx - 1.9, my + 0.3, nx - 2.25, my - 0.6]); ctx.globalAlpha = 1; // deep smile fold
     ctx.globalAlpha = 0.45; stroke(ctx, sDD, 0.14, [nx - 1.95, 1.0, nx - 2.55, 0.75]); stroke(ctx, sDD, 0.14, [nx - 1.95, 0.6, nx - 2.6, 0.35]); stroke(ctx, sDD, 0.14, [nx - 2.0, 1.35, nx - 2.5, 1.35]); ctx.globalAlpha = 1; // crow's feet (squinting smile)
     ctx.globalAlpha = 0.4; ell(ctx, sL, nx - 1.6, -0.55, 0.85, 0.45, -0.2); ctx.globalAlpha = 1; // cheek lifted by the grin
+  } else if (v === 'cody') { // Cody Rhodes (2026): long straight nose, defined square chin, lean cheeks, lips parted (his usual open-mouthed look)
+    ctx.save(); headPath(ctx, 'jaw', rx, ry); ctx.clip();
+    ctx.globalAlpha = 0.45; fillP(ctx, sD, [-1.0, -1.0, 0.9, -1.9, nx * 0.45, -ry + 0.2, -rx * 0.35, -ry * 0.88]); ctx.globalAlpha = 1; // jaw-angle shadow
+    ctx.globalAlpha = 0.55; curve(ctx, sDD, 0.28, -1.3, -1.5, 0.4, -ry + 0.15, nx * 0.5, -ry + 0.05); ctx.globalAlpha = 1; // jawline
+    ctx.globalAlpha = 0.5; ell(ctx, sL, nx - 0.85, -ry + 1.0, 0.6, 0.35, 0.1); ctx.globalAlpha = 1; // prominent chin
+    ctx.globalAlpha = 0.18; ell(ctx, sD, 1.5, -1.0, 1.2, 0.6, -0.4); ctx.globalAlpha = 1; // lean hollow under the cheekbone
+    ctx.restore();
+    const open = expr === 'taunt' || expr === 'yell';
+    fillP(ctx, '#2a0e10', [nx - 1.55, my + 0.38, nx - 0.15, my + 0.34, nx - 0.05, my - (open ? 1.0 : 0.42), nx - 1.2, my - (open ? 0.85 : 0.3)]); // parted lips
+    fillP(ctx, '#efe9df', [nx - 1.3, my + 0.34, nx - 0.2, my + 0.31, nx - 0.2, my + 0.08, nx - 1.25, my + 0.12]); // top teeth
+    fillP(ctx, mix(skin, '#a0524a', 0.32), [nx - 1.35, my - (open ? 0.9 : 0.36), nx - 0.08, my - (open ? 1.0 : 0.44), nx - 0.2, my - (open ? 1.35 : 0.78), nx - 1.0, my - (open ? 1.3 : 0.8)]); // lower lip
+    fillP(ctx, mix(skin, '#a0524a', 0.25), [nx - 1.5, my + 0.42, nx - 0.15, my + 0.38, nx + 0.05, my + 0.62, nx - 1.2, my + 0.7]); // upper lip
+    ctx.globalAlpha = 0.5; stroke(ctx, sDD, 0.16, [nx - 0.75, -1.3, nx - 1.55, my + 0.55, nx - 1.85, my + 0.2]); ctx.globalAlpha = 1; // smile line
   } else if (v === 'cardona') {
     const open = expr === 'taunt';
     if (open) { fillP(ctx, '#2a0c10', [nx - 1.6, my + 0.55, nx + 0.35, my + 0.45, nx + 0.45, my - 1.35, nx - 1.3, my - 1.1]); fillP(ctx, '#f1ece4', [nx - 1.4, my + 0.5, nx + 0.35, my + 0.42, nx + 0.33, my + 0.08, nx - 1.35, my + 0.15]); }
@@ -154,6 +167,11 @@ function likenessOver(ctx, v, look, rx, ry, skin, expr) {
     ctx.globalAlpha = 0.5; fillP(ctx, cD, [nx - 2.05, -ry + 0.45, nx - 1.5, -ry + 0.55, nx - 1.55, -ry + 0.9, nx - 2.1, -ry + 0.85]); ctx.globalAlpha = 1; // tips
     stroke(ctx, cL, 0.16, [nx - 2.0, -1.5, nx - 0.4, -1.42, nx + 0.3, -1.65]);
     fillP(ctx, hex(look.brow || '#d8c48e'), [ex - 1.3, ey + 1.18, ex + 0.2, ey + 1.45, ex + 1.4, ey + 1.2, ex + 1.35, ey + 0.86, ex + 0.2, ey + 1.02, ex - 1.3, ey + 0.86]);
+  } else if (v === 'cody') {
+    fillP(ctx, shade(skin, -0.06), [ex - 0.8, ey + 0.5, ex + 0.95, ey + 0.46, ex + 1.0, ey + 0.2, ex + 0.2, ey + 0.34, ex - 0.8, ey + 0.22]); stroke(ctx, '#1a1012', 0.28, [ex - 0.75, ey + 0.22, ex + 0.2, ey + 0.36, ex + 0.98, ey + 0.2]); // lid
+    fillP(ctx, hex(look.brow || '#9a7a4e'), [ex - 1.35, ey + 1.05, ex + 0.3, ey + 1.4, ex + 1.45, ey + 1.22, ex + 1.45, ey + 0.92, ex + 0.3, ey + 1.02, ex - 1.35, ey + 0.8]); // straight dark-blond brow (darker than the bleached hair)
+    ctx.globalAlpha = 0.3; for (const y of [ey + 2.0, ey + 2.5]) stroke(ctx, sDD, 0.14, [ex - 0.6, y, ex + 0.9, y + 0.08]); ctx.globalAlpha = 1; // forehead lines
+    stroke(ctx, shade(skin, 0.14), 0.22, [nx - 0.25, 1.1, nx + 0.55, -0.7]); // long straight nose bridge highlight
   } else if (v === 'cardona') {
     const c = hex((look.facial && look.facial.c1) || '#24180f'), open = expr === 'taunt';
     // thicker beard up the cheek to the fade (sideburn), moustache over the grin, darker brows
@@ -246,7 +264,7 @@ export function hairHD(ctx, look, rx, ry) {
     ctx.save(); headPath(ctx, look.head || 'round', rx + 0.05, ry + 0.05); ctx.clip(); ctx.beginPath(); ctx.moveTo(-rx - 2, y0 + 0.05); ctx.lineTo(1.0, y0 + (y1 - y0) * (rx + 3) / (2 * rx + 6) + 0.05); ctx.lineTo(1.05, 2.35); ctx.lineTo(0.95, -0.2); ctx.lineTo(0.3, -0.2); ctx.lineTo(0.25, -2.0); ctx.lineTo(-rx - 2, -3.6); ctx.closePath(); ctx.clip();
     const g = ctx.createLinearGradient(0, y0 + 0.2, 0, -3.4); g.addColorStop(0, c2); g.addColorStop(tight ? 0.6 : 0.45, mix(c2, hex(look.skin), tight ? 0.2 : 0.35)); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.globalAlpha = tight ? 0.95 : 0.9; ctx.fillStyle = g; ctx.fillRect(-rx - 2, -4, rx * 2 + 4, y0 + 5); // soft clipper fade: darkest under the top, skin showing by the nape
     ctx.globalAlpha = 0.5; ctx.fillStyle = shade(c2, -0.25); for (let i = 0; i < 70; i++) { const x = -rx + ((i * 29) % 37) / 37 * (rx + 1.2), y = -3.2 + ((i * 17) % 31) / 31 * (y0 + 3.2); ctx.fillRect(x, y, 0.1, 0.1); } ctx.restore(); // stubble grain
-    if (look.face && (look.face.hd === 'cena' || look.face.hd === 'cardona')) { const sk = hex(look.skin), sD = shade(sk, -0.16), sDD = shade(sk, -0.32), big = look.face.hd === 'cena'; // ear over the fade (Cena: big ears set well back)
+    if (look.face && (look.face.hd === 'cena' || look.face.hd === 'cardona' || look.face.hd === 'cody')) { const sk = hex(look.skin), sD = shade(sk, -0.16), sDD = shade(sk, -0.32), big = look.face.hd === 'cena'; // ear over the fade (Cena: big ears set well back)
       const ex = big ? -0.7 : -0.55, ew = big ? 1.15 : 0.95, eh = big ? 1.7 : 1.4; ell(ctx, sD, ex, 0.15, ew, eh, -0.12); ell(ctx, sk, ex + 0.12, 0.2, ew * 0.74, eh * 0.78, -0.12); curve(ctx, sDD, 0.26, ex + 0.45, eh * 0.75, ex - 0.55, 0.5, ex + 0.1, -eh * 0.6); ell(ctx, sDD, ex + 0.3, 0.05, 0.24, 0.34); }
     ctx.strokeStyle = shade(c1, -0.3); ctx.lineWidth = 0.14; ctx.lineCap = 'round'; ctx.beginPath(); for (let i = 0; i < (tall ? 16 : 11); i++) { const k = i / (tall ? 15 : 10), x = 2.4 - k * 5.2, y = ry + (tall ? 0.9 : tight ? 0.05 : 0.35) - k * k * (tight ? 1.9 : 1.6); ctx.moveTo(x, y); ctx.lineTo(x - (tight ? 0.5 : 0.9), y + (tall ? 0.55 : tight ? 0.04 : 0.12) - k * (tight ? 0.3 : 0.5)); } ctx.stroke(); // strands: swept back (Cena) / up and back, textured (Cardona)
     ctx.strokeStyle = shade(c1, 0.3); ctx.lineWidth = 0.12; ctx.beginPath(); for (let i = 0; i < 7; i++) { const k = i / 6, x = 2.0 - k * 4.0, y = ry + (tall ? 1.1 : tight ? 0.2 : 0.5) - k * k * 1.2; ctx.moveTo(x, y); ctx.lineTo(x - (tight ? 0.4 : 0.7), y + (tall ? 0.4 : tight ? 0.03 : 0.08)); } ctx.stroke();

@@ -55,7 +55,7 @@ export const crispMode = { soft: false };
 /** how many of a look's picture parts (decals, printed trunks art) have loaded: part of the frame-cache key, so a frame drawn before its
  *  print arrived is never reused after (premium DLC pack 2027-01-02: Cena's entrance tee showed blank when its first frames were cached early) */
 const imgReady = new WeakMap();
-function imgTok(look) { if (imgReady.get(look) === 'all') return ''; const L = [...(look.decals || []).map(d => d && (d.lo || d.src)), look.bottom && look.bottom.art, look.bottom && look.bottom.side, look.knees && look.knees.art, look.knees && look.knees.artFar].filter(Boolean); // + side-cut trunks print, printed knee pads (premium DLC pack v3) if (!L.length) { imgReady.set(look, 'all'); return ''; }
+function imgTok(look) { if (imgReady.get(look) === 'all') return ''; const L = [...(look.decals || []).map(d => d && (d.lo || d.src)), look.bottom && look.bottom.art, look.bottom && look.bottom.side, look.knees && look.knees.art, look.knees && look.knees.artFar, look.bottom && look.bottom.thigh].filter(Boolean); // + side-cut trunks print, printed knee pads (premium DLC pack v3) if (!L.length) { imgReady.set(look, 'all'); return ''; }
   let n = 0; for (const s of L) if (cachedImg(s)) n++; if (n === L.length) { imgReady.set(look, 'all'); return ''; } return 'i' + n; }
 export function drawCrisp(g, look, pose, px, py, face, pxScale, o = {}) {
   const sway = o.sway ?? Math.round(Math.sin((typeof performance !== 'undefined' ? performance.now() : 0) / 380 + px * 0.03) * 3) / 3;

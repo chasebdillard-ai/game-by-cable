@@ -502,6 +502,21 @@ TAUNTS.shirtrip = [L(0, 'idle'), L(0.25, { $: 'stance', fs: 150, fe: 150, bs: 15
   L(1.0, { $: 'taunt2', t: -6 }), L(1.4, 'taunt2')];
 for (const [id, name, k, say] of [['tHulkUp', 'Hulk Up (shake + finger point)', 'hulkup', ''], ['tHulkPoint', 'Finger Point', 'hulkpoint', ''], ['tHulkFlex', 'Most Muscular + Double Biceps', 'hulkflex', ''], ['tShirtRip', 'Shirt Rip', 'shirtrip', '']])
   add(id, name, 'taunt', 0, ['taunt', k], 0, 'body', say ? { say } : {});
+// ---- DLC wrestler Cody Rhodes (2026) (owner 2027-01-02) — generic names here, real names via his moveNames ----
+// rolling cutter: front facelock, spin a full turn with the head hooked, then drop into the cutter; he lands face-first (Cross Rhodes)
+G.rollCutter = () => ({ dur: 1.65, hits: [0.98], aDown: 0.35, frames: [L(0, 'lock', 'lockD', 11), L(0.2, { $: 'lock', fs: 60, fe: 80 }, 'bentOver', 7),
+  L(0.38, { $: 'stance', t: -6, fs: 125, fe: 50, bs: 40 }, { $: 'reel', t: 24 }, 4, 0, { af: -1 }), L(0.56, { $: 'stance', t: 8, fs: 125, fe: 50, bs: 40 }, { $: 'reel', t: -18 }, -1, 0, { af: 1 }),
+  L(0.76, { $: 'spread', r: -35 }, { $: 'bentOver', r: 35 }, 3, 3, { ay: 9 }), L(0.98, 'sitting', dn({ r: 90 }), 7, 0, { ay: 0 }), L(1.3, up(), dn(), 8, 0), L(1.65, 'getup1', dn(), 9, 0)], aEnd: 'stand', dEnd: 'down' });
+add('rollCutter', 'Rolling Cutter', 'grapple', 4, ['rollCutter'], 18, 'head');
+// Dusty-style hopping elbow: two shuffling hops with the elbow cocked, then the elbow to the head (Bionic Elbow)
+STRIKE.bionic = s => ({ dur: 1.15 * s, hit: 0.86 * s, reach: 1.15, frames: [L(0, 'stance'), L(0.16 * s, { $: 'stance', fs: 110, fe: 130, bs: 30, be: 60 }, null, 0, 0, { ay: 3 }), L(0.32 * s, { $: 'stance', fs: 110, fe: 130, bs: 30, be: 60 }, null, 0, 0, { ay: 0 }),
+  L(0.48 * s, { $: 'stance', fs: 110, fe: 130, bs: 30, be: 60 }, null, 0, 0, { ay: 3 }), L(0.64 * s, { $: 'stance', fs: 110, fe: 130, bs: 30, be: 60 }, null, 0, 0, { ay: 0 }), L(0.74 * s, 'punchWind'), L(0.86 * s, 'elbow'), L(1.15 * s, 'stance')] });
+add('bionicElbow', 'Hopping Elbow Strike', 'strike', 2, ['bionic', 1], 9, 'head');
+// lifted upside-down over the shoulders, then flipped forward onto his back (Alabama Slam)
+add('invDoubleLegSlam', 'Inverted Double Leg Slam', 'grapple', 4, ['powerbomb', { high: 1, r: 170 }], 16, 'body');
+// arms spread wide, chin up (entrance / taunt)
+TAUNTS.armsout = [L(0, 'idle'), L(0.35, { $: 'idle', t: -6, n: 16, fs: 84, fe: 8, bs: -70, be: -8 }), L(1.45, { $: 'idle', t: -8, n: 20, fs: 88, fe: 4, bs: -76, be: -4 }), L(1.8, 'idle')]; // in profile: near arm out front, far arm swept back, chest out, chin up
+add('tArmsOut', 'Arms Spread Wide', 'taunt', 0, ['taunt', 'armsout'], 0, 'body');
 MOVES_PATCH();
 function MOVES_PATCH() { const f = id => M.find(m => m.id === id);
   // Rolling Thunder gets the real roll; Air Sabu is a springboard off the top rope to the floor; Van Daminator spins for real
