@@ -11,6 +11,7 @@ import { setupChamber, updChamber, chamberElim } from './chamber.js';
 import { blueDoorGeo } from './blue-door.js';
 import { setupReaper, updReaper, reaperUse } from './reapers-room.js';
 import { setupRoyal, updRoyal, updRoyalW, royalGrapple, royalUse, royalStrikeHit, ROYAL_STATES } from './royal.js';
+import { setupRumble, updRumble, rumbleStats, rumbleUrgMins } from './rumble.js'; // Royal Rumble: timed entries on top of the battle royal
 import { asylumCfg, setupAsylum, asyUpdW, asyUse, asyStrike, ASY_STATES } from './asylum.js';
 import { punjabiCfg, setupPunjabi, updPunjabi, pjUpdW, pjUse, pjStrike, pjZone, pjProp, PJ_STATES } from './punjabi.js';
 
@@ -99,6 +100,7 @@ export class Match {
     if (this.rules.warcage) this.setupWarCage();
     if (this.rules.chamber) setupChamber(this);
     if (this.rules.royal) setupRoyal(this);
+    if (this.rules.rumble) setupRumble(this); // Royal Rumble: #1 and #2 start, the rest wait backstage (engine/rumble.js)
     if (this.rules.asylum) setupAsylum(this);
     if (this.rules.punjabi) setupPunjabi(this); // Punjabi Prison: two bamboo cages (engine/punjabi.js)
     if (this.rules.tables) { const n = Math.min(6, 2 + Math.floor(this.all.length / 2)); for (let i = 0; i < n; i++) { const e = R.edges[(i * 2) % R.edges.length]; const k = 0.3 + 0.4 * (Math.floor(i / R.edges.length) % 2); const mx = e.a.x + (e.b.x - e.a.x) * k, my = e.a.y + (e.b.y - e.a.y) * k; const o = this.addObj('table', mx + e.n.x * (R.apronW + 1.5), my + e.n.y * (R.apronW + 1.5)); o.dir = Math.atan2(e.b.y - e.a.y, e.b.x - e.a.x); } this.banner('TABLES MATCH — PUT THEM THROUGH A TABLE TO WIN', '#ffd23c'); }
@@ -151,14 +153,15 @@ export class Match {
     this.time += DT; this.clock += DT * CLOCK;
     if (this.managers.length) this.updManagers();
     for (const w of this.all) {
+      if (this.rm && w.hidden && w.state === 'waiting') { w.inp = { dx: 0, dy: 0, held: {}, pressed: {} }; continue; } // Royal Rumble: not entered yet / gone to the back — nothing to think about
       if (w.ctrl === 'cpu') w.inp = w.brain.think(DT); else w.inp = inputs[w.ctrl] || { dx: 0, dy: 0, held: {}, pressed: {} };
       for (const k in w.inp.pressed) if (w.inp.pressed[k]) w.pressT[k] = this.time;
     }
     for (const L of this.lockups.slice()) this.updLockup(L);
     for (const P of this.pairs.slice()) this.updPair(P);
     if (this.pins) this.updPin(); if (this.subs) this.updSub();
-    for (const w of this.all) this.updW(w);
-    this.separate(); for (const rf of this.refs) this.updRef(rf); this.updObjects(); this.updDoor(); this.updWarCage(); updChamber(this); updReaper(this); updPunjabi(this); if (this.ry) updRoyal(this); this.updElims(); this.updRules(); this.updFx();
+    for (const w of this.all) if (!(this.rm && w.hidden && w.state === 'waiting')) this.updW(w);
+    this.separate(); for (const rf of this.refs) this.updRef(rf); this.updObjects(); this.updDoor(); this.updWarCage(); updChamber(this); updReaper(this); updPunjabi(this); if (this.ry) updRoyal(this); if (this.rm) updRumble(this); this.updElims(); this.updRules(); this.updFx();
     this.heat = clamp(this.heat - DT * 0.012, 0.12, 1);
     this.updFlow();
     for (const w of this.all) { if (w.special > 0) { w.special -= DT; if (w.special <= 0) w.spirit = 70; } else if (w.spirit >= 100) { w.special = 14; this.sfx('special'); this.pop(w, 'SPECIAL!', '#ffd23c'); this.heat = clamp(this.heat + 0.15, 0, 1); } }
@@ -947,7 +950,7 @@ export class Match {
     // their win condition. SAFETY_CAP is only a bug guard — tests treat reaching it as a failure; it is never shown as a draw.
     // last escalation (30 game-min): the referee rules that falls now count anywhere, so a brawl on the floor still ends in a pin
     if (!this.anywhere && this.clock >= 30 * 60 && this.rules.pins && !this.rules.fca && !this.rules.ladder) { this.anywhere = true; this.rules.fca = true; this.rules.countout = false; this.banner('FALLS NOW COUNT ANYWHERE!', '#ffd23c'); this.ref.say = 'ANYWHERE!'; this.ref.sayT = 1.5; }
-    if (this.clock >= SAFETY_CAP * 60) { this.capped = true; if (typeof console !== 'undefined') console.warn('WW27 safety cap reached', this.cfg.rules.type); const t = this.leaderTeam(); return this.endMatch(t, 'Referee Stoppage', this.all.filter(w => w.team !== t)); }
+    if (this.clock >= (SAFETY_CAP + (this.rm ? this.rm.total * this.rm.every * CLOCK / 60 : 0)) * 60) { this.capped = true; /* Royal Rumble: + the time it takes everyone to come out */ if (typeof console !== 'undefined') console.warn('WW27 safety cap reached', this.cfg.rules.type); const t = this.leaderTeam(); return this.endMatch(t, 'Referee Stoppage', this.all.filter(w => w.team !== t)); }
     // AI partner saves
     if (this.pins && this.tagMode && this.pins.count >= 1 && !this.saving) { const tm = this.pins.def.team; const mate = this.teams[tm].find(m => !m.legal && m.state === 'apron' && m.ctrl === 'cpu'); if (mate && chance(0.012 * (1 + mate.L.aggression / 50))) { this.saving = true; this.save(mate); } }
   }
@@ -959,7 +962,7 @@ export class Match {
   /** how far a downed opponent can be dragged onto a set-up table: 2.4 m, growing to 4.4 m as a match drags on (Tables: CPUs could
    *  keep standing tables up just out of reach of an opponent lying by the barricade until the safety cap) */
   tableReach() { return 2.4 + this.urgency() * 2 + Math.max(0, this.clock / 60 - 25) * 0.6; } // past 25 game-min: drag them across the ring if that's where the table is
-  urgency() { const mins = this.clock / 60; const stall = (this.clock - (this.progressClock || 0)) / 60; return clamp(Math.max((mins - 12) / 10, (stall - 3) / 3), 0, 1); }
+  urgency() { const mins = this.rm ? rumbleUrgMins(this) : this.clock / 60; /* Royal Rumble: the urgency clock starts once everyone is in */ const stall = (this.clock - (this.progressClock || 0)) / 60; return clamp(Math.max((mins - 12) / 10, (stall - 3) / 3), 0, 1); }
   /** damage multiplier that rises as the match goes on, so finishers and pins land more late in a match */
   lateDmg() { const mins = this.clock / 60; return 1 + clamp((mins - 8) * 0.05, 0, 1.5) + this.urgency() * 0.5; }
   progress() { this.progressClock = this.clock; }
@@ -972,7 +975,7 @@ export class Match {
     if (this.phase !== 'fight') return;
     if (this.ch && winTeam >= 0) { if (chamberElim(this, winTeam, method, losers, winner)) return; losers = this.all.filter(w => w.team !== winTeam); }
     if (!(winTeam >= 0)) return this.restartMatch(method); this.phase = 'end'; this.pins = null; this.subs = null; this.sfx('bells'); this.emit({ type: 'crowd', kind: 'cheer' });
-    this.result = { winTeam, method, losers: losers.map(l => l.id), winner: winner ? winner.id : null, scorer: winner ? winner.d.id : null, loserIds: losers.map(l => l.d.id), clock: this.clock, time: this.time, type: this.cfg.rules.type, elims: this.ry ? this.ry.elims : this.ch ? this.ch.elims : this.tElims && this.tElims.length ? this.tElims : undefined };
+    this.result = { winTeam, method, losers: losers.map(l => l.id), winner: winner ? winner.id : null, scorer: winner ? winner.d.id : null, loserIds: losers.map(l => l.d.id), clock: this.clock, time: this.time, type: this.cfg.rules.type, rumble: this.rm ? rumbleStats(this) : undefined, elims: this.ry ? this.ry.elims : this.ch ? this.ch.elims : this.tElims && this.tElims.length ? this.tElims : undefined };
     for (const w of this.all) { if (winTeam >= 0 && w.team === winTeam && !['down', 'pinned', 'subD'].includes(w.state)) w.setState('celebrate'); }
     this.result.rating = this.rate(); this.banner(winTeam < 0 ? 'DRAW' : method.toUpperCase() + '!', '#ffd23c');
   }

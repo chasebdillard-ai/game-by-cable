@@ -25,10 +25,11 @@ export class Entrance {
     this.play = play; this.m = play.m; this.r = play.r; this.t = 0; this.done = false; this.opts = opts;
     const m = this.m, R = m.ring;
     this.savedEvents = m.events.splice(0); // bell + FIGHT! banner wait until the entrances finish
-    this.final = m.all.map(w => ({ w, x: w.x, y: w.y, dir: w.dir, state: w.state, face: w.face }));
+    this.final = m.all.map(w => ({ w, x: w.x, y: w.y, dir: w.dir, state: w.state, face: w.face, hidden: !!w.hidden })); // hidden = waiting backstage (Royal Rumble entrants #3+) — kept hidden after the entrances
     // order: challengers first, champions last; otherwise blue corner first
     const champTeam = opts.champTeam ?? -1; const order = champTeam === 0 ? [1, 0] : champTeam === 1 ? [0, 1] : [1, 0];
     this.groups = order.map(ti => ({ team: ti, ws: m.teams[ti] })).filter(gp => gp.ws.length);
+    if (m.rm) this.groups = m.rm.order.slice(0, 2).map(w => ({ team: w.team, ws: [w] })); // Royal Rumble: #1 then #2 come out before the bell; everyone else comes out on the clock
     this.gi = 0; this.gt = 0; m.all.forEach(w => { w.hidden = true; }); (m.managers || []).forEach(mg => { mg.hidden = true; });
     const s = this.r.stageGeo || { x: -13.5, y: -13.5 }; const v = R.verts[0]; const L = Math.hypot(v.x, v.y);
     this.path = { stage: { x: s.x + 1.7, y: s.y + 1.7, z: 10 }, rampTop: { x: s.x + 2.4, y: s.y + 2.4, z: 10 }, rampEnd: { x: v.x - 4.6, y: v.y - 4.6, z: 4 }, floor: { x: v.x * (1 + 1.7 / L), y: v.y * (1 + 1.7 / L), z: 0 }, apron: { x: v.x * (1 + 0.55 / L), y: v.y * (1 + 0.55 / L), z: RING_Z }, inside: R.cornerInside(0, 1.4) };
@@ -104,7 +105,7 @@ export class Entrance {
   }
   skip() { if (!this.done) this.finish(); }
   finish() {
-    this.done = true; const m = this.m; for (const f of this.final) { const w = f.w; w.hidden = false; w.x = f.x; w.y = f.y; w.dir = f.dir; w.face = f.face; w.z = w.surf; w.beltRaise = false; w.beltCarry = false; w.entBelt = null; w.state = f.state === 'entering' ? 'stand' : f.state; w.t = 0; w.pose = getPose(f.state === 'apron' ? 'apron' : 'stance'); }
+    this.done = true; const m = this.m; for (const f of this.final) { const w = f.w; w.hidden = f.hidden; w.x = f.x; w.y = f.y; w.dir = f.dir; w.face = f.face; w.z = w.surf; w.beltRaise = false; w.beltCarry = false; w.entBelt = null; w.state = f.state === 'entering' ? 'stand' : f.state; w.t = 0; w.pose = getPose(f.state === 'apron' ? 'apron' : 'stance'); }
     for (const w of m.all) w.robeOff = false; for (const w of m.all) if (w._ringLook) { w.look = w._ringLook; w._ringLook = null; } for (const mg of (m.managers || [])) { mg.hidden = false; mg.x = mg.home.x; mg.y = mg.home.y; mg.z = 0; mg.pose = getPose('stance'); }
     this.r.tint = null; this.r.spot = null; this.r.plate = null; this.r.tron = null; this.r.entFocus = null; m.events.push(...this.savedEvents); this.onDone && this.onDone();
   }

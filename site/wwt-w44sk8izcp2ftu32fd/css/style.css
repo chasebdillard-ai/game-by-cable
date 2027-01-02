@@ -360,3 +360,9 @@ a.acct-link{display:inline-block}
  .acct-code{margin:6px 0;padding:10px 8px}
 }
 @media (min-width:760px) and (min-height:561px){ .acct-card:not(.small){width:min(100%,520px)} .acct-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px} .acct{align-items:center} }
+/* Royal Rumble (DLC match type): 30 compact entrant slots + the results cards */
+.slots.rumble{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:4px;max-height:56vh;overflow:auto;align-items:stretch}
+.slot.rslot{min-height:36px;padding:2px 6px;gap:6px}.slot.rslot canvas{width:28px;height:34px}.slot.rslot .nm{font-size:12px}.slot.rslot .rno{min-width:2.1em;color:#ffd23c;font-style:normal;font-size:13px}
+.rumbleres{margin:8px auto 4px;max-width:760px}.rm-cards{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.rm-card{flex:1 1 200px;background:#0b1222;border:2px solid #7a5a12;padding:6px 10px}
+.rm-h{color:#ffd23c;font-weight:900;font-size:12px;letter-spacing:.08em}.rm-v{font-weight:900;font-size:16px;font-style:italic}.rm-s{color:var(--dim);font-size:11px;font-family:system-ui}
+.rm-t{margin-top:8px}.rm-t tr.rm-win td{color:#ffd23c;font-weight:900}
