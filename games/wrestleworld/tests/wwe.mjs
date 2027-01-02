@@ -19,3 +19,7 @@ await t('RAW (2026) ring: valid, logo files exist, LED block (2 opposite LED ski
   assert.ok(A.led.posts && A.led.barricade && A.led.tron && A.led.ribbon); assert.equal(A.postStyle, 'round'); assert.equal(A.padStyle, 'felt'); assert.ok(A.ropes.every(c => c === '#f2f2f2')); });
 await t('ring art is self-drawn (generator present), SOURCES say so', () => { assert.ok(fs.existsSync('tools/real-packs/wwe-art.mjs')); assert.match(fs.readFileSync('src/data/packs/wwe/SOURCES.md', 'utf8'), /drawn from scratch/); });
 console.log(`wwe pack tests: ${n} checks PASS`);
+await t('SmackDown (2026) ring: blue canvas, white ropes, silver round posts, black felt pads, LED block in the blue palette', () => { const A = normArena(rings.find(a => a.id === 'wwe-smackdown-2026')); assert.equal(A.name, 'WWE SmackDown (2026)');
+  for (const k of ['matLogo', 'apronLogo', 'apronLogoSide', 'padLogo', 'stageLogo']) assert.ok(A[k] && fs.existsSync('src/' + A[k]), k); assert.ok(A.ropes.every(c => c === '#f2f2f2')); assert.equal(A.postStyle, 'round'); assert.equal(A.padStyle, 'felt');
+  assert.ok(A.led.posts && A.led.barricade && A.led.tron && A.led.ribbon && A.led.word === 'SMACKDOWN'); assert.ok(/^#[0-3]/.test(A.led.colors.main) && parseInt(A.led.colors.main.slice(5, 7), 16) > 0xc0, 'blue LEDs'); });
+console.log(`wwe pack tests (incl. SmackDown): ${n} checks PASS`);

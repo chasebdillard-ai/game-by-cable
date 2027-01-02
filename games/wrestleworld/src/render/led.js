@@ -8,7 +8,7 @@
 // surfaces are painted over them at the right moment of the draw order; see render.js / arena-tex.js hooks).
 //
 // arena.led = { apronSide: 2 (first LED skirt side; its opposite side is LED too, the rest printed), posts: true, barricade: true,
-//   tron: true, ribbon: true, logo: <show logo path>, mark: <small mark path>, word: 'SHOW' (post column text fallback),
+//   tron: true, ribbon: true, logo: <show logo path>, mark: <small mark path>, markColumn: <mark for the post columns (white)>, word: 'SHOW' (post column text fallback),
 //   colors: { bg, main, hi, dim } }
 // Content cycle (~18 s): logo pulse -> scrolling logos/marks -> racing chevrons -> logo pulse -> occasional full-colour sweep;
 // during an entrance (Renderer.plate) the wrestler's name scrolls on every LED surface in his entrance colour; a big pop
@@ -76,11 +76,12 @@ export class LedBoard {
     if (mode === 'sweep') { g.globalCompositeOperation = 'lighter'; this.sweep(g, w, h, T); g.globalCompositeOperation = 'source-over'; } }
   column(g, w, h, mode, T, logo, mark, name, ec) { const C = this.col;
     if (mode === 'flash') { g.fillStyle = Math.floor(T * 12) % 2 ? C.hi : C.main; g.fillRect(0, 0, w, h); return; }
-    g.fillStyle = mode === 'name' ? ec : C.main; g.fillRect(0, 0, w, h); g.fillStyle = C.bg; g.fillRect(1.5, 1.5, w - 3, h - 3);
+    // like the real post pads: a solid brand-colour column with white lettering (pulsing), dark with racing chevrons in the chevron phase
+    g.fillStyle = mode === 'name' ? ec : C.main; g.fillRect(0, 0, w, h); if (mode === 'chevron' || mode === 'scroll') { g.fillStyle = C.bg; g.fillRect(1.5, 1.5, w - 3, h - 3); } else { g.fillStyle = `rgba(0,0,0,${(0.12 + 0.12 * Math.sin(T * 3.2)).toFixed(2)})`; g.fillRect(0, 0, w, h); }
     if (mode === 'chevron') { g.save(); g.translate(w, 0); g.rotate(Math.PI / 2); this.chevrons(g, h, w, T, C.main, 60, 9, 0.9); g.restore(); }
-    this.put(g, mark, w / 2, 7, w - 3, 11);
-    const word = mode === 'name' ? name : (this.L.word || ''); g.save(); g.translate(w / 2, h * 0.58); g.rotate(-Math.PI / 2); const fs = w * 0.72; g.font = `900 ${fs}px "Arial Black", Impact, sans-serif`; const tw = g.measureText(word).width; const room = h - 18;
-    if (mode === 'name' && tw > room) { const L = tw + 20, x = room / 2 - ((T * 30) % (L + room)); this.text(g, word, x, 0.5, fs, C.hi, 'left'); } else this.text(g, word, 0, 0.5, fs, C.hi, 'center', room);
+    this.put(g, cachedImg(this.L.markColumn) || mark, w / 2, 7, w - 3, 11);
+    const word = mode === 'name' ? name : (this.L.word || ''); g.save(); g.translate(w / 2, h * 0.58); g.rotate(Math.PI / 2); const fs = w * 0.72; g.font = `900 ${fs}px "Arial Black", Impact, sans-serif`; const tw = g.measureText(word).width; const room = h - 18;
+    if (tw > room) { /* too long to fit (a name, SMACKDOWN): runs along the column like a marquee instead of being squashed */ const L = tw + 20, x = room / 2 - ((T * 30) % (L + room)); this.text(g, word, x, 0.5, fs, C.hi, 'left'); } else this.text(g, word, 0, 0.5, fs, C.hi, 'center', room);
     g.restore(); if (mode === 'sweep') { g.globalCompositeOperation = 'lighter'; g.save(); g.translate(w, 0); g.rotate(Math.PI / 2); this.sweep(g, h, w, T); g.restore(); g.globalCompositeOperation = 'source-over'; } }
 
   // ---------------- drawing the board onto the arena surfaces ----------------
