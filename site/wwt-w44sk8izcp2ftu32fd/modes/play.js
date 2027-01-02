@@ -5,6 +5,7 @@ import { venueUsable } from '../data/venues-dlc.js';
 import { normArena, matchArena, PACK_RULE_TYPES } from '../data/data.js';
 import { owned as dlcOwned } from '../data/dlc.js';
 import * as input from '../input/input.js';
+import { feelEvent } from '../input/feel.js';
 import { sfx, crowd, stopMusic } from '../audio/audio.js';
 import { Entrance } from './entrance.js';
 import { settings } from '../data/store.js';
@@ -64,7 +65,8 @@ export class Play {
     if (m.phase === 'end') { this.endT += dt; if (this.endT > (this.opts.attract ? 2.5 : this.r.present ? 6.5 : 3.2) && !this.ended) { this.ended = true; this.onEnd && this.onEnd(m); } } else this.ended = false;
   }
   events() { const m = this.m; const quiet = this.opts.attract;
-    for (const e of m.events) { if (quiet) continue; if (e.type === 'sfx') { sfx(e.name, e.v ?? 1); if (e.name === 'kickout') this.kickPop(); } else if (e.type === 'crowd') sfx(e.kind); else if (e.type === 'count') { this.cnt = e.n; if (e.n === 2) sfx('nearfall'); } else if (e.type === 'rumble' && e.kind === 'tick' && e.sec <= 5) sfx('menu', 0.6); else if (e.type === 'rumble' && e.kind === 'entry') sfx('bells', 0.35); }
+    const who = quiet ? [] : [0, 1].filter(p => m.all.some(w => w.ctrl === p)); // rumble / phone vibration for the local players (input/feel.js)
+    for (const e of m.events) { if (quiet) continue; feelEvent(e, who); if (e.type === 'sfx') { sfx(e.name, e.v ?? 1); if (e.name === 'kickout') this.kickPop(); } else if (e.type === 'crowd') sfx(e.kind); else if (e.type === 'count') { this.cnt = e.n; if (e.n === 2) sfx('nearfall'); } else if (e.type === 'rumble' && e.kind === 'tick' && e.sec <= 5) sfx('menu', 0.6); else if (e.type === 'rumble' && e.kind === 'entry') sfx('bells', 0.35); }
     if (!quiet) crowd(true, m.heat);
     // renderer consumes events too; keep them for this frame then clear in renderer.draw
     this.r.handleEvents(0); m.events.length = 0; }

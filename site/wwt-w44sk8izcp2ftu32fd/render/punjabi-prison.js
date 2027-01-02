@@ -14,6 +14,7 @@
 // is drawn live (its doors move): back walls right after the ring platform, front walls where the steel cage's front pass goes.
 import { RING_Z } from '../engine/ring.js';
 import { PUNJABI, pjGeo, PJ_STATES, pjHint } from '../engine/punjabi.js';
+import { glyphText } from '../input/input.js'; // USE / RUN / PIN in hints → the pad's own buttons (LB, ✕ …) when a controller is in use
 
 export const BAMBOO = { pole: '#d2bf60', lit: '#f0e396', dk: '#927f36', node: '#6f6026', lash: '#e2d3a2', lashDk: '#8f7c52', sack: '#a58a5c', sackDk: '#6e5a3a', lock: '#9aa0a8', chain: '#7c828a' };
 /** the outer wall's poles are a little older and greener (reads apart from the inner cage, as in the photos' lighting) */
@@ -131,6 +132,6 @@ export function drawPunjabiHud(r, h, Wd, Hd, fs, toS) { const m = r.m; if (!m.pj
     for (const d of m.pj.doors) { const col = d.state === 'open' ? '#1f8a45' : d.state === 'locked' ? '#8a1f24' : d.state === 'unlocking' ? '#8a6a1f' : 'rgba(30,34,46,0.85)'; h.fillStyle = col; h.fillRect(x, y - fs * 0.36, cw, fs * 0.72);
       const txt = (SHORT[d.name] || '') + ' ' + (d.state === 'open' ? Math.max(0, Math.ceil(d.t)) : d.state === 'locked' ? 'LOCKED' : d.state === 'unlocking' ? '…' : 'SHUT'); h.fillStyle = '#fff'; h.fillText(txt, x + cw / 2, y); x += cw + gap; }
     // what USE does for a human player right now (keyboard, pad and the touch USE button)
-    for (const w of m.all) { if (w.ctrl !== 0 && w.ctrl !== 1) continue; const hint0 = pjHint(m, w); if (!hint0) continue; const hint = (m.all.filter(x => x.ctrl === 0 || x.ctrl === 1).length > 1 ? 'P' + (w.ctrl + 1) + ' ' : '') + hint0; const q = { x: Wd / 2, y: Hd - fs * (w.ctrl === 1 ? 3.3 : 2.4) }; h.font = `800 ${Math.round(fs * 0.62)}px system-ui, sans-serif`; const tw = h.measureText(hint).width + fs * 0.6;
+    for (const w of m.all) { if (w.ctrl !== 0 && w.ctrl !== 1) continue; const hint0 = glyphText(pjHint(m, w), w.ctrl); if (!hint0) continue; const hint = (m.all.filter(x => x.ctrl === 0 || x.ctrl === 1).length > 1 ? 'P' + (w.ctrl + 1) + ' ' : '') + hint0; const q = { x: Wd / 2, y: Hd - fs * (w.ctrl === 1 ? 3.3 : 2.4) }; h.font = `800 ${Math.round(fs * 0.62)}px system-ui, sans-serif`; const tw = h.measureText(hint).width + fs * 0.6;
       h.fillStyle = 'rgba(5,8,18,0.72)'; h.fillRect(q.x - tw / 2, q.y - fs * 0.36, tw, fs * 0.72); h.fillStyle = '#ffd23c'; h.fillText(hint, q.x, q.y); } }
   h.restore(); }

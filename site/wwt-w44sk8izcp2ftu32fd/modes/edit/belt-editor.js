@@ -1,6 +1,6 @@
 // Belt builder + title management: design the belt, set its division, assign champions, read the lineage.
 import { el, deepCopy } from '../../engine/util.js';
-import { back, btn, toast, refresh, foot } from '../ui.js';
+import { confirmBox, back, btn, toast, refresh, foot } from '../ui.js';
 import { DB, saveTitle, deleteTitle, setTitleState, promo as promoOf } from '../../data/store.js';
 import { defaultBelt, BELT_SHAPES, SIDE_SHAPES, STRAP_TEX, LAYER_KINDS } from '../../data/data.js';
 import { holderCount, vacate, applyTitleResult } from '../../data/titles.js';
@@ -49,7 +49,7 @@ export function BeltEditor(startId) {
         actions(btn('💾 SAVE', () => save(false), { 'data-key': 'save' }), shareBtn('belt', () => B), btn('SAVE AS NEW', () => save(true)), btn('LOAD…', () => listPicker('LOAD CHAMPIONSHIP', DB.titles.map(t => ({ id: t.id, label: t.name, sub: (promoOf(t.promo)?.short || 'CUSTOM') + ' · ' + t.division })), it => { B = deepCopy(DB.titles.find(t => t.id === it.id)); refresh(); }), { 'data-key': 'load' }),
           btn('NEW', () => { B = Object.assign(defaultBelt(), { name: 'New Championship' }); refresh(); }), btn('EXPORT JSON', () => exportJSON({ format: 'ww27-belt', version: 1, belt: B }, (B.id || 'belt') + '.json')),
           btn('IMPORT', () => importDialog('belt JSON', o => { const b = o.belt || o; if (!b || !b.plate) return 'No belt found in that file'; B = Object.assign(defaultBelt(), b, { id: '' }); refresh(); })),
-          B.custom ? btn('DELETE / REVERT', () => { if (confirm('Delete your version of ' + B.name + '?')) { deleteTitle(B.id); toast('Deleted'); B = Object.assign(defaultBelt(), { name: 'New Championship' }); refresh(); } }) : null));
+          B.custom ? btn('DELETE / REVERT', async () => { if (await confirmBox('Delete your version of ' + B.name + '?')) { deleteTitle(B.id); toast('Deleted'); B = Object.assign(defaultBelt(), { name: 'New Championship' }); refresh(); } }) : null));
       return el('div', { class: 'screen editor' }, el('div', { class: 'hdr' }, 'CHAMPIONSHIPS', el('small', {}, 'BELT BUILDER · TITLES · LINEAGE')), el('div', { class: 'body ebody' }, left, right), foot(['A', 'Change'], ['←→', 'Adjust'], ['LB/RB', 'Tabs'], ['B', 'Back'])); },
     onBack() { cancelAnimationFrame(raf); back(); }, get B() { return B; }, setTab(t) { tab = t; refresh(); },
   };

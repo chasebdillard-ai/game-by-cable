@@ -2,7 +2,7 @@
 // matches use: rope type + colours + tape, turnbuckle covers, posts, apron skirts/logos, canvas, mats, barricades,
 // crowd, stage, lighting, 4/6 sides and the double-ring layout.
 import { el, deepCopy } from '../../engine/util.js';
-import { back, btn, toast, refresh, foot } from '../ui.js';
+import { confirmBox, back, btn, toast, refresh, foot } from '../ui.js';
 import { DB, saveArena, deleteArena, promo as promoOf } from '../../data/store.js';
 import { VENUE_LIST, applyVenue } from '../../data/data.js';
 import { venueList } from '../../data/venues-dlc.js'; // DLC venues only when owned
@@ -76,7 +76,7 @@ export function RingEditor(startId) {
         actions(btn('💾 SAVE', () => save(false), { 'data-key': 'save' }), shareBtn('arena', () => A), btn('SAVE AS NEW', () => save(true)), btn('LOAD…', () => listPicker('LOAD RING', DB.arenas.map(a => ({ id: a.id, label: a.name, sub: (promoOf(a.promo)?.short || 'CUSTOM') + ' · ' + (a.sides || 4) + '-sided · ' + (ROPE_TYPES.find(r => r[0] === a.ropeType) || ['', 'Modern padded'])[1] })), it => { A = normArena(deepCopy(DB.arenas.find(a => a.id === it.id))); preview(true); refresh(); }), { 'data-key': 'load' }),
           btn('NEW', () => { A = Object.assign(defaultArena(), { id: '', name: 'My Ring' }); preview(true); refresh(); }), btn('EXPORT JSON', () => exportJSON({ format: 'ww27-arena', version: 1, arena: A }, (A.id || 'ring') + '.json')),
           btn('IMPORT', () => importDialog('ring JSON', o => { const a = o.arena || o; if (!a || !a.ropes) return 'No ring found in that file'; A = normArena(Object.assign({}, a, { id: '' })); preview(true); refresh(); })),
-          A.custom ? btn('DELETE', () => { if (confirm('Delete ' + A.name + '?')) { deleteArena(A.id); toast('Deleted'); A = Object.assign(defaultArena(), { id: '', name: 'My Ring' }); preview(true); refresh(); } }) : null));
+          A.custom ? btn('DELETE', async () => { if (await confirmBox('Delete ' + A.name + '?')) { deleteArena(A.id); toast('Deleted'); A = Object.assign(defaultArena(), { id: '', name: 'My Ring' }); preview(true); refresh(); } }) : null));
       return el('div', { class: 'screen editor ringed clear' }, el('div', { class: 'hdr' }, 'EDIT RING', el('small', {}, 'LIVE PREVIEW')), el('div', { class: 'body ebody' }, left), foot(['A', 'Change'], ['←→', 'Adjust'], ['LB/RB', 'Tabs'], ['B', 'Back'])); },
     onBack() { cancelAnimationFrame(raf); const g = G(); if (g) { g.r.camLock = null; g.r.hideHud = false; g.attract(); } back(); }, get A() { return A; }, setTab(t) { tab = t; refresh(); }, setView, preview,
   };
