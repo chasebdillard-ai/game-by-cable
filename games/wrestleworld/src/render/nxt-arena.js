@@ -1,8 +1,8 @@
 // >>> WWE PACK (this whole file belongs to the separate WWE Pack DLC; tests/dlc3.mjs skips what is between the markers)
 // WWE Pack (DLC) venue 'nxt' — the 2026 WWE NXT Arena as seen on NXT on The CW every Tuesday (WWE Performance Center, Orlando).
 // Matched by eye to the owner's reference photos (Hark workspace sources/wwe-nxt-2026-arena/IMG_2133-2139; never committed) and the
-// 2024-26 set coverage (see src/data/packs/wwe/SOURCES.md). Everything is drawn in code; the only images are the self-drawn NXT
-// wordmarks (data/packs/wwe/nxt/*.png, made by tools/real-packs/wwe-nxt-art.mjs).
+// 2024-26 set coverage (see src/data/packs/wwe/SOURCES.md). Everything is drawn in code; the only images are the official NXT logo files
+// (data/packs/wwe/nxt/*.png, from Wikimedia Commons — see SOURCES.md).
 //
 // What is where:
 //   static (baked once per match into the background layer, zero per-frame cost):
@@ -15,7 +15,7 @@
 //   per frame (NxtFx, one shared 256x160 LED canvas repainted at ~15 fps, ~30 draw calls a frame):
 //     drawSet()   LED walls / logo screen / hanging screens (idle: chrome NXT over black-and-white diagonal stripes; during an entrance the
 //                 wrestler's own graphic in his entrance colour: name art over a retro grid + his duotone silhouette), the chasing arch
-//                 squares, the LED stage floor, the LED strip along the barricade rail
+//                 squares, the LED stage floor (ring, posts and barricade are plain, as in the photos — no LED)
 //     light()     the NXT look: dark house, coloured side washes (cool purple/blue in a match, the wrestler's colour during his entrance),
 //                 moving-head beams from the truss, strobes + CO2 jets on the entrance hit
 //     cam()       entrance camera: frames the set on the stage hit, then tracks the wrestler down the ramp
@@ -23,7 +23,7 @@ import { cachedImg, seeded, shade } from '../engine/util.js';
 import { drawCrisp } from './crisp.js';
 import { getPose } from './sprite.js';
 
-export const NXT_LOGO = 'data/packs/wwe/nxt/nxt-logo.png', NXT_WHITE = 'data/packs/wwe/nxt/nxt-logo-white.png';
+export const NXT_LOGO = 'data/packs/wwe/nxt/nxt-logo.png', NXT_WHITE = 'data/packs/wwe/nxt/nxt-logo-white.png', NXT_LOCKUP = 'data/packs/wwe/nxt/nxt-lockup.png';
 const BW = 256, BH = 160, FPS = 15;
 // board regions (texels)
 const WL = { x: 0, y: 0, w: 64, h: 96 }, WR = { x: 64, y: 0, w: 64, h: 96 }, LG = { x: 128, y: 0, w: 128, h: 48 }, HG = { x: 128, y: 48, w: 128, h: 48 }, FL = { x: 0, y: 96, w: 256, h: 64 };
@@ -186,8 +186,6 @@ export class NxtFx {
     for (const q of hangQuads(G, this.A.crowdRows ?? 10)) { const p1 = r.P(q.a.x, q.a.y, q.zt), p2 = r.P(q.b.x, q.b.y, q.zt), p4 = r.P(q.a.x, q.a.y, q.zb);
       g.setTransform((p2.x - p1.x) / HG.w * Z, (p2.y - p1.y) / HG.w * Z, (p4.x - p1.x) / HG.h * Z, (p4.y - p1.y) / HG.h * Z, p1.x * Z + ox, p1.y * Z + oy); g.drawImage(this.c, HG.x, HG.y, HG.w, HG.h, 0, 0, HG.w, HG.h); }
     r.world();
-    // LED strip along the barricade top rail (IMG_2138: the rail glows in the wrestler's colour); idle = cool white
-    const floorP = G.offset((G.apronW || 0.95) + (G.floorW || 4.6)); const col = E ? E.c1 : '#7c6cff'; g.strokeStyle = rgba(col, 0.85); g.lineWidth = 0.9; g.beginPath(); G.edges.forEach((e, i) => { if (e.front) return; const a = floorP[i], c = floorP[(i + 1) % floorP.length]; const p = r.P(a.x, a.y, 12.6), q = r.P(c.x, c.y, 12.6); g.moveTo(p.x, p.y); g.lineTo(q.x, q.y); }); g.stroke();
     g.setTransform(1, 0, 0, 1, 0, 0); }
   // ---------------------------------------------------------------- light pass (after the vignette; replaces the generic venue light)
   light(r, g, A, m, cheer, W, H) { const E = this.ent, T = this.t < 0 ? 0 : this.t, dt = r.fdt || 1 / 60; g.setTransform(1, 0, 0, 1, 0, 0);

@@ -25,9 +25,14 @@ The base game's six promotions stay WWE-free; WWE content exists only in this se
 - The Performance Center set was rebuilt for NXT's move to The CW and debuted Oct 15, 2024 (https://www.ringsidenews.com/new-wwe-nxt-set-debuts-1015-episode/,
   accessed 2027-01-02): new staging area, more fans. The new logo went from white/gold to black/silver (https://zonawrestling.net/foto-nuovo-network-nuova-grafica-e-nuove-cinture-per-nxt/).
   From the CW premiere the mat is grey (Wikipedia "WWE NXT", search excerpt, accessed 2027-01-02). Shows from the PC into 2026 (pwtorch.com NXT reports, e.g. Sep 1 2026).
-- nxt/nxt-logo.png, nxt-logo-mat.png, nxt-logo-white.png: drawn from scratch as vector block letters by tools/real-packs/wwe-nxt-art.mjs. The whole
-  venue (set, screens, truss, bleachers, light, CO2) is drawn in code (src/render/nxt-arena.js). Wrestler graphics on the LED walls are generated
-  from each wrestler's own name, entrance colour and in-game sprite. No WWE image files are used.
+- Official NXT logo (owner decision 2027-01-02: the WWE Pack uses the actual official logos): "WWE NXT 2024 Logo.svg", Wikimedia Commons
+  https://commons.wikimedia.org/wiki/File:WWE_NXT_2024_Logo.svg (author WWE; logo used since Oct 1, 2024; trademark of WWE), rendered PNG
+  https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/WWE_NXT_2024_Logo.svg/1280px-WWE_NXT_2024_Logo.svg.png, downloaded 2027-01-02.
+  nxt/nxt-lockup.png = the whole logo (company mark over NXT), nxt/nxt-logo.png = the NXT wordmark cropped from it, nxt/nxt-logo-mat.png = the
+  same wordmark as a one-tone grey print (canvas), nxt/nxt-logo-white.png = white one-colour version (LED); resized to 720 px wide, nothing redrawn.
+  The company W marks on skirts/pads/posts are the pack's shared mark files (ring/wwe-*.png). The rest of the venue (set, screens, truss,
+  bleachers, light, CO2) is drawn in code (src/render/nxt-arena.js); wrestler graphics on the LED walls are generated from each wrestler's
+  own name, entrance colour and in-game sprite.
 - Left out / simplified: sponsor boards, the real wrestler video packages, the exact truss plot and seat count (the real room seats ~300-1,200).
 
 ## Championships (belts)
