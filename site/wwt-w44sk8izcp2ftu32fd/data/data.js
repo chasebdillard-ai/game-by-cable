@@ -141,6 +141,11 @@ export const VENUES = {
   // set with four lattice LED pillars, LED walls, fireworks. DLC like nxt (data/venues-dlc.js); never online. Art: render/stadium-riyadh.js.
   rumble26: { name: 'WWE Royal Rumble 2026 Stadium (Riyadh)', dlc: 'wwe', set: { crowdRows: 12, crowd: 0.97, ramp: true, floor: '#17161a', mats: '#0f0f12', barricadeStyle: 'padded', barricade: '#0a0a0c', barricadeTop: '#2a2a2e', barricadeLogo: '', barricadeText: '', timeOfDay: 'night', houseLights: 0.12, wash: '', strobe: false, haze: 0, sway: false,
     crowdColors: ['#f2f0ea', '#e6e2da', '#c8283a', '#18181c', '#2a2a30', '#dcd8d0', '#3a4a6a', '#b8b4ac', '#101014'] } },
+  // WWE ECW on Sci Fi (2007; set used Oct 31 2006 - Jan 15 2008): ECW's own small truss-tunnel entrance with rows of light bars, black
+  // drapes with tiny white lights, the red ECW sign, a short black aisle, a darker, more intimate arena with white search beams. No LED.
+  // DLC like nxt (data/venues-dlc.js); never online. extremeProps: kendo sticks + barbed-wire bats under the ring. Art: render/ecw-arena.js.
+  ecw07: { name: 'WWE ECW Arena (2007)', dlc: 'wwe', set: { crowdRows: 7, crowd: 0.82, ramp: true, floor: '#121214', mats: '#2a2a2e', barricadeStyle: 'padded', barricade: '#0b0b0d', barricadeTop: '#1c1c20', barricadeLogo: '', barricadeText: '', timeOfDay: 'night', houseLights: 0.08, wash: '', strobe: false, haze: 0.05, sway: false, extremeProps: true,
+    signs: 0.06, crowdColors: ['#141416', '#1c1c20', '#0e0e10', '#26262c', '#d8d8dc', '#3a4a66', '#2a3650', '#7a1a1e', '#b02428', '#4a4a52', '#5a4030', '#e0dcd2', '#18181c'] } },
   // <<< WWE PACK
   outdoor: { name: 'Outdoor music venue', set: { crowdRows: 7, crowd: 0.8, ramp: true, floor: '#3a6a2c', mats: '#3a3446', barricadeStyle: 'steel', timeOfDay: 'dusk', houseLights: 0.5, wash: '#ff8a3c', haze: 0.2 } },
 };
