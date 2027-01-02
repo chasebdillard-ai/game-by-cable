@@ -30,7 +30,7 @@ export function packEnabled(id) { return !((ls.get(K.settings, {}) || {}).packsO
 export function setPackEnabled(id, on) { const s = ls.get(K.settings, {}) || {}; const off = new Set(s.packsOff || []); if (on) off.delete(id); else off.add(id);
   if (DB.allPacks.length && DB.allPacks.every(p => off.has(p.id))) return false; s.packsOff = [...off]; ls.set(K.settings, s); rebuild(); return true; }
 /** pack wrestler + its presentation override (music slot, entrance details; data/presentation.js) */
-function withPresentation(w) { const o = presentationOf(w.id); if (!o) return w; const r = Object.assign({}, w); if (o.music) r.music = o.music; if (o.entrance) r.entrance = Object.assign({}, w.entrance || {}, o.entrance); return r; }
+function withPresentation(w) { const o = presentationOf(w.id); if (!o) return w; const r = Object.assign({}, w); if (o.music) r.music = o.music; if (o.entrance) r.entrance = Object.assign({}, w.entrance || {}, o.entrance); if (o.look && w.look) { const L = Object.assign({}, w.look); for (const k in o.look) L[k] = o.look[k] && typeof o.look[k] === 'object' && !Array.isArray(o.look[k]) ? Object.assign({}, w.look[k] || {}, o.look[k]) : o.look[k]; r.look = L; } return r; }
 export function rebuild() {
   { const off = new Set((ls.get(K.settings, {}) || {}).packsOff || []); const on = DB.allPacks.filter(p => !off.has(p.id)); DB.packs = on.length ? on : DB.allPacks.slice(0, 1); }
   // DLC packs not owned in this save (paid One More Run, free Total Nonstop Pack): nothing from them is usable until unlocked

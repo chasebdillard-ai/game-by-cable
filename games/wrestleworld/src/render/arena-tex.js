@@ -27,7 +27,7 @@ export function stage(r, b, A, R) {
   else if (A.stageText) { b.fillStyle = A.stageAccent || '#ffd23c'; b.font = 'bold 14px "Arial Black", Impact, sans-serif'; b.textAlign = 'center'; b.fillText(A.stageText, (q.x + q2.x) / 2, p.y - 32, q.x - q2.x - 10); }
   b.fillStyle = 'rgba(255,255,255,0.07)'; for (let i = 0; i < 6; i++) b.fillRect(q2.x + 6 + i * ((q.x - q2.x - 12) / 6), p.y - 64, (q.x - q2.x - 12) / 6 - 3, 3);
   // ---- 2026-12-29 realism pass: LED screen grain + glowing frame, side LED towers with the logo, lamp beams, lit ramp + ramp logo
-  const acc = A.stageAccent || '#ffd23c', X0 = q2.x, X1 = q.x, Y0 = p.y - 70, Y1 = p.y; const logo = cachedImg(A.apronLogo || A.stageLogo || A.matLogo);
+  const acc = A.stageAccent || '#ffd23c', X0 = q2.x, X1 = q.x, Y0 = p.y - 70, Y1 = p.y; r.ledRect = { x0: X0, x1: X1, y0: Y0, y1: Y1 }; /* the LED wall (entrance trons draw on it: render/tron.js) */ const logo = cachedImg(A.apronLogo || A.stageLogo || A.matLogo);
   b.fillStyle = pattern(r, 2, 2, q0 => { q0.fillStyle = 'rgba(0,0,0,0.22)'; q0.fillRect(1, 0, 1, 2); q0.fillRect(0, 1, 2, 1); }); b.fillRect(X0, Y0, X1 - X0, Y1 - Y0); // LED pixel grid
   b.fillStyle = rgba(acc, 0.85); b.fillRect(X0 - 1, Y0, 1, Y1 - Y0); b.fillRect(X1, Y0, 1, Y1 - Y0); b.fillStyle = rgba(acc, 0.25); b.fillRect(X0 - 3, Y0, 2, Y1 - Y0); b.fillRect(X1 + 1, Y0, 2, Y1 - Y0);
   for (const sd of [-1, 1]) { const tx = sd < 0 ? X0 - 16 : X1 + 6, tw = 10; b.fillStyle = shade(A.stage || '#1c1c28', -0.1); b.fillRect(tx, Y0 + 6, tw, Y1 - Y0 - 6); b.fillStyle = b.fillStyle = pattern(r, 2, 2, q0 => { q0.fillStyle = 'rgba(0,0,0,0.25)'; q0.fillRect(1, 0, 1, 2); }); b.fillRect(tx, Y0 + 6, tw, Y1 - Y0 - 6);

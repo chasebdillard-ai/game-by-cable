@@ -47,6 +47,9 @@ const CACHE_MAX = 700; const fcache = new WeakMap(); let fcount = 0; const fring
 const POSE_KEYS = ['x', 'y', 't', 'n', 'fs', 'fe', 'bs', 'be', 'fh', 'fk', 'bh', 'bk', 'r', 'j'];
 function poseKey(p) { let k = ''; for (const f of POSE_KEYS) { const v = p[f] || 0; k += (f === 'x' || f === 'y' ? Math.round(v * 2) : Math.round(v / 3)) + ','; } return k; }
 export const crispStats = { hit: 0, miss: 0 };
+/** HD faces (render/hd-heads.js): every sprite blit of the frame in draw order, so a full-resolution head can be masked by what was drawn over it */
+export const blitLog = { on: false, list: [] };
+export function spriteSway(px) { return Math.round(Math.sin((typeof performance !== 'undefined' ? performance.now() : 0) / 380 + px * 0.03) * 3) / 3; }
 /** soft = HD graphics: keep sprite.js's own shading/anti-aliasing inside the silhouette instead of snapping every pixel to the look's palette */
 export const crispMode = { soft: false };
 export function drawCrisp(g, look, pose, px, py, face, pxScale, o = {}) {
@@ -58,6 +61,7 @@ export function drawCrisp(g, look, pose, px, py, face, pxScale, o = {}) {
   g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; if (o.alpha !== undefined) g.globalAlpha = o.alpha;
   if (o.sqx !== undefined && o.sqx < 0.98) { const k = o.sqx; g.drawImage(E.c, 0, 0, E.c.width, E.c.height, Math.round(px + E.dx * k), Math.round(py) + E.dy, Math.max(1, Math.round(E.c.width * k)), E.c.height); } // mid-turn squash
   else g.drawImage(E.c, Math.round(px) + E.dx, Math.round(py) + E.dy); g.restore();
+  if (blitLog.on) { const k = o.sqx !== undefined && o.sqx < 0.98 ? o.sqx : 1; blitLog.list.push({ c: E.c, x: k < 1 ? Math.round(px + E.dx * k) : Math.round(px) + E.dx, y: Math.round(py) + E.dy, w: k < 1 ? Math.max(1, Math.round(E.c.width * k)) : E.c.width, h: E.c.height }); }
 }
 function renderCrisp(look, pose, face, pxScale, o) {
   const hs = (look.height || 185) / 185; const S = pxScale * hs;

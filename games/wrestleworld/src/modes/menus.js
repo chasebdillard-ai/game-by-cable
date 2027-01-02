@@ -132,6 +132,7 @@ export const Options = { render() { const st = settings();
     el('div', { class: 'body' }, el('div', { class: 'panel', style: { flex: '1 1 300px' } }, el('h3', {}, 'GAME'),
       opt('Health bars (HUD)', [[false, 'Off (classic)'], [true, 'On']], () => st.bars, v => { st.bars = v; save(); }), opt('Entrances', [[true, 'On'], [false, 'Off']], () => st.entrances, v => { st.entrances = v; save(); }),
       opt('Graphics', [['auto', 'Auto (HD on big screens)'], ['hd', 'HD + lighting'], ['classic', 'Classic pixel']], () => st.gfx || 'auto', v => { st.gfx = v; save(); }),
+      opt('Faces', [['auto', 'Auto (HD with HD graphics)'], ['hd', 'HD faces'], ['classic', 'Classic pixel']], () => st.faces || 'auto', v => { st.faces = v; save(); }),
       opt('Name tags over wrestlers', [['name', 'Name + colour'], ['color', 'Colour marker'], ['off', 'Off']], () => st.tags || 'name', v => { st.tags = v; save(); }),
       opt('Touch controls', [['auto', 'Auto'], ['on', 'Always'], ['off', 'Off']], () => st.touch, v => { st.touch = v; save(); }),
       opt('Sound effects', vol, () => st.sfx, v => { st.sfx = v; save(); }), opt('Music', vol, () => st.music, v => { st.music = v; save(); }), opt('Crowd', vol, () => st.crowd, v => { st.crowd = v; save(); }),
