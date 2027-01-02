@@ -19,12 +19,13 @@ import { getPose, breathe } from '../render/sprite.js';
 /** Shape of the structures (owner's reference photos, never committed). Heights in screen px at the game's sprite scale (~7 px per
  *  foot: a 6 ft 2 man stands ~44 px, his raised hands reach 54 px), floor distances in world units.
  *  innerH = inner wall top above the APRON (16 ft); outerH = outer wall top rail above the FLOOR (20 ft); spikeH = sharpened
- *  pole tips above the top rail; gap = open floor between the apron edge and the outer wall's long sides; chamfer = length of
+ *  pole tips above the top rail; gap = open floor between the apron edge and the outer wall's long sides (owner 2027-01-01: outer
+ *  wall pulled out evenly on every side for more room between the cages, 2.85 → 4.3); chamfer = length of
  *  the outer octagon's short diagonal sides as a fraction of its long sides (the photos' stretched octagon that follows the ring);
  *  doorW = door opening along the side (world units), doorH = door height as a fraction of innerH; doorTime = seconds a door
  *  stays open; innerBays / outerBays = pole bays per wall (poles ~1 m apart, doubled poles at the joints); rungs = horizontal
  *  bamboo rails up each wall (crossbars ~1.5 ft apart like the photos). */
-export const PUNJABI = { innerH: 112, outerH: 140, spikeH: 13, gap: 2.85, chamfer: 0.45, doorW: 1.7, doorH: 0.66, doorTime: 60,
+export const PUNJABI = { innerH: 112, outerH: 140, spikeH: 13, gap: 4.3, chamfer: 0.45, doorW: 1.7, doorH: 0.66, doorTime: 60,
   innerBays: 11, outerBaysLong: 10, outerBaysDiag: 3, innerRungs: 10, outerRungs: 12, reach: 54 };
 export const PJ_STATES = ['pjAsk', 'pjDoor', 'pjIn', 'pjOverIn', 'pjDownIn', 'pjOut', 'pjSpikes', 'pjDownOut', 'pjFall', 'pjWin'];
 export const PJ_MIN = 2, PJ_MAX = 4;
