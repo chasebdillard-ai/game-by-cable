@@ -15,3 +15,17 @@ The base game's six promotions stay WWE-free; WWE content exists only in this se
   Sept 2024 (https://en.wikipedia.org/wiki/WWE_SmackDown). Accessed 2027-01-02. The real canvas's centre sponsor logo is left off.
 - ring/raw-logo.png, raw-logo-mat.png, wwe-raw.png, wwe-white.png, wwe-sd.png, smackdown-logo.png, smackdown-mat.png: drawn from scratch as vector shapes by tools/real-packs/wwe-art.mjs
   (block letters/polygons matched by eye to the reference photos). No WWE image files are used.
+
+## WWE NXT Arena (2026) ring + venue (NXT on The CW, WWE Performance Center, Orlando)
+- Owner reference photos (Hark workspace sources/wwe-nxt-2026-arena/IMG_2133-2139; not committed): ring at floor level (light-grey canvas,
+  black skirts printed with the chrome NXT logo between company marks, white ropes, black posts, silver steps), wide shots from the hard-cam
+  side (black padded barricade, fans in black bleachers close round three sides, hanging NXT screens, silver overhead truss), the entrance
+  (LED walls either side of the tunnel with the wrestler's own graphic, reflective LED stage floor, the arch of square lights, green LED
+  post covers with stacked marks), the 2024-26 chrome NXT wordmark.
+- The Performance Center set was rebuilt for NXT's move to The CW and debuted Oct 15, 2024 (https://www.ringsidenews.com/new-wwe-nxt-set-debuts-1015-episode/,
+  accessed 2027-01-02): new staging area, more fans. The new logo went from white/gold to black/silver (https://zonawrestling.net/foto-nuovo-network-nuova-grafica-e-nuove-cinture-per-nxt/).
+  From the CW premiere the mat is grey (Wikipedia "WWE NXT", search excerpt, accessed 2027-01-02). Shows from the PC into 2026 (pwtorch.com NXT reports, e.g. Sep 1 2026).
+- nxt/nxt-logo.png, nxt-logo-mat.png, nxt-logo-white.png: drawn from scratch as vector block letters by tools/real-packs/wwe-nxt-art.mjs. The whole
+  venue (set, screens, truss, bleachers, light, CO2) is drawn in code (src/render/nxt-arena.js). Wrestler graphics on the LED walls are generated
+  from each wrestler's own name, entrance colour and in-game sprite. No WWE image files are used.
+- Left out / simplified: sponsor boards, the real wrestler video packages, the exact truss plot and seat count (the real room seats ~300-1,200).

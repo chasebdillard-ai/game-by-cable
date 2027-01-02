@@ -3,6 +3,7 @@ import { musicCredits } from '../audio/music/tracks.js';
 import { el, pick, uid } from '../engine/util.js';
 import { show, back, btn, opt, foot, toast, refresh, focusFirst, root } from './ui.js';
 import { DB, wrestler, promo, settings, saveSettings, lastSetup, saveLastSetup, rebuild as rebuildDB } from '../data/store.js';
+import { venueList } from '../data/venues-dlc.js'; // DLC venues (the NXT Arena) only when their pack is owned
 import { defaultRules, RULE_TYPES, CAGE_ESCAPES, CAGE_STYLES, REAPER_ESCAPES, reaperEscape, cageStyleId, LADDER_ITEMS, cageEscapeMode, VENUE_LIST, ARENA_SIZES } from '../data/data.js';
 import { holderCount, titleRules, eligibleTitles } from '../data/titles.js';
 import { Champions, Roster } from './universe.js';
@@ -94,7 +95,7 @@ export const Exhibition = { render() {
       if (v === 'reaper' && was !== 'reaper') { S.escPrev = R.cageEscape; R.cageEscape = 'off'; } else if (v !== 'reaper' && was === 'reaper' && S.escPrev !== undefined) { R.cageEscape = S.escPrev; S.escPrev = undefined; } R.cageStyle = v; refresh(); }, 'cagestyle') : null,
     opt('CPU difficulty', [['easy', 'Easy'], ['normal', 'Normal'], ['hard', 'Hard'], ['expert', 'Expert']], () => R.difficulty, v => R.difficulty = v),
     opt('Ring', (ffa(R.type) ? DB.arenas.filter(a => !a.double) : DB.arenas).map(a => [a.id, a.name + (R.type === 'punjabi' ? ' (4-sided)' : a.sides === 6 || R.type === 'asylum' ? ' (6-sided)' : '') + (a.ropeType === 'none' || a.noRopes ? ' (no ropes)' : '') + ccTag(a)]), () => S.arenaId, v => S.arenaId = v),
-    opt('Venue', [[null, "Ring's own venue"], ...VENUE_LIST], () => S.venue || null, v => S.venue = v, 'venue'), // nothing locked: any ring in any venue, any match type
+    opt('Venue', [[null, "Ring's own venue"], ...venueList()], () => S.venue || null, v => S.venue = v, 'venue'), // nothing locked: any ring in any venue, any match type
     opt('Arena size', [[null, "Ring's own"], ...ARENA_SIZES.map(z => [z[0], z[1]])], () => S.arenaSize || null, v => S.arenaSize = v, 'asize'),
     DB.shows && DB.shows.length ? opt('Show', [[null, 'No show branding'], ...DB.shows.map(x => [x.name, x.name])], () => S.show || null, v => { S.show = v; const sh = DB.shows.find(x => x.name === v); if (sh) { const a = DB.arenas.find(a => a.promo === sh.promo && (a.stageLogo === sh.logo || a.apronLogo === sh.logo)) || DB.arenas.find(a => a.promo === sh.promo); if (a) S.arenaId = a.id; } refresh(); }, 'show') : null,
     opt('Championship', [[null, 'Non-title'], ...titleChoices(S.size).map(t => [t.id, t.name + ((t.holders || []).length ? '' : ' (vacant)') + ccTag(t)])], () => R.title || null, v => { R.title = v; refresh(); }, 'title'),

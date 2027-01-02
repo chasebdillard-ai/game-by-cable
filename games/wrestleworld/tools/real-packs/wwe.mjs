@@ -7,6 +7,7 @@
 const RAW = 'data/packs/wwe/ring/raw-logo.png', RAWMAT = 'data/packs/wwe/ring/raw-logo-mat.png', WR = 'data/packs/wwe/ring/wwe-raw.png', WW = 'data/packs/wwe/ring/wwe-white.png';
 const SD = 'data/packs/wwe/ring/smackdown-logo.png', SDMAT = 'data/packs/wwe/ring/smackdown-mat.png', WSD = 'data/packs/wwe/ring/wwe-sd.png';
 const K = '#101012';
+const NXT = 'data/packs/wwe/nxt/nxt-logo.png', NXTMAT = 'data/packs/wwe/nxt/nxt-logo-mat.png', NXTW = 'data/packs/wwe/nxt/nxt-logo-white.png'; // self-drawn (tools/real-packs/wwe-nxt-art.mjs)
 
 const P = {
   dlcPack: true, hidden: true, name: 'WWE Pack', short: 'WWE Pack', asOf: '2027-01-02', paid: true,
@@ -44,7 +45,25 @@ const P = {
     stage: '#06080e', stageAccent: '#2a8cff', stageLogo: SD, towerLogo: SD, stageText: '', deskLogo: WSD, stepsLogo: WSD,
     light: 0.9, lightColor: '#d8ecff', venue: 'arena', timeOfDay: 'night', houseLights: 0.15, wash: '', haze: 0,
     led: { apronSide: 2, posts: true, barricade: true, tron: true, ribbon: true, logo: SD, mark: WSD, markColumn: WW, word: 'SMACKDOWN',
-      colors: { bg: '#04060c', main: '#2a6ee8', hi: '#ffffff', dim: '#0a1c48' } } }],
+      colors: { bg: '#04060c', main: '#2a6ee8', hi: '#ffffff', dim: '#0a1c48' } } },
+  // WWE NXT Arena (2026) — NXT on The CW, WWE Performance Center, Orlando (owner photos IMG_2133-2139, sources/wwe-nxt-2026-arena):
+  // light-grey canvas with the NXT mark printed faintly in the middle, black skirts printed chrome NXT between red-swoosh company marks
+  // (printed all round, no LED skirt), white taped ropes, black round posts with LED post columns (company marks, IMG_2138), black felt
+  // pads with the white mark, plain diamond-plate steel steps. The whole venue (venue 'nxt', render/nxt-arena.js): entrance set with LED
+  // walls + the arch of light squares, hanging NXT screens, overhead truss, black bleachers close round the ring, light-grey ringside mats,
+  // black padded barricade with an LED rail, moody dark house with coloured washes, CO2.
+  { id: 'wwe-nxt-arena-2026', name: 'WWE NXT Arena (2026)', sides: 4,
+    mat: '#bcbec2', matLogo: NXTMAT, matLogoSize: 1.2, matText: '', matWeave: true, matWear: 0.25,
+    ropes: ['#f2f2f2', '#f2f2f2', '#f2f2f2'], tapes: ['#e2e2e6', '#e2e2e6', '#e2e2e6'], ropeType: 'taped',
+    posts: '#141416', postAccent: '', postLogo: '', postStyle: 'round', pads: [K, K, K], padLogo: WW, padStyle: 'felt', ringHeight: 'tall',
+    apron: '#0b0b0d', apronFx: null, apronText: '', apronLogo: NXT, apronLogoSide: WR, apronTrim: '', apronSides: null, skirtFolds: true,
+    floor: '#8e9096', mats: '#9a9ca2',
+    barricade: '#0b0b0d', barricadeTop: '#1d1d21', barricadeStyle: 'padded', barricadeLogo: '', barricadeText: '',
+    crowd: 0.93, crowdRows: 10, signs: 0.02, crowdColors: ['#111114', '#18181d', '#0d0d10', '#24242b', '#dcdce2', '#1f2f6a', '#8c1a24', '#2d4f9a', '#3a3a42', '#141418'],
+    stage: '#0a0a0d', stageAccent: '#e8eaf0', stageLogo: NXT, towerLogo: NXT, stageText: '', deskLogo: NXT, stepsLogo: 'none', stepsColor: '#b9bcc2', stepsPad: '#a9acb2',
+    light: 0.95, lightColor: '#f2f2ff', venue: 'nxt', timeOfDay: 'night', houseLights: 0.06, wash: '', strobe: true, haze: 0.12, sway: false,
+    led: { apron: false, posts: true, barricade: false, tron: false, ribbon: false, logo: NXTW, mark: WW, word: 'NXT',
+      colors: { bg: '#050506', main: '#d6d9e0', hi: '#ffffff', dim: '#2a2c33' } } }],
   wrestlers: [],
   sources: () => `# WWE Pack — sources (DLC; owner decision 2027-01-02)
 
@@ -63,6 +82,20 @@ The base game's six promotions stay WWE-free; WWE content exists only in this se
   Sept 2024 (https://en.wikipedia.org/wiki/WWE_SmackDown). Accessed 2027-01-02. The real canvas's centre sponsor logo is left off.
 - ring/raw-logo.png, raw-logo-mat.png, wwe-raw.png, wwe-white.png, wwe-sd.png, smackdown-logo.png, smackdown-mat.png: drawn from scratch as vector shapes by tools/real-packs/wwe-art.mjs
   (block letters/polygons matched by eye to the reference photos). No WWE image files are used.
+
+## WWE NXT Arena (2026) ring + venue (NXT on The CW, WWE Performance Center, Orlando)
+- Owner reference photos (Hark workspace sources/wwe-nxt-2026-arena/IMG_2133-2139; not committed): ring at floor level (light-grey canvas,
+  black skirts printed with the chrome NXT logo between company marks, white ropes, black posts, silver steps), wide shots from the hard-cam
+  side (black padded barricade, fans in black bleachers close round three sides, hanging NXT screens, silver overhead truss), the entrance
+  (LED walls either side of the tunnel with the wrestler's own graphic, reflective LED stage floor, the arch of square lights, green LED
+  post covers with stacked marks), the 2024-26 chrome NXT wordmark.
+- The Performance Center set was rebuilt for NXT's move to The CW and debuted Oct 15, 2024 (https://www.ringsidenews.com/new-wwe-nxt-set-debuts-1015-episode/,
+  accessed 2027-01-02): new staging area, more fans. The new logo went from white/gold to black/silver (https://zonawrestling.net/foto-nuovo-network-nuova-grafica-e-nuove-cinture-per-nxt/).
+  From the CW premiere the mat is grey (Wikipedia "WWE NXT", search excerpt, accessed 2027-01-02). Shows from the PC into 2026 (pwtorch.com NXT reports, e.g. Sep 1 2026).
+- nxt/nxt-logo.png, nxt-logo-mat.png, nxt-logo-white.png: drawn from scratch as vector block letters by tools/real-packs/wwe-nxt-art.mjs. The whole
+  venue (set, screens, truss, bleachers, light, CO2) is drawn in code (src/render/nxt-arena.js). Wrestler graphics on the LED walls are generated
+  from each wrestler's own name, entrance colour and in-game sprite. No WWE image files are used.
+- Left out / simplified: sponsor boards, the real wrestler video packages, the exact truss plot and seat count (the real room seats ~300-1,200).
 `
 };
 export default P;

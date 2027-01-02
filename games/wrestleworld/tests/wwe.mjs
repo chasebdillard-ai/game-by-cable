@@ -23,3 +23,4 @@ await t('SmackDown (2026) ring: blue canvas, white ropes, silver round posts, bl
   for (const k of ['matLogo', 'apronLogo', 'apronLogoSide', 'padLogo', 'stageLogo']) assert.ok(A[k] && fs.existsSync('src/' + A[k]), k); assert.ok(A.ropes.every(c => c === '#f2f2f2')); assert.equal(A.postStyle, 'round'); assert.equal(A.padStyle, 'felt');
   assert.ok(A.led.posts && A.led.barricade && A.led.tron && A.led.ribbon && A.led.word === 'SMACKDOWN'); assert.ok(/^#[0-3]/.test(A.led.colors.main) && parseInt(A.led.colors.main.slice(5, 7), 16) > 0xc0, 'blue LEDs'); });
 console.log(`wwe pack tests (incl. SmackDown): ${n} checks PASS`);
+await import('./wwe-nxt.mjs'); // the 2026 NXT Arena ring + venue

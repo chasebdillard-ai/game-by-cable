@@ -11,7 +11,7 @@ export const ONLINE_TYPES = ['normal', 'nodq', 'submission', 'fca', 'cage'];
 /** Steel Cage look the host may pick (optional `cage` in the setup; missing = 'steel', so older peers still match) — keep in step with CAGE_STYLES in data.js.
  * A guest that does not know the host's style (an older build) plays the standard steel cage instead of refusing the match. */
 export const ONLINE_CAGES = ['steel', 'blue', 'reaper'];
-export const ONLINE_VENUES = Object.keys(VENUES).filter(v => v !== 'cruise'); // cruise rolls the camera; keep the view steady online
+export const ONLINE_VENUES = Object.keys(VENUES).filter(v => v !== 'cruise' && !VENUES[v].dlc); /* DLC venues (the NXT Arena) never online */ // cruise rolls the camera; keep the view steady online
 export const ONLINE_SIZES = ARENA_SIZES.map(s => s[0]).filter(s => s !== 'tiny');
 export const SEARCH_CPU_OFFER = 45; // seconds of searching before "Play the CPU while you wait"
 
