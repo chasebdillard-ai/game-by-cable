@@ -47,7 +47,7 @@ export const POSES = {
   spear: { y: 12, t: 80, n: -20, fs: 100, fe: 20, bs: 90, be: 20, fh: 30, fk: -40, bh: -50, bk: -10 },
   lariat: { y: 19, t: 16, fs: 95, fe: 0, bs: -30, be: 30, fh: 26, fk: -10, bh: -24 },
   taunt1: { y: 20, t: -6, fs: 170, fe: 10, bs: 165, be: 15 },
-  salute: { t: -3, n: 6, bs: 118, be: 70, fs: 8, fe: 22 }, vestgrab: { t: -6, n: 10, fs: 18, fe: 118, bs: 14, be: 116 }, // WWE Pack v3: far-hand salute (Cena), both fists gripping the vest lapels (Cardona) — face left clear
+  salute: { t: -3, n: 6, bs: 118, be: 70, fs: 8, fe: 22 }, vestgrab: { t: -6, n: 10, fs: 18, fe: 118, bs: 14, be: 116 }, // premium DLC pack v3: far-hand salute (Cena), both fists gripping the vest lapels (Cardona) — face left clear
   taunt2: { y: 20, t: -2, fs: 100, fe: -90, bs: 100, be: -90, fh: 12, bh: -12 }, // flex
   taunt3: { y: 20, t: -4, n: 10, fs: 135, fe: 0, bs: -10, be: 40 }, // point
   cupEar: { y: 20, t: -6, n: 10, fs: 170, fe: 10, bs: 20, be: 95 }, // entrance: cup the ear / soak it in
@@ -122,7 +122,7 @@ export const BOOTS = ['short', 'tall', 'kick', 'sneakers', 'bare', 'mma', 'shoes
 export const TATTOOS = ['none', 'sleeve', 'tribal', 'forearm', 'chest', 'full', 'back', 'leg', 'tribalfull', 'tribalarms', 'samoan'];
 /** entrance attire, worn only while the wrestler makes the entrance (drawWrestler option `robe`) */
 export const ROBES = ['none', 'robe', 'jacket', 'coat', 'hoodie', 'vest', 'tee', 'mantle'];
-export const HEADS = ['round', 'square', 'long', 'wide', 'jaw']; // jaw: rounded skull + square jaw (WWE Pack 2027-01-02: Cena, Cardona)
+export const HEADS = ['round', 'square', 'long', 'wide', 'jaw']; // jaw: rounded skull + square jaw (premium DLC pack 2027-01-02: Cena, Cardona)
 /** the head's outline in head-local units (+x = face, +y = up); 'jaw' = rounded cranium and back of the head, flat face, square jaw corner */
 export function headPathS(ctx, shape, rx, ry, g = 0) { ctx.beginPath();
   if (shape === 'square') { ctx.rect(-rx - g, -ry - g, (rx + g) * 2, (ry + g) * 2); return; }
@@ -578,7 +578,7 @@ function torsoInk(ctx, look, hip, sh, ww, cw, fx, fy) { const t = look.tattoo, s
     if (st === 'full') { const d = part(hip, sh, 0.45); ctx.fillStyle = ink; ctx.beginPath(); ctx.ellipse(d.x + fx * (ww / 2 - 2.4), d.y + fy * (ww / 2 - 2.4), 1.7, 2.6, 0, 0, 7); ctx.fill(); } }
   if (st === 'back' || st === 'full') { const c = part(hip, sh, 0.62); ctx.fillStyle = ink; ctx.beginPath(); ctx.ellipse(c.x - fx * (cw / 2 - 2.0), c.y - fy * (cw / 2 - 2.0), 1.9, 3.6, 0, 0, 7); ctx.fill();
     ctx.fillStyle = mid; ctx.fillRect(c.x - fx * (cw / 2 - 2.0) - 0.4, c.y - fy * (cw / 2 - 2.0) - 0.5, 0.8, 1); } }
-// ---- WWE Pack v3 (owner 2027-01-02, Matt Cardona): briefs as a shaped side band with the side-view print, open leather vest
+// ---- premium DLC pack v3 (owner 2027-01-02, Matt Cardona): briefs as a shaped side band with the side-view print, open leather vest
 const BAND_TOP = 0.17; // waistband height above the hip joint, in torso lengths
 export function sideCut(bot) { return !!(bot && bot.cut === 'side' && bot.side && (bot.style === 'briefs' || bot.style === 'trunks')); }
 function sideFrame(J) { const hip = J.hip, sh = J.sh, T = Math.hypot(sh.x - hip.x, sh.y - hip.y) || 1; return { hip, T, ux: (sh.x - hip.x) / T, uy: (sh.y - hip.y) / T, fx: Math.cos(J.tang), fy: -Math.sin(J.tang) }; }

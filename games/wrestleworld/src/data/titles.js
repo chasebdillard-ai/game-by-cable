@@ -37,7 +37,7 @@ export function titlesOf(titles, wid) { return titles.filter(t => (t.holders || 
 /** How many holders a title needs (Tag = 2, Trios = 3, else 1). */
 export function holderCount(t) { if (t && [1, 2, 3].includes(+t.teamSize)) return +t.teamSize; const d = String((t && t.division) || '').toLowerCase(); return d.includes('trio') || d.includes('six') ? 3 : d.includes('tag') ? 2 : 1; }
 /** Titles that can be on the line: same team size (1v1 singles, 2v2 tag, 3v3 trios); WarCage also allows a smaller title (the fall scorer + partners become champions). */
-/** label tag after a title's name in pickers: LEGACY titles (retired designs, e.g. WWE Pack 'WWF World Heavyweight Championship (1988–1998)')
+/** label tag after a title's name in pickers: LEGACY titles (retired designs, e.g. the premium DLC pack's 1988–1998 'Winged Eagle' world title)
  *  have no current champion until someone wins one in this save; every other empty title reads '(vacant)' */
 export function titleTag(t) { const v = !(t.holders || []).length; return t.legacy ? (v ? ' (legacy \u00b7 vacant)' : ' (legacy)') : v ? ' (vacant)' : ''; }
 export function eligibleTitles(titles, size, type) { return titles.filter(t => holderCount(t) === size || (type === 'warcage' && holderCount(t) < size)); }
