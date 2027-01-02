@@ -55,3 +55,5 @@ YouTube Audio Library, royalty-free) waits for the owner's official file; credit
 DLC themes (2027-01-02): Last Salute (brassy hip-hop hype) and Long Island Loud (pop-punk party rock) — original tracks made for the game in the
 style of two DLC wrestlers' real (licensed) themes, own melodies, synthesised with the same self-made tools (no samples, nothing copied).
 Printed gear art of DLC wrestlers (data/packs/<pack>/gear/*.webp) is cut out of the owner's own reference photos on his decision (2027-01-02).
+Island Warpath (tribal war drums, 2027-01-02) — original track for a DLC wrestler's slot, own melody, synthesised with the same self-made tools (no samples,
+nothing copied). The DLC stomach lettering gear/umaga-samoa-belly*.webp is drawn for the game; portraits/umaga-wwe2009.webp is a cut-out of the owner's photo.

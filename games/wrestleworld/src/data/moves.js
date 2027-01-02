@@ -461,6 +461,26 @@ TAUNTS.woo = [L(0, 'idle'), L(0.22, { $: 'vestgrab', bs: 172, be: 10 }), L(0.44,
 TAUNTS.tongue = [L(0, 'idle'), L(0.3, 'vestgrab'), L(1.6, { $: 'vestgrab', t: -8, n: 12 }), L(1.9, 'idle')];
 for (const [id, name, k, say] of [['tWave', 'Hand Wave ("You Can\'t See Me")', 'wave', "YOU CAN'T SEE ME!"], ['tSalute', 'Salute', 'salute', ''], ['tWooWoo', 'Fist Pump + "Woo Woo Woo"', 'woo', 'WOO WOO WOO! YOU KNOW IT!'], ['tTongue', 'Vest Grab + Tongue Out', 'tongue', '']])
   add(id, name, 'taunt', 0, ['taunt', k], 0, 'body', say ? { say } : {});
+// ---- DLC wrestler: Umaga (2009) (owner 2027-01-02) ----
+// Samoan Spike: grab the head, the taped thumb raised high, driven into the throat; the opponent chokes, staggers and drops
+G.thumbThrust = () => ({ dur: 1.7, hits: [0.86], frames: [L(0, 'lock', 'lockD', 11), L(0.22, { $: 'reach', bs: 95, be: 10, t: -4 }, { $: 'reel', t: 8 }, 13),
+  L(0.5, { $: 'stance', t: -12, n: 8, fs: 165, fe: 10, bs: 90, be: 10 }, { $: 'stance', t: 10, n: 10 }, 12), L(0.7, { $: 'stance', t: -14, n: 10, fs: 170, fe: 5, bs: 90, be: 10 }, { $: 'stance', t: 12, n: 12 }, 12),
+  L(0.86, { $: 'stance', t: 16, n: -4, fs: 95, fe: 0, bs: 60, be: 30, fh: 14, bh: -12 }, { $: 'reelF', t: -10 }, 11, 0), L(1.05, { $: 'stance', t: 12, fs: 92, fe: 0, bs: 40, be: 40 }, { $: 'reel', t: -25, fs: 120, fe: 90, bs: 110, be: 90 }, 13, 0),
+  L(1.3, 'stance', { $: 'fallBack' }, 16, 0), L(1.7, 'stance', up(), 18, 0)], aEnd: 'stand', dEnd: 'up' });
+add('thumbThrust', 'Thumb Thrust to the Throat', 'grapple', 4, ['thumbThrust'], 18, 'head', { pin: 1 });
+// Samoan drop: fireman's carry, falling straight back so the opponent lands flat on his back (template fireman, end 'roll')
+add('samoanDrop', 'Samoan Drop', 'grapple', 3, ['fireman', { end: 'roll' }], 14, 'body');
+// running hip attack: turns side-on at the last step and drives the hip / backside into the opponent (same move into the corner = the "Samoan wrecking ball")
+STRIKE.hipAttack = s => ({ dur: 0.85 * s, hit: 0.34 * s, reach: 1.35, frames: [L(0, 'stance'), L(0.14 * s, { $: 'stance', t: -8, fs: 40, bs: 30 }), L(0.24 * s, { $: 'stance', t: -22, fh: 24, bh: -18, fs: 110, fe: 60, bs: 100, be: 60 }, null, 0, 0, { af: -1, ay: 4 }),
+  L(0.34 * s, { $: 'stance', t: -28, fh: 30, bh: -22, fs: 120, fe: 60, bs: 110, be: 60 }, null, 0, 0, { af: -1, ay: 6 }), L(0.6 * s, { $: 'stance', t: -12 }, null, 0, 0, { af: -1, ay: 0 }), L(0.85 * s, 'stance', null, 0, 0, { af: 1 })] });
+add('runHipAttack', 'Running Hip Attack', 'runStrike', 3, ['hipAttack', 1], 12, 'body', { knock: 1 });
+add('cornerHipAttack', 'Running Hip Attack in the Corner', 'cornerRun', 3, ['hipAttack', 1.05], 12, 'body');
+// stomp + head shakes (his entrance): heavy alternate stomps, head thrown side to side, arms spread low
+TAUNTS.stompshake = [L(0, 'idle'), L(0.2, { $: 'stance', t: 10, n: 14, fh: 30, fk: -40, fs: 30, bs: 30 }), L(0.38, { $: 'stance', t: 12, n: -12, fs: 30, bs: 30 }), L(0.56, { $: 'stance', t: 10, n: 16, bh: 30, bk: -40, fs: 30, bs: 30 }),
+  L(0.74, { $: 'stance', t: 12, n: -14, fs: 30, bs: 30 }), L(0.92, { $: 'stance', t: 10, n: 14, fh: 30, fk: -40, fs: 30, bs: 30 }), L(1.1, { $: 'stance', t: 12, n: -12, fs: 30, bs: 30 }), L(1.3, { $: 'taunt2', t: 16, n: 16 }), L(1.8, 'idle')];
+// thumb raised high (the taped thumb), then pointed at the opponent
+TAUNTS.thumbup = [L(0, 'idle'), L(0.3, { $: 'stance', t: -6, n: 10, fs: 165, fe: 15, bs: 40, be: 30 }), L(1.0, { $: 'stance', t: -6, n: 12, fs: 168, fe: 12, bs: 40, be: 30 }), L(1.3, { $: 'stance', t: 4, fs: 95, fe: 0, bs: 30 }), L(1.8, 'idle')];
+for (const [id, name, k] of [['tStompShake', 'Stomp + Head Shakes', 'stompshake'], ['tThumbUp', 'Raised Thumb', 'thumbup']]) add(id, name, 'taunt', 0, ['taunt', k], 0, 'body', {});
 MOVES_PATCH();
 function MOVES_PATCH() { const f = id => M.find(m => m.id === id);
   // Rolling Thunder gets the real roll; Air Sabu is a springboard off the top rope to the floor; Van Daminator spins for real

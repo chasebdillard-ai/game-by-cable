@@ -73,6 +73,14 @@ tools/real-packs/wwe-logo-src/. Logos are trademarks of WWE; the pack is private
   the two knee pads in IMG_2168 (logo band + ALWAYZ READY / purple star). Vest trim, purple zigzag stitching and the elbow pad follow IMG_2166 (drawn in code).
 - All accessed 2027-01-02.
 
+- Umaga (WWE 2009): owner photos sources/wwe-roster/umaga-wwe2009/IMG_2178–IMG_2182 (IMG_2182 = vs CM Punk, 2009; IMG_2180's red tights are another
+  night and not used). Billed 6 ft 4 in / 350 lb, "The Isle of Samoa"; 2009 = SmackDown: returned Jan 30 2009 with a new theme, feud with CM Punk (won at
+  Judgment Day May 17, lost the Samoan Strap match at Extreme Rules Jun 7 — his last WWE match); manager Armando Estrada was 2006–07 only, so no manager in
+  2009 (https://en.wikipedia.org/wiki/Umaga_(wrestler), https://www.thesmackdownhotel.com/wrestlers/umaga). Finisher Samoan Spike (thumb thrust to the
+  throat), Samoan Splash (diving splash) (thesmackdownhotel). Select-screen portrait = cut-out of IMG_2181 (portraits/umaga-wwe2009.webp); the SAMOA
+  stomach lettering (gear/umaga-samoa-belly*.webp) is drawn for the game. Theme "Island Warpath" is an original tribal-drum track (his real 2009 theme
+  is licensed). Accessed 2027-01-02.
+
 ## WWE Royal Rumble 2026 (Riyadh) ring + venue
 - Event: Royal Rumble, Saturday January 31, 2026, Riyadh Season Stadium at King Abdullah Financial District (KAFD), Riyadh, Saudi Arabia —
   a purpose-built temporary outdoor stadium; aired 10:00 p.m. AST; attendance 25,000 (https://en.wikipedia.org/wiki/Royal_Rumble_(2026),
