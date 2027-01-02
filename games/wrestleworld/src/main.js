@@ -4,6 +4,7 @@ import { applyTitleResult, localDate, holderCount, newHolders, titleRules } from
 import { RULE_TYPES } from './data/data.js';
 const RULE_NAME = t => (RULE_TYPES.find(x => x[0] === t) || [, 'Match'])[1];
 import { Renderer, fitCanvas } from './render/render.js';
+import { crispMode } from './render/crisp.js';
 import { Play } from './modes/play.js';
 import * as ui from './modes/ui.js';
 import * as menus from './modes/menus.js';
@@ -31,7 +32,11 @@ const game = {
     this.r = new Renderer(canvas, hud); this.play = new Play(this.r); menus.bind(this); bindTournament(this); bindUniverse(this); bindOnline(this); mountTouch(); this.applySettings(settings());
     const view = document.getElementById('view');
     // integer pixel scaling: canvas = device pixels / n (see fitCanvas); HUD canvas covers the same box at full device resolution
-    const fit = () => { const r = view.getBoundingClientRect(); const dpr = window.devicePixelRatio || 1; const f = fitCanvas(r.width, r.height, dpr);
+    // Graphics (Options → Graphics, 2027-01-02): auto = HD on big screens (≥ 1600 device px wide: TVs, PCs, tablets; never phones) unless this device already
+    // showed it can't hold ~40 fps in HD (remembered in ww27.gfxLow; watchGfx below), phones stay at classic resolution; every mode but
+    // 'classic' gets the arena light + depth pass. classic = exactly the old look.
+    const fit = () => { const r = view.getBoundingClientRect(); const dpr = window.devicePixelRatio || 1; const gs = (this.settings && this.settings.gfx) || 'auto';
+      const phone = Math.min(innerWidth, innerHeight) < 600 && !!(window.matchMedia && matchMedia('(pointer: coarse)').matches); const hd = gs === 'hd' || (gs === 'auto' && !phone && r.width * dpr >= 1600 && !this.gfxLow()); crispMode.soft = hd; this.r.setLight(gs !== 'classic'); this.gfxHD = hd; const f = fitCanvas(r.width, r.height, dpr, hd);
       for (const c of [canvas, hud]) Object.assign(c.style, { width: f.cssW + 'px', height: f.cssH + 'px', left: ((r.width - f.cssW) / 2) + 'px', top: ((r.height - f.cssH) / 2) + 'px' });
       hud.width = f.pw * f.n; hud.height = f.ph * f.n; this.r.resize(f.pw, f.ph); this.pxScale = f.n; };
     fit(); addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 120)); this.fit = fit;
@@ -39,7 +44,7 @@ const game = {
     input.setPadListener((k, gp) => ui.toast(`Gamepad ${k}: ${gp.id.slice(0, 32)}`));
     window.addEventListener('pointerdown', () => initAudio(), { once: true }); window.addEventListener('keydown', () => initAudio(), { once: true });
     this.attract(); ui.show(menus.Title);
-    let last = performance.now(); const loop = t => { const dt = Math.min(0.1, (t - last) / 1000); last = t; this.tick(dt); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
+    let last = performance.now(); const loop = t => { const dt = Math.min(0.1, (t - last) / 1000); last = t; this.tick(dt); this.watchGfx(dt); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
     window.WW = this; // handy for tests and console debugging
     this.watchReleases();
   },
@@ -51,7 +56,12 @@ const game = {
   cloudApplied(what) { const run = () => { this.cloudPending = false; input.loadCfg(); rebuildDB(); this.applySettings(settings()); if (!['match', 'online', 'paused'].includes(this.mode)) try { ui.refresh(); } catch (e) { } };
     if (['match', 'online', 'paused'].includes(this.mode)) { if (!this.cloudPending) { this.cloudPending = true; const t = setInterval(() => { if (!['match', 'online', 'paused'].includes(this.mode)) { clearInterval(t); run(); } }, 1000); } return; }
     if (this.r) run(); },
-  applySettings(s) { this.settings = s; this.r.opts.bars = s.bars; this.r.opts.tags = s.tags || 'name'; aset.sfx = s.sfx; aset.music = s.music; aset.crowd = s.crowd; applyVolumes(); },
+  gfxLow() { try { return localStorage.getItem('ww27.gfxLow') === '1'; } catch (e) { return false; } },
+  /** auto graphics: during matches, if HD averages under ~40 fps for 3 s, drop this device to classic resolution for good (Options → Graphics HD forces it back) */
+  watchGfx(dt) { if (!this.gfxHD || ((this.settings && this.settings.gfx) || 'auto') !== 'auto' || this.mode !== 'match' || !(dt > 0)) { this.gfxAcc = null; return; }
+    const a = this.gfxAcc || (this.gfxAcc = { t: 0, n: 0, skip: 60 }); if (a.skip > 0) { a.skip--; return; } a.t += dt; a.n++;
+    if (a.t >= 3) { const fps = a.n / a.t; this.gfxAcc = null; if (fps < 40) { try { localStorage.setItem('ww27.gfxLow', '1'); } catch (e) { } this.fit && this.fit(); } } },
+  applySettings(s) { const prevG = this.settings && this.settings.gfx; this.settings = s; if (this.fit && prevG !== undefined && prevG !== s.gfx) { if (s.gfx === 'hd') try { localStorage.removeItem('ww27.gfxLow'); } catch (e) { } this.fit(); } this.r.opts.bars = s.bars; this.r.opts.tags = s.tags || 'name'; aset.sfx = s.sfx; aset.music = s.music; aset.crowd = s.crowd; applyVolumes(); },
   attract() { const ws = DB.wrestlers; if (ws.length < 2) return; const a = pick(ws), b = pick(ws.filter(x => x !== a)); const r = defaultRules(); this.play.start({ teams: [[a.id], [b.id]], ctrl: [['cpu'], ['cpu']], rules: r, arenaId: (DB.arenas.find(x => x.promo === a.promo) || DB.arenas[0]).id }, { attract: true }); this.mode = 'attract'; this.play.onEnd = () => this.attract(); },
   tick(dt) {
     input.poll(dt); const evs = input.drainMenu();

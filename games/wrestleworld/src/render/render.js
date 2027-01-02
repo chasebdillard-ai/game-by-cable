@@ -37,9 +37,11 @@ export const TEAM_COLORS = ['#ff4b4b', '#3d9bff', '#3fd06a', '#ffcc33', '#c27bff
 import { GRIPS as GRIPS_N } from '../engine/match.js';
 import { drawRoyalHud } from './royal-hud.js';
 /** Choose the canvas size for a CSS box: an integer number of device pixels per canvas pixel, ~640 canvas px wide. */
-export function fitCanvas(cssW, cssH, dpr) {
+// Graphics (enhancement sprint 2027-01-02): 'classic' = ~640 px wide pixel art (as before); 'hd' = whole-number scale to at most ~1100 px wide
+// (1920 TVs → 960×540, 4K → 960, 2560 → 853), i.e. 1.5–2.25× the detail, with soft-shaded sprites (crisp.js crispMode.soft).
+export function fitCanvas(cssW, cssH, dpr, hd = false) {
   const devW = Math.max(1, Math.round(cssW * dpr)), devH = Math.max(1, Math.round(cssH * dpr));
-  const n = Math.max(1, Math.round(devW / 640)); const pw = Math.floor(devW / n), ph = Math.floor(devH / n);
+  const n = hd ? Math.max(1, Math.ceil(devW / 1100)) : Math.max(1, Math.round(devW / 640)); const pw = Math.floor(devW / n), ph = Math.floor(devH / n);
   return { n, pw, ph, cssW: pw * n / dpr, cssH: ph * n / dpr };
 }
 export class Renderer {
@@ -63,7 +65,8 @@ export class Renderer {
   mk() { const Z = this.ZM; const c = document.createElement('canvas'); c.width = Math.ceil(LW * Z); c.height = Math.ceil(LH * Z); const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.setTransform(Z, 0, 0, Z, 0, 0); return [c, g]; }
   ST(g, a, b, c, d, e, f) { const Z = this.ZM; g.setTransform(a * Z, b * Z, c * Z, d * Z, e * Z, f * Z); }
   poly(g, pts, z, P = this.P.bind(this)) { g.beginPath(); pts.forEach((v, i) => { const p = P(v.x, v.y, z); i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y); }); g.closePath(); g.fill(); }
-  buildLayers() {
+  buildLayers() { this.buildLayers0(); if (this.light && this.m) this.bakeLight(); }
+  buildLayers0() {
     const A = this.arena, R = this.m.ring, Z = this.ZM, P = this.P.bind(this);
     this.postSprite = T.postSprite(this, A); this.padCache = new Map();
     // ---- background: floor, stage, padded mats (+ optional second ring)
@@ -127,6 +130,23 @@ export class Renderer {
       else if (d.kind === 'blood') { g.fillStyle = `rgba(${140 + Math.floor(d.seed * 40)},0,${10 + Math.floor(d.seed * 10)},0.85)`; const r = 1.2 + d.s * 1.6; g.beginPath(); g.ellipse(p.x, p.y, r * 1.6, r * 0.8, 0, 0, 7); g.fill(); if (d.seed > 0.5) g.fillRect(p.x + r, p.y, 2, 1); }
       else if (d.kind === 'glass') { g.fillStyle = 'rgba(220,245,255,0.9)'; for (let i = 0; i < 4; i++) g.fillRect(Math.round(p.x + (d.seed * 13 * (i + 1)) % 6 - 3), Math.round(p.y + (d.seed * 7 * (i + 2)) % 3 - 1), 1, 1); } } }
   world() { this.g.setTransform(this.ZM, 0, 0, this.ZM, this.ox, this.oy); }
+  /** Arena light + depth pass (enhancement sprint 2027-01-02; Options → Graphics Auto/HD, off in Classic). Baked into the static layers when they
+   *  are built (zero per-frame cost): the house falls off into darkness with distance from the ring (isometric ellipse = the ring footprint),
+   *  a cool atmospheric haze over the far (upper) crowd, and a warm key-light lift on the ring platform. 'source-atop' = only what is painted. */
+  setLight(v) { v = !!v; if (this.light === v) return; this.light = v; if (this.m) this.buildLayers(); }
+  bakeLight() {
+    const R = this.m.ring, Z = this.ZM, A = this.arena || {}; const k = A.venue && A.venue !== 'arena' ? 0.55 : 1; const rc = this.P(0, 0, 0); const cx = rc.x * Z, cy = rc.y * Z;
+    let rr = 0; for (const q of (R && R.verts) || [{ x: 3, y: 3 }]) { const p = this.P(q.x, q.y, 0); rr = Math.max(rr, Math.hypot(p.x - rc.x, (p.y - rc.y) * 2)); } rr *= Z;
+    const dark = (g, amt) => { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-atop'; const W = g.canvas.width, H = g.canvas.height;
+      g.translate(cx, cy); g.scale(1, 0.5); const d = g.createRadialGradient(0, 0, rr * 1.05, 0, 0, rr * 3.2); d.addColorStop(0, 'rgba(4,5,12,0)'); d.addColorStop(0.45, `rgba(4,5,12,${0.3 * amt * k})`); d.addColorStop(1, `rgba(3,3,8,${0.6 * amt * k})`);
+      g.fillStyle = d; g.fillRect(-W * 2, -H * 4, W * 4, H * 8); g.setTransform(1, 0, 0, 1, 0, 0);
+      const top = Math.max(1, cy - rr * 0.45); const hz = g.createLinearGradient(0, top - H * 0.45, 0, top); hz.addColorStop(0, `rgba(80,92,125,${0.26 * amt * k})`); hz.addColorStop(1, 'rgba(80,92,125,0)'); g.fillStyle = hz; g.fillRect(0, 0, W, top);
+      g.restore(); };
+    dark(this.bgG, 1); for (const [, cg] of this.crowd) dark(cg, 1); dark(this.fg[1], 0.8);
+    const r = this.ringG; r.save(); r.setTransform(1, 0, 0, 1, 0, 0); r.globalCompositeOperation = 'source-atop'; r.translate(cx, cy); r.scale(1, 0.5);
+    const kl = r.createRadialGradient(0, -rr * 0.15, 0, 0, 0, rr * 1.25); kl.addColorStop(0, `rgba(255,246,228,${0.13 * k})`); kl.addColorStop(0.75, `rgba(255,240,220,${0.05 * k})`); kl.addColorStop(1, 'rgba(10,10,20,0.12)');
+    r.fillStyle = kl; r.fillRect(-rr * 2, -rr * 2, rr * 4, rr * 4); r.restore();
+  }
   // ---------------- frame ----------------
   draw(dt) {
     const m = this.m, g = this.g, R = m && m.ring, Z = this.ZM; if (!m) return; const A0 = this.arena;

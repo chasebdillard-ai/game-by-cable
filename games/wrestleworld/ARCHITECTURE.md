@@ -67,3 +67,11 @@ A pack is a folder `src/data/packs/<id>/` with `pack.json` (name, colours, arena
 ## Online Quick Match (2026-12-29)
 `modes/online.js` (screens + `NetMatch` controller; `main.js` routes `mode === 'online'` to `game.net.frame`) · `net/proto.js` (constants, input codec, validation; DOM-free) · `net/snap.js` (`SnapWriter` host → delta snapshots, `SnapReader` guest → buffered, interpolated, written into a never-stepped `Match`; DOM-free) · `net/link.js` (`Queue` + `Room` WebSockets to `/ww-online/*`, WebRTC upgrade, pings) · `online/worker.js` (the `game` Worker's script for `/ww-online/*` only + Durable Object `WWOnline`: queue + rooms).
 Host: `m.step([localInput, remoteInput])` → every 3 steps `SnapWriter.write(m, events)` → room/P2P. Guest: `SnapReader.push` → `apply(clock)` (~120 ms behind, eased) → `Play.events()` (sfx/renderer) → `Renderer.draw`. `Play.start(setup, { resolve, arena })` takes pack-only wrestlers/ring for online matches. `Renderer.whoLabel` puts YOU over your own wrestler.
+
+## Graphics modes (enhancement sprint, 2027-01-02)
+Options → Graphics (`settings().gfx`): `auto` (default) / `hd` / `classic`. `main.js fit()` picks the canvas: classic = ~640 px wide
+(as before); HD = whole-number scale to ≤ ~1100 px wide (`fitCanvas(..., hd)`, 1920 → 960×540) and `crispMode.soft` (crisp.js keeps
+sprite.js's shading/anti-aliasing inside the silhouette instead of palette-snapping; outline kept). `auto` = HD on non-phone screens
+≥ 1600 device px wide; `main.watchGfx` drops a device to classic resolution for good (`ww27.gfxLow`) if HD averages < 40 fps over 3 s
+of a match (choosing HD in Options clears it). Every mode but `classic` gets `Renderer.bakeLight()`: house falloff with distance
+from the ring, cool haze over the far crowd and a warm key light on the ring, baked into the static layers (no per-frame cost).
