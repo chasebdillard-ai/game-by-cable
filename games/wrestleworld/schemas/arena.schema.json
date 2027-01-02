@@ -292,7 +292,8 @@
     "outdoor",
     "roofstadium",
     "nxt",
-    "rumble26"
+    "rumble26",
+    "ecw07"
    ],
    "description": "venue type (Build-An-Arena): floor, backdrop, crowd size/style. baseball = ring on the infield (bases, foul poles, outfield wall, stands, scoreboard, light towers); cruise = ring on a cruise ship's open top deck (teak, pool, rail, ocean, funnel)"
   },

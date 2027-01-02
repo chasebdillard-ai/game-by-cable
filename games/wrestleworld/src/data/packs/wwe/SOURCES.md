@@ -112,6 +112,28 @@ tools/real-packs/wwe-logo-src/. Logos are trademarks of WWE; the pack is private
   https://www.wwe.com/event/royal-rumble-riyadh) on the owner's decision (2027-01-02: the WWE Pack uses the actual official logos):
   ROYAL + RUMBLE joined on one line, the W + ROYAL + RIYADH top part, the W mark alone, and a half-transparent lockup
   for the canvas. Nothing redrawn. The stage set, pillars, palms, stadium and fireworks are drawn in code.
+## WWE ECW (2007) ring + venue (ECW on Sci Fi, Tuesday nights)
+- Show: WWE's ECW on Sci Fi (June 13, 2006 - Feb 16, 2010); the set used from Oct 31, 2006 to Jan 15, 2008 (https://en.wikipedia.org/wiki/WWE_ECW);
+  in 2007 it was usually taped before SmackDown at the joint tapings, with its own small entrance tunnel set up beside the SmackDown set
+  (https://www.pwtorch.com/artman2/publish/TV_Reports_9/article_17065.shtml); commentary Joey Styles & Tazz; from July 2007 "Extreme Rules"
+  meant no DQ, no count-outs and falls count anywhere (https://www.blogofdoom.com/2021/12/12/ecw-on-sci-fi-july-10-2007/); the barbed-wire
+  bat as an ECW weapon (https://www.pwtorch.com/artman2/publish/TV_Reports_9/article_18533.shtml). Accessed 2027-01-02.
+- Owner reference photos (Hark workspace sources/wwe-ecw-2007/IMG_2189-2191; not committed): the ring at floor level (light grey canvas, black
+  skirts with the big red barbed-wire ECW logo and a silver satin streak with a black wire strand, silver round posts, black pads, grey ropes,
+  diamond-plate steps) and two TV stills of the entrance (silver box-truss tunnel, stacked horizontal light bars on the side walls and rows
+  down the ceiling, the ECW screen on the back wall over a small truss riser, the header screen, black drapes with tiny white lights; lit
+  purple for one entrant, red for another).
+- Public-domain photo of the May 29, 2007 SmackDown/ECW taping, John Labatt Centre, London, Ontario (Wikimedia Commons File:ECWset.jpg,
+  https://commons.wikimedia.org/wiki/File:ECWset.jpg, by Kyle C Haight; viewed only, not committed): the freestanding red-lit tunnel with the
+  big ECW sign on top, a short black aisle to the ring corner, a dark house, white search beams sweeping the floor.
+- Official logo: "ECW logo 2001.svg", English Wikipedia (https://en.wikipedia.org/wiki/File:ECW_logo_2001.svg; the barbed-wire ECW logo, also used
+  by WWE's ECW 2006-08; trademark of WWE). Rendered to PNG and RECOLOURED as WWE printed it on the skirts (red letters, dark wire with a silver
+  edge, thin silver outline) — the artwork itself is not redrawn: ecw07/ecw-logo.png (stage sign, screens, desk), ecw07/ecw-logo-flat.png
+  (no outline), ecw07/ecw-skirt.png (the logo + the skirt's silver satin streak with its black wire strand, a printed banner graphic drawn by
+  Hark's tool /workspace/work/ww-wwe-ecw07/tools/ecw_art.py). The tunnel, light bars, drapes, house, beams and screens are drawn in code
+  (src/render/ecw-arena.js). No LED anywhere (2007). Under-ring props in this venue: kendo sticks and barbed-wire bats (engine tube skins).
+- Left out / simplified: the real crowd signs and video packages, the SmackDown set beside it, the exact truss plot; the "E-C-DUB!" chant is a
+  text callout over the crowd (no chant audio).
 
 ## Championships (belts)
 Belt art = cut-outs of the owner's photos (Hark workspace sources/wwe-belts/IMG_2140-2151; not committed), made with the WWE belt cut-out

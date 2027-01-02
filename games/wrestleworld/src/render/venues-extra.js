@@ -6,7 +6,8 @@
 // top corners of the match camera; near things (bases, deck planks, pool, rails) are drawn in world space with r.P.
 import { seeded, shade } from '../engine/util.js';
 import { NXT_VENUE } from './nxt-arena.js';
-import { RUMBLE26_VENUE } from './stadium-riyadh.js'; // DLC venue: Royal Rumble 2026 outdoor stadium (Riyadh) // DLC venue: the 2026 NXT Arena (Performance Center)
+import { RUMBLE26_VENUE } from './stadium-riyadh.js';
+import { ECW07_VENUE } from './ecw-arena.js'; // DLC venue: ECW on Sci Fi (2007) // DLC venue: Royal Rumble 2026 outdoor stadium (Riyadh) // DLC venue: the 2026 NXT Arena (Performance Center)
 
 const SKIES = { // [top, horizon]
   ballpark: { day: ['#4f9fe6', '#cfeaff'], dusk: ['#2c2460', '#ff9a58'], night: ['#03040c', '#12193a'] },
@@ -144,6 +145,7 @@ export function shipFloor(r, b, A, G, floorP) { const rng = seeded(77); b.save()
 
 export const EXTRA_VENUES = { baseball: { backdrop: ballparkBackdrop, floor: ballparkFloor }, cruise: { backdrop: shipBackdrop, floor: shipFloor },
   nxt: Object.assign({ light: (r, g, A, m, cheer, W, H) => r.nxtFx && r.nxtFx.light(r, g, A, m, cheer, W, H) }, NXT_VENUE), // nxt: own stage/ramp/light too (arena-tex dispatches)
-  rumble26: Object.assign({ light: (r, g, A, m, cheer, W, H) => r.venueFx && r.venueFx.light(r, g, A, m, cheer, W, H) }, RUMBLE26_VENUE) }; // rumble26: own sky/bowl/set/light
+  rumble26: Object.assign({ light: (r, g, A, m, cheer, W, H) => r.venueFx && r.venueFx.light(r, g, A, m, cheer, W, H) }, RUMBLE26_VENUE),
+  ecw07: Object.assign({ light: (r, g, A, m, cheer, W, H) => r.ecwFx && r.ecwFx.light(r, g, A, m, cheer, W, H) }, ECW07_VENUE) }; // ecw07: own house/tunnel/aisle/light (render/ecw-arena.js) // rumble26: own sky/bowl/set/light
 /** gentle roll of the ship (camera offset in design px) when the cruise venue's sway option is on */
 export function venueSway(A, t) { return A && A.venue === 'cruise' && A.sway ? { x: Math.sin(t * 0.37) * 1.2, y: Math.sin(t * 0.61) * 2.2 } : null; }

@@ -14,6 +14,7 @@ import { UMAGA, UMAGA_SOURCES } from './wwe-umaga.mjs'; // Umaga (WWE 2009) — 
 const RR = 'data/packs/wwe/rumble26/', RRLOCK = LG + 'royal-rumble.png', RRWORD = RR + 'rr-word.png', RRSKIRT = RR + 'rr-skirt.png', RRW = RR + 'rr-w.png', RRMAT = RR + 'rr-mat.png';
 const K = '#101012';
 const NXT = 'data/packs/wwe/nxt/nxt-logo.png', NXTMAT = 'data/packs/wwe/nxt/nxt-logo-mat.png', NXTW = 'data/packs/wwe/nxt/nxt-logo-white.png', NXTLOCK = 'data/packs/wwe/nxt/nxt-lockup.png'; // the official 2024 NXT logo (Wikimedia Commons, see SOURCES)
+const ECW = 'data/packs/wwe/ecw07/', ECWLOGO = ECW + 'ecw-logo.png', ECWSKIRT = ECW + 'ecw-skirt.png'; // the official barbed-wire ECW logo (Wikipedia, see SOURCES), recoloured as printed
 import BELTS, { beltSources } from './wwe-belts.mjs'; // WWE titles (photo belts) live in their own file
 
 const P = {
@@ -88,7 +89,23 @@ const P = {
     stage: '#0a0806', stageAccent: '#f2a01e', stageLogo: RRLOCK, towerLogo: RRLOCK, stageText: '', deskLogo: RRLOCK, stepsLogo: RRW,
     light: 0.9, lightColor: '#fff0d8', venue: 'rumble26', timeOfDay: 'night', houseLights: 0.12, wash: '', haze: 0,
     led: { apronSide: 1, posts: false, barricade: true, tron: false, ribbon: false, logo: RRWORD, mark: RRW, word: 'ROYAL RUMBLE',
-      colors: { bg: '#0a0503', main: '#f08a1c', hi: '#ffffff', dim: '#3a1606' } } }],
+      colors: { bg: '#0a0503', main: '#f08a1c', hi: '#ffffff', dim: '#3a1606' } } },
+  { id: 'wwe-ecw-2007', name: 'WWE ECW (2007)', sides: 4, extremeDefault: true, extremeProps: true, titleFirst: 'wwe-ecw-world-championship-2006',
+    // WWE ECW on Sci Fi (2007) — owner photos IMG_2189-2191 (sources/wwe-ecw-2007) + public-domain ECWset.jpg (May 29 2007 taping), see SOURCES.
+    // Light grey canvas (plain), grey ropes, silver round steel posts, plain black pads, black skirts printed with the big red barbed-wire ECW
+    // logo (official logo, recoloured as printed: red letters, dark wire, silver edge) + the silver satin streak with the black wire strand,
+    // diamond-plate steel steps, black padded barricade, dark ringside mats. No LED anywhere. Venue 'ecw07' (render/ecw-arena.js).
+    // titleFirst: the ECW World Championship (2006-2008) heads the Championship picker for this ring (title matches default to it).
+    // extremeDefault: picking this ring in Exhibition sets Extreme Rules (Falls Count Anywhere: no DQ, no count-outs) if the match was Normal.
+    mat: '#c6cad0', matLogo: '', matText: '', matWeave: true, matWear: 0.3,
+    ropes: ['#8e9096', '#8e9096', '#8e9096'], tapes: ['#74767c', '#74767c', '#74767c'], ropeType: 'taped',
+    posts: '#c4c8d0', postAccent: '', postLogo: '', postStyle: 'round', pads: [K, K, K], padLogo: '', padStyle: 'felt', ringHeight: 'tall',
+    apron: '#0b0b0d', apronFx: null, apronText: '', apronLogo: ECWSKIRT, apronLogoSide: '', apronTrim: '', apronSides: null, skirtFolds: true,
+    floor: '#121214', mats: '#2a2a2e',
+    barricade: '#0b0b0d', barricadeTop: '#1c1c20', barricadeStyle: 'padded', barricadeLogo: '', barricadeText: '',
+    crowd: 0.82, crowdRows: 7, signs: 0.06, crowdColors: ['#141416', '#1c1c20', '#0e0e10', '#26262c', '#d8d8dc', '#3a4a66', '#2a3650', '#7a1a1e', '#b02428', '#4a4a52', '#5a4030', '#e0dcd2', '#18181c'],
+    stage: '#0a0a0c', stageAccent: '#c8ccd4', stageLogo: ECWLOGO, towerLogo: ECWLOGO, stageText: '', deskLogo: ECWLOGO, stepsLogo: 'none', stepsColor: '#b9bcc2', stepsPad: '#a9acb2',
+    light: 0.9, lightColor: '#fff4ea', venue: 'ecw07', timeOfDay: 'night', houseLights: 0.08, wash: '', strobe: false, haze: 0.05, sway: false }],
   wrestlers: [CENA, CARDONA, UMAGA, HOGAN93, CODY],
   belts: BELTS, beltSources,
   sources: () => `# WWE Pack — sources (DLC; owner decision 2027-01-02)
@@ -154,6 +171,28 @@ tools/real-packs/wwe-logo-src/. Logos are trademarks of WWE; the pack is private
   https://www.wwe.com/event/royal-rumble-riyadh) on the owner's decision (2027-01-02: the WWE Pack uses the actual official logos):
   ROYAL + RUMBLE joined on one line, the W + ROYAL + RIYADH top part, the W mark alone, and a half-transparent lockup
   for the canvas. Nothing redrawn. The stage set, pillars, palms, stadium and fireworks are drawn in code.
+## WWE ECW (2007) ring + venue (ECW on Sci Fi, Tuesday nights)
+- Show: WWE's ECW on Sci Fi (June 13, 2006 - Feb 16, 2010); the set used from Oct 31, 2006 to Jan 15, 2008 (https://en.wikipedia.org/wiki/WWE_ECW);
+  in 2007 it was usually taped before SmackDown at the joint tapings, with its own small entrance tunnel set up beside the SmackDown set
+  (https://www.pwtorch.com/artman2/publish/TV_Reports_9/article_17065.shtml); commentary Joey Styles & Tazz; from July 2007 "Extreme Rules"
+  meant no DQ, no count-outs and falls count anywhere (https://www.blogofdoom.com/2021/12/12/ecw-on-sci-fi-july-10-2007/); the barbed-wire
+  bat as an ECW weapon (https://www.pwtorch.com/artman2/publish/TV_Reports_9/article_18533.shtml). Accessed 2027-01-02.
+- Owner reference photos (Hark workspace sources/wwe-ecw-2007/IMG_2189-2191; not committed): the ring at floor level (light grey canvas, black
+  skirts with the big red barbed-wire ECW logo and a silver satin streak with a black wire strand, silver round posts, black pads, grey ropes,
+  diamond-plate steps) and two TV stills of the entrance (silver box-truss tunnel, stacked horizontal light bars on the side walls and rows
+  down the ceiling, the ECW screen on the back wall over a small truss riser, the header screen, black drapes with tiny white lights; lit
+  purple for one entrant, red for another).
+- Public-domain photo of the May 29, 2007 SmackDown/ECW taping, John Labatt Centre, London, Ontario (Wikimedia Commons File:ECWset.jpg,
+  https://commons.wikimedia.org/wiki/File:ECWset.jpg, by Kyle C Haight; viewed only, not committed): the freestanding red-lit tunnel with the
+  big ECW sign on top, a short black aisle to the ring corner, a dark house, white search beams sweeping the floor.
+- Official logo: "ECW logo 2001.svg", English Wikipedia (https://en.wikipedia.org/wiki/File:ECW_logo_2001.svg; the barbed-wire ECW logo, also used
+  by WWE's ECW 2006-08; trademark of WWE). Rendered to PNG and RECOLOURED as WWE printed it on the skirts (red letters, dark wire with a silver
+  edge, thin silver outline) — the artwork itself is not redrawn: ecw07/ecw-logo.png (stage sign, screens, desk), ecw07/ecw-logo-flat.png
+  (no outline), ecw07/ecw-skirt.png (the logo + the skirt's silver satin streak with its black wire strand, a printed banner graphic drawn by
+  Hark's tool /workspace/work/ww-wwe-ecw07/tools/ecw_art.py). The tunnel, light bars, drapes, house, beams and screens are drawn in code
+  (src/render/ecw-arena.js). No LED anywhere (2007). Under-ring props in this venue: kendo sticks and barbed-wire bats (engine tube skins).
+- Left out / simplified: the real crowd signs and video packages, the SmackDown set beside it, the exact truss plot; the "E-C-DUB!" chant is a
+  text callout over the crowd (no chant audio).
 `
 };
 export default P;
