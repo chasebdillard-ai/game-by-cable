@@ -44,3 +44,7 @@ The files in `src/audio/sfx/` are short mono MP3 cuts (trimmed, filtered, level-
 riffs, progressions or arrangements): Cameron Rooftops (the Hardys), Streak Walk, Five-Star Groove, Straight Edge Walkout, Gage Riot,
 Allin Uprising, Slater Overdrive, Riddle Last Call, Latimer Heatwave, Athena Run. © a GAME by Cable. MJF's slot "Dig Deep" (RW Smith,
 YouTube Audio Library, royalty-free) waits for the owner's official file; credit "Dig Deep - RW Smith (YouTube Audio Library)".
+
+DLC themes (2027-01-02): Last Salute (brassy hip-hop hype) and Long Island Loud (pop-punk party rock) — original tracks made for the game in the
+style of two DLC wrestlers' real (licensed) themes, own melodies, synthesised with the same self-made tools (no samples, nothing copied).
+Printed gear art of DLC wrestlers (data/packs/<pack>/gear/*.webp) is cut out of the owner's own reference photos on his decision (2027-01-02).

@@ -9,7 +9,7 @@ import { anim } from '../data/moves.js';
 import { sample } from '../engine/frames.js';
 // Signature entrances (One More Run, 2026-12-29): a wrestler's `entrance` may carry
 //   look:  partial look worn only for the walk (robe, leather jacket + shades …), taken off once the corner pose ends
-//   beats: [{ at: 'stage' | 'corner', taunt: <taunt move id> | pose: <pose>, say: 'text', fx: 'shades' | 'micdrop' | 'sparks' | 'pyro' }]
+//   beats: [{ at: 'stage' | 'corner', taunt: <taunt move id> | pose: <pose>, say: 'text', fx: 'shades' | 'micdrop' | 'sparks' | 'pyro' | 'shirttoss' }]
 //          each beat holds ~1.4 s (stage beats before the walk, corner beats after it); `say` pops above the wrestler
 // Ringside managers (Match.managers) walk out with their team and peel off to their floor spot.
 const BEAT = 1.4;
@@ -91,6 +91,8 @@ export class Entrance {
     if (b.fx === 'pyro' && first) { const s = this.path.stage; R.pyro(s.x - 1.2, s.y + 1.2, 12, gp.e.light); R.pyro(s.x + 1.2, s.y - 1.2, 12, gp.e.light); R.pyro(s.x, s.y, 8, '#cfd4dc', 'smoke'); sfx('pyro', 0.9); }
     if (b.fx === 'micdrop' && first) { R.sparks.push({ kind: 'mic', x: lead.x + 0.35, y: lead.y - 0.35, z: (lead.z || 0) + 150, vz: -95, g: 0, t: 0, life: 1.0 }); }
     if (b.fx === 'micdrop' && bt > 1.0) lead.pose = getPose('taunt3');
+    if (b.fx === 'shirttoss' && first) { // the entrance shirt comes off and is thrown to a fan at the barricade; he wrestles without it
+      const L = Math.hypot(lead.x, lead.y) || 1, out = 5.2; gp.ws.forEach(w => { const rb = (w.look && w.look.robe) || {}; if (!rb.style || rb.style === 'none') return; w.robeOff = true; R.sparks.push({ kind: 'shirt', c: rb.c1 || '#2050b0', x: w.x, y: w.y, z: (w.z || 0) + 50, vx: w.x / L * out, vy: w.y / L * out, vz: 80, t: 0, life: 1.2 }); }); sfx('pop', 0.9); }
     if (b.fx === 'shades' && first) { // the shades come off and go to a fan in the front row (never a child; a fan at the barricade)
       const L = Math.hypot(lead.x, lead.y) || 1; const out = 5.6; R.sparks.push({ kind: 'shades', x: lead.x, y: lead.y, z: (lead.z || 0) + 44, vx: lead.x / L * out, vy: lead.y / L * out, vz: 70, t: 0, life: 1.1 }); sfx('pop', 0.8);
       gp.ws.forEach(w => { if (w.look && w.look.face && w.look.face.style === 'sunglasses') w.look = Object.assign({}, w.look, { face: (w._ringLook || w.look).face.style === 'sunglasses' ? { style: 'none' } : (w._ringLook || w.look).face }); }); }
@@ -98,7 +100,7 @@ export class Entrance {
   skip() { if (!this.done) this.finish(); }
   finish() {
     this.done = true; const m = this.m; for (const f of this.final) { const w = f.w; w.hidden = false; w.x = f.x; w.y = f.y; w.dir = f.dir; w.face = f.face; w.z = w.surf; w.beltRaise = false; w.beltCarry = false; w.entBelt = null; w.state = f.state === 'entering' ? 'stand' : f.state; w.t = 0; w.pose = getPose(f.state === 'apron' ? 'apron' : 'stance'); }
-    for (const w of m.all) if (w._ringLook) { w.look = w._ringLook; w._ringLook = null; } for (const mg of (m.managers || [])) { mg.hidden = false; mg.x = mg.home.x; mg.y = mg.home.y; mg.z = 0; mg.pose = getPose('stance'); }
+    for (const w of m.all) w.robeOff = false; for (const w of m.all) if (w._ringLook) { w.look = w._ringLook; w._ringLook = null; } for (const mg of (m.managers || [])) { mg.hidden = false; mg.x = mg.home.x; mg.y = mg.home.y; mg.z = 0; mg.pose = getPose('stance'); }
     this.r.tint = null; this.r.spot = null; this.r.plate = null; m.events.push(...this.savedEvents); this.onDone && this.onDone();
   }
 }

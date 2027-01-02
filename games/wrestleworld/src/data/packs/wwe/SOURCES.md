@@ -35,6 +35,25 @@ The base game's six promotions stay WWE-free; WWE content exists only in this se
   own name, entrance colour and in-game sprite.
 - Left out / simplified: sponsor boards, the real wrestler video packages, the exact truss plot and seat count (the real room seats ~300-1,200).
 
+## Wrestlers (original pixel sprites set by eye from the owner's photos; printed gear art = cut-outs of the owner's photos)
+- John Cena (RR 2025): owner photos sources/wwe-roster/john-cena-rr2025/IMG_2158, IMG_2159, IMG_2161 (Royal Rumble, Lucas Oil Stadium, Indianapolis,
+  Feb 1 2025) and IMG_2162 (Dec 13 2025 final match — used only for the sneakers). Entered No. 23, shirt off in the ring, final two with Jey Uso
+  (https://www.cagesideseats.com/wwe/2025/2/1/24356573/wwe-royal-rumble-2025-results-live-streaming-match-coverage-john-cena-cm-punk-roman-reigns,
+  https://www.pwtorch.com/site/2025/02/01/wwe-royal-rumble-results-2-1-kellers-report-on-cody-rhodes-vs-kevin-owens-mens-rumble-with-cm-punk-and-roman-reigns-womens-rumble-with-charlotte-and-belair/).
+  Billed 6 ft 1 in / 251 lb (https://en.wikipedia.org/wiki/John_Cena). Attitude Adjustment + STF (https://www.thesmackdownhotel.com/wrestlers/john-cena);
+  Five Moves of Doom = two shoulder blocks, protobomb (spin-out powerbomb), Five Knuckle Shuffle, AA (Wikipedia); top-rope leg drop (cagematch.net ?id=2&nr=691).
+  No springboard stunner: Cena said in July 2025 he would not bring it back on the farewell tour
+  (https://www.ringsidenews.com/john-cena-names-signature-move-fans-wont-see-during-his-wwe-retirement-tour).
+  Tee print = cut-out of IMG_2159 (gear/cena-tee-print.webp). Theme "Last Salute" is an original brassy hip-hop track (his real theme is licensed).
+- Matt Cardona (WWE 2026): owner photos sources/wwe-roster/matt-cardona-2026/IMG_2166, IMG_2168, IMG_2169 (IMG_2165 = older look, not used for the gear).
+  Returned to WWE on SmackDown Jan 2 2026, beat Kit Wilson, signed to SmackDown (https://www.fightful.com/wrestling/matt-cardona-joins-wwe-smackdown-roster,
+  https://411mania.com/wrestling/matt-cardona-return-wwe-smackdown-1-2-26); finisher called the Rough Ryder in WWE (Radio Silence on the indies)
+  (https://wrestlingnewsblog.com/2026/01/03/matt-cardona-is-officially-back-in-wwe-on-the-smackdown-roster/). Billed 6 ft 2 in / 224 lb; signature moves Rough Ryder,
+  Broski Boot (https://www.wwe.com/superstars/matt-cardona). Elbro Drop, missile dropkick, double underhook powerbomb
+  (https://www.thesmackdownhotel.com/wrestlers/zack-ryder-matt-cardona, https://www.wrestlinginc.com/2066463/wwe-smackdown-zack-ryder-returns-matt-cardona-member-roster).
+  Trunks art = cut-out of IMG_2168 (gear/cardona-trunks-front.webp). Theme "Long Island Loud" is an original pop-punk party-rock track (his real 2026 theme is licensed).
+- All accessed 2027-01-02.
+
 ## Championships (belts)
 Belt art = cut-outs of the owner's photos (Hark workspace sources/wwe-belts/IMG_2140-2151; not committed), made with the WWE belt cut-out
 tool (alpha of the clean PNGs; white backdrops flood-filled from the border) + tools/belt-cutout/edgeclean.py. Nothing redrawn.

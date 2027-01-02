@@ -1,0 +1,91 @@
+// WWE Pack DLC — wrestlers (owner, Chase 2027-01-02). Each look is set BY EYE against the owner's photos (Hark workspace
+// sources/wwe-roster/<wrestler>/, never committed; never auto colour sampling). Owner decision 2027-01-02 ("accuracy first"): printed gear
+// art (Cena's farewell-tour tee, Cardona's trunks) is a cut-out of the owner's own photo (data/packs/wwe/gear/*.webp), shown as a look decal;
+// everything else is the normal sprite parts. Billed heights/weights; real finishers/signatures of that exact run; themes are ORIGINAL
+// tracks in the style of their real (licensed) themes (audio/music/tracks.js), never the real recordings.
+const K = '#141416';
+const GEAR = f => 'data/packs/wwe/gear/' + f;
+const base = (o) => Object.assign({ head: 'square', hair: { style: 'short', c1: '#2a1a10', c2: '#2a1a10' }, facial: { style: 'none', c1: '#2a1a10' }, face: { style: 'none' }, top: { style: 'bare', c1: K, c2: K },
+  arms: { style: 'bare', c1: K }, gloves: { style: 'none', c1: '#f0f0f0' }, knees: { style: 'none', c1: K, c2: K }, boots: { style: 'tall', c1: K, c2: '' }, tattoo: { style: 'none', c1: '#203050' },
+  legs: { style: 'none', c1: '#101010' }, neck: { style: 'none', c1: '#c9ced6' }, decals: [] }, o);
+
+export const CENA = { name: 'John Cena (RR 2025)', nick: 'The Greatest of All Time', gender: 'm', heightCm: 185, weightKg: 114, align: 'face', style: 'Powerhouse', music: 'Last Salute',
+  logic: { aggression: 66, strikes: 55, highfly: 8, submission: 38, weapons: 10, outside: 30, pinEager: 60, finisher: 86, taunt: 62, tag: 45 },
+  // marquee / legend level (17-time world champion, 2025 farewell tour): power + toughness + the comeback (recovery) + charisma at the top
+  stats: { power: 92, tech: 74, speed: 64, strike: 78, sub: 76, aerial: 36, tough: 94, stamina: 90, recovery: 93, charisma: 99 },
+  finishers: ['Attitude Adjustment (fireman\'s carry takeover slam)', 'STF (stepover toehold facelock)'],
+  signatures: ['Five Knuckle Shuffle ("You Can\'t See Me")', 'Flying shoulder blocks', 'Spin-out powerbomb', 'Side slam', 'Top-rope leg drop', 'Clothesline', 'Corner back elbow'],
+  // owner photos IMG_2158/2159 (entrance, Lucas Oil Stadium, Feb 1 2025) + IMG_2161 (in the ring that night) + IMG_2162 (shoes/socks only:
+  // that photo is his Dec 13 2025 final match, not the Rumble). In the ring: shirt off, very muscular, fair skin with a light tan, short dark-brown
+  // hair (short sides, a little longer swept back on top), clean shaven; mid-blue faded denim jorts to just above the knee with a navy/white/red
+  // striped belt; white armband on the upper left arm (blue "THE LAST TIME IS NOW" lettering); blue wristband on the right wrist, white on the
+  // left; black knee pads; grey sneakers (shoes not visible in the Rumble photos — from the Dec 2025 photo). Entrance: royal-blue tee, the
+  // farewell-tour print (photo cut-out).
+  look: base({ build: 'muscle', skin: '#e0a585', head: 'square', eyes: '#4e6a7a', hair: { style: 'crew', c1: '#3a2a1e', c2: '#4a3626' },
+    bottom: { style: 'jorts', c1: '#56789c', c2: '#1d2f6a', c3: '#7d9ab8', pattern: 'denim', beltStripes: ['#1d2f6a', '#f2f2f2', '#c8202e', '#f2f2f2', '#1d2f6a'], buckle: '#9aa0a8' },
+    arms: { style: 'onearmband', c1: '#f4f4f2', c2: '#2a4a9a' }, gloves: { style: 'wrist', c1: '#2350b8', far: '#f2f2f0' },
+    knees: { style: 'pads', c1: K, c2: K }, boots: { style: 'sneakers', c1: '#6c7076', c2: '#e8e8e8' },
+    robe: { style: 'tee', c1: '#1f50b4', c2: '#1f50b4' },
+    decals: [{ src: GEAR('cena-tee-print.webp'), slot: 'chest', robe: true, size: 1, w: 1.15, h: 1.15, at: 0.6, off: 2.8, kind: 'print' }] }),
+  entrance: { style: 'run', pose: 'taunt1', light: '#2a6cff', pyro: 'none', theme: 'Last Salute',
+    beats: [{ at: 'stage', taunt: 'tSalute' }, { at: 'corner', taunt: 'tSalute', fx: 'shirttoss' }, { at: 'corner', taunt: 'tWave' }] },
+  moves: { strA: 'punch', strA2: 'jab', strB: 'forearm', strB2: 'elbowStrike', strC: 'lariatS', strC2: 'kneeStrike',
+    grA: 'headlock', grA2: 'hiptoss', grB: 'suplex', grB2: 'bodySlam', grC: 'sideSlam', grC2: 'spinoutBomb', fin: 'firemanTakeover', fin2: 'firemanTakeover',
+    bkA: 'schoolboy', bkB: 'backSuplex', bkC: 'german', runA: 'shoulderTackle', runB: 'bulldog', runC: 'runLariat', ctrRun: 'backBodyDrop',
+    cnA: 'cornerPunches', cnC: 'cornerSuplex', cnRun: 'cornerLariat', topGr: 'superplex',
+    gHeadA: 'tauntFistDrop', gHeadB: 'liftUp', gHeadC: 'stf', gLegA: 'legStomp', gLegB: 'liftUp', gLegC: 'stf', topDown: 'diveLegDrop', topStand: 'diveCrossbody', outDive: 'plancha', taunt: 'tWave' },
+  moveNames: { firemanTakeover: 'Attitude Adjustment', stf: 'STF', tauntFistDrop: 'Five Knuckle Shuffle', shoulderTackle: 'Flying Shoulder Block', spinoutBomb: 'Spin-Out Powerbomb',
+    sideSlam: 'Side Slam', diveLegDrop: 'Top-Rope Leg Drop', runLariat: 'Clothesline', cornerLariat: 'Corner Back Elbow', bulldog: 'One-Handed Bulldog', tWave: "You Can't See Me" },
+  finMoves: ['firemanTakeover', 'stf'],
+  bio: 'John Cena at the 2025 Royal Rumble (Lucas Oil Stadium, Indianapolis, Feb 1 2025): No. 23 in his last Rumble, in Indianapolis-blue farewell-tour gear; eliminated Braun Strowman, Finn Balor and Logan Paul and was the last man eliminated, by Jey Uso. Finishers: Attitude Adjustment, STF. The "Five Moves of Doom": shoulder blocks, spin-out powerbomb, Five Knuckle Shuffle, AA.' };
+
+export const CARDONA = { name: 'Matt Cardona (WWE 2026)', nick: 'Alwayz Ready', gender: 'm', heightCm: 188, weightKg: 102, align: 'face', style: 'All-Rounder', music: 'Long Island Loud',
+  logic: { aggression: 62, strikes: 58, highfly: 38, submission: 20, weapons: 25, outside: 45, pinEager: 62, finisher: 78, taunt: 70, tag: 50 },
+  stats: { power: 68, tech: 76, speed: 80, strike: 78, sub: 48, aerial: 70, tough: 80, stamina: 84, recovery: 80, charisma: 92 },
+  finishers: ['Rough Ryder (jumping leg lariat; "Radio Silence" on the indies)', 'Elbro Drop (diving elbow drop)'],
+  signatures: ['Broski Boot (running face wash in the corner)', 'Double underhook powerbomb', 'Missile dropkick', 'Swinging neckbreaker', 'Flapjack', 'Double underhook facebuster', 'Clothesline'],
+  // owner photos IMG_2168 + IMG_2169 (2026 WWE studio shots, full body), IMG_2166 (his WWE return, SmackDown Jan 2 2026); IMG_2165 is an older
+  // purple/black look and is not used for the gear. Very muscular, deep tan, dark-brown hair short on the sides with a textured top,
+  // thick full dark beard; gold armbands on both upper arms; white tape from the wrist half-way up both forearms; trunks with the printed art
+  // (blue-grey skull/brick/lightning art with gold zigzags and a purple check panel — photo cut-out); black knee pads with a cyan print;
+  // mismatched boots: one silver with black trim, the other black with silver trim; tattoos on the lower leg. Entrance: black leather vest
+  // with zigzag stitching and gold trim (return night), left open.
+  look: base({ build: 'muscle', skin: '#c8875e', head: 'square', eyes: '#3a2818', hair: { style: 'short', c1: '#3a2a1e', c2: '#5a4230' }, facial: { style: 'fullbeard', c1: '#24180f' },
+    bottom: { style: 'briefs', c1: '#5d87a6', c2: '#4a3e86', c3: '#c9a848', pattern: 'solid' },
+    arms: { style: 'armband', c1: '#c9a848' }, gloves: { style: 'longtape', c1: '#f2f2ee' },
+    knees: { style: 'bigpads', c1: K, c2: '#46b4d8' }, boots: { style: 'tall', c1: '#c4c8ce', c2: K, far: { c1: K, c2: '#c4c8ce' } },
+    tattoo: { style: 'leg', c1: '#2a2a2e' },
+    robe: { style: 'vest', c1: '#18181b', c2: '#c9a848', c3: '#3c3c44', pattern: 'zigzag' },
+    decals: [{ src: GEAR('cardona-trunks-front.webp'), slot: 'waist', size: 1, w: 0.8, h: 0.55, at: 0.02, off: 1.9, kind: 'print' }] }),
+  entrance: { style: 'strut', pose: 'taunt1', light: '#8a5cff', pyro: 'sparks', theme: 'Long Island Loud',
+    beats: [{ at: 'stage', taunt: 'tWooWoo' }, { at: 'corner', pose: 'taunt1' }, { at: 'corner', taunt: 'tWooWoo' }] },
+  moves: { strA: 'punch', strA2: 'forearm', strB: 'dropkickS', strB2: 'chop', strC: 'legLariat', strC2: 'enzuigiri',
+    grA: 'headlock', grA2: 'armDrag', grB: 'neckbreaker', grB2: 'suplex', grC: 'tigerBomb', grC2: 'underhookBuster', fin: 'tigerBomb', fin2: 'legLariat',
+    bkA: 'schoolboy', bkB: 'backSuplex', bkC: 'reverseDDT', runA: 'runLariat', runB: 'runNeck', runC: 'runDropkick', ctrRun: 'flapjack',
+    cnA: 'cornerPunches', cnC: 'cornerSuplex', cnRun: 'cornerFaceWash', topGr: 'superplex',
+    gHeadA: 'elbowDropG', gHeadB: 'liftUp', gHeadC: 'sleeperG', gLegA: 'legStomp', gLegB: 'liftUp', gLegC: 'bostonCrab', topDown: 'diveElbow', topStand: 'missileDK', outDive: 'plancha', taunt: 'tWooWoo' },
+  moveNames: { legLariat: 'Rough Ryder', cornerFaceWash: 'Broski Boot', diveElbow: 'Elbro Drop', tigerBomb: 'Double Underhook Powerbomb', missileDK: 'Missile Dropkick',
+    neckbreaker: 'Swinging Neckbreaker', underhookBuster: 'Double Underhook Facebuster', runLariat: 'Clothesline', tWooWoo: 'Woo Woo Woo' },
+  finMoves: ['legLariat', 'diveElbow'],
+  bio: 'Matt Cardona back in WWE, 2026: returned on SmackDown on Jan 2 2026 in Buffalo (Zack Ryder\'s music hit, then switched to his own), beat Kit Wilson with the Rough Ryder and signed to SmackDown. "Alwayz Ready", "Woo woo woo, you know it!" Finishers: Rough Ryder (jumping leg lariat), Elbro Drop. Signatures: Broski Boot, double underhook powerbomb, missile dropkick.' };
+
+export const ROSTER_SOURCES = `
+## Wrestlers (original pixel sprites set by eye from the owner's photos; printed gear art = cut-outs of the owner's photos)
+- John Cena (RR 2025): owner photos sources/wwe-roster/john-cena-rr2025/IMG_2158, IMG_2159, IMG_2161 (Royal Rumble, Lucas Oil Stadium, Indianapolis,
+  Feb 1 2025) and IMG_2162 (Dec 13 2025 final match — used only for the sneakers). Entered No. 23, shirt off in the ring, final two with Jey Uso
+  (https://www.cagesideseats.com/wwe/2025/2/1/24356573/wwe-royal-rumble-2025-results-live-streaming-match-coverage-john-cena-cm-punk-roman-reigns,
+  https://www.pwtorch.com/site/2025/02/01/wwe-royal-rumble-results-2-1-kellers-report-on-cody-rhodes-vs-kevin-owens-mens-rumble-with-cm-punk-and-roman-reigns-womens-rumble-with-charlotte-and-belair/).
+  Billed 6 ft 1 in / 251 lb (https://en.wikipedia.org/wiki/John_Cena). Attitude Adjustment + STF (https://www.thesmackdownhotel.com/wrestlers/john-cena);
+  Five Moves of Doom = two shoulder blocks, protobomb (spin-out powerbomb), Five Knuckle Shuffle, AA (Wikipedia); top-rope leg drop (cagematch.net ?id=2&nr=691).
+  No springboard stunner: Cena said in July 2025 he would not bring it back on the farewell tour
+  (https://www.ringsidenews.com/john-cena-names-signature-move-fans-wont-see-during-his-wwe-retirement-tour).
+  Tee print = cut-out of IMG_2159 (gear/cena-tee-print.webp). Theme "Last Salute" is an original brassy hip-hop track (his real theme is licensed).
+- Matt Cardona (WWE 2026): owner photos sources/wwe-roster/matt-cardona-2026/IMG_2166, IMG_2168, IMG_2169 (IMG_2165 = older look, not used for the gear).
+  Returned to WWE on SmackDown Jan 2 2026, beat Kit Wilson, signed to SmackDown (https://www.fightful.com/wrestling/matt-cardona-joins-wwe-smackdown-roster,
+  https://411mania.com/wrestling/matt-cardona-return-wwe-smackdown-1-2-26); finisher called the Rough Ryder in WWE (Radio Silence on the indies)
+  (https://wrestlingnewsblog.com/2026/01/03/matt-cardona-is-officially-back-in-wwe-on-the-smackdown-roster/). Billed 6 ft 2 in / 224 lb; signature moves Rough Ryder,
+  Broski Boot (https://www.wwe.com/superstars/matt-cardona). Elbro Drop, missile dropkick, double underhook powerbomb
+  (https://www.thesmackdownhotel.com/wrestlers/zack-ryder-matt-cardona, https://www.wrestlinginc.com/2066463/wwe-smackdown-zack-ryder-returns-matt-cardona-member-roster).
+  Trunks art = cut-out of IMG_2168 (gear/cardona-trunks-front.webp). Theme "Long Island Loud" is an original pop-punk party-rock track (his real 2026 theme is licensed).
+- All accessed 2027-01-02.
+`;

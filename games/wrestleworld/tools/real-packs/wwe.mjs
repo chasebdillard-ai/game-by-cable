@@ -6,6 +6,7 @@
 // (Hark workspace sources/wwe-raw-2026-ring, never committed) — no WWE asset files are used.
 const RAW = 'data/packs/wwe/ring/raw-logo.png', RAWMAT = 'data/packs/wwe/ring/raw-logo-mat.png', WR = 'data/packs/wwe/ring/wwe-raw.png', WW = 'data/packs/wwe/ring/wwe-white.png';
 const SD = 'data/packs/wwe/ring/smackdown-logo.png', SDMAT = 'data/packs/wwe/ring/smackdown-mat.png', WSD = 'data/packs/wwe/ring/wwe-sd.png';
+import { CENA, CARDONA, ROSTER_SOURCES } from './wwe-roster.mjs'; // wrestlers live in their own file (wwe-roster.mjs)
 const K = '#101012';
 const NXT = 'data/packs/wwe/nxt/nxt-logo.png', NXTMAT = 'data/packs/wwe/nxt/nxt-logo-mat.png', NXTW = 'data/packs/wwe/nxt/nxt-logo-white.png', NXTLOCK = 'data/packs/wwe/nxt/nxt-lockup.png'; // the official 2024 NXT logo (Wikimedia Commons, see SOURCES)
 import BELTS, { beltSources } from './wwe-belts.mjs'; // WWE titles (photo belts) live in their own file
@@ -63,7 +64,7 @@ const P = {
     crowd: 0.93, crowdRows: 10, signs: 0.02, crowdColors: ['#111114', '#18181d', '#0d0d10', '#24242b', '#dcdce2', '#1f2f6a', '#8c1a24', '#2d4f9a', '#3a3a42', '#141418'],
     stage: '#0a0a0d', stageAccent: '#e8eaf0', stageLogo: NXT, towerLogo: NXT, stageText: '', deskLogo: NXTLOCK, stepsLogo: 'none', stepsColor: '#b9bcc2', stepsPad: '#a9acb2',
     light: 0.95, lightColor: '#f2f2ff', venue: 'nxt', timeOfDay: 'night', houseLights: 0.06, wash: '', strobe: true, haze: 0.12, sway: false }],
-  wrestlers: [],
+  wrestlers: [CENA, CARDONA],
   belts: BELTS, beltSources,
   sources: () => `# WWE Pack — sources (DLC; owner decision 2027-01-02)
 
@@ -101,6 +102,6 @@ The base game's six promotions stay WWE-free; WWE content exists only in this se
   bleachers, light, CO2) is drawn in code (src/render/nxt-arena.js); wrestler graphics on the LED walls are generated from each wrestler's
   own name, entrance colour and in-game sprite.
 - Left out / simplified: sponsor boards, the real wrestler video packages, the exact truss plot and seat count (the real room seats ~300-1,200).
-`
+` + ROSTER_SOURCES
 };
 export default P;

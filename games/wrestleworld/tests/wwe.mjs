@@ -7,7 +7,7 @@ import { ledApronSides } from '../src/render/led.js';
 let n = 0; const t = async (name, f) => { await f(); n++; console.log('  ✓ ' + name); };
 const P = JSON.parse(fs.readFileSync('src/data/packs/wwe/pack.json', 'utf8'));
 const rings = [P.arena, ...(P.arenas || [])];
-await t('pack: DLC, hidden, no roster/titles; index lists it', () => { assert.ok(P.dlc && P.hidden && !P.free); assert.equal(P.roster.length, 0); assert.ok(JSON.parse(fs.readFileSync('src/data/packs/index.json', 'utf8')).packs.includes('wwe')); });
+await t('pack: DLC, hidden; index lists it', () => { assert.ok(P.dlc && P.hidden && !P.free); assert.ok(JSON.parse(fs.readFileSync('src/data/packs/index.json', 'utf8')).packs.includes('wwe')); });
 await t('unpriced + never sold: price null, packSales off in every store mode; no store.json entry; not on the landing page', () => {
   assert.equal(DLC.PACKS.wwe.price, null); for (const mode of ['off', 'auto', 'live']) { DLC.setStoreConfig({ mode, checkout_url: 'https://x', packs: { wwe: { sales: 'live', checkout_url: 'https://x' } } }); assert.equal(DLC.packSales('wwe', Date.parse('2027-06-01')), 'off', mode); }
   assert.ok(!('wwe' in (JSON.parse(fs.readFileSync('src/store.json', 'utf8')).packs || {}))); assert.ok(!/['"]wwe['"]/.test(fs.readFileSync('tools/landing.mjs', 'utf8'))); });
@@ -18,6 +18,19 @@ await t('RAW (2026) ring: valid, logo files exist, LED block (2 opposite LED ski
   assert.ok(fs.existsSync('src/' + A.led.logo) && fs.existsSync('src/' + A.led.mark)); assert.deepEqual(ledApronSides(A, 4), [2, 0]); assert.deepEqual(ledApronSides(A, 6), [2, 5]);
   assert.ok(A.led.posts && A.led.barricade && A.led.tron && A.led.ribbon); assert.equal(A.postStyle, 'round'); assert.equal(A.padStyle, 'felt'); assert.ok(A.ropes.every(c => c === '#f2f2f2')); });
 await t('ring art is self-drawn (generator present), SOURCES say so', () => { assert.ok(fs.existsSync('tools/real-packs/wwe-art.mjs')); assert.match(fs.readFileSync('src/data/packs/wwe/SOURCES.md', 'utf8'), /drawn from scratch/); });
+// wrestlers (owner 2027-01-02): John Cena (RR 2025), Matt Cardona (WWE 2026) — billed sizes, real finishers, gear cut-outs present, original themes
+const { MOVES } = await import('../src/data/moves.js'); const { TRACKS } = await import('../src/audio/music/tracks.js');
+await t('wrestlers: Cena (RR 2025) + Cardona (WWE 2026): sizes, movesets point at real moves, finishers named, gear files, original themes', () => {
+  const C = P.roster.find(w => w.name === 'John Cena (RR 2025)'), M = P.roster.find(w => w.name === 'Matt Cardona (WWE 2026)'); assert.ok(C && M);
+  assert.equal(C.id, 'wwe-john-cena'); assert.equal(C.heightCm, 185); assert.equal(C.weightKg, 114); assert.equal(M.heightCm, 188); assert.equal(M.weightKg, 102);
+  for (const w of [C, M]) { for (const [k, id] of Object.entries(w.moves)) assert.ok(MOVES[id], w.name + ' ' + k + ' ' + id); for (const f of w.finMoves) assert.ok(Object.values(w.moves).includes(f) && w.moveNames[f], f);
+    const tr = TRACKS[w.music]; assert.ok(tr && tr.file && tr.license === 'original' && fs.existsSync('src/' + tr.file), w.music); assert.equal(w.entrance.theme, w.music);
+    for (const d of w.look.decals) assert.ok(fs.existsSync('src/' + d.src), d.src); }
+  assert.equal(C.moveNames.firemanTakeover, 'Attitude Adjustment'); assert.equal(C.moveNames.stf, 'STF'); assert.equal(C.moveNames.tauntFistDrop, 'Five Knuckle Shuffle');
+  assert.ok(!Object.values(C.moves).some(id => /spring/i.test(id)), 'no springboard stunner on the 2025 farewell tour');
+  assert.ok(C.look.robe.style === 'tee' && C.entrance.beats.some(b => b.fx === 'shirttoss') && C.look.decals.every(d => d.robe));
+  assert.equal(M.moveNames.legLariat, 'Rough Ryder'); assert.equal(M.moveNames.cornerFaceWash, 'Broski Boot'); assert.equal(M.moveNames.diveElbow, 'Elbro Drop');
+  assert.ok(M.look.boots.far && M.look.boots.far.c1 !== M.look.boots.c1, 'mismatched boots'); });
 console.log(`wwe pack tests: ${n} checks PASS`);
 await t('SmackDown (2026) ring: blue canvas, white ropes, silver round posts, black felt pads, LED block in the blue palette', () => { const A = normArena(rings.find(a => a.id === 'wwe-smackdown-2026')); assert.equal(A.name, 'WWE SmackDown (2026)');
   for (const k of ['matLogo', 'apronLogo', 'apronLogoSide', 'padLogo', 'stageLogo']) assert.ok(A[k] && fs.existsSync('src/' + A[k]), k); assert.ok(A.ropes.every(c => c === '#f2f2f2')); assert.equal(A.postStyle, 'round'); assert.equal(A.padStyle, 'felt');

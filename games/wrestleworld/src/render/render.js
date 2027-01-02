@@ -250,7 +250,7 @@ export class Renderer {
       if (w.special > 0 && Math.floor(m.time * 8) % 2) { g.fillStyle = 'rgba(255,210,60,0.35)'; g.beginPath(); g.ellipse(gp.x, gp.y, 12, 4.6, 0, 0, 7); g.fill(); }
       const dp = this.smoothPose(w); const spc = dp.sp ? Math.cos(dp.sp * Math.PI / 180) : 1; // airborne turns: mirror past 90°, squash toward edge-on
       const bc = w.beltCarry && !w.hidden ? (w.entBelt || (this.plate && this.plate.belt)) : null; if (bc) this.drawBeltCarry(g, w, dp, bc, p.x * Z + this.ox, p.y * Z + this.oy, 0); // strap + plate behind the body
-      drawCrisp(g, w.look, dp, p.x * Z + this.ox, p.y * Z + this.oy, spc < 0 ? -w.face : w.face, SPRITE_SCALE * Z, { blood: m.rules.blood ? w.blood : 0, tacks: w.tacks, flash: w.flashT > 0, robe: w.state === 'entering', sqx: Math.max(0.3, Math.abs(spc)) });
+      drawCrisp(g, w.look, dp, p.x * Z + this.ox, p.y * Z + this.oy, spc < 0 ? -w.face : w.face, SPRITE_SCALE * Z, { blood: m.rules.blood ? w.blood : 0, tacks: w.tacks, flash: w.flashT > 0, robe: w.state === 'entering' && !w.robeOff, sqx: Math.max(0.3, Math.abs(spc)) });
       if (bc) this.drawBeltCarry(g, w, dp, bc, p.x * Z + this.ox, p.y * Z + this.oy, 1); // the end of the strap over the shoulder, across the chest
       this.world(); if (w.held) this.drawObj(w.held, p.x + w.face * 6, p.y - 26, true, w.face);
       return; }
@@ -491,6 +491,7 @@ export class Renderer {
       else if (s.kind === 'glass') { g.fillStyle = `rgba(220,250,255,${Math.max(0, 1 - s.t)})`; g.fillRect(Math.round(p.x), Math.round(p.y), 1, 1); }
       else if (s.kind === 'pyro') { g.fillStyle = s.t < 0.5 ? '#fff6c0' : s.c; g.fillRect(Math.round(p.x), Math.round(p.y), 1.5, 1.5); }
       else if (s.kind === 'smoke') { g.fillStyle = `rgba(210,214,222,${Math.max(0, 0.45 - s.t * 0.3)})`; g.beginPath(); g.arc(p.x, p.y, 2 + s.t * 7, 0, 7); g.fill(); }
+      else if (s.kind === 'shirt') { const x = Math.round(p.x), y = Math.round(p.y), f = Math.floor(s.t * 10) % 2; g.fillStyle = s.c; g.fillRect(x - 3, y - 2 + f, 6, 4 - f); g.fillRect(x - 5, y - 2, 2, 2); g.fillRect(x + 3, y - 2 + f, 2, 2); } // entrance shirt thrown into the crowd
       else if (s.kind === 'shades') { g.fillStyle = '#0c0c10'; const x = Math.round(p.x), y = Math.round(p.y); g.fillRect(x - 3, y, 2, 1); g.fillRect(x + 1, y, 2, 1); g.fillRect(x - 1, y, 2, 1); }
       else if (s.kind === 'mic') { const x = Math.round(p.x), y = Math.round(p.y); g.fillStyle = '#b8bcc4'; g.fillRect(x, y - 30, 1, 30); g.fillStyle = '#1a1a1e'; g.fillRect(x - 1, y, 3, 4); g.fillStyle = '#9aa0aa'; g.fillRect(x - 1, y - 2, 3, 2); }
       else if (s.kind === 'wood') { g.fillStyle = '#7a5530'; g.fillRect(Math.round(p.x), Math.round(p.y), 3, 1); } }
