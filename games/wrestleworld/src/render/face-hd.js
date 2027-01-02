@@ -8,6 +8,7 @@
 // data/presentation.js so pack rebuilds never drop it. Self-drawn shapes only (no photo textures, no copied art).
 import { shade } from '../engine/util.js';
 import { headPathS } from './sprite.js';
+import { sinCaraMask } from './mask-sincara.js';
 
 const OWN = new Set(['none', 'skull', 'eyepaint', 'halfpaint', 'stitchmask', 'nosemask']);
 const mix = (a, b, k) => { const A = parseInt(a.slice(1), 16), B = parseInt(b.slice(1), 16); const c = s => Math.round(((A >> s) & 255) * (1 - k) + ((B >> s) & 255) * k); return '#' + [16, 8, 0].map(s => c(s).toString(16).padStart(2, '0')).join(''); };
@@ -30,6 +31,7 @@ function headPath(ctx, shape, rx, ry) { if (shape === 'jaw') return headPathS(ct
 export function drawFaceHD(ctx, look, rx, ry, shape, skin, expr) {
   const f = look.face || {}, fc = look.facial || {}, st = f.style || 'none', v = f.hd || '';
   if (!OWN.has(st) && !v) return false;
+  if (v === 'sincara') { sinCaraMask(ctx, f, rx, ry, true); return true; } // Sin Cara 2011: his full hood at full resolution (render/mask-sincara.js)
   if (st === 'stitchmask' || st === 'nosemask') return false;
   skin = hex(skin); const sD = shade(skin, -0.16), sDD = shade(skin, -0.3), sL = shade(skin, 0.12), lip = mix(skin, '#8a3a3a', 0.35);
   const hairC = look.hair && look.hair.style !== 'bald' ? hex(look.hair.c1) : mix(skin, '#2a1a12', 0.55);

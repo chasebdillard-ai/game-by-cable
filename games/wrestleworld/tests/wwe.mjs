@@ -63,3 +63,4 @@ await import('./wwe-nxt.mjs'); // the 2026 NXT Arena ring + venue
 await import('./wwe-hogan.mjs'); // Hulk Hogan (WWF 1993)
 await import('./wwe-cody.mjs'); // Cody Rhodes (WWE 2026)
 await import('./wwe-ecw07.mjs'); // the ECW (2007) ring + venue
+await import('./wwe-sincara.mjs'); // Sin Cara (WWE 2011)

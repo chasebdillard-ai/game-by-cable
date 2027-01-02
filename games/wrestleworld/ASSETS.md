@@ -65,3 +65,5 @@ The Queen's Dawn (Charlotte Flair, WWE Pack, 2027-01-02, owner's call): opens wi
 a public-domain composition — rendered for the game from the score with the same self-made synthesis (no recording of any performance, not the
 Deodato arrangement, not WWE's), then an original regal rock/pop section (own progression, melody and arrangement). Generator: Hark workspace
 ww-wwe-charlotte26/music/gen_charlotte.py.
+Luz Sagrada (dramatic Latin orchestral, 2027-01-02) — original track for a DLC wrestler's slot, own melody, synthesised with the same self-made tools
+(no samples, nothing copied). portraits/sin-cara-wwe2011.webp is a cut-out of the owner's photo; the mask is drawn in code (render/mask-sincara.js).

@@ -712,6 +712,7 @@ export class Match {
       // keep inside legal space
       for (const w of [att, def]) { if (P.area === 'ring' && !this.rules.fca) { const p = this.ring.clampTo(w.x, w.y, -0.35); w.x = p.x; w.y = p.y; } else this.keepIn(w); }
       if (m.pin && this.rules.pins && (def.area === 'ring' || this.rules.fca)) { att.setState('stand'); this.startPin(att, def, true); }
+      else if (m.thenSub && (def.area === 'ring' || this.rules.fca)) { att.setState('stand'); if (this.rules.subs) this.startSub(att, def, m.thenSub, P.id); else if (this.rules.pins) this.startPin(att, def, true); } // the move rolls straight into a hold (Sin Cara's La Mística → armbar); pin if submissions are off
     }
   }
   maxH(w) { return w.maxHP; }
@@ -826,13 +827,13 @@ export class Match {
   }
   breakPin(kick) { const P = this.pins; if (!P) return; this.pins = null; const kd = v2(Math.atan2(P.att.y - P.def.y, P.att.x - P.def.x)); P.att.setState(kick ? 'down' : 'stand', kick ? { downT: 0.45, downFace: 'sit', kbx: kd.x * 3.6, kby: kd.y * 3.6 } : null); /* kicked off: thrown back onto the seat */ P.def.setState('down', { downT: 0.6 + P.def.dmgRatio(), downFace: 'up' }); }
   // ---------------- submissions ----------------
-  startSub(att, def, id) {
+  startSub(att, def, id, fromId) { // fromId: the move that rolled into this hold (its name is called)
     if (!this.rules.subs || this.subs || this.pins || !this.falls) return att.setState('stand'); if (this.tagMode && (!att.legal || !def.legal)) return att.setState('stand');
     if (this.rules.ropeBreaks && def.area === 'ring' && this.ring.sd(def.x, def.y) > -0.7 && this.ropeBreakLeft(def)) { this.ref.say = 'ROPES!'; this.ref.sayT = 0.8; return att.setState('stand'); } // already in the ropes: the referee won't let it be applied (stops the apply -> instant rope break -> re-apply loop)
     const a = anim(id), m = MOVES[id]; const hd = this.headDir(def); const ang = Math.atan2(def.y - att.y, def.x - att.x);
     att.x = def.x - Math.cos(ang) * a.dx / PXU; att.y = def.y - Math.sin(ang) * a.dx / PXU; att.dir = ang;
     this.subs = { att, def, id, a, m, t: 0, meter: 45, ang }; att.setState('subA'); def.setState('subD'); att.stats.grapples++; att.stats.moves.add(id);
-    this.pop(att, this.mvName(att, id).toUpperCase(), '#ffd23c'); this.sfx('hit', 0.4); if (def.brain) def.brain.onSub(this.subs); this.sigFinisher(att, id);
+    this.pop(att, this.mvName(att, fromId || id).toUpperCase(), '#ffd23c'); this.sfx('hit', 0.4); if (def.brain) def.brain.onSub(this.subs); if (!fromId) this.sigFinisher(att, id); // a chained hold: the move's own banner already played
   }
   updSub() {
     const S = this.subs, { att, def, a, m } = S; S.t += DT; const wig = Math.sin(S.t * 8) * 3;

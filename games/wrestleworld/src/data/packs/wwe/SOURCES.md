@@ -113,6 +113,16 @@ tools/real-packs/wwe-logo-src/. Logos are trademarks of WWE; the pack is private
   stomach lettering (gear/umaga-samoa-belly*.webp) is drawn for the game. Theme "Island Warpath" is an original tribal-drum track (his real 2009 theme
   is licensed). Accessed 2027-01-02.
 
+- Sin Cara (WWE 2011): owner photos sources/wwe-roster/sin-cara-wwe2011/IMG_2201–IMG_2204 (the original Sin Cara, 2011; IMG_2203 = entrance
+  top with the stand-up collar, IMG_2204 = after the entrance with the stage lit blue). Announced Feb 24 2011 (Mexico City press conference),
+  TV debut on RAW Apr 4 2011 (saved Daniel Bryan from Sheamus; springboard entrance off a trampoline at ringside), televised in-ring debut
+  Apr 11 2011 (https://en.wikipedia.org/wiki/M%C3%ADstico, https://www.wwe.com/superstars/sin-cara, https://www.wrestlezone.com/news/166697-video-sin-caras-wwe-debut-details-on-his-sheamus-attack,
+  https://bleacherreport.com/articles/665012-wwes-sin-cara-experiencing-a-rough-entrance-into-the-big-leagues). Billed 5 ft 7 in / 175 lb in
+  2011 ("Who is Sin Cara?", https://www.wwe.com/inside/news/whoissincara/1000; later WWE pages list 198 lb). Finisher La Mística = tilt-a-whirl
+  headscissors into a (Fujiwara) armbar (https://bleacherreport.com/articles/648963-wwe-do-they-really-need-a-new-masked-superstar-like-sin-cara,
+  https://www.theofficialwrestlingmuseum.com/sin-cara.html). Select-screen portrait = cut-out of IMG_2201 (portraits/sin-cara-wwe2011.webp); the
+  mask is drawn for the game. Theme "Luz Sagrada" is an original track (his real theme is licensed). Accessed 2027-01-02.
+
 ## WWE Royal Rumble 2026 (Riyadh) ring + venue
 - Event: Royal Rumble, Saturday January 31, 2026, Riyadh Season Stadium at King Abdullah Financial District (KAFD), Riyadh, Saudi Arabia —
   a purpose-built temporary outdoor stadium; aired 10:00 p.m. AST; attendance 25,000 (https://en.wikipedia.org/wiki/Royal_Rumble_(2026),

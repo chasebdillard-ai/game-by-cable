@@ -530,6 +530,16 @@ TAUNTS.queen = [L(0, 'idle'), L(0.3, { $: 'taunt1', t: -8, n: 10, fs: 100, fe: 0
 // hair toss: head dipped then thrown back, one hand up through the hair
 TAUNTS.hairtoss = [L(0, 'idle'), L(0.25, { $: 'idle', n: -24, t: 8, fs: 150, fe: 140 }), L(0.6, { $: 'idle', n: 22, t: -12, fs: 165, fe: 120 }), L(1.2, { $: 'idle', n: 14, t: -8, fs: 120, fe: 80 }), L(1.6, 'idle')];
 for (const [id, name, k, say] of [['tQueen', 'Turnbuckle Pose + "WOOO!"', 'queen', 'WOOOOO!'], ['tHairToss', 'Hair Toss', 'hairtoss', '']]) add(id, name, 'taunt', 0, ['taunt', k], 0, 'body', say ? { say } : {});
+// ---- DLC wrestler: Sin Cara (2011) (owner 2027-01-02) ----
+// La Mística: tilt-a-whirl headscissors into an armbar — grab the arm, leap up and round the opponent's body (a full turn round him),
+// legs scissor the head, he rolls forward and the opponent is flipped over onto his back; the chain then goes straight into a
+// Fujiwara/cross armbar (thenSub, engine/match.js) — a submission finisher (or a pin attempt if submissions are off)
+G.mistica = () => ({ dur: 1.75, hits: [1.12], frames: [L(0, 'lock', 'lockD', 11), L(0.18, { $: 'squat', fs: 95, fe: 20 }, { $: 'lockD', t: 44 }, 10),
+  L(0.34, { $: 'tuck', t: 20, r: -20, fs: 110 }, { $: 'bentOver' }, 8, 0, { ay: 20, ax: 3 }), L(0.52, { $: 'tuck', r: 30, fh: 80, bh: 70 }, { $: 'bentOver', t: 82 }, 4, 0, { ay: 27, ax: 9, af: -1 }),
+  L(0.72, { $: 'spread', r: 80, fh: 40, bh: 20 }, { $: 'bentOver', t: 90, n: -40 }, 2, 0, { ay: 24, ax: 13, af: -1 }), L(0.92, { $: 'tuck', r: 160 }, { $: 'fallFwd', r: 100 }, 6, 6, { ay: 14, ax: 14, af: 1 }),
+  L(1.12, { $: 'lyingDown', r: 250 }, { $: 'lyingUp', r: -200 }, 14, 0, { ay: 4, ax: 12 }), L(1.4, { $: 'lyingUp', fh: 70, bh: 90, fs: 150 }, up({ fs: 100 }), 4, 0, { ay: 0, ax: 10 }),
+  L(1.75, { $: 'lyingUp', fh: 70, bh: 90, fs: 150 }, up({ fs: 100 }), 4, 0, { ay: 0, ax: 10 })], aEnd: 'stand', dEnd: 'up' });
+add('laMistica', 'Tilt-a-Whirl Headscissors into an Armbar', 'grapple', 4, ['mistica'], 14, 'arms', { thenSub: 'fujiwara' });
 MOVES_PATCH();
 function MOVES_PATCH() { const f = id => M.find(m => m.id === id);
   // Rolling Thunder gets the real roll; Air Sabu is a springboard off the top rope to the floor; Van Daminator spins for real
