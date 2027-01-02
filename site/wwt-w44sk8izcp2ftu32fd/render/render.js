@@ -527,6 +527,7 @@ export class Renderer {
       else if (s.kind === 'shred') { const x = Math.round(p.x), y = Math.round(p.y), f = Math.floor(s.t * 12 + s.r) % 3; g.fillStyle = s.c; g.fillRect(x - 1, y - (f === 0 ? 2 : 1), f === 1 ? 3 : 2, f === 0 ? 3 : 2); } // torn shirt shreds (Hulk Hogan's shirt rip)
       else if (s.kind === 'shades') { g.fillStyle = '#0c0c10'; const x = Math.round(p.x), y = Math.round(p.y); g.fillRect(x - 3, y, 2, 1); g.fillRect(x + 1, y, 2, 1); g.fillRect(x - 1, y, 2, 1); }
       else if (s.kind === 'mic') { const x = Math.round(p.x), y = Math.round(p.y); g.fillStyle = '#b8bcc4'; g.fillRect(x, y - 30, 1, 30); g.fillStyle = '#1a1a1e'; g.fillRect(x - 1, y, 3, 4); g.fillStyle = '#9aa0aa'; g.fillRect(x - 1, y - 2, 3, 2); }
+      else if (s.kind === 'tramp') { const x = Math.round(p.x), y = Math.round(p.y); g.fillStyle = '#141418'; g.fillRect(x - 6, y - 4, 1, 4); g.fillRect(x + 5, y - 4, 1, 4); g.fillRect(x - 1, y - 3, 1, 3); g.fillStyle = '#26262c'; g.fillRect(x - 7, y - 5, 14, 2); g.fillStyle = '#2b3f9a'; g.fillRect(x - 6, y - 5, 12, 1); } // mini-trampoline at ringside for a springboard ring-in entrance (Sin Cara 2011)
       else if (s.kind === 'wood') { g.fillStyle = '#7a5530'; g.fillRect(Math.round(p.x), Math.round(p.y), 3, 1); } }
     this.sparks = this.sparks.filter(s => s.t < (s.life || (s.kind === 'smoke' ? 1.6 : 1.2))); g.setTransform(1, 0, 0, 1, 0, 0); }
   /** HUD-space box of the hanging ladder prize (hook to the bottom of the belt/briefcase/trophy), so tags and popups can step aside */
