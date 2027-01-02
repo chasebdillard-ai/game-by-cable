@@ -97,7 +97,7 @@ const BUILDS = {
   heavy: { arm: 4.6, leg: 6.0, waist: 11, chest: 12, belly: 2.5 }, super: { arm: 5.3, leg: 6.8, waist: 13.4, chest: 13.6, belly: 4.5 },
 };
 export const BUILD_NAMES = Object.keys(BUILDS);
-export const HAIR_STYLES = ['bald', 'buzz', 'short', 'crew', 'spiky', 'mohawk', 'faux', 'slick', 'curly', 'afro', 'mullet', 'shoulder', 'long', 'ponytail', 'bun', 'topknot', 'dreads', 'braids', 'sidecut', 'bob', 'pigtails', 'wild', 'twists', 'quiff', 'halfshave', 'locs', 'swept', 'medium', 'mane'];
+export const HAIR_STYLES = ['bald', 'buzz', 'short', 'crew', 'spiky', 'mohawk', 'faux', 'slick', 'curly', 'afro', 'mullet', 'shoulder', 'long', 'ponytail', 'bun', 'topknot', 'dreads', 'braids', 'sidecut', 'bob', 'pigtails', 'wild', 'twists', 'quiff', 'halfshave', 'locs', 'swept', 'medium', 'mane', 'fade', 'fadetop'];
 export const FACIAL = ['none', 'stubble', 'mustache', 'horseshoe', 'goatee', 'beard', 'fullbeard', 'longbeard', 'chinstrap'];
 export const FACE = ['none', 'paint', 'halfpaint', 'eyepaint', 'mask', 'halfmask', 'openmask', 'sunglasses', 'visor', 'eyepatch', 'skull', 'luchamask', 'streakpaint', 'crowpaint', 'stitchmask', 'nosemask'];
 // stitchmask (Abyss TNA 2005): face mask from the forehead to just under the mouth, stitched mouth panel (c2), sheen (c3), chin + hair left free;
@@ -121,7 +121,12 @@ export const BOOTS = ['short', 'tall', 'kick', 'sneakers', 'bare', 'mma', 'shoes
 export const TATTOOS = ['none', 'sleeve', 'tribal', 'forearm', 'chest', 'full', 'back', 'leg', 'tribalfull', 'tribalarms'];
 /** entrance attire, worn only while the wrestler makes the entrance (drawWrestler option `robe`) */
 export const ROBES = ['none', 'robe', 'jacket', 'coat', 'hoodie', 'vest', 'tee', 'mantle'];
-export const HEADS = ['round', 'square', 'long', 'wide'];
+export const HEADS = ['round', 'square', 'long', 'wide', 'jaw']; // jaw: rounded skull + square jaw (WWE Pack 2027-01-02: Cena, Cardona)
+/** the head's outline in head-local units (+x = face, +y = up); 'jaw' = rounded cranium and back of the head, flat face, square jaw corner */
+export function headPathS(ctx, shape, rx, ry, g = 0) { ctx.beginPath();
+  if (shape === 'square') { ctx.rect(-rx - g, -ry - g, (rx + g) * 2, (ry + g) * 2); return; }
+  if (shape === 'jaw') { const X = rx + g, Y = ry + g; ctx.moveTo(X, 0.6); ctx.ellipse(0, 0.6, X, Y - 0.6, 0, 0, Math.PI, false); ctx.quadraticCurveTo(-X, -Y * 0.55, -X * 0.42, -Y * 0.86); ctx.lineTo(X * 0.42, -Y); ctx.quadraticCurveTo(X * 0.93, -Y - 0.05, X * 0.97, -Y * 0.72); ctx.lineTo(X, 0.6); ctx.closePath(); return; }
+  ctx.ellipse(0, 0, rx + g, ry + g, 0, 0, 7); }
 
 export function defaultLook() {
   return { height: 185, build: 'normal', body: 'm', skin: '#c99068', head: 'round',
@@ -183,6 +188,7 @@ export function bodyDims(look) { let d = dimCache.get(look); if (d) return d; co
   const k = bmi ? Math.max(0.91, Math.min(1.12, 1 + (bmi - ref) * 0.016)) : 1;
   d = { arm: b.arm * k * (fem ? 0.9 : 1), leg: b.leg * k * (fem ? 0.97 : 1), waist: b.waist * k * (fem ? 0.86 : 1), chest: b.chest * (1 + (k - 1) * 0.8) * (fem ? 0.84 : 1),
     belly: b.belly ? (b.belly + Math.max(0, bmi - ref) * 0.1) * (typeof look.belly === 'number' ? Math.max(0, Math.min(1, look.belly)) : 1) : 0, hips: fem ? 1.2 : 1, k };
+  if (typeof look.bulk === 'number' && look.bulk > 0) { const u = Math.max(0.85, Math.min(1.3, look.bulk)); d.arm *= u; d.chest *= u; d.leg *= 1 + (u - 1) * 0.6; d.waist *= 1 + (u - 1) * 0.25; } // look.bulk: extra muscle on a lean billed weight (Cardona 2026: big chest/shoulders/arms, narrow waist)
   dimCache.set(look, d); return d; }
 const OUT = '#140c12';
 export const HEAD_K = 1.16;
@@ -253,7 +259,7 @@ export function drawWrestler(ctx, look, pose, sx, sy, face, o = {}) {
     else if (a.style === 'tape') { ctx.fillStyle = sk || '#f2f2ee'; cap(ctx, part(A[1], A[2], 0.55), A[2], w + 0.1); }
     else if (a.style === 'gauntlet') { ctx.fillStyle = sk || a.c1; cap(ctx, part(A[1], A[2], 0.25), part(A[1], A[2], 0.9), w + 0.9); }
     else if (a.style === 'onearmband') { if (!back) { ctx.fillStyle = sk || a.c1; quad(ctx, part(A[0], A[1], 0.5), part(A[0], A[1], 0.7), w + 0.45, w + 0.35); if (!sk && a.c2) { ctx.fillStyle = a.c2; quad(ctx, part(A[0], A[1], 0.57), part(A[0], A[1], 0.63), w * 0.75, w * 0.7); } } } // one armband on the near arm (flat band), c2 = printed lettering line
-    else if (a.style === 'armband') { ctx.fillStyle = sk || a.c1; cap(ctx, part(A[0], A[1], 0.55), part(A[0], A[1], 0.75), w + 0.6); }
+    else if (a.style === 'armband') { ctx.fillStyle = sk || (back ? shade(a.c1, -0.2) : a.c1); if (a.flat) { quad(ctx, part(A[0], A[1], 0.46), part(A[0], A[1], 0.8), w + 0.55, w + 0.45); if (!sk) { ctx.fillStyle = shade(a.c1, 0.2); quad(ctx, part(A[0], A[1], 0.54), part(A[0], A[1], 0.6), w + 0.6, w + 0.55); ctx.fillStyle = shade(a.c1, -0.25); quad(ctx, part(A[0], A[1], 0.74), part(A[0], A[1], 0.8), w + 0.6, w + 0.5); } } else cap(ctx, part(A[0], A[1], 0.55), part(A[0], A[1], 0.75), w + 0.6); } // arms.flat: a flat metallic band with a sheen line (Cardona's gold armbands) instead of the rounded cuff
     const g = look.gloves; let hc = skin;
     if (g.style === 'longtape') { ctx.fillStyle = sk || g.c1 || '#f2f2ee'; cap(ctx, part(A[1], A[2], 0.35), A[2], w + 0.45); if (!sk) { ctx.fillStyle = shade(g.c1 || '#f2f2ee', -0.12); for (const k of [0.55, 0.78]) cap(ctx, part(A[1], A[2], k), part(A[1], A[2], k + 0.03), w + 0.5); } } // taped forearms (wrist to half-way up)
     if (g.style === 'wrist' || g.style === 'tape') { ctx.fillStyle = sk || (g.style === 'tape' ? '#f2f2ee' : back && g.far ? g.far : g.c1); cap(ctx, part(A[1], A[2], 0.75), A[2], w + 0.4); }
@@ -279,6 +285,7 @@ export function drawWrestler(ctx, look, pose, sx, sy, face, o = {}) {
     const cover = { briefs: 0.18, trunks: 0.34, shorts: 0.55, kilt: 0.7, skirt: 0.5, gladiator: 0.78, jorts: 0.9 }[bot.style];
     // flat-ended trunks + kneepads so the thigh between them shows (rounded caps used to cover it completely)
     if (cover) { const tc = back ? shade(bot.c1, -0.2) : bot.c1; ctx.fillStyle = sk || tc; cap(ctx, Lg[0], part(Lg[0], kn, Math.min(cover, 0.2)), thW(0) + 0.6); quad(ctx, Lg[0], part(Lg[0], kn, cover), thW(0) + 0.6, thW(cover) + 0.6);
+      if (!sk && bot.art) { const im = cachedImg(bot.art); if (im) { const e = part(Lg[0], kn, cover), L2 = Math.hypot(e.x - Lg[0].x, e.y - Lg[0].y) + 1.2, wd = thW(0) + 0.6; ctx.save(); ctx.beginPath(); quadPath(ctx, Lg[0], e, wd, thW(cover) + 0.6); ctx.clip(); ctx.translate((Lg[0].x + e.x) / 2, (Lg[0].y + e.y) / 2); ctx.rotate(Math.atan2(e.y - Lg[0].y, e.x - Lg[0].x) - Math.PI / 2); ctx.scale(back ? -1 : 1, -1); ctx.globalAlpha *= back ? 0.75 : 1; ctx.drawImage(im, im.width * (back ? 0.05 : 0.55), im.height * 0.15, im.width * 0.4, im.height * 0.7, -wd / 2, -L2 / 2, wd, L2); ctx.restore(); } } // printed trunks: the art itself on the leg openings (bottom.art)
       if (!sk) tone(ctx, Lg[0], part(Lg[0], kn, cover), thW(0) + 0.6, thW(cover) + 0.6, dk(tc), back ? null : lt(tc));
       if (!sk && bot.style === 'gladiator') { const dx = kn.x - Lg[0].x, dy = kn.y - Lg[0].y, Ln = Math.hypot(dx, dy) || 1, n = { x: -dy / Ln, y: dx / Ln }; for (const d of [-0.3, 0.05, 0.38]) { ctx.fillStyle = shade(bot.c1, -0.35); const a0 = part(Lg[0], kn, 0.18), a1 = part(Lg[0], kn, cover); cap(ctx, { x: a0.x + n.x * d * w, y: a0.y + n.y * d * w }, { x: a1.x + n.x * d * w, y: a1.y + n.y * d * w }, 0.35); } if (!back) { ctx.fillStyle = bot.c2; const c = part(Lg[0], kn, cover * 0.55); ctx.fillRect(c.x - 0.5, c.y - 1.4, 1.0, 2.8); ctx.fillStyle = lt(bot.c2); for (const k of [0.3, 0.6, 0.92]) { const q = part(Lg[0], kn, cover * k); ctx.fillRect(q.x + n.x * w * 0.36 - 0.3, q.y + n.y * w * 0.36 - 0.3, 0.6, 0.6); } } } // studded leather strip skirt (Awesome Kong 2008)
       if (!sk && !back && bot.pattern && bot.pattern !== 'solid') { const e = part(Lg[0], kn, cover); const dx = kn.x - Lg[0].x, dy = kn.y - Lg[0].y, Ln = Math.hypot(dx, dy) || 1; const n = { x: -dy / Ln * w * 0.25, y: dx / Ln * w * 0.25 };
@@ -293,15 +300,24 @@ export function drawWrestler(ctx, look, pose, sx, sy, face, o = {}) {
       ctx.fillStyle = shade(look.legs.c1, 0.1); for (let i = 0; i < 4; i++) { const q = part(kn, foot, 0.1 + i * 0.12); ctx.fillRect(q.x - 0.4, q.y - 0.4, 0.8, 0.8); } }
     const kp = look.knees;
     if (kp.style === 'pads' || kp.style === 'bigpads') { const kc = back ? shade(kp.c1, -0.2) : kp.c1; ctx.fillStyle = sk || kc; { const pw = W.leg * 0.86 + (kp.style === 'bigpads' ? 2.4 : 1.5), ka = part(Lg[0], kn, kp.style === 'bigpads' ? 0.74 : 0.8), kb = part(kn, foot, kp.style === 'bigpads' ? 0.3 : 0.24); quad(ctx, ka, kn, pw, pw); quad(ctx, kn, kb, pw, pw); ctx.beginPath(); ctx.arc(kn.x, kn.y, pw / 2, 0, 7); ctx.fill();
-        if (!sk) { tone(ctx, ka, kn, pw, pw, dk(kc), back ? null : lt(kc)); tone(ctx, kn, kb, pw, pw, dk(kc), null); ctx.fillStyle = dk(kc); quad(ctx, part(kn, kb, 0.82), kb, pw, pw); } } if (kp.c2 && kp.style === 'bigpads') { ctx.fillStyle = kp.c2; const q = part(kn, foot, 0.02); ctx.fillRect(q.x - 0.6, q.y - 0.6, 1.4, 1.4); } }
+        if (!sk) { tone(ctx, ka, kn, pw, pw, dk(kc), back ? null : lt(kc)); tone(ctx, kn, kb, pw, pw, dk(kc), null); ctx.fillStyle = dk(kc); quad(ctx, part(kn, kb, 0.82), kb, pw, pw); } } if (kp.c2 && kp.style === 'bigpads' && !kp.print) { ctx.fillStyle = kp.c2; const q = part(kn, foot, 0.02); ctx.fillRect(q.x - 0.6, q.y - 0.6, 1.4, 1.4); }
+      if (kp.print && !sk) { const pw = W.leg * 0.86 + (kp.style === 'bigpads' ? 2.4 : 1.5), ka = part(Lg[0], kn, 0.74), kb = part(kn, foot, 0.3), dx = kb.x - ka.x, dy = kb.y - ka.y, Ln = Math.hypot(dx, dy) || 1, n = { x: -dy / Ln, y: dx / Ln };
+        ctx.fillStyle = kp.c3 || '#f2f2f2'; quad(ctx, ka, part(ka, kb, 0.16), pw * 0.5, pw * 0.5); // logo on the top band
+        ctx.strokeStyle = back ? 'rgba(210,214,224,0.55)' : 'rgba(225,228,236,0.75)'; ctx.lineWidth = 0.18; ctx.beginPath(); for (const [a, b, c2, d2] of [[0.3, -0.4, 0.95, 0.42], [0.35, 0.45, 0.9, -0.35], [0.55, -0.45, 0.6, 0.45]]) { const p0 = part(ka, kb, a), p1 = part(ka, kb, c2); ctx.moveTo(p0.x + n.x * b * pw, p0.y + n.y * b * pw); ctx.lineTo(p1.x + n.x * d2 * pw, p1.y + n.y * d2 * pw); } ctx.stroke(); // thin white web lines
+        const m = part(ka, kb, 0.56); if (!back) { ctx.fillStyle = kp.c2 || '#46b4d8'; ctx.fillRect(m.x - pw * 0.34, m.y - 0.9, pw * 0.68, 1.8); ctx.fillStyle = kp.c4 || '#e8c83a'; ctx.fillRect(m.x - pw * 0.34, m.y - 0.9, pw * 0.68, 0.45); ctx.fillRect(m.x - pw * 0.34, m.y + 0.45, pw * 0.68, 0.45); } // near pad: the ALWAYZ READY splash (cyan lettering, yellow outline)
+        else { ctx.fillStyle = kp.c5 || '#e8c83a'; ctx.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 0.55 : 1.35, a = i * Math.PI / 5; const X = m.x + Math.cos(a) * r, Y = m.y + Math.sin(a) * r; if (i) ctx.lineTo(X, Y); else ctx.moveTo(X, Y); } ctx.closePath(); ctx.fill(); ctx.fillStyle = kp.c6 || '#7a4cc8'; ctx.beginPath(); ctx.arc(m.x, m.y, 0.55, 0, 7); ctx.fill(); } } } // far pad: the purple star badge
     else if (kp.style === 'brace') { ctx.fillStyle = sk || kp.c1; cap(ctx, part(Lg[0], kn, 0.85), part(kn, foot, 0.15), w + 0.4); }
     else if (kp.style === 'legwarmers') { ctx.fillStyle = sk || kp.c1; cap(ctx, part(kn, foot, 0.35), foot, w + 1.2); }
     if (look._hem) { const e = look._hem > 1 ? part(kn, foot, look._hem - 1) : kn; ctx.fillStyle = sk || (back ? shade(look.top.c1, -0.2) : look.top.c1); cap(ctx, Lg[0], e, w + 1.6); if (!sk && look.top.c2 !== look.top.c1) { ctx.fillStyle = look.top.c2; cap(ctx, part(Lg[0], e, 0.88), e, w + 1.7); } } // robe / long coat skirt
     const bt = back && look.boots.far ? Object.assign({}, look.boots, look.boots.far) : look.boots; const bc = back ? shade(bt.c1, -0.2) : bt.c1; // boots.far = the other boot (mismatched pair)
+    if (bt.sock && !sk && bootH < 0.3) { const sc = back ? shade(bt.sock, -0.2) : bt.sock, s0 = part(kn, foot, 0.62); ctx.fillStyle = sc; limb(ctx, s0, foot, shinW(0.62) + 0.35, a1 + 0.35); if (bt.sockBand) { ctx.fillStyle = back ? shade(bt.sockBand, -0.2) : bt.sockBand; quad(ctx, s0, part(kn, foot, 0.68), shinW(0.62) + 0.45, shinW(0.68) + 0.45); } if (bt.sockText && !back) { ctx.fillStyle = bt.sockText; for (const k of [0.76, 0.86]) { const q = part(kn, foot, k); ctx.fillRect(q.x + bx * 0.1 - 0.7, q.y - 0.22, 1.4, 0.44); } } } // crew socks over the ankle (boots.sock / sockBand / sockText: Cena's NEVER GIVE UP socks)
     if (bt.style === 'bare') { ctx.fillStyle = sk || (back ? skinD : skin); cap(ctx, foot, toe, 3.2); }
     else if (bt.style === 'mma') { ctx.fillStyle = sk || bc; limb(ctx, part(kn, foot, 0.7), foot, shinW(0.7) + 0.5, a1 + 0.6); ctx.fillStyle = sk || (back ? skinD : skin); cap(ctx, foot, toe, 3); }
     else { ctx.fillStyle = sk || bc; const bt0 = part(kn, foot, 1 - bootH); if (bootH) limb(ctx, bt0, foot, shinW(1 - bootH) + 0.8, a1 + 1.0); cap(ctx, foot, toe, 4);
-      if (!sk) { if (bootH > 0.15) tone(ctx, bt0, foot, shinW(1 - bootH) + 0.8, a1 + 1.0, dk(bc), back ? null : lt(bc)); const dn = { x: by, y: -bx }; ctx.fillStyle = shade(bc, -0.4); cap(ctx, { x: foot.x + dn.x * 1.5, y: foot.y + dn.y * 1.5 }, { x: toe.x + dn.x * 1.5, y: toe.y + dn.y * 1.5 }, 0.9); // sole
+      if (!sk) { if (bootH > 0.15) tone(ctx, bt0, foot, shinW(1 - bootH) + 0.8, a1 + 1.0, dk(bc), back ? null : lt(bc)); const dn = { x: by, y: -bx }; ctx.fillStyle = bt.sole || shade(bc, -0.4); cap(ctx, { x: foot.x + dn.x * 1.5, y: foot.y + dn.y * 1.5 }, { x: toe.x + dn.x * 1.5, y: toe.y + dn.y * 1.5 }, bt.sole ? 1.1 : 0.9); // sole (boots.sole = own colour, e.g. white sneaker soles)
+        if (bt.pattern === 'knit' && bt.c3) { ctx.fillStyle = back ? shade(bt.c3, -0.2) : bt.c3; for (let i = 0; i < 3; i++) { const q = part(foot, toe, 0.1 + i * 0.28); ctx.beginPath(); ctx.moveTo(q.x - bx * 0.5 + dn.x * 0.6, q.y - by * 0.5 + dn.y * 0.6); ctx.lineTo(q.x + bx * 0.5 - dn.x * 0.9, q.y + by * 0.5 - dn.y * 0.9); ctx.lineTo(q.x + bx * 1.2 + dn.x * 0.6, q.y + by * 1.2 + dn.y * 0.6); ctx.closePath(); ctx.fill(); } } // knit runner: light chevrons down the side (Cena's 2025 APL runners)
+        if (bt.logo && bootH > 0.4) { ctx.fillStyle = bt.c3 || (bc === bt.c2 ? '#f2f2f2' : bt.c2 || '#f2f2f2'); ctx.strokeStyle = ctx.fillStyle; ctx.lineWidth = 0.42; ctx.lineCap = 'round'; const q0 = part(bt0, foot, 0.22), q1 = part(bt0, foot, 0.62); const mx = (q0.x + q1.x) / 2 + bx * 0.35, my = (q0.y + q1.y) / 2 + by * 0.35, hh = Math.hypot(q1.x - q0.x, q1.y - q0.y) / 2, ux = (q0.x - q1.x) / (2 * hh || 1), uy = (q0.y - q1.y) / (2 * hh || 1);
+          ctx.beginPath(); const Z = [[-0.9, 1], [0.9, 0.55], [-0.9, 0.1], [0.9, -0.35], [-0.9, -0.8], [0.9, -1]]; Z.forEach(([a, b], i) => { const X = mx + bx * a * 1.1 + ux * b * hh, Y = my + by * a * 1.1 + uy * b * hh; if (i) ctx.lineTo(X, Y); else ctx.moveTo(X, Y); }); ctx.stroke(); } // boot logo: bold zigzag monogram down the shin (Cardona's silver / black boots)
         if (!back && bootH > 0.4 && (bt.style === 'tall' || bt.style === 'kick')) { ctx.fillStyle = lt(bc); for (let i = 0; i < 4; i++) { const q = part(bt0, foot, 0.12 + i * 0.2), hw = (shinW(1 - bootH * (1 - (0.12 + i * 0.2))) + 0.8) * 0.36; ctx.fillRect(q.x + bx * hw - 0.45, q.y + by * hw - 0.25, 0.9, 0.5); } } } // laces down the shin
       if (bt.c2) { ctx.fillStyle = bt.c2; if (bt.style === 'kick') cap(ctx, part(kn, foot, 0.3), part(kn, foot, 0.75), shinW(0.5) * 0.5); else if (bootH > 0.2) quad(ctx, part(kn, foot, 1 - bootH), part(kn, foot, 1 - bootH + 0.09), shinW(1 - bootH) + 0.9, shinW(1 - bootH + 0.09) + 0.9); } }
     if (o.tacks && o.tacks.soles > 0) { ctx.fillStyle = '#e8eef4'; for (let i = 0; i < Math.min(5, o.tacks.soles); i++) ctx.fillRect(foot.x - 1 + i * 1.1, foot.y - 2.4, 0.9, 0.9); }
@@ -354,11 +370,14 @@ export function drawWrestler(ctx, look, pose, sx, sy, face, o = {}) {
     if (look.neck && look.neck.style === 'chain' && !sk) { const c = part(hip, sh, 0.9); ctx.fillStyle = look.neck.c1; for (let k = -2; k <= 2; k++) { const t = k / 2; ctx.fillRect(c.x + fx * (cw / 2 - 1.6 - Math.abs(t) * 0.3) + t * 1.5 - 0.4, c.y + fy * (cw / 2 - 1.6) + Math.abs(t) * 1.4 - 0.35, 0.8, 0.7); } } // chain necklace on the chest
     // trunks / waist
     if (bot.style !== 'kilt' || true) { ctx.fillStyle = sk || bot.c1; const w2 = part(hip, sh, bot.style === 'briefs' ? 0.12 : 0.2); quad(ctx, part(hip, sh, -0.12), w2, ww + 0.8, ww + 0.6); ctx.beginPath(); ctx.arc(hip.x, hip.y, ww / 2 + 0.4, 0, 7); ctx.fill();
+      if (!sk && bot.art) { const im = cachedImg(bot.art); if (im) { const a0 = part(hip, sh, -0.12); ctx.save(); ctx.beginPath(); quadPath(ctx, a0, w2, ww + 0.8, ww + 0.6); ctx.moveTo(hip.x + ww / 2 + 0.4, hip.y); ctx.arc(hip.x, hip.y, ww / 2 + 0.4, 0, 7); ctx.clip(); const m = part(a0, w2, 0.5), hh = Math.hypot(w2.x - a0.x, w2.y - a0.y) + ww * 0.5; ctx.translate(m.x, m.y); ctx.rotate(-J.tang); ctx.scale(1, -1); const sq = Math.max(ww + 1.2, hh + 1.2); ctx.drawImage(im, -sq * 0.62, -sq / 2, sq * 1.24, sq); ctx.restore(); } } // printed trunks art over the whole waist + hip (bottom.art)
       if (!sk) { ctx.fillStyle = bot.c2; quad(ctx, part(hip, sh, bot.style === 'briefs' ? 0.08 : 0.15), w2, ww + 0.9, ww + 0.7);
         if (bot.beltStripes && bot.beltStripes.length) { const bs = bot.beltStripes, k0 = bot.style === 'briefs' ? 0.08 : 0.15, k1 = bot.style === 'briefs' ? 0.12 : 0.2; bs.forEach((c, i) => { ctx.fillStyle = c; quad(ctx, part(hip, sh, k0 + (k1 - k0) * i / bs.length), part(hip, sh, k0 + (k1 - k0) * (i + 1) / bs.length), ww + 0.95, ww + 0.75); }); } // striped belt (bottom.beltStripes, top to bottom)
+        if (bot.pattern === 'cardona26') { const f0 = part(hip, sh, -0.1), f1 = part(hip, sh, bot.style === 'briefs' ? 0.08 : 0.15); ctx.fillStyle = bot.c4 || '#6a3aa8'; quad(ctx, { x: f0.x - fx * (ww * 0.28), y: f0.y - fy * (ww * 0.28) }, { x: f1.x - fx * (ww * 0.28), y: f1.y - fy * (ww * 0.28) }, ww * 0.44 + 0.4, ww * 0.44 + 0.4); ctx.fillStyle = shade(bot.c4 || '#6a3aa8', 0.25); for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) if ((i + j) % 2 === 0) { const q = part(f0, f1, 0.2 + i * 0.3); ctx.fillRect(q.x - fx * (ww * (0.12 + j * 0.2)) - 0.4, q.y - fy * (ww * (0.12 + j * 0.2)) - 0.4, 0.8, 0.8); } // purple check panel on the back/hip
+          ctx.fillStyle = bot.c3 || '#d8b03a'; const z0 = part(hip, sh, -0.08), z1 = part(hip, sh, 0.06); ctx.beginPath(); ctx.moveTo(z0.x + fx * 0.2, z0.y + fy * 0.2); ctx.lineTo(z1.x - fx * 0.6, z1.y - fy * 0.6); ctx.lineTo(part(hip, sh, 0.0).x + fx * 0.9, part(hip, sh, 0.0).y + fy * 0.9); ctx.lineTo(z1.x + fx * 1.0, z1.y + fy * 1.0); ctx.lineTo(z0.x + fx * 1.6, z0.y + fy * 1.6); ctx.closePath(); ctx.fill(); } // gold lightning zig-zag between the check and the front art (Cardona 2026)
         if (bot.buckle) { const q = part(hip, sh, 0.175), o = ww / 2 - 0.5; ctx.fillStyle = bot.buckle; ctx.fillRect(q.x + fx * o - 0.95, q.y + fy * o - 0.7, 1.9, 1.4); ctx.fillStyle = bot.c2; ctx.fillRect(q.x + fx * o - 0.45, q.y + fy * o - 0.25, 0.9, 0.5); } } } // belt buckle (bottom.buckle colour; referee Tony S.)
     if (top.style === 'singlet' && !sk) { ctx.fillStyle = top.c1; quad(ctx, part(hip, sh, -0.1), part(hip, sh, 0.25), ww + 0.9, ww + 0.9); }
-    for (const d of (look.decals || [])) { if (!d || !d.src) continue; if (d.robe && !look._robed || d.ring && look._robed) continue; const im = cachedImg(d.src); if (!im) continue; const slot = d.slot || 'chest'; if (slot === 'arm' || slot === 'leg') continue; // d.robe = only on the entrance attire, d.ring = only without it
+    for (const d of (look.decals || [])) { if (!d || !d.src) continue; if (d.robe && !look._robed || d.ring && look._robed) continue; if (d.hdOnly) continue; const im = cachedImg(d.lo || d.src); if (!im) continue; const slot = d.slot || 'chest'; if (slot === 'arm' || slot === 'leg') continue; // d.robe = only on the entrance attire, d.ring = only without it; d.lo = simplified art for the pixel sprite (HD prints use d.src)
       let c = part(hip, sh, d.at ?? (slot === 'waist' ? 0.1 : 0.62)); let off = d.off ?? (slot === 'back' ? -2.5 : slot === 'waist' ? 0 : 2.5); const sz = (d.size || 1) * (slot === 'waist' ? 4 : 6), dw = sz * (d.w || 1), dh = sz * (d.h || 1);
       ctx.save(); ctx.translate(c.x + Math.cos(J.tang) * off, c.y - Math.sin(J.tang) * off); ctx.rotate(-J.tang); ctx.scale(1, -1); ctx.drawImage(im, -dw / 2, -dh / 2, dw, dh); ctx.restore(); }
     if (o.tacks && o.tacks.skin > 0) { ctx.fillStyle = '#eef3f8'; for (let i = 0; i < Math.min(14, o.tacks.skin); i++) { const q = part(hip, sh, 0.15 + ((i * 37) % 80) / 100); const side = (i % 2 ? 1 : -1) * ((i * 13) % 4); ctx.fillRect(q.x + Math.cos(J.tang) * side - 0.4, q.y - Math.sin(J.tang) * side - 0.4, 0.9, 0.9); } }
@@ -367,16 +386,16 @@ export function drawWrestler(ctx, look, pose, sx, sy, face, o = {}) {
   const drawHead = (pass) => {
     const h = J.head; const hr = 4.3; const shape = look.head;
     ctx.save(); ctx.translate(h.x, h.y); ctx.rotate(-J.ang); ctx.scale(HEAD_K, HEAD_K); // slightly big heads read better at pixel sizes
-    const rx = shape === 'wide' ? 4.8 : shape === 'long' ? 3.9 : 4.2, ry = shape === 'long' ? 5.2 : shape === 'wide' ? 4.4 : 4.7;
-    if (pass === 0) { const oe = o.hd ? (o.hdOut || 0.9) : 0.9; ctx.fillStyle = OUT; ctx.beginPath(); ctx.ellipse(0, 0, rx + oe, ry + oe, 0, 0, 7); ctx.fill(); hairShape(ctx, look.hair.style, rx, ry, oe, null, null, look.face.style === 'mask' || look.face.style === 'luchamask', J.ang, hairSway); hatShape(ctx, look.hat, rx, ry, oe); ctx.restore(); return; }
-    ctx.fillStyle = sk || skin; ctx.beginPath(); if (shape === 'square') { ctx.rect(-rx, -ry, rx * 2, ry * 2); } else ctx.ellipse(0, 0, rx, ry, 0, 0, 7); ctx.fill();
+    const rx = shape === 'wide' ? 4.8 : shape === 'long' ? 3.9 : shape === 'jaw' ? 4.35 : 4.2, ry = shape === 'long' ? 5.2 : shape === 'wide' ? 4.4 : 4.7;
+    if (pass === 0) { const oe = o.hd ? (o.hdOut || 0.9) : 0.9; ctx.fillStyle = OUT; if (shape === 'jaw') headPathS(ctx, shape, rx, ry, oe); else { ctx.beginPath(); ctx.ellipse(0, 0, rx + oe, ry + oe, 0, 0, 7); } ctx.fill(); hairShape(ctx, look.hair.style, rx, ry, oe, null, null, look.face.style === 'mask' || look.face.style === 'luchamask', J.ang, hairSway); hatShape(ctx, look.hat, rx, ry, oe); ctx.restore(); return; }
+    ctx.fillStyle = sk || skin; headPathS(ctx, shape, rx, ry); ctx.fill();
     // neck
     if (!sk) {
       const f = look.face, fc = look.facial;
-      const hdF = o.hd && drawFaceHD(ctx, look, rx, ry, shape, skin); // HD faces: the full-resolution face pass (render/face-hd.js); false = style left to the code below
+      const hdF = o.hd && drawFaceHD(ctx, look, rx, ry, shape, skin, o.expr); // HD faces: the full-resolution face pass (render/face-hd.js); false = style left to the code below
       if (!hdF) {
       if (!['paint', 'skull', 'mask', 'luchamask', 'crowpaint'].includes(f.style)) { // form shading: shadow crescent on the back / underside of the skull + jaw, cheekbone highlight
-        ctx.save(); ctx.beginPath(); if (shape === 'square') ctx.rect(-rx, -ry, rx * 2, ry * 2); else ctx.ellipse(0, 0, rx, ry, 0, 0, 7); ctx.clip();
+        ctx.save(); headPathS(ctx, shape, rx, ry); ctx.clip();
         ctx.fillStyle = dk(skin); ctx.fillRect(-rx - 1, -ry - 1, rx * 2 + 2, ry * 2 + 2); ctx.fillStyle = skin; ctx.beginPath(); if (shape === 'square') ctx.rect(-rx + 0.8, -ry + 0.7, rx * 2, ry * 2); else ctx.ellipse(0.8, 0.65, rx, ry, 0, 0, 7); ctx.fill();
         ctx.fillStyle = lt(skin); ctx.fillRect(2.2, -1.25, 1.5, 0.7); ctx.fillRect(1.4, 2.6, 2.6, 0.6); ctx.restore(); }
       if (f.style === 'paint') { ctx.fillStyle = f.c1; ctx.beginPath(); ctx.ellipse(0.5, 0, rx - 0.3, ry - 0.3, 0, 0, 7); ctx.fill(); ctx.fillStyle = f.c2; ctx.fillRect(1.5, 0.2, 3, 1.2); ctx.fillRect(1.6, -2.5, 2.4, 0.9); }
@@ -392,13 +411,13 @@ export function drawWrestler(ctx, look, pose, sx, sy, face, o = {}) {
         ctx.fillStyle = f.c3 || '#d4af37'; ctx.beginPath(); ctx.moveTo(1.0, 2.5); ctx.lineTo(2.6, ry + 0.2); ctx.lineTo(4.2, 2.3); ctx.closePath(); ctx.fill(); ctx.fillRect(-2.2, ry - 1.0, 4.2, 1.2); // forehead crest + crown stripe
         ctx.fillStyle = skin; ctx.fillRect(2.4, -3.0, 1.6, 1.0); }
       if (f.style === 'halfmask') { ctx.fillStyle = f.c1; ctx.beginPath(); ctx.ellipse(0, 1, rx + 0.2, ry - 0.8, 0, Math.PI, 0, true); ctx.fill(); ctx.fillRect(-rx, -0.4, rx * 2 + 0.2, 1.8); ctx.fillStyle = f.c2; ctx.fillRect(1.6, 0.1, 2.8, 1.2); }
-      if (f.style === 'stitchmask') { ctx.save(); ctx.beginPath(); if (shape === 'square') ctx.rect(-rx, -ry, rx * 2, ry * 2); else ctx.ellipse(0, 0, rx, ry, 0, 0, 7); ctx.clip(); // Abyss 2005: forehead → under the mouth, chin free
+      if (f.style === 'stitchmask') { ctx.save(); headPathS(ctx, shape, rx, ry); ctx.clip(); // Abyss 2005: forehead → under the mouth, chin free
         ctx.fillStyle = f.c1; ctx.beginPath(); ctx.moveTo(-rx - 1, -2.2); ctx.lineTo(1.2, -3.0); ctx.lineTo(rx + 1, -3.5); ctx.lineTo(rx + 1, ry + 1); ctx.lineTo(-rx - 1, ry + 1); ctx.closePath(); ctx.fill();
         ctx.fillStyle = f.c3 || lt(f.c1); ctx.fillRect(2.4, -1.0, 2.2, 0.7); ctx.fillRect(0.6, 2.2, 3.0, 0.5); // sheen on the cheek + brow ridge
         ctx.fillStyle = shade(f.c1, -0.4); ctx.fillRect(1.5, -0.15, 2.7, 1.95); // deep eye holes
         ctx.fillStyle = f.c2; ctx.fillRect(1.9, -2.85, 2.6, 1.05); ctx.fillStyle = shade(f.c2, -0.4); for (const x of [2.5, 3.2, 3.9]) ctx.fillRect(x, -2.85, 0.3, 1.05); // stitched red mouth panel
         ctx.fillStyle = shade(f.c1, -0.35); ctx.fillRect(-rx, -2.6, rx + 1.4, 0.5); ctx.restore(); } // strap edge along the jaw
-      if (f.style === 'nosemask') { ctx.save(); ctx.beginPath(); if (shape === 'square') ctx.rect(-rx, -ry, rx * 2, ry * 2); else ctx.ellipse(0, 0, rx, ry, 0, 0, 7); ctx.clip(); // Abyss 2010: forehead, eyes, nose
+      if (f.style === 'nosemask') { ctx.save(); headPathS(ctx, shape, rx, ry); ctx.clip(); // Abyss 2010: forehead, eyes, nose
         ctx.fillStyle = f.c1; ctx.beginPath(); ctx.moveTo(-rx - 1, -0.6); ctx.lineTo(2.9, -1.2); ctx.lineTo(3.7, -2.15); ctx.lineTo(rx + 1, -1.6); ctx.lineTo(rx + 1, ry + 1); ctx.lineTo(-rx - 1, ry + 1); ctx.closePath(); ctx.fill();
         ctx.fillStyle = f.c2 || lt(f.c1); ctx.fillRect(1.45, -0.1, 2.8, 2.15); ctx.fillStyle = skin; ctx.fillRect(1.75, 0.15, 2.25, 1.6); // eye holes: thin trim + skin round the eyes
         ctx.fillStyle = lt(f.c1); ctx.fillRect(3.6, -1.5, 0.9, 1.3); ctx.restore(); } // nose piece highlight
@@ -431,7 +450,7 @@ export function drawWrestler(ctx, look, pose, sx, sy, face, o = {}) {
         if (fc.style !== 'stubble') { ctx.fillStyle = shade(skin, -0.4); ctx.fillRect(2.7, -2.6, 1.1, 0.45); } // mouth stays readable through the beard
       }
       }
-      hairShape(ctx, look.hair.style, rx, ry, 0, look.hair.c1, look.hair.c2, f.style === 'mask' || f.style === 'luchamask', J.ang, hairSway);
+      hairShape(ctx, look.hair.style, rx, ry, 0, look.hair.c1, look.hair.c2, f.style === 'mask' || f.style === 'luchamask', J.ang, hairSway, !!o.hd);
       hatShape(ctx, look.hat, rx, ry, 0);
       if (o.hd) hairHD(ctx, look, rx, ry);
       if (o.blood > 0) { ctx.fillStyle = '#b3001b'; ctx.globalAlpha = Math.min(1, 0.4 + o.blood); ctx.fillRect(0.5, 1.8, 3.6, 1.6); if (o.blood > 0.35) { ctx.fillRect(2.8, -3.5, 1.2, 5); ctx.fillRect(1.0, -4, 0.9, 5); } if (o.blood > 0.7) ctx.fillRect(-1.2, -3, 1, 6); ctx.globalAlpha = o.alpha ?? 1; }
@@ -441,6 +460,8 @@ export function drawWrestler(ctx, look, pose, sx, sy, face, o = {}) {
   // HD faces (render.js hdHeads): o.part = 'head' draws only the head (outline + fill) at the overlay's resolution; 'farm' only the front arm (its silhouette masks the head)
   if (o.part === 'head') { if (!o.hd) drawHead(0); drawHead(1); ctx.restore(); return J; } // HD: no outline of its own, the pixel sprite's 1-px outline frames it
   if (o.part === 'farm') { drawLimbArm(J.fa, false, 0); drawLimbArm(J.fa, false, 1); ctx.restore(); return J; }
+  if (o.part === 'fleg') { drawLeg(J.fl, false, 0); drawLeg(J.fl, false, 1); ctx.restore(); return J; }
+  if (o.part === 'prints') { drawPrints(ctx, look, J); ctx.restore(); return J; } // HD gear prints (render/hd-heads.js): the printed art (decal kind 'print') at the overlay's resolution
   // shadow-free; order: back arm, back leg, torso, front leg, head, front arm
   for (let pass = 0; pass < 2; pass++) {
     if (pass === 1) { drawLimbArm(J.ba, true, 1); drawLeg(J.bl, true, 1); drawTorso(1); drawLeg(J.fl, false, 1); drawHead(1); drawLimbArm(J.fa, false, 1); }
@@ -516,6 +537,12 @@ function torsoInk(ctx, look, hip, sh, ww, cw, fx, fy) { const t = look.tattoo, s
     if (st === 'full') { const d = part(hip, sh, 0.45); ctx.fillStyle = ink; ctx.beginPath(); ctx.ellipse(d.x + fx * (ww / 2 - 2.4), d.y + fy * (ww / 2 - 2.4), 1.7, 2.6, 0, 0, 7); ctx.fill(); } }
   if (st === 'back' || st === 'full') { const c = part(hip, sh, 0.62); ctx.fillStyle = ink; ctx.beginPath(); ctx.ellipse(c.x - fx * (cw / 2 - 2.0), c.y - fy * (cw / 2 - 2.0), 1.9, 3.6, 0, 0, 7); ctx.fill();
     ctx.fillStyle = mid; ctx.fillRect(c.x - fx * (cw / 2 - 2.0) - 0.4, c.y - fy * (cw / 2 - 2.0) - 0.5, 0.8, 1); } }
+/** HD gear prints: the chest/waist print decals (kind 'print') alone, placed exactly like the sprite's own decal pass, from the full art (d.src) */
+export function hasPrints(look) { return !!(look && look.decals && look.decals.some(d => d && d.src && d.kind === 'print' && d.slot !== 'arm' && d.slot !== 'leg')); }
+function drawPrints(ctx, look, J) { const hip = J.hip, sh = J.sh;
+  for (const d of (look.decals || [])) { if (!d || !d.src || d.kind !== 'print') continue; if (d.robe && !look._robed || d.ring && look._robed) continue; const slot = d.slot || 'chest'; if (slot === 'arm' || slot === 'leg') continue; const im = cachedImg(d.src); if (!im) continue;
+    const c = part(hip, sh, d.at ?? (slot === 'waist' ? 0.1 : 0.62)), off = d.off ?? (slot === 'back' ? -2.5 : slot === 'waist' ? 0 : 2.5), sz = (d.size || 1) * (slot === 'waist' ? 4 : 6), dw = sz * (d.w || 1), dh = sz * (d.h || 1);
+    ctx.save(); ctx.translate(c.x + Math.cos(J.tang) * off, c.y - Math.sin(J.tang) * off); ctx.rotate(-J.tang); ctx.scale(1, -1); ctx.imageSmoothingEnabled = true; ctx.drawImage(im, -dw / 2, -dh / 2, dw, dh); ctx.restore(); } }
 // uploaded images on limbs (tattoos / arm & leg prints): drawn along the limb, mid upper-arm / thigh
 function limbDecals(ctx, look, slot, a, b, c, w) { for (const d of (look.decals || [])) { if (!d || !d.src || d.slot !== slot) continue; const im = cachedImg(d.src); if (!im) continue;
   const m = part(a, b, slot === 'leg' ? 0.55 : 0.5), ang = Math.atan2(b.y - a.y, b.x - a.x); const sz = (d.size || 1) * (slot === 'leg' ? 5 : 4.2);
@@ -545,7 +572,7 @@ function hatShape(ctx, h, rx, ry, e) { const st = h && h.style; if (!st || st ==
 // Short / medium styles leave a forehead under the hairline, a sideburn and the ear showing (no skull-cap); long styles add
 // volume on top, a side lock over the ear and a mass hanging past the neck with darker strands and a c2 highlight.
 export const HAIR_HANG = ['long', 'shoulder', 'halfshave', 'wild', 'dreads', 'braids', 'locs', 'mane'];
-function hairShape(ctx, st, rx, ry, e, c1, c2, masked, ang = 0, sw = 0) {
+function hairShape(ctx, st, rx, ry, e, c1, c2, masked, ang = 0, sw = 0, hd = false) {
   if (!st || st === 'bald') return;
   const out = e > 0, hangOk = st === 'ponytail' || st === 'mohawk' || HAIR_HANG.includes(st) || st === 'mullet' || st === 'swept' || st === 'medium';
   if (masked && !['ponytail', 'long', 'mohawk', 'shoulder', 'dreads', 'braids', 'locs', 'halfshave', 'wild', 'mane'].includes(st)) return;
@@ -557,14 +584,14 @@ function hairShape(ctx, st, rx, ry, e, c1, c2, masked, ang = 0, sw = 0) {
   const grav = (k = 0.75) => Math.max(-1.3, Math.min(1.3, ang * k)) + sw * 0.07; // hang with gravity + a little sway
   // hair on top of the head with a real hairline: forehead skin between brow and hairline, sideburn in front of the ear,
   // hair behind the ear down to the nape. vol = height above the skull, hl = front hairline y, back = nape y, sb = sideburn bottom y
-  const top = (vol = 0.4, hl = 3.35, back = -3.0, sb = -0.5, ear = true) => {
+  const top = (vol = 0.4, hl = 3.35, back = -3.0, sb = -0.5, ear = true, plain = false) => {
     if (masked) return;
     const ax = rx + 0.3 + vol * 0.3, ay = ry + vol - 0.25;
     const a0 = Math.asin(Math.min(0.95, (hl + 0.1 - 0.25) / ay)); ctx.beginPath(); ctx.moveTo(1.9, hl - 0.25); ctx.lineTo(-0.25 + ax * Math.cos(a0) - 0.4, hl); ctx.ellipse(-0.25, 0.25, ax, ay, 0, a0, Math.PI + 0.78, false);
     if (ear) { ctx.lineTo(-rx + 0.7, back); ctx.lineTo(-1.35, back + 0.5); ctx.lineTo(-1.35, 1.35); ctx.lineTo(-0.5, 1.85); ctx.lineTo(0.25, 1.55); ctx.lineTo(0.3, sb); ctx.lineTo(0.95, sb); ctx.lineTo(1.05, 2.35); }
     else { ctx.lineTo(-rx + 0.5, back); ctx.lineTo(1.0, back); ctx.lineTo(1.05, 2.35); }
     ctx.closePath(); fin();
-    if (!out) { // strands swept back over the crown + highlight
+    if (!out && !plain) { // strands swept back over the crown + highlight
       line(dark, 0.45, [1.6, hl + vol * 0.6 + 0.6, -0.6, ry + vol * 0.5 - 0.2, -2.6, ry * 0.55]);
       if (hi) line(hi, 0.6, [2.4, hl + vol * 0.5 + 0.35, 0.2, ry + vol - 0.5, -1.8, ry + vol * 0.4 - 0.6]); }
   };
@@ -582,6 +609,14 @@ function hairShape(ctx, st, rx, ry, e, c1, c2, masked, ang = 0, sw = 0) {
   switch (st) {
     case 'buzz': if (!out) { ctx.globalAlpha *= 0.7; top(0, 3.45, -2.8, 0.2); ctx.globalAlpha /= 0.7; } break;
     case 'crew': top(0.2, 3.45, -2.9, -0.2); break;
+    case 'fade': case 'fadetop': { // short faded back + sides (c2 = the faded tone) under longer hair on top (c1): John Cena 2025 ('fade', swept back), Matt Cardona 2026 ('fadetop', textured messy top)
+      const tall = st === 'fadetop', vol = tall ? 0.7 : 0.3; if (out) { top(vol, 3.45, -2.9, -0.2); if (tall) poly([-2.6, ry + 0.1, -1.9, ry + 1.35, -0.6, ry + 1.1, 0.4, ry + 1.55, 1.6, ry + 1.2, 2.6, ry + 1.25, 2.9, ry - 0.3]); break; }
+      if (!hd) { ctx.fillStyle = c2 && c2 !== c1 ? c2 : shade(c1, 0.3); top(vol, 3.45, -2.9, -0.2, true, true); } // HD: face-hd.js hairHD paints a soft clipper fade instead of the flat tone
+      ctx.save(); ctx.beginPath(); ctx.moveTo(-rx - 3, tall ? 1.3 : 1.7); ctx.lineTo(rx + 3, tall ? 2.6 : 2.8); ctx.lineTo(rx + 3, ry + 4); ctx.lineTo(-rx - 3, ry + 4); ctx.closePath(); ctx.clip();
+      ctx.fillStyle = c1; top(vol, 3.45, -2.9, -0.2, true, true); ctx.restore();
+      if (tall) { ctx.fillStyle = c1; poly([-2.6, ry + 0.1, -1.9, ry + 1.35, -0.6, ry + 1.1, 0.4, ry + 1.55, 1.6, ry + 1.2, 2.6, ry + 1.25, 2.9, ry - 0.3]); }
+      line(dark, 0.4, [2.4, ry + (tall ? 0.9 : 0.35), 0.2, ry + (tall ? 1.3 : 0.5), -2.4, ry * 0.62]); if (hi) line(hi, 0.5, [2.8, ry + (tall ? 1.2 : 0.55), 0.6, ry + (tall ? 1.55 : 0.75), -1.6, ry * 0.8 + 0.4]);
+      break; }
     case 'short': top(0.45, 3.35, -3.0, -0.5); break;
     case 'slick': top(0.25, 3.50, -3.2, -0.3); if (!out) line(hi || dark, 0.5, [2.6, 3.6, -0.5, 4.0, -3.3, 2.0]); break;
     case 'spiky': top(0.3, 3.35, -2.9, -0.3); for (let i = 0; i < 4; i++) poly([-3 + i * 2, ry - 0.3, -1.6 + i * 2.1, ry + 2.6 - (i === 0 ? 0.6 : 0), -0.8 + i * 2, ry - 0.4]); break;

@@ -6,7 +6,7 @@
 // then the frame's full-screen light (vignette, venue light, entrance tint, flash) is laid over it, then it is copied to the HUD
 // canvas under the HUD text. Skipped (pixel head stays) in cage/structure matches, mid-turn squash, flashes and fades.
 // Options → Faces: HD (default) / Classic. Cost: ~0.05–0.15 ms per head (vector face + a few mask blits), no getImageData.
-import { drawWrestler, joints, HEAD_K, getPose } from './sprite.js';
+import { drawWrestler, joints, HEAD_K, getPose, hasPrints } from './sprite.js';
 import { blitLog } from './crisp.js';
 import * as T from './arena-tex.js';
 import { RING_Z, POST_Z } from '../engine/ring.js';
@@ -27,18 +27,18 @@ export function hdHeadsAllowed(r) { const m = r.m; if (!m || !r.opts.hdHeads) re
 /** queue a head (called right after its sprite blit) */
 export function queueHead(r, look, pose, px, py, face, pxScale, o) {
   if (o.flash || o.alpha !== undefined || (o.sqx !== undefined && o.sqx < 0.98)) return;
-  (r.headJobs || (r.headJobs = [])).push({ look, pose: Object.assign({}, pose), px: Math.round(px), py: Math.round(py), face, pxScale, blood: o.blood || 0, robe: !!o.robe, sway: o.sway, idx: blitLog.list.length, stage: r._stage || 0 });
+  (r.headJobs || (r.headJobs = [])).push({ look, pose: Object.assign({}, pose), px: Math.round(px), py: Math.round(py), face, pxScale, blood: o.blood || 0, robe: !!o.robe, sway: o.sway, expr: o.expr || '', idx: blitLog.list.length, stage: r._stage || 0 });
 }
 
 // head cache: the full-resolution head (no masks) per look × facing × scale × head angle (3° steps) × hair sway × blood, drawn centred
 const hcache = new WeakMap(); let hcount = 0; const hring = []; const HMAX = 140; export const headStats = { hit: 0, miss: 0 };
 function cachedHead(look, pose, J, face, scale, hs, o) {
-  const ang = Math.round(J.ang * 180 / Math.PI / 3); const key = face + '|' + scale.toFixed(2) + '|' + ang + '|' + (o.sway || 0) + '|' + Math.round((o.blood || 0) * 10) + (o.robe ? 'r' : '');
+  const ang = Math.round(J.ang * 180 / Math.PI / 3); const key = face + '|' + scale.toFixed(2) + '|' + ang + '|' + (o.sway || 0) + '|' + Math.round((o.blood || 0) * 10) + (o.robe ? 'r' : '') + (o.expr ? '|' + o.expr : '');
   let M = hcache.get(look); if (!M) { M = new Map(); hcache.set(look, M); } let E = M.get(key); if (E) { headStats.hit++; return E; } headStats.miss++;
   const S = scale * hs, R = Math.ceil(15 * S * HEAD_K) + 2, c = document.createElement('canvas'); c.width = c.height = R * 2; const g = c.getContext('2d');
   // place the feet so the head joint lands on the canvas centre; quantized angle = same rotation for every pose sharing this key
   const p = Object.assign({}, pose); const fx = R - face * S * J.head.x, fy = R + S * J.head.y;
-  drawWrestler(g, look, p, fx, fy, face, { scale, hd: true, part: 'head', blood: o.blood, robe: o.robe, sway: o.sway });
+  drawWrestler(g, look, p, fx, fy, face, { scale, hd: true, part: 'head', blood: o.blood, robe: o.robe, sway: o.sway, expr: o.expr });
   E = { c, R }; M.set(key, E); hring.push([M, key]); hcount++; while (hcount > HMAX) { const [m0, k0] = hring.shift(); m0.delete(k0); hcount--; }
   return E;
 }
@@ -79,17 +79,22 @@ export function drawHeads(r, h) {
   for (const j of jobs) {
     const hs = (j.look.height || 185) / 185, S = j.pxScale * hs; const J = joints(Object.assign({}, getPose(null), j.pose), LIMBS);
     const hx = j.px + j.face * S * J.head.x, hy = j.py - S * J.head.y; const E = cachedHead(j.look, j.pose, J, j.face, j.pxScale * K, hs, j);
-    const Rm = E.R / K; const bx = Math.floor(hx - Rm), by = Math.floor(hy - Rm), bw = Math.ceil(Rm * 2) + 1, bh = bw; if (bx > r.c.width || by > r.c.height || bx + bw < 0 || by + bh < 0) continue;
+    const Rm = E.R / K; let bx = Math.floor(hx - Rm), by = Math.floor(hy - Rm), bw = Math.ceil(Rm * 2) + 1, bh = bw;
+    // HD gear prints (WWE Pack 2027-01-02: Cena's tee print, Cardona's trunks art): the box grows to take in the torso (hip → shoulders ± chest)
+    const pr = hasPrints(j.look); if (pr) { const tr = 11 * S; const x0 = Math.min(bx, Math.floor(j.px + j.face * S * J.hip.x - tr), Math.floor(j.px + j.face * S * J.sh.x - tr)), y0 = Math.min(by, Math.floor(j.py - S * J.sh.y - tr), Math.floor(j.py - S * J.hip.y - tr)); const x1 = Math.max(bx + bw, Math.ceil(j.px + j.face * S * J.hip.x + tr), Math.ceil(j.px + j.face * S * J.sh.x + tr)), y1 = Math.max(by + bh, Math.ceil(j.py - S * J.hip.y + tr), Math.ceil(j.py - S * J.sh.y + tr)); bx = x0; by = y0; bw = x1 - x0; bh = y1 - y0; }
+    if (bx > r.c.width || by > r.c.height || bx + bw < 0 || by + bh < 0) continue;
     // what was drawn over this head on the pixel canvas
     const fa = J.fa; let ax0 = 1e9, ay0 = 1e9, ax1 = -1e9, ay1 = -1e9; for (const q of fa) { const X = j.px + j.face * S * q.x, Y = j.py - S * q.y; if (X < ax0) ax0 = X; if (X > ax1) ax1 = X; if (Y < ay0) ay0 = Y; if (Y > ay1) ay1 = Y; }
-    const aw = 4 * S, arm = !(ax1 + aw < hx - 6 * S || ax0 - aw > hx + 6 * S || ay1 + aw < hy - 6 * S || ay0 - aw > hy + 6 * S);
+    const aw = 4 * S, arm = pr || !(ax1 + aw < hx - 6 * S || ax0 - aw > hx + 6 * S || ay1 + aw < hy - 6 * S || ay0 - aw > hy + 6 * S);
     const L = blitLog.list, later = []; for (let i = j.idx; i < L.length; i++) { const b = L[i]; if (b.x > bx + bw || b.y > by + bh || b.x + b.w < bx || b.y + b.h < by) continue; later.push(b); }
     const ropes = j.stage <= 2 && m.ring ? m.ring.rings.filter(rg => nearRopes(r, rg, bx, by, bw, bh)) : [];
     const ring = j.stage === 0 && r.ringL, fg = r.fgAt ? r.fgAt(bx, by, bw, bh) : !!r.fg; const light = lightAt(r, hx, hy, cheer);
     const X0 = bx * K, Y0 = by * K, W = bw * K, H = bh * K; const g = scratch(W, H); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.clearRect(0, 0, W, H);
+    if (pr) drawWrestler(g, j.look, j.pose, j.px * K - X0, j.py * K - Y0, j.face, { scale: j.pxScale * K, part: 'prints', robe: j.robe }); // the print, under his head
     g.drawImage(E.c, Math.round(hx * K - X0 - E.R), Math.round(hy * K - Y0 - E.R));
     g.globalCompositeOperation = 'destination-out';
-    if (arm) drawWrestler(g, j.look, j.pose, j.px * K - X0, j.py * K - Y0, j.face, { scale: j.pxScale * K, part: 'farm', sway: j.sway }); // his own front arm over his head
+    if (arm) drawWrestler(g, j.look, j.pose, j.px * K - X0, j.py * K - Y0, j.face, { scale: j.pxScale * K, part: 'farm', sway: j.sway, robe: j.robe }); // his own front arm over his head (and over his print)
+    if (pr) drawWrestler(g, j.look, j.pose, j.px * K - X0, j.py * K - Y0, j.face, { scale: j.pxScale * K, part: 'fleg', robe: j.robe }); // front leg over a trunks print
     g.setTransform(K, 0, 0, K, -X0, -Y0); g.imageSmoothingEnabled = false;
     for (const b of later) g.drawImage(b.c, b.x, b.y, b.w, b.h); // sprites drawn after him
     const sub = (img, ix, iy) => { const sx = bx - ix, sy = by - iy; const x0 = Math.max(0, sx), y0 = Math.max(0, sy), x1 = Math.min(img.width, sx + bw), y1 = Math.min(img.height, sy + bh); if (x1 > x0 && y1 > y0) g.drawImage(img, x0, y0, x1 - x0, y1 - y0, ix + x0, iy + y0, x1 - x0, y1 - y0); };

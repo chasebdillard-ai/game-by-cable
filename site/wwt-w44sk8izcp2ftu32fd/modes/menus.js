@@ -27,7 +27,12 @@ import * as ACCT from '../data/accounts.js';
 export const VERSION = 'v0.3.5 · Phase 3.5';
 let G = null; export function bind(game) { G = game; }
 
-export function portrait(w, cw = 36, ch = 44, pose = 'stance') { const c = el('canvas', { width: cw, height: ch }); if (w) lazyPortrait(c, w.look, getPose(pose), 1, 0.92); return c; }
+export function portrait(w, cw = 36, ch = 44, pose = 'stance') { if (w && w.portrait) return photoPortrait(w, cw, ch); const c = el('canvas', { width: cw, height: ch }); if (w) lazyPortrait(c, w.look, getPose(pose), 1, 0.92); return c; }
+/** select-screen art cut from the owner's own photo (w.portrait, WWE Pack 2027-01-02: "use cut-outs from my photos if that's the most accurate"):
+ *  drawn at 3× for sharp cards on TVs/phones, smooth (not pixelated), the figure's top-centre kept; falls back to the sprite if the file fails */
+function photoPortrait(w, cw, ch) { const c = el('canvas', { width: cw * 3, height: ch * 3, style: { width: cw + 'px', height: ch + 'px', imageRendering: 'auto' } }); const im = new Image();
+  im.onload = () => { const g = c.getContext('2d'); const k = Math.max(c.width / im.width, c.height / im.height), dw = im.width * k, dh = im.height * k; g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(im, (c.width - dw) / 2, 0, dw, dh); };
+  im.onerror = () => { c.width = cw; c.height = ch; c.style.imageRendering = ''; lazyPortrait(c, w.look, getPose('stance'), 1, 0.92); }; im.src = w.portrait; return c; }
 
 /** the official WrestleWorld 2027 logo (owner-supplied art): WebP with a PNG fallback; 'big' = title screen size */
 function brandLogo(cls, size) { const f = size === 'big' ? 'wrestleworld-logo' : 'wrestleworld-logo-sm'; return el('picture', { class: cls },

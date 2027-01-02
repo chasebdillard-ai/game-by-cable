@@ -7,6 +7,7 @@
 // drawing for those. Data: look.face.hd names a per-wrestler paint ('darby' half-skull, 'jeff' Jeff Hardy's painted face), set in
 // data/presentation.js so pack rebuilds never drop it. Self-drawn shapes only (no photo textures, no copied art).
 import { shade } from '../engine/util.js';
+import { headPathS } from './sprite.js';
 
 const OWN = new Set(['none', 'skull', 'eyepaint', 'halfpaint', 'stitchmask', 'nosemask']);
 const mix = (a, b, k) => { const A = parseInt(a.slice(1), 16), B = parseInt(b.slice(1), 16); const c = s => Math.round(((A >> s) & 255) * (1 - k) + ((B >> s) & 255) * k); return '#' + [16, 8, 0].map(s => c(s).toString(16).padStart(2, '0')).join(''); };
@@ -20,13 +21,13 @@ function stroke(ctx, col, w, pts, close) { ctx.strokeStyle = col; ctx.lineWidth 
 function ell(ctx, col, x, y, a, b, r = 0) { ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(x, y, a, b, r, 0, Math.PI * 2); ctx.fill(); }
 function curve(ctx, col, w, x0, y0, cx, cy, x1, y1) { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.quadraticCurveTo(cx, cy, x1, y1); ctx.stroke(); }
 /** the head's own outline shape as a clip path (ellipse, or the square jaw) */
-function headPath(ctx, shape, rx, ry) { ctx.beginPath(); if (shape === 'square') { const r = 1.1; ctx.moveTo(-rx + r, -ry); ctx.lineTo(rx - r, -ry); ctx.quadraticCurveTo(rx, -ry, rx, -ry + r); ctx.lineTo(rx, ry - r); ctx.quadraticCurveTo(rx, ry, rx - r, ry); ctx.lineTo(-rx + r, ry); ctx.quadraticCurveTo(-rx, ry, -rx, ry - r); ctx.lineTo(-rx, -ry + r); ctx.quadraticCurveTo(-rx, -ry, -rx + r, -ry); ctx.closePath(); } else ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2); }
+function headPath(ctx, shape, rx, ry) { if (shape === 'jaw') return headPathS(ctx, shape, rx, ry); ctx.beginPath(); if (shape === 'square') { const r = 1.1; ctx.moveTo(-rx + r, -ry); ctx.lineTo(rx - r, -ry); ctx.quadraticCurveTo(rx, -ry, rx, -ry + r); ctx.lineTo(rx, ry - r); ctx.quadraticCurveTo(rx, ry, rx - r, ry); ctx.lineTo(-rx + r, ry); ctx.quadraticCurveTo(-rx, ry, -rx, ry - r); ctx.lineTo(-rx, -ry + r); ctx.quadraticCurveTo(-rx, -ry, -rx + r, -ry); ctx.closePath(); } else ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2); }
 
 /**
  * Paint the face (everything between the skin fill and the hair). Returns false when this style is left to sprite.js.
  * o: { blood, yell } ; hairC = hair colour (brows), bald = no hair
  */
-export function drawFaceHD(ctx, look, rx, ry, shape, skin) {
+export function drawFaceHD(ctx, look, rx, ry, shape, skin, expr) {
   const f = look.face || {}, fc = look.facial || {}, st = f.style || 'none', v = f.hd || '';
   if (!OWN.has(st) && !v) return false;
   if (st === 'stitchmask' || st === 'nosemask') return false;
@@ -48,7 +49,7 @@ export function drawFaceHD(ctx, look, rx, ry, shape, skin) {
   if (paint) paintLayer(ctx, paint, f, rx, ry, shape);
   const painted = paint === 'skull' || paint === 'jeff';
   // ---- ear (behind the cheek): C-shaped rim, inner fold, lobe; Jeff Hardy's ear gauges
-  if (!painted || paint === 'jeff') {
+  if ((!painted || paint === 'jeff') && v !== 'cena' && v !== 'cardona') {
     ell(ctx, sD, -0.6, 0.15, 0.95, 1.35, -0.15); ell(ctx, skin, -0.5, 0.2, 0.62, 1.0, -0.15); curve(ctx, sDD, 0.28, -0.2, 0.95, -0.95, 0.5, -0.45, -0.7);
     if (v === 'jeff') { ell(ctx, '#0e0e10', -0.55, -0.95, 0.42, 0.42); ell(ctx, shade(skin, -0.35), -0.55, -0.95, 0.18, 0.18); }
   }
@@ -72,13 +73,61 @@ export function drawFaceHD(ctx, look, rx, ry, shape, skin) {
   if (fem) fillP(ctx, browC, [ex - 1.1, ey + 1.0, ex + 0.2, ey + 1.38, ex + 1.3, ey + 1.15, ex + 1.25, ey + 0.92, ex + 0.2, ey + 1.08, ex - 1.1, ey + 0.78]);
   else fillP(ctx, browC, [ex - 1.3, ey + 1.2, ex + 0.2, ey + 1.5, ex + 1.4, ey + 1.18, ex + 1.35, ey + 0.72, ex + 0.2, ey + 0.95, ex - 1.3, ey + 0.82]);
   if (!painted) { ctx.globalAlpha = 0.5; stroke(ctx, sD, 0.25, [ex + 0.2, ey + 1.6, ex + 1.2, ey + 1.5]); ctx.globalAlpha = 1; } // brow ridge
-  // ---- mouth: lips at the front of the face, corner crease
-  if (!painted) { const my = -2.55; fillP(ctx, lip, [nx - 1.55, my + 0.1, nx - 0.3, my + 0.45, nx + 0.15, my + 0.25, nx + 0.1, my - 0.35, nx - 0.5, my - 0.55, nx - 1.55, my - 0.05]); stroke(ctx, shade(lip, -0.35), 0.22, [nx - 1.6, my + 0.02, nx - 0.4, my + 0.12, nx + 0.15, my + 0.05]); stroke(ctx, sD, 0.2, [nx - 1.75, my + 0.35, nx - 1.65, my - 0.25]); ctx.globalAlpha = 0.45; stroke(ctx, sD, 0.2, [nx - 0.8, -1.3, nx - 1.55, my + 0.55]); ctx.globalAlpha = 1; } // nasolabial fold
+  // ---- mouth: lips at the front of the face, corner crease (per-wrestler grins: see likeness() below)
+  const own = v === 'cena' || v === 'cardona';
+  if (own) likenessUnder(ctx, v, look, rx, ry, skin, expr);
+  if (!painted && !own) { const my = -2.55; fillP(ctx, lip, [nx - 1.55, my + 0.1, nx - 0.3, my + 0.45, nx + 0.15, my + 0.25, nx + 0.1, my - 0.35, nx - 0.5, my - 0.55, nx - 1.55, my - 0.05]); stroke(ctx, shade(lip, -0.35), 0.22, [nx - 1.6, my + 0.02, nx - 0.4, my + 0.12, nx + 0.15, my + 0.05]); stroke(ctx, sD, 0.2, [nx - 1.75, my + 0.35, nx - 1.65, my - 0.25]); ctx.globalAlpha = 0.45; stroke(ctx, sD, 0.2, [nx - 0.8, -1.3, nx - 1.55, my + 0.55]); ctx.globalAlpha = 1; } // nasolabial fold
   // chin point
   if (!painted) { ctx.globalAlpha = 0.5; curve(ctx, sD, 0.25, nx - 1.6, -ry + 0.6, nx - 0.7, -ry + 0.1, nx - 0.2, -ry + 0.9); ctx.globalAlpha = 1; }
   if (paint === 'darby' || painted) paintTop(ctx, paint, f, rx, ry, ex, ey); // socket/teeth over the features
   if (fc.style && fc.style !== 'none' && !painted) facialHD(ctx, fc, skin, rx, ry, shape);
+  if (own) likenessOver(ctx, v, look, rx, ry, skin, expr);
   return true;
+}
+
+// ---- WWE Pack likenesses (2027-01-02, by eye vs the owner's photos): John Cena (RR 2025) and Matt Cardona (WWE 2026).
+// Cena: broad square jaw + square chin with a faint cleft, heavy straight brow over deep-set blue-grey eyes, strong straight nose, big
+// ears set well back, tight-lipped grin with deep smile lines. Cardona: thick dark full beard up to the fade, heavy dark brows, a wide
+// toothy grin through the beard; expr 'taunt' = eyes squeezed shut, mouth wide open, tongue out (his studio-photo / "woo woo woo" face).
+function likenessUnder(ctx, v, look, rx, ry, skin, expr) {
+  const sD = shade(skin, -0.16), sDD = shade(skin, -0.32), sL = shade(skin, 0.12), nx = rx, my = -2.55;
+  if (v === 'cena') {
+    ctx.save(); headPath(ctx, 'jaw', rx, ry); ctx.clip();
+    ctx.globalAlpha = 0.55; fillP(ctx, sD, [-1.2, -1.2, 0.6, -2.2, nx * 0.42, -ry + 0.15, -rx * 0.4, -ry * 0.86]); ctx.globalAlpha = 1; // masseter / jaw-angle shadow
+    ctx.globalAlpha = 0.6; curve(ctx, sDD, 0.32, -1.4, -1.6, 0.2, -ry + 0.2, nx * 0.42, -ry + 0.05); ctx.globalAlpha = 1; // jawline
+    ctx.globalAlpha = 0.45; ell(ctx, sL, nx - 0.9, -ry + 1.05, 0.55, 0.3, 0.1); ctx.globalAlpha = 0.5; stroke(ctx, sD, 0.14, [nx - 0.5, -ry + 0.35, nx - 0.55, -ry + 0.85]); ctx.globalAlpha = 1; // square chin + faint cleft
+    ctx.restore();
+    // grin: closed-mouth smile, corner pulled up and back, top teeth just showing
+    fillP(ctx, shade(skin, -0.45), [nx - 1.9, my + 0.6, nx - 1.0, my + 0.28, nx - 0.05, my + 0.3, nx - 0.05, my - 0.02, nx - 1.0, my - 0.12, nx - 1.8, my + 0.3]); // mouth line, corner pulled up
+    fillP(ctx, '#ece5da', [nx - 1.0, my + 0.24, nx - 0.3, my + 0.26, nx - 0.3, my + 0.06, nx - 0.95, my + 0.04]); // top teeth just showing
+    fillP(ctx, mix(skin, '#9a4a44', 0.3), [nx - 1.2, my - 0.06, nx - 0.02, my - 0.03, nx - 0.12, my - 0.42, nx - 0.85, my - 0.5]); // lower lip
+    ctx.globalAlpha = 0.55; stroke(ctx, sDD, 0.16, [nx - 0.7, -1.3, nx - 1.6, my + 0.4, nx - 1.95, my + 0.75]); ctx.globalAlpha = 1; // smile line
+    ctx.globalAlpha = 0.5; stroke(ctx, sD, 0.2, [nx - 2.2, my + 0.9, nx - 2.35, my - 0.2]); ctx.globalAlpha = 1; // cheek crease
+  } else if (v === 'cardona') {
+    const open = expr === 'taunt';
+    if (open) { fillP(ctx, '#2a0c10', [nx - 1.6, my + 0.55, nx + 0.35, my + 0.45, nx + 0.45, my - 1.35, nx - 1.3, my - 1.1]); fillP(ctx, '#f1ece4', [nx - 1.4, my + 0.5, nx + 0.35, my + 0.42, nx + 0.33, my + 0.08, nx - 1.35, my + 0.15]); }
+    else { fillP(ctx, '#2a0c10', [nx - 1.8, my + 0.5, nx + 0.25, my + 0.45, nx + 0.2, my - 0.55, nx - 1.6, my - 0.2]); fillP(ctx, '#f1ece4', [nx - 1.55, my + 0.45, nx + 0.22, my + 0.4, nx + 0.2, my - 0.02, nx - 1.5, my + 0.08]); fillP(ctx, '#e6ded2', [nx - 1.35, my - 0.42, nx + 0.15, my - 0.5, nx + 0.15, my - 0.28, nx - 1.3, my - 0.2]); } // wide toothy grin
+  }
+}
+function likenessOver(ctx, v, look, rx, ry, skin, expr) {
+  const sD = shade(skin, -0.16), sDD = shade(skin, -0.32), nx = rx, my = -2.55, ex = 2.75, ey = 0.78;
+  if (v === 'cena') {
+    // big ear set back, heavy straight brow + deep socket shadow
+    fillP(ctx, shade(skin, -0.08), [ex - 0.85, ey + 0.55, ex + 0.95, ey + 0.5, ex + 1.0, ey + 0.2, ex + 0.2, ey + 0.28, ex - 0.8, ey + 0.2]); stroke(ctx, '#1a1012', 0.3, [ex - 0.75, ey + 0.2, ex + 0.2, ey + 0.28, ex + 0.98, ey + 0.2]); // heavy hooded upper lid (deep-set eyes)
+    ctx.globalAlpha = 0.5; fillP(ctx, sDD, [ex - 1.3, ey + 0.55, ex + 1.45, ey + 0.6, ex + 1.5, ey + 0.95, ex - 1.3, ey + 1.05]); ctx.globalAlpha = 1;
+    fillP(ctx, hex(look.brow || look.hair.c1), [ex - 1.45, ey + 1.0, ex + 0.3, ey + 1.32, ex + 1.5, ey + 1.18, ex + 1.5, ey + 0.82, ex + 0.3, ey + 0.92, ex - 1.45, ey + 0.72]);
+    ctx.globalAlpha = 0.35; stroke(ctx, sDD, 0.2, [ex - 0.6, ey - 0.55, ex + 0.7, ey - 0.62]); ctx.globalAlpha = 1; // under-eye line
+  } else if (v === 'cardona') {
+    const c = hex((look.facial && look.facial.c1) || '#24180f'), open = expr === 'taunt';
+    // thicker beard up the cheek to the fade (sideburn), moustache over the grin, darker brows
+    ctx.save(); headPath(ctx, 'jaw', rx + 0.45, ry + 0.7); ctx.clip(); fillP(ctx, c, [-0.2, 1.0, 0.9, 0.9, 1.3, -0.6, nx - 1.6, -1.2, nx - 1.9, my - 0.4, nx - 1.8, -ry - 1.4, 0.6, -ry - 1.6, -1.4, -ry * 0.55, -0.9, 0.2]); ctx.restore();
+    ctx.strokeStyle = shade(c, 0.25); ctx.lineWidth = 0.12; ctx.beginPath(); for (let i = 0; i < 22; i++) { const x = -0.6 + ((i * 37) % 23) / 23 * (nx - 1.2), y = -0.8 - ((i * 53) % 19) / 19 * (ry + 0.6); ctx.moveTo(x, y); ctx.lineTo(x + 0.2, y - 0.6); } ctx.stroke();
+    fillP(ctx, c, [nx - 2.0, -1.55, nx - 0.2, -1.45, nx + 0.4, my + 0.45, nx - 1.2, my + 0.55, nx - 2.0, my + 0.35]); // moustache
+    if (open) { // tongue out over the beard, eyes squeezed shut
+      fillP(ctx, '#d86a78', [nx - 0.9, my + 0.1, nx + 0.45, my + 0.05, nx + 0.55, my - 2.0, nx + 0.05, my - 2.55, nx - 0.55, my - 2.2]); stroke(ctx, '#b04a58', 0.16, [nx - 0.15, my - 0.3, nx - 0.05, my - 1.9]);
+      fillP(ctx, skin, [ex - 0.9, ey - 0.35, ex + 1.0, ey - 0.4, ex + 1.05, ey + 0.55, ex - 0.9, ey + 0.5]); stroke(ctx, '#1a1012', 0.34, [ex - 0.8, ey + 0.2, ex + 0.1, ey + 0.05, ex + 0.95, ey + 0.2]); stroke(ctx, sD, 0.2, [ex + 0.9, ey - 0.1, ex + 1.35, ey - 0.45]); stroke(ctx, sD, 0.2, [ex + 0.95, ey + 0.3, ex + 1.35, ey + 0.55]); }
+    fillP(ctx, '#1c130d', [ex - 1.4, ey + 1.05, ex + 0.2, ey + 1.5, ex + 1.5, ey + 1.2, ex + 1.5, ey + 0.82, ex + 0.2, ey + 1.0, ex - 1.4, ey + 0.8]); // heavy dark brow (angled down at the front)
+  }
 }
 
 /** the paint base (white) and where it stops; features then draw over it */
@@ -144,6 +193,16 @@ export function hairHD(ctx, look, rx, ry) {
     for (let i = 0; i < 6; i++) { const x = -rx + 0.4 + i * 1.5, y = 2.5 + (i % 2) * 0.75; ctx.fillStyle = c2; ctx.beginPath(); ctx.ellipse(x, y, 0.42, 0.3, 0.6, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.moveTo(x + 0.25, y + 0.2); ctx.quadraticCurveTo(x + 0.75, y + 0.55, x + 0.55, y + 0.05); ctx.lineWidth = 0.14; ctx.strokeStyle = c2; ctx.stroke(); ctx.fillStyle = c1; ctx.fillRect(x - 0.1, y - 0.05, 0.16, 0.12); }
     ctx.fillStyle = c1; P(ctx, [-rx - 0.4, 2.6, -rx - 2.2, 3.3, -rx - 2.5, 1.9, -rx - 0.5, 1.9]); ctx.fill(); P(ctx, [-rx - 0.6, 2.2, -rx - 1.6, 0.2, -rx - 0.8, 0.0, -rx - 0.1, 1.9]); ctx.fill(); // knot + tails
     ctx.fillStyle = c2; ctx.fillRect(-rx - 1.8, 2.4, 0.3, 0.3); ctx.fillRect(-rx - 1.1, 0.8, 0.3, 0.3);
+  }
+  if (st === 'fade' || st === 'fadetop') { const tall = st === 'fadetop', c1 = hex(h.c1), c2 = hex(h.c2 || h.c1);
+    const y0 = tall ? 1.3 : 1.7, y1 = tall ? 2.6 : 2.8; // the fade line (back → front), as sprite.js hairShape draws the top
+    ctx.save(); headPath(ctx, look.head || 'round', rx + 0.05, ry + 0.05); ctx.clip(); ctx.beginPath(); ctx.moveTo(-rx - 2, y0 + 0.05); ctx.lineTo(1.0, y0 + (y1 - y0) * (rx + 3) / (2 * rx + 6) + 0.05); ctx.lineTo(1.05, 2.35); ctx.lineTo(0.95, -0.2); ctx.lineTo(0.3, -0.2); ctx.lineTo(0.25, -2.0); ctx.lineTo(-rx - 2, -3.6); ctx.closePath(); ctx.clip();
+    const g = ctx.createLinearGradient(0, y0 + 0.2, 0, -3.4); g.addColorStop(0, c2); g.addColorStop(0.45, mix(c2, hex(look.skin), 0.35)); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.globalAlpha = 0.9; ctx.fillStyle = g; ctx.fillRect(-rx - 2, -4, rx * 2 + 4, y0 + 5); // soft clipper fade: darkest under the top, skin showing by the nape
+    ctx.globalAlpha = 0.5; ctx.fillStyle = shade(c2, -0.25); for (let i = 0; i < 70; i++) { const x = -rx + ((i * 29) % 37) / 37 * (rx + 1.2), y = -3.2 + ((i * 17) % 31) / 31 * (y0 + 3.2); ctx.fillRect(x, y, 0.1, 0.1); } ctx.restore(); // stubble grain
+    if (look.face && (look.face.hd === 'cena' || look.face.hd === 'cardona')) { const sk = hex(look.skin), sD = shade(sk, -0.16), sDD = shade(sk, -0.32), big = look.face.hd === 'cena'; // ear over the fade (Cena: big ears set well back)
+      const ex = big ? -0.7 : -0.55, ew = big ? 1.15 : 0.95, eh = big ? 1.7 : 1.4; ell(ctx, sD, ex, 0.15, ew, eh, -0.12); ell(ctx, sk, ex + 0.12, 0.2, ew * 0.74, eh * 0.78, -0.12); curve(ctx, sDD, 0.26, ex + 0.45, eh * 0.75, ex - 0.55, 0.5, ex + 0.1, -eh * 0.6); ell(ctx, sDD, ex + 0.3, 0.05, 0.24, 0.34); }
+    ctx.strokeStyle = shade(c1, -0.3); ctx.lineWidth = 0.14; ctx.lineCap = 'round'; ctx.beginPath(); for (let i = 0; i < (tall ? 16 : 11); i++) { const k = i / (tall ? 15 : 10), x = 2.4 - k * 5.2, y = ry + (tall ? 0.9 : 0.35) - k * k * 1.6; ctx.moveTo(x, y); ctx.lineTo(x - 0.9, y + (tall ? 0.55 : 0.12) - k * 0.5); } ctx.stroke(); // strands: swept back (Cena) / up and back, textured (Cardona)
+    ctx.strokeStyle = shade(c1, 0.3); ctx.lineWidth = 0.12; ctx.beginPath(); for (let i = 0; i < 7; i++) { const k = i / 6, x = 2.0 - k * 4.0, y = ry + (tall ? 1.1 : 0.5) - k * k * 1.2; ctx.moveTo(x, y); ctx.lineTo(x - 0.7, y + (tall ? 0.4 : 0.08)); } ctx.stroke();
   }
   if (h.style === 'bald' || !st) { // scalp sheen on a bald head
     const sk = hex(look.skin); ctx.globalAlpha = 0.55; ctx.fillStyle = shade(sk, 0.2); ctx.beginPath(); ctx.ellipse(0.6, ry - 0.9, 1.6, 0.45, -0.15, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1; }

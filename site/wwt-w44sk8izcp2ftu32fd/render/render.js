@@ -270,7 +270,7 @@ export class Renderer {
       if (w.special > 0 && Math.floor(m.time * 8) % 2) { g.fillStyle = 'rgba(255,210,60,0.35)'; g.beginPath(); g.ellipse(gp.x, gp.y, 12, 4.6, 0, 0, 7); g.fill(); }
       const dp = this.smoothPose(w); const spc = dp.sp ? Math.cos(dp.sp * Math.PI / 180) : 1; // airborne turns: mirror past 90°, squash toward edge-on
       const bc = w.beltCarry && !w.hidden ? (w.entBelt || (this.plate && this.plate.belt)) : null; if (bc) this.drawBeltCarry(g, w, dp, bc, p.x * Z + this.ox, p.y * Z + this.oy, 0); // strap + plate behind the body
-      const wo = { blood: m.rules.blood ? w.blood : 0, tacks: w.tacks, flash: w.flashT > 0, robe: w.state === 'entering' && !w.robeOff, sqx: Math.max(0.3, Math.abs(spc)), sway: spriteSway(p.x * Z + this.ox) };
+      const wo = { blood: m.rules.blood ? w.blood : 0, tacks: w.tacks, flash: w.flashT > 0, robe: w.state === 'entering' && !w.robeOff, sqx: Math.max(0.3, Math.abs(spc)), sway: spriteSway(p.x * Z + this.ox), expr: w.state === 'taunt' || (w.entTaunt && performance.now() - w.entTaunt < 150) ? 'taunt' : '' }; // expr: HD-face expression (Cardona's tongue-out taunt)
       drawCrisp(g, w.look, dp, p.x * Z + this.ox, p.y * Z + this.oy, spc < 0 ? -w.face : w.face, SPRITE_SCALE * Z, wo); if (this.hdOn) queueHead(this, w.look, dp, p.x * Z + this.ox, p.y * Z + this.oy, spc < 0 ? -w.face : w.face, SPRITE_SCALE * Z, wo);
       if (bc) this.drawBeltCarry(g, w, dp, bc, p.x * Z + this.ox, p.y * Z + this.oy, 1); // the end of the strap over the shoulder, across the chest
       this.world(); if (w.held) this.drawObj(w.held, p.x + w.face * 6, p.y - 26, true, w.face);
