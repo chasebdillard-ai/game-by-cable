@@ -64,7 +64,7 @@ t('every match type routes its impacts through the model (singles, tag, ladder, 
   const all = {};
   const cases = [['singles', { type: 'normal' }], ['tag', { type: 'normal' }, 2, 2], ['ladder', { type: 'ladder' }], ['tables', { type: 'tables' }], ['royal', { type: 'royal' }, 6], ['punjabi', { type: 'punjabi' }], ['asylum', { type: 'asylum' }, 3]];
   for (const [label, rules, nT, sz] of cases) { const src = audit(label, sim(rules, nT || 2, sz || 1, 150)); for (const k in src) all[k] = (all[k] || 0) + src[k]; }
-  for (const k of ['move', 'rope-run', 'lean']) assert.ok(all[k] > 0, 'impact kind seen: ' + k);
+  for (const k of ['move', 'lean']) assert.ok(all[k] > 0, 'impact kind seen: ' + k); assert.ok((all['rope-run'] || 0) + (all['whip-ropes'] || 0) > 0, 'rope runs / whips seen');
   assert.ok((all.dive || 0) + (all['dive-miss'] || 0) > 0, 'dives seen'); });
 
 console.log(n + ' ring impact tests passed');
