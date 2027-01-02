@@ -17,6 +17,7 @@ const RR = 'data/packs/wwe/rumble26/', RRLOCK = LG + 'royal-rumble.png', RRWORD 
 const K = '#101012';
 const NXT = 'data/packs/wwe/nxt/nxt-logo.png', NXTMAT = 'data/packs/wwe/nxt/nxt-logo-mat.png', NXTW = 'data/packs/wwe/nxt/nxt-logo-white.png', NXTLOCK = 'data/packs/wwe/nxt/nxt-lockup.png'; // the official 2024 NXT logo (Wikimedia Commons, see SOURCES)
 const ECW = 'data/packs/wwe/ecw07/', ECWLOGO = ECW + 'ecw-logo.png', ECWSKIRT = ECW + 'ecw-skirt.png'; // the official barbed-wire ECW logo (Wikipedia, see SOURCES), recoloured as printed
+const WM24 = 'data/packs/wwe/wm24/', WMLOGO = WM24 + 'wm24-logo.png', WMSKIRT = WM24 + 'wm24-skirt.png', WMPOST = WM24 + 'wm24-post.png', WMW = WM24 + 'wm24-w.png'; // the OFFICIAL WrestleMania XXIV logo, cut into pieces (see SOURCES)
 import BELTS, { beltSources } from './wwe-belts.mjs'; // WWE titles (photo belts) live in their own file
 
 const P = {
@@ -107,7 +108,21 @@ const P = {
     barricade: '#0b0b0d', barricadeTop: '#1c1c20', barricadeStyle: 'padded', barricadeLogo: '', barricadeText: '',
     crowd: 0.82, crowdRows: 7, signs: 0.06, crowdColors: ['#141416', '#1c1c20', '#0e0e10', '#26262c', '#d8d8dc', '#3a4a66', '#2a3650', '#7a1a1e', '#b02428', '#4a4a52', '#5a4030', '#e0dcd2', '#18181c'],
     stage: '#0a0a0c', stageAccent: '#c8ccd4', stageLogo: ECWLOGO, towerLogo: ECWLOGO, stageText: '', deskLogo: ECWLOGO, stepsLogo: 'none', stepsColor: '#b9bcc2', stepsPad: '#a9acb2',
-    light: 0.9, lightColor: '#fff4ea', venue: 'ecw07', timeOfDay: 'night', houseLights: 0.08, wash: '', strobe: false, haze: 0.05, sway: false }],
+    light: 0.9, lightColor: '#fff4ea', venue: 'ecw07', timeOfDay: 'night', houseLights: 0.08, wash: '', strobe: false, haze: 0.05, sway: false },
+  { id: 'wwe-wrestlemania-24', name: 'WWE WrestleMania XXIV (2008)', sides: 4,
+    // WrestleMania XXIV, Sun Mar 30 2008, Florida Citrus Bowl (now Camping World Stadium), Orlando FL — open air, 74,635 (owner photos IMG_2205-2209 +
+    // Wikipedia, see SOURCES). Ring (IMG_2208/2209): plain white canvas, red ropes, purple round posts printed WRESTLEMANIA top to bottom, black felt
+    // pads with the 2008 scratch W, blue-purple skirts printed with the WrestleMania sunburst wordmark, steel steps, black padded barricade.
+    // No LED anywhere (2008). Venue 'wm24' (render/stadium-orlando.js): the stadium at dusk, the white/blue tower set, the canopy over the ring.
+    mat: '#e6e8ec', matLogo: '', matText: '', matWeave: true, matWear: 0.12,
+    ropes: ['#d8322a', '#d8322a', '#d8322a'], tapes: ['#c42a24', '#c42a24', '#c42a24'], ropeType: 'taped',
+    posts: '#5a36a8', postAccent: '', postLogo: WMPOST, postStyle: 'round', pads: [K, K, K], padLogo: WMW, padStyle: 'felt', ringHeight: 'tall',
+    apron: '#3446b4', apronFx: null, apronText: '', apronLogo: WMSKIRT, apronLogoSide: WMSKIRT, apronTrim: '', apronSides: null, skirtFolds: true,
+    floor: '#34343a', mats: '#26262e',
+    barricade: '#0b0b0d', barricadeTop: '#1d1d21', barricadeStyle: 'padded', barricadeLogo: '', barricadeText: '',
+    crowd: 0.97, crowdRows: 12, signs: 0.08, crowdColors: ['#f2f0ea', '#e6e4de', '#d02a2a', '#1c1c22', '#2a2a32', '#3a62c0', '#f2d24a', '#8a8c94', '#e87a2a', '#1a3a7a', '#3a8a4a'],
+    stage: '#18171c', stageAccent: '#ffc23a', stageLogo: WMLOGO, towerLogo: WMLOGO, stageText: '', deskLogo: WMLOGO, stepsLogo: 'none', stepsColor: '#b9bcc2', stepsPad: '#a9acb2',
+    light: 0.9, lightColor: '#fff2e0', venue: 'wm24', timeOfDay: 'dusk', houseLights: 0.35, wash: '', strobe: false, haze: 0, sway: false }],
   wrestlers: [CENA, CARDONA, UMAGA, HOGAN93, CODY, CHARLOTTE, SINCARA, HBK08, FLAIR08],
   belts: BELTS, beltSources,
   sources: () => `# WWE Pack — sources (DLC; owner decision 2027-01-02)
@@ -195,6 +210,28 @@ tools/real-packs/wwe-logo-src/. Logos are trademarks of WWE; the pack is private
   (src/render/ecw-arena.js). No LED anywhere (2007). Under-ring props in this venue: kendo sticks and barbed-wire bats (engine tube skins).
 - Left out / simplified: the real crowd signs and video packages, the SmackDown set beside it, the exact truss plot; the "E-C-DUB!" chant is a
   text callout over the crowd (no chant audio).
+
+## WWE WrestleMania XXIV (2008) ring + venue 'WrestleMania XXIV — Camping World Stadium (2008)'
+- Event: WrestleMania XXIV, Sunday March 30, 2008, Florida Citrus Bowl (renamed Camping World Stadium), Orlando, Florida — held outdoors,
+  attendance 74,635, tagline "The Biggest WrestleMania Under the Sun"; a steel rig with a tarpaulin roof over the ring carried the lighting and
+  video screens; the entrance set at the north end was a steel structure with video screens; pyro ~10x Raw; fireworks launched from boats on a
+  nearby lake (https://en.wikipedia.org/wiki/WrestleMania_XXIV; https://en.wikipedia.org/wiki/Camping_World_Stadium). Accessed 2027-01-02.
+- Owner reference photos (Hark workspace sources/wwe-wrestlemania-24/IMG_2205-2209; not committed): the set at night (white tower with two
+  vertical blue WRESTLEMANIA signs, orange sunburst, name marquee, wing screens, palms), the set by day (white/blue blocks with window grids and
+  rounded white roofs, the stairs, palms, purple ramp skirts with palms + sunbursts, WrestleMania banners on the upper deck), the whole stadium
+  at night (canopy with palm print + logo on four lit legs, long ramp), Shawn Michaels' moonsault (purple posts, red ropes, skirt), the ring
+  from the hard camera (white canvas, red ropes, purple WRESTLEMANIA posts, black pads, blue skirt with the sunburst wordmark).
+- wm24/wm24-logo.png (stage screens, canopy roof, desk), wm24-skirt.png (sun + rays + wordmark band, the XXIV plate left out), wm24-word.png
+  (wordmark band: fascia banners, ramp, marquee), wm24-w.png (the 2008 scratch W keyed off the logo's sun: turnbuckle pads), wm24-post.png
+  (the wordmark band turned to read down the posts): all cut from the OFFICIAL WrestleMania XXIV logo WWE released on Oct 1, 2007 (copy used:
+  https://www.thesmackdownhotel.com/images/wrestling/events/wwe/logo/wrestlemania-24.png, 999x707; same artwork as Logopedia's
+  https://logos.fandom.com/wiki/WrestleMania — the logo is not on Wikimedia Commons, which has only the neutral wordmark) by Hark's script
+  /workspace/work/ww-wwe-wm24/logo/cut.py (crops, the XXIV numerals masked out of the skirt/wordmark pieces, the W keyed off the sun, a 90°
+  turn for the posts; nothing redrawn). Trademarks of WWE.
+- Drawn in code (src/render/stadium-orlando.js): the dusk sky, tree line, the two-tier bowl + light towers + flags, the set (its stacked
+  WRESTLEMANIA sign lettering is set in a plain heavy typeface, not the logo), palms, sunbursts, the ramp, the canopy and its legs, fireworks.
+- Left out / simplified: the real video packages, sponsor boards, the exact truss plot, the real seat count; the canopy legs stand at the
+  middle of each ring side (the camera looks across the ring corners) and the canopy roof sits high enough to stay out of the in-ring shot.
 `
 };
 export default P;

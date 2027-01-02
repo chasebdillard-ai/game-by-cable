@@ -175,6 +175,28 @@ tools/real-packs/wwe-logo-src/. Logos are trademarks of WWE; the pack is private
 - Left out / simplified: the real crowd signs and video packages, the SmackDown set beside it, the exact truss plot; the "E-C-DUB!" chant is a
   text callout over the crowd (no chant audio).
 
+## WWE WrestleMania XXIV (2008) ring + venue 'WrestleMania XXIV — Camping World Stadium (2008)'
+- Event: WrestleMania XXIV, Sunday March 30, 2008, Florida Citrus Bowl (renamed Camping World Stadium), Orlando, Florida — held outdoors,
+  attendance 74,635, tagline "The Biggest WrestleMania Under the Sun"; a steel rig with a tarpaulin roof over the ring carried the lighting and
+  video screens; the entrance set at the north end was a steel structure with video screens; pyro ~10x Raw; fireworks launched from boats on a
+  nearby lake (https://en.wikipedia.org/wiki/WrestleMania_XXIV; https://en.wikipedia.org/wiki/Camping_World_Stadium). Accessed 2027-01-02.
+- Owner reference photos (Hark workspace sources/wwe-wrestlemania-24/IMG_2205-2209; not committed): the set at night (white tower with two
+  vertical blue WRESTLEMANIA signs, orange sunburst, name marquee, wing screens, palms), the set by day (white/blue blocks with window grids and
+  rounded white roofs, the stairs, palms, purple ramp skirts with palms + sunbursts, WrestleMania banners on the upper deck), the whole stadium
+  at night (canopy with palm print + logo on four lit legs, long ramp), Shawn Michaels' moonsault (purple posts, red ropes, skirt), the ring
+  from the hard camera (white canvas, red ropes, purple WRESTLEMANIA posts, black pads, blue skirt with the sunburst wordmark).
+- wm24/wm24-logo.png (stage screens, canopy roof, desk), wm24-skirt.png (sun + rays + wordmark band, the XXIV plate left out), wm24-word.png
+  (wordmark band: fascia banners, ramp, marquee), wm24-w.png (the 2008 scratch W keyed off the logo's sun: turnbuckle pads), wm24-post.png
+  (the wordmark band turned to read down the posts): all cut from the OFFICIAL WrestleMania XXIV logo WWE released on Oct 1, 2007 (copy used:
+  https://www.thesmackdownhotel.com/images/wrestling/events/wwe/logo/wrestlemania-24.png, 999x707; same artwork as Logopedia's
+  https://logos.fandom.com/wiki/WrestleMania — the logo is not on Wikimedia Commons, which has only the neutral wordmark) by Hark's script
+  /workspace/work/ww-wwe-wm24/logo/cut.py (crops, the XXIV numerals masked out of the skirt/wordmark pieces, the W keyed off the sun, a 90°
+  turn for the posts; nothing redrawn). Trademarks of WWE.
+- Drawn in code (src/render/stadium-orlando.js): the dusk sky, tree line, the two-tier bowl + light towers + flags, the set (its stacked
+  WRESTLEMANIA sign lettering is set in a plain heavy typeface, not the logo), palms, sunbursts, the ramp, the canopy and its legs, fireworks.
+- Left out / simplified: the real video packages, sponsor boards, the exact truss plot, the real seat count; the canopy legs stand at the
+  middle of each ring side (the camera looks across the ring corners) and the canopy roof sits high enough to stay out of the in-ring shot.
+
 ## Championships (belts)
 Belt art = cut-outs of the owner's photos (Hark workspace sources/wwe-belts/IMG_2140-2151; not committed), made with the WWE belt cut-out
 tool (alpha of the clean PNGs; white backdrops flood-filled from the border) + tools/belt-cutout/edgeclean.py. Nothing redrawn.

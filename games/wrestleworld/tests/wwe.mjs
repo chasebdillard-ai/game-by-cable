@@ -65,3 +65,4 @@ await import('./wwe-cody.mjs'); // Cody Rhodes (WWE 2026)
 await import('./wwe-ecw07.mjs'); // the ECW (2007) ring + venue
 await import('./wwe-sincara.mjs'); // Sin Cara (WWE 2011)
 await import('./wwe-legends08.mjs'); // Shawn Michaels + Ric Flair (WWE 2008)
+await import('./wwe-wm24.mjs'); // WrestleMania XXIV (2008) ring + open-air stadium venue
