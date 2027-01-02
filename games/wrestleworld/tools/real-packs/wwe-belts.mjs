@@ -25,7 +25,13 @@ const BELTS = [
   // John Cena Classic (Dec 14, 2026 Raw special): a fan-voted award belt, NOT a defended title (Cena: the winners keep it for good). Not a
   // spinner — the centre plate is fixed (Cena salute, 'Classic' script). Men's belt = Zilla Fatu; the women's version went to Kelani Jordan.
   { id: 'wwe-john-cena-classic-championship', name: 'John Cena Classic Championship', short: 'John Cena Classic', brand: 'Raw', commemorative: true, photoPlate: 0.24,
-    pendingChampion: ['Zilla Fatu'], photoNote: 'owner photo IMG_2164 on a white backdrop (full belt incl. long strap ends), cut out; IMG_2163 used for detail only. Commemorative: awarded by Club WWE fan vote, never defended' }
+    pendingChampion: ['Zilla Fatu'], photoNote: 'owner photo IMG_2164 on a white backdrop (full belt incl. long strap ends), cut out; IMG_2163 used for detail only. Commemorative: awarded by Club WWE fan vote, never defended' },
+  // LEGACY title (owner, Chase 2027-01-02): the WWF 'Winged Eagle' World Heavyweight Championship, the design used Feb 5, 1988 – Mar 30, 1998.
+  // Not an active championship: no TV champion, so no pendingChampion — VACANT / LEGACY in the game, selectable in title matches, tournaments and
+  // the Champions screen (a winner holds it in that save only). Name carries the years so it never reads as a current WWE title.
+  { id: 'wwe-wwf-world-heavyweight-championship-1988', name: 'WWF World Heavyweight Championship (1988\u20131998)', short: 'WWF World Heavyweight (Winged Eagle)', brand: 'WWF', world: true, legacy: true, years: '1988\u20131998', photoPlate: 0.4,
+    aired: 'Winged Eagle design, introduced by Hulk Hogan on The Main Event (Feb 5, 1988), retired on Raw (Mar 30, 1998) \u2014 legacy title, no current champion',
+    photoNote: 'owner photo IMG_2173 (Winged Eagle on a grey-blue cloth backdrop): cut out by colour (cloth is blue-grey, strap neutral black) + a hand-read bottom/left edge so the black drop shadow under the strap is removed; nothing redrawn' }
 ].map(b => Object.assign(b, B(b.id)));
 export default BELTS;
 
@@ -51,5 +57,9 @@ VACANT in the game (pendingChampion names the TV champion):
   Kissimmee FL); the women's belt went to Kelani Jordan. Commemorative: John Cena said the belts are never defended and the winners keep them
   — https://www.wwe.com/shows/the-john-cena-classic/2026 , https://en.wikipedia.org/wiki/John_Cena_Classic ,
   https://www.wrestlinginc.com/2350172/wwe-john-cena-classic-confirms-title-not-defended
+- WWF World Heavyweight Championship (1988\u20131998), the 'Winged Eagle' belt (LEGACY, no current champion, vacant in the game): belt art =
+  cut-out of the owner's photo IMG_2173. Design introduced Feb 5, 1988 (The Main Event, Hogan vs. Andr\u00e9) and retired Mar 30, 1998 (Raw,
+  Austin got the new belt); the full name 'World Heavyweight' stayed on the belt until 1998 although the title was often called the WWF
+  Championship \u2014 https://en.wikipedia.org/wiki/WWE_Championship , https://www.wwe.com/classics/history-wwe-championship
 Accessed 2027-01-02.
 `;

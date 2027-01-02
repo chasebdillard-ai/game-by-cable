@@ -15,6 +15,16 @@ await t('every WWE title: photo cut-out (big + small + meta), name, team size; t
 await t('champions as aired (2027-01-02): none on the roster yet -> VACANT in game, pendingChampion names the TV champion(s); sources cited', () => { const src = fs.readFileSync('src/data/packs/wwe/SOURCES.md', 'utf8');
   for (const [id, [, , who]] of Object.entries(WANT)) { const b = P.belts.find(x => x.id === id); assert.deepEqual(b.holders, []); assert.deepEqual(b.pendingChampion, who); for (const w of who) assert.ok(src.includes(w), w + ' in SOURCES'); }
   assert.ok(P.belts.find(b => b.id === 'wwe-john-cena-classic-championship').commemorative); });
+await t('legacy title: WWF World Heavyweight Championship (1988\u20131998) \u2014 Winged Eagle photo cut-out, singles, VACANT, no TV champion, marked legacy with its years; labels say legacy', async () => {
+  const id = 'wwe-wwf-world-heavyweight-championship-1988', b = P.belts.find(x => x.id === id); assert.ok(b, id);
+  assert.equal(b.name, 'WWF World Heavyweight Championship (1988\u20131998)'); assert.equal(b.teamSize, 1); assert.equal(b.division, 'Singles'); assert.ok(!b.podiumPair);
+  assert.equal(b.legacy, true); assert.equal(b.years, '1988\u20131998'); assert.deepEqual(b.holders, []); assert.ok(!b.pendingChampion, 'legacy: nobody holds it on TV'); assert.ok(!b.pixel && !b.placeholder);
+  for (const f of [b.photo, b.photoSmall, `data/packs/wwe/belts/${id}.json`]) assert.ok(fs.existsSync('src/' + f), f);
+  assert.ok(fs.readFileSync('src/data/packs/wwe/SOURCES.md', 'utf8').includes('IMG_2173'), 'source cited');
+  const { titleTag, eligibleTitles } = await import('../src/data/titles.js');
+  assert.equal(titleTag(b), ' (legacy \u00b7 vacant)'); assert.equal(titleTag({ legacy: true, holders: ['x'] }), ' (legacy)'); assert.equal(titleTag({ holders: [] }), ' (vacant)'); assert.equal(titleTag({ holders: ['x'] }), '');
+  assert.ok(eligibleTitles(P.belts, 1, 'normal').some(x => x.id === id), 'selectable for a singles title match');
+  const un = fs.readFileSync('src/modes/universe.js', 'utf8'); assert.ok(un.includes('LEGACY TITLE') && un.includes('no current champion'), 'Champions screen says legacy / no current champion'); });
 await t('podium pair: two belts, one above-left, one below-right; singles = one', () => { if (!podiumBelts) return; assert.equal(podiumBelts({}, 0, 0, 100, 40).length, 1); const q = podiumBelts({ podiumPair: true }, 0, 0, 100, 40); assert.equal(q.length, 2); assert.ok(q[0].y < q[1].y && q[0].x < q[1].x); });
 await t('physics: held by the centre plate the strap ends droop below the plate and stay the belt\'s length; slung from one end it hangs down', () => {
   for (const mode of ['centre', 'end']) { const r = BP.beltRig('t' + mode, { photoPlate: 0.44 }); let now = 10; r.update(1, 1, mode, 0.3, now); for (let i = 0; i < 240; i++) { now += 1 / 60; r.update(1 + Math.sin(i / 9) * 0.05, 1, mode, 0.3, now); }

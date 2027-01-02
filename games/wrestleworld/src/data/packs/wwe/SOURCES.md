@@ -106,4 +106,8 @@ VACANT in the game (pendingChampion names the TV champion):
   Kissimmee FL); the women's belt went to Kelani Jordan. Commemorative: John Cena said the belts are never defended and the winners keep them
   — https://www.wwe.com/shows/the-john-cena-classic/2026 , https://en.wikipedia.org/wiki/John_Cena_Classic ,
   https://www.wrestlinginc.com/2350172/wwe-john-cena-classic-confirms-title-not-defended
+- WWF World Heavyweight Championship (1988–1998), the 'Winged Eagle' belt (LEGACY, no current champion, vacant in the game): belt art =
+  cut-out of the owner's photo IMG_2173. Design introduced Feb 5, 1988 (The Main Event, Hogan vs. André) and retired Mar 30, 1998 (Raw,
+  Austin got the new belt); the full name 'World Heavyweight' stayed on the belt until 1998 although the title was often called the WWF
+  Championship — https://en.wikipedia.org/wiki/WWE_Championship , https://www.wwe.com/classics/history-wwe-championship
 Accessed 2027-01-02.

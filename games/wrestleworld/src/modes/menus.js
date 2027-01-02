@@ -7,7 +7,7 @@ import { venueList } from '../data/venues-dlc.js'; // DLC venues (the NXT Arena)
 import { PACK_RULE_TYPES } from '../data/data.js';
 import { RUMBLE_SIZES, RUMBLE_EVERY_OPTS, RUMBLE_CAP_OPTS, RUMBLE_EVERY } from '../engine/rumble.js';
 import { defaultRules, RULE_TYPES, CAGE_ESCAPES, CAGE_STYLES, REAPER_ESCAPES, reaperEscape, cageStyleId, LADDER_ITEMS, cageEscapeMode, VENUE_LIST, ARENA_SIZES } from '../data/data.js';
-import { holderCount, titleRules, eligibleTitles } from '../data/titles.js';
+import { holderCount, titleRules, eligibleTitles, titleTag } from '../data/titles.js';
 import { Champions, Roster } from './universe.js';
 import { TournamentHub } from './tournament.js';
 import { drawBelt, paintBelt, paintBeltLit } from '../render/belt.js';
@@ -123,7 +123,7 @@ export const Exhibition = { render() {
     opt('Venue', [[null, "Ring's own venue"], ...venueList()], () => S.venue || null, v => S.venue = v, 'venue'), // nothing locked: any ring in any venue, any match type
     opt('Arena size', [[null, "Ring's own"], ...ARENA_SIZES.map(z => [z[0], z[1]])], () => S.arenaSize || null, v => S.arenaSize = v, 'asize'),
     DB.shows && DB.shows.length ? opt('Show', [[null, 'No show branding'], ...DB.shows.map(x => [x.name, x.name])], () => S.show || null, v => { S.show = v; const sh = DB.shows.find(x => x.name === v); if (sh) { const a = DB.arenas.find(a => a.promo === sh.promo && (a.stageLogo === sh.logo || a.apronLogo === sh.logo)) || DB.arenas.find(a => a.promo === sh.promo); if (a) S.arenaId = a.id; } refresh(); }, 'show') : null,
-    opt('Championship', [[null, 'Non-title'], ...titleChoices(S.size).map(t => [t.id, t.name + ((t.holders || []).length ? '' : ' (vacant)') + ccTag(t)])], () => R.title || null, v => { R.title = v; refresh(); }, 'title'),
+    opt('Championship', [[null, 'Non-title'], ...titleChoices(S.size).map(t => [t.id, t.name + titleTag(t) + ccTag(t)])], () => R.title || null, v => { R.title = v; refresh(); }, 'title'),
     R.title ? el('div', { class: 'keys titlerule', 'data-key': 'trule' }, '🏆 ' + titleRules(R.type, { sides: S.sides, barbed: R.barbed, teamSize: S.size, holders: holderCount(DB.titles.find(t => t.id === R.title) || {}) }).text) : null,
     ...managerOpts(),
     opt('Entrances', [[true, settings().entrances ? 'On' : 'On (off in Options)'], [false, 'Off']], () => S.entrances !== false, v => S.entrances = v, 'ent'));

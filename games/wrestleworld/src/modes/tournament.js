@@ -5,7 +5,7 @@ import { show, back, btn, opt, foot, toast, refresh, root } from './ui.js';
 import { DB, wrestler, lockedWrestler, promo, recordOf, tournaments, tournament as getT, saveTournament, deleteTournament, vacateForTournament, completeTournament, trophy as getTrophy } from '../data/store.js';
 import * as TZ from '../data/tournament.js';
 import { RULE_TYPES, defaultRules } from '../data/data.js';
-import { holderCount, localDate } from '../data/titles.js';
+import { holderCount, localDate, titleTag } from '../data/titles.js';
 import { drawBelt, paintBelt, paintBeltLit } from '../render/belt.js';
 import { drawTrophy } from '../render/trophy.js';
 import { crispPortrait } from '../render/crisp.js';
@@ -49,7 +49,7 @@ export function Creator(id) { let T = getT(id); const save = () => { TZ.fitRound
     const rounds = T.format === 'royal' ? [el('div', { class: 'keys', 'data-key': 'royalfmt' }, 'Over-the-top-rope battle royal: 3–6 entrants = one battle royal; 7–36 = heats of up to 6, then a final (last two in the ring of each heat with 2–3 heats, heat winners with 4–6). Singles only.')] : T.format === 'single' ? T.rounds.map((r, i) => opt(TZ.roundName(T, i + 1), ROUND_TYPES, () => r.type, v => { r.type = v; save(); }, 'round' + i)) : [opt('Block matches', ROUND_TYPES, () => T.blockType, v => { T.blockType = v; save(); }, 'btype'), opt('Final', ROUND_TYPES, () => T.finalType, v => { T.finalType = v; save(); }, 'ftype')];
     const left = el('div', { class: 'panel', style: { flex: '1 1 300px' } }, el('h3', {}, 'TOURNAMENT'), el('div', { class: 'frow' }, el('label', {}, 'Name'), el('div', { class: 'fctl' }, nameIn)),
       opt('Purpose', TZ.PURPOSES, () => T.purpose, v => { T.purpose = v; save(); refresh(); }, 'purpose'),
-      needTitle ? opt('Championship', titlesFor().length ? titlesFor().map(x => [x.id, x.name + ((x.holders || []).length ? '' : ' (vacant)')]) : [[null, 'No ' + TEAM.find(x => x[0] === T.teamSize)[1].toLowerCase() + ' titles — create one in Edit']], () => T.titleId, v => { T.titleId = v; save(); refresh(); }, 'title') : null,
+      needTitle ? opt('Championship', titlesFor().length ? titlesFor().map(x => [x.id, x.name + titleTag(x)]) : [[null, 'No ' + TEAM.find(x => x[0] === T.teamSize)[1].toLowerCase() + ' titles — create one in Edit']], () => T.titleId, v => { T.titleId = v; save(); refresh(); }, 'title') : null,
       T.purpose === 'vacant' ? el('div', { class: 'keys' }, '🏆 The title is declared vacant when the tournament starts; the winner of the final becomes champion (lineage: "Won tournament"). The belt sits on a podium by the commentary desk during every match.') : null,
       T.purpose === 'contender' ? el('div', { class: 'keys' }, '⭐ The winner gets the #1 Contender tag for this title (Champions screen) and the next title match.') : null,
       T.purpose === 'trophy' ? opt('Trophy', DB.trophies.length ? DB.trophies.map(x => [x.id, x.name]) : [[null, 'No trophies — create one in Edit → Trophies']], () => T.trophyId, v => { T.trophyId = v; save(); refresh(); }, 'trophy') : null,
