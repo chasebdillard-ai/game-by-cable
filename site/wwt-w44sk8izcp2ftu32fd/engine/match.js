@@ -141,7 +141,12 @@ export class Match {
   footstep(w, run) { const ph = Math.floor(w.walkPh / Math.PI); if (ph === w.stepPh) return; w.stepPh = ph; const kg = (w.d && w.d.weightKg) || 100; const onRing = w.area !== 'floor';
     const v = (run ? 0.55 : 0.22) * (0.55 + kg / 220); this.sfx(onRing ? 'step_canvas' : 'step', v); if (onRing && run) this.ringHit(w.x, w.y, 0.09 + kg / 1400); }
   banner(t, c) { this.emit({ type: 'banner', text: t, color: c }); }
-  pop(w, t, c = '#fff') { const near = this.texts.filter(q => Math.abs(q.x - w.x) < 1 && Math.abs(q.y - w.y) < 1 && q.life > 0.7).length; this.texts.push({ x: w.x, y: w.y, z: (w.z || 0) + 52 + near * 11, text: t, c, life: 1.3 }); }
+  /** floating callout over a wrestler. De-duplicated (owner 2027-01-02: "ROPE BREAK!" / "FIGURE-FOUR LEGLOCK" stacked up the screen): the same
+   *  text still showing near him is refreshed in place instead of stacked again, and at most 3 callouts stack over one spot (the oldest goes). */
+  pop(w, t, c = '#fff') { const here = q => Math.abs(q.x - w.x) < 1.5 && Math.abs(q.y - w.y) < 1.5; const same = this.texts.find(q => q.text === t && here(q) && q.life > 0.2);
+    if (same) { same.life = 1.3; same.c = c; same.x = w.x; same.y = w.y; same.z = (w.z || 0) + 52 + (same.slot || 0) * 11; return; }
+    let near = this.texts.filter(q => here(q) && q.life > 0.7); if (near.length >= 3) { const old = near.reduce((a, b) => a.life < b.life ? a : b); this.texts.splice(this.texts.indexOf(old), 1); near = near.filter(q => q !== old); }
+    const slot = [0, 1, 2].find(k => !near.some(q => q.slot === k)) ?? 0; this.texts.push({ x: w.x, y: w.y, z: (w.z || 0) + 52 + slot * 11, slot, text: t, c, life: 1.3 }); }
   addObj(type, x, y, state = 'floor') { const o = { id: Math.random().toString(36).slice(2), type, x, y, z: 0, state, holder: null, hp: type === 'chair' ? 6 : type === 'table' ? 1 : 1, dir: rnd(6.28), climber: null }; o.z = this.ring.area(x, y) === 'floor' ? 0 : RING_Z; this.objects.push(o); return o; }
   oppsOf(w) { return this.all.filter(o => o.team !== w.team && (o.legal || this.tornado) && !o.out && o.state !== 'waiting'); }
   activeOf(team) { return this.teams[team].filter(o => o.legal && !o.out && o.state !== 'waiting'); }
@@ -764,6 +769,7 @@ export class Match {
   // ---------------- submissions ----------------
   startSub(att, def, id) {
     if (!this.rules.subs || this.subs || this.pins || !this.falls) return att.setState('stand'); if (this.tagMode && (!att.legal || !def.legal)) return att.setState('stand');
+    if (this.rules.ropeBreaks && def.area === 'ring' && this.ring.sd(def.x, def.y) > -0.7 && this.ropeBreakLeft(def)) { this.ref.say = 'ROPES!'; this.ref.sayT = 0.8; return att.setState('stand'); } // already in the ropes: the referee won't let it be applied (stops the apply -> instant rope break -> re-apply loop)
     const a = anim(id), m = MOVES[id]; const hd = this.headDir(def); const ang = Math.atan2(def.y - att.y, def.x - att.x);
     att.x = def.x - Math.cos(ang) * a.dx / PXU; att.y = def.y - Math.sin(ang) * a.dx / PXU; att.dir = ang;
     this.subs = { att, def, id, a, m, t: 0, meter: 45, ang }; att.setState('subA'); def.setState('subD'); att.stats.grapples++; att.stats.moves.add(id);

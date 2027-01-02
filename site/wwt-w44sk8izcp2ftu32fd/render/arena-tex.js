@@ -164,18 +164,18 @@ export function seats(r, A, R) {
   const rng = seeded(1234); const cols = A.crowdColors || ['#c44', '#36c', '#dc4', '#4a6', '#ddd']; const dens = A.crowd ?? 0.8; const signs = A.signs ?? 0.07; const out = [];
   const r2 = r.ring2;
   for (let row = 0; row < Math.max(0, Math.min(16, A.crowdRows ?? 9)); row++) { const poly = R.offset(R.apronW + R.floorW + 1.0 + row * 0.85); for (let i = 0; i < poly.length; i++) { const a = poly[i], c2 = poly[(i + 1) % poly.length]; const L = Math.hypot(c2.x - a.x, c2.y - a.y);
-    for (let s = 0; s < L; s += 0.62) { if (rng() > dens) { rng(); continue; } const k = s / L; const x = a.x + (c2.x - a.x) * k + rng() * 0.2, y = a.y + (c2.y - a.y) * k + rng() * 0.2;
+    for (let s = 0; s < L; s += (A.crowdGap || 0.62)) { if (rng() > dens) { rng(); continue; } const k = s / L; const x = a.x + (c2.x - a.x) * k + rng() * 0.2, y = a.y + (c2.y - a.y) * k + rng() * 0.2;
       const front = (x + y) > 0 && R.edges[i] && R.edges[i].front; if (r.nearStage(x, y)) continue; if (r.stageRect && A.ramp !== false) { const sp = r.P(x, y, row * 3.5); const sr = r.stageRect; if (sp.x > sr.x0 && sp.x < sr.x1 && sp.y - 16 < sr.y1 && sp.y > sr.y0) continue; }
       if (r2 && r2.R.sd(x - r2.dx, y - r2.dy) < r2.R.apronW + r2.R.floorW + 0.6) continue;
-      const big = rng(); out.push({ x, y, z: row * 3.5, row, front, c: cols[Math.floor(rng() * cols.length)], c2: cols[Math.floor(rng() * cols.length)], skin: SKINS[Math.floor(rng() * SKINS.length)], hair: HAIRC[Math.floor(rng() * HAIRC.length)], hs: HAIRS[Math.floor(rng() * HAIRS.length)],
-        sc: big < 0.1 ? 0.78 : big > 0.85 ? 1.12 : 1, wd: big > 0.85 ? 1.25 : 0.9 + rng() * 0.25, stripe: rng() > 0.8, ph: rng() > 0.5 ? 1 : 0, cheer: rng() > 0.35, clap: rng() > 0.6, sign: rng() < signs, signC: ['#ffffff', '#ffe066', '#ffffff', '#ff9ec0', '#9ee6ff'][Math.floor(rng() * 5)], ink: ['#c01020', '#1030c0', '#101010', '#108030'][Math.floor(rng() * 4)], seed: rng() }); } } }
+      const big = rng(); const fanO = ({ x, y, z: row * 3.5, row, front, c: cols[Math.floor(rng() * cols.length)], c2: cols[Math.floor(rng() * cols.length)], skin: SKINS[Math.floor(rng() * SKINS.length)], hair: HAIRC[Math.floor(rng() * HAIRC.length)], hs: HAIRS[Math.floor(rng() * HAIRS.length)],
+        sc: big < 0.1 ? 0.78 : big > 0.85 ? 1.12 : 1, wd: big > 0.85 ? 1.25 : 0.9 + rng() * 0.25, stripe: rng() > 0.8, ph: rng() > 0.5 ? 1 : 0, cheer: rng() > 0.35, clap: rng() > 0.6, sign: rng() < signs, signC: ['#ffffff', '#ffe066', '#ffffff', '#ff9ec0', '#9ee6ff'][Math.floor(rng() * 5)], ink: ['#c01020', '#1030c0', '#101010', '#108030'][Math.floor(rng() * 4)], seed: rng() }); if (A.crowdStand) fanO.stand = rng() < A.crowdStand; /* some fans on their feet (NXT Arena); extra rng only when set, so other crowds are unchanged */ out.push(fanO); } } }
   out.sort((p, q) => (p.x + p.y) - (q.x + q.y)); return out;
 }
 /** One fan as pixel art. p = design-space point of the seat; layer pixels = design × Z. fr: 0 idle, 1 bob, 2 cheer. */
 export function fan(g, s, fr, Z, p, front) {
   const u = Z * s.sc; const R = v => Math.round(v); const X = R(p.x * Z), Y = R(p.y * Z);
   const bob = fr === 1 && s.ph ? R(Z) : fr === 2 && !s.cheer && s.ph ? R(Z) : 0; const up = fr === 2 && s.cheer;
-  const bw = Math.max(3, R(5.6 * u * s.wd)), th = Math.max(3, R(6.6 * u)), hw = Math.max(2, R(4 * u)), hh = Math.max(2, R(4.2 * u));
+  const bw = Math.max(3, R(5.6 * u * s.wd)), th = Math.max(3, R(6.6 * u * (s.stand ? 1.45 : 1))), hw = Math.max(2, R(4 * u)), hh = Math.max(2, R(4.2 * u));
   const top = Y - th - bob, hx = X - (hw >> 1), hy = top - hh + R(0.6 * u);
   const dark = front ? -0.55 : 0; const shirt = shade(s.c, dark - 0.05), skin = shade(s.skin, front ? -0.5 : 0), hair = shade(s.hair, front ? -0.3 : 0);
   const rect = (c, x, y, w, h) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
@@ -222,7 +222,9 @@ export function barricades(r, b, fg, A, R, floorP) {
       g.strokeStyle = 'rgba(255,255,255,0.22)'; g.lineWidth = 0.6; g.beginPath(); g.moveTo(p1.x, p1.y); g.lineTo(p2.x, p2.y); g.stroke();
       if (e.front) { const o1 = P(a.x + n.x * d, a.y + n.y * d, hgt - rail), o2 = P(c2.x + n.x * d, c2.y + n.y * d, hgt - rail); g.fillStyle = '#0a0a0d'; g.beginPath(); g.moveTo(q1.x, q1.y); g.lineTo(q2.x, q2.y); g.lineTo(o2.x, o2.y); g.lineTo(o1.x, o1.y); g.closePath(); g.fill(); }
       return; }
-    if (style === 'padded') { g.fillStyle = cc; g.fillRect(0, 0, 100, hgt); g.fillStyle = shade(topc, -0.1); g.fillRect(0, 0, 100, 3); g.fillStyle = shade(topc, 0.3); g.fillRect(0, 0, 100, 0.8); g.fillStyle = 'rgba(0,0,0,0.3)'; const seg = 100 / Math.max(2, Math.round(L / 2.2)); for (let x = seg; x < 100; x += seg) g.fillRect(x, 3, 0.5, hgt - 3); }
+    if (style === 'padded') { g.fillStyle = cc; g.fillRect(0, 0, 100, hgt); g.fillStyle = shade(topc, -0.1); g.fillRect(0, 0, 100, 3); g.fillStyle = shade(topc, 0.3); g.fillRect(0, 0, 100, 0.8); g.fillStyle = 'rgba(0,0,0,0.3)'; const seg = 100 / Math.max(2, Math.round(L / 2.2)); for (let x = seg; x < 100; x += seg) g.fillRect(x, 3, 0.5, hgt - 3); 
+      if (A.barricadeDetail) { const sx = 100 / (L * 12); g.fillStyle = 'rgba(255,255,255,0.07)'; g.fillRect(0, 1, 100, 0.9); g.fillStyle = 'rgba(0,0,0,0.45)'; g.fillRect(0, 3, 100, 0.6); g.fillRect(0, hgt - 2.2, 100, 2.2); /* rounded top roll + a kick strip at the foot */
+        g.fillStyle = 'rgba(255,255,255,0.05)'; for (let x = seg; x < 100; x += seg) g.fillRect(x + 0.5, 3.6, Math.max(0.3, sx * 0.8), hgt - 6); /* each pad's edge catches the light */ g.fillStyle = 'rgba(255,255,255,0.045)'; for (let x = seg / 2; x < 100; x += seg) g.fillRect(x - sx * 2, 6.5, sx * 4, 0.5); } } /* velcro strap across each pad */
     else { g.fillStyle = rgba(cc, 0.55); g.fillRect(0, 1.5, 100, hgt - 1.5); g.fillStyle = shade(topc, -0.25); g.fillRect(0, 0, 100, 2); g.fillStyle = shade(topc, 0.35); g.fillRect(0, 0, 100, 0.6); g.fillStyle = shade(topc, -0.35); g.fillRect(0, hgt - 1.6, 100, 1.6);
       const bars = Math.round(L * 2.6); for (let k = 0; k <= bars; k++) { const x = k * 100 / bars; g.fillStyle = shade(topc, -0.45); g.fillRect(x, 2, 0.9 * 100 / (L * 12), hgt - 3.5); }
       const feet = Math.max(2, Math.round(L / 2.5)); g.fillStyle = '#2a2c30'; for (let k = 0; k <= feet; k++) g.fillRect(k * 100 / feet - 1, hgt - 0.6, 2, 0.6); }
