@@ -17,7 +17,7 @@ export function stage(r, b, A, R) {
   b.fillStyle = shade(A.stage || '#1c1c28', -0.2); r.poly(b, [{ x: s.x - 3, y: s.y - 3 }, { x: s.x + 3.2, y: s.y - 3 }, { x: s.x + 3.2, y: s.y + 3.2 }, { x: s.x - 3, y: s.y + 3.2 }], 10);
   const v = R.verts[0]; // the ramp itself is painted by ramp() after the floor (the floor used to cover it)
   const p = P(s.x - 3, s.y - 3, 10), q = P(s.x + 3.2, s.y - 3, 10), q2 = P(s.x - 3, s.y + 3.2, 10);
-  r.stageRect = { x0: q2.x - 8, x1: q.x + 8, y0: p.y - 92, y1: p.y + 4 };
+  r.stageRect = { x0: q2.x - 8, x1: q.x + 8, y0: p.y - 92, y1: p.y + 4 }; r.stageScreen = { X0: q2.x, X1: q.x, Y0: p.y - 70, Y1: p.y }; // LED arenas draw the live big screen here (render/led.js)
   b.fillStyle = A.stage || '#1c1c28'; b.fillRect(q2.x, p.y - 70, q.x - q2.x, 70); b.fillStyle = A.stageAccent || '#ffd23c'; b.fillRect(q2.x, p.y - 72, q.x - q2.x, 3);
   // truss + lamps
   b.fillStyle = '#3a3e48'; b.fillRect(q2.x - 4, p.y - 86, q.x - q2.x + 8, 3); for (let x = q2.x - 4; x < q.x + 4; x += 4) b.fillRect(x, p.y - 86, 1, 6);
@@ -206,6 +206,8 @@ export function barricades(r, b, fg, A, R, floorP) {
     const g = e.front ? fg : b; const hgt = 12; const p1 = P(a.x, a.y, hgt), p2 = P(c2.x, c2.y, hgt), p3 = P(c2.x, c2.y, 0), p4 = P(a.x, a.y, 0); const L = Math.hypot(c2.x - a.x, c2.y - a.y);
     g.save(); r.ST(g, (p2.x - p1.x) / 100, (p2.y - p1.y) / 100, 0, 1, p1.x, p1.y);
     const cc = e.front ? shade(col, -0.1) : col;
+    if (A.led && A.led.barricade !== false) { // LED barricade (render/led.js): the ribbon face is drawn live; here only the black frame + top cap (front sides leave the face empty so the LED shows through under the front-row fans)
+      if (!e.front) { g.fillStyle = '#050507'; g.fillRect(0, 0, 100, hgt); } g.fillStyle = '#0c0c10'; g.fillRect(0, 0, 100, 2.8); g.fillStyle = shade(topc, 0.2); g.fillRect(0, 0, 100, 0.7); g.fillStyle = '#0c0c10'; g.fillRect(0, hgt - 1, 100, 1); g.restore(); return; }
     if (style === 'padded') { g.fillStyle = cc; g.fillRect(0, 0, 100, hgt); g.fillStyle = shade(topc, -0.1); g.fillRect(0, 0, 100, 3); g.fillStyle = shade(topc, 0.3); g.fillRect(0, 0, 100, 0.8); g.fillStyle = 'rgba(0,0,0,0.3)'; const seg = 100 / Math.max(2, Math.round(L / 2.2)); for (let x = seg; x < 100; x += seg) g.fillRect(x, 3, 0.5, hgt - 3); }
     else { g.fillStyle = rgba(cc, 0.55); g.fillRect(0, 1.5, 100, hgt - 1.5); g.fillStyle = shade(topc, -0.25); g.fillRect(0, 0, 100, 2); g.fillStyle = shade(topc, 0.35); g.fillRect(0, 0, 100, 0.6); g.fillStyle = shade(topc, -0.35); g.fillRect(0, hgt - 1.6, 100, 1.6);
       const bars = Math.round(L * 2.6); for (let k = 0; k <= bars; k++) { const x = k * 100 / bars; g.fillStyle = shade(topc, -0.45); g.fillRect(x, 2, 0.9 * 100 / (L * 12), hgt - 3.5); }
@@ -308,7 +310,7 @@ export function ringRopes(r, g, A, R, X, which, ropeFx) {
   // A back/side post stands behind its turnbuckles, so the pads are painted over it. The post nearest the camera stands IN
   // FRONT of its turnbuckles (they're on its inner side, facing the ring), so there the ropes go down first, then the
   // hardware and pads, and the post last, on top — the ropes end at the post's inner side instead of crossing in front of it.
-  const drawPost = (i, front) => { const v = R.postPos(i); const t = X(v.x, v.y, RING_Z + POST_Z); const stand = () => g.drawImage(post, Math.round(t.x - post.post.w / 2), Math.round(t.y) - 1);
+  const drawPost = (i, front) => { const v = R.postPos(i); const t = X(v.x, v.y, RING_Z + POST_Z); const stand = () => { g.drawImage(post, Math.round(t.x - post.post.w / 2), Math.round(t.y) - 1); if (r.led) r.led.drawPost(r, g, R, i, X); }; // LED arenas: the post's LED column
     if (!front) stand(); if (st.none) { if (front) stand(); return; } // posts only
     ROPE_Z.forEach((rz, k) => { const pi = 2 - k; const pp = R.padPos(i); const q = X(pp.x, pp.y, RING_Z + rz); const pc = (A.padColors && A.padColors[i] && A.padColors[i][pi]) || pads[pi] || '#c00';
       hardware(g, X(v.x, v.y, RING_Z + rz), q, Z, !st.connectors && !bar, bar);

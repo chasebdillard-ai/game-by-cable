@@ -62,9 +62,12 @@ await t('codes: a bought-looking WWHTL code is refused without asking the store 
   assert.equal(DLC.PACKS.dlc3.ownerHashes.length, 1); assert.ok(/^[0-9a-f]{24}$/.test(DLC.PACKS.dlc3.ownerHashes[0]), 'only a hash is in the repo');
   const code = /WWHTL-[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}/; for (const f of [...walk('src'), ...walk('tools'), ...walk('tests'), ...walk('online')].filter(f => /\.(js|mjs|json|md|html)$/.test(f))) { const m = fs.readFileSync(f, 'utf8').match(code); assert.ok(!m || /TEST|2345-6789-ABCD/.test(m[0]), 'a WWHTL code in ' + f); } });
 
-await t('never "WWE" (or WWF) anywhere in the game: every src .js/.json/.html/.css file, the pack, its builder and SOURCES', () => {
+// Owner decision 2027-01-02: the base game (six promotions + the other DLC) stays WWE-free; WWE content lives ONLY in the separate WWE Pack DLC
+// (src/data/packs/wwe/, id 'wwe'), plus its PACKS entry in dlc.js between the '>>> WWE PACK' / '<<< WWE PACK' markers and the one DLC-panel line that names it.
+const noWwePack = (f, s) => f.includes('/data/packs/wwe/') || f.endsWith('data/packs/index.json') ? '' : s.replace(/\/\/ >>> WWE PACK[\s\S]*?\/\/ <<< WWE PACK/g, '').split('\n').filter(l => !/DLC\.owned\('wwe'\)/.test(l)).join('\n');
+await t('never "WWE" (or WWF) anywhere in the game outside the separate WWE Pack DLC: every src .js/.json/.html/.css file, the pack, its builder and SOURCES', () => {
   const files = walk('src').filter(f => /\.(js|json|html|css|webmanifest)$/.test(f)).concat(['tools/real-packs/dlc3.mjs', 'src/data/packs/dlc3/SOURCES.md']);
-  for (const f of files) assert.ok(!/\bWWE\b|\bWWF\b/i.test(fs.readFileSync(f, 'utf8')), f + ' mentions WWE/WWF');
+  for (const f of files) assert.ok(!/\bWWE\b|\bWWF\b/i.test(noWwePack(f, fs.readFileSync(f, 'utf8'))), f + ' mentions WWE/WWF');
   for (const w of P.roster) { assert.ok(!(w.look.decals || []).length, w.name + ': no logos on gear'); assert.ok(!/\bWWE\b/i.test(JSON.stringify(w))); } });
 
 await t('Community Creations guard covers it: dlc3 is a DLC pack, the generated guard holds every dlc3 id, and copies of its wrestlers / ring / belts / files are refused', () => {

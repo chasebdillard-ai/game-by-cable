@@ -16,6 +16,7 @@ import * as input from '../input/input.js';
 import { sfx, playTheme, stopMusic, settings as aset, applyVolumes, initAudio, THEMES } from '../audio/audio.js';
 import { showTouch, isTouch } from '../input/touch.js';
 import { lockedCards, dlcPanel, DlcStore } from './dlc-ui.js';
+import { owned as dlcOwned } from '../data/dlc.js';
 import { OnlineMenu } from './online.js';
 import { ccTag } from '../data/community.js';
 import { accountPanel } from './account-ui.js';
@@ -135,7 +136,7 @@ export const Options = { render() { const st = settings();
       opt('Sound effects', vol, () => st.sfx, v => { st.sfx = v; save(); }), opt('Music', vol, () => st.music, v => { st.music = v; save(); }), opt('Crowd', vol, () => st.crowd, v => { st.crowd = v; save(); }),
       opt('Default CPU difficulty', [['easy', 'Easy'], ['normal', 'Normal'], ['hard', 'Hard'], ['expert', 'Expert']], () => st.difficulty, v => { st.difficulty = v; save(); }),
       el('h3', { style: { marginTop: '12px' } }, 'PROMOTION PACKS'), el('div', { class: 'keys' }, 'Switch whole promotions on or off (roster, titles, rings, shows). At least one stays on.'),
-      ...DB.allPacks.map(p => opt((p.dlc ? p.name + ' (DLC · ' + (p.label || 'Legends / Free Agents') + ')' : (p.short || p.name) + (p.real ? '' : ' (original)')) + ' · ' + (p.roster || []).length, [[true, 'On'], [false, 'Off']], () => !(st.packsOff || []).includes(p.id), v => { const off = new Set(st.packsOff || []); if (v) off.delete(p.id); else off.add(p.id); if (DB.allPacks.every(k => off.has(k.id))) { toast('At least one promotion stays on'); return; } st.packsOff = [...off]; save(); rebuildDB(); }, 'pack-' + p.id)),
+      ...DB.allPacks.filter(p => !(p.hidden && !dlcOwned(p.id))).map(p => opt((p.dlc ? p.name + ' (DLC · ' + (p.label || 'Legends / Free Agents') + ')' : (p.short || p.name) + (p.real ? '' : ' (original)')) + ' · ' + (p.roster || []).length, [[true, 'On'], [false, 'Off']], () => !(st.packsOff || []).includes(p.id), v => { const off = new Set(st.packsOff || []); if (v) off.delete(p.id); else off.add(p.id); if (DB.allPacks.every(k => off.has(k.id))) { toast('At least one promotion stays on'); return; } st.packsOff = [...off]; save(); rebuildDB(); }, 'pack-' + p.id)),
       accountPanel({ btn, refresh, toast }), dlcPanel(),
       el('h3', { style: { marginTop: '12px' } }, 'GAMEPADS'), el('div', { class: 'keys' }, pads.length ? pads.map(p => el('div', {}, p)) : 'No gamepad detected — press any button on a connected pad.', el('div', {}, `P1 pad: ${input.pads.assign[0] ?? 'none'} · P2 pad: ${input.pads.assign[1] ?? 'none'}`)), aboutPanel()),
       el('div', { class: 'panel', style: { flex: '2 1 420px' } }, el('h3', {}, 'CONTROLS — select an entry, then press the new key / button'), el('table', { class: 'st' }, el('tr', {}, el('th', {}, 'Action'), el('th', {}, 'P1 keyboard'), el('th', {}, 'P2 keyboard'), el('th', {}, 'Gamepad')), ...ctrlRows),

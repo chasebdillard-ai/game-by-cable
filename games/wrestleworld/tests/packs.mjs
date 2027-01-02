@@ -21,7 +21,7 @@ for (const id of real) { const p = JSON.parse(fs.readFileSync(`src/data/packs/${
   if (id === 'roh') t('roh: Six-Man title is a trios title (teamSize 3, 3 holders); ROH ring matches the owner photos (black canvas + red border, red skirt end panels, red ropes, logo on canvas/skirts/pads/barricades)', () => { const b = p.belts.find(x => x.id === 'roh-six-man'); assert.equal(b.teamSize, 3); assert.equal(b.holders.length, 3); assert.equal(b.division, 'Trios');
     const a = p.arena; assert.ok(a.matBorder && a.apronEnds && a.ropes.every(c => c === a.ropes[0])); for (const k of ['matLogo', 'apronLogo', 'padLogo', 'barricadeLogo', 'postLogo']) assert.ok(a[k] && fs.existsSync('src/' + a[k]), k); assert.ok(!p.roster.some(w => w.name === 'Jay Briscoe')); });
   t(`${id}: teams resolve to roster wrestlers`, () => { for (const tm of p.teams || []) { assert.ok(tm.members.length >= 2); assert.ok(tm.members.every(m => ids.has(m)), tm.id); } });
-  t(`${id}: no WWE names/content`, () => { assert.ok(!/\bWWE\b|\bWWF\b/.test(JSON.stringify(p))); }); }
+  if (id !== 'wwe') t(`${id}: no WWE names/content`, () => { assert.ok(!/\bWWE\b|\bWWF\b/.test(JSON.stringify(p))); }); } // the WWE Pack DLC (owner 2027-01-02) is the only place WWE content lives
 // Nick Gage (GCW, base game): look replaced from the owner's photos 2026-12-29 (moves/data unchanged)
 { const p = JSON.parse(fs.readFileSync('src/data/packs/gcw/pack.json', 'utf8')); const w = p.roster.find(x => x.id === 'gcw-nick-gage');
   t('gcw: Nick Gage look from the owner photos — bald + bandana wrap, beard, black box-print tee, grey camo cargo pants, wrist tape; neck bandana entrance-only; finishers kept', () => { const L = w.look;

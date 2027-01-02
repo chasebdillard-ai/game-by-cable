@@ -112,7 +112,7 @@ function buildDlcPack(id, P) { const base = w => slug(w.name.replace(/\s*\([^)]*
     Object.assign(b, { strap: meta.strap, strapTex: 'leather', stitch: '#c9a64a', plate: { shape: 'oval', w: 1.1, h: 1, color: meta.plate, edge: '#5a4a2a', inner: meta.plate }, layers: [], sides: { count: 2, shape: 'rect', color: meta.plate, edge: '#5a4a2a', inner: meta.plate }, gems: { count: 0 } });
     return b; });
   const pack = { schema: 'wrestleworld.pack/1', id, name: P.name, short: P.short, original: false, real: true, dlc: true, free: !!P.free, photoBelts: true, colors: P.colors, logo: P.logo, sources: 'SOURCES.md', asOf: P.asOf,
-    ...(P.paid ? { paid: true } : {}), ...(P.freeAgents ? { freeAgents: true, label: P.label, labelShort: P.labelShort } : {}), ...(P.logoPending ? { logoPending: true } : {}),
+    ...(P.paid ? { paid: true } : {}), ...(P.freeAgents ? { freeAgents: true, label: P.label, labelShort: P.labelShort } : {}), ...(P.logoPending ? { logoPending: true } : {}), ...(P.hidden ? { hidden: true } : {}), // hidden: not listed anywhere until owned (WWE Pack, unannounced)
     shows: [], events: [], arena: P.arenas[0], arenas: P.arenas.slice(1), belts, teams, trophies: [], roster: out };
   fs.mkdirSync(path.join(OUT, id), { recursive: true }); fs.writeFileSync(path.join(OUT, id, 'pack.json'), JSON.stringify(pack, null, 1));
   fs.writeFileSync(path.join(OUT, id, 'SOURCES.md'), P.sources());
