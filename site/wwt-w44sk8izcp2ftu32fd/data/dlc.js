@@ -52,7 +52,7 @@ export const PACKS = {
 /** true once a pack with a release time (`releaseAt`) is out; packs without one are always released */
 export function released(pack, now = Date.now()) { const P = PACKS[pack]; if (!P || !P.releaseAt) return !!P; return now >= Date.parse(P.releaseAt); }
 // store switch (src/store.json, like Silent Oath's site/store.json): off | auto | live. Loaded by loadStoreConfig().
-export const STORE_DEFAULT = { mode: 'off', launch: '2027-01-04T22:00:00Z', launch_label: 'Mon Jan 4, 5:00 PM ET', checkout_url: '', purchase_url: './purchase/' };
+export const STORE_DEFAULT = { mode: 'off', launch: '2027-01-22T22:00:00Z', launch_label: 'Fri Jan 22, 5:00 PM ET', checkout_url: '', purchase_url: './purchase/' };
 let storeCfg = Object.assign({}, STORE_DEFAULT);
 export function setStoreConfig(c) { storeCfg = Object.assign({}, STORE_DEFAULT, c || {}); return storeCfg; }
 export function storeConfig() { return storeCfg; }

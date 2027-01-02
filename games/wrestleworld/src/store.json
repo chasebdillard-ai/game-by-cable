@@ -1,8 +1,8 @@
 {
   "note": "WrestleWorld store switch (Chase 2026-12-29 5:27 AM ET: base game free to play; One More Run (DLC) $2.25 one-time, card only via Square). PRE-SALE (owner 2026-12-30 2:48 PM ET: \"allow people to create their accounts and purchase any DLC packs now, that way they're able to play as soon as launch happens\"): mode live = buy now, before launch, on the landing page's Account & DLC section (signed-in players only) and the buyer page; the game itself stays gated by launch.json. mode: off = no buy button (legends stay locked; codes still work), auto = button shows the launch date until launch then opens checkout_url, live = buy now. Square side: chasebdillard-ai/cable store/wrestleworld.json + scripts/wrestleworld_square.py (paid-only sync every 15 min). See docs/STORE.md 'WrestleWorld'.",
   "mode": "live",
-  "launch": "2027-01-04T22:00:00Z",
-  "launch_label": "Mon Jan 4, 5 PM ET",
+  "launch": "2027-01-22T22:00:00Z",
+  "launch_label": "Fri Jan 22, 5 PM ET",
   "price": "$2.25",
   "item": "GAME by Cable | WRESTLEWORLD – One More Run (DLC)",
   "checkout_url": "https://square.link/u/qEgTH8s5",
@@ -15,7 +15,7 @@
   "support_email": "officialcable@protonmail.com",
   "packs": {
     "passport": {
-      "note": "Passport Pack (paid DLC, $2.25). PRE-ORDER (owner Chase 2026-12-30: any PAID pack can be bought before its release date; it unlocks for the buyer on release day). sales 'auto' + no 'opens' = goes on sale with the store launch above (Mon Jan 4, 2027 5:00 PM ET, same moment as One More Run's buy button); until release (src/data/dlc.js PACKS.passport.releaseAt = Sun Feb 14, 2027 12:00 AM ET) it shows 'PRE-ORDER · $2.25 · Unlocks February 14, 2027' and a paid WWPSP code is accepted but the pack stays locked; from release it is a normal buy. Square: cable store/wrestleworld.json packs.passport (paid-only WWPSP codes). See src/data/dlc.js packSales(). PRE-SALE (owner 2026-12-30): sales \"live\" = pre-order open now, before the base-game launch (landing page Account & DLC + buyer page, signed-in players); still unlocks on release day.",
+      "note": "Passport Pack (paid DLC, $2.25). PRE-ORDER (owner Chase 2026-12-30: any PAID pack can be bought before its release date; it unlocks for the buyer on release day). sales 'auto' + no 'opens' = goes on sale with the store launch above (Fri Jan 22, 2027 5:00 PM ET, same moment as One More Run's buy button); until release (src/data/dlc.js PACKS.passport.releaseAt = Sun Feb 14, 2027 12:00 AM ET) it shows 'PRE-ORDER · $2.25 · Unlocks February 14, 2027' and a paid WWPSP code is accepted but the pack stays locked; from release it is a normal buy. Square: cable store/wrestleworld.json packs.passport (paid-only WWPSP codes). See src/data/dlc.js packSales(). PRE-SALE (owner 2026-12-30): sales \"live\" = pre-order open now, before the base-game launch (landing page Account & DLC + buyer page, signed-in players); still unlocks on release day.",
       "sales": "live",
       "opens": "",
       "price": "$2.25",

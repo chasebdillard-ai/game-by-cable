@@ -23,7 +23,7 @@ console.log('pre-launch accounts + DLC sales tests');
 await t('landing (before launch): Create account / Sign in / Account section, nav button, "get ready" steps, Keep me signed in checked', async () => {
   for (const id of ['account', 'acct-signup', 'acct-signin', 'acct-forgot', 'acct-in', 'acct-rc', 'acct-redeem', 'nav-acct', 'ready', 'packs']) assert.ok(html.includes(`id="${id}"`), id);
   assert.match(html, /id="su-rem" name="remember" type="checkbox" checked/); assert.match(html, /id="si-rem" name="remember" type="checkbox" checked/);
-  assert.match(html, /Make your account/); assert.match(html, /Buy or pre-order packs/); assert.match(html, /Play Mon Jan 4, 2027 · 5:00 PM ET/);
+  assert.match(html, /Make your account/); assert.match(html, /Buy or pre-order packs/); assert.match(html, /Play Fri Jan 22, 2027 · 5:00 PM ET/);
   assert.ok(fs.existsSync(path.join(P, 'account.js')) && fs.existsSync(path.join(P, 'acct/account-core.js')) && fs.existsSync(path.join(P, 'acct/community-core.js')));
   assert.equal(rd(P, 'acct/account-core.js'), rd(ROOT, 'src/net/account-core.js'), 'the landing page uses the game\'s own account rules (same password stretching)'); });
 await t('password-manager friendly: real <form method=post> with autocomplete username / email / new-password / current-password + submit buttons', async () => {
@@ -97,7 +97,7 @@ await t('free claims pre-launch: Total Nonstop Pack claimed now; Honor the Legac
   const keep = NOW; NOW = Date.parse('2027-04-02T03:59:59Z'); r = await fan.call('/claims', { items: [{ pack: 'dlc3', free: true }] }); assert.equal(r.j.results[0].code, 'soon', '11:59:59 PM ET Apr 1 still refused');
   NOW = keep; const sync = await fan.call('/sync'); assert.deepEqual(Object.keys(sync.j.claims).sort(), ['ctna', 'omr', 'passport']); });
 await t('launch day: the account the fan made before launch is what the game reads — its save gets every claim (dlc section rebuilt from the account)', async () => {
-  NOW = Date.parse('2027-01-04T22:00:01Z'); const g = await fan.call('/sync'); assert.equal(g.status, 200);
+  NOW = Date.parse('2027-01-22T22:00:01Z'); const g = await fan.call('/sync'); assert.equal(g.status, 200);
   const SAVE = await import('../src/data/save.js'); const d = SAVE.newSave('slot1', 'Save 1'); d.updated = new Date(NOW).toISOString();
   const r = await fan.call('/save', { slot: 'slot1', base: 0, doc: d }); assert.equal(r.status, 200); assert.ok(r.j.dlc.omr.verified && r.j.dlc.passport.verified && r.j.dlc.ctna.free && !r.j.dlc.dlc3); });
 

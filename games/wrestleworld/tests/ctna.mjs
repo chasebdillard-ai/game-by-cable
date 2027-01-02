@@ -27,7 +27,7 @@ await t('classic TNA only: exactly the five classic belts (no 2024-design / curr
   for (const id of ['tna-world', 'tna-x-division', 'tna-world-tag', 'tna-knockouts-tag']) { const b = DB.titles.find(x => x.id === id); assert.ok(b.photo && fs.existsSync('src/' + b.photo), id + ' photo'); } });
 await t('available Day 1: no release date / time gate on the free pack — GET IT FREE works on any date the game is running (the game itself is gated to launch by the build)', () => {
   const P2 = DLC.PACKS.ctna; assert.ok(!P2.comingSoon && !P2.release && !P2.releaseLabel); assert.equal(DLC.packSales('ctna'), 'off', 'nothing to buy');
-  const L = JSON.parse(fs.readFileSync('launch.json', 'utf8')); assert.equal(Date.parse(L.launch), Date.parse('2027-01-04T22:00:00Z'), 'base game launches Mon Jan 4, 2027 5 PM ET'); });
+  const L = JSON.parse(fs.readFileSync('launch.json', 'utf8')); assert.equal(Date.parse(L.launch), Date.parse('2027-01-22T22:00:00Z'), 'base game launches Fri Jan 22, 2027 5 PM ET'); });
 
 await t('the pack is free DLC named "Total Nonstop Pack" (players never see the internal id), with a GET IT FREE button label', () => {
   assert.equal(DLC.PACKS.ctna.name, 'Total Nonstop Pack'); assert.ok(DLC.PACKS.ctna.free && DLC.isFree('ctna') && !DLC.isFree('omr')); assert.ok(/Get it free/.test(DLC.PACKS.ctna.button)); assert.ok(!('price' in DLC.PACKS.ctna)); });

@@ -1,6 +1,6 @@
 // Total Nonstop Pack — FREE DLC pack (owner, Chase 2026-12-29; internal id 'ctna', name players see: "Total Nonstop Pack").
 // Classic TNA ONLY (owner 2026-12-30): five classic championships (2007-era belts; the current TNA titles are in the base game's TNA pack), the
-// iMPACT! Zone (2007) six-sided ring, Team 3D (TNA 2007), Rampage Jackson (TNA 2013) and Abyss (TNA 2005 + TNA 2010, two wrestlers). Available Day 1 (base-game launch, Mon 2027-01-04 5:00 PM ET):
+// iMPACT! Zone (2007) six-sided ring, Team 3D (TNA 2007), Rampage Jackson (TNA 2013) and Abyss (TNA 2005 + TNA 2010, two wrestlers). Available Day 1 (base-game launch, Fri 2027-01-22 5:00 PM ET):
 // free to claim on the DLC screen from the first boot of the game (src/data/dlc.js PACKS.ctna, `free: true`); nothing in it is usable before the claim.
 // Belts are clean cut-outs of the owner's photos (Hark workspace sources/belts/classic-tna, never committed),
 // logos on the ring/screen are cut-outs of the owner's 2007 photos (sources/classic-tna-arena). Wrestler sprites are original

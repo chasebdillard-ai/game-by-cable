@@ -1,4 +1,4 @@
-// Launch gate test (owner 2026-12-29: not playable on the public site before Mon Jan 4, 2027 5:00 PM ET).
+// Launch gate test (owner 2026-12-29: not playable on the public site before Fri Jan 22, 2027 5:00 PM ET).
 // Builds into temp site dirs with WW_MODE / WW_NOW and checks what /wrestleworld/ and the private owner path contain.
 //   node tests/gate.mjs               full matrix (temp dirs, never touches site/)
 //   node tests/gate.mjs --check-site  checks the real ../../site against launch.json right now (used by the launch workflow)
@@ -19,7 +19,7 @@ function checkPre(site, tag) { const P = path.join(site, 'wrestleworld');
   const html = rd(P, 'index.html');
   ok(/<meta name="robots" content="noindex,nofollow">/.test(html), `${tag}: landing is noindex`);
   ok(/og:image" content="https:\/\/game\.cable-tv\.workers\.dev\/wrestleworld\/assets\/og-image\.jpg"/.test(html) && ex(P, 'assets/og-image.jpg') && /twitter:card/.test(html), `${tag}: OG/Twitter tags with og-image.jpg`);
-  ok(/FREE TO PLAY/.test(html) && /Mon Jan 4, 2027/.test(html) && /\$2\.25/.test(html), `${tag}: free to play, launch date, DLC price`);
+  ok(/FREE TO PLAY/.test(html) && /Fri Jan 22, 2027/.test(html) && /\$2\.25/.test(html), `${tag}: free to play, launch date, DLC price`);
   ok(!/\bWWE\b/i.test(html) && !/download/i.test(html) && !/crypto|bitcoin|wallet/i.test(html), `${tag}: no WWE, no download links, no crypto`);
   ok(!walk(P).some(f => /\.(html|js|json|webmanifest|css)$/.test(f) && rd(f).includes(OWN)), `${tag}: owner path appears in no public file`);
   for (const id of ['tna', 'mlw', 'nwa', 'roh', 'aew', 'gcw']) { const pk = JSON.parse(rd(ROOT, 'src/data/packs', id, 'pack.json'));
@@ -44,11 +44,11 @@ try {
   if (process.argv.includes('--check-site')) { const site = path.resolve(ROOT, '../../site'); const now = new Date(process.env.WW_NOW || Date.now());
     const live = L.mode === 'live' || (L.mode === 'auto' && now >= new Date(L.launch)); (live ? checkLive : checkPre)(site, 'site/' + (live ? ' (live)' : ' (pre-launch)'));
   } else {
-    ok(/^\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d)?Z$/.test(L.launch) && new Date(L.launch).toISOString() === '2027-01-04T22:00:00.000Z', 'launch.json: Mon Jan 4, 2027 5:00 PM ET = 22:00Z');
+    ok(/^\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d)?Z$/.test(L.launch) && new Date(L.launch).toISOString() === '2027-01-22T22:00:00.000Z', 'launch.json: Fri Jan 22, 2027 5:00 PM ET = 22:00Z');
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'wwgate-'));
     const S = name => { const d = path.join(tmp, name); fs.mkdirSync(d); return d; };
-    let s = S('a'); build(s, { WW_MODE: 'auto', WW_NOW: '2027-01-04T21:59:59Z' }); checkPre(s, 'auto, 1 s before launch');
-    s = S('b'); build(s, { WW_MODE: 'auto', WW_NOW: '2027-01-04T22:00:00Z' }); checkLive(s, 'auto, at launch');
+    let s = S('a'); build(s, { WW_MODE: 'auto', WW_NOW: '2027-01-22T21:59:59Z' }); checkPre(s, 'auto, 1 s before launch');
+    s = S('b'); build(s, { WW_MODE: 'auto', WW_NOW: '2027-01-22T22:00:00Z' }); checkLive(s, 'auto, at launch');
     s = S('c'); build(s, { WW_MODE: 'live', WW_NOW: '2026-12-29T12:00:00Z' }); checkLive(s, 'live (forced, early)');
     s = S('d'); build(s, { WW_MODE: 'prelaunch', WW_NOW: '2027-02-01T00:00:00Z' }); checkPre(s, 'prelaunch (held after launch)');
     // a live build over a pre-launch one (what the launch workflow does) and back again leaves no stale files

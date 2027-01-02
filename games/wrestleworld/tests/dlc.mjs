@@ -30,10 +30,10 @@ await t('random pools never hold a locked legend: tournament quick-sims, battle 
   const T = TZ.newTournament({ name: 'DLC check', arenaId: DB.arenas[0].id }); T.format = 'royal'; T.entrants = DB.wrestlers.slice(0, 12).map((w, i) => ({ key: 'e' + i, members: [w.id], name: '' })); TZ.fitRounds(T);
   TZ.startTournament(T, { rating: () => 50, date: '2027-01-05' }); let m, s = 0; while ((m = TZ.nextMatch(T)) && s++ < 50) { if (m.ents) { const r = TZ.quickSimRoyal(T, m, () => 50); TZ.reportRoyal(T, m.id, r.winner, { order: r.order, method: r.method, mode: 'sim', date: '2027-01-05' }); } else { const r = TZ.quickSim(T, m, () => 50); TZ.reportResult(T, m.id, r.side, { method: r.method, mode: 'sim', date: '2027-01-05' }); } }
   assert.ok(!T.entrants.flatMap(e => e.members).some(id => omrIds.includes(id))); });
-await t('store switch: off = no buy button; auto = launch date until Mon Jan 4 2027 5:00 PM ET (22:00Z) then live; live = buy now; no link = off', () => {
-  const cfg = JSON.parse(fs.readFileSync('src/store.json', 'utf8')); assert.equal(cfg.price, '$2.25'); assert.equal(cfg.launch, '2027-01-04T22:00:00Z'); assert.match(cfg.checkout_url, /^https:\/\/square\.link\/u\//); assert.ok(['off', 'auto', 'live'].includes(cfg.mode));
+await t('store switch: off = no buy button; auto = launch date until Fri Jan 22 2027 5:00 PM ET (22:00Z) then live; live = buy now; no link = off', () => {
+  const cfg = JSON.parse(fs.readFileSync('src/store.json', 'utf8')); assert.equal(cfg.price, '$2.25'); assert.equal(cfg.launch, '2027-01-22T22:00:00Z'); assert.match(cfg.checkout_url, /^https:\/\/square\.link\/u\//); assert.ok(['off', 'auto', 'live'].includes(cfg.mode));
   DLC.setStoreConfig(Object.assign({}, cfg, { mode: 'off' })); assert.equal(DLC.storeState(), 'off');
-  DLC.setStoreConfig(Object.assign({}, cfg, { mode: 'auto' })); assert.equal(DLC.storeState(Date.parse('2027-01-04T21:59:59Z')), 'soon'); assert.equal(DLC.storeState(Date.parse('2027-01-04T22:00:00Z')), 'live');
+  DLC.setStoreConfig(Object.assign({}, cfg, { mode: 'auto' })); assert.equal(DLC.storeState(Date.parse('2027-01-22T21:59:59Z')), 'soon'); assert.equal(DLC.storeState(Date.parse('2027-01-22T22:00:00Z')), 'live');
   DLC.setStoreConfig(Object.assign({}, cfg, { mode: 'live' })); assert.equal(DLC.storeState(Date.parse('2026-12-30T00:00:00Z')), 'live');
   DLC.setStoreConfig(Object.assign({}, cfg, { mode: 'live', checkout_url: '' })); assert.equal(DLC.storeState(), 'off'); DLC.setStoreConfig(cfg); });
 await t('code shape + hashing: WWOMR + 12 letters from the 32-letter alphabet; case, spaces and dashes ignored; hash matches the cable sync (known answer)', async () => {

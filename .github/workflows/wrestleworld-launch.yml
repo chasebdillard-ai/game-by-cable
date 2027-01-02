@@ -1,5 +1,5 @@
 # WrestleWorld 2027 launch gate (owner 2026-12-29): the game is NOT playable on the public site until
-# Mon Jan 4, 2027 5:00 PM ET (games/wrestleworld/launch.json "launch" = 2027-01-04T22:00:00Z).
+# Fri Jan 22, 2027 5:00 PM ET (games/wrestleworld/launch.json "launch" = 2027-01-22T22:00:00Z).
 #
 # What it does: sets games/wrestleworld/launch.json "mode", runs the WrestleWorld build (tools/build.mjs decides what
 # /wrestleworld/ serves: landing page before launch, the game after; the game is always also built to the private owner
@@ -7,18 +7,18 @@
 # Builds deploys every push to main, so the push IS the publish.
 #
 #  - schedule: launch evening, every few minutes from 22:01Z (GitHub can start cron runs late, so it keeps trying), then
-#    every 3 h on Jan 5. Each run does nothing until launch time has passed; then it sets mode "live" once.
+#    every 3 h on Jan 23. Each run does nothing until launch time has passed; then it sets mode "live" once.
 #  - push (main, WrestleWorld paths): re-runs the build so a commit made with an old build script (which copied the whole
 #    game to site/wrestleworld/) is re-gated automatically. Pushes made here with GITHUB_TOKEN don't re-trigger it.
 #  - workflow_dispatch: manual. mode = live (open now) / auto / prelaunch (hold); dry_run = build + check, no push;
-#    now = pretend clock (ISO, e.g. 2027-01-04T22:00:30Z) to test the schedule logic (only used with dry_run).
+#    now = pretend clock (ISO, e.g. 2027-01-22T22:00:30Z) to test the schedule logic (only used with dry_run).
 name: WrestleWorld launch
 
 on:
   schedule:
-    - cron: "1-59/4 22 4 1 *"
-    - cron: "3-59/10 23 4 1 *"
-    - cron: "7 0-23/3 5 1 *"
+    - cron: "1-59/4 22 22 1 *"
+    - cron: "3-59/10 23 22 1 *"
+    - cron: "7 0-23/3 23 1 *"
   push:
     branches: [main]
     paths:
@@ -37,7 +37,7 @@ on:
         type: boolean
         default: true
       now:
-        description: "Dry run only: pretend current time (ISO UTC), e.g. 2027-01-04T22:00:30Z"
+        description: "Dry run only: pretend current time (ISO UTC), e.g. 2027-01-22T22:00:30Z"
         required: false
         default: ""
 

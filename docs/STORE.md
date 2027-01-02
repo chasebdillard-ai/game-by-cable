@@ -126,7 +126,7 @@ prices and files above are unchanged.
 
 ## Switch (`games/wrestleworld/src/store.json`, rebuild after changing)
 `mode`: `off` = no buy button (legends stay locked; codes still work) · `auto` (set) = the button shows
-"Mon Jan 4, 5 PM ET" and isn't clickable until **Mon Jan 4, 2027 5:00 PM ET (2027-01-04T22:00:00Z)**, then opens the
+"Fri Jan 22, 5 PM ET" and isn't clickable until **Fri Jan 22, 2027 5:00 PM ET (2027-01-22T22:00:00Z)**, then opens the
 payment link · `live` = buy now. The payment link itself always takes payments; the switch only hides the button.
 
 ## Paid packs on PRE-ORDER — Passport Pack (2026-12-30, Chase)
@@ -136,7 +136,7 @@ config-driven (free packs — Total Nonstop Pack, Honor the Legacy Pack — are 
   `GAME by Cable | WRESTLEWORLD – Passport Pack (DLC, unlocks Feb 14, 2027)`, $2.25, reference `GBC-WW-PSP`, note `GbC WRESTLEWORLD PSP`,
   location `L54J763CR93ER` (GbC WrestleWorld '27), redirect `/wrestleworld/purchase/?paid=1&pack=passport`. Created + verified (225 USD)
   by cable workflow run 52693458543 (mode create-link, pack=passport) on 2026-12-30.
-- On sale as a **PRE-ORDER** from base-game launch (Mon Jan 4, 2027 5:00 PM ET, same moment as One More Run's button): game
+- On sale as a **PRE-ORDER** from base-game launch (Fri Jan 22, 2027 5:00 PM ET, same moment as One More Run's button): game
   `src/store.json` `packs.passport` `sales: auto` (no `opens` = store `launch`). Copy: "PRE-ORDER · $2.25 · Unlocks February 14, 2027".
 - Codes `WWPSP-XXXX-XXXX-XXXX`: the same cable sync (`store/wrestleworld.json` `packs.passport`) issues them for PAID payments only
   (COMPLETED + CAPTURED + not refunded, Dec 27 rule) into the same purchases/codes files (box `item: "passport"`, `preorder`, release date).

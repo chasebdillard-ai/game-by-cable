@@ -1,6 +1,6 @@
 // Passport Pack (PAID DLC, $2.25, LATER RELEASE; owner Chase 2026-12-29; internal id 'passport'): five wrestlers + the AEW ALL IN: London (2026)
 // ring. PRE-ORDER (owner 2026-12-30: "any PAID DLC pack can be purchased before its release date; it just unlocks for the buyer on release day"):
-// not on sale before the base-game launch (Mon Jan 4, 2027 5:00 PM ET, same moment as One More Run's buy button); from launch it is a pre-order
+// not on sale before the base-game launch (Fri Jan 22, 2027 5:00 PM ET, same moment as One More Run's buy button); from launch it is a pre-order
 // ("PRE-ORDER · $2.25 · Unlocks February 14, 2027", Square link BGIMBFGR5BPNO5XW); a valid paid WWPSP code is accepted any time on sale but the pack
 // stays LOCKED until release (releaseAt Sun Feb 14, 2027 12:00 AM ET); from then it is playable. The owner's private test code unlocks at once.
 import assert from 'assert/strict'; import fs from 'fs';
@@ -22,7 +22,7 @@ const availableEverywhere = () => { assert.ok(wIds.every(id => ids(DB.wrestlers)
 console.log('Passport Pack (paid DLC, pre-order) tests');
 const T = d => Date.parse(d); const realNow = Date.now; const at = (iso, f) => { Date.now = () => T(iso); try { return f(); } finally { Date.now = realNow; } };
 const atA = async (iso, f) => { Date.now = () => T(iso); try { return await f(); } finally { Date.now = realNow; } };
-const BEFORE_LAUNCH = '2027-01-04T16:59:00-05:00', LAUNCH = '2027-01-04T17:00:00-05:00', JAN = '2027-01-20T12:00:00-05:00', EVE = '2027-02-13T23:59:00-05:00', REL = '2027-02-14T00:00:00-05:00', LATER = '2027-06-01T12:00:00-04:00';
+const BEFORE_LAUNCH = '2027-01-22T16:59:00-05:00', LAUNCH = '2027-01-22T17:00:00-05:00', JAN = '2027-01-27T12:00:00-05:00', EVE = '2027-02-13T23:59:00-05:00', REL = '2027-02-14T00:00:00-05:00', LATER = '2027-06-01T12:00:00-04:00';
 await t('release date Feb 14, 2027 (owner 2026-12-30): copy reads "Coming February 14, 2027"; the DLC screen has no bare "coming soon" for it', () => {
   assert.equal(DLC.PACKS.passport.releaseLabel, 'February 14, 2027'); assert.equal(DLC.PACKS.passport.release, '2027-02-14');
   const ui = fs.readFileSync('src/modes/dlc-ui.js', 'utf8'); assert.ok(/'Coming ' \+ P2\.releaseLabel/.test(ui)); assert.ok(!/'⏳ Coming soon/.test(ui) && !/'COMING SOON · '/.test(ui)); });
@@ -43,10 +43,10 @@ await t('store.json: PRE-SALE (owner 2026-12-30) — packs.passport sales "live"
   const c = CFG.packs && CFG.packs.passport; assert.ok(c, 'store.json packs.passport'); assert.equal(c.sales, 'live'); assert.equal(c.opens || '', ''); assert.equal(c.price, '$2.25');
   assert.equal(c.checkout_url, 'https://square.link/u/jcXel9Yq'); assert.equal(c.square_link_id, 'BGIMBFGR5BPNO5XW'); assert.equal(c.square_location, 'L54J763CR93ER');
   assert.equal(DLC.PACKS.passport.releaseAt, '2027-02-14T00:00:00-05:00'); assert.equal(T(c.release_at), T(DLC.PACKS.passport.releaseAt)); assert.equal(c.release_label, DLC.PACKS.passport.releaseLabel);
-  assert.equal(CFG.mode, 'live'); assert.equal(T(CFG.launch), T(LAUNCH), 'base-game launch Mon Jan 4, 2027 5:00 PM ET');
+  assert.equal(CFG.mode, 'live'); assert.equal(T(CFG.launch), T(LAUNCH), 'base-game launch Fri Jan 22, 2027 5:00 PM ET');
   DLC.setStoreConfig(CFG); for (const d of ['Wed 2026-12-30 8:00 PM EST (UTC-05:00)', BEFORE_LAUNCH]) { assert.equal(DLC.packSales('passport', T(d)), 'preorder', 'pre-sale: pre-order open before launch ' + d); assert.equal(DLC.packSales('omr', T(d)), 'live', 'pre-sale: One More Run on sale before launch'); }
   assert.equal(DLC.packSales('passport', T(REL)), 'live'); });
-await t('launch-timed rule (store mode auto): NOT on sale before launch ("soon", no checkout opens), PRE-ORDER from Jan 4 5:00 PM ET (same moment as One More Run), "live" from release', () => {
+await t('launch-timed rule (store mode auto): NOT on sale before launch ("soon", no checkout opens), PRE-ORDER from Jan 22 5:00 PM ET (same moment as One More Run), "live" from release', () => {
   DLC.setStoreConfig(AUTO);
   for (const d of ['2026-12-30T01:00:00-05:00', BEFORE_LAUNCH]) { assert.equal(DLC.packSales('passport', T(d)), 'soon', d); assert.equal(DLC.packSales('omr', T(d)), 'soon'); assert.equal(DLC.onSale('passport', T(d)), false); }
   for (const d of [LAUNCH, JAN, EVE]) { assert.equal(DLC.packSales('passport', T(d)), 'preorder', d); assert.ok(DLC.onSale('passport', T(d))); assert.equal(DLC.packSales('omr', T(d)), 'live'); }
