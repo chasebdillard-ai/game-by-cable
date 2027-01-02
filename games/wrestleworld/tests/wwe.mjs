@@ -52,3 +52,4 @@ await t('SmackDown (2026) ring: blue canvas, white ropes, silver round posts, bl
 console.log(`wwe pack tests (incl. SmackDown): ${n} checks PASS`);
 await import('./wwe-nxt.mjs'); // the 2026 NXT Arena ring + venue
 await import('./wwe-hogan.mjs'); // Hulk Hogan (WWF 1993)
+await import('./wwe-cody.mjs'); // Cody Rhodes (WWE 2026)

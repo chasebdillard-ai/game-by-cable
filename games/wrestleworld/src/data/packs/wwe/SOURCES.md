@@ -80,6 +80,14 @@ tools/real-packs/wwe-logo-src/. Logos are trademarks of WWE; the pack is private
   Select-screen portrait = cut-out of IMG_2174 cropped above the belt (portraits/hulk-hogan-wwf1993.webp). Entrance tee print (gear/hogan-tee-print.webp) is drawn
   for the game (red HULKAMANIA lettering on yellow; no photo of the 1993 shirt was supplied). Theme "Main Event Thunder" is an original 80s/90s arena hard-rock
   anthem with its own riff and melody (his real theme is licensed; nothing from it is used).
+- Cody Rhodes (WWE 2026): owner photos sources/wwe-roster/cody-rhodes-wwe2026/IMG_2183-IMG_2188. Default gear = the camo/white eagle tights,
+  white boots and the camo/olive entrance coat seen in IMG_2183, 2184 (SummerSlam signage), 2185, 2186 (WrestleMania entrance); IMG_2187/2188 trunks not used.
+  Billed 6 ft 2 in / 222 lb, signature moves Cross Rhodes + Cody Cutter, three-time Undisputed WWE Champion (https://www.wwe.com/superstars/cody-rhodes).
+  2026 reigns (Aug 3 2025 - Jan 9 2026; Mar 6 - Jun 27 2026) and current champion Sami Zayn (https://www.wwe.com/titlehistory/wwe-championship);
+  Cross Rhodes = rolling cutter, Cody Cutter = springboard cutter (https://www.thesmackdownhotel.com/wrestlers/cody-rhodes); Disaster Kick / Bionic Elbow /
+  figure-four / Alabama Slam in his offence (https://swnscotland.com/2017/12/02/wrestler-spotlight-cody-rhodes, https://pro-wrestling-record.com/en/wrestlers/3025).
+  Select-screen portrait = cut-out of IMG_2183 (portraits/cody-rhodes.webp); eagle thigh print = cut-out of IMG_2184 (gear/cody-eagle-thigh.webp).
+  Theme "Dream Walk" is an original arena-rock track with a synthesised crowd "whoa-oh" chant, its own melody (his real theme is licensed).
 - All accessed 2027-01-02.
 
 - Umaga (WWE 2009): owner photos sources/wwe-roster/umaga-wwe2009/IMG_2178–IMG_2182 (IMG_2182 = vs CM Punk, 2009; IMG_2180's red tights are another

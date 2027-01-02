@@ -126,6 +126,44 @@ export const HOGAN93 = { name: 'Hulk Hogan (WWF 1993)', nick: 'The Hulkster', ge
     bodySlam: 'Body Slam', atomicDrop: 'Atomic Drop', bearhug: 'Bear Hug', punch: 'Big Right Hand', backRake: 'Back Rake', cornerLariat: 'Corner Clothesline', tHulkPoint: 'Finger Point' },
   finMoves: ['atomicLegDrop'],
   bio: 'Hulk Hogan in his last WWF run of the era, 1993: back in February, won the WWF Championship from Yokozuna in an impromptu 21-second match at WrestleMania IX (Caesars Palace, April 4 1993) — big boot/clothesline and the leg drop after Mr. Fuji\'s salt hit Yokozuna — then lost it back to Yokozuna at the first King of the Ring (June 13 1993) after a fireball from a "photographer". He left the WWF that year and signed with WCW in 1994. Finisher: the leg drop, after hulking up (shake it off, finger point, big boot).' };
+// Cody Rhodes (WWE 2026) (owner 2027-01-02). Owner photos IMG_2183-2188 (sources/wwe-roster/cody-rhodes-wwe2026/). Four of the six (IMG_2183,
+// 2184 [SummerSlam signage], 2185, 2186 [WrestleMania entrance]) show the SAME ring gear, so it is the default: white tights with an eagle head
+// on the front of each thigh + gold stars, a camo strip down the outside of the thigh with gold/silver studded trim, white/gold bands round
+// the knee, camo from the knee to the boots; tall white boots with black soles; both hands taped white (red/blue print on the tape); bleached
+// platinum-blond hair, short on the sides, volume swept up and back on top; tanned; 'Dream' script tattoo on the upper chest. Entrance: the
+// ankle-length coat — dark olive leather top with white chevron panels edged in gold, black lapels with gold stripes, gold epaulettes, US
+// flag patch on the upper arm, gold stars on the forearm, black cuffs; woodland-camo skirt with a black front edge + white stars, white
+// panel with red + gold stripes at the bottom, red satin lining; worn open to the waist. IMG_2187 (navy/white trunks) and IMG_2188
+// (white trunks with red flame trim, neck tattoo) are other nights' trunks — not used (no per-wrestler alternate-attire system yet).
+// The silver/gold skull helmet in IMG_2186 was a one-night WrestleMania prop — not used. HD face 'cody'. Billed 6'2" / 222 lb (wwe.com).
+export const CODY = { name: 'Cody Rhodes (WWE 2026)', nick: 'The American Nightmare', gender: 'm', heightCm: 188, weightKg: 101, align: 'face', style: 'All-Rounder', music: 'Dream Walk',
+  logic: { aggression: 60, strikes: 58, highfly: 30, submission: 34, weapons: 12, outside: 38, pinEager: 62, finisher: 86, taunt: 64, tag: 48 },
+  // main-event level (three-time Undisputed WWE Champion, 2026 No. 1 contender): technique, toughness, the comeback and charisma at the top
+  stats: { power: 78, tech: 88, speed: 76, strike: 80, sub: 70, aerial: 64, tough: 92, stamina: 92, recovery: 94, charisma: 98 },
+  finishers: ['Cross Rhodes (rolling cutter)', 'Cody Cutter (cutter off the ropes)'],
+  signatures: ['Bionic Elbow', 'Disaster Kick (spinning heel kick)', 'Figure-four leglock', 'Powerslam', 'Alabama Slam (inverted double leg slam)', 'Tope suicida', 'Vertical suplex'],
+  look: base({ build: 'muscle', bulk: 1.04, skin: '#d4936a', head: 'jaw', eyes: '#5a8ab0', brow: '#9a7a4e', hair: { style: 'fadetop', c1: '#efe7cc', c2: '#cfc19a' }, face: { style: 'none', hd: 'cody' },
+    bottom: { style: 'tights', c1: '#f4f3ef', c2: '#4f5a34', c3: '#c9a848', c4: '#25251c', c5: '#9c8758', pattern: 'cody26', thigh: GEAR('cody-eagle-thigh.webp'),
+      beltStripes: ['#c9a848', '#4f5a34', '#25251c', '#4f5a34', '#c9a848'] },
+    arms: { style: 'bare', c1: K }, gloves: { style: 'tape', c1: '#f2f2ee' },
+    knees: { style: 'none', c1: K, c2: K }, boots: { style: 'tall', c1: '#f1f1ee', c2: '', sole: '#18181a' },
+    tattoo: { style: 'script', c1: '#1c1c24' },
+    robe: { style: 'robe', hem: 1.9, c1: '#3b412b', c2: '#141416', c3: '#f0ede4', c4: '#c9a848', c5: '#b3121c', pattern: 'codycoat' } }),
+  portrait: 'data/packs/wwe/portraits/cody-rhodes.webp',
+  // entrance: pyro on the hit, arms spread wide on the stage while the crowd sings ("WHOA-OH"), a point to the crowd, walk down; in the ring he
+  // climbs his corner and sits on the top turnbuckle, arms out, for the crowd sing-along, then hops down (no belt: titles are vacant in game)
+  entrance: { style: 'walk', pose: 'taunt1', light: '#e8e2d0', pyro: 'both', theme: 'Dream Walk',
+    beats: [{ at: 'stage', taunt: 'tArmsOut', fx: 'pyro' }, { at: 'stage', taunt: 'tPoint', say: 'WHOA-OH-OH!' },
+      { at: 'corner', taunt: 'tArmsOut', fx: 'buckle', say: 'WHOA-OH-OH-OH!' }, { at: 'corner', taunt: 'tArmsOut', fx: 'buckleDown' }] },
+  moves: { strA: 'punch', strA2: 'jab', strB: 'bionicElbow', strB2: 'elbowStrike', strC: 'spinHeelKick', strC2: 'dropkickS',
+    grA: 'headlock', grA2: 'armDrag', grB: 'suplex', grB2: 'powerslam', grC: 'invDoubleLegSlam', grC2: 'rollCutter', fin: 'rollCutter', fin2: 'rollCutter',
+    bkA: 'schoolboy', bkB: 'backSuplex', bkC: 'german', runA: 'runLariat', runB: 'runPowerslam', runC: 'runCutter', ctrRun: 'runPowerslam',
+    cnA: 'cornerPunches', cnC: 'cornerSuplex', cnRun: 'cornerSplash', topGr: 'superplex',
+    gHeadA: 'stomp', gHeadB: 'liftUp', gHeadC: 'sleeperG', gLegA: 'legStomp', gLegB: 'liftUp', gLegC: 'figureFour', topDown: 'diveElbow', topStand: 'diveCrossbody', outDive: 'tope', spring: 'springCrossbody', taunt: 'tArmsOut' },
+  moveNames: { rollCutter: 'Cross Rhodes', runCutter: 'Cody Cutter', bionicElbow: 'Bionic Elbow', spinHeelKick: 'Disaster Kick', invDoubleLegSlam: 'Alabama Slam', figureFour: 'Figure-Four Leglock',
+    powerslam: 'Powerslam', runPowerslam: 'Powerslam', tope: 'Tope Suicida', tArmsOut: 'Arms Out' },
+  finMoves: ['rollCutter', 'runCutter'],
+  bio: 'Cody Rhodes on SmackDown, 2026: the American Nightmare started the year as Undisputed WWE Champion, lost it to Drew McIntyre in Berlin (Jan 9), won it back (Mar 6) and held it until Sami Zayn pinned him at Night of Champions (Jun 27); he ends 2026 chasing it again. Three-time Undisputed WWE Champion. Finishers: Cross Rhodes (rolling cutter), Cody Cutter. Signatures: Bionic Elbow, Disaster Kick, figure-four, Alabama Slam.' };
 
 export const ROSTER_SOURCES = `
 ## Wrestlers (original pixel sprites set by eye from the owner's photos; printed gear art = cut-outs of the owner's photos)
@@ -161,5 +199,13 @@ export const ROSTER_SOURCES = `
   Select-screen portrait = cut-out of IMG_2174 cropped above the belt (portraits/hulk-hogan-wwf1993.webp). Entrance tee print (gear/hogan-tee-print.webp) is drawn
   for the game (red HULKAMANIA lettering on yellow; no photo of the 1993 shirt was supplied). Theme "Main Event Thunder" is an original 80s/90s arena hard-rock
   anthem with its own riff and melody (his real theme is licensed; nothing from it is used).
+- Cody Rhodes (WWE 2026): owner photos sources/wwe-roster/cody-rhodes-wwe2026/IMG_2183-IMG_2188. Default gear = the camo/white eagle tights,
+  white boots and the camo/olive entrance coat seen in IMG_2183, 2184 (SummerSlam signage), 2185, 2186 (WrestleMania entrance); IMG_2187/2188 trunks not used.
+  Billed 6 ft 2 in / 222 lb, signature moves Cross Rhodes + Cody Cutter, three-time Undisputed WWE Champion (https://www.wwe.com/superstars/cody-rhodes).
+  2026 reigns (Aug 3 2025 - Jan 9 2026; Mar 6 - Jun 27 2026) and current champion Sami Zayn (https://www.wwe.com/titlehistory/wwe-championship);
+  Cross Rhodes = rolling cutter, Cody Cutter = springboard cutter (https://www.thesmackdownhotel.com/wrestlers/cody-rhodes); Disaster Kick / Bionic Elbow /
+  figure-four / Alabama Slam in his offence (https://swnscotland.com/2017/12/02/wrestler-spotlight-cody-rhodes, https://pro-wrestling-record.com/en/wrestlers/3025).
+  Select-screen portrait = cut-out of IMG_2183 (portraits/cody-rhodes.webp); eagle thigh print = cut-out of IMG_2184 (gear/cody-eagle-thigh.webp).
+  Theme "Dream Walk" is an original arena-rock track with a synthesised crowd "whoa-oh" chant, its own melody (his real theme is licensed).
 - All accessed 2027-01-02.
 `;
