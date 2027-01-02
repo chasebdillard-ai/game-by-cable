@@ -1851,8 +1851,8 @@
     "head": "jaw",
     "hair": {
      "style": "fadetop",
-     "c1": "#efe7cc",
-     "c2": "#cfc19a"
+     "c1": "#f1ead2",
+     "c2": "#e6dcbc"
     },
     "facial": {
      "style": "none",
